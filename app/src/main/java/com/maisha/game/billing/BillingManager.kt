@@ -91,6 +91,7 @@ class BillingManager @Inject constructor(
                     .enableOneTimeProducts()
                     .build()
             )
+            .enableAutoServiceReconnection()
             .build()
     }
 

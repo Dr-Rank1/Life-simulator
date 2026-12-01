@@ -18,14 +18,14 @@ val keystoreProps = Properties().apply {
 
 android {
     namespace = "com.maisha.game"
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "com.maisha.game"
         minSdk = 26
-        targetSdk = 35
-        versionCode = 1
-        versionName = "1.0.0"
+        targetSdk = 36
+        versionCode = 2
+        versionName = "1.0.1"
         // Hosted policy for Play Store and in-app Settings (see docs/PRIVACY_POLICY.md).
         buildConfigField(
             "String",
@@ -70,6 +70,9 @@ android {
         release {
             isMinifyEnabled = true
             isShrinkResources = true
+            ndk {
+                debugSymbolLevel = "FULL"
+            }
             signingConfigs.findByName("release")?.let { signingConfig = it }
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
