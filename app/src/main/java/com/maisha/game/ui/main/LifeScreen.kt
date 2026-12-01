@@ -475,7 +475,7 @@ fun LifeScreen(
         ) {
             EmptyStateCard(
                 illustration = EmptyStateIllustration.FAMILY,
-                title = stringResource(R.string.app_name),
+                title = stringResource(R.string.play_store_app_name),
                 message = stringResource(R.string.empty_no_character)
             )
         }

@@ -244,6 +244,12 @@ fun SettingsScreen(
             }
 
             SettingsSectionCard(title = stringResource(R.string.settings_section_about)) {
+                Text(
+                    text = stringResource(R.string.play_store_app_name),
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.Bold,
+                    color = InkPrimary
+                )
                 if (privacyPolicyAvailable) {
                     Text(
                         text = stringResource(R.string.settings_privacy_policy),

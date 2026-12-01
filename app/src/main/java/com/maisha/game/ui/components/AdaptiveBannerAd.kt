@@ -43,10 +43,6 @@ fun AdaptiveBannerAd(
                     loadAd(AdRequest.Builder().build())
                 }
             },
-            update = { adView ->
-                // Only load again on update; do not mutate `adUnitId`.
-                adView.loadAd(AdRequest.Builder().build())
-            },
             onRelease = { adView ->
                 adView.destroy()
             }

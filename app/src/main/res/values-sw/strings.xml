@@ -2,7 +2,6 @@
 <!-- Generated translations. Placeholders preserved. Spot-check before Play release. -->
 <resources>
     <string name="app_name">Maisha</string>
-    <string name="admob_app_id">ca-app-pub-3940256099942544~3347511713</string>
     <string name="tagline">Ishi hadithi yako. Mwaka mmoja kwa wakati.</string>
     <string name="onboarding_skip">Ruka</string>
     <string name="onboarding_welcome_body">Ishi maisha, fanya maamuzi, na uone hadithi yako inaenda wapi — mwaka mmoja kwa wakati.</string>
@@ -1426,7 +1425,7 @@
     <string name="msg_credit_ineligible">Huduma ya mkopo haipatikani sasa hivi.</string>
     <string name="label_tactical_stance">Mbinu ya Utetezi Mahakamani</string>
     <string name="btn_post_bail">Weka Dhamana (%1$s) · +8%% Nafasi</string>
-    <string name="badge_bail_posted">Dhamana Imewekwa (+8% Mahakamani)</string>
+    <string name="badge_bail_posted" formatted="false">Dhamana Imewekwa (+8% Mahakamani)</string>
     <string name="badge_no_bail_hold">Hakuna Dhamana (Hatari Kubwa)</string>
     <string name="court_plea_reduced_exposure">Kikomo cha adhabu ya makubaliano: hadi miaka %1$d</string>
     <string name="relation_grandchild">Mjukuu</string>

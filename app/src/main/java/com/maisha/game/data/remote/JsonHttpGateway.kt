@@ -75,6 +75,6 @@ class JsonHttpGateway(
 
     companion object {
         val NETWORK_JSON: Json = Json { ignoreUnknownKeys = true }
-        const val USER_AGENT = "Maisha/1.0 (https://github.com/stewiriffin/Life-simulator)"
+        const val USER_AGENT = "Maisha/1.0 (https://github.com/Dr-Rank1/Life-simulator)"
     }
 }

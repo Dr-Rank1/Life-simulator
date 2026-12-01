@@ -1,10 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Maisha</string>
-    <!-- AdMob app ID. Debug uses Google's sample ID; set ADMOB_APP_ID for production. Publisher: ca-app-pub-9418386170210711 -->
-    <string name="admob_app_id" translatable="false">ca-app-pub-3940256099942544~3347511713</string>
-    <!-- Play Games app ID. Replace with your real ID from Google Play Console. -->
-    <string name="play_games_app_id" translatable="false">000000000000</string>
+    <string name="play_store_app_name" translatable="false">Maisha: life simulator</string>
+    <!-- AdMob & Play Games IDs are injected via manifestPlaceholders in app/build.gradle.kts -->
 
     <!-- App -->
     <string name="tagline">Live your story. One year at a time.</string>
@@ -192,7 +190,7 @@
     <string name="settings_section_preferences">Preferences</string>
     <string name="settings_section_data">Data Management</string>
     <string name="settings_section_about">About</string>
-    <string name="settings_developer_credits">Developed with care for Maisha Life Simulator.</string>
+    <string name="settings_developer_credits">Developed with care for Maisha: life simulator.</string>
 
     <!-- Slot picker -->
     <string name="screen_slot_picker_title">Your Lives</string>
@@ -730,7 +728,7 @@
     <string name="label_quality_mvp">Early MVP</string>
     <string name="action_reward_product">Boosts product quality and growth odds</string>
     <string name="action_reward_scale">Hires talent, expands capacity and valuation</string>
-    <string name="action_reward_raise">Raises VC capital, boosts valuation, dilutes 15% equity</string>
+    <string name="action_reward_raise" formatted="false">Raises VC capital, boosts valuation, dilutes 15% equity</string>
     <string name="action_reward_pivot">Retools company into a new industry sector</string>
     <string name="action_reward_sell">Cash out founder equity stake</string>
     <string name="action_reward_liquidate">Recover residual assets and wind down</string>
@@ -788,7 +786,7 @@
     <string name="action_post_viral_desc">Share fresh content with viral algorithm upside</string>
     <string name="action_sponsorship_desc">Sign commercial campaign with corporate sponsor</string>
     <string name="action_collab_desc">Collaborate with fellow creators for shared audience growth</string>
-    <string name="action_detox_desc">Step away from screens to relieve 40% creator burnout</string>
+    <string name="action_detox_desc" formatted="false">Step away from screens to relieve 40% creator burnout</string>
     <string name="action_monetize_desc">Collect yearly digital ad share revenues</string>
     <string name="label_talent_celebrity_tracks">Talent and Celebrity Tracks</string>
     <string name="label_athleticism">Athleticism</string>
@@ -2072,14 +2070,14 @@
 
     <string name="req_medical_degree_title">Graduate in Medicine or Nursing</string>
     <string name="req_medical_track_title">Reach Medical Residency (Level 2)</string>
-    <string name="req_medical_health_title">Maintain at least 80% Health</string>
+    <string name="req_medical_health_title" formatted="false">Maintain at least 80% Health</string>
 
     <string name="req_law_degree_title">Graduate with a Law Degree</string>
     <string name="req_legal_track_title">Reach Senior Associate (Level 2)</string>
-    <string name="req_legal_smarts_title">Maintain at least 80% Smarts</string>
+    <string name="req_legal_smarts_title" formatted="false">Maintain at least 80% Smarts</string>
 
     <string name="req_adopt_child_title">Adopt a Child into Your Family</string>
-    <string name="req_adopt_bond_title">Build an 80%+ Bond with Your Child</string>
+    <string name="req_adopt_bond_title" formatted="false">Build an 80%+ Bond with Your Child</string>
     <string name="req_own_home_title">Own a Residential House</string>
 
     <string name="req_renovate_home_title">Complete a Property Renovation</string>
@@ -2090,7 +2088,7 @@
     <string name="req_employed_title">Hold a Steady Career Job</string>
 
     <string name="req_high_gpa_title">Graduate with GPA 3.5+</string>
-    <string name="req_scholar_smarts_title">Achieve 85%+ Smarts</string>
+    <string name="req_scholar_smarts_title" formatted="false">Achieve 85%+ Smarts</string>
     <string name="req_academic_honors_title">Earn Academic Honors or Club Letter</string>
 
     <string name="req_work_hustle_title">Work a Part-Time Job or Side Hustle</string>
@@ -2332,7 +2330,7 @@
     <string name="police_heat_meter_title">Police Heat Level</string>
     <string name="police_heat_meter_desc">Active police surveillance on you. High heat drastically lowers crime success.</string>
     <string name="btn_case_target">Case Target</string>
-    <string name="btn_cased_target_badge">Cased (+20% Success)</string>
+    <string name="btn_cased_target_badge" formatted="false">Cased (+20% Success)</string>
     <string name="btn_lay_low">Lay Low in Safehouse</string>
     <string name="desc_lay_low">Stay off the streets to cool down police heat (-35 Heat)</string>
     <string name="btn_bribe_informant">Bribe Underworld Informant</string>
@@ -2577,7 +2575,7 @@
     <string name="reactive_rival_desc">A persistent competitor testing your standing in the community.</string>
     <string name="reactive_benefactor_desc">An influential family patron offering backing and strategic favors.</string>
     <string name="reactive_mentor_desc">A senior colleague guiding your professional development.</string>
-    <string name="label_prestige_mortgage">Prestige Mortgage (-0.5% APR)</string>
+    <string name="label_prestige_mortgage" formatted="false">Prestige Mortgage (-0.5% APR)</string>
 
     <!-- Dynamic Life Chapters & Eras -->
     <string name="label_current_chapter">Chapter: %1$s</string>
@@ -3435,7 +3433,7 @@
     <string name="treatment_tradeoff_private">Premier specialist hospital with highest cure probability (%1$d%%).</string>
     <string name="treatment_tradeoff_alternative">Holistic natural wellness lifted by herbal care (+Karma &amp; Mood).</string>
     <string name="treatment_tradeoff_therapy">Clinical therapy specialized for stress, burnout, and mental healing (+Mood).</string>
-    <string name="infancy_care_guarantee">Pediatric treatment is 100% free with guaranteed recovery under age 3.</string>
+    <string name="infancy_care_guarantee" formatted="false">Pediatric treatment is 100% free with guaranteed recovery under age 3.</string>
 
     <!-- Enhanced Leisure & Lifestyle Board -->
     <string name="leisure_rr_title">Rest &amp; Recreation Balance</string>
@@ -3569,7 +3567,7 @@
     <!-- Courtroom Bail & Defense Tactics -->
     <string name="label_tactical_stance">Courtroom Defense Tactic</string>
     <string name="btn_post_bail">Post Bail (%1$s) · +8%% Odds</string>
-    <string name="badge_bail_posted">Bail Posted (+8% Courtroom Edge)</string>
+    <string name="badge_bail_posted" formatted="false">Bail Posted (+8% Courtroom Edge)</string>
     <string name="badge_no_bail_hold">No-Bail Hold (High Heat)</string>
     <string name="court_plea_reduced_exposure">Plea bargain cap: up to %1$d yr(s)</string>
 

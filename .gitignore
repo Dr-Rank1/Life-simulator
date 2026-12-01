@@ -16,3 +16,9 @@ app/build
 # Local extracts / caches
 .ui-ref/
 .kotlin/
+
+# Release signing credentials (never commit)
+keystore.properties
+*.jks
+*.keystore
+*.pepk

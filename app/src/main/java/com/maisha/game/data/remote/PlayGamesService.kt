@@ -3,6 +3,7 @@ package com.maisha.game.data.remote
 import android.app.Activity
 import android.content.Context
 import android.content.Intent
+import android.util.Log
 import com.google.android.gms.games.PlayGames
 import com.google.android.gms.games.PlayGamesSdk
 import com.google.android.gms.games.SnapshotsClient
@@ -20,6 +21,8 @@ import kotlinx.coroutines.tasks.await
 class PlayGamesService {
 
     companion object {
+        private const val TAG = "PlayGamesService"
+
         /** Must be called once from Application.onCreate(). */
         fun initialize(context: Context) {
             PlayGamesSdk.initialize(context)
@@ -52,7 +55,7 @@ class PlayGamesService {
                 .await()
             true
         } catch (e: Exception) {
-            e.printStackTrace()
+            Log.w(TAG, "Failed to save cloud snapshot $snapshotName", e)
             false
         }
     }
@@ -67,7 +70,7 @@ class PlayGamesService {
             val bytes = snapshot.snapshotContents.readFully()
             String(bytes, Charsets.UTF_8)
         } catch (e: Exception) {
-            e.printStackTrace()
+            Log.w(TAG, "Failed to load cloud snapshot $snapshotName", e)
             null
         }
     }
@@ -79,7 +82,7 @@ class PlayGamesService {
         try {
             leaderboardsClient(activity).submitScore(leaderboardId, score)
         } catch (e: Exception) {
-            e.printStackTrace()
+            Log.w(TAG, "Failed to submit leaderboard score for $leaderboardId", e)
         }
     }
 

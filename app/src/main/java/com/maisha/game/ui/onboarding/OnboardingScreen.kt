@@ -209,7 +209,7 @@ private fun WelcomeSlide(pageOffset: Float) {
         )
         Spacer(modifier = Modifier.height(MaishaSpacing.sm))
         Text(
-            text = stringResource(R.string.app_name),
+            text = stringResource(R.string.play_store_app_name),
             style = MaterialTheme.typography.headlineLarge,
             fontWeight = FontWeight.Bold,
             color = TealPrimary

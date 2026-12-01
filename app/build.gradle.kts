@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
@@ -5,6 +7,13 @@ plugins {
     alias(libs.plugins.kotlin.serialization)
     alias(libs.plugins.hilt)
     alias(libs.plugins.ksp)
+}
+
+val keystorePropsFile = rootProject.file("keystore.properties")
+val keystoreProps = Properties().apply {
+    if (keystorePropsFile.exists()) {
+        keystorePropsFile.inputStream().use { load(it) }
+    }
 }
 
 android {
@@ -16,13 +25,24 @@ android {
         minSdk = 26
         targetSdk = 35
         versionCode = 1
-        versionName = "1.0"
+        versionName = "1.0.0"
         // Hosted policy for Play Store and in-app Settings (see docs/PRIVACY_POLICY.md).
         buildConfigField(
             "String",
             "PRIVACY_POLICY_URL",
-            "\"https://github.com/stewiriffin/Life-simulator/blob/main/docs/PRIVACY_POLICY.md\""
+            "\"https://github.com/Dr-Rank1/Life-simulator/blob/main/docs/PRIVACY_POLICY.md\""
         )
+    }
+
+    signingConfigs {
+        if (keystorePropsFile.exists() && keystoreProps.getProperty("storeFile")?.isNotBlank() == true) {
+            create("release") {
+                storeFile = rootProject.file(keystoreProps.getProperty("storeFile"))
+                storePassword = keystoreProps.getProperty("storePassword")
+                keyAlias = keystoreProps.getProperty("keyAlias")
+                keyPassword = keystoreProps.getProperty("keyPassword")
+            }
+        }
     }
 
     buildTypes {
@@ -44,21 +64,31 @@ android {
                 "AD_BANNER",
                 "\"ca-app-pub-3940256099942544/6300978111\""
             )
+            manifestPlaceholders["admobAppId"] = "ca-app-pub-3940256099942544~3347511713"
+            manifestPlaceholders["playGamesAppId"] = "000000000000"
         }
         release {
-            isMinifyEnabled = false
+            isMinifyEnabled = true
+            isShrinkResources = true
+            signingConfigs.findByName("release")?.let { signingConfig = it }
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
-            // Real units from gradle.properties. Empty means ads stay off — never ship Google test units.
+            // Real units & IDs from gradle.properties. Empty ad units keep ads off — never ship test ad units.
             val interstitial = (project.findProperty("ADMOB_INTERSTITIAL") as String?) ?: ""
             val rewarded = (project.findProperty("ADMOB_REWARDED") as String?) ?: ""
             val banner = (project.findProperty("ADMOB_BANNER") as String?) ?: ""
+            val admobAppId = (project.findProperty("ADMOB_APP_ID") as String?)?.takeIf { it.isNotBlank() }
+                ?: "ca-app-pub-3940256099942544~3347511713"
+            val playGamesAppId = (project.findProperty("PLAY_GAMES_APP_ID") as String?)?.takeIf { it.isNotBlank() }
+                ?: "000000000000"
             buildConfigField("Boolean", "USE_TEST_ADS", "false")
             buildConfigField("String", "AD_INTERSTITIAL", "\"$interstitial\"")
             buildConfigField("String", "AD_REWARDED", "\"$rewarded\"")
             buildConfigField("String", "AD_BANNER", "\"$banner\"")
+            manifestPlaceholders["admobAppId"] = admobAppId
+            manifestPlaceholders["playGamesAppId"] = playGamesAppId
         }
     }
 
