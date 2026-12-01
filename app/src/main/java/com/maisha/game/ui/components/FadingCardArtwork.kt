@@ -1,0 +1,156 @@
+package com.maisha.game.ui.components
+
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.Box
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
+
+/**
+ * Renders a bundled card background/trailing illustration that dissolves smoothly
+ * into the card surface without showing hard edges or dark corners.
+ */
+@Composable
+fun FadingCardArtwork(
+    drawableName: String,
+    modifier: Modifier = Modifier,
+    maxAlpha: Float = 0.34f,
+    scale: Float = 1.18f,
+    leftFadeEndFraction: Float = 0.56f,
+    alignment: Alignment = Alignment.CenterEnd,
+    contentScale: ContentScale = ContentScale.Crop
+) {
+    val context = LocalContext.current
+    val resId = remember(drawableName, context) {
+        runCatching {
+            context.resources.getIdentifier(drawableName, "drawable", context.packageName)
+        }.getOrDefault(0)
+    }
+    if (resId == 0) return
+
+    Box(
+        modifier = modifier.clipToBounds(),
+        contentAlignment = alignment
+    ) {
+        Image(
+            painter = painterResource(id = resId),
+            contentDescription = null,
+            contentScale = contentScale,
+            alpha = maxAlpha,
+            modifier = Modifier
+                .matchParentSize()
+                .graphicsLayer {
+                    compositingStrategy = CompositingStrategy.Offscreen
+                    scaleX = scale
+                    scaleY = scale
+                }
+                .drawWithContent {
+                    if (size.width <= 1f || size.height <= 1f) return@drawWithContent
+                    drawContent()
+                    drawRect(
+                        brush = Brush.horizontalGradient(
+                            0.0f to Color.Transparent,
+                            (leftFadeEndFraction * 0.45f).coerceIn(0.05f, 0.85f) to
+                                Color.White.copy(alpha = 0.25f),
+                            leftFadeEndFraction.coerceIn(0.15f, 0.92f) to Color.White,
+                            0.94f to Color.White.copy(alpha = 0.72f),
+                            1.0f to Color.Transparent
+                        ),
+                        blendMode = BlendMode.DstIn
+                    )
+                    drawRect(
+                        brush = Brush.verticalGradient(
+                            0.0f to Color.Transparent,
+                            0.14f to Color.White.copy(alpha = 0.80f),
+                            0.50f to Color.White,
+                            0.86f to Color.White.copy(alpha = 0.80f),
+                            1.0f to Color.Transparent
+                        ),
+                        blendMode = BlendMode.DstIn
+                    )
+                    drawRect(
+                        brush = Brush.radialGradient(
+                            0.0f to Color.White,
+                            0.62f to Color.White.copy(alpha = 0.88f),
+                            0.88f to Color.White.copy(alpha = 0.30f),
+                            1.0f to Color.Transparent,
+                            center = Offset(size.width * 0.56f, size.height * 0.50f),
+                            radius = (size.maxDimension * 0.50f).coerceAtLeast(1f)
+                        ),
+                        blendMode = BlendMode.DstIn
+                    )
+                }
+        )
+    }
+}
+
+/**
+ * Curated mapping from character interaction intent to non-emoji bundled illustrations.
+ */
+object CardArtworkCatalog {
+    fun forInteraction(key: String): String = when (key.lowercase()) {
+        "talk", "visit", "hug", "care", "family", "babysit", "play_house" -> "img_empty_family"
+        "compliment", "celebrate", "praise" -> "img_asset_heirloom_ring"
+        "spend_time", "game", "hangout", "hobbies", "club" -> "img_empty_actions"
+        "gift", "jewelry", "luxury" -> "img_asset_heirloom_gem"
+        "cash", "money", "support", "allowance", "tuition" -> "img_achievement_wealth"
+        "advice", "mentor", "read", "study", "wisdom", "milestone" -> "img_stat_smarts"
+        "toddler", "cradle", "infant" -> "img_onboarding_welcome"
+        "date", "romance", "kiss", "propose", "marry" -> "img_asset_heirloom_ring"
+        "therapy", "heal", "doctor", "checkup" -> "img_icon_clinic"
+        "travel", "vacation", "trip" -> "img_achievement_worldly"
+        "career", "work", "promote", "business" -> "img_nav_career"
+        "prank", "mischief", "tease" -> "img_nav_actions"
+        "argue", "insult", "conflict", "divorce", "breakup", "distance" -> "img_stat_karma"
+        else -> "img_onboarding_choices"
+    }
+
+    fun forActionTopic(topic: String): String = when {
+        topic.contains("health", ignoreCase = true) ||
+            topic.contains("clinic", ignoreCase = true) ||
+            topic.contains("doctor", ignoreCase = true) ||
+            topic.contains("hospital", ignoreCase = true) -> "img_icon_hospital"
+        topic.contains("travel", ignoreCase = true) ||
+            topic.contains("emigrat", ignoreCase = true) ||
+            topic.contains("relocat", ignoreCase = true) ||
+            topic.contains("vacation", ignoreCase = true) -> "img_achievement_worldly"
+        topic.contains("educat", ignoreCase = true) ||
+            topic.contains("school", ignoreCase = true) ||
+            topic.contains("study", ignoreCase = true) ||
+            topic.contains("mind", ignoreCase = true) -> "img_stat_smarts"
+        topic.contains("crime", ignoreCase = true) ||
+            topic.contains("prison", ignoreCase = true) ||
+            topic.contains("heist", ignoreCase = true) -> "img_icon_crime_shoplift"
+        topic.contains("love", ignoreCase = true) ||
+            topic.contains("romance", ignoreCase = true) ||
+            topic.contains("date", ignoreCase = true) -> "img_asset_heirloom_ring"
+        topic.contains("money", ignoreCase = true) ||
+            topic.contains("invest", ignoreCase = true) ||
+            topic.contains("hustle", ignoreCase = true) ||
+            topic.contains("lottery", ignoreCase = true) ||
+            topic.contains("bank", ignoreCase = true) -> "img_achievement_wealth"
+        topic.contains("social", ignoreCase = true) ||
+            topic.contains("fame", ignoreCase = true) ||
+            topic.contains("media", ignoreCase = true) -> "img_job_media"
+        topic.contains("legacy", ignoreCase = true) ||
+            topic.contains("will", ignoreCase = true) ||
+            topic.contains("heirloom", ignoreCase = true) -> "img_asset_heirloom_watch"
+        topic.contains("career", ignoreCase = true) ||
+            topic.contains("work", ignoreCase = true) -> "img_nav_career"
+        topic.contains("fitness", ignoreCase = true) ||
+            topic.contains("gym", ignoreCase = true) -> "img_stat_health"
+        else -> "img_empty_actions"
+    }
+}

@@ -22,6 +22,8 @@ fun milestoneDescription(milestone: RelationshipMilestone): String {
         MilestoneKind.SET_UP_ON_DATE -> stringResource(R.string.milestone_set_up_date, name)
         MilestoneKind.LEGACY_CONTINUED -> stringResource(R.string.milestone_legacy_continued, name)
         MilestoneKind.GRUDGE -> stringResource(R.string.milestone_grudge, name)
+        MilestoneKind.CAREER_MILESTONE -> stringResource(R.string.milestone_career_advance, name)
+        MilestoneKind.VENTURE_LAUNCHED -> stringResource(R.string.milestone_venture_launched, name)
         null -> milestone.description.ifBlank {
             stringResource(R.string.milestone_generic, milestone.ageAtEvent)
         }

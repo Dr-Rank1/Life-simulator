@@ -41,16 +41,12 @@ import androidx.compose.ui.unit.sp
 import com.maisha.game.R
 import com.maisha.game.feedback.HapticType
 import com.maisha.game.ui.feedback.LocalFeedbackManager
-import com.maisha.game.ui.theme.ComicStyle
-import com.maisha.game.ui.theme.CreamMuted
+import com.maisha.game.ui.theme.EmeraldCash
+import com.maisha.game.ui.theme.EmeraldCashLip
+import com.maisha.game.ui.theme.EmeraldCashPressed
 import com.maisha.game.ui.theme.Hairline
-import com.maisha.game.ui.theme.HairlineBorder
-import com.maisha.game.ui.theme.InkPrimary
 import com.maisha.game.ui.theme.InkTertiary
-import com.maisha.game.ui.theme.MaishaRadius
-import com.maisha.game.ui.theme.RoyalIndigo
-import com.maisha.game.ui.theme.RoyalIndigoLip
-import com.maisha.game.ui.theme.RoyalIndigoPressed
+import com.maisha.game.ui.theme.SlateNavyElevated
 import com.maisha.game.ui.theme.SlateNavyMuted
 
 import androidx.compose.ui.draw.shadow
@@ -78,11 +74,11 @@ fun AgeUpButton(
     )
 
     val buttonBrush = when {
-        !canPress -> Brush.verticalGradient(listOf(Color(0xFF1E2736), SlateNavyMuted))
-        pressed -> Brush.verticalGradient(listOf(RoyalIndigoPressed, RoyalIndigoLip))
-        else -> Brush.verticalGradient(listOf(RoyalIndigo, RoyalIndigoPressed))
+        !canPress -> Brush.verticalGradient(listOf(SlateNavyElevated, SlateNavyMuted))
+        pressed -> Brush.verticalGradient(listOf(EmeraldCashPressed, EmeraldCashLip))
+        else -> Brush.verticalGradient(listOf(EmeraldCash, EmeraldCashPressed))
     }
-    val lipColor = if (canPress) RoyalIndigoLip else SlateNavyMuted
+    val lipColor = if (canPress) EmeraldCashLip else SlateNavyMuted
     val contentColor = if (canPress) Color.White else InkTertiary
 
     Box(
@@ -93,7 +89,7 @@ fun AgeUpButton(
             .shadow(
                 elevation = if (canPress && !pressed) 4.dp else 0.dp,
                 shape = RoundedCornerShape(18.dp),
-                spotColor = RoyalIndigo.copy(alpha = 0.35f)
+                spotColor = EmeraldCash.copy(alpha = 0.35f)
             )
             .clip(RoundedCornerShape(18.dp))
             .background(lipColor)

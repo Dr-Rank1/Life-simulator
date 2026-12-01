@@ -1,6 +1,5 @@
 package com.maisha.game.ui.components
 
-import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -14,10 +13,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.runtime.key
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -25,13 +22,14 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -49,15 +47,21 @@ import com.maisha.game.data.model.AssetType
 import com.maisha.game.data.model.Character
 import com.maisha.game.domain.LeisureActivity
 import com.maisha.game.domain.LeisureEngine
+import com.maisha.game.domain.LeisurePayoffs
 import com.maisha.game.ui.theme.AppIcons
 import com.maisha.game.ui.theme.BorderCardSlate
+import com.maisha.game.ui.theme.CardAzureBg
+import com.maisha.game.ui.theme.CardAzureBorder
+import com.maisha.game.ui.theme.CardHoneyBg
+import com.maisha.game.ui.theme.CardHoneyBorder
+import com.maisha.game.ui.theme.CardTealBg
+import com.maisha.game.ui.theme.CardTealBorder
 import com.maisha.game.ui.theme.CoralNegative
 import com.maisha.game.ui.theme.CreamBg
 import com.maisha.game.ui.theme.GoldAccent
 import com.maisha.game.ui.theme.InkPrimary
 import com.maisha.game.ui.theme.InkSecondary
 import com.maisha.game.ui.theme.InkTertiary
-import com.maisha.game.ui.theme.LifeGreen
 import com.maisha.game.ui.theme.PaperWhite
 import com.maisha.game.ui.theme.SuccessGreen
 import com.maisha.game.ui.theme.TealPrimary
@@ -106,8 +110,8 @@ fun LeisureLifestyleBoard(
                 LeisureActivity.CHORES
             )
             LeisureCategory.WELLNESS -> listOf(
-                LeisureActivity.MEDITATION,
                 LeisureActivity.SPA_DAY,
+                LeisureActivity.MEDITATION,
                 LeisureActivity.ANNUAL_CHECKUP,
                 LeisureActivity.REUNION_DINNER,
                 LeisureActivity.COMMUNITY_CLUB,
@@ -128,51 +132,8 @@ fun LeisureLifestyleBoard(
         modifier = modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
-        // Leisure Board Header
-        Card(
-            shape = RoundedCornerShape(16.dp),
-            colors = CardDefaults.cardColors(containerColor = PaperWhite),
-            border = BorderStroke(1.dp, BorderCardSlate),
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            Column(
-                modifier = Modifier.padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(10.dp)
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .size(40.dp)
-                            .clip(CircleShape)
-                            .background(GoldAccent.copy(alpha = 0.15f)),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Icon(
-                            imageVector = AppIcons.Travel,
-                            contentDescription = null,
-                            tint = GoldAccent,
-                            modifier = Modifier.size(22.dp)
-                        )
-                    }
-                    Column {
-                        Text(
-                            text = stringResource(R.string.label_leisure_hub_title),
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold,
-                            color = InkPrimary
-                        )
-                        Text(
-                            text = stringResource(R.string.label_leisure_hub_desc),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = InkSecondary
-                        )
-                    }
-                }
-            }
-        }
+        // Rest & Recreation Balance Header Card
+        RestRecreationHeaderCard(character = character)
 
         // Category Filter Chips
         FlowRow(
@@ -217,27 +178,67 @@ fun LeisureLifestyleBoard(
             )
         }
 
-        // Activity Cards
-        categoryActivities.forEach { activity ->
-            key(activity.name) {
-                val eligible = leisureEngine.isEligible(character, activity)
-                val cost = leisureEngine.cost(activity, character.countryCode)
-                val canAfford = cost == 0 || character.stats.money >= cost
-                val hasRequiredAsset = when (activity) {
-                    LeisureActivity.YACHT_DAY -> character.assets.any { it.type == AssetType.BOAT }
-                    LeisureActivity.PRIVATE_JET_TRIP -> character.assets.any { it.type == AssetType.PRIVATE_JET }
-                    else -> true
-                }
+        // Active Category Subtitle Card
+        Surface(
+            shape = RoundedCornerShape(12.dp),
+            color = CreamBg.copy(alpha = 0.7f),
+            border = BorderStroke(1.dp, BorderCardSlate.copy(alpha = 0.6f)),
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            val subtitleRes = when (selectedCategory) {
+                LeisureCategory.VACATIONS -> R.string.category_vacations_desc
+                LeisureCategory.HOBBIES -> R.string.category_hobbies_desc
+                LeisureCategory.WELLNESS -> R.string.category_wellness_desc
+                LeisureCategory.LUXURY -> R.string.category_luxury_desc
+            }
+            Text(
+                text = stringResource(subtitleRes),
+                style = MaterialTheme.typography.bodySmall,
+                color = InkSecondary,
+                modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp)
+            )
+        }
 
-                LeisureActivityCard(
-                    activity = activity,
-                    cost = cost,
-                    countryCode = character.countryCode,
-                    eligible = eligible,
-                    canAfford = canAfford,
-                    hasRequiredAsset = hasRequiredAsset,
-                    onSelect = { activityToConfirm = activity }
-                )
+        // Show only age-appropriate activities (and asset-gated adult luxuries when old enough)
+        val displayedActivities = remember(categoryActivities, character.age, character.criminalRecord.currentlyIncarcerated) {
+            categoryActivities.filter { activity ->
+                leisureEngine.isEligible(character, activity) ||
+                    (character.age >= LeisureEngine.ADULT_LEISURE_MIN_AGE &&
+                        (activity == LeisureActivity.YACHT_DAY || activity == LeisureActivity.PRIVATE_JET_TRIP))
+            }
+        }
+
+        if (displayedActivities.isEmpty()) {
+            Text(
+                text = stringResource(R.string.leisure_none_in_category),
+                style = MaterialTheme.typography.bodySmall,
+                color = InkSecondary,
+                modifier = Modifier.padding(vertical = 8.dp)
+            )
+        } else {
+            displayedActivities.forEach { activity ->
+                key(activity.name) {
+                    val eligible = leisureEngine.isEligible(character, activity)
+                    val cost = leisureEngine.cost(activity, character.countryCode)
+                    val canAfford = cost == 0 || character.stats.money >= cost
+                    val hasRequiredAsset = when (activity) {
+                        LeisureActivity.YACHT_DAY -> character.assets.any { it.type == AssetType.BOAT }
+                        LeisureActivity.PRIVATE_JET_TRIP -> character.assets.any { it.type == AssetType.PRIVATE_JET }
+                        else -> true
+                    }
+                    val payoffs = leisureEngine.getPayoffs(activity, character.countryCode)
+
+                    LeisureActivityCard(
+                        activity = activity,
+                        cost = cost,
+                        countryCode = character.countryCode,
+                        eligible = eligible,
+                        canAfford = canAfford,
+                        hasRequiredAsset = hasRequiredAsset,
+                        payoffs = payoffs,
+                        onSelect = { activityToConfirm = activity }
+                    )
+                }
             }
         }
 
@@ -250,6 +251,7 @@ fun LeisureLifestyleBoard(
         val canAfford = cost == 0 || character.stats.money >= cost
         val title = activityDisplayName(activity)
         val description = activityDescription(activity)
+        val payoffs = leisureEngine.getPayoffs(activity, character.countryCode)
 
         Dialog(onDismissRequest = { activityToConfirm = null }) {
             Surface(
@@ -274,6 +276,52 @@ fun LeisureLifestyleBoard(
                         style = MaterialTheme.typography.bodyMedium,
                         color = InkSecondary
                     )
+
+                    // Payoffs summary strip
+                    Surface(
+                        shape = RoundedCornerShape(10.dp),
+                        color = CreamBg,
+                        border = BorderStroke(1.dp, BorderCardSlate)
+                    ) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(10.dp),
+                            horizontalArrangement = Arrangement.spacedBy(10.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(
+                                text = "Payoffs:",
+                                style = MaterialTheme.typography.labelSmall,
+                                fontWeight = FontWeight.Bold,
+                                color = InkSecondary
+                            )
+                            if (payoffs.happinessDelta > 0) {
+                                Text(
+                                    text = "+${payoffs.happinessDelta} Mood",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    fontWeight = FontWeight.Bold,
+                                    color = GoldAccent
+                                )
+                            }
+                            if (payoffs.healthDelta != 0) {
+                                Text(
+                                    text = "${if (payoffs.healthDelta > 0) "+" else ""}${payoffs.healthDelta} Health",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    fontWeight = FontWeight.Bold,
+                                    color = if (payoffs.healthDelta > 0) SuccessGreen else CoralNegative
+                                )
+                            }
+                            if (payoffs.smartsDelta > 0) {
+                                Text(
+                                    text = "+${payoffs.smartsDelta} Smarts",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    fontWeight = FontWeight.Bold,
+                                    color = TealPrimary
+                                )
+                            }
+                        }
+                    }
 
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -308,6 +356,155 @@ fun LeisureLifestyleBoard(
     }
 }
 
+@Composable
+private fun RestRecreationHeaderCard(character: Character) {
+    Card(
+        shape = RoundedCornerShape(16.dp),
+        colors = CardDefaults.cardColors(containerColor = CardHoneyBg),
+        border = BorderStroke(1.dp, CardHoneyBorder),
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Box(modifier = Modifier.fillMaxWidth()) {
+            FadingCardArtwork(
+                drawableName = "img_achievement_worldly",
+                modifier = Modifier
+                    .align(Alignment.TopEnd)
+                    .size(width = 128.dp, height = 96.dp),
+                maxAlpha = 0.22f,
+                scale = 1.15f
+            )
+            Column(
+                modifier = Modifier.padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .size(42.dp)
+                            .clip(CircleShape)
+                            .background(GoldAccent.copy(alpha = 0.15f)),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(
+                            imageVector = AppIcons.Travel,
+                            contentDescription = null,
+                            tint = GoldAccent,
+                            modifier = Modifier.size(24.dp)
+                        )
+                    }
+                    Column {
+                        Text(
+                            text = stringResource(R.string.leisure_rr_title),
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold,
+                            color = InkPrimary
+                        )
+                        Text(
+                            text = stringResource(R.string.leisure_rr_desc),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = InkSecondary,
+                            maxLines = 1
+                        )
+                    }
+                }
+
+                Surface(
+                    shape = RoundedCornerShape(10.dp),
+                    color = CreamBg,
+                    border = BorderStroke(1.dp, BorderCardSlate)
+                ) {
+                    Text(
+                        text = formatMoney(character.stats.money, character.countryCode),
+                        style = MaterialTheme.typography.labelSmall,
+                        fontWeight = FontWeight.Bold,
+                        color = TealPrimary,
+                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                    )
+                }
+            }
+
+            // Dual Meters: Happiness (Mood) & Health (Vitality)
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                // Mood Meter
+                Column(
+                    modifier = Modifier.weight(1f),
+                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Text(
+                            text = "Happiness",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = InkSecondary
+                        )
+                        Text(
+                            text = "${character.stats.happiness}%",
+                            style = MaterialTheme.typography.labelSmall,
+                            fontWeight = FontWeight.Bold,
+                            color = if (character.stats.happiness >= 50) GoldAccent else CoralNegative
+                        )
+                    }
+                    LinearProgressIndicator(
+                        progress = { character.stats.happiness / 100f },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(6.dp)
+                            .clip(RoundedCornerShape(3.dp)),
+                        color = if (character.stats.happiness >= 50) GoldAccent else CoralNegative,
+                        trackColor = CreamBg
+                    )
+                }
+
+                // Health Meter
+                Column(
+                    modifier = Modifier.weight(1f),
+                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Text(
+                            text = "Vitality",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = InkSecondary
+                        )
+                        Text(
+                            text = "${character.stats.health}%",
+                            style = MaterialTheme.typography.labelSmall,
+                            fontWeight = FontWeight.Bold,
+                            color = if (character.stats.health >= 50) SuccessGreen else CoralNegative
+                        )
+                    }
+                    LinearProgressIndicator(
+                        progress = { character.stats.health / 100f },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(6.dp)
+                            .clip(RoundedCornerShape(3.dp)),
+                        color = if (character.stats.health >= 50) SuccessGreen else CoralNegative,
+                        trackColor = Color(0xFFEBDDBF)
+                    )
+                }
+            }
+            }
+        }
+    }
+}
+
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun LeisureActivityCard(
@@ -317,24 +514,33 @@ private fun LeisureActivityCard(
     eligible: Boolean,
     canAfford: Boolean,
     hasRequiredAsset: Boolean,
+    payoffs: LeisurePayoffs,
     onSelect: () -> Unit
 ) {
     val enabled = eligible && canAfford && hasRequiredAsset
     val icon = activityIcon(activity)
-    val payoffs = activityPayoffs(activity)
 
     Card(
         shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(
-            containerColor = if (enabled) PaperWhite else CreamBg.copy(alpha = 0.6f)
+            containerColor = if (enabled) CardTealBg else CreamBg.copy(alpha = 0.7f)
         ),
-        border = BorderStroke(1.dp, if (enabled) BorderCardSlate else BorderCardSlate.copy(alpha = 0.5f)),
+        border = BorderStroke(1.dp, if (enabled) CardTealBorder else BorderCardSlate.copy(alpha = 0.5f)),
         modifier = Modifier.fillMaxWidth()
     ) {
-        Column(
-            modifier = Modifier.padding(14.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp)
-        ) {
+        Box(modifier = Modifier.fillMaxWidth()) {
+            FadingCardArtwork(
+                drawableName = CardArtworkCatalog.forActionTopic(activity.name),
+                modifier = Modifier
+                    .align(Alignment.TopEnd)
+                    .size(width = 104.dp, height = 82.dp),
+                maxAlpha = if (enabled) 0.16f else 0.08f,
+                scale = 1.12f
+            )
+            Column(
+                modifier = Modifier.padding(14.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
@@ -342,7 +548,7 @@ private fun LeisureActivityCard(
             ) {
                 Box(
                     modifier = Modifier
-                        .size(38.dp)
+                        .size(40.dp)
                         .clip(CircleShape)
                         .background(
                             if (enabled) TealPrimary.copy(alpha = 0.12f) else InkTertiary.copy(alpha = 0.1f)
@@ -353,7 +559,7 @@ private fun LeisureActivityCard(
                         imageVector = icon,
                         contentDescription = null,
                         tint = if (enabled) TealPrimary else InkTertiary,
-                        modifier = Modifier.size(20.dp)
+                        modifier = Modifier.size(22.dp)
                     )
                 }
 
@@ -368,7 +574,7 @@ private fun LeisureActivityCard(
                         text = activityDescription(activity),
                         style = MaterialTheme.typography.bodySmall,
                         color = InkSecondary,
-                        maxLines = 1
+                        maxLines = 2
                     )
                 }
 
@@ -399,24 +605,143 @@ private fun LeisureActivityCard(
                 }
             }
 
-            // Badges row: Payoffs + Requirements
+            // Badges row: Mathematical Payoffs + Requirements
             FlowRow(
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
                 verticalArrangement = Arrangement.spacedBy(4.dp)
             ) {
-                payoffs.forEach { (label, isPositive) ->
+                if (payoffs.happinessDelta > 0) {
                     Surface(
                         shape = RoundedCornerShape(6.dp),
-                        color = if (isPositive) SuccessGreen.copy(alpha = 0.12f) else CoralNegative.copy(alpha = 0.12f)
+                        color = GoldAccent.copy(alpha = 0.14f)
                     ) {
                         Text(
-                            text = label,
+                            text = "+${payoffs.happinessDelta} Mood",
                             style = MaterialTheme.typography.labelSmall,
                             fontWeight = FontWeight.Bold,
-                            color = if (isPositive) SuccessGreen else CoralNegative,
-                            modifier = Modifier.padding(horizontal = 5.dp, vertical = 1.dp)
+                            color = GoldAccent,
+                            modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
                         )
                     }
+                }
+
+                if (payoffs.healthDelta > 0) {
+                    Surface(
+                        shape = RoundedCornerShape(6.dp),
+                        color = SuccessGreen.copy(alpha = 0.14f)
+                    ) {
+                        Text(
+                            text = "+${payoffs.healthDelta} Health",
+                            style = MaterialTheme.typography.labelSmall,
+                            fontWeight = FontWeight.Bold,
+                            color = SuccessGreen,
+                            modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                        )
+                    }
+                } else if (payoffs.healthDelta < 0) {
+                    Surface(
+                        shape = RoundedCornerShape(6.dp),
+                        color = CoralNegative.copy(alpha = 0.12f)
+                    ) {
+                        Text(
+                            text = "${payoffs.healthDelta} Health",
+                            style = MaterialTheme.typography.labelSmall,
+                            fontWeight = FontWeight.Bold,
+                            color = CoralNegative,
+                            modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                        )
+                    }
+                }
+
+                if (payoffs.smartsDelta > 0) {
+                    Surface(
+                        shape = RoundedCornerShape(6.dp),
+                        color = TealPrimary.copy(alpha = 0.14f)
+                    ) {
+                        Text(
+                            text = "+${payoffs.smartsDelta} Smarts",
+                            style = MaterialTheme.typography.labelSmall,
+                            fontWeight = FontWeight.Bold,
+                            color = TealPrimary,
+                            modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                        )
+                    }
+                }
+
+                if (payoffs.cashEarned > 0) {
+                    Surface(
+                        shape = RoundedCornerShape(6.dp),
+                        color = SuccessGreen.copy(alpha = 0.14f)
+                    ) {
+                        Text(
+                            text = "+${formatMoney(payoffs.cashEarned, countryCode)} Cash",
+                            style = MaterialTheme.typography.labelSmall,
+                            fontWeight = FontWeight.Bold,
+                            color = SuccessGreen,
+                            modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                        )
+                    }
+                }
+
+                // Activity-specific bonuses
+                when (activity) {
+                    LeisureActivity.VISIT_MUSEUM -> {
+                        Surface(
+                            shape = RoundedCornerShape(6.dp),
+                            color = TealPrimary.copy(alpha = 0.12f)
+                        ) {
+                            Text(
+                                text = "Art Collection",
+                                style = MaterialTheme.typography.labelSmall,
+                                fontWeight = FontWeight.Bold,
+                                color = TealPrimary,
+                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                            )
+                        }
+                    }
+                    LeisureActivity.CHORES -> {
+                        Surface(
+                            shape = RoundedCornerShape(6.dp),
+                            color = TealPrimary.copy(alpha = 0.12f)
+                        ) {
+                            Text(
+                                text = "+Family Trust",
+                                style = MaterialTheme.typography.labelSmall,
+                                fontWeight = FontWeight.Bold,
+                                color = TealPrimary,
+                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                            )
+                        }
+                    }
+                    LeisureActivity.CHILDHOOD_HOBBY -> {
+                        Surface(
+                            shape = RoundedCornerShape(6.dp),
+                            color = GoldAccent.copy(alpha = 0.12f)
+                        ) {
+                            Text(
+                                text = "+Aptitude Skill",
+                                style = MaterialTheme.typography.labelSmall,
+                                fontWeight = FontWeight.Bold,
+                                color = GoldAccent,
+                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                            )
+                        }
+                    }
+                    LeisureActivity.YACHT_DAY, LeisureActivity.PRIVATE_JET_TRIP -> {
+                        Surface(
+                            shape = RoundedCornerShape(6.dp),
+                            color = GoldAccent.copy(alpha = 0.15f)
+                        ) {
+                            Text(
+                                text = "High-Status Lifestyle",
+                                style = MaterialTheme.typography.labelSmall,
+                                fontWeight = FontWeight.Bold,
+                                color = GoldAccent,
+                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                            )
+                        }
+                    }
+                    else -> {}
                 }
 
                 if (!hasRequiredAsset) {
@@ -435,7 +760,7 @@ private fun LeisureActivityCard(
                             style = MaterialTheme.typography.labelSmall,
                             fontWeight = FontWeight.Bold,
                             color = CoralNegative,
-                            modifier = Modifier.padding(horizontal = 5.dp, vertical = 1.dp)
+                            modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
                         )
                     }
                 } else if (!eligible) {
@@ -447,10 +772,11 @@ private fun LeisureActivityCard(
                             text = "Age Ineligible",
                             style = MaterialTheme.typography.labelSmall,
                             color = InkTertiary,
-                            modifier = Modifier.padding(horizontal = 5.dp, vertical = 1.dp)
+                            modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
                         )
                     }
                 }
+            }
             }
         }
     }
@@ -550,36 +876,4 @@ private fun activityIcon(activity: LeisureActivity): ImageVector = when (activit
     LeisureActivity.GRANDKIDS_DAY -> AppIcons.Relationship
     LeisureActivity.YACHT_DAY,
     LeisureActivity.PRIVATE_JET_TRIP -> AppIcons.Wealth
-}
-
-private fun activityPayoffs(activity: LeisureActivity): List<Pair<String, Boolean>> = when (activity) {
-    LeisureActivity.WEEKEND_RETREAT -> listOf("+12 Mood" to true, "+5 Health" to true)
-    LeisureActivity.NATURE_DAY -> listOf("+8 Mood" to true, "+4 Health" to true)
-    LeisureActivity.CITY_SHOW -> listOf("+9 Mood" to true)
-    LeisureActivity.NIGHT_OUT -> listOf("+10 Mood" to true, "-3 Health" to false)
-    LeisureActivity.PARK_CAREGIVER -> listOf("+7 Mood" to true, "+3 Health" to true)
-    LeisureActivity.PLAYGROUND -> listOf("+8 Mood" to true, "+3 Health" to true)
-    LeisureActivity.STORYTIME -> listOf("+6 Mood" to true, "+2 Smarts" to true)
-    LeisureActivity.VISIT_MUSEUM -> listOf("+6 Mood" to true, "+3 Smarts" to true, "Fine Art Print" to true)
-    LeisureActivity.LIBRARY_VISIT -> listOf("+3 Mood" to true, "+4 Smarts" to true)
-    LeisureActivity.MEMOIR_WRITING -> listOf("+5 Mood" to true, "+4 Smarts" to true)
-    LeisureActivity.CHILDHOOD_HOBBY -> listOf("+7 Mood" to true, "+3 Smarts" to true, "+Aptitude" to true)
-    LeisureActivity.STUDY_BUDDY -> listOf("+2 Mood" to true, "+5 Smarts" to true)
-    LeisureActivity.PLAY_WITH_TOYS -> listOf("+6 Mood" to true, "+2 Smarts" to true)
-    LeisureActivity.GAMING_MARATHON -> listOf("+8 Mood" to true, "-2 Health" to false, "+1 Smarts" to true)
-    LeisureActivity.MALL_HANGOUT -> listOf("+7 Mood" to true, "+1 Smarts" to true)
-    LeisureActivity.SNEAK_OUT -> listOf("+8 Mood" to true, "Curfew Risk" to false)
-    LeisureActivity.CHORES -> listOf("+Cash Pay" to true, "+Trust" to true, "-2 Mood" to false)
-    LeisureActivity.MEDITATION -> listOf("+4 Mood" to true, "+2 Health" to true)
-    LeisureActivity.SPA_DAY -> listOf("+7 Mood" to true, "+6 Health" to true)
-    LeisureActivity.ANNUAL_CHECKUP -> listOf("+6 Health" to true)
-    LeisureActivity.REUNION_DINNER -> listOf("+10 Mood" to true, "+1 Smarts" to true)
-    LeisureActivity.COMMUNITY_CLUB -> listOf("+6 Mood" to true, "+3 Health" to true)
-    LeisureActivity.GRANDKIDS_DAY -> listOf("+11 Mood" to true, "+2 Health" to true)
-    LeisureActivity.NAP_ROUTINE -> listOf("+2 Mood" to true, "+4 Health" to true)
-    LeisureActivity.PLAYDATE -> listOf("+8 Mood" to true, "+2 Health" to true)
-    LeisureActivity.THROW_TANTRUM -> listOf("+3 Mood" to true, "-1 Health" to false)
-    LeisureActivity.ASK_ALLOWANCE -> listOf("+Allowance Cash" to true, "+4 Mood" to true)
-    LeisureActivity.YACHT_DAY -> listOf("+15 Mood" to true, "+3 Health" to true, "+Prestige" to true)
-    LeisureActivity.PRIVATE_JET_TRIP -> listOf("+18 Mood" to true, "+2 Health" to true, "+Prestige" to true)
 }

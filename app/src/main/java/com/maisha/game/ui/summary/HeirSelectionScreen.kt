@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -37,9 +38,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -48,22 +54,43 @@ import com.maisha.game.R
 import com.maisha.game.data.model.Expression
 import com.maisha.game.data.model.Person
 import com.maisha.game.domain.HeirCandidatePreview
+import com.maisha.game.feedback.HapticType
+import com.maisha.game.ui.avatar.ProceduralAvatarPortrait
 import com.maisha.game.ui.components.ConfirmActionDialog
 import com.maisha.game.ui.components.ConfirmSeverity
-import com.maisha.game.ui.components.getPersonInitials
+import com.maisha.game.ui.components.FadingCardArtwork
+import com.maisha.game.ui.feedback.LocalFeedbackManager
+import com.maisha.game.ui.theme.AmberWarning
 import com.maisha.game.ui.theme.AppIcons
+import com.maisha.game.ui.theme.CardAzureBg
+import com.maisha.game.ui.theme.CardAzureBorder
+import com.maisha.game.ui.theme.CardHoneyBg
+import com.maisha.game.ui.theme.CardHoneyBorder
+import com.maisha.game.ui.theme.CardMintBg
+import com.maisha.game.ui.theme.CardMintBorder
+import com.maisha.game.ui.theme.EmeraldCash
+import com.maisha.game.ui.theme.EmeraldCashSoft
 import com.maisha.game.ui.theme.GoldAccent
-import com.maisha.game.ui.theme.Hairline
-import com.maisha.game.ui.theme.InkPrimary
-import com.maisha.game.ui.theme.InkSecondary
-import com.maisha.game.ui.theme.InkTertiary
-import com.maisha.game.ui.theme.PaperWhite
+import com.maisha.game.ui.theme.HairlineBorder
+import com.maisha.game.ui.theme.OffWhitePrimary
+import com.maisha.game.ui.theme.RoyalIndigo
+import com.maisha.game.ui.theme.SlateNavyCard
+import com.maisha.game.ui.theme.SlateNavyElevated
+import com.maisha.game.ui.theme.SlateNavyMuted
 import com.maisha.game.ui.theme.StatHealth
 import com.maisha.game.ui.theme.StatSmarts
+import com.maisha.game.ui.theme.SteelSecondary
+import com.maisha.game.ui.theme.SteelTertiary
 import com.maisha.game.ui.theme.TabularFigures
 import com.maisha.game.ui.theme.TealPrimary
 import com.maisha.game.util.formatMoney
+import com.valentinilk.shimmer.shimmer
 
+/**
+ * Dramatic dynasty heir succession dialog.
+ * Presents surviving adult children as selectable heir cards displaying procedural avatars,
+ * age, relationship bond, dominant traits, 4-stat meters, and inherited wealth/estate share.
+ */
 @Composable
 fun HeirSelectionDialog(
     heirs: List<Person>,
@@ -113,60 +140,60 @@ fun HeirSelectionDialog(
         Card(
             modifier = Modifier
                 .fillMaxWidth()
-                .widthIn(max = 500.dp)
-                .heightIn(max = 620.dp),
+                .widthIn(max = 520.dp)
+                .heightIn(max = 660.dp),
             shape = RoundedCornerShape(22.dp),
-            colors = CardDefaults.cardColors(containerColor = PaperWhite),
-            border = BorderStroke(1.dp, Hairline),
-            elevation = CardDefaults.cardElevation(defaultElevation = 6.dp)
+            colors = CardDefaults.cardColors(containerColor = SlateNavyCard),
+            border = BorderStroke(1.5.dp, GoldAccent.copy(alpha = 0.5f)),
+            elevation = CardDefaults.cardElevation(defaultElevation = 8.dp)
         ) {
             Column(
-                modifier = Modifier.padding(20.dp),
+                modifier = Modifier.padding(18.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                // Header Banner
+                // Header Banner: Dynasty Succession
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     Box(
                         modifier = Modifier
-                            .size(38.dp)
+                            .size(42.dp)
                             .clip(CircleShape)
-                            .background(GoldAccent.copy(alpha = 0.2f)),
+                            .background(GoldAccent.copy(alpha = 0.2f))
+                            .border(1.dp, GoldAccent.copy(alpha = 0.5f), CircleShape),
                         contentAlignment = Alignment.Center
                     ) {
                         Icon(
                             imageVector = AppIcons.HeirCrown,
                             contentDescription = null,
                             tint = GoldAccent,
-                            modifier = Modifier.size(22.dp)
+                            modifier = Modifier.size(24.dp)
                         )
                     }
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = stringResource(R.string.heir_selection_title),
+                            text = stringResource(R.string.heir_dynasty_succession),
                             style = MaterialTheme.typography.titleLarge,
                             fontWeight = FontWeight.Bold,
-                            color = InkPrimary
+                            color = GoldAccent
                         )
                         Text(
                             text = stringResource(R.string.heir_selection_subtitle, slotNumber),
                             style = MaterialTheme.typography.bodySmall,
-                            color = InkSecondary
+                            color = SteelSecondary
                         )
                     }
                 }
 
+                // Deceased Torch Carrying Card
                 if (!deceasedName.isNullOrBlank()) {
                     Card(
                         modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(14.dp),
-                        colors = CardDefaults.cardColors(
-                            containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f)
-                        ),
-                        border = BorderStroke(1.dp, Hairline)
+                        colors = CardDefaults.cardColors(containerColor = CardHoneyBg),
+                        border = BorderStroke(1.dp, CardHoneyBorder)
                     ) {
                         Column(
                             modifier = Modifier.padding(12.dp),
@@ -175,14 +202,14 @@ fun HeirSelectionDialog(
                             if (!legacyStamp.isNullOrBlank()) {
                                 Surface(
                                     shape = RoundedCornerShape(6.dp),
-                                    color = GoldAccent.copy(alpha = 0.25f),
-                                    border = BorderStroke(1.dp, GoldAccent.copy(alpha = 0.6f))
+                                    color = GoldAccent.copy(alpha = 0.22f),
+                                    border = BorderStroke(1.dp, GoldAccent.copy(alpha = 0.5f))
                                 ) {
                                     Text(
                                         text = legacyStamp,
                                         style = MaterialTheme.typography.labelSmall,
                                         fontWeight = FontWeight.ExtraBold,
-                                        color = InkPrimary,
+                                        color = GoldAccent,
                                         modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
                                     )
                                 }
@@ -191,14 +218,14 @@ fun HeirSelectionDialog(
                                 text = stringResource(R.string.heir_torch_carrying, deceasedName),
                                 style = MaterialTheme.typography.bodyMedium,
                                 fontWeight = FontWeight.Bold,
-                                color = InkPrimary
+                                color = OffWhitePrimary
                             )
                             if (!epitaphText.isNullOrBlank()) {
                                 Text(
                                     text = "\"$epitaphText\"",
                                     style = MaterialTheme.typography.bodySmall,
                                     fontStyle = FontStyle.Italic,
-                                    color = InkSecondary
+                                    color = SteelSecondary
                                 )
                             }
                         }
@@ -226,12 +253,16 @@ fun HeirSelectionDialog(
                         .fillMaxWidth()
                         .height(48.dp),
                     shape = RoundedCornerShape(14.dp),
-                    border = BorderStroke(1.dp, Hairline)
+                    colors = ButtonDefaults.outlinedButtonColors(
+                        containerColor = SlateNavyElevated,
+                        contentColor = SteelSecondary
+                    ),
+                    border = BorderStroke(1.dp, HairlineBorder)
                 ) {
                     Text(
                         text = stringResource(R.string.btn_cancel),
                         style = MaterialTheme.typography.labelLarge,
-                        color = InkSecondary
+                        color = SteelSecondary
                     )
                 }
             }
@@ -245,113 +276,140 @@ private fun HeirDossierCard(
     onSelect: () -> Unit
 ) {
     val heir = preview.heir
+    val view = LocalView.current
+    val feedbackManager = runCatching { LocalFeedbackManager.current }.getOrNull()
+
     val expression = when {
         preview.relationshipLevel >= 70 -> Expression.HAPPY
         preview.relationshipLevel <= 35 -> Expression.SAD
         else -> Expression.NEUTRAL
     }
 
+    val dominantTraitRes = when (preview.dominantTraitKey) {
+        "heir_trait_eldest" -> R.string.heir_trait_eldest
+        "heir_trait_scholar" -> R.string.heir_trait_scholar
+        "heir_trait_charismatic" -> R.string.heir_trait_charismatic
+        "heir_trait_athletic" -> R.string.heir_trait_athletic
+        "heir_trait_optimist" -> R.string.heir_trait_optimist
+        "heir_trait_prosperous" -> R.string.heir_trait_prosperous
+        "heir_trait_balanced" -> R.string.heir_trait_balanced
+        else -> null
+    }
+
     Card(
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(16.dp))
-            .clickable(onClick = onSelect),
+            .clickable {
+                feedbackManager?.triggerHaptic(view, HapticType.LIGHT_TAP)
+                onSelect()
+            }
+            .semantics { role = Role.Button },
         shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(
-            containerColor = PaperWhite
+            containerColor = if (preview.isPrimaryBeneficiary) CardMintBg else CardAzureBg
         ),
-        border = BorderStroke(1.dp, Hairline),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+        border = BorderStroke(
+            1.2.dp,
+            if (preview.isPrimaryBeneficiary) CardMintBorder else CardAzureBorder
+        ),
+        elevation = CardDefaults.cardElevation(defaultElevation = 3.dp)
     ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(12.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp)
-        ) {
+        Box(modifier = Modifier.fillMaxWidth()) {
+            FadingCardArtwork(
+                drawableName = "img_achievement_family",
+                maxAlpha = 0.20f,
+                scale = 1.12f,
+                leftFadeEndFraction = 0.45f,
+                modifier = Modifier
+                    .align(Alignment.TopEnd)
+                    .size(width = 132.dp, height = 104.dp)
+            )
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(14.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+            // Identity Row: Procedural Avatar + Name/Age + Select CTA
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                // Geometric Monogram Avatar Badge (No faces or emojis)
+                // Procedural Vector Portrait Medallion
                 Box(
                     modifier = Modifier
-                        .size(48.dp)
-                        .clip(RoundedCornerShape(12.dp))
-                        .background(GoldAccent.copy(alpha = 0.16f))
-                        .border(1.dp, GoldAccent.copy(alpha = 0.4f), RoundedCornerShape(12.dp)),
-                    contentAlignment = Alignment.Center
+                        .size(56.dp)
+                        .clip(CircleShape)
+                        .background(SlateNavyCard)
+                        .border(1.5.dp, GoldAccent, CircleShape)
                 ) {
-                    Text(
-                        text = getPersonInitials(heir.name),
-                        style = TabularFigures.copy(
-                            fontSize = 16.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = GoldAccent
-                        )
+                    ProceduralAvatarPortrait(
+                        config = heir.avatarConfig,
+                        age = heir.age,
+                        expression = expression,
+                        modifier = Modifier.fillMaxSize()
                     )
                 }
 
                 // Heir identity
                 Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = heir.name,
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold,
-                        color = InkPrimary,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                    Text(
-                        text = "${stringResource(R.string.format_age, heir.age)} · ${heir.occupation}",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = TealPrimary,
-                        fontWeight = FontWeight.SemiBold,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                    Spacer(modifier = Modifier.height(2.dp))
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
-                        Icon(
-                            imageVector = AppIcons.Relationship,
-                            contentDescription = null,
-                            tint = Color(0xFFE11D48),
-                            modifier = Modifier.size(13.dp)
-                        )
                         Text(
-                            text = stringResource(R.string.heir_relationship_bond, preview.relationshipLevel),
-                            style = MaterialTheme.typography.labelSmall,
-                            fontWeight = FontWeight.SemiBold,
-                            color = InkSecondary
+                            text = heir.name,
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold,
+                            color = OffWhitePrimary,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
                         )
-                        Text(
-                            text = "·",
-                            style = MaterialTheme.typography.labelSmall,
-                            color = InkTertiary
-                        )
-                        Text(
-                            text = "${stringResource(R.string.stat_smarts)} ${heir.stats.smarts}%",
-                            style = TabularFigures.copy(
-                                fontSize = 11.sp,
-                                fontWeight = FontWeight.SemiBold,
-                                color = StatSmarts
+                    }
+
+                    Text(
+                        text = "${stringResource(R.string.format_age, heir.age)} · ${heir.occupation}",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = SteelSecondary,
+                        fontWeight = FontWeight.Medium,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+
+                    Spacer(modifier = Modifier.height(2.dp))
+
+                    // Dominant Trait Pill
+                    dominantTraitRes?.let { traitStringRes ->
+                        Surface(
+                            shape = RoundedCornerShape(6.dp),
+                            color = RoyalIndigo.copy(alpha = 0.22f),
+                            border = BorderStroke(1.dp, RoyalIndigo.copy(alpha = 0.5f))
+                        ) {
+                            Text(
+                                text = stringResource(traitStringRes),
+                                style = MaterialTheme.typography.labelSmall,
+                                fontWeight = FontWeight.Bold,
+                                color = RoyalIndigo,
+                                fontSize = 10.sp,
+                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
                             )
-                        )
+                        }
                     }
                 }
 
-                // Select CTA
+                // Select Heir CTA Button
                 Button(
-                    onClick = onSelect,
+                    onClick = {
+                        feedbackManager?.triggerHaptic(view, HapticType.LIGHT_TAP)
+                        onSelect()
+                    },
                     contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
                     shape = RoundedCornerShape(12.dp),
                     colors = ButtonDefaults.buttonColors(
                         containerColor = GoldAccent,
-                        contentColor = InkPrimary
+                        contentColor = Color.Black
                     ),
                     elevation = ButtonDefaults.buttonElevation(defaultElevation = 2.dp)
                 ) {
@@ -362,11 +420,11 @@ private fun HeirDossierCard(
                         Icon(
                             imageVector = AppIcons.HeirCrown,
                             contentDescription = null,
-                            tint = InkPrimary,
+                            tint = Color.Black,
                             modifier = Modifier.size(14.dp)
                         )
                         Text(
-                            text = stringResource(R.string.btn_choose_heir),
+                            text = stringResource(R.string.btn_choose_heir_action),
                             style = MaterialTheme.typography.labelMedium,
                             fontWeight = FontWeight.Bold
                         )
@@ -374,12 +432,80 @@ private fun HeirDossierCard(
                 }
             }
 
+            // Relationship Bond Bar
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Icon(
+                    imageVector = AppIcons.Relationship,
+                    contentDescription = null,
+                    tint = Color(0xFFE11D48),
+                    modifier = Modifier.size(14.dp)
+                )
+                Text(
+                    text = stringResource(R.string.heir_relationship_bond, preview.relationshipLevel),
+                    style = MaterialTheme.typography.labelSmall,
+                    fontWeight = FontWeight.SemiBold,
+                    color = SteelSecondary,
+                    fontSize = 11.sp,
+                    modifier = Modifier.width(105.dp)
+                )
+                Box(
+                    modifier = Modifier
+                        .weight(1f)
+                        .height(5.dp)
+                        .clip(RoundedCornerShape(3.dp))
+                        .background(SlateNavyMuted)
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxHeight()
+                            .fillMaxWidth((preview.relationshipLevel / 100f).coerceIn(0f, 1f))
+                            .clip(RoundedCornerShape(3.dp))
+                            .background(Color(0xFFE11D48))
+                    )
+                }
+            }
+
+            // Core 4-Stats Micro-Strip
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                HeirStatMicroPill(
+                    name = stringResource(R.string.stat_smarts),
+                    value = heir.stats.smarts,
+                    color = StatSmarts,
+                    modifier = Modifier.weight(1f)
+                )
+                HeirStatMicroPill(
+                    name = stringResource(R.string.stat_health),
+                    value = heir.stats.health,
+                    color = StatHealth,
+                    modifier = Modifier.weight(1f)
+                )
+                HeirStatMicroPill(
+                    name = stringResource(R.string.stat_looks),
+                    value = heir.stats.looks,
+                    color = Color(0xFF8B5CF6),
+                    modifier = Modifier.weight(1f)
+                )
+                HeirStatMicroPill(
+                    name = stringResource(R.string.stat_happiness),
+                    value = heir.stats.happiness,
+                    color = AmberWarning,
+                    modifier = Modifier.weight(1f)
+                )
+            }
+
             // Inheritance Share & Estate Tag Pill
             if (preview.inheritanceCash > 0 || preview.estateSharePercent > 0) {
                 Surface(
                     shape = RoundedCornerShape(10.dp),
                     color = GoldAccent.copy(alpha = 0.12f),
-                    border = BorderStroke(1.dp, GoldAccent.copy(alpha = 0.4f)),
+                    border = BorderStroke(1.dp, GoldAccent.copy(alpha = 0.35f)),
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Row(
@@ -403,27 +529,90 @@ private fun HeirDossierCard(
                                     formatMoney(preview.inheritanceCash, heir.countryCode),
                                     preview.estateSharePercent
                                 ),
-                                style = MaterialTheme.typography.labelMedium,
-                                fontWeight = FontWeight.Bold,
-                                color = InkPrimary
+                                style = TabularFigures.copy(
+                                    fontSize = 11.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = OffWhitePrimary
+                                )
                             )
                         }
 
-                        Surface(
-                            shape = RoundedCornerShape(6.dp),
-                            color = TealPrimary.copy(alpha = 0.15f)
-                        ) {
-                            Text(
-                                text = stringResource(R.string.heir_successor_badge),
-                                style = MaterialTheme.typography.labelSmall,
-                                fontWeight = FontWeight.Bold,
-                                color = TealPrimary,
-                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
-                            )
+                        if (preview.inheritedBusinessesCount > 0) {
+                            Surface(
+                                shape = RoundedCornerShape(6.dp),
+                                color = EmeraldCashSoft,
+                                border = BorderStroke(1.dp, EmeraldCash.copy(alpha = 0.45f))
+                            ) {
+                                Text(
+                                    text = stringResource(R.string.heir_inherited_businesses, preview.inheritedBusinessesCount),
+                                    style = MaterialTheme.typography.labelSmall,
+                                    fontWeight = FontWeight.Bold,
+                                    color = EmeraldCash,
+                                    fontSize = 10.sp,
+                                    modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                                )
+                            }
+                        }
+
+                        if (preview.isPrimaryBeneficiary) {
+                            Surface(
+                                modifier = Modifier.shimmer(),
+                                shape = RoundedCornerShape(6.dp),
+                                color = TealPrimary.copy(alpha = 0.2f),
+                                border = BorderStroke(1.dp, TealPrimary.copy(alpha = 0.5f))
+                            ) {
+                                Text(
+                                    text = stringResource(R.string.heir_successor_badge),
+                                    style = MaterialTheme.typography.labelSmall,
+                                    fontWeight = FontWeight.Bold,
+                                    color = TealPrimary,
+                                    fontSize = 10.sp,
+                                    modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                                )
+                            }
                         }
                     }
                 }
             }
+        }
+        }
+    }
+}
+
+@Composable
+private fun HeirStatMicroPill(
+    name: String,
+    value: Int,
+    color: Color,
+    modifier: Modifier = Modifier
+) {
+    Surface(
+        modifier = modifier,
+        shape = RoundedCornerShape(8.dp),
+        color = SlateNavyCard,
+        border = BorderStroke(1.dp, HairlineBorder)
+    ) {
+        Column(
+            modifier = Modifier.padding(horizontal = 4.dp, vertical = 4.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(1.dp)
+        ) {
+            Text(
+                text = name,
+                style = MaterialTheme.typography.labelSmall,
+                color = SteelSecondary,
+                fontSize = 9.sp,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+            Text(
+                text = "$value%",
+                style = TabularFigures.copy(
+                    fontSize = 11.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = color
+                )
+            )
         }
     }
 }

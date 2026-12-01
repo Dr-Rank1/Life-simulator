@@ -16,6 +16,7 @@ import com.maisha.game.data.local.SettingsRepository
 import com.maisha.game.feedback.FeedbackManager
 import com.maisha.game.notifications.NotificationHelper
 import com.maisha.game.notifications.NotificationScheduler
+import dagger.Lazy
 import dagger.hilt.android.HiltAndroidApp
 import javax.inject.Inject
 import kotlinx.coroutines.CoroutineScope
@@ -27,75 +28,69 @@ import kotlinx.coroutines.launch
 class MaishaApplication : Application(), Configuration.Provider {
 
     @Inject
-    lateinit var feedbackManager: FeedbackManager
+    lateinit var feedbackManager: Lazy<FeedbackManager>
 
     @Inject
-    lateinit var workerFactory: HiltWorkerFactory
+    lateinit var workerFactory: Lazy<HiltWorkerFactory>
 
     @Inject
-    lateinit var notificationScheduler: NotificationScheduler
+    lateinit var notificationScheduler: Lazy<NotificationScheduler>
 
     @Inject
-    lateinit var settingsRepository: SettingsRepository
+    lateinit var settingsRepository: Lazy<SettingsRepository>
 
     @Inject
-    lateinit var eventRepository: EventRepository
+    lateinit var eventRepository: Lazy<EventRepository>
 
     @Inject
-    lateinit var contentPrefetcher: ContentPrefetcher
+    lateinit var contentPrefetcher: Lazy<ContentPrefetcher>
 
     @Inject
-    lateinit var contentCacheScheduler: ContentCacheScheduler
+    lateinit var contentCacheScheduler: Lazy<ContentCacheScheduler>
 
     private val applicationScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
 
     override val workManagerConfiguration: Configuration
         get() = Configuration.Builder()
-            .setWorkerFactory(workerFactory)
+            .setWorkerFactory(workerFactory.get())
             .build()
 
     override fun onCreate() {
         super.onCreate()
-        NotificationHelper.createNotificationChannel(this)
 
-        // AdMob SDK init is deferred off the main thread to avoid cold-start hitching.
+        // Defer SDK, WorkManager, notification channel, and asset preloads off the main thread.
         applicationScope.launch(Dispatchers.IO) {
+            runCatching { NotificationHelper.createNotificationChannel(this@MaishaApplication) }
             runCatching { MobileAds.initialize(this@MaishaApplication) }
+            runCatching { com.google.android.gms.games.PlayGamesSdk.initialize(this@MaishaApplication) }
+            runCatching { contentPrefetcher.get().hydrateFromDisk() }
+            runCatching {
+                val scheduler = contentCacheScheduler.get()
+                scheduler.enqueueStartupRefresh()
+                scheduler.enqueuePeriodicRefresh()
+            }
+            val repo = settingsRepository.get()
+            if (repo.isNotificationsEnabledNow() &&
+                NotificationManagerCompat.from(this@MaishaApplication).areNotificationsEnabled()
+            ) {
+                runCatching { notificationScheduler.get().scheduleDailyReminder() }
+            }
         }
 
         applicationScope.launch(Dispatchers.Default) {
-            runCatching { eventRepository.ensureLoaded() }
-        }
-
-        applicationScope.launch(Dispatchers.IO) {
-            runCatching { contentPrefetcher.hydrateFromDisk() }
-        }
-        runCatching {
-            com.google.android.gms.games.PlayGamesSdk.initialize(this@MaishaApplication)
-        }
-        runCatching {
-            contentCacheScheduler.enqueueStartupRefresh()
-            contentCacheScheduler.enqueuePeriodicRefresh()
+            runCatching { eventRepository.get().ensureLoaded() }
         }
 
         ProcessLifecycleOwner.get().lifecycle.addObserver(object : DefaultLifecycleObserver {
             override fun onDestroy(owner: LifecycleOwner) {
-                feedbackManager.release()
+                feedbackManager.get().release()
             }
         })
-
-        applicationScope.launch {
-            if (settingsRepository.isNotificationsEnabledNow() &&
-                NotificationManagerCompat.from(this@MaishaApplication).areNotificationsEnabled()
-            ) {
-                notificationScheduler.scheduleDailyReminder()
-            }
-        }
     }
 
     @Suppress("DEPRECATION")
     override fun onTerminate() {
-        feedbackManager.release()
+        feedbackManager.get().release()
         super.onTerminate()
     }
 }

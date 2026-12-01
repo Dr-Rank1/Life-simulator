@@ -29,13 +29,13 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.rounded.AutoAwesome
-import androidx.compose.material.icons.rounded.ChildCare
 import androidx.compose.material.icons.rounded.EmojiEvents
 import androidx.compose.material.icons.rounded.Groups
 import androidx.compose.material.icons.rounded.Schedule
 import androidx.compose.material.icons.rounded.School
 import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material.icons.rounded.Storefront
+import androidx.compose.material.icons.rounded.Stroller
 import androidx.compose.material.icons.rounded.Work
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.AlertDialog
@@ -63,6 +63,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -83,6 +84,7 @@ import com.maisha.game.data.JobPool
 import com.maisha.game.data.EconomyScaler
 import com.maisha.game.data.model.Business
 import com.maisha.game.data.model.BusinessIndustry
+import com.maisha.game.data.model.CareerLicense
 import com.maisha.game.data.model.Character
 import com.maisha.game.data.model.ChildhoodAptitude
 import com.maisha.game.data.model.EducationState
@@ -106,6 +108,7 @@ import com.maisha.game.data.model.SchoolPersonAction
 import com.maisha.game.data.model.SchoolRole
 import com.maisha.game.data.model.StudyEffort
 import com.maisha.game.data.model.TalentTraining
+import com.maisha.game.data.model.TradeCertificate
 import com.maisha.game.data.model.HustleType
 import com.maisha.game.data.model.OfficeAction
 import com.maisha.game.data.model.PartTimeJob
@@ -148,6 +151,8 @@ import com.maisha.game.ui.illustrations.EmptyStateIllustration
 import com.maisha.game.ui.illustrations.EmptyStateIllustrationView
 import com.maisha.game.ui.theme.AppIcons
 import com.maisha.game.ui.theme.BorderCardSlate
+import com.maisha.game.ui.theme.CardMintBg
+import com.maisha.game.ui.theme.CardMintBorder
 import com.maisha.game.ui.theme.CoralNegative
 import com.maisha.game.ui.theme.CreamBg
 import com.maisha.game.ui.theme.CreamMuted
@@ -160,6 +165,7 @@ import com.maisha.game.ui.theme.MaishaRadius
 import com.maisha.game.ui.theme.MaishaSpacing
 import com.maisha.game.ui.theme.NavyDeep
 import com.maisha.game.ui.theme.PaperWhite
+import com.maisha.game.ui.theme.RoyalIndigo
 import com.maisha.game.ui.theme.SuccessGreen
 import com.maisha.game.ui.theme.TealPrimary
 import com.maisha.game.util.formatMoney
@@ -171,7 +177,7 @@ private val schoolUiEngine by lazy { EducationEngine(RelocationEngine()) }
 
 private enum class CareerCategory { ALL, WORK, SCHOOL, BUSINESS, POLITICS }
 
-private enum class CareerSheet { NONE, CLASSMATES, CLUBS, UNIVERSITY, FAME, JOBS, JOB_LISTINGS }
+private enum class CareerSheet { NONE, CLASSMATES, CLUBS, UNIVERSITY, FAME, JOBS, JOB_LISTINGS, LICENSES, TRADE_SCHOOL }
 
 private enum class CareerListContentType {
     Banner,
@@ -256,6 +262,10 @@ fun CareerScreen(
     onPivotBusiness: (String, BusinessIndustry) -> Unit = { _, _ -> },
     onRaiseCapital: (String) -> Unit = {},
     onLiquidateBusiness: (String) -> Unit = {},
+    onHireFamilyIntoBusiness: (String, String) -> Unit = { _, _ -> },
+    onTakeLicenseExam: (CareerLicense) -> Unit = {},
+    onEarnAdultSecondaryDiploma: () -> Unit = {},
+    onEarnTradeCertificate: (TradeCertificate) -> Unit = {},
     onStartCampaignRun: (PoliticalOffice, CampaignAgenda, Int) -> Unit = { _, _, _ -> },
     onHoldCampaignRally: () -> Unit = {},
     onFundraiseCampaign: () -> Unit = {},
@@ -282,6 +292,7 @@ fun CareerScreen(
     val raiseCapitalConfirm = rememberConfirmableAction<Business>()
     val liquidateBusinessConfirm = rememberConfirmableAction<Business>()
     var activePivotBusiness by remember { mutableStateOf<Business?>(null) }
+    var activeHireFamilyBusiness by remember { mutableStateOf<Business?>(null) }
     val campaignConfirm = rememberConfirmableAction<PoliticalOffice>()
     val taxPolicyConfirm = rememberConfirmableAction<TaxPolicyType>()
     var selectedOffice by remember { mutableStateOf(PoliticalOffice.MAYOR) }
@@ -455,6 +466,46 @@ fun CareerScreen(
         )
     }
 
+    activeHireFamilyBusiness?.let { biz ->
+        val eligibleAllies = character.family.filter {
+            it.alive && it.age >= BusinessEngine.MIN_BUSINESS_AGE && it.id !in biz.familyEmployeeIds
+        }
+        val hireCost = EconomyScaler.scaleAmount(BusinessEngine.HIRE_FAMILY_BONUS_KENYA, character.countryCode)
+        androidx.compose.material3.AlertDialog(
+            onDismissRequest = { activeHireFamilyBusiness = null },
+            title = { Text(stringResource(R.string.dialog_hire_family_title)) },
+            text = {
+                Column(
+                    modifier = Modifier.verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Text(
+                        stringResource(
+                            R.string.dialog_hire_family_desc,
+                            formatMoney(hireCost, character.countryCode)
+                        )
+                    )
+                    eligibleAllies.forEach { person ->
+                        OutlinedButton(
+                            onClick = {
+                                onHireFamilyIntoBusiness(biz.id, person.id)
+                                activeHireFamilyBusiness = null
+                            },
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Text("${person.name} (${person.age}) · Bond ${person.relationshipLevel}%")
+                        }
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { activeHireFamilyBusiness = null }) {
+                    Text(stringResource(R.string.btn_cancel))
+                }
+            }
+        )
+    }
+
     val campaignInvestment = EconomyScaler.scaleAmount(
         when (selectedOffice) {
             PoliticalOffice.MAYOR -> 50_000
@@ -516,52 +567,107 @@ fun CareerScreen(
 
     val currentJob = character.career.currentJob
     val isRetired = character.career.isRetired
+    val isIncarcerated = character.criminalRecord.currentlyIncarcerated
     val isMilitaryCareer = currentJob?.isMilitary == true
     val showDeploymentBanner = character.career.pendingDeployment || character.career.isDeployed
     val militaryAccent = Color(0xFF556B2F) // olive drab
     val eligibleIds = eligibleJobs.map { it.id }.toSet()
     val canStartBusiness = character.alive &&
         character.age >= BusinessEngine.MIN_BUSINESS_AGE &&
-        !character.criminalRecord.currentlyIncarcerated &&
+        !isIncarcerated &&
         !character.criminalRecord.awaitingTrial &&
         character.businesses.size < BusinessEngine.MAX_BUSINESSES
     val politicsEligible = character.alive &&
         character.age >= PoliticsEngine.MIN_OFFICE_AGE &&
-        !character.criminalRecord.currentlyIncarcerated &&
+        !isIncarcerated &&
         !character.criminalRecord.awaitingTrial
     val resources = LocalContext.current.resources
     val careerEngine = remember { CareerEngine(HealthEngine(), RelocationEngine()) }
     val politicsEngine = remember { PoliticsEngine(FinanceEngine()) }
-    val hireChance = if (!isRetired && currentJob == null && character.alive) {
+    val isActivelyEnrolled = remember(character) {
+        schoolUiEngine.isEnrolled(character) && !isIncarcerated
+    }
+    val canJoinOrManageClubs = remember(character) {
+        schoolUiEngine.isSchoolClubEligible(character)
+    }
+    val canEnrollUni = remember(character.education, character.age, character.stats, character.alive) {
+        schoolUiEngine.canEnrollInUniversity(character)
+    }
+    val showLoan = character.education.studentLoanBalance > 0
+    val showHonors = character.education.stage == SchoolStage.GRADUATED &&
+        character.education.graduationHonors != GraduationHonors.NONE &&
+        character.education.graduationHonors != GraduationHonors.PASS
+    val showGradOffer = character.education.pendingCareerTrackOffer &&
+        character.education.stage == SchoolStage.GRADUATED &&
+        character.career.careerTrack == CareerTrack.NONE &&
+        character.education.universityMajor != null
+    val showUniversityRow = !isIncarcerated && (
+        canEnrollUni ||
+            character.education.stage == SchoolStage.UNIVERSITY ||
+            showLoan ||
+            showHonors ||
+            showGradOffer
+        )
+    val hasAnySchoolContent = isActivelyEnrolled || canJoinOrManageClubs || showUniversityRow
+    val hireChance = if (!isRetired && !isIncarcerated && currentJob == null && character.alive) {
         (careerEngine.hireSuccessChance(character) * 100f).toInt()
     } else {
         null
     }
 
-    var selectedCategory by rememberSaveable { mutableIntStateOf(0) }
-    val category = CareerCategory.entries.getOrElse(selectedCategory) { CareerCategory.ALL }
+    val visibleCategories = remember(character.age, hasAnySchoolContent, isIncarcerated, politicsEligible, character.businesses.size) {
+        if (isIncarcerated) {
+            emptyList()
+        } else {
+            buildList {
+                add(CareerCategory.ALL)
+                add(CareerCategory.WORK)
+                if (hasAnySchoolContent) add(CareerCategory.SCHOOL)
+                if (character.age >= BusinessEngine.MIN_BUSINESS_AGE || character.businesses.isNotEmpty()) {
+                    add(CareerCategory.BUSINESS)
+                }
+                if (politicsEligible ||
+                    character.politics.campaignActiveFor != null ||
+                    character.politics.currentOffice != null ||
+                    character.politics.termsServed > 0
+                ) {
+                    add(CareerCategory.POLITICS)
+                }
+            }
+        }
+    }
+    var selectedCategoryName by rememberSaveable { mutableStateOf(CareerCategory.ALL.name) }
+    val category = visibleCategories.find { it.name == selectedCategoryName } ?: CareerCategory.ALL
     fun show(cat: CareerCategory): Boolean =
         category == CareerCategory.ALL || category == cat
 
     var historyExpanded by rememberSaveable { mutableStateOf(false) }
     var activeCareerSheet by rememberSaveable { mutableStateOf(CareerSheet.NONE) }
 
-    val heroSubtitle = when {
-        isRetired -> stringResource(R.string.career_subtitle_retired)
-        currentJob != null -> stringResource(
-            R.string.career_subtitle_employed,
-            currentJob.title
-        )
-        else -> stringResource(R.string.career_subtitle_open)
+    LaunchedEffect(isIncarcerated, isActivelyEnrolled, canJoinOrManageClubs, showUniversityRow, isRetired) {
+        val valid = when (activeCareerSheet) {
+            CareerSheet.NONE -> true
+            CareerSheet.CLASSMATES -> isActivelyEnrolled
+            CareerSheet.CLUBS -> canJoinOrManageClubs
+            CareerSheet.UNIVERSITY -> showUniversityRow
+            CareerSheet.FAME -> !isIncarcerated && character.age >= CareerEngine.MIN_TALENT_TRAINING_AGE
+            CareerSheet.JOBS -> !isIncarcerated && !isRetired && character.age >= 16
+            CareerSheet.JOB_LISTINGS -> !isIncarcerated && !isRetired && character.age >= 18
+            CareerSheet.LICENSES -> !isIncarcerated && character.age >= CareerEngine.MIN_LICENSE_AGE
+            CareerSheet.TRADE_SCHOOL -> !isIncarcerated && character.age >= EducationEngine.TRADE_ACADEMY_MIN_AGE
+        }
+        if (!valid) activeCareerSheet = CareerSheet.NONE
     }
 
-    val chipLabels = listOf(
-        stringResource(R.string.chip_career_all),
-        stringResource(R.string.chip_career_work),
-        stringResource(R.string.chip_career_school),
-        stringResource(R.string.chip_career_business),
-        stringResource(R.string.chip_career_politics)
-    )
+    val categoryLabels = visibleCategories.map { cat ->
+        when (cat) {
+            CareerCategory.ALL -> stringResource(R.string.chip_career_all)
+            CareerCategory.WORK -> stringResource(R.string.chip_career_work)
+            CareerCategory.SCHOOL -> stringResource(R.string.chip_career_school)
+            CareerCategory.BUSINESS -> stringResource(R.string.chip_career_business)
+            CareerCategory.POLITICS -> stringResource(R.string.chip_career_politics)
+        }
+    }
 
     Column(
         modifier = modifier
@@ -569,6 +675,16 @@ fun CareerScreen(
             .background(CreamBg)
             .padding(horizontal = 12.dp, vertical = 6.dp)
     ) {
+        if (character.age >= 6 && visibleCategories.size > 1) {
+            CategoryFilterChipRow(
+                labels = categoryLabels,
+                selectedIndex = visibleCategories.indexOf(category).coerceAtLeast(0),
+                onSelected = { idx ->
+                    visibleCategories.getOrNull(idx)?.let { selectedCategoryName = it.name }
+                },
+                modifier = Modifier.padding(bottom = 8.dp)
+            )
+        }
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
             contentPadding = PaddingValues(bottom = 20.dp),
@@ -633,7 +749,7 @@ fun CareerScreen(
                                 contentAlignment = Alignment.Center
                             ) {
                                 Icon(
-                                    imageVector = Icons.Rounded.ChildCare,
+                                    imageVector = Icons.Rounded.Stroller,
                                     contentDescription = null,
                                     tint = LifeGreen,
                                     modifier = Modifier.size(32.dp)
@@ -663,73 +779,106 @@ fun CareerScreen(
                         )
                     }
                 }
+            } else if (isIncarcerated) {
+                item(key = "prison_career_notice") {
+                    EmptyStateCard(
+                        illustration = EmptyStateIllustration.ACTIONS,
+                        title = stringResource(R.string.career_prison_suspended_title),
+                        message = stringResource(R.string.career_prison_suspended_desc),
+                        modifier = Modifier.padding(vertical = 8.dp)
+                    )
+                }
             } else {
-                if (show(CareerCategory.SCHOOL)) {
-                    if (character.age in 6..10) {
-                        item(key = "childhood_aptitude") {
-                            ChildhoodAptitudeCard(
-                                character = character,
-                                onExploreAptitude = onExploreChildhoodAptitude
-                            )
+                if (show(CareerCategory.SCHOOL) && hasAnySchoolContent) {
+                    if (isActivelyEnrolled) {
+                        if (character.age in 6..10) {
+                            item(key = "childhood_aptitude") {
+                                ChildhoodAptitudeCard(
+                                    character = character,
+                                    onExploreAptitude = onExploreChildhoodAptitude
+                                )
+                            }
+                        } else if (character.age in 11..14) {
+                            item(key = "school_clique") {
+                                SchoolSocialStandingCard(
+                                    character = character,
+                                    onMingleWithClique = onMingleWithSchoolClique
+                                )
+                            }
+                        } else if (character.age in 15..17) {
+                            item(key = "parental_trust") {
+                                ParentalTrustCurfewCard(
+                                    character = character,
+                                    onRequestCurfew = onRequestCurfewExtension
+                                )
+                            }
                         }
-                    } else if (character.age in 11..14) {
-                        item(key = "school_clique") {
-                            SchoolSocialStandingCard(
-                                character = character,
-                                onMingleWithClique = onMingleWithSchoolClique
-                            )
-                        }
-                    } else if (character.age in 15..17) {
-                        item(key = "parental_trust") {
-                            ParentalTrustCurfewCard(
-                                character = character,
-                                onRequestCurfew = onRequestCurfewExtension
-                            )
-                        }
-                    }
 
-                    item(
-                        key = "education",
-                        contentType = CareerListContentType.Education
-                    ) {
-                        EducationSectionCard(
-                            education = character.education,
-                            countryCode = character.countryCode,
-                            character = character,
-                            onDropOut = { dropOutConfirm.request(Unit) },
-                            onSetStudyEffort = onSetStudyEffort,
-                            onExamPrepChoice = onExamPrepChoice,
-                            onSyncExamSchedule = onSyncExamSchedule,
-                            onTriggerExamFocusCheck = onTriggerExamFocusCheck
-                        )
+                        item(
+                            key = "education",
+                            contentType = CareerListContentType.Education
+                        ) {
+                            EducationSectionCard(
+                                education = character.education,
+                                countryCode = character.countryCode,
+                                character = character,
+                                onDropOut = { dropOutConfirm.request(Unit) },
+                                onSetStudyEffort = onSetStudyEffort,
+                                onExamPrepChoice = onExamPrepChoice,
+                                onSyncExamSchedule = onSyncExamSchedule,
+                                onTriggerExamFocusCheck = onTriggerExamFocusCheck
+                            )
+                        }
+                    } else if (category == CareerCategory.SCHOOL) {
+                        item(
+                            key = "education_credential",
+                            contentType = CareerListContentType.Education
+                        ) {
+                            EducationSectionCard(
+                                education = character.education,
+                                countryCode = character.countryCode,
+                                character = character,
+                                onDropOut = { dropOutConfirm.request(Unit) },
+                                onSetStudyEffort = onSetStudyEffort,
+                                onExamPrepChoice = onExamPrepChoice,
+                                onSyncExamSchedule = onSyncExamSchedule,
+                                onTriggerExamFocusCheck = onTriggerExamFocusCheck
+                            )
+                        }
                     }
 
                     item(key = "drill_school_group") {
                         InsetCardContainer(title = stringResource(R.string.section_school_life)) {
-                            DrillDownRow(
-                                title = stringResource(R.string.section_school_life),
-                                subtitle = "Classmates, Teachers, Bully & Crush",
-                                icon = Icons.Rounded.Groups,
-                                iconTint = TealPrimary,
-                                trailingBadge = if (character.education.schoolPeople.isNotEmpty()) "${character.education.schoolPeople.size}" else null,
-                                insideContainer = true,
-                                onClick = { activeCareerSheet = CareerSheet.CLASSMATES }
-                            )
+                            var hasAbove = false
+                            if (isActivelyEnrolled) {
+                                DrillDownRow(
+                                    title = stringResource(R.string.section_school_life),
+                                    subtitle = "Classmates, Teachers, Bully & Crush",
+                                    icon = Icons.Rounded.Groups,
+                                    iconTint = TealPrimary,
+                                    trailingBadge = if (character.education.schoolPeople.isNotEmpty()) "${character.education.schoolPeople.size}" else null,
+                                    insideContainer = true,
+                                    onClick = { activeCareerSheet = CareerSheet.CLASSMATES }
+                                )
+                                hasAbove = true
+                            }
 
-                            InsetDivider()
+                            if (canJoinOrManageClubs) {
+                                if (hasAbove) InsetDivider()
+                                DrillDownRow(
+                                    title = stringResource(R.string.section_school_clubs),
+                                    subtitle = character.education.schoolClub?.name ?: "Join a club or sports team",
+                                    icon = Icons.Rounded.EmojiEvents,
+                                    iconTint = GoldAccent,
+                                    trailingBadge = if (character.education.schoolClub != null) "Member" else null,
+                                    insideContainer = true,
+                                    onClick = { activeCareerSheet = CareerSheet.CLUBS }
+                                )
+                                hasAbove = true
+                            }
 
-                            DrillDownRow(
-                                title = stringResource(R.string.section_school_clubs),
-                                subtitle = character.education.schoolClub?.name ?: "Join a club or sports team",
-                                icon = Icons.Rounded.EmojiEvents,
-                                iconTint = GoldAccent,
-                                trailingBadge = if (character.education.schoolClub != null) "Member" else null,
-                                insideContainer = true,
-                                onClick = { activeCareerSheet = CareerSheet.CLUBS }
-                            )
-
-                            if (character.age >= 16 || character.education.stage == SchoolStage.UNIVERSITY) {
-                                InsetDivider()
+                            if (showUniversityRow) {
+                                if (hasAbove) InsetDivider()
                                 DrillDownRow(
                                     title = stringResource(R.string.section_university_dashboard),
                                     subtitle = character.education.universityMajor?.courseLabel ?: "Degrees, Tuition & Loans",
@@ -739,35 +888,17 @@ fun CareerScreen(
                                     onClick = { activeCareerSheet = CareerSheet.UNIVERSITY }
                                 )
                             }
-
-                            if (character.age >= 12) {
-                                InsetDivider()
-                                DrillDownRow(
-                                    title = stringResource(R.string.section_fame_talent_hub),
-                                    subtitle = "Training, Gigs & Endorsements",
-                                    icon = Icons.Rounded.Star,
-                                    iconTint = GoldAccent,
-                                    insideContainer = true,
-                                    onClick = { activeCareerSheet = CareerSheet.FAME }
-                                )
-                            }
-
-                            if (careerEngine.canWorkPartTime(character) || (character.alive && character.age >= CareerEngine.MIN_PART_TIME_AGE)) {
-                                InsetDivider()
-                                DrillDownRow(
-                                    title = stringResource(R.string.section_part_time_marketplace),
-                                    subtitle = character.career.activePartTimeJob?.name ?: "Campus jobs & side hustles",
-                                    icon = Icons.Rounded.Work,
-                                    iconTint = TealPrimary,
-                                    insideContainer = true,
-                                    onClick = { activeCareerSheet = CareerSheet.JOBS }
-                                )
-                            }
                         }
                     }
                 }
 
-                if (show(CareerCategory.POLITICS)) {
+                if (show(CareerCategory.POLITICS) &&
+                    (category == CareerCategory.POLITICS ||
+                        politicsEligible ||
+                        character.politics.campaignActiveFor != null ||
+                        character.politics.currentOffice != null ||
+                        character.politics.termsServed > 0)
+                ) {
                     item(
                         key = "politics",
                         contentType = CareerListContentType.Politics
@@ -822,53 +953,101 @@ fun CareerScreen(
                         }
                     }
 
-                    item(key = "drill_work_group") {
-                        val canWorkFullTime = character.age >= 18
-                        val canWorkPartTime = character.age >= 16
-                        InsetCardContainer(title = "Opportunities & Career") {
-                            DrillDownRow(
-                                title = stringResource(R.string.section_job_listings),
-                                subtitle = if (!canWorkFullTime) {
-                                    stringResource(R.string.full_time_locked_age)
-                                } else if (currentJob != null) {
-                                    "Search for new career openings"
-                                } else {
-                                    "Browse positions in ${character.countryCode}"
-                                },
-                                icon = Icons.Rounded.Work,
-                                iconTint = LifeGreen,
-                                enabled = canWorkFullTime,
-                                trailingBadge = if (canWorkFullTime && eligibleJobs.isNotEmpty()) "${eligibleJobs.size} Eligible" else null,
-                                insideContainer = true,
-                                onClick = { if (canWorkFullTime) activeCareerSheet = CareerSheet.JOB_LISTINGS }
-                            )
+                    val showWorkGroupRows = !isRetired ||
+                        character.age >= CareerEngine.MIN_TALENT_TRAINING_AGE ||
+                        character.career.acquiredLicenses.isNotEmpty()
+                    if (showWorkGroupRows) {
+                        item(key = "drill_work_group") {
+                            val canWorkFullTime = character.age >= 18 && !isRetired
+                            val canWorkPartTime = character.age >= 16 && !isRetired
+                            val showLicenseRow = character.age >= CareerEngine.MIN_LICENSE_AGE &&
+                                (!isRetired || character.career.acquiredLicenses.isNotEmpty())
+                            InsetCardContainer(title = "Opportunities & Career") {
+                                var hasWorkRowAbove = false
+                                if (!isRetired) {
+                                    DrillDownRow(
+                                        title = stringResource(R.string.section_job_listings),
+                                        subtitle = if (!canWorkFullTime) {
+                                            stringResource(R.string.full_time_locked_age)
+                                        } else if (currentJob != null) {
+                                            "Search for new career openings"
+                                        } else {
+                                            "Browse positions in ${character.countryCode}"
+                                        },
+                                        icon = Icons.Rounded.Work,
+                                        iconTint = LifeGreen,
+                                        enabled = canWorkFullTime,
+                                        trailingBadge = if (canWorkFullTime && eligibleJobs.isNotEmpty()) {
+                                            pluralStringResource(R.plurals.eligible_jobs_count, eligibleJobs.size, eligibleJobs.size)
+                                        } else null,
+                                        insideContainer = true,
+                                        onClick = { if (canWorkFullTime) activeCareerSheet = CareerSheet.JOB_LISTINGS }
+                                    )
 
-                            InsetDivider()
+                                    InsetDivider()
 
-                            DrillDownRow(
-                                title = stringResource(R.string.section_part_time_marketplace),
-                                subtitle = if (!canWorkPartTime) {
-                                    stringResource(R.string.part_time_locked_age)
-                                } else {
-                                    character.career.activePartTimeJob?.name ?: "Part-time work & freelance side hustles"
-                                },
-                                icon = Icons.Rounded.Storefront,
-                                iconTint = TealPrimary,
-                                enabled = canWorkPartTime,
-                                insideContainer = true,
-                                onClick = { if (canWorkPartTime) activeCareerSheet = CareerSheet.JOBS }
-                            )
+                                    DrillDownRow(
+                                        title = stringResource(R.string.section_part_time_marketplace),
+                                        subtitle = if (!canWorkPartTime) {
+                                            stringResource(R.string.part_time_locked_age)
+                                        } else {
+                                            character.career.activePartTimeJob?.name ?: "Part-time work & freelance side hustles"
+                                        },
+                                        icon = Icons.Rounded.Storefront,
+                                        iconTint = TealPrimary,
+                                        enabled = canWorkPartTime,
+                                        insideContainer = true,
+                                        onClick = { if (canWorkPartTime) activeCareerSheet = CareerSheet.JOBS }
+                                    )
+                                    hasWorkRowAbove = true
+                                }
 
-                            if (character.age >= 12) {
-                                InsetDivider()
-                                DrillDownRow(
-                                    title = stringResource(R.string.section_fame_talent_hub),
-                                    subtitle = "Training, gigs & endorsements",
-                                    icon = Icons.Rounded.Star,
-                                    iconTint = GoldAccent,
-                                    insideContainer = true,
-                                    onClick = { activeCareerSheet = CareerSheet.FAME }
-                                )
+                                if (character.age >= CareerEngine.MIN_TALENT_TRAINING_AGE) {
+                                    if (hasWorkRowAbove) InsetDivider()
+                                    DrillDownRow(
+                                        title = stringResource(R.string.section_fame_talent_hub),
+                                        subtitle = "Training, gigs & endorsements",
+                                        icon = Icons.Rounded.Star,
+                                        iconTint = GoldAccent,
+                                        insideContainer = true,
+                                        onClick = { activeCareerSheet = CareerSheet.FAME }
+                                    )
+                                    hasWorkRowAbove = true
+                                }
+
+                                if (showLicenseRow) {
+                                    if (hasWorkRowAbove) InsetDivider()
+                                    val earnedCount = character.career.acquiredLicenses.size
+                                    DrillDownRow(
+                                        title = stringResource(R.string.section_professional_licenses),
+                                        subtitle = stringResource(R.string.desc_professional_licenses),
+                                        icon = AppIcons.Achievements,
+                                        iconTint = RoyalIndigo,
+                                        trailingBadge = if (earnedCount > 0) "$earnedCount/5" else null,
+                                        insideContainer = true,
+                                        onClick = { activeCareerSheet = CareerSheet.LICENSES }
+                                    )
+                                    hasWorkRowAbove = true
+                                }
+
+                                if (!isRetired && character.age >= EducationEngine.TRADE_ACADEMY_MIN_AGE) {
+                                    if (hasWorkRowAbove) InsetDivider()
+                                    val tradeCount = character.education.tradeCertificates.size
+                                    val gedReady = schoolUiEngine.canEarnAdultSecondaryDiploma(character)
+                                    DrillDownRow(
+                                        title = stringResource(R.string.section_trade_academy),
+                                        subtitle = stringResource(R.string.desc_trade_academy),
+                                        icon = AppIcons.Education,
+                                        iconTint = TealPrimary,
+                                        trailingBadge = when {
+                                            gedReady -> stringResource(R.string.badge_ged_available)
+                                            tradeCount > 0 -> "$tradeCount/${TradeCertificate.entries.size}"
+                                            else -> null
+                                        },
+                                        insideContainer = true,
+                                        onClick = { activeCareerSheet = CareerSheet.TRADE_SCHOOL }
+                                    )
+                                }
                             }
                         }
                     }
@@ -936,6 +1115,11 @@ fun CareerScreen(
                             key = { it.id },
                             contentType = { CareerListContentType.BusinessCard }
                         ) { business ->
+                            val hasHirableAllies = character.family.any {
+                                it.alive &&
+                                    it.age >= BusinessEngine.MIN_BUSINESS_AGE &&
+                                    it.id !in business.familyEmployeeIds
+                            }
                             BusinessProgressionCard(
                                 business = business,
                                 countryCode = character.countryCode,
@@ -944,7 +1128,9 @@ fun CareerScreen(
                                 onPivot = { activePivotBusiness = business },
                                 onRaiseCapital = { raiseCapitalConfirm.request(business) },
                                 onSellBusiness = { sellBusinessConfirm.request(business) },
-                                onLiquidateBusiness = { liquidateBusinessConfirm.request(business) }
+                                onLiquidateBusiness = { liquidateBusinessConfirm.request(business) },
+                                canHireFamily = hasHirableAllies,
+                                onHireFamily = { activeHireFamilyBusiness = it }
                             )
                         }
                     }
@@ -1162,6 +1348,259 @@ fun CareerScreen(
                                         onStartJobInterview(job.id)
                                     }
                                 )
+                            }
+                        }
+                        Spacer(modifier = Modifier.height(24.dp))
+                    }
+                }
+            }
+            CareerSheet.LICENSES -> {
+                ModalBottomSheet(
+                    onDismissRequest = { activeCareerSheet = CareerSheet.NONE },
+                    sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+                    containerColor = PaperWhite,
+                    shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp)
+                ) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(16.dp)
+                            .verticalScroll(rememberScrollState()),
+                        verticalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        Text(
+                            text = stringResource(R.string.section_professional_licenses),
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold
+                        )
+                        Text(
+                            text = stringResource(R.string.desc_professional_licenses),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = InkSecondary
+                        )
+                        CareerLicense.entries.forEach { license ->
+                            val earned = license in character.career.acquiredLicenses
+                            val eligible = careerEngine.canSitLicenseExam(character, license)
+                            val fee = careerEngine.licenseExamFee(character, license)
+                            Surface(
+                                shape = RoundedCornerShape(14.dp),
+                                color = if (earned) CardMintBg else MaterialTheme.colorScheme.surface,
+                                border = BorderStroke(
+                                    1.dp,
+                                    if (earned) CardMintBorder else BorderCardSlate
+                                ),
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(12.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                                ) {
+                                    Column(modifier = Modifier.weight(1f)) {
+                                        Text(
+                                            text = careerEngine.licenseLabel(license),
+                                            style = MaterialTheme.typography.titleSmall,
+                                            fontWeight = FontWeight.Bold,
+                                            color = InkPrimary
+                                        )
+                                        Text(
+                                            text = when (license) {
+                                                CareerLicense.MEDICAL_BOARD -> "Unlocks Chief Surgeon · Req: Medicine/Nursing or Smarts 72+"
+                                                CareerLicense.BAR_EXAM -> "Unlocks Senior Trial Partner · Req: Law or Smarts 70+"
+                                                CareerLicense.ENGINEERING_CHARTER -> "Unlocks Principal Chartered Engineer · Req: Engineering/CS or Smarts 68+"
+                                                CareerLicense.FLIGHT_COMMERCIAL -> "Unlocks Airline Captain · Req: Driver License, Health 65+, Smarts 60+"
+                                                CareerLicense.EXECUTIVE_MBA -> "Unlocks Managing Director · Req: Business, Promotion or Smarts 65+"
+                                            },
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = InkSecondary
+                                        )
+                                    }
+                                    if (earned) {
+                                        Surface(
+                                            shape = RoundedCornerShape(99.dp),
+                                            color = SuccessGreen.copy(alpha = 0.14f)
+                                        ) {
+                                            Text(
+                                                text = stringResource(R.string.badge_license_earned),
+                                                style = MaterialTheme.typography.labelSmall,
+                                                fontWeight = FontWeight.Bold,
+                                                color = SuccessGreen,
+                                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
+                                            )
+                                        }
+                                    } else if (!character.career.isRetired) {
+                                        Button(
+                                            onClick = { onTakeLicenseExam(license) },
+                                            enabled = eligible && character.stats.money >= fee,
+                                            shape = RoundedCornerShape(10.dp),
+                                            colors = ButtonDefaults.buttonColors(containerColor = RoyalIndigo)
+                                        ) {
+                                            Text(
+                                                text = "${stringResource(R.string.btn_sit_license_exam)} (${formatMoney(fee, character.countryCode)})",
+                                                style = MaterialTheme.typography.labelSmall,
+                                                fontWeight = FontWeight.Bold
+                                            )
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                        Spacer(modifier = Modifier.height(24.dp))
+                    }
+                }
+            }
+            CareerSheet.TRADE_SCHOOL -> {
+                ModalBottomSheet(
+                    onDismissRequest = { activeCareerSheet = CareerSheet.NONE },
+                    sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+                    containerColor = PaperWhite,
+                    shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp)
+                ) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(16.dp)
+                            .verticalScroll(rememberScrollState()),
+                        verticalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        Text(
+                            text = stringResource(R.string.section_trade_academy),
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold,
+                            color = InkPrimary
+                        )
+                        Text(
+                            text = stringResource(R.string.desc_trade_academy),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = InkSecondary
+                        )
+
+                        if (character.education.nightSchoolAttendedThisYear) {
+                            Surface(
+                                shape = RoundedCornerShape(10.dp),
+                                color = com.maisha.game.ui.theme.CardHoneyBg,
+                                border = BorderStroke(1.dp, com.maisha.game.ui.theme.CardHoneyBorder),
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                Text(
+                                    text = stringResource(R.string.msg_adult_edu_done_year),
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = GoldAccent,
+                                    fontWeight = FontWeight.SemiBold,
+                                    modifier = Modifier.padding(10.dp)
+                                )
+                            }
+                        }
+
+                        if (schoolUiEngine.canEarnAdultSecondaryDiploma(character) ||
+                            (character.age >= 19 && character.education.stage != SchoolStage.GRADUATED &&
+                                !(character.education.stage == SchoolStage.SECONDARY && character.education.kcseGrade != null))
+                        ) {
+                            val gedCost = schoolUiEngine.adultNightSchoolCost(character.countryCode)
+                            val canEnrollGed = schoolUiEngine.canEarnAdultSecondaryDiploma(character)
+                            Surface(
+                                shape = RoundedCornerShape(14.dp),
+                                color = com.maisha.game.ui.theme.CardAzureBg,
+                                border = BorderStroke(1.dp, com.maisha.game.ui.theme.CardAzureBorder),
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                Column(
+                                    modifier = Modifier.padding(14.dp),
+                                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                                ) {
+                                    Text(
+                                        text = stringResource(R.string.adult_ged_title),
+                                        style = MaterialTheme.typography.titleSmall,
+                                        fontWeight = FontWeight.Bold,
+                                        color = RoyalIndigo
+                                    )
+                                    Text(
+                                        text = stringResource(R.string.adult_ged_desc),
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = InkSecondary
+                                    )
+                                    Button(
+                                        onClick = onEarnAdultSecondaryDiploma,
+                                        enabled = canEnrollGed && character.stats.money >= gedCost,
+                                        shape = RoundedCornerShape(10.dp),
+                                        colors = ButtonDefaults.buttonColors(containerColor = RoyalIndigo),
+                                        modifier = Modifier.fillMaxWidth()
+                                    ) {
+                                        Text(
+                                            text = stringResource(
+                                                R.string.btn_enroll_ged,
+                                                formatMoney(gedCost, character.countryCode)
+                                            ),
+                                            fontWeight = FontWeight.Bold
+                                        )
+                                    }
+                                }
+                            }
+                        }
+
+                        TradeCertificate.entries.forEach { cert ->
+                            val earned = cert in character.education.tradeCertificates
+                            val eligible = schoolUiEngine.canEarnTradeCertificate(character, cert)
+                            val fee = schoolUiEngine.tradeCertificateCost(character, cert)
+                            Surface(
+                                shape = RoundedCornerShape(14.dp),
+                                color = if (earned) CardMintBg else MaterialTheme.colorScheme.surface,
+                                border = BorderStroke(1.dp, if (earned) CardMintBorder else BorderCardSlate),
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(12.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                                ) {
+                                    Column(modifier = Modifier.weight(1f)) {
+                                        Text(
+                                            text = cert.title,
+                                            style = MaterialTheme.typography.titleSmall,
+                                            fontWeight = FontWeight.Bold,
+                                            color = InkPrimary
+                                        )
+                                        Text(
+                                            text = "${cert.unlockedJobTitle} · ${cert.description}",
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = InkSecondary
+                                        )
+                                    }
+                                    if (earned) {
+                                        Surface(
+                                            shape = RoundedCornerShape(99.dp),
+                                            color = SuccessGreen.copy(alpha = 0.14f)
+                                        ) {
+                                            Text(
+                                                text = stringResource(R.string.badge_certified),
+                                                style = MaterialTheme.typography.labelSmall,
+                                                fontWeight = FontWeight.Bold,
+                                                color = SuccessGreen,
+                                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
+                                            )
+                                        }
+                                    } else {
+                                        Button(
+                                            onClick = { onEarnTradeCertificate(cert) },
+                                            enabled = eligible && character.stats.money >= fee,
+                                            shape = RoundedCornerShape(10.dp),
+                                            colors = ButtonDefaults.buttonColors(containerColor = TealPrimary)
+                                        ) {
+                                            Text(
+                                                text = stringResource(
+                                                    R.string.btn_certify_trade,
+                                                    formatMoney(fee, character.countryCode)
+                                                ),
+                                                style = MaterialTheme.typography.labelSmall,
+                                                fontWeight = FontWeight.Bold
+                                            )
+                                        }
+                                    }
+                                }
                             }
                         }
                         Spacer(modifier = Modifier.height(24.dp))
@@ -1498,7 +1937,8 @@ private fun UniversityDashboardCard(
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = MaishaRadius.cardShape,
-        colors = CardDefaults.cardColors(containerColor = PaperWhite)
+        colors = CardDefaults.cardColors(containerColor = com.maisha.game.ui.theme.CardAzureBg),
+        border = BorderStroke(1.dp, com.maisha.game.ui.theme.CardAzureBorder)
     ) {
         Column(modifier = Modifier.padding(14.dp)) {
             Text(
@@ -1688,35 +2128,37 @@ private fun UniversityDashboardCard(
             }
 
             if (showGradOffer) {
-                val track = education.universityMajor!!.careerTrack
-                Spacer(modifier = Modifier.height(10.dp))
-                Text(
-                    text = stringResource(R.string.university_grad_offer_title),
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.SemiBold
-                )
-                Text(
-                    text = stringResource(
-                        R.string.university_grad_offer_body,
-                        education.universityMajor!!.courseLabel,
-                        careerTrackLabel(track)
-                    ),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-                Spacer(modifier = Modifier.height(8.dp))
-                Button(
-                    onClick = { onStartCareerTrack(track) },
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(12.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = TealPrimary)
-                ) {
+                education.universityMajor?.let { gradMajor ->
+                    val track = gradMajor.careerTrack
+                    Spacer(modifier = Modifier.height(10.dp))
                     Text(
-                        stringResource(
-                            R.string.btn_start_grad_track,
-                            careerTrackLabel(track)
-                        )
+                        text = stringResource(R.string.university_grad_offer_title),
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.SemiBold
                     )
+                    Text(
+                        text = stringResource(
+                            R.string.university_grad_offer_body,
+                            gradMajor.courseLabel,
+                            careerTrackLabel(track)
+                        ),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Button(
+                        onClick = { onStartCareerTrack(track) },
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(12.dp),
+                        colors = ButtonDefaults.buttonColors(containerColor = TealPrimary)
+                    ) {
+                        Text(
+                            stringResource(
+                                R.string.btn_start_grad_track,
+                                careerTrackLabel(track)
+                            )
+                        )
+                    }
                 }
             }
 
@@ -2160,14 +2602,9 @@ private fun EducationSectionCard(
     onTriggerExamFocusCheck: (String?, String?) -> Unit = { _, _ -> }
 ) {
     val resources = LocalContext.current.resources
-    val canDropOut = education.stage == SchoolStage.SECONDARY ||
-        education.stage == SchoolStage.UNIVERSITY
-    val showStudyEffort = education.stage == SchoolStage.PRIMARY ||
-        education.stage == SchoolStage.SECONDARY ||
-        education.stage == SchoolStage.UNIVERSITY
-    val studyEffortEnabled = showStudyEffort &&
-        !education.expelled &&
-        education.droppedOutFrom == null
+    val studyEffortEnabled = schoolUiEngine.isEnrolled(character) &&
+        !character.criminalRecord.currentlyIncarcerated
+    val canDropOut = schoolUiEngine.canVoluntarilyDropOut(character)
     val effortOutlook = when (education.plannedStudyEffort) {
         StudyEffort.SLACK -> stringResource(R.string.study_effort_outlook_slack)
         StudyEffort.NORMAL -> stringResource(R.string.study_effort_outlook_normal)
@@ -2290,7 +2727,7 @@ private fun EducationSectionCard(
                                     )
                                     Spacer(modifier = Modifier.height(6.dp))
                                     StatBar(
-                                        type = StatType.HAPPINESS,
+                                        type = StatType.STRESS,
                                         value = education.examStress,
                                         label = stringResource(R.string.label_exam_stress)
                                     )
@@ -2452,13 +2889,11 @@ private fun EducationSectionCard(
                 }
                 Spacer(modifier = Modifier.height(6.dp))
                 Text(
-                    text = EducationFormatter.formatStatus(education, resources, countryCode),
+                    text = EducationFormatter.formatStatus(education, resources, countryCode, character.age),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurface
                 )
-                if (education.gpa > 0f && education.stage != SchoolStage.NONE &&
-                    education.stage != SchoolStage.GRADUATED && !education.expelled
-                ) {
+                if (studyEffortEnabled && education.gpa > 0f) {
                     Spacer(modifier = Modifier.height(4.dp))
                     Text(
                         text = stringResource(R.string.format_gpa, education.gpa),
@@ -2499,10 +2934,7 @@ private fun SchoolLifeSectionCard(
     onServeDetention: () -> Unit,
     onApologizeToPrincipal: () -> Unit
 ) {
-    val enrolled = !character.education.expelled &&
-        (character.education.stage == SchoolStage.PRIMARY ||
-            character.education.stage == SchoolStage.SECONDARY ||
-            character.education.stage == SchoolStage.UNIVERSITY)
+    val enrolled = schoolUiEngine.isEnrolled(character) && !character.criminalRecord.currentlyIncarcerated
     if (!enrolled) return
 
     val available = remember(
@@ -2521,7 +2953,8 @@ private fun SchoolLifeSectionCard(
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = MaishaRadius.cardShape,
-        colors = CardDefaults.cardColors(containerColor = PaperWhite)
+        colors = CardDefaults.cardColors(containerColor = com.maisha.game.ui.theme.CardAzureBg),
+        border = BorderStroke(1.dp, com.maisha.game.ui.theme.CardAzureBorder)
     ) {
         Column(modifier = Modifier.padding(14.dp)) {
             Text(
@@ -3356,9 +3789,9 @@ private fun ChildhoodAptitudeCard(
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = MaishaRadius.cardShape,
-        colors = CardDefaults.cardColors(containerColor = PaperWhite),
+        colors = CardDefaults.cardColors(containerColor = com.maisha.game.ui.theme.CardHoneyBg),
         elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
-        border = androidx.compose.foundation.BorderStroke(1.dp, com.maisha.game.ui.theme.Hairline)
+        border = androidx.compose.foundation.BorderStroke(1.dp, com.maisha.game.ui.theme.CardHoneyBorder)
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Row(
@@ -3476,9 +3909,9 @@ private fun SchoolSocialStandingCard(
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = MaishaRadius.cardShape,
-        colors = CardDefaults.cardColors(containerColor = PaperWhite),
+        colors = CardDefaults.cardColors(containerColor = com.maisha.game.ui.theme.CardHoneyBg),
         elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
-        border = androidx.compose.foundation.BorderStroke(1.dp, com.maisha.game.ui.theme.Hairline)
+        border = androidx.compose.foundation.BorderStroke(1.dp, com.maisha.game.ui.theme.CardHoneyBorder)
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Row(
@@ -3548,9 +3981,9 @@ private fun ParentalTrustCurfewCard(
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = MaishaRadius.cardShape,
-        colors = CardDefaults.cardColors(containerColor = PaperWhite),
+        colors = CardDefaults.cardColors(containerColor = com.maisha.game.ui.theme.CardHoneyBg),
         elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
-        border = androidx.compose.foundation.BorderStroke(1.dp, com.maisha.game.ui.theme.Hairline)
+        border = androidx.compose.foundation.BorderStroke(1.dp, com.maisha.game.ui.theme.CardHoneyBorder)
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Row(
@@ -3633,7 +4066,8 @@ private fun SchoolClubSectionCard(
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = MaishaRadius.cardShape,
-        colors = CardDefaults.cardColors(containerColor = PaperWhite)
+        colors = CardDefaults.cardColors(containerColor = com.maisha.game.ui.theme.CardAzureBg),
+        border = BorderStroke(1.dp, com.maisha.game.ui.theme.CardAzureBorder)
     ) {
         Column(modifier = Modifier.padding(14.dp)) {
             Text(
@@ -4131,7 +4565,8 @@ private fun JobsAndSideHustlesCard(
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 shape = MaishaRadius.cardShape,
-                colors = CardDefaults.cardColors(containerColor = PaperWhite)
+                colors = CardDefaults.cardColors(containerColor = com.maisha.game.ui.theme.CardTealBg),
+                border = BorderStroke(1.dp, com.maisha.game.ui.theme.CardTealBorder)
             ) {
                 Column(
                     modifier = Modifier.padding(16.dp),
@@ -4181,7 +4616,8 @@ private fun FameAndTalentHubCard(
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = MaishaRadius.cardShape,
-        colors = CardDefaults.cardColors(containerColor = PaperWhite)
+        colors = CardDefaults.cardColors(containerColor = com.maisha.game.ui.theme.CardAzureBg),
+        border = BorderStroke(1.dp, com.maisha.game.ui.theme.CardAzureBorder)
     ) {
         Column(
             modifier = Modifier.padding(16.dp),
@@ -4382,7 +4818,8 @@ private fun CareerTrackSectionCard(
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = MaishaRadius.cardShape,
-        colors = CardDefaults.cardColors(containerColor = PaperWhite)
+        colors = CardDefaults.cardColors(containerColor = com.maisha.game.ui.theme.CardAzureBg),
+        border = BorderStroke(1.dp, com.maisha.game.ui.theme.CardAzureBorder)
     ) {
         Column(modifier = Modifier.padding(14.dp)) {
             Text(
@@ -4792,7 +5229,7 @@ private fun WorkplacePersonRow(
                     .height(6.dp)
                     .clip(RoundedCornerShape(4.dp)),
                 color = accent,
-                trackColor = Color.White
+                trackColor = MaterialTheme.colorScheme.surfaceVariant
             )
             Text(
                 text = stringResource(R.string.format_relationship_score, score),
@@ -5193,6 +5630,12 @@ private fun jobIneligibilityReason(character: Character, job: Job): String? {
             R.string.job_ineligible_education,
             formatEducationRequirement(job.minEducation)
         )
+    }
+    if (job.requiredTrade != null && job.requiredTrade !in character.education.tradeCertificates) {
+        return stringResource(R.string.job_ineligible_trade, job.requiredTrade.title)
+    }
+    if (job.requiredLicense != null && job.requiredLicense !in character.career.acquiredLicenses) {
+        return stringResource(R.string.msg_license_ineligible)
     }
     return null
 }

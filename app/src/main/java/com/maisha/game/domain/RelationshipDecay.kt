@@ -8,5 +8,6 @@ import com.maisha.game.data.model.Stats
 data class FamilyYearTickResult(
     val family: List<Person>,
     val decayNotices: List<RelationshipDecayNotice> = emptyList(),
-    val stats: Stats
+    val stats: Stats,
+    val autonomousEvents: List<String> = emptyList()
 )

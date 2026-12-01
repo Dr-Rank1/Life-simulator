@@ -5,6 +5,7 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -47,14 +48,25 @@ import com.maisha.game.ui.illustrations.OnboardingIllustration
 import com.maisha.game.ui.components.MaishaIcon
 import com.maisha.game.ui.illustrations.OnboardingIllustrationView
 import com.maisha.game.ui.theme.AppIcons
+import com.maisha.game.ui.theme.CardAzureBg
+import com.maisha.game.ui.theme.CardAzureBorder
+import com.maisha.game.ui.theme.CardHoneyBg
+import com.maisha.game.ui.theme.CardHoneyBorder
+import com.maisha.game.ui.theme.CardMintBg
+import com.maisha.game.ui.theme.CardMintBorder
+import com.maisha.game.ui.theme.CardTealBg
+import com.maisha.game.ui.theme.CardTealBorder
 import com.maisha.game.ui.theme.CreamBg
+import com.maisha.game.ui.theme.EmeraldCash
 import com.maisha.game.ui.theme.GoldAccent
 import com.maisha.game.ui.theme.InkPrimary
 import com.maisha.game.ui.theme.LifeGreen
 import com.maisha.game.ui.theme.MaishaRadius
 import com.maisha.game.ui.theme.MaishaSpacing
 import com.maisha.game.ui.theme.NavyDeep
+import com.maisha.game.ui.theme.RoyalIndigo
 import com.maisha.game.ui.theme.TealPrimary
+import com.valentinilk.shimmer.shimmer
 import kotlinx.coroutines.launch
 
 private const val SLIDE_COUNT = 5
@@ -134,6 +146,7 @@ fun OnboardingScreen(
                     onClick = onFinish,
                     modifier = Modifier
                         .fillMaxWidth()
+                        .shimmer()
                         .height(52.dp),
                     shape = MaishaRadius.buttonShape,
                     elevation = ButtonDefaults.buttonElevation(
@@ -259,8 +272,9 @@ private fun AgeUpMockup() {
         modifier = Modifier.fillMaxWidth(),
         shape = MaishaRadius.cardShape,
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceVariant
-        )
+            containerColor = CardHoneyBg
+        ),
+        border = BorderStroke(1.dp, CardHoneyBorder)
     ) {
         Column(
             modifier = Modifier
@@ -285,14 +299,14 @@ private fun AgeUpMockup() {
                     .fillMaxWidth()
                     .height(48.dp)
                     .clip(RoundedCornerShape(16.dp))
-                    .background(GoldAccent),
+                    .background(EmeraldCash),
                 contentAlignment = Alignment.Center
             ) {
                 Text(
                     text = stringResource(R.string.btn_age_up),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
-                    color = NavyDeep
+                    color = Color.White
                 )
             }
         }
@@ -335,16 +349,18 @@ private fun ChoicesSlide(pageOffset: Float) {
             modifier = Modifier.fillMaxWidth()
         ) {
             listOf(
-                Triple(R.string.nav_family, AppIcons.NavFamily, TealPrimary),
-                Triple(R.string.nav_career, AppIcons.NavCareer, GoldAccent),
-                Triple(R.string.label_net_worth, AppIcons.Money, GoldAccent)
-            ).forEach { (labelRes, icon, tint) ->
+                Triple(R.string.nav_family, AppIcons.NavFamily, Triple(CardTealBg, CardTealBorder, TealPrimary)),
+                Triple(R.string.nav_career, AppIcons.NavCareer, Triple(CardAzureBg, CardAzureBorder, RoyalIndigo)),
+                Triple(R.string.label_net_worth, AppIcons.Money, Triple(CardMintBg, CardMintBorder, EmeraldCash))
+            ).forEach { (labelRes, icon, styleTriple) ->
+                val (bgColor, borderColor, accentColor) = styleTriple
                 Card(
                     modifier = Modifier.weight(1f),
                     shape = MaishaRadius.buttonShape,
                     colors = CardDefaults.cardColors(
-                        containerColor = MaterialTheme.colorScheme.surfaceVariant
-                    )
+                        containerColor = bgColor
+                    ),
+                    border = BorderStroke(1.dp, borderColor)
                 ) {
                     Column(
                         modifier = Modifier
@@ -361,7 +377,8 @@ private fun ChoicesSlide(pageOffset: Float) {
                         Text(
                             text = stringResource(labelRes),
                             style = MaterialTheme.typography.labelMedium,
-                            color = GoldAccent,
+                            fontWeight = FontWeight.Bold,
+                            color = accentColor,
                             textAlign = TextAlign.Center
                         )
                     }

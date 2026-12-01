@@ -45,6 +45,10 @@ import com.maisha.game.data.model.EducationState
 import com.maisha.game.data.model.SchoolStage
 import com.maisha.game.data.model.StudyEffort
 import com.maisha.game.ui.theme.BorderCardSlate
+import com.maisha.game.ui.theme.CardAzureBg
+import com.maisha.game.ui.theme.CardAzureBorder
+import com.maisha.game.ui.theme.CardHoneyBg
+import com.maisha.game.ui.theme.CardHoneyBorder
 import com.maisha.game.ui.theme.CoralNegative
 import com.maisha.game.ui.theme.CreamBg
 import com.maisha.game.ui.theme.CreamMuted
@@ -98,15 +102,24 @@ fun AcademicDossierCard(
     Card(
         modifier = modifier.fillMaxWidth(),
         shape = RoundedCornerShape(20.dp),
-        colors = CardDefaults.cardColors(containerColor = PaperWhite),
-        border = BorderStroke(1.dp, BorderCardSlate),
+        colors = CardDefaults.cardColors(containerColor = CardAzureBg),
+        border = BorderStroke(1.dp, CardAzureBorder),
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
     ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(16.dp)
-        ) {
+        Box(modifier = Modifier.fillMaxWidth()) {
+            FadingCardArtwork(
+                drawableName = "img_achievement_education",
+                modifier = Modifier
+                    .align(Alignment.TopEnd)
+                    .size(width = 128.dp, height = 96.dp),
+                maxAlpha = 0.22f,
+                scale = 1.15f
+            )
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(16.dp)
+            ) {
             // Header Row: Crest Badge + School Name + GPA Badge
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -187,8 +200,8 @@ fun AcademicDossierCard(
                 Surface(
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(10.dp),
-                    color = CreamMuted,
-                    border = BorderStroke(1.dp, BorderCardSlate)
+                    color = CardHoneyBg,
+                    border = BorderStroke(1.dp, CardHoneyBorder)
                 ) {
                     Row(
                         modifier = Modifier
@@ -306,6 +319,7 @@ fun AcademicDossierCard(
                         )
                     }
                 }
+            }
             }
         }
     }

@@ -154,6 +154,46 @@ class SocialMediaEngineTest {
         )
     }
 
+    @Test
+    fun fameTier_advancesThroughAllFiveTiers() {
+        assertEquals(FameTier.UNKNOWN, engine.fameTierFor(500))
+        assertEquals(FameTier.LOCAL, engine.fameTierFor(1_000))
+        assertEquals(FameTier.LOCAL, engine.fameTierFor(9_999))
+        assertEquals(FameTier.REGIONAL, engine.fameTierFor(10_000))
+        assertEquals(FameTier.REGIONAL, engine.fameTierFor(99_999))
+        assertEquals(FameTier.NATIONAL, engine.fameTierFor(100_000))
+        assertEquals(FameTier.NATIONAL, engine.fameTierFor(999_999))
+        assertEquals(FameTier.GLOBAL, engine.fameTierFor(1_000_000))
+    }
+
+    @Test
+    fun resetYearlyFlags_appliesReputationMomentumAndBurnoutPenalty() {
+        val momentumCreator = accountHolder(looks = 70, smarts = 70).copy(
+            stats = Stats(happiness = 80),
+            socialMedia = SocialMediaState(
+                hasAccount = true,
+                followers = 10_000,
+                reputation = 90,
+                creatorBurnout = 20
+            )
+        )
+        val afterMomentum = engine.resetYearlyFlags(momentumCreator)
+        assertTrue("Followers should grow from word-of-mouth momentum", afterMomentum.socialMedia.followers > 10_000)
+
+        val burnedOutCreator = accountHolder(looks = 70, smarts = 70).copy(
+            stats = Stats(happiness = 80),
+            socialMedia = SocialMediaState(
+                hasAccount = true,
+                followers = 10_000,
+                reputation = 60,
+                creatorBurnout = 85
+            )
+        )
+        val afterBurnout = engine.resetYearlyFlags(burnedOutCreator)
+        assertTrue("Followers should drop from extreme burnout", afterBurnout.socialMedia.followers < 10_000)
+        assertTrue("Happiness should drop from extreme burnout", afterBurnout.stats.happiness < 80)
+    }
+
     private fun accountHolder(looks: Int, smarts: Int) = TestFixtures.character(
         age = 20,
         stats = Stats(looks = looks, smarts = smarts, money = 0),

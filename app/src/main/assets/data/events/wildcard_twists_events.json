@@ -1203,6 +1203,468 @@
           "resultText": "You apologized and rushed on your way. You missed the movie set, but you made your appointment on time."
         }
       ]
+    },
+    {
+      "id": "twist_vintage_scooter_restoration",
+      "minAge": 17,
+      "maxAge": 50,
+      "text": "Behind a mechanic's shed near the {transportMode} stop, you discover a rusted 1970s two-stroke motor scooter under a canvas tarp, available for pocket change.",
+      "weight": 4,
+      "tags": [
+        "general",
+        "positive"
+      ],
+      "choices": [
+        {
+          "label": "Strip the frame, rebuild the carburetor, and repaint it metallic turquoise",
+          "statEffects": {
+            "money": -2000,
+            "smarts": 3,
+            "looks": 3,
+            "happiness": 6
+          },
+          "resultText": "The engine roars to life with a joyful hum! Commuting around the city in vintage style turns heads at every traffic light."
+        },
+        {
+          "label": "Flip the restored scooter online and collect a crisp profit via {moneyApp}",
+          "statEffects": {
+            "money": 4500,
+            "smarts": 2,
+            "happiness": 4
+          },
+          "resultText": "A vintage collector buys it within twenty minutes, sending instant payment straight to your {moneyApp}."
+        },
+        {
+          "label": "Leave the rusted bike where it sits and walk on",
+          "statEffects": {
+            "happiness": 1
+          },
+          "resultText": "You resisted the project, keeping your hands clean and your weekend free from oil stains."
+        }
+      ]
+    },
+    {
+      "id": "twist_injured_hawk_balcony",
+      "minAge": 14,
+      "maxAge": 70,
+      "text": "During {holidayName} celebrations, a dazed, injured juvenile hawk lands on your balcony railing with a damaged wing feather.",
+      "weight": 4,
+      "tags": [
+        "general",
+        "holiday"
+      ],
+      "choices": [
+        {
+          "label": "Carefully wrap it in a towel and call the local wildlife raptor sanctuary",
+          "statEffects": {
+            "karma": 6,
+            "smarts": 2,
+            "happiness": 5
+          },
+          "resultText": "Wildlife vets nurse the majestic bird back to health. Two months later, you watch it soar back into the mountain thermals."
+        },
+        {
+          "label": "Splint the wing yourself and feed it fresh butcher cuts",
+          "statEffects": {
+            "karma": 3,
+            "health": 1,
+            "happiness": 4
+          },
+          "resultText": "The hawk recovers under your care, perching peacefully on your balcony every afternoon before taking flight."
+        },
+        {
+          "label": "Shoo it away gently so your indoor pet does not panic",
+          "statEffects": {
+            "happiness": 1
+          },
+          "resultText": "The hawk rested for an hour before gliding down toward the park trees on its own."
+        }
+      ]
+    },
+    {
+      "id": "twist_plaza_chess_grandmaster_hustle",
+      "minAge": 12,
+      "maxAge": 75,
+      "text": "Outside the bustling {transportMode} station, an unassuming elder in a faded tweed cap sets up three chess boards, inviting all commuters to 3-minute blitz games.",
+      "weight": 4,
+      "tags": [
+        "general"
+      ],
+      "choices": [
+        {
+          "label": "Play a game, wager a friendly match stake on {moneyApp}, and test your tactical opening",
+          "statEffects": {
+            "money": 1500,
+            "smarts": 4,
+            "happiness": 4
+          },
+          "resultText": "You played a brilliant knight sacrifice that made the master gasp and shake your hand in genuine admiration."
+        },
+        {
+          "label": "Absorb the games quietly from the front row of onlookers",
+          "statEffects": {
+            "smarts": 2,
+            "happiness": 2
+          },
+          "resultText": "Studying the veteran's endgame pawn structures gave you a masterclass in patient strategic thinking."
+        },
+        {
+          "label": "Greet them with a cheerful \"{greeting}!\" and buy them a hot roasted coffee",
+          "statEffects": {
+            "karma": 3,
+            "happiness": 3
+          },
+          "resultText": "The old master beamed warmly, sharing tales of international chess olympiads while sipping the hot brew."
+        }
+      ]
+    },
+    {
+      "id": "twist_ancestral_heirloom_seed_vault",
+      "minAge": 20,
+      "maxAge": 75,
+      "text": "Cleaning out an ancestral storage trunk, you discover an airtight wax-sealed glass jar of eighty-year-old heirloom crop seeds carefully labeled by your ancestors.",
+      "weight": 4,
+      "tags": [
+        "general",
+        "positive"
+      ],
+      "choices": [
+        {
+          "label": "Plant the seeds in your backyard garden bed and document their germination",
+          "statEffects": {
+            "health": 2,
+            "smarts": 3,
+            "happiness": 6
+          },
+          "familyRelationshipEffect": 5,
+          "resultText": "Every single heirloom shoot sprouted! The vegetables possess a rich, forgotten flavor that grocery stores can never match."
+        },
+        {
+          "label": "Donate half the seed stock to the national botanical seed bank",
+          "statEffects": {
+            "karma": 8,
+            "smarts": 4,
+            "happiness": 5
+          },
+          "resultText": "Agricultural scientists identify the strain as a drought-resilient heritage variety, praising your family's preservation."
+        },
+        {
+          "label": "Distribute seed envelopes to relatives and neighborhood gardeners",
+          "statEffects": {
+            "karma": 5,
+            "happiness": 5
+          },
+          "familyRelationshipEffect": 8,
+          "resultText": "Dozens of family gardens now bloom with your ancestors' legacy, sharing seeds from harvest to harvest."
+        }
+      ]
+    },
+    {
+      "id": "twist_unclaimed_freight_crate_mystery",
+      "minAge": 22,
+      "maxAge": 65,
+      "text": "A railway freight officer notifies you of an unclaimed wooden shipping crate addressed to your great-uncle that has sat in a bonded customs warehouse for decades.",
+      "weight": 3,
+      "tags": [
+        "general"
+      ],
+      "choices": [
+        {
+          "label": "Pay the clearance fee on {moneyApp} and pry open the wooden crate",
+          "statEffects": {
+            "money": 8500,
+            "smarts": 2,
+            "happiness": 5
+          },
+          "resultText": "Inside you find vintage copper navigation tools, marine compasses, and pristine silver coins worth thousands."
+        },
+        {
+          "label": "Inspect the customs paperwork and donate the historical contents to a maritime museum",
+          "statEffects": {
+            "karma": 7,
+            "smarts": 3,
+            "happiness": 4
+          },
+          "resultText": "The museum puts the collection on public display, engraving your family name on the donor plaque."
+        },
+        {
+          "label": "Decline to pay the storage arrears and let customs auction it off",
+          "statEffects": {
+            "happiness": 1
+          },
+          "resultText": "You decided not to gamble money on an old mystery box. Pragmatic and sensible."
+        }
+      ]
+    },
+    {
+      "id": "twist_backyard_submersible_river_run",
+      "minAge": 18,
+      "maxAge": 60,
+      "text": "An eccentric retired marine engineer in your neighbourhood invites you to co-pilot the maiden test run of their homemade mini-submarine in the city river channel.",
+      "weight": 3,
+      "tags": [
+        "general"
+      ],
+      "choices": [
+        {
+          "label": "Climb through the hatch and dive into the depths",
+          "statEffects": {
+            "health": 1,
+            "smarts": 3,
+            "happiness": 7
+          },
+          "resultText": "Drifting past submerged bridge pilings and schools of river fish at five meters depth was an unforgettable adventure!"
+        },
+        {
+          "label": "Help manage surface communications and safety tethering from the shore",
+          "statEffects": {
+            "smarts": 2,
+            "karma": 3,
+            "happiness": 3
+          },
+          "resultText": "You tracked their telemetry and guided them safely past river ferry routes like a professional mission controller."
+        },
+        {
+          "label": "Politely decline and watch through binoculars from the grassy riverbank",
+          "statEffects": {
+            "happiness": 2
+          },
+          "resultText": "You sipped lemonade safely on dry ground while the bizarre yellow craft sputtered back to the surface."
+        }
+      ]
+    },
+    {
+      "id": "twist_rare_geode_creek_discovery",
+      "minAge": 10,
+      "maxAge": 65,
+      "text": "While walking along a secluded creekbed during a family picnic, you spot an unusually round, heavy volcanic stone resting beneath the clear running water.",
+      "weight": 4,
+      "tags": [
+        "general",
+        "positive"
+      ],
+      "choices": [
+        {
+          "label": "Crack it open cleanly with a geological hammer",
+          "statEffects": {
+            "money": 3500,
+            "smarts": 3,
+            "happiness": 6
+          },
+          "resultText": "The hollow interior sparkles with breathtaking violet amethyst crystals! A local jeweler purchases it eagerly."
+        },
+        {
+          "label": "Keep the sparkling geode as a lucky bookend on your desk",
+          "statEffects": {
+            "happiness": 5,
+            "looks": 1
+          },
+          "resultText": "The purple crystals catch the morning sunlight, filling your room with enchanting lavender reflections."
+        },
+        {
+          "label": "Gift the magical crystal stone to a younger sibling or child",
+          "statEffects": {
+            "karma": 6,
+            "happiness": 6
+          },
+          "familyRelationshipEffect": 8,
+          "resultText": "Their eyes lit up with pure wonder. They show off their 'dragon stone' to everyone they meet."
+        }
+      ]
+    },
+    {
+      "id": "twist_lost_commuter_wallet_good_samaritan",
+      "minAge": 15,
+      "maxAge": 75,
+      "text": "On a crowded morning {transportMode} commute, you notice a thick leather wallet slip beneath the seats, containing cash and urgent family medical documents.",
+      "weight": 5,
+      "tags": [
+        "general",
+        "positive"
+      ],
+      "choices": [
+        {
+          "label": "Track down the owner through their contact card and return everything intact",
+          "statEffects": {
+            "karma": 9,
+            "happiness": 7
+          },
+          "resultText": "The tearful owner hugs you repeatedly. The cash was their elder's clinic fee, and your honesty saved the day."
+        },
+        {
+          "label": "Deposit the wallet with the transit station lost property bureau",
+          "statEffects": {
+            "karma": 5,
+            "happiness": 4
+          },
+          "resultText": "Station officers catalog the wallet and contact the relieved commuter within an hour."
+        },
+        {
+          "label": "Accept the modest finder's reward they insist on sending via {moneyApp}",
+          "statEffects": {
+            "money": 1500,
+            "karma": 4,
+            "happiness": 4
+          },
+          "resultText": "They insisted on sending a token of appreciation via {moneyApp}, blessing your good character."
+        }
+      ]
+    },
+    {
+      "id": "twist_artisan_sourdough_neighborhood_exchange",
+      "minAge": 22,
+      "maxAge": 75,
+      "text": "An elderly neighbor gifts you an active sourdough starter that has been continuously fed in their family for four generations.",
+      "weight": 4,
+      "tags": [
+        "general",
+        "positive"
+      ],
+      "choices": [
+        {
+          "label": "Bake crusty rustic loaves and trade warm bread with neighbors for jam and eggs",
+          "statEffects": {
+            "health": 3,
+            "karma": 6,
+            "happiness": 7
+          },
+          "resultText": "Your kitchen aroma draws neighbors to your porch, turning weekend mornings into a joyful community brunch."
+        },
+        {
+          "label": "Start a small weekend artisan porch bakery and take orders via {moneyApp}",
+          "statEffects": {
+            "money": 3000,
+            "happiness": 4
+          },
+          "resultText": "Neighbours gladly pre-order your fresh sourdough loaves on {moneyApp}, selling out every Saturday morning."
+        },
+        {
+          "label": "Keep the starter alive quietly in the fridge for occasional pizza nights",
+          "statEffects": {
+            "happiness": 3
+          },
+          "resultText": "Your homemade wood-fired style pizzas become a beloved weekend tradition for your household."
+        }
+      ]
+    },
+    {
+      "id": "twist_underpass_mural_crowdfund",
+      "minAge": 16,
+      "maxAge": 55,
+      "text": "A drab, spray-painted concrete underpass near the {transportMode} terminal blights the daily commute. You propose painting a vibrant historical mural.",
+      "weight": 4,
+      "tags": [
+        "general",
+        "positive"
+      ],
+      "choices": [
+        {
+          "label": "Organize local youth artists and crowdfund paint supplies on {moneyApp}",
+          "statEffects": {
+            "karma": 8,
+            "looks": 2,
+            "happiness": 7
+          },
+          "resultText": "Over two sunny weekends, a breathtaking fifty-meter mural celebrating local heritage replaces the gray concrete."
+        },
+        {
+          "label": "Secure formal sponsorship and supplies from the municipal council",
+          "statEffects": {
+            "smarts": 3,
+            "karma": 5,
+            "happiness": 5
+          },
+          "resultText": "The municipal arts council provides protective sealant and scaffolding, commending your civic leadership."
+        },
+        {
+          "label": "Help wash and prime the concrete wall alongside volunteers",
+          "statEffects": {
+            "health": 2,
+            "karma": 4,
+            "happiness": 3
+          },
+          "resultText": "Good, honest physical labor preps the canvas for a magnificent community transformation."
+        }
+      ]
+    },
+    {
+      "id": "twist_brass_telescope_lunar_eclipse",
+      "minAge": 12,
+      "maxAge": 80,
+      "text": "During a total lunar eclipse, you set up a brass astronomical refractor telescope on your terrace, drawing curious glances from passing commuters.",
+      "weight": 4,
+      "tags": [
+        "general",
+        "positive"
+      ],
+      "choices": [
+        {
+          "label": "Invite neighborhood children and families to view the crimson moon and Saturn's rings",
+          "statEffects": {
+            "karma": 7,
+            "smarts": 4,
+            "happiness": 7
+          },
+          "resultText": "Gasps of awe echo across the terrace as kids see Saturn's shimmering rings clearly for the very first time."
+        },
+        {
+          "label": "Capture high-resolution astrophotography through the eyepiece",
+          "statEffects": {
+            "smarts": 4,
+            "looks": 2,
+            "happiness": 5
+          },
+          "resultText": "Your crisp, luminous lunar eclipse photo goes viral across regional astronomy forums."
+        },
+        {
+          "label": "Sip hot spiced tea and contemplate the quiet vastness of the cosmos alone",
+          "statEffects": {
+            "happiness": 5,
+            "health": 1
+          },
+          "resultText": "A sublime sense of cosmic peace and gratitude washed over you beneath the blood-red moon."
+        }
+      ]
+    },
+    {
+      "id": "twist_antique_folk_lute_restoration",
+      "minAge": 15,
+      "maxAge": 70,
+      "text": "At a junk market, you uncover a cracked traditional wooden folk string instrument. You decide to restore its soundboard in time for {holidayName}.",
+      "weight": 4,
+      "tags": [
+        "general",
+        "positive",
+        "holiday"
+      ],
+      "choices": [
+        {
+          "label": "Restring it with silk cords, oil the cedar body, and learn ancient folk melodies",
+          "statEffects": {
+            "smarts": 3,
+            "looks": 2,
+            "happiness": 8
+          },
+          "resultText": "The restored instrument produces a haunting, resonant tone that leaves holiday dinner guests spellbound."
+        },
+        {
+          "label": "Play accompaniment for elders singing traditional carols during {holidayName}",
+          "statEffects": {
+            "karma": 6,
+            "happiness": 7
+          },
+          "familyRelationshipEffect": 8,
+          "resultText": "Generations join hands in song, moved by the authentic folk rhythms ringing through the room."
+        },
+        {
+          "label": "Mount the beautifully restored instrument on your living room wall",
+          "statEffects": {
+            "looks": 2,
+            "happiness": 3
+          },
+          "resultText": "The polished cedar wood and mother-of-pearl inlays add timeless elegance to your home."
+        }
+      ]
     }
   ]
 }

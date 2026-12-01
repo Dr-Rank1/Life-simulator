@@ -103,7 +103,7 @@ object IllustrationCatalog {
         AchievementCategory.FAMILY to raster("achievement_family", "img_achievement_family"),
         AchievementCategory.WEALTH to raster("achievement_wealth", "img_achievement_wealth"),
         AchievementCategory.LONGEVITY to raster("achievement_longevity", "img_achievement_longevity"),
-        AchievementCategory.MISCHIEF to raster("achievement_mischief", "img_achievement_mischief"),
+        AchievementCategory.MISCHIEF to raster("achievement_mischief", "img_icon_crime_fraud"),
         AchievementCategory.WORLDLY to raster("achievement_worldly", "img_achievement_worldly")
     )
 

@@ -7,6 +7,8 @@ import com.maisha.game.data.model.BusinessIndustry
 import com.maisha.game.data.model.Character
 import com.maisha.game.data.model.CompanyStage
 import com.maisha.game.data.model.EconomicClimate
+import com.maisha.game.data.model.TaxPolicyType
+import com.maisha.game.util.clampRelationshipLevel
 import com.maisha.game.util.clampStat
 import com.maisha.game.util.formatMoney
 import java.util.UUID
@@ -320,36 +322,124 @@ class BusinessEngine @Inject constructor(
         )
     }
 
+    /** Cost to onboard a living adult family member or trusted ally into a company leadership role. */
+    fun hireFamilyCost(character: Character): Int =
+        EconomyScaler.scaleAmount(HIRE_FAMILY_BONUS_KENYA, character.countryCode)
+
     /**
-     * Yearly P&L, burn rate, valuation drift from economic climate, stage updates, and employee churn.
+     * Appoints a living adult family member/friend into an executive/advisor role at [businessId],
+     * lifting company morale, product quality, and annual revenue synergy (+5% per ally, up to 3).
+     */
+    fun hireFamilyMember(
+        character: Character,
+        businessId: String,
+        personId: String
+    ): BusinessResult {
+        if (!character.alive) return BusinessResult.Failed(BusinessFailure.INELIGIBLE)
+        val business = character.businesses.find { it.id == businessId }
+            ?: return BusinessResult.Failed(BusinessFailure.NOT_FOUND)
+        if (business.actionDoneThisYear) return BusinessResult.Failed(BusinessFailure.ACTION_ALREADY_DONE)
+        if (business.familyEmployeeIds.size >= MAX_FAMILY_HIRES) {
+            return BusinessResult.Failed(BusinessFailure.CANNOT_RAISE_CAPITAL)
+        }
+        val personIndex = character.family.indexOfFirst { it.id == personId }
+        if (personIndex == -1) return BusinessResult.Failed(BusinessFailure.INELIGIBLE)
+        val person = character.family[personIndex]
+        if (!person.alive || person.age < MIN_BUSINESS_AGE || person.id in business.familyEmployeeIds) {
+            return BusinessResult.Failed(BusinessFailure.INELIGIBLE)
+        }
+        val onboardingCost = hireFamilyCost(character)
+        if (character.stats.money < onboardingCost) {
+            return BusinessResult.Failed(BusinessFailure.INSUFFICIENT_FUNDS)
+        }
+
+        val withCash = financeEngine.applyBusinessInvestment(character, onboardingCost)
+        val updatedPerson = person.copy(
+            occupation = if (person.occupation.isBlank()) "Advisor at ${business.name}" else person.occupation,
+            relationshipLevel = clampRelationshipLevel(person.relationshipLevel + 10),
+            interactedThisYear = true
+        )
+        val updatedFamily = withCash.family.toMutableList().apply { set(personIndex, updatedPerson) }
+        val updatedBiz = business.copy(
+            employeeCount = (business.employeeCount + 1).coerceAtMost(250),
+            teamMorale = (business.teamMorale + 8).coerceIn(0, 100),
+            productQuality = (business.productQuality + 5).coerceIn(0, 100),
+            familyEmployeeIds = business.familyEmployeeIds + person.id,
+            actionDoneThisYear = true
+        )
+        val logText = "Appointed ${person.name} to a leadership role at ${business.name} (+5% team synergy, +10 bond)."
+        val updated = withCash.copy(
+            family = updatedFamily,
+            businesses = withCash.businesses.map { if (it.id == businessId) updatedBiz else it },
+            eventLog = EventLogCap.prepend(withCash.eventLog, logText)
+        )
+        return BusinessResult.Success(
+            character = updated,
+            business = updatedBiz,
+            message = logText,
+            cashDelta = -onboardingCost
+        )
+    }
+
+    /**
+     * Yearly P&L, burn rate, valuation drift from economic climate & tax policy,
+     * family synergy, compliance audits from DoubleLife/Politics exposure, and stage updates.
      */
     fun processBusinessYear(character: Character): Character {
         if (character.businesses.isEmpty()) return character
 
         var money = character.stats.money
         var happiness = character.stats.happiness
+        var politicsState = character.politics
+        val updatedFamily = character.family.toMutableList()
         val climate = character.economicState.climate
         val marketModifier = character.economicState.marketModifier
+        val taxPolicy = character.politics.activeTaxPolicy
+        val doubleLifeRisk = character.doubleLife.activeSecret?.exposureRisk ?: 0
         val updatedBusinesses = mutableListOf<Business>()
         var log = character.eventLog
 
-        val policyMultiplier = EconomyScaler.policyBusinessRevenueMultiplier(
-            character.politics.activeTaxPolicy
-        )
+        val policyMultiplier = EconomyScaler.policyBusinessRevenueMultiplier(taxPolicy)
         for (business in character.businesses) {
-            val annualBurn = calculateAnnualBurn(business, character.countryCode)
-            val profit = (calculateYearlyProfit(business, annualBurn, climate) * policyMultiplier)
+            val activeFamilyCount = business.familyEmployeeIds.count { fid ->
+                updatedFamily.any { it.id == fid && it.alive }
+            }
+            val familySynergy = 1f + (activeFamilyCount.coerceAtMost(MAX_FAMILY_HIRES) * 0.05f)
+            val annualBurn = calculateAnnualBurn(business, character.countryCode, climate)
+            var profit = (calculateYearlyProfit(business, annualBurn, climate) * policyMultiplier * familySynergy)
                 .roundToInt()
+
+            // Cross-domain audit/scandal exposure when running an active secret or embattled office
+            val auditRiskTriggered = (doubleLifeRisk >= 55 && Random.nextFloat() < 0.25f) ||
+                (politicsState.currentOffice != null && politicsState.scandalHeat >= 50 && Random.nextFloat() < 0.30f)
+            var auditNotice: String? = null
+            if (auditRiskTriggered) {
+                val fine = (business.revenue * 0.08f).roundToInt().coerceAtLeast(500)
+                profit -= fine
+                if (politicsState.currentOffice != null) {
+                    politicsState = politicsState.copy(
+                        scandalHeat = (politicsState.scandalHeat + 6).coerceAtMost(100)
+                    )
+                }
+                auditNotice = "Tax and compliance regulators fined ${business.name} ${formatMoney(fine, character.countryCode)} during an audit."
+            }
+
             val playerProfitShare = (profit * (business.equityShare / 100f)).roundToInt()
             money += playerProfitShare
 
-            val valuationDrift = valuationMultiplier(climate, marketModifier)
+            val valuationDrift = valuationMultiplier(climate, marketModifier, taxPolicy)
             val newValuation = (business.valuation * valuationDrift)
                 .roundToInt()
                 .coerceAtLeast(1_000)
-            val revenueDrift = 0.92f + Random.nextFloat() * 0.2f +
+            val climateDemand = when (climate) {
+                EconomicClimate.BOOM -> 0.06f
+                EconomicClimate.STEADY -> 0f
+                EconomicClimate.INFLATION_SURGE -> -0.02f
+                EconomicClimate.RECESSION -> -0.07f
+            }
+            val revenueDrift = 0.92f + Random.nextFloat() * 0.2f + climateDemand +
                 if (profit >= 0) 0.05f else -0.08f
-            val newRevenue = (business.revenue * revenueDrift * policyMultiplier)
+            val newRevenue = (business.revenue * revenueDrift * policyMultiplier * familySynergy)
                 .roundToInt()
                 .coerceAtLeast(500)
             val employeeDelta = Random.nextInt(-2, 4)
@@ -361,6 +451,20 @@ class BusinessEngine @Inject constructor(
                 (business.teamMorale - 7).coerceAtLeast(15)
             }
             val newStage = computeNextStage(newValuation, newRevenue, business.stage, character.countryCode)
+
+            // Drift bonds with hired family allies based on company health
+            if (activeFamilyCount > 0) {
+                val bondDelta = if (profit >= 0) 2 else -2
+                business.familyEmployeeIds.forEach { fid ->
+                    val idx = updatedFamily.indexOfFirst { it.id == fid && it.alive }
+                    if (idx != -1) {
+                        val emp = updatedFamily[idx]
+                        updatedFamily[idx] = emp.copy(
+                            relationshipLevel = clampRelationshipLevel(emp.relationshipLevel + bondDelta)
+                        )
+                    }
+                }
+            }
 
             val updatedBiz = business.copy(
                 valuation = newValuation,
@@ -383,6 +487,9 @@ class BusinessEngine @Inject constructor(
                 log,
                 "${business.name} posted a $profitLabel."
             )
+            if (auditNotice != null) {
+                log = EventLogCap.prepend(log, auditNotice)
+            }
         }
 
         if (money < 0) {
@@ -392,6 +499,8 @@ class BusinessEngine @Inject constructor(
 
         return character.copy(
             businesses = updatedBusinesses,
+            family = updatedFamily,
+            politics = politicsState,
             stats = character.stats.copy(money = money, happiness = happiness),
             eventLog = log
         )
@@ -434,11 +543,21 @@ class BusinessEngine @Inject constructor(
         return character.copy(businesses = updated)
     }
 
-    fun calculateAnnualBurn(business: Business, countryCode: String): Int {
+    fun calculateAnnualBurn(
+        business: Business,
+        countryCode: String,
+        climate: EconomicClimate = EconomicClimate.STEADY
+    ): Int {
         val employeeHeadCost = EconomyScaler.scaleAmount(25_000, countryCode)
         val payroll = business.employeeCount * employeeHeadCost
         val overhead = (business.revenue * 0.35f).roundToInt()
-        return (payroll + overhead).coerceAtLeast(employeeHeadCost)
+        val climateBurnFactor = when (climate) {
+            EconomicClimate.BOOM -> 1.05f
+            EconomicClimate.STEADY -> 1.0f
+            EconomicClimate.INFLATION_SURGE -> 1.18f
+            EconomicClimate.RECESSION -> 0.95f
+        }
+        return ((payroll + overhead) * climateBurnFactor).roundToInt().coerceAtLeast(employeeHeadCost)
     }
 
     private fun computeNextStage(
@@ -480,15 +599,24 @@ class BusinessEngine @Inject constructor(
         return profit + noise
     }
 
-    private fun valuationMultiplier(climate: EconomicClimate, marketModifier: Float): Float {
+    private fun valuationMultiplier(
+        climate: EconomicClimate,
+        marketModifier: Float,
+        policy: TaxPolicyType? = null
+    ): Float {
         val climateBoost = when (climate) {
             EconomicClimate.BOOM -> 1.08f
             EconomicClimate.STEADY -> 1.0f
             EconomicClimate.INFLATION_SURGE -> 0.95f
             EconomicClimate.RECESSION -> 0.88f
         }
+        val policyBoost = when (policy) {
+            TaxPolicyType.TAX_CUTS -> 1.06f
+            TaxPolicyType.WEALTH_TAX -> 0.96f
+            null -> 1.0f
+        }
         val noise = 0.94f + Random.nextFloat() * 0.14f
-        return (climateBoost * marketModifier.coerceIn(0.8f, 1.2f) * noise).coerceIn(0.75f, 1.35f)
+        return (climateBoost * policyBoost * marketModifier.coerceIn(0.8f, 1.2f) * noise).coerceIn(0.72f, 1.40f)
     }
 
     private fun industryRevenueFactor(industry: BusinessIndustry): Float = when (industry) {
@@ -526,6 +654,8 @@ class BusinessEngine @Inject constructor(
         const val INVESTMENT_SMALL_KENYA = 50_000
         const val INVESTMENT_MEDIUM_KENYA = 150_000
         const val INVESTMENT_LARGE_KENYA = 500_000
+        const val MAX_FAMILY_HIRES = 3
+        const val HIRE_FAMILY_BONUS_KENYA = 10_000
         private const val BUSINESS_DEBT_HAPPINESS_PENALTY = 5
     }
 }

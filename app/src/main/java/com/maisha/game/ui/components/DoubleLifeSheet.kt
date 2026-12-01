@@ -46,6 +46,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -59,6 +60,10 @@ import com.maisha.game.data.model.SecretConfrontation
 import com.maisha.game.data.model.SecretIdentity
 import com.maisha.game.data.model.SecretIdentityType
 import com.maisha.game.ui.theme.BorderCardSlate
+import com.maisha.game.ui.theme.CardCoralBg
+import com.maisha.game.ui.theme.CardCoralBorder
+import com.maisha.game.ui.theme.CardHoneyBg
+import com.maisha.game.ui.theme.CardHoneyBorder
 import com.maisha.game.ui.theme.CoralNegative
 import com.maisha.game.ui.theme.DeepSlate
 import com.maisha.game.ui.theme.GoldAccent
@@ -89,7 +94,7 @@ fun DoubleLifeSheet(
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
-        containerColor = PaperWhite
+        containerColor = com.maisha.game.ui.theme.PaperWhite
     ) {
         Column(
             modifier = Modifier
@@ -192,8 +197,13 @@ private fun ActiveSecretStatusCard(
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = PaperWhite),
-        border = BorderStroke(1.5.dp, BorderCardSlate),
+        colors = CardDefaults.cardColors(
+            containerColor = if (secret.exposureRisk >= 75) CardCoralBg else CardHoneyBg
+        ),
+        border = BorderStroke(
+            1.5.dp,
+            if (secret.exposureRisk >= 75) CardCoralBorder else CardHoneyBorder
+        ),
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
     ) {
         Column(
@@ -669,8 +679,8 @@ private fun ConfrontationChoiceCard(
             .clip(RoundedCornerShape(12.dp))
             .clickable(onClick = onClick),
         shape = RoundedCornerShape(12.dp),
-        color = PaperWhite,
-        border = BorderStroke(1.dp, accentColor.copy(alpha = 0.5f))
+        color = lerp(PaperWhite, accentColor, 0.06f),
+        border = BorderStroke(1.dp, accentColor.copy(alpha = 0.45f))
     ) {
         Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
             Text(

@@ -69,6 +69,26 @@ class YearQuestEngineTest {
         assertEquals(54, updated.stats.karma)
         assertTrue(updated.eventLog.first().contains("Year quest complete"))
     }
+
+    @Test
+    fun actionQuestHints_matchesAppropriateActionFamilies() {
+        assertTrue(ActionQuestHints.helpsQuest(YearQuestKind.RAISE_HEALTH, ActionFamily.TREATMENT))
+        assertTrue(ActionQuestHints.helpsQuest(YearQuestKind.RAISE_HEALTH, ActionFamily.LIFESTYLE_WELLNESS))
+        assertTrue(ActionQuestHints.helpsQuest(YearQuestKind.RAISE_HAPPINESS, ActionFamily.LEISURE))
+        assertTrue(ActionQuestHints.helpsQuest(YearQuestKind.EARN_MONEY, ActionFamily.SIDE_HUSTLE))
+        assertTrue(ActionQuestHints.helpsQuest(YearQuestKind.GROW_FOLLOWERS, ActionFamily.SOCIAL_POST))
+        assertTrue(ActionQuestHints.helpsQuest(YearQuestKind.RAISE_SKILL, ActionFamily.SKILL_PRACTICE))
+        assertTrue(ActionQuestHints.helpsQuest(YearQuestKind.STUDY_SMARTS, ActionFamily.STUDY))
+        org.junit.Assert.assertFalse(ActionQuestHints.helpsQuest(YearQuestKind.STAY_OUT_OF_TROUBLE, ActionFamily.CRIME))
+
+        val quests = listOf(
+            YearQuest(YearQuestKind.RAISE_HEALTH, 5, "x"),
+            YearQuest(YearQuestKind.EARN_MONEY, 1000, "y")
+        )
+        assertTrue(ActionQuestHints.anyMatch(quests, ActionFamily.TREATMENT))
+        assertTrue(ActionQuestHints.anyMatch(quests, ActionFamily.SIDE_HUSTLE))
+        org.junit.Assert.assertFalse(ActionQuestHints.anyMatch(quests, ActionFamily.CRIME))
+    }
 }
 
 class DynastyScoreTest {

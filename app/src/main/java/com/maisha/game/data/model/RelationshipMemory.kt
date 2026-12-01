@@ -16,7 +16,11 @@ enum class MilestoneKind {
     SET_UP_ON_DATE,
     LEGACY_CONTINUED,
     /** Applied to heirs excluded from a custom will (inheritance feud). */
-    GRUDGE
+    GRUDGE,
+    /** Autonomous NPC career advancement or promotion. */
+    CAREER_MILESTONE,
+    /** Autonomous NPC venture/business launch. */
+    VENTURE_LAUNCHED
 }
 
 /**

@@ -23,8 +23,10 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.maisha.game.R
+import com.maisha.game.ui.theme.CardHoneyBg
+import com.maisha.game.ui.theme.CardHoneyBorder
 import com.maisha.game.ui.theme.GoldAccent
-import com.maisha.game.ui.theme.TealPrimary
+import com.maisha.game.ui.theme.OffWhitePrimary
 
 @Composable
 fun DismissibleTipCard(
@@ -34,11 +36,11 @@ fun DismissibleTipCard(
 ) {
     Card(
         modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(12.dp),
+        shape = RoundedCornerShape(14.dp),
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.85f)
+            containerColor = CardHoneyBg
         ),
-        border = BorderStroke(1.dp, TealPrimary.copy(alpha = 0.35f))
+        border = BorderStroke(1.dp, CardHoneyBorder)
     ) {
         Row(
             modifier = Modifier
@@ -50,7 +52,7 @@ fun DismissibleTipCard(
             Text(
                 text = text,
                 style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                color = OffWhitePrimary.copy(alpha = 0.85f),
                 modifier = Modifier.weight(1f),
                 maxLines = 4,
                 overflow = TextOverflow.Ellipsis

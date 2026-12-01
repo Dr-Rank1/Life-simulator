@@ -721,6 +721,34 @@ class HealthEngine @Inject constructor() {
         }
     }
 
+    enum class VitalityTier {
+        PEAK,
+        STABLE,
+        COMPROMISED,
+        CRITICAL
+    }
+
+    fun getVitalityTier(health: Int): VitalityTier = when {
+        health >= 80 -> VitalityTier.PEAK
+        health >= 50 -> VitalityTier.STABLE
+        health >= 30 -> VitalityTier.COMPROMISED
+        else -> VitalityTier.CRITICAL
+    }
+
+    fun expectedAnnualDrain(condition: HealthCondition): Int {
+        if (condition.isChronic && condition.treated) return CHRONIC_MANAGED_DRAIN
+        return when (condition.severity) {
+            1 -> 3
+            2 -> 6
+            else -> 9
+        }
+    }
+
+    fun totalAnnualDrain(character: Character): Int {
+        val draining = character.activeConditions.filter { !it.treated || (it.isChronic && it.treated) }
+        return draining.sumOf { expectedAnnualDrain(it) }
+    }
+
     companion object {
         const val HEALTH_TAG = "health"
         const val CRIME_TAG = "crime"

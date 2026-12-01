@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -35,6 +36,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.res.stringResource
@@ -52,7 +54,9 @@ import com.maisha.game.ui.components.CountryFlag
 import com.maisha.game.ui.components.EmptyStateCard
 import com.maisha.game.ui.components.PersonAvatar
 import com.maisha.game.ui.illustrations.EmptyStateIllustration
+import com.maisha.game.ui.theme.CreamBg
 import com.maisha.game.ui.theme.GoldAccent
+import com.maisha.game.ui.theme.HeroForestStart
 import com.maisha.game.ui.theme.TealPrimary
 
 /**
@@ -72,13 +76,15 @@ fun AncestryScreen(
 
     Scaffold(
         modifier = modifier.fillMaxSize(),
+        containerColor = CreamBg,
         topBar = {
             TopAppBar(
                 title = {
                     Text(
                         text = stringResource(R.string.screen_family_heritage),
                         maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
+                        overflow = TextOverflow.Ellipsis,
+                        fontWeight = FontWeight.Bold
                     )
                 },
                 navigationIcon = {
@@ -90,8 +96,9 @@ fun AncestryScreen(
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.surface,
-                    titleContentColor = MaterialTheme.colorScheme.onSurface
+                    containerColor = HeroForestStart,
+                    titleContentColor = Color.White,
+                    navigationIconContentColor = Color.White
                 )
             )
         }
@@ -144,7 +151,7 @@ fun AncestryScreen(
                     }
                 }
 
-                items(sortedAncestors, key = { "${it.generationNumber}-${it.characterName}" }) { entry ->
+                itemsIndexed(sortedAncestors, key = { idx, entry -> "${entry.generationNumber}-${entry.characterName}-$idx" }) { _, entry ->
                     AncestorTimelineCard(entry = entry)
                     TimelineConnector()
                 }

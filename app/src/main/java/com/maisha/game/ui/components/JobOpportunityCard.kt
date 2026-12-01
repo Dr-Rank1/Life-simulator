@@ -15,7 +15,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.ArrowForward
+import androidx.compose.material.icons.automirrored.rounded.ArrowForward
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.Work
@@ -44,10 +44,13 @@ import com.maisha.game.data.model.Character
 import com.maisha.game.data.model.Job
 import com.maisha.game.data.model.SchoolStage
 import com.maisha.game.ui.theme.BorderCardSlate
+import com.maisha.game.ui.theme.CardAzureBg
+import com.maisha.game.ui.theme.CardAzureBorder
 import com.maisha.game.ui.theme.CoralNegative
 import com.maisha.game.ui.theme.CreamBg
 import com.maisha.game.ui.theme.CreamMuted
 import com.maisha.game.ui.theme.GoldAccent
+import com.maisha.game.ui.theme.HeroForestStart
 import com.maisha.game.ui.theme.InkPrimary
 import com.maisha.game.ui.theme.InkSecondary
 import com.maisha.game.ui.theme.InkTertiary
@@ -90,15 +93,29 @@ fun JobOpportunityCard(
             .fillMaxWidth()
             .alpha(if (isEligible) 1f else 0.72f),
         shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = PaperWhite),
-        border = BorderStroke(1.dp, if (isEligible) BorderCardSlate else BorderCardSlate.copy(alpha = 0.5f)),
+        colors = CardDefaults.cardColors(
+            containerColor = if (isEligible) CardAzureBg else Color(0xFFF6F2EA)
+        ),
+        border = BorderStroke(
+            1.dp,
+            if (isEligible) CardAzureBorder else BorderCardSlate.copy(alpha = 0.55f)
+        ),
         elevation = CardDefaults.cardElevation(defaultElevation = if (isEligible) 2.dp else 0.dp)
     ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(14.dp)
-        ) {
+        Box(modifier = Modifier.fillMaxWidth()) {
+            FadingCardArtwork(
+                drawableName = if (job.isMilitary) "img_achievement_career" else "img_nav_career",
+                modifier = Modifier
+                    .align(Alignment.TopEnd)
+                    .size(width = 112.dp, height = 86.dp),
+                maxAlpha = if (isEligible) 0.22f else 0.10f,
+                scale = 1.12f
+            )
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(14.dp)
+            ) {
             // Header Row: Illustration + Job Title + Level Badge
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -241,7 +258,7 @@ fun JobOpportunityCard(
                     .height(42.dp),
                 shape = RoundedCornerShape(10.dp),
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = TealPrimary,
+                    containerColor = HeroForestStart,
                     disabledContainerColor = CreamMuted
                 )
             ) {
@@ -257,13 +274,14 @@ fun JobOpportunityCard(
                     )
                     if (isEligible) {
                         Icon(
-                            imageVector = Icons.Rounded.ArrowForward,
+                            imageVector = Icons.AutoMirrored.Rounded.ArrowForward,
                             contentDescription = null,
                             tint = Color.White,
                             modifier = Modifier.size(16.dp)
                         )
                     }
                 }
+            }
             }
         }
     }

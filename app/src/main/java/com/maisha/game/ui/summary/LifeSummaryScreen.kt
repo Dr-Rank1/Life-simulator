@@ -8,6 +8,7 @@ import androidx.compose.animation.slideInVertically
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -74,15 +75,21 @@ import com.maisha.game.data.model.Gender
 import com.maisha.game.data.model.IllustrationRef
 import com.maisha.game.data.model.Stats
 import com.maisha.game.data.model.ageStageFor
+import com.maisha.game.domain.LifeArchetypeEngine
 import com.maisha.game.domain.LifeRibbon
+import com.maisha.game.feedback.HapticType
+import com.maisha.game.ui.avatar.ProceduralAvatarPortrait
 import com.maisha.game.ui.components.AdaptiveBannerAd
 import com.maisha.game.ui.components.AppLoadingIndicator
+import com.maisha.game.ui.components.CardArtworkCatalog
 import com.maisha.game.ui.components.CountryFlag
 import com.maisha.game.ui.components.DismissibleTipCard
+import com.maisha.game.ui.components.FadingCardArtwork
 import com.maisha.game.ui.components.IllustrationImage
 import com.maisha.game.ui.components.StatBar
 import com.maisha.game.ui.components.StatType
 import com.maisha.game.ui.components.getPersonInitials
+import com.maisha.game.ui.feedback.LocalFeedbackManager
 import com.maisha.game.ui.legacy.AncestryTimelinePreview
 import com.maisha.game.ui.share.ShareAchievementBadge
 import com.maisha.game.ui.share.ShareCardComposable
@@ -90,6 +97,10 @@ import com.maisha.game.ui.share.ShareCardData
 import com.maisha.game.ui.share.ShareCardDimensions
 import com.maisha.game.ui.theme.AmberWarning
 import com.maisha.game.ui.theme.AppIcons
+import com.maisha.game.ui.theme.CardAzureBg
+import com.maisha.game.ui.theme.CardAzureBorder
+import com.maisha.game.ui.theme.CardLavenderBg
+import com.maisha.game.ui.theme.CardLavenderBorder
 import com.maisha.game.ui.theme.CrimsonDanger
 import com.maisha.game.ui.theme.EmeraldCash
 import com.maisha.game.ui.theme.GoldAccent
@@ -104,6 +115,12 @@ import com.maisha.game.ui.theme.SlateNavyMuted
 import com.maisha.game.ui.theme.SteelSecondary
 import com.maisha.game.ui.theme.SteelTertiary
 import com.maisha.game.ui.theme.TabularFigures
+import androidx.compose.material.icons.rounded.ChevronRight
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
+import com.maisha.game.data.model.Expression
 import com.maisha.game.util.ComposableToImage
 import com.maisha.game.util.ShareIntentHelper
 import com.maisha.game.util.formatMoney
@@ -155,6 +172,8 @@ fun LifeSummaryScreen(
 
     val character = uiState.character ?: return
     val context = LocalContext.current
+    val view = LocalView.current
+    val feedbackManager = runCatching { LocalFeedbackManager.current }.getOrNull()
     val scope = rememberCoroutineScope()
     val scrollState = rememberScrollState()
     val shareCardData = uiState.shareCardData
@@ -235,38 +254,82 @@ fun LifeSummaryScreen(
                     )
                 }
 
-                // -- 1. Eligible Heirs Banner --------------------------------
+                // -- 1. Eligible Heirs Banner (Dramatic Commemorative Dynasty Banner) --
                 if (uiState.eligibleHeirs.isNotEmpty()) {
                     CascadeCard(visible = cascadeVisible, index = 1) {
-                        Button(
-                            onClick = onContinueLegacy,
+                        Card(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .height(52.dp),
-                            shape = RoundedCornerShape(12.dp),
-                            colors = ButtonDefaults.buttonColors(
-                                containerColor = GoldAccent,
-                                contentColor = ObsidianBg
-                            ),
-                            elevation = ButtonDefaults.buttonElevation(defaultElevation = 4.dp)
+                                .clip(RoundedCornerShape(16.dp))
+                                .clickable {
+                                    feedbackManager?.triggerHaptic(view, HapticType.LIGHT_TAP)
+                                    onContinueLegacy()
+                                }
+                                .semantics { role = Role.Button },
+                            shape = RoundedCornerShape(16.dp),
+                            colors = CardDefaults.cardColors(containerColor = SlateNavyElevated),
+                            border = BorderStroke(1.5.dp, GoldAccent),
+                            elevation = CardDefaults.cardElevation(defaultElevation = 5.dp)
                         ) {
                             Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(14.dp),
                                 verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                horizontalArrangement = Arrangement.spacedBy(12.dp)
                             ) {
+                                Box(
+                                    modifier = Modifier
+                                        .size(46.dp)
+                                        .clip(CircleShape)
+                                        .background(GoldAccent.copy(alpha = 0.18f))
+                                        .border(1.dp, GoldAccent.copy(alpha = 0.45f), CircleShape),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Icon(
+                                        imageVector = AppIcons.HeirCrown,
+                                        contentDescription = null,
+                                        tint = GoldAccent,
+                                        modifier = Modifier.size(24.dp)
+                                    )
+                                }
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Row(
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                    ) {
+                                        Text(
+                                            text = stringResource(R.string.btn_continue_as_heir_banner),
+                                            style = MaterialTheme.typography.titleMedium,
+                                            fontWeight = FontWeight.Bold,
+                                            color = GoldAccent
+                                        )
+                                        Surface(
+                                            shape = RoundedCornerShape(6.dp),
+                                            color = GoldAccent.copy(alpha = 0.22f)
+                                        ) {
+                                            Text(
+                                                text = "${uiState.eligibleHeirs.size}",
+                                                style = TabularFigures.copy(
+                                                    fontSize = 11.sp,
+                                                    fontWeight = FontWeight.Bold,
+                                                    color = GoldAccent
+                                                ),
+                                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                                            )
+                                        }
+                                    }
+                                    Text(
+                                        text = stringResource(R.string.monument_continue_heir_prompt),
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = SteelSecondary
+                                    )
+                                }
                                 Icon(
-                                    imageVector = AppIcons.HeirCrown,
+                                    imageVector = Icons.Rounded.ChevronRight,
                                     contentDescription = null,
-                                    tint = ObsidianBg,
-                                    modifier = Modifier.size(20.dp)
-                                )
-                                Text(
-                                    text = stringResource(
-                                        R.string.btn_continue_as_heir_count,
-                                        uiState.eligibleHeirs.size
-                                    ),
-                                    style = MaterialTheme.typography.titleMedium,
-                                    fontWeight = FontWeight.Bold
+                                    tint = GoldAccent,
+                                    modifier = Modifier.size(22.dp)
                                 )
                             }
                         }
@@ -684,6 +747,7 @@ private fun SharePreviewDialog(
  * Features a high-contrast silk sash life ribbon banner, face-free monogram medallion,
  * cause-of-death plaque, and 4 highlight milestone chips.
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun MemorialHeader(
     character: Character,
@@ -724,13 +788,13 @@ private fun MemorialHeader(
     val col1 = Color(ribbon.primaryColorHex)
     val col2 = Color(ribbon.secondaryColorHex)
 
-    // Dignified Dark Commemorative Monument Card
+    // Dignified Commemorative Monument Card (Arched Monument Silhouette)
     Card(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp, bottomStart = 16.dp, bottomEnd = 16.dp),
-        colors = CardDefaults.cardColors(containerColor = SlateNavyCard),
-        border = BorderStroke(1.dp, HairlineBorder),
-        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
+        shape = RoundedCornerShape(topStart = 44.dp, topEnd = 44.dp, bottomStart = 16.dp, bottomEnd = 16.dp),
+        colors = CardDefaults.cardColors(containerColor = CardLavenderBg),
+        border = BorderStroke(1.5.dp, CardLavenderBorder),
+        elevation = CardDefaults.cardElevation(defaultElevation = 6.dp)
     ) {
         // High-contrast Silk Sash Life Ribbon Banner at Monument Crest
         Box(
@@ -766,22 +830,20 @@ private fun MemorialHeader(
                 .padding(horizontal = 16.dp, vertical = 18.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            // Face-Free Geometric Monogram Avatar Medallion
+            // Dignified Commemorative Portrait Medallion
             Box(
                 modifier = Modifier
-                    .size(68.dp)
+                    .size(76.dp)
                     .clip(CircleShape)
                     .background(SlateNavyElevated)
                     .border(2.dp, GoldAccent, CircleShape),
                 contentAlignment = Alignment.Center
             ) {
-                Text(
-                    text = getPersonInitials(character.name),
-                    style = TabularFigures.copy(
-                        fontSize = 24.sp,
-                        fontWeight = FontWeight.ExtraBold,
-                        color = GoldAccent
-                    )
+                ProceduralAvatarPortrait(
+                    config = character.avatarConfig,
+                    age = character.age,
+                    expression = Expression.NEUTRAL,
+                    modifier = Modifier.fillMaxSize()
                 )
             }
 
@@ -798,11 +860,11 @@ private fun MemorialHeader(
             Spacer(modifier = Modifier.height(6.dp))
 
             Text(
-                text = stringResource(R.string.section_memorial).uppercase(),
+                text = stringResource(R.string.monument_in_loving_memory).uppercase(),
                 style = MaterialTheme.typography.labelSmall,
                 color = GoldAccent,
                 fontWeight = FontWeight.ExtraBold,
-                letterSpacing = 1.2.sp
+                letterSpacing = 1.5.sp
             )
 
             Spacer(modifier = Modifier.height(6.dp))
@@ -859,6 +921,14 @@ private fun MemorialHeader(
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     Text(
+                        text = stringResource(R.string.monument_cause_of_death_label).uppercase(),
+                        style = MaterialTheme.typography.labelSmall,
+                        fontWeight = FontWeight.Bold,
+                        color = CrimsonDanger,
+                        letterSpacing = 0.8.sp
+                    )
+                    Spacer(modifier = Modifier.height(2.dp))
+                    Text(
                         text = deathCauseLabel,
                         style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.Bold,
@@ -914,6 +984,61 @@ private fun MemorialHeader(
                 }
             }
 
+            // Standout Life Highlights Section
+            val highlights = remember(character, netWorth) {
+                LifeArchetypeEngine.resolveMonumentHighlights(character, netWorth)
+            }
+            if (highlights.isNotEmpty()) {
+                Spacer(modifier = Modifier.height(12.dp))
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    Text(
+                        text = stringResource(R.string.monument_life_highlights_label).uppercase(),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = GoldAccent,
+                        fontWeight = FontWeight.Bold,
+                        letterSpacing = 1.sp
+                    )
+                    FlowRow(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.Center,
+                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        highlights.take(4).forEach { key ->
+                            Surface(
+                                shape = RoundedCornerShape(8.dp),
+                                color = SlateNavyElevated,
+                                border = BorderStroke(1.dp, GoldAccent.copy(alpha = 0.35f)),
+                                modifier = Modifier.padding(horizontal = 2.dp)
+                            ) {
+                                Row(
+                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(4.dp)
+                                ) {
+                                    Icon(
+                                        imageVector = resolveMonumentHighlightIcon(key),
+                                        contentDescription = null,
+                                        tint = GoldAccent,
+                                        modifier = Modifier.size(13.dp)
+                                    )
+                                    Text(
+                                        text = stringResource(resolveMonumentHighlightRes(key)),
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = OffWhitePrimary,
+                                        fontSize = 11.sp,
+                                        fontWeight = FontWeight.SemiBold
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
             Spacer(modifier = Modifier.height(14.dp))
 
             // 4 Highlight Milestone Chips (Net Worth, Pinnacle Career, Family, Legacy Ribbon)
@@ -952,6 +1077,28 @@ private fun MemorialHeader(
             }
         }
     }
+}
+
+private fun resolveMonumentHighlightRes(key: String): Int = when (key) {
+    "monument_highlight_wealth_millionaire" -> R.string.monument_highlight_wealth_millionaire
+    "monument_highlight_wealth_prosperous" -> R.string.monument_highlight_wealth_prosperous
+    "monument_highlight_graduated" -> R.string.monument_highlight_graduated
+    "monument_highlight_career_pinnacle" -> R.string.monument_highlight_career_pinnacle
+    "monument_highlight_career_promotions" -> R.string.monument_highlight_career_promotions
+    "monument_highlight_family_large" -> R.string.monument_highlight_family_large
+    "monument_highlight_family_parent" -> R.string.monument_highlight_family_parent
+    "monument_highlight_public_servant" -> R.string.monument_highlight_public_servant
+    "monument_highlight_virtuous" -> R.string.monument_highlight_virtuous
+    else -> R.string.monument_highlight_virtuous
+}
+
+private fun resolveMonumentHighlightIcon(key: String): ImageVector = when (key) {
+    "monument_highlight_wealth_millionaire", "monument_highlight_wealth_prosperous" -> AppIcons.Money
+    "monument_highlight_graduated" -> AppIcons.Exam
+    "monument_highlight_career_pinnacle", "monument_highlight_career_promotions" -> AppIcons.Career
+    "monument_highlight_family_large", "monument_highlight_family_parent" -> AppIcons.Family
+    "monument_highlight_public_servant" -> AppIcons.VoteBallot
+    else -> AppIcons.Achievements
 }
 
 @Composable
@@ -1009,23 +1156,34 @@ private fun SummarySectionCard(
 ) {
     Card(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(12.dp),
-        colors = CardDefaults.cardColors(containerColor = SlateNavyCard),
-        border = BorderStroke(1.dp, HairlineBorder),
+        shape = RoundedCornerShape(14.dp),
+        colors = CardDefaults.cardColors(containerColor = CardAzureBg),
+        border = BorderStroke(1.dp, CardAzureBorder),
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
     ) {
-        Column(
-            modifier = Modifier.padding(14.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp)
-        ) {
-            Text(
-                text = title.uppercase(),
-                style = MaterialTheme.typography.labelSmall,
-                fontWeight = FontWeight.Bold,
-                color = RoyalIndigo,
-                letterSpacing = 1.sp
+        Box(modifier = Modifier.fillMaxWidth()) {
+            FadingCardArtwork(
+                drawableName = CardArtworkCatalog.forActionTopic(title),
+                maxAlpha = 0.16f,
+                scale = 1.12f,
+                leftFadeEndFraction = 0.45f,
+                modifier = Modifier
+                    .align(Alignment.TopEnd)
+                    .size(width = 124.dp, height = 92.dp)
             )
-            content()
+            Column(
+                modifier = Modifier.padding(14.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                Text(
+                    text = title.uppercase(),
+                    style = MaterialTheme.typography.labelSmall,
+                    fontWeight = FontWeight.Bold,
+                    color = RoyalIndigo,
+                    letterSpacing = 1.sp
+                )
+                content()
+            }
         }
     }
 }
@@ -1161,9 +1319,11 @@ private fun AchievementsShowcase(badges: List<ShareAchievementBadge>) {
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                IllustrationImage(
-                    ref = IllustrationCatalog.getIllustrationForAchievementCategory(badge.category),
-                    size = 20.dp
+                Icon(
+                    imageVector = com.maisha.game.ui.theme.AppIcons.forAchievementCategory(badge.category),
+                    contentDescription = null,
+                    tint = GoldAccent,
+                    modifier = Modifier.size(18.dp)
                 )
                 Text(
                     text = stringResource(badge.titleRes),

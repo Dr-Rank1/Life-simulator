@@ -9,6 +9,7 @@ import com.maisha.game.data.model.CriminalRecord
 import com.maisha.game.data.model.LawyerTier
 import com.maisha.game.data.model.PrisonActivity
 import com.maisha.game.data.model.PrisonGang
+import com.maisha.game.data.model.TrialDefenseStrategy
 import com.maisha.game.util.clampStat
 import com.maisha.game.util.formatMoney
 import javax.inject.Inject
@@ -293,11 +294,62 @@ class CrimeEngine @Inject constructor() {
     fun canAffordLawyer(character: Character, lawyerTier: LawyerTier, netWorth: Int): Boolean =
         character.stats.money >= lawyerFee(lawyerTier, netWorth)
 
+    sealed class BailResult {
+        data class Success(val character: Character, val message: String) : BailResult()
+        data object Ineligible : BailResult()
+        data object InsufficientFunds : BailResult()
+    }
+
+    fun bailAmount(character: Character): Int {
+        val record = character.criminalRecord
+        val baseKenya = when (record.pendingCrimeType) {
+            CrimeType.FRAUD.name -> 32_000
+            CrimeType.SHOPLIFT.name -> 16_000
+            CrimeType.PICKPOCKET.name -> 10_000
+            else -> 18_000
+        }
+        val heatExtra = (record.heatLevel * 200) + (record.timesArrested * 4_000)
+        return EconomyScaler.scaleAmount(baseKenya + heatExtra, character.countryCode)
+    }
+
+    fun canPostBail(character: Character): Boolean {
+        val record = character.criminalRecord
+        return character.alive &&
+            record.awaitingTrial &&
+            !record.bailPosted &&
+            record.heatLevel < 90
+    }
+
+    fun postBail(character: Character): BailResult {
+        if (!canPostBail(character)) return BailResult.Ineligible
+        val fee = bailAmount(character)
+        if (character.stats.money < fee) return BailResult.InsufficientFunds
+        val record = character.criminalRecord
+        val msg = "Posted ${formatMoney(fee, character.countryCode)} bail — defending case outside custody (+8% courtroom standing)."
+        val updated = character.copy(
+            stats = character.stats.copy(
+                money = character.stats.money - fee,
+                happiness = clampStat(character.stats.happiness + 5)
+            ),
+            criminalRecord = record.copy(
+                bailPosted = true,
+                heatLevel = (record.heatLevel - 20).coerceAtLeast(0)
+            ),
+            eventLog = EventLogCap.prepend(character.eventLog, msg)
+        )
+        return BailResult.Success(updated, msg)
+    }
+
     /**
-     * Resolves a pending trial with the chosen [lawyerTier].
-     * Public defenders are free but usually yield the maximum sentence; expensive counsel can acquit or sharply reduce time.
+     * Resolves a pending trial with the chosen [lawyerTier] and tactical [strategy].
+     * Public defenders are free but yield harsh sentences; expensive counsel + bail + tactics improve odds.
      */
-    fun goToTrial(character: Character, lawyerTier: LawyerTier, netWorth: Int): TrialResult {
+    fun goToTrial(
+        character: Character,
+        lawyerTier: LawyerTier,
+        netWorth: Int,
+        strategy: TrialDefenseStrategy = TrialDefenseStrategy.PLEAD_NOT_GUILTY
+    ): TrialResult {
         val record = character.criminalRecord
         if (!record.awaitingTrial || record.pendingCrimeType == null) return TrialResult.Ineligible
 
@@ -309,8 +361,9 @@ class CrimeEngine @Inject constructor() {
         if (fee > character.stats.money) return TrialResult.Ineligible
 
         val maxSentence = maxSentenceYears(crimeType, record.timesArrested)
+        val acquittalChance = calculateAcquittalChance(character, lawyerTier, strategy)
         val roll = Random.nextFloat()
-        val outcome = resolveTrialOutcome(lawyerTier, roll, maxSentence)
+        val outcome = resolveTrialOutcome(lawyerTier, strategy, acquittalChance, roll, maxSentence)
 
         val afterFee = character.copy(
             stats = character.stats.copy(money = character.stats.money - fee)
@@ -322,7 +375,7 @@ class CrimeEngine @Inject constructor() {
                     criminalRecord = clearedTrialState(record),
                     eventLog = EventLogCap.prepend(
                         afterFee.eventLog,
-                        "Acquitted at trial with ${lawyerLabel(lawyerTier)}."
+                        "Acquitted at trial (${strategy.label}) with ${lawyerLabel(lawyerTier)}."
                     ),
                     stats = afterFee.stats.copy(
                         happiness = clampStat(afterFee.stats.happiness + 6)
@@ -337,6 +390,7 @@ class CrimeEngine @Inject constructor() {
                         criminalRecord = record.copy(
                             awaitingTrial = false,
                             pendingCrimeType = null,
+                            bailPosted = false,
                             currentlyIncarcerated = incarcerated,
                             yearsRemaining = sentence,
                             totalSentenceYears = sentence,
@@ -457,16 +511,28 @@ class CrimeEngine @Inject constructor() {
         return (crimeSeverity + baseFromHeat + arrestDrag).coerceIn(0.20f, 0.95f)
     }
 
-    fun calculateAcquittalChance(character: Character, tier: LawyerTier): Float {
+    fun calculateAcquittalChance(
+        character: Character,
+        tier: LawyerTier,
+        strategy: TrialDefenseStrategy = TrialDefenseStrategy.PLEAD_NOT_GUILTY
+    ): Float {
         val prosStrength = calculateProsecutionStrength(character)
         val smartsDefense = (character.stats.smarts / 100f) * 0.15f
         val karmaBonus = if (character.stats.karma >= 60) 0.10f else 0.0f
+        val bailBonus = if (character.criminalRecord.bailPosted) 0.08f else 0.0f
+        val strategyDelta = when (strategy) {
+            TrialDefenseStrategy.PLEAD_NOT_GUILTY -> 0f
+            TrialDefenseStrategy.CHALLENGE_EVIDENCE -> if (character.stats.smarts >= 60 && tier != LawyerTier.PUBLIC_DEFENDER) 0.14f else 0.03f
+            TrialDefenseStrategy.PLEA_BARGAIN -> -0.12f
+            TrialDefenseStrategy.CHARACTER_APPEAL -> if (character.stats.karma >= 55) 0.12f else -0.02f
+        }
         val lawyerSkill = when (tier) {
             LawyerTier.PUBLIC_DEFENDER -> 0.10f
             LawyerTier.AVERAGE -> 0.40f
             LawyerTier.EXPENSIVE -> 0.75f
         }
-        return (lawyerSkill + smartsDefense + karmaBonus - prosStrength * 0.5f).coerceIn(0.04f, 0.92f)
+        return (lawyerSkill + smartsDefense + karmaBonus + bailBonus + strategyDelta - prosStrength * 0.48f)
+            .coerceIn(0.04f, 0.94f)
     }
 
     fun calculateEscapeChance(character: Character): Float {
@@ -590,40 +656,7 @@ class CrimeEngine @Inject constructor() {
             }
             PrisonActivity.PRISON_ESCAPE_ATTEMPT -> {
                 val escapeChance = calculateEscapeChance(character)
-                val newAttempts = record.escapeAttemptsCount + 1
-                if (Random.nextFloat() < escapeChance) {
-                    val released = releaseFromPrison(
-                        character,
-                        "Escaped from prison through a maintenance duct! You are now an active fugitive on the run."
-                    )
-                    released.copy(
-                        criminalRecord = released.criminalRecord.copy(
-                            notoriety = (released.criminalRecord.notoriety + 35).coerceIn(0, 100),
-                            heatLevel = 90,
-                            escapeAttemptsCount = newAttempts
-                        ),
-                        stats = released.stats.copy(happiness = clampStat(released.stats.happiness + 25))
-                    )
-                } else {
-                    val penaltyYears = 4
-                    character.copy(
-                        criminalRecord = record.copy(
-                            yearsRemaining = record.yearsRemaining + penaltyYears,
-                            totalSentenceYears = record.totalSentenceYears + penaltyYears,
-                            negativePrisonEvents = record.negativePrisonEvents + 1,
-                            escapeAttemptsCount = newAttempts,
-                            inmateRivalryHeat = (record.inmateRivalryHeat + 15).coerceIn(0, 100)
-                        ),
-                        stats = character.stats.copy(
-                            happiness = clampStat(character.stats.happiness - 20),
-                            health = clampStat(character.stats.health - 10)
-                        ),
-                        eventLog = EventLogCap.prepend(
-                            character.eventLog,
-                            "Escape attempt failed! Guards trapped you at the perimeter fence (+4 years added to sentence)."
-                        )
-                    )
-                }
+                resolvePrisonEscapeOutcome(character, escaped = Random.nextFloat() < escapeChance)
             }
             PrisonActivity.PAROLE_HEARING_APPEAL -> {
                 if (paroleEligible(record)) {
@@ -652,6 +685,45 @@ class CrimeEngine @Inject constructor() {
         return PrisonActivityResult.Success(updated)
     }
 
+    /** Applies the result of a prison breakout (either direct or via the tactical yard grid). */
+    fun resolvePrisonEscapeOutcome(character: Character, escaped: Boolean): Character {
+        val record = character.criminalRecord
+        val newAttempts = record.escapeAttemptsCount + 1
+        return if (escaped) {
+            val released = releaseFromPrison(
+                character,
+                "Escaped from prison through a maintenance duct! You are now an active fugitive on the run."
+            )
+            released.copy(
+                criminalRecord = released.criminalRecord.copy(
+                    notoriety = (released.criminalRecord.notoriety + 35).coerceIn(0, 100),
+                    heatLevel = 90,
+                    escapeAttemptsCount = newAttempts
+                ),
+                stats = released.stats.copy(happiness = clampStat(released.stats.happiness + 25))
+            )
+        } else {
+            val penaltyYears = 4
+            character.copy(
+                criminalRecord = record.copy(
+                    yearsRemaining = record.yearsRemaining + penaltyYears,
+                    totalSentenceYears = record.totalSentenceYears + penaltyYears,
+                    negativePrisonEvents = record.negativePrisonEvents + 1,
+                    escapeAttemptsCount = newAttempts,
+                    inmateRivalryHeat = (record.inmateRivalryHeat + 15).coerceIn(0, 100)
+                ),
+                stats = character.stats.copy(
+                    happiness = clampStat(character.stats.happiness - 20),
+                    health = clampStat(character.stats.health - 10)
+                ),
+                eventLog = EventLogCap.prepend(
+                    character.eventLog,
+                    "Escape attempt failed! Guards trapped you at the perimeter fence (+4 years added to sentence)."
+                )
+            )
+        }
+    }
+
     private fun releaseFromPrison(character: Character, logMessage: String): Character {
         val record = character.criminalRecord
         return character.copy(
@@ -673,7 +745,8 @@ class CrimeEngine @Inject constructor() {
     private fun clearedTrialState(record: CriminalRecord): CriminalRecord =
         record.copy(
             awaitingTrial = false,
-            pendingCrimeType = null
+            pendingCrimeType = null,
+            bailPosted = false
         )
 
     private sealed class TrialOutcome {
@@ -683,34 +756,33 @@ class CrimeEngine @Inject constructor() {
 
     private fun resolveTrialOutcome(
         lawyerTier: LawyerTier,
+        strategy: TrialDefenseStrategy,
+        acquittalChance: Float,
         roll: Float,
         maxSentence: Int
     ): TrialOutcome {
-        if (maxSentence <= 0) {
-            return when (lawyerTier) {
-                LawyerTier.PUBLIC_DEFENDER -> TrialOutcome.Sentenced(0)
-                LawyerTier.AVERAGE -> if (roll < 0.35f) TrialOutcome.Acquitted else TrialOutcome.Sentenced(0)
-                LawyerTier.EXPENSIVE -> if (roll < 0.65f) TrialOutcome.Acquitted else TrialOutcome.Sentenced(0)
-            }
-        }
+        if (roll < acquittalChance) return TrialOutcome.Acquitted
+        if (maxSentence <= 0) return TrialOutcome.Sentenced(0)
 
+        val effectiveMax = if (strategy == TrialDefenseStrategy.PLEA_BARGAIN) {
+            (maxSentence * 0.5f).roundToInt().coerceAtLeast(1)
+        } else {
+            maxSentence
+        }
         return when (lawyerTier) {
             LawyerTier.PUBLIC_DEFENDER -> when {
-                roll < 0.05f -> TrialOutcome.Acquitted
-                roll < 0.15f -> TrialOutcome.Sentenced((maxSentence * 0.75f).roundToInt().coerceAtLeast(1))
-                else -> TrialOutcome.Sentenced(maxSentence)
+                roll < acquittalChance + 0.10f -> TrialOutcome.Sentenced((effectiveMax * 0.75f).roundToInt().coerceAtLeast(1))
+                else -> TrialOutcome.Sentenced(effectiveMax)
             }
             LawyerTier.AVERAGE -> when {
-                roll < 0.25f -> TrialOutcome.Acquitted
-                roll < 0.55f -> TrialOutcome.Sentenced((maxSentence * 0.5f).roundToInt().coerceAtLeast(1))
-                roll < 0.80f -> TrialOutcome.Sentenced((maxSentence * 0.75f).roundToInt().coerceAtLeast(1))
-                else -> TrialOutcome.Sentenced(maxSentence)
+                roll < acquittalChance + 0.25f -> TrialOutcome.Sentenced((effectiveMax * 0.5f).roundToInt().coerceAtLeast(1))
+                roll < acquittalChance + 0.50f -> TrialOutcome.Sentenced((effectiveMax * 0.75f).roundToInt().coerceAtLeast(1))
+                else -> TrialOutcome.Sentenced(effectiveMax)
             }
             LawyerTier.EXPENSIVE -> when {
-                roll < 0.45f -> TrialOutcome.Acquitted
-                roll < 0.75f -> TrialOutcome.Sentenced((maxSentence * 0.35f).roundToInt().coerceAtLeast(1))
-                roll < 0.90f -> TrialOutcome.Sentenced((maxSentence * 0.6f).roundToInt().coerceAtLeast(1))
-                else -> TrialOutcome.Sentenced(maxSentence)
+                roll < acquittalChance + 0.30f -> TrialOutcome.Sentenced((effectiveMax * 0.35f).roundToInt().coerceAtLeast(1))
+                roll < acquittalChance + 0.55f -> TrialOutcome.Sentenced((effectiveMax * 0.6f).roundToInt().coerceAtLeast(1))
+                else -> TrialOutcome.Sentenced(effectiveMax)
             }
         }
     }

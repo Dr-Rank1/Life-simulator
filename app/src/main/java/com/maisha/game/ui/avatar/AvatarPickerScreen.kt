@@ -113,21 +113,35 @@ fun AvatarPickerScreen(
         Card(
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(20.dp),
-            colors = CardDefaults.cardColors(containerColor = PaperWhite)
+            colors = CardDefaults.cardColors(containerColor = com.maisha.game.ui.theme.CardAzureBg),
+            border = androidx.compose.foundation.BorderStroke(1.dp, com.maisha.game.ui.theme.CardAzureBorder)
         ) {
             Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(24.dp),
+                modifier = Modifier.fillMaxWidth(),
                 contentAlignment = Alignment.Center
             ) {
-                AvatarImage(
-                    config = avatarConfig,
-                    size = 160.dp,
-                    age = previewAge,
-                    useDiceBear = false,
-                    seed = diceSeed
+                com.maisha.game.ui.components.FadingCardArtwork(
+                    drawableName = "img_onboarding_welcome",
+                    modifier = Modifier
+                        .align(Alignment.TopEnd)
+                        .size(width = 136.dp, height = 112.dp),
+                    maxAlpha = 0.22f,
+                    scale = 1.15f
                 )
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(24.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    AvatarImage(
+                        config = avatarConfig,
+                        size = 160.dp,
+                        age = previewAge,
+                        useDiceBear = false,
+                        seed = diceSeed
+                    )
+                }
             }
         }
 
@@ -247,9 +261,9 @@ private fun <T> OptionalEnumRow(
                 onClick = { onSelect(null) },
                 label = { Text(noneLabel, color = InkPrimary) },
                 colors = FilterChipDefaults.filterChipColors(
-                    containerColor = PaperWhite,
-                    labelColor = InkPrimary.copy(alpha = 0.75f),
-                    selectedContainerColor = GoldAccent.copy(alpha = 0.18f),
+                    containerColor = com.maisha.game.ui.theme.CardHoneyBg,
+                    labelColor = InkPrimary.copy(alpha = 0.8f),
+                    selectedContainerColor = GoldAccent.copy(alpha = 0.24f),
                     selectedLabelColor = InkPrimary
                 )
             )
@@ -259,9 +273,9 @@ private fun <T> OptionalEnumRow(
                     onClick = { onSelect(option) },
                     label = { Text(labelFor(option), color = InkPrimary) },
                     colors = FilterChipDefaults.filterChipColors(
-                        containerColor = PaperWhite,
-                        labelColor = InkPrimary.copy(alpha = 0.75f),
-                        selectedContainerColor = GoldAccent.copy(alpha = 0.18f),
+                        containerColor = com.maisha.game.ui.theme.CardHoneyBg,
+                        labelColor = InkPrimary.copy(alpha = 0.8f),
+                        selectedContainerColor = GoldAccent.copy(alpha = 0.24f),
                         selectedLabelColor = InkPrimary
                     )
                 )
@@ -311,9 +325,9 @@ private fun OptionalFeatureRow(
                 onClick = { onSelect(null) },
                 label = { Text(noneLabel, color = InkPrimary) },
                 colors = FilterChipDefaults.filterChipColors(
-                    containerColor = PaperWhite,
-                    labelColor = InkPrimary.copy(alpha = 0.75f),
-                    selectedContainerColor = GoldAccent.copy(alpha = 0.18f),
+                    containerColor = com.maisha.game.ui.theme.CardHoneyBg,
+                    labelColor = InkPrimary.copy(alpha = 0.8f),
+                    selectedContainerColor = GoldAccent.copy(alpha = 0.24f),
                     selectedLabelColor = InkPrimary
                 )
             )
@@ -323,9 +337,9 @@ private fun OptionalFeatureRow(
                     onClick = { onSelect(index) },
                     label = { Text("${index + 1}", color = InkPrimary) },
                     colors = FilterChipDefaults.filterChipColors(
-                        containerColor = PaperWhite,
-                        labelColor = InkPrimary.copy(alpha = 0.75f),
-                        selectedContainerColor = GoldAccent.copy(alpha = 0.18f),
+                        containerColor = com.maisha.game.ui.theme.CardHoneyBg,
+                        labelColor = InkPrimary.copy(alpha = 0.8f),
+                        selectedContainerColor = GoldAccent.copy(alpha = 0.24f),
                         selectedLabelColor = InkPrimary
                     )
                 )

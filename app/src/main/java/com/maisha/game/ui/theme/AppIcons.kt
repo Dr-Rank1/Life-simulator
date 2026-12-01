@@ -2,7 +2,10 @@
 package com.maisha.game.ui.theme
 
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.PathFillType
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.path
 import androidx.compose.ui.unit.dp
@@ -35,31 +38,42 @@ object AppIcons {
         close()
     }
 
-    val Happiness: ImageVector = icon("Happiness") {
-        moveTo(12f, 3f)
-        arcTo(9f, 9f, 0f, true, true, 12f, 21f)
-        arcTo(9f, 9f, 0f, true, true, 12f, 3f)
+    val Happiness: ImageVector = strokeIcon("Happiness") {
+        // Radiant sun motif: crisp circle + 8 rays (no smiley face)
+        moveTo(12f, 8f)
+        arcTo(4f, 4f, 0f, true, true, 12f, 16f)
+        arcTo(4f, 4f, 0f, true, true, 12f, 8f)
         close()
-        moveTo(8.5f, 10.5f)
-        lineTo(8.5f, 10.5f)
-        moveTo(15.5f, 10.5f)
-        lineTo(15.5f, 10.5f)
-        moveTo(8.5f, 14f)
-        curveTo(9.5f, 16f, 14.5f, 16f, 15.5f, 14f)
+        moveTo(12f, 2.5f)
+        lineTo(12f, 4.5f)
+        moveTo(12f, 19.5f)
+        lineTo(12f, 21.5f)
+        moveTo(2.5f, 12f)
+        lineTo(4.5f, 12f)
+        moveTo(19.5f, 12f)
+        lineTo(21.5f, 12f)
+        moveTo(5.3f, 5.3f)
+        lineTo(6.8f, 6.8f)
+        moveTo(17.2f, 17.2f)
+        lineTo(18.7f, 18.7f)
+        moveTo(18.7f, 5.3f)
+        lineTo(17.2f, 6.8f)
+        moveTo(6.8f, 17.2f)
+        lineTo(5.3f, 18.7f)
     }
 
-    val Smarts: ImageVector = icon("Smarts") {
-        moveTo(6f, 4f)
-        lineTo(18f, 4f)
-        lineTo(18f, 18f)
-        lineTo(6f, 18f)
+    val Smarts: ImageVector = strokeIcon("Smarts") {
+        moveTo(5.5f, 4f)
+        lineTo(18.5f, 4f)
+        lineTo(18.5f, 20f)
+        lineTo(5.5f, 20f)
         close()
-        moveTo(8f, 7f)
-        lineTo(16f, 7f)
-        moveTo(8f, 10f)
-        lineTo(14f, 10f)
-        moveTo(8f, 13f)
-        lineTo(16f, 13f)
+        moveTo(8.5f, 8f)
+        lineTo(15.5f, 8f)
+        moveTo(8.5f, 12f)
+        lineTo(15.5f, 12f)
+        moveTo(8.5f, 16f)
+        lineTo(13f, 16f)
     }
 
     val Looks: ImageVector = icon("Looks") {
@@ -76,7 +90,7 @@ object AppIcons {
         close()
     }
 
-    val Money: ImageVector = icon("Money") {
+    val Money: ImageVector = strokeIcon("Money") {
         moveTo(12f, 3f)
         arcTo(9f, 9f, 0f, true, true, 12f, 21f)
         arcTo(9f, 9f, 0f, true, true, 12f, 3f)
@@ -136,7 +150,7 @@ object AppIcons {
     }
 
     // —— Achievement categories ——
-    val Career: ImageVector = icon("Career") {
+    val Career: ImageVector = strokeIcon("Career") {
         moveTo(4f, 8f)
         lineTo(20f, 8f)
         lineTo(20f, 19f)
@@ -150,7 +164,7 @@ object AppIcons {
         lineTo(16f, 8f)
     }
 
-    val Education: ImageVector = icon("Education") {
+    val Education: ImageVector = strokeIcon("Education") {
         moveTo(2f, 8f)
         lineTo(12f, 3f)
         lineTo(22f, 8f)
@@ -162,21 +176,20 @@ object AppIcons {
         lineTo(19f, 10f)
     }
 
-    val Family: ImageVector = icon("Family") {
-        moveTo(4f, 11f)
-        lineTo(10f, 11f)
-        lineTo(10f, 20f)
-        lineTo(4f, 20f)
+    val Family: ImageVector = strokeIcon("Family") {
+        moveTo(9f, 7f)
+        arcTo(2.5f, 2.5f, 0f, true, true, 9f, 12f)
+        arcTo(2.5f, 2.5f, 0f, true, true, 9f, 7f)
         close()
-        moveTo(14f, 8f)
-        lineTo(20f, 8f)
-        lineTo(20f, 20f)
-        lineTo(14f, 20f)
+        moveTo(16.5f, 8f)
+        arcTo(2f, 2f, 0f, true, true, 16.5f, 12f)
+        arcTo(2f, 2f, 0f, true, true, 16.5f, 8f)
         close()
-        moveTo(11f, 20f)
-        lineTo(13f, 20f)
-        lineTo(12f, 16f)
-        close()
+        moveTo(4f, 19f)
+        curveTo(4f, 16f, 6.2f, 14.5f, 9f, 14.5f)
+        curveTo(11.8f, 14.5f, 14f, 16f, 14f, 19f)
+        moveTo(14.5f, 15f)
+        curveTo(16.8f, 15f, 19.5f, 16.2f, 20f, 19f)
     }
 
     val Wealth: ImageVector = icon("Wealth") {
@@ -213,20 +226,24 @@ object AppIcons {
         close()
     }
 
-    val Mischief: ImageVector = icon("Mischief") {
-        moveTo(12f, 3f)
-        curveTo(8f, 3f, 5f, 6f, 5f, 10f)
-        curveTo(5f, 14f, 8f, 17f, 12f, 21f)
-        curveTo(16f, 17f, 19f, 14f, 19f, 10f)
-        curveTo(19f, 6f, 16f, 3f, 12f, 3f)
+    val Mischief: ImageVector = strokeIcon("Mischief") {
+        // Sharp spark/diamond trickster emblem (no mask face)
+        moveTo(12f, 2.5f)
+        lineTo(14.5f, 9.5f)
+        lineTo(21.5f, 12f)
+        lineTo(14.5f, 14.5f)
+        lineTo(12f, 21.5f)
+        lineTo(9.5f, 14.5f)
+        lineTo(2.5f, 12f)
+        lineTo(9.5f, 9.5f)
         close()
-        moveTo(9f, 10f)
-        lineTo(9f, 10f)
-        moveTo(15f, 10f)
-        lineTo(15f, 10f)
+        moveTo(17.5f, 4f)
+        lineTo(19f, 6f)
+        moveTo(5f, 18f)
+        lineTo(6.5f, 20f)
     }
 
-    val Achievements: ImageVector = icon("Achievements") {
+    val Achievements: ImageVector = strokeIcon("Achievements") {
         moveTo(7f, 4f)
         lineTo(17f, 4f)
         lineTo(19f, 10f)
@@ -238,41 +255,46 @@ object AppIcons {
     }
 
     // —— Bottom nav ——
-    val NavLife: ImageVector = icon("NavLife") {
-        moveTo(4f, 18f)
-        lineTo(20f, 18f)
-        moveTo(6f, 18f)
-        lineTo(10f, 8f)
-        lineTo(14f, 14f)
-        lineTo(18f, 6f)
+    val NavLife: ImageVector = strokeIcon("NavLife") {
+        moveTo(3f, 13f)
+        lineTo(7f, 13f)
+        lineTo(9.5f, 7f)
+        lineTo(13.5f, 17f)
+        lineTo(16.5f, 11f)
+        lineTo(21f, 11f)
     }
 
-    val NavFamily: ImageVector = icon("NavFamily") {
-        moveTo(8f, 11f)
-        arcTo(2f, 2f, 0f, true, true, 8f, 15f)
-        arcTo(2f, 2f, 0f, true, true, 8f, 11f)
-        moveTo(16f, 11f)
-        arcTo(2f, 2f, 0f, true, true, 16f, 15f)
-        arcTo(2f, 2f, 0f, true, true, 16f, 11f)
-        moveTo(5f, 19f)
-        curveTo(5f, 16f, 7f, 14f, 10f, 14f)
-        moveTo(19f, 19f)
-        curveTo(19f, 16f, 17f, 14f, 14f, 14f)
+    val NavFamily: ImageVector = strokeIcon("NavFamily") {
+        moveTo(9f, 7f)
+        arcTo(2.5f, 2.5f, 0f, true, true, 9f, 12f)
+        arcTo(2.5f, 2.5f, 0f, true, true, 9f, 7f)
+        close()
+        moveTo(16.5f, 8f)
+        arcTo(2f, 2f, 0f, true, true, 16.5f, 12f)
+        arcTo(2f, 2f, 0f, true, true, 16.5f, 8f)
+        close()
+        moveTo(4f, 19f)
+        curveTo(4f, 16f, 6.2f, 14.5f, 9f, 14.5f)
+        curveTo(11.8f, 14.5f, 14f, 16f, 14f, 19f)
+        moveTo(14.5f, 15f)
+        curveTo(16.8f, 15f, 19.5f, 16.2f, 20f, 19f)
     }
 
     val NavCareer: ImageVector = Career
 
-    val NavAssets: ImageVector = icon("NavAssets") {
-        moveTo(4f, 10f)
-        lineTo(20f, 10f)
-        lineTo(20f, 19f)
-        lineTo(4f, 19f)
+    val NavAssets: ImageVector = strokeIcon("NavAssets") {
+        moveTo(3f, 7f)
+        lineTo(19f, 7f)
+        curveTo(20.1f, 7f, 21f, 7.9f, 21f, 9f)
+        lineTo(21f, 18f)
+        curveTo(21f, 19.1f, 20.1f, 20f, 19f, 20f)
+        lineTo(5f, 20f)
+        curveTo(3.9f, 20f, 3f, 19.1f, 3f, 18f)
         close()
-        moveTo(7f, 10f)
-        lineTo(7f, 7f)
-        curveTo(7f, 5f, 9f, 4f, 12f, 4f)
-        curveTo(15f, 4f, 17f, 5f, 17f, 7f)
-        lineTo(17f, 10f)
+        moveTo(3f, 11f)
+        lineTo(21f, 11f)
+        moveTo(15f, 15.5f)
+        lineTo(18f, 15.5f)
     }
 
     val NavActions: ImageVector = icon("NavActions") {
@@ -310,7 +332,7 @@ object AppIcons {
     }
 
     // —— Actions / crime / health ——
-    val CrimePickpocket: ImageVector = icon("CrimePickpocket") {
+    val CrimePickpocket: ImageVector = strokeIcon("CrimePickpocket") {
         moveTo(4f, 8f)
         lineTo(20f, 8f)
         lineTo(20f, 16f)
@@ -320,7 +342,7 @@ object AppIcons {
         lineTo(18f, 11f)
     }
 
-    val CrimeShoplift: ImageVector = icon("CrimeShoplift") {
+    val CrimeShoplift: ImageVector = strokeIcon("CrimeShoplift") {
         moveTo(6f, 6f)
         lineTo(18f, 6f)
         lineTo(20f, 20f)
@@ -330,7 +352,7 @@ object AppIcons {
         lineTo(15f, 10f)
     }
 
-    val CrimeFraud: ImageVector = icon("CrimeFraud") {
+    val CrimeFraud: ImageVector = strokeIcon("CrimeFraud") {
         moveTo(3f, 10f)
         lineTo(21f, 10f)
         lineTo(21f, 19f)
@@ -380,7 +402,7 @@ object AppIcons {
         close()
     }
 
-    val Peaceful: ImageVector = icon("Peaceful") {
+    val Peaceful: ImageVector = strokeIcon("Peaceful") {
         moveTo(12f, 3f)
         arcTo(9f, 9f, 0f, true, true, 12f, 21f)
         arcTo(9f, 9f, 0f, true, true, 12f, 3f)
@@ -393,7 +415,7 @@ object AppIcons {
     val AssetsEmpty: ImageVector = NavAssets
 
     // —— Interactions ——
-    val SpendTime: ImageVector = icon("SpendTime") {
+    val SpendTime: ImageVector = strokeIcon("SpendTime") {
         moveTo(12f, 3f)
         arcTo(9f, 9f, 0f, true, true, 12f, 21f)
         arcTo(9f, 9f, 0f, true, true, 12f, 3f)
@@ -403,7 +425,7 @@ object AppIcons {
         lineTo(16f, 14f)
     }
 
-    val Gift: ImageVector = icon("Gift") {
+    val Gift: ImageVector = strokeIcon("Gift") {
         moveTo(4f, 10f)
         lineTo(20f, 10f)
         lineTo(20f, 19f)
@@ -435,7 +457,7 @@ object AppIcons {
         close()
     }
 
-    val Argue: ImageVector = icon("Argue") {
+    val Argue: ImageVector = strokeIcon("Argue") {
         moveTo(4f, 4f)
         lineTo(10f, 12f)
         lineTo(4f, 20f)
@@ -452,20 +474,23 @@ object AppIcons {
 
     val SetUpDate: ImageVector = Relationship
 
-    val Insult: ImageVector = icon("Insult") {
-        moveTo(12f, 3f)
-        arcTo(9f, 9f, 0f, true, true, 12f, 21f)
-        arcTo(9f, 9f, 0f, true, true, 12f, 3f)
+    val Insult: ImageVector = strokeIcon("Insult") {
+        // Slashed speech bubble motif (no angry face)
+        moveTo(4f, 5f)
+        lineTo(20f, 5f)
+        lineTo(20f, 16f)
+        lineTo(10f, 16f)
+        lineTo(5.5f, 20f)
+        lineTo(5.5f, 16f)
+        lineTo(4f, 16f)
         close()
-        moveTo(8f, 9f)
-        lineTo(10f, 11f)
-        moveTo(16f, 9f)
-        lineTo(14f, 11f)
-        moveTo(8f, 16f)
-        lineTo(16f, 16f)
+        moveTo(9f, 8.5f)
+        lineTo(15f, 12.5f)
+        moveTo(15f, 8.5f)
+        lineTo(9f, 12.5f)
     }
 
-    val Dice: ImageVector = icon("Dice") {
+    val Dice: ImageVector = strokeIcon("Dice") {
         moveTo(5f, 3f)
         lineTo(19f, 3f)
         curveTo(20.1f, 3f, 21f, 3.9f, 21f, 5f)
@@ -477,20 +502,20 @@ object AppIcons {
         curveTo(3f, 3.9f, 3.9f, 3f, 5f, 3f)
         close()
         // Center pip
-        moveTo(12f, 11f)
-        lineTo(12f, 13f)
+        moveTo(12f, 12f)
+        lineTo(12.05f, 12f)
         // Corner pips
-        moveTo(7f, 6f)
-        lineTo(8f, 8f)
-        moveTo(16f, 16f)
-        lineTo(17f, 18f)
-        moveTo(16f, 6f)
-        lineTo(17f, 8f)
-        moveTo(7f, 16f)
-        lineTo(8f, 18f)
+        moveTo(7.5f, 7.5f)
+        lineTo(7.55f, 7.5f)
+        moveTo(16.5f, 16.5f)
+        lineTo(16.55f, 16.5f)
+        moveTo(16.5f, 7.5f)
+        lineTo(16.55f, 7.5f)
+        moveTo(7.5f, 16.5f)
+        lineTo(7.55f, 16.5f)
     }
 
-    val Male: ImageVector = icon("Male") {
+    val Male: ImageVector = strokeIcon("Male") {
         moveTo(17.5f, 3f)
         lineTo(21f, 3f)
         lineTo(21f, 6.5f)
@@ -502,7 +527,7 @@ object AppIcons {
         close()
     }
 
-    val Female: ImageVector = icon("Female") {
+    val Female: ImageVector = strokeIcon("Female") {
         moveTo(12f, 4f)
         arcTo(6f, 6f, 0f, true, false, 12f, 16f)
         arcTo(6f, 6f, 0f, true, false, 12f, 4f)
@@ -513,7 +538,7 @@ object AppIcons {
         lineTo(15f, 19f)
     }
 
-    val Tombstone: ImageVector = icon("Tombstone") {
+    val Tombstone: ImageVector = strokeIcon("Tombstone") {
         moveTo(4f, 21f)
         lineTo(20f, 21f)
         lineTo(20f, 19f)
@@ -547,7 +572,7 @@ object AppIcons {
         close()
     }
 
-    val Exam: ImageVector = icon("Exam") {
+    val Exam: ImageVector = strokeIcon("Exam") {
         moveTo(6f, 3f)
         lineTo(18f, 3f)
         curveTo(19.1f, 3f, 20f, 3.9f, 20f, 5f)
@@ -611,7 +636,7 @@ object AppIcons {
         arcTo(1.5f, 1.5f, 0f, true, true, 12f, 8f)
     }
 
-    val Megaphone: ImageVector = icon("Megaphone") {
+    val Megaphone: ImageVector = strokeIcon("Megaphone") {
         moveTo(4f, 9f)
         lineTo(10f, 9f)
         lineTo(16f, 5f)
@@ -627,7 +652,7 @@ object AppIcons {
         curveTo(19.2f, 10.5f, 19.2f, 13.5f, 18f, 14.5f)
     }
 
-    val VoteBallot: ImageVector = icon("VoteBallot") {
+    val VoteBallot: ImageVector = strokeIcon("VoteBallot") {
         moveTo(4f, 8f)
         lineTo(20f, 8f)
         lineTo(20f, 20f)
@@ -990,7 +1015,37 @@ object AppIcons {
             viewportWidth = 24f,
             viewportHeight = 24f
         ).apply {
-            path(fill = SolidColor(Color.Black), fillAlpha = 1f, stroke = null, pathBuilder = block)
+            path(
+                fill = SolidColor(Color.Black),
+                fillAlpha = 1f,
+                stroke = null,
+                pathFillType = PathFillType.EvenOdd,
+                pathBuilder = block
+            )
+        }.build()
+    }
+
+    private fun strokeIcon(
+        name: String,
+        strokeWidth: Float = 1.9f,
+        block: androidx.compose.ui.graphics.vector.PathBuilder.() -> Unit
+    ): ImageVector {
+        return ImageVector.Builder(
+            name = name,
+            defaultWidth = 24.dp,
+            defaultHeight = 24.dp,
+            viewportWidth = 24f,
+            viewportHeight = 24f
+        ).apply {
+            path(
+                fill = null,
+                stroke = SolidColor(Color.Black),
+                strokeAlpha = 1f,
+                strokeLineWidth = strokeWidth,
+                strokeLineCap = StrokeCap.Round,
+                strokeLineJoin = StrokeJoin.Round,
+                pathBuilder = block
+            )
         }.build()
     }
 }

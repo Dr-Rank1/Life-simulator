@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.TrendingUp
 import androidx.compose.material.icons.rounded.AccountBalance
 import androidx.compose.material.icons.rounded.Badge
 import androidx.compose.material.icons.rounded.Code
@@ -24,7 +25,6 @@ import androidx.compose.material.icons.rounded.Gavel
 import androidx.compose.material.icons.rounded.LocalHospital
 import androidx.compose.material.icons.rounded.MilitaryTech
 import androidx.compose.material.icons.rounded.Star
-import androidx.compose.material.icons.rounded.TrendingUp
 import androidx.compose.material.icons.rounded.Warning
 import androidx.compose.material.icons.rounded.Work
 import androidx.compose.material3.Card
@@ -49,10 +49,13 @@ import com.maisha.game.R
 import com.maisha.game.data.model.Character
 import com.maisha.game.data.model.Job
 import com.maisha.game.data.model.WorkEffort
+import com.maisha.game.ui.theme.CardAzureBg
+import com.maisha.game.ui.theme.CardAzureBorder
+import com.maisha.game.ui.theme.CardMintBg
+import com.maisha.game.ui.theme.CardMintBorder
 import com.maisha.game.ui.theme.BorderCardSlate
 import com.maisha.game.ui.theme.CoralNegative
 import com.maisha.game.ui.theme.CreamBg
-import com.maisha.game.ui.theme.CreamMuted
 import com.maisha.game.ui.theme.GoldAccent
 import com.maisha.game.ui.theme.InkPrimary
 import com.maisha.game.ui.theme.InkSecondary
@@ -106,15 +109,30 @@ fun CareerHeroCard(
     Card(
         modifier = modifier.fillMaxWidth(),
         shape = RoundedCornerShape(20.dp),
-        colors = CardDefaults.cardColors(containerColor = PaperWhite),
-        border = BorderStroke(1.dp, if (promoReady) SuccessGreen.copy(alpha = 0.5f) else BorderCardSlate),
+        colors = CardDefaults.cardColors(
+            containerColor = if (promoReady) CardMintBg else CardAzureBg
+        ),
+        border = BorderStroke(
+            1.dp,
+            if (promoReady) CardMintBorder else CardAzureBorder
+        ),
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
     ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(16.dp)
-        ) {
+        Box(modifier = Modifier.fillMaxWidth()) {
+            FadingCardArtwork(
+                drawableName = "img_nav_career",
+                maxAlpha = 0.20f,
+                scale = 1.12f,
+                leftFadeEndFraction = 0.44f,
+                modifier = Modifier
+                    .align(Alignment.TopEnd)
+                    .size(width = 132.dp, height = 104.dp)
+            )
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(16.dp)
+            ) {
             // Header: Role Badge + Title + Company
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -185,7 +203,7 @@ fun CareerHeroCard(
             Surface(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(12.dp),
-                color = CreamMuted,
+                color = PaperWhite,
                 border = BorderStroke(1.dp, BorderCardSlate)
             ) {
                 Row(
@@ -214,7 +232,7 @@ fun CareerHeroCard(
                             horizontalArrangement = Arrangement.spacedBy(4.dp)
                         ) {
                             Icon(
-                                imageVector = Icons.Rounded.TrendingUp,
+                                imageVector = Icons.AutoMirrored.Rounded.TrendingUp,
                                 contentDescription = null,
                                 tint = if (promoReady) SuccessGreen else GoldAccent,
                                 modifier = Modifier.size(14.dp)
@@ -327,6 +345,7 @@ fun CareerHeroCard(
                     )
                 }
             }
+        }
         }
     }
 }

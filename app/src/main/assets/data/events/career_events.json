@@ -1239,6 +1239,265 @@
           "resultText": "You finish a task. You also look like you do not live here."
         }
       ]
+    },
+    {
+      "id": "career_transit_strike_commute_crisis",
+      "minAge": 18,
+      "maxAge": 65,
+      "text": "A surprise citywide {transportMode} operators' strike leaves thousands of commuters stranded on rain-slicked avenues on a crucial workday.",
+      "weight": 4,
+      "tags": [
+        "career",
+        "requires_job"
+      ],
+      "choices": [
+        {
+          "label": "Coordinate remote video collaboration for your team from home",
+          "statEffects": {
+            "smarts": 4,
+            "happiness": 4
+          },
+          "performanceEffect": 5,
+          "resultText": "Your leadership keeps operations seamless, winning praise from senior management."
+        },
+        {
+          "label": "Lace up your walking boots and hike through the city to open the office",
+          "statEffects": {
+            "health": 2,
+            "happiness": 2
+          },
+          "performanceEffect": 4,
+          "resultText": "Your grit and punctuality impress colleagues who struggled through traffic."
+        },
+        {
+          "label": "Take the day off to rest and read a career development book",
+          "statEffects": {
+            "smarts": 2,
+            "happiness": 3
+          },
+          "performanceEffect": 1,
+          "resultText": "A quiet day of self-study restored your focus for the upcoming quarter."
+        }
+      ]
+    },
+    {
+      "id": "career_cross_departmental_hackathon_win",
+      "minAge": 20,
+      "maxAge": 60,
+      "text": "Your organization holds its annual 48-hour innovation hackathon. Colleagues propose building an automated internal tool.",
+      "weight": 4,
+      "tags": [
+        "career",
+        "requires_job",
+        "positive"
+      ],
+      "choices": [
+        {
+          "label": "Lead the product demo and pitch the prototype to executive judges",
+          "statEffects": {
+            "money": 10000,
+            "smarts": 5,
+            "looks": 2,
+            "happiness": 7
+          },
+          "performanceEffect": 8,
+          "resultText": "Your team takes first place! Executives commit to deploying your project enterprise-wide."
+        },
+        {
+          "label": "Code the core logic overnight and ensure flawless execution",
+          "statEffects": {
+            "money": 5000,
+            "smarts": 6,
+            "health": -1,
+            "happiness": 5
+          },
+          "performanceEffect": 6,
+          "resultText": "Your clean, robust code was the bedrock that powered your team's victory."
+        },
+        {
+          "label": "Provide moral support, coffee, and slide deck formatting",
+          "statEffects": {
+            "karma": 4,
+            "happiness": 4
+          },
+          "performanceEffect": 3,
+          "resultText": "Your warm team spirit kept morale soaring through the grueling hackathon hours."
+        }
+      ]
+    },
+    {
+      "id": "career_whistleblower_safety_audit",
+      "minAge": 22,
+      "maxAge": 65,
+      "text": "During an internal quality audit, you uncover that a supplier has provided substandard steel for a public infrastructure project.",
+      "weight": 4,
+      "tags": [
+        "career",
+        "requires_job"
+      ],
+      "choices": [
+        {
+          "label": "Refuse to certify the materials and formally flag the safety hazard",
+          "statEffects": {
+            "smarts": 4,
+            "karma": 10,
+            "happiness": 5
+          },
+          "performanceEffect": 5,
+          "resultText": "Your courage prevents a catastrophic structural failure, earning commendation from state inspectors."
+        },
+        {
+          "label": "Demand the supplier replace all materials with certified grade steel at their cost",
+          "statEffects": {
+            "smarts": 5,
+            "karma": 7,
+            "happiness": 4
+          },
+          "performanceEffect": 6,
+          "resultText": "The supplier complies immediately, grateful to avert public exposure and blacklisting."
+        },
+        {
+          "label": "Consult discreetly with senior mentors on how to report without career backlash",
+          "statEffects": {
+            "smarts": 3,
+            "karma": 3,
+            "happiness": 2
+          },
+          "performanceEffect": 2,
+          "resultText": "With veteran guidance, you navigated corporate bureaucracy safely while ensuring compliance."
+        }
+      ]
+    },
+    {
+      "id": "career_international_exchange_residency",
+      "minAge": 22,
+      "maxAge": 55,
+      "text": "Your company selects one professional for a prestigious six-month international technical exchange residency abroad.",
+      "weight": 4,
+      "tags": [
+        "career",
+        "requires_job",
+        "positive"
+      ],
+      "choices": [
+        {
+          "label": "Embrace the overseas placement and absorb global best practices",
+          "statEffects": {
+            "money": 15000,
+            "smarts": 6,
+            "looks": 2,
+            "happiness": 8
+          },
+          "performanceEffect": 8,
+          "resultText": "The international exposure broadens your horizons, returning home as an indispensable subject matter expert."
+        },
+        {
+          "label": "Collaborate remotely with the international team while staying close to family",
+          "statEffects": {
+            "money": 8000,
+            "smarts": 4,
+            "happiness": 5
+          },
+          "familyRelationshipEffect": 5,
+          "performanceEffect": 5,
+          "resultText": "You balanced professional advancement with strong family roots."
+        },
+        {
+          "label": "Nominate a talented junior colleague who dreams of traveling abroad",
+          "statEffects": {
+            "karma": 8,
+            "happiness": 6
+          },
+          "performanceEffect": 4,
+          "resultText": "Your selfless mentorship launched a young colleague's career, earning lifelong gratitude."
+        }
+      ]
+    },
+    {
+      "id": "career_mentoring_first_generation_intern",
+      "minAge": 28,
+      "maxAge": 65,
+      "text": "A bright young intern from an underprivileged background joins your department, feeling intimidated by corporate culture.",
+      "weight": 4,
+      "tags": [
+        "career",
+        "requires_job",
+        "positive"
+      ],
+      "choices": [
+        {
+          "label": "Take them under your wing, share office wisdom, and coach their presentations",
+          "statEffects": {
+            "karma": 7,
+            "smarts": 2,
+            "happiness": 6
+          },
+          "performanceEffect": 4,
+          "resultText": "With your encouraging guidance, the intern blossoms into one of the top performers in the firm."
+        },
+        {
+          "label": "Help them secure a permanent full-time position on your team",
+          "statEffects": {
+            "karma": 8,
+            "happiness": 7
+          },
+          "performanceEffect": 5,
+          "resultText": "They receive a full-time offer with tears of joy, transforming their family's economic outlook."
+        },
+        {
+          "label": "Give them challenging projects and evaluate them with fair objectivity",
+          "statEffects": {
+            "smarts": 2,
+            "happiness": 3
+          },
+          "performanceEffect": 2,
+          "resultText": "They learned rigor and independence under your steady, professional supervision."
+        }
+      ]
+    },
+    {
+      "id": "career_trade_union_negotiation_triumph",
+      "minAge": 22,
+      "maxAge": 65,
+      "text": "As workplace representative, you lead collective negotiations for fair wages, maternal leave, and commuter allowances on the {transportMode}.",
+      "weight": 4,
+      "tags": [
+        "career",
+        "requires_job",
+        "positive"
+      ],
+      "choices": [
+        {
+          "label": "Present compelling economic productivity data to reach a win-win agreement",
+          "statEffects": {
+            "money": 6000,
+            "smarts": 5,
+            "karma": 8,
+            "happiness": 8
+          },
+          "performanceEffect": 7,
+          "resultText": "Management signs the landmark collective agreement, elevating livelihoods for hundreds of workers."
+        },
+        {
+          "label": "Rally coworkers in peaceful solidarity until reasonable terms are met",
+          "statEffects": {
+            "karma": 6,
+            "happiness": 5
+          },
+          "performanceEffect": 3,
+          "resultText": "Unified worker solidarity secures essential healthcare coverage and fair shift scheduling."
+        },
+        {
+          "label": "Focus negotiations on worker health clinics and mental wellness days",
+          "statEffects": {
+            "health": 4,
+            "karma": 7,
+            "happiness": 6
+          },
+          "performanceEffect": 4,
+          "resultText": "New wellness policies dramatically reduce workplace burnout and employee sick days."
+        }
+      ]
     }
   ]
 }

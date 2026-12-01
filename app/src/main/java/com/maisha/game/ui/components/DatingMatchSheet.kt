@@ -194,8 +194,8 @@ fun DatingMatchSheet(
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(22.dp),
-                colors = CardDefaults.cardColors(containerColor = PaperWhite),
-                border = BorderStroke(1.dp, Hairline),
+                colors = CardDefaults.cardColors(containerColor = com.maisha.game.ui.theme.CardRoseBg),
+                border = BorderStroke(1.dp, com.maisha.game.ui.theme.CardRoseBorder),
                 elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
             ) {
                 Column(

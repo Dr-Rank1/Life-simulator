@@ -3,14 +3,17 @@ package com.maisha.game.ui.theme
 import android.app.Activity
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.SideEffect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.dp
 import androidx.core.view.WindowCompat
+import com.materialkolor.PaletteStyle
+import com.materialkolor.rememberDynamicColorScheme
 
 /** Consistent spacing scale — prefer these over ad-hoc dp in new UI. */
 object MaishaSpacing {
@@ -44,29 +47,6 @@ object MaishaBorder {
     val elevated = BorderStroke(1.dp, SlateNavyElevated)
 }
 
-private val MaishaDarkColorScheme = darkColorScheme(
-    primary = RoyalIndigo,
-    onPrimary = Color.White,
-    primaryContainer = RoyalIndigoSoft,
-    onPrimaryContainer = OffWhitePrimary,
-    secondary = EmeraldCash,
-    onSecondary = Color.White,
-    secondaryContainer = EmeraldCashSoft,
-    onSecondaryContainer = OffWhitePrimary,
-    tertiary = AmberWarning,
-    onTertiary = ObsidianBg,
-    background = ObsidianBg,
-    onBackground = OffWhitePrimary,
-    surface = SlateNavyCard,
-    onSurface = OffWhitePrimary,
-    surfaceVariant = SlateNavyMuted,
-    onSurfaceVariant = SteelSecondary,
-    error = CrimsonDanger,
-    onError = Color.White,
-    outline = HairlineBorder,
-    outlineVariant = SlateNavyMuted
-)
-
 @Composable
 fun MaishaTheme(content: @Composable () -> Unit) {
     val view = LocalView.current
@@ -75,16 +55,53 @@ fun MaishaTheme(content: @Composable () -> Unit) {
             val window = (view.context as? Activity)?.window
             if (window != null) {
                 val insetsController = WindowCompat.getInsetsController(window, view)
-                insetsController.isAppearanceLightStatusBars = false
-                insetsController.isAppearanceLightNavigationBars = false
+                insetsController.isAppearanceLightStatusBars = true
+                insetsController.isAppearanceLightNavigationBars = true
             }
         }
     }
 
-    MaterialTheme(
-        colorScheme = MaishaDarkColorScheme,
-        typography = MaishaTypography,
-        content = content
+    val colorScheme = rememberDynamicColorScheme(
+        seedColor = RoyalIndigo,
+        isDark = false,
+        isAmoled = false,
+        style = PaletteStyle.TonalSpot,
+        modifyColorScheme = { scheme ->
+            scheme.copy(
+                primary = RoyalIndigo,
+                onPrimary = Color.White,
+                primaryContainer = CardAzureBg,
+                onPrimaryContainer = RoyalIndigoLip,
+                secondary = EmeraldCash,
+                onSecondary = Color.White,
+                secondaryContainer = CardMintBg,
+                onSecondaryContainer = EmeraldCashLip,
+                tertiary = TealPrimary,
+                onTertiary = Color.White,
+                tertiaryContainer = CardTealBg,
+                onTertiaryContainer = TealLight,
+                background = ObsidianBg,
+                onBackground = OffWhitePrimary,
+                surface = SlateNavyCard,
+                onSurface = OffWhitePrimary,
+                surfaceVariant = SlateNavyMuted,
+                onSurfaceVariant = SteelSecondary,
+                error = CrimsonDanger,
+                onError = Color.White,
+                outline = HairlineBorder,
+                outlineVariant = SlateNavyElevated
+            )
+        }
     )
+
+    MaterialTheme(
+        colorScheme = colorScheme,
+        typography = MaishaTypography
+    ) {
+        CompositionLocalProvider(
+            LocalContentColor provides colorScheme.onBackground,
+            content = content
+        )
+    }
 }
 

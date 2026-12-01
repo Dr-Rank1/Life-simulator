@@ -33,6 +33,7 @@ import java.util.concurrent.atomic.AtomicBoolean
 import javax.inject.Inject
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -101,8 +102,9 @@ class MainActivity : ComponentActivity() {
             appReady = true
         }
 
-        // AdMob load APIs must run on the main thread (#008).
+        // AdMob load APIs must run on the main thread (#008); defer until after first frame.
         lifecycleScope.launch {
+            delay(1_500)
             adManager.preloadInterstitial(applicationContext)
             adManager.preloadRewarded(applicationContext)
         }

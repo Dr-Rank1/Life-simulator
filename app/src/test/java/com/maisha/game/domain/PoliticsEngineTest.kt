@@ -222,6 +222,23 @@ class PoliticsEngineTest {
         assertTrue(boosted.businesses.first().revenue >= taxed.businesses.first().revenue * 0.85f)
     }
 
+    @Test
+    fun campaignWinChance_scalesWithInvestmentSmartsAndOffice() {
+        val lowCandidate = eligiblePolitician(smarts = 30, looks = 40, money = 100_000, followers = 500)
+        val highCandidate = eligiblePolitician(smarts = 95, looks = 90, money = 5_000_000, followers = 150_000)
+
+        val lowChance = politicsEngine.campaignWinChance(lowCandidate, PoliticalOffice.MAYOR, 10_000)
+        val highChance = politicsEngine.campaignWinChance(highCandidate, PoliticalOffice.MAYOR, 500_000)
+
+        assertTrue(highChance > lowChance)
+        assertTrue(lowChance >= 0.05f)
+        assertTrue(highChance <= 0.95f)
+
+        val mayorChance = politicsEngine.campaignWinChance(lowCandidate, PoliticalOffice.MAYOR, 10_000)
+        val presChance = politicsEngine.campaignWinChance(lowCandidate, PoliticalOffice.PRESIDENT, 10_000)
+        assertTrue("Mayor race should have higher base win chance than Presidential race", mayorChance > presChance)
+    }
+
     private fun eligiblePolitician(
         smarts: Int,
         looks: Int,

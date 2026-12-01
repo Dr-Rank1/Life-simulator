@@ -225,6 +225,22 @@ class LeisureEngineTest {
         val adultWithJet = adultWithoutAssets.copy(assets = listOf(jetAsset))
         assertTrue(engine.isEligible(adultWithJet, LeisureActivity.PRIVATE_JET_TRIP))
     }
+
+    @Test
+    fun getPayoffs_returnsAccurateDeltasForActivities() {
+        val retreat = engine.getPayoffs(LeisureActivity.WEEKEND_RETREAT)
+        assertEquals(12, retreat.happinessDelta)
+        assertEquals(5, retreat.healthDelta)
+        assertEquals(0, retreat.smartsDelta)
+
+        val yacht = engine.getPayoffs(LeisureActivity.YACHT_DAY)
+        assertEquals(15, yacht.happinessDelta)
+        assertEquals(3, yacht.healthDelta)
+
+        val chores = engine.getPayoffs(LeisureActivity.CHORES, "KE")
+        assertEquals(-2, chores.happinessDelta)
+        assertTrue(chores.cashEarned > 0)
+    }
 }
 
 class CrimeStatusMapperTest {

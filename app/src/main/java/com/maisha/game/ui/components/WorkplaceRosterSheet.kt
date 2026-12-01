@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -151,7 +152,7 @@ fun WorkplaceRosterSheet(
                 Spacer(modifier = Modifier.height(6.dp))
             }
 
-            items(coworkers, key = { it.id }) { coworker ->
+            itemsIndexed(coworkers, key = { idx, coworker -> "${coworker.id}_$idx" }) { _, coworker ->
                 WorkplacePersonCard(
                     person = coworker,
                     isSupervisor = false,
@@ -170,7 +171,8 @@ fun WorkplaceRosterSheet(
         val subSheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
         ModalBottomSheet(
             onDismissRequest = { selectedPerson = null },
-            sheetState = subSheetState
+            sheetState = subSheetState,
+            containerColor = com.maisha.game.ui.theme.PaperWhite
         ) {
             WorkplacePersonActionSheet(
                 character = character,
@@ -197,11 +199,11 @@ private fun WorkplacePersonCard(
             .clickable(onClick = onClick),
         shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(
-            containerColor = if (isSupervisor) GoldAccent.copy(alpha = 0.08f) else PaperWhite
+            containerColor = if (isSupervisor) com.maisha.game.ui.theme.CardHoneyBg else com.maisha.game.ui.theme.CardAzureBg
         ),
         border = androidx.compose.foundation.BorderStroke(
             1.dp,
-            if (isSupervisor) GoldAccent.copy(alpha = 0.4f) else MaterialTheme.colorScheme.outlineVariant
+            if (isSupervisor) com.maisha.game.ui.theme.CardHoneyBorder else com.maisha.game.ui.theme.CardAzureBorder
         ),
         elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
     ) {

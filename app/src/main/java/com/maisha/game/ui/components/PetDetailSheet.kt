@@ -88,16 +88,25 @@ fun PetDetailSheet(
         Surface(
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(18.dp),
-            color = SurfaceMuted.copy(alpha = 0.5f),
-            border = BorderStroke(1.dp, Hairline)
+            color = com.maisha.game.ui.theme.CardTealBg,
+            border = BorderStroke(1.dp, com.maisha.game.ui.theme.CardTealBorder)
         ) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(14.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(14.dp)
-            ) {
+            Box(modifier = Modifier.fillMaxWidth()) {
+                FadingCardArtwork(
+                    drawableName = "img_empty_family",
+                    modifier = Modifier
+                        .align(Alignment.CenterEnd)
+                        .size(width = 110.dp, height = 84.dp),
+                    maxAlpha = 0.20f,
+                    scale = 1.12f
+                )
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(14.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(14.dp)
+                ) {
                 // Vector Pet Icon Box (Zero Emojis)
                 Box(
                     modifier = Modifier
@@ -143,6 +152,7 @@ fun PetDetailSheet(
                         style = MaterialTheme.typography.bodyMedium,
                         color = InkSecondary
                     )
+                }
                 }
             }
         }

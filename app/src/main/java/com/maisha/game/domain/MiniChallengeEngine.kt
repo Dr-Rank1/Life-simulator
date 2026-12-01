@@ -14,19 +14,28 @@ import javax.inject.Singleton
 import kotlin.math.roundToInt
 import kotlin.random.Random
 
-// 1. Exam & Academic Focus Check
+// 1. Exam & Academic Focus Check + Answerable Trivia/Logic Questions
 enum class ExamFocusTactic {
     ANALYTICAL_PRECISION,
     INSTINCTIVE_SPEED,
     HIGH_STAKES_SHORTCUT
 }
 
+data class ExamQuestion(
+    val id: String,
+    val prompt: String,
+    val options: List<String>,
+    val correctIndex: Int,
+    val category: String
+)
+
 data class ExamFocusChallenge(
     val examTitle: String,
     val subjectSummary: String,
     val basePreparedness: Int,
     val baseSmarts: Int,
-    val baseStress: Int
+    val baseStress: Int,
+    val question: ExamQuestion? = null
 )
 
 data class ExamFocusResult(
@@ -98,6 +107,37 @@ data class NegotiationOutcome(
     val message: String
 )
 
+// 4. Turn-Based Prison Break Tactical Grid Mini-Game
+data class GridCellPos(val row: Int, val col: Int)
+
+data class PrisonBreakGuard(
+    val row: Int,
+    val col: Int,
+    val minCol: Int,
+    val maxCol: Int,
+    val dir: Int = 1
+)
+
+data class PrisonBreakSession(
+    val gridSize: Int = 4,
+    val playerPos: GridCellPos = GridCellPos(3, 0),
+    val exitPos: GridCellPos = GridCellPos(0, 3),
+    val blockedCells: List<GridCellPos> = listOf(GridCellPos(1, 1), GridCellPos(2, 2)),
+    val guards: List<PrisonBreakGuard> = listOf(
+        PrisonBreakGuard(row = 1, col = 2, minCol = 0, maxCol = 3, dir = 1),
+        PrisonBreakGuard(row = 2, col = 1, minCol = 0, maxCol = 3, dir = -1)
+    ),
+    val turnsRemaining: Int = 10,
+    val movesTaken: Int = 0,
+    val statusMessage: String = "Slip from Cell (3,0) to the Exit Gate without crossing a patrol guard."
+)
+
+sealed class PrisonBreakStepResult {
+    data class Continue(val session: PrisonBreakSession) : PrisonBreakStepResult()
+    data class Escaped(val character: Character, val message: String) : PrisonBreakStepResult()
+    data class Caught(val character: Character, val message: String) : PrisonBreakStepResult()
+}
+
 @Singleton
 class MiniChallengeEngine @Inject constructor(
     private val crimeEngine: CrimeEngine
@@ -105,13 +145,23 @@ class MiniChallengeEngine @Inject constructor(
     constructor() : this(CrimeEngine())
 
     /**
-     * Evaluates the player's 3-second exam mental tactic against their character stats,
-     * study effort, and preparedness to grant score boosts, stress relief, or shortcut stakes.
+     * Picks a cross-cultural, non-country-biased trivia or logic question tailored to the learner's age tier.
+     */
+    fun pickExamQuestion(age: Int, seed: Int = Random.nextInt()): ExamQuestion {
+        val bank = if (age < 15) JUNIOR_EXAM_QUESTIONS else SENIOR_EXAM_QUESTIONS
+        val index = (seed and Int.MAX_VALUE) % bank.size
+        return bank[index]
+    }
+
+    /**
+     * Evaluates the player's exam mental tactic + optional interactive exam question accuracy
+     * against their stats, study effort, and preparedness.
      */
     fun evaluateExamFocus(
         character: Character,
         tactic: ExamFocusTactic,
-        rapidResponseBonus: Boolean = false
+        rapidResponseBonus: Boolean = false,
+        questionCorrect: Boolean? = null
     ): ExamFocusResult {
         val smartsFactor = character.stats.smarts / 100f
         val effortBoost = when (character.education.plannedStudyEffort) {
@@ -119,8 +169,23 @@ class MiniChallengeEngine @Inject constructor(
             StudyEffort.NORMAL -> 2f
             StudyEffort.SLACK -> -2f
         }
+        val questionScoreDelta = when (questionCorrect) {
+            true -> 8f
+            false -> -4f
+            null -> 0f
+        }
+        val questionStressDelta = when (questionCorrect) {
+            true -> -6
+            false -> 4
+            null -> 0
+        }
+        val questionPrefix = when (questionCorrect) {
+            true -> "Correct question response (+8% score)! "
+            false -> "Missed exam question (-4% score). "
+            null -> ""
+        }
 
-        return when (tactic) {
+        val base = when (tactic) {
             ExamFocusTactic.ANALYTICAL_PRECISION -> {
                 val scoreBoost = 8f + smartsFactor * 6f + effortBoost + (if (rapidResponseBonus) 3f else 0f)
                 ExamFocusResult(
@@ -172,6 +237,11 @@ class MiniChallengeEngine @Inject constructor(
                 }
             }
         }
+        return base.copy(
+            scoreDelta = base.scoreDelta + questionScoreDelta,
+            stressDelta = base.stressDelta + questionStressDelta,
+            outcomeMessage = questionPrefix + base.outcomeMessage
+        )
     }
 
     /**
@@ -286,30 +356,72 @@ class MiniChallengeEngine @Inject constructor(
     }
 
     /**
+     * Estimates win odds (5..95%) for the negotiation counter-offer slider UI.
+     */
+    fun estimateNegotiationSuccessChance(
+        character: Character,
+        challenge: NegotiationChallenge,
+        tactic: NegotiationTactics,
+        requestedAskPercent: Int = 8,
+        rapportBoosted: Boolean = false
+    ): Int {
+        val effectiveResistance = (challenge.party.resistanceLevel - if (rapportBoosted) 10 else 0).coerceIn(0, 100)
+        val askPenalty = ((requestedAskPercent.coerceIn(4, 25) - 8) * 1.8f)
+        val margin = when (challenge.type) {
+            NegotiationType.SALARY_RAISE, NegotiationType.PROMOTION -> {
+                val perf = character.career.performance
+                val bossRel = challenge.party.relationshipLevel + if (rapportBoosted) 6 else 0
+                when (tactic) {
+                    NegotiationTactics.VALUE_METRICS ->
+                        (perf * 0.65f + character.stats.smarts * 0.25f - effectiveResistance * 0.20f - askPenalty) - 50f
+                    NegotiationTactics.CHARISMA_EMPATHY ->
+                        (bossRel * 0.70f + character.stats.looks * 0.20f + character.stats.karma * 0.15f - effectiveResistance * 0.25f - askPenalty) - 48f
+                    NegotiationTactics.ASSERTIVE_LEVERAGE ->
+                        (perf * 0.85f - effectiveResistance * 0.35f - askPenalty) - 55f
+                }
+            }
+            NegotiationType.PRENUP -> {
+                val rel = challenge.party.relationshipLevel + if (rapportBoosted) 8 else 0
+                (rel * 0.6f - effectiveResistance * 0.45f)
+            }
+            NegotiationType.CONFRONT_BULLY -> (character.stats.smarts * 0.4f + character.stats.health * 0.3f - 30f)
+            NegotiationType.EXPULSION_APPEAL -> (character.stats.smarts * 0.5f + character.stats.karma * 0.3f - 30f)
+        }
+        return (55 + (margin * 2.2f).roundToInt()).coerceIn(8, 95)
+    }
+
+    /**
      * Evaluates a player's interactive pitch in a high-stakes negotiation
-     * (salary raise, promotion, prenup, or bully confrontation).
+     * (salary raise, promotion, prenup, or bully confrontation), honoring the chosen
+     * [requestedAskPercent] counter-offer slider value and optional [rapportBoosted] warmup.
      */
     fun evaluateNegotiation(
         character: Character,
         challenge: NegotiationChallenge,
-        tactic: NegotiationTactics
+        tactic: NegotiationTactics,
+        requestedAskPercent: Int = 8,
+        rapportBoosted: Boolean = false
     ): NegotiationOutcome {
         val party = challenge.party
+        val clampedAsk = requestedAskPercent.coerceIn(4, 25)
+        val effectiveResistance = (party.resistanceLevel - if (rapportBoosted) 10 else 0).coerceIn(0, 100)
+        val askPenalty = ((clampedAsk - 8) * 1.8f)
 
         return when (challenge.type) {
-            NegotiationType.SALARY_RAISE -> {
+            NegotiationType.SALARY_RAISE, NegotiationType.PROMOTION -> {
                 val currentJob = character.career.currentJob
                 val baseSalary = currentJob?.baseSalary ?: 10_000
                 val perf = character.career.performance
-                val bossRel = party.relationshipLevel
-                val strictness = party.resistanceLevel
+                val bossRel = party.relationshipLevel + if (rapportBoosted) 6 else 0
+                val strictness = effectiveResistance
 
                 when (tactic) {
                     NegotiationTactics.VALUE_METRICS -> {
-                        val score = perf * 0.65f + character.stats.smarts * 0.25f - strictness * 0.20f
+                        val score = perf * 0.65f + character.stats.smarts * 0.25f - strictness * 0.20f - askPenalty
                         val success = score >= 50f
                         if (success) {
-                            val bump = (baseSalary * 0.08f).roundToInt()
+                            val askFraction = (if (requestedAskPercent == 8) 8 else clampedAsk) / 100f
+                            val bump = (baseSalary * askFraction).roundToInt().coerceAtLeast(100)
                             val updatedJob = currentJob?.copy(baseSalary = baseSalary + bump)
                             val updated = character.copy(
                                 career = character.career.copy(
@@ -320,7 +432,7 @@ class MiniChallengeEngine @Inject constructor(
                                 stats = character.stats.copy(happiness = clampStat(character.stats.happiness + 6)),
                                 eventLog = EventLogCap.prepend(
                                     character.eventLog,
-                                    "Metrics-driven raise approved: +${formatMoney(bump, character.countryCode)}/year based on deliverables."
+                                    "Metrics-driven raise approved ($clampedAsk%): +${formatMoney(bump, character.countryCode)}/year based on deliverables."
                                 )
                             )
                             NegotiationOutcome(
@@ -328,7 +440,7 @@ class MiniChallengeEngine @Inject constructor(
                                 character = updated,
                                 bonusReward = bump,
                                 relationshipDelta = 3,
-                                message = "Metrics pitch succeeded! Raise approved: +${formatMoney(bump, character.countryCode)}/year."
+                                message = "Metrics pitch succeeded! Raise ($clampedAsk%) approved: +${formatMoney(bump, character.countryCode)}/year."
                             )
                         } else {
                             val updated = character.copy(
@@ -341,15 +453,16 @@ class MiniChallengeEngine @Inject constructor(
                             NegotiationOutcome(
                                 success = false,
                                 character = updated,
-                                message = "${party.name} reviewed the metrics but found targets unmet this quarter."
+                                message = "${party.name} reviewed the $clampedAsk% proposal against quarterly metrics and declined."
                             )
                         }
                     }
                     NegotiationTactics.CHARISMA_EMPATHY -> {
-                        val score = bossRel * 0.70f + character.stats.looks * 0.20f + character.stats.karma * 0.15f - strictness * 0.25f
+                        val score = bossRel * 0.70f + character.stats.looks * 0.20f + character.stats.karma * 0.15f - strictness * 0.25f - askPenalty
                         val success = score >= 48f
                         if (success) {
-                            val bump = (baseSalary * 0.06f).roundToInt()
+                            val effectivePercent = if (requestedAskPercent == 8) 6 else clampedAsk
+                            val bump = (baseSalary * (effectivePercent / 100f)).roundToInt().coerceAtLeast(100)
                             val updatedJob = currentJob?.copy(baseSalary = baseSalary + bump)
                             val updated = character.copy(
                                 career = character.career.copy(
@@ -360,7 +473,7 @@ class MiniChallengeEngine @Inject constructor(
                                 stats = character.stats.copy(happiness = clampStat(character.stats.happiness + 8)),
                                 eventLog = EventLogCap.prepend(
                                     character.eventLog,
-                                    "${party.name} appreciated your dedication and granted a raise (+${formatMoney(bump, character.countryCode)}/year)."
+                                    "${party.name} appreciated your dedication and granted a $effectivePercent% raise (+${formatMoney(bump, character.countryCode)}/year)."
                                 )
                             )
                             NegotiationOutcome(
@@ -368,22 +481,23 @@ class MiniChallengeEngine @Inject constructor(
                                 character = updated,
                                 bonusReward = bump,
                                 relationshipDelta = 8,
-                                message = "Charisma appeal resonated! +${formatMoney(bump, character.countryCode)}/year and warmer rapport."
+                                message = "Charisma appeal resonated! +${formatMoney(bump, character.countryCode)}/year ($effectivePercent%) and warmer rapport."
                             )
                         } else {
                             val updated = character.copy(career = character.career.copy(askPromotionDoneThisYear = true))
                             NegotiationOutcome(
                                 success = false,
                                 character = updated,
-                                message = "${party.name} smiled sympathetically but cited corporate budget constraints."
+                                message = "${party.name} smiled sympathetically but passed on a $clampedAsk% adjustment this cycle."
                             )
                         }
                     }
                     NegotiationTactics.ASSERTIVE_LEVERAGE -> {
-                        val score = perf * 0.85f - strictness * 0.35f
+                        val score = perf * 0.85f - strictness * 0.35f - askPenalty
                         val success = score >= 55f
                         if (success) {
-                            val bump = (baseSalary * 0.14f).roundToInt()
+                            val effectivePercent = if (requestedAskPercent == 8) 14 else clampedAsk.coerceAtLeast(10)
+                            val bump = (baseSalary * (effectivePercent / 100f)).roundToInt().coerceAtLeast(100)
                             val updatedJob = currentJob?.copy(baseSalary = baseSalary + bump)
                             val updated = character.copy(
                                 career = character.career.copy(
@@ -394,7 +508,7 @@ class MiniChallengeEngine @Inject constructor(
                                 stats = character.stats.copy(happiness = clampStat(character.stats.happiness + 10)),
                                 eventLog = EventLogCap.prepend(
                                     character.eventLog,
-                                    "Hard bargaining paid off! Won a top-tier raise of +${formatMoney(bump, character.countryCode)}/year."
+                                    "Hard bargaining paid off! Won a $effectivePercent% raise of +${formatMoney(bump, character.countryCode)}/year."
                                 )
                             )
                             NegotiationOutcome(
@@ -402,7 +516,7 @@ class MiniChallengeEngine @Inject constructor(
                                 character = updated,
                                 bonusReward = bump,
                                 relationshipDelta = -2,
-                                message = "Bold leverage won! Top-tier raise: +${formatMoney(bump, character.countryCode)}/year."
+                                message = "Bold leverage won! +${formatMoney(bump, character.countryCode)}/year ($effectivePercent%)."
                             )
                         } else {
                             val updated = character.copy(
@@ -417,7 +531,7 @@ class MiniChallengeEngine @Inject constructor(
                                 success = false,
                                 character = updated,
                                 relationshipDelta = -10,
-                                message = "Bold stance backfired! ${party.name} resented the ultimatum (-10 Boss Rapport)."
+                                message = "Bold stance for $clampedAsk% backfired! ${party.name} resented the ultimatum (-10 Boss Rapport)."
                             )
                         }
                     }
@@ -573,6 +687,81 @@ class MiniChallengeEngine @Inject constructor(
         }
     }
 
+    /**
+     * Initializes a turn-based 4x4 stealth prison break puzzle where smarts/athleticism grant extra moves.
+     */
+    fun startPrisonBreakSession(character: Character): PrisonBreakSession {
+        val smartsBonus = if (character.stats.smarts >= 65) 2 else 0
+        val athleteBonus = if (character.career.athleticism >= 60 || character.stats.health >= 75) 1 else 0
+        val turns = 9 + smartsBonus + athleteBonus
+        return PrisonBreakSession(turnsRemaining = turns)
+    }
+
+    /**
+     * Advances one move (orthogonal step or Wait on current tile) in the prison break grid.
+     * Guards patrol 1 step per turn along their corridors.
+     */
+    fun stepPrisonBreak(
+        character: Character,
+        session: PrisonBreakSession,
+        targetRow: Int,
+        targetCol: Int
+    ): PrisonBreakStepResult {
+        if (targetRow !in 0 until session.gridSize || targetCol !in 0 until session.gridSize) {
+            return PrisonBreakStepResult.Continue(session)
+        }
+        val dest = GridCellPos(targetRow, targetCol)
+        val dist = kotlin.math.abs(dest.row - session.playerPos.row) + kotlin.math.abs(dest.col - session.playerPos.col)
+        if (dist > 1 || dest in session.blockedCells) {
+            return PrisonBreakStepResult.Continue(
+                session.copy(statusMessage = "Move 1 square orthogonally (or tap your tile to Wait) and avoid cellblock bars.")
+            )
+        }
+
+        val guardWasOnDest = session.guards.any { it.row == dest.row && it.col == dest.col }
+        if (guardWasOnDest) {
+            val caught = crimeEngine.resolvePrisonEscapeOutcome(character, escaped = false)
+            return PrisonBreakStepResult.Caught(caught, "You walked straight into a guard patrol (+4 years added)!")
+        }
+
+        if (dest == session.exitPos) {
+            val escaped = crimeEngine.resolvePrisonEscapeOutcome(character, escaped = true)
+            return PrisonBreakStepResult.Escaped(escaped, "Slipped past the patrols through the maintenance gate! You're free!")
+        }
+
+        val movedGuards = session.guards.map { guard ->
+            var nextCol = guard.col + guard.dir
+            var nextDir = guard.dir
+            if (nextCol > guard.maxCol || nextCol < guard.minCol) {
+                nextDir = -guard.dir
+                nextCol = guard.col + nextDir
+            }
+            guard.copy(col = nextCol.coerceIn(guard.minCol, guard.maxCol), dir = nextDir)
+        }
+
+        if (movedGuards.any { it.row == dest.row && it.col == dest.col }) {
+            val caught = crimeEngine.resolvePrisonEscapeOutcome(character, escaped = false)
+            return PrisonBreakStepResult.Caught(caught, "A patrolling guard spotlighted you in the corridor (+4 years added)!")
+        }
+
+        val nextTurns = session.turnsRemaining - 1
+        if (nextTurns <= 0) {
+            val caught = crimeEngine.resolvePrisonEscapeOutcome(character, escaped = false)
+            return PrisonBreakStepResult.Caught(caught, "Lockdown sirens sounded before you reached the exit (+4 years added)!")
+        }
+
+        val actionWord = if (dist == 0) "Held position in shadows." else "Moved quietly across the yard."
+        return PrisonBreakStepResult.Continue(
+            session.copy(
+                playerPos = dest,
+                guards = movedGuards,
+                turnsRemaining = nextTurns,
+                movesTaken = session.movesTaken + 1,
+                statusMessage = "$actionWord $nextTurns turns before lockdown sweep."
+            )
+        )
+    }
+
     private fun updateFamilyMemberRelationship(character: Character, targetKey: String, delta: Int): Character {
         val memberIndex = character.family.indexOfFirst { it.id == targetKey || it.name == targetKey }
         if (memberIndex == -1) return character
@@ -588,4 +777,28 @@ class MiniChallengeEngine @Inject constructor(
 
     private fun clampBoss(value: Int): Int = value.coerceIn(-100, 100)
     private fun clampStress(value: Float): Float = value.coerceIn(0f, 100f)
+
+    companion object {
+        private val JUNIOR_EXAM_QUESTIONS = listOf(
+            ExamQuestion("jq1", "If a bus carries 18 students and 7 get off at Stop A while 5 board, how many remain?", listOf("14", "16", "20", "12"), 1, "Math"),
+            ExamQuestion("jq2", "Which gas makes up most of Earth's atmosphere?", listOf("Oxygen", "Carbon Dioxide", "Nitrogen", "Hydrogen"), 2, "Science"),
+            ExamQuestion("jq3", "What is 15% of 200?", listOf("25", "30", "35", "15"), 1, "Math"),
+            ExamQuestion("jq4", "All squares are rectangles, and shape X is a square. Therefore:", listOf("X is a circle", "X is a rectangle", "X has 3 sides", "X has curved edges"), 1, "Logic"),
+            ExamQuestion("jq5", "Water freezes at what temperature in degrees Celsius at sea level?", listOf("0 C", "10 C", "32 C", "-10 C"), 0, "Science"),
+            ExamQuestion("jq6", "Complete the pattern: 3, 6, 12, 24, ___", listOf("36", "48", "30", "42"), 1, "Logic"),
+            ExamQuestion("jq7", "A triangle with all three sides of equal length is called:", listOf("Scalene", "Isosceles", "Equilateral", "Obtuse"), 2, "Geometry"),
+            ExamQuestion("jq8", "Plants convert sunlight into chemical energy primarily through:", listOf("Respiration", "Photosynthesis", "Fermentation", "Evaporation"), 1, "Biology")
+        )
+
+        private val SENIOR_EXAM_QUESTIONS = listOf(
+            ExamQuestion("sq1", "If compound interest doubles a fund every 9 years (Rule of 72), roughly what is the annual yield?", listOf("6%", "8%", "9%", "12%"), 1, "Finance"),
+            ExamQuestion("sq2", "A bag has 4 red balls and 6 blue balls. Probability of drawing a red ball is:", listOf("2/3", "4/6", "2/5", "3/5"), 2, "Probability"),
+            ExamQuestion("sq3", "During rising inflation, holding only idle zero-interest cash typically decreases:", listOf("Nominal balance", "Purchasing power", "Exchange rate parity", "Tax brackets"), 1, "Economics"),
+            ExamQuestion("sq4", "Which data structure retrieves elements in First-In, First-Out (FIFO) order?", listOf("Stack", "Binary Tree", "Queue", "Hash Set"), 2, "Computing"),
+            ExamQuestion("sq5", "If Supply stays constant while Demand sharply increases, market equilibrium price tends to:", listOf("Rise", "Fall", "Stay identical", "Drop to zero"), 0, "Economics"),
+            ExamQuestion("sq6", "Complete the sequence: 2, 5, 11, 23, 47, ___", listOf("92", "94", "95", "96"), 2, "Logic"),
+            ExamQuestion("sq7", "In controlled scientific trials, a placebo group helps isolate the impact of:", listOf("Instrument error", "Psychological expectation", "Sample size", "Measurement units"), 1, "Methodology"),
+            ExamQuestion("sq8", "If 3 machines assemble 3 units in 3 minutes, how long do 100 machines take for 100 units?", listOf("100 min", "3 min", "30 min", "1 min"), 1, "Logic")
+        )
+    }
 }

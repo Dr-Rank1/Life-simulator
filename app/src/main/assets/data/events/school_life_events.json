@@ -665,6 +665,237 @@
           "resultText": "You created a group chat to share revision tips, keeping mutual spirits high for exam season."
         }
       ]
+    },
+    {
+      "id": "school_life_commuter_bus_study_circle",
+      "minAge": 13,
+      "maxAge": 18,
+      "text": "Every morning on the crowded {transportMode}, a group of ambitious classmates quizzes each other on past {secondaryExam} papers.",
+      "weight": 4,
+      "tags": [
+        "education",
+        "study_effort"
+      ],
+      "choices": [
+        {
+          "label": "Join the commuter study group and master difficult math formulas",
+          "statEffects": {
+            "smarts": 4,
+            "happiness": 3
+          },
+          "gpaEffect": 0.15,
+          "resultText": "Daily peer quizzing turns commute time into pure academic advantage, boosting your test readiness."
+        },
+        {
+          "label": "Organize flashcards and share revision notes via {moneyApp}",
+          "statEffects": {
+            "smarts": 3,
+            "karma": 3,
+            "happiness": 2
+          },
+          "resultText": "Your organized study summaries become the most requested revision material in your homeroom."
+        },
+        {
+          "label": "Listen to music and recharge your mind before classes begin",
+          "statEffects": {
+            "happiness": 2
+          },
+          "resultText": "You arrived at school refreshed and unhurried, ready to absorb morning lectures."
+        }
+      ]
+    },
+    {
+      "id": "school_life_cultural_day_attire_pride",
+      "minAge": 8,
+      "maxAge": 18,
+      "text": "For the school's heritage festival during {holidayName}, students are encouraged to wear authentic traditional attire representing their ancestors.",
+      "weight": 4,
+      "tags": [
+        "education",
+        "positive",
+        "holiday"
+      ],
+      "choices": [
+        {
+          "label": "Wear beautifully embroidered traditional family attire with pride",
+          "statEffects": {
+            "looks": 3,
+            "happiness": 6
+          },
+          "familyRelationshipEffect": 6,
+          "resultText": "Your vibrant heritage fabrics and patterns win glowing praise from classmates and teachers alike."
+        },
+        {
+          "label": "Present a short traditional folk tale on stage for morning assembly",
+          "statEffects": {
+            "smarts": 2,
+            "looks": 2,
+            "happiness": 5
+          },
+          "resultText": "Your animated storytelling captivates the hall, earning loud applause and high marks."
+        },
+        {
+          "label": "Help photograph and document the vibrant classroom celebrations",
+          "statEffects": {
+            "smarts": 2,
+            "karma": 3,
+            "happiness": 3
+          },
+          "resultText": "Your photos capture unforgettable memories of unity and cultural diversity for the school archive."
+        }
+      ]
+    },
+    {
+      "id": "school_life_science_model_rocket_launch",
+      "minAge": 11,
+      "maxAge": 17,
+      "text": "Your physics teacher organizes a solid-fuel model rocket launch competition on the open athletic field behind the {transportMode} depot.",
+      "weight": 4,
+      "tags": [
+        "education",
+        "positive"
+      ],
+      "choices": [
+        {
+          "label": "Engineer aerodynamic balsa fins and optimize the parachute deployment timer",
+          "statEffects": {
+            "smarts": 4,
+            "happiness": 5
+          },
+          "resultText": "Your rocket arches gracefully two hundred meters into the sky, touching down gently on target."
+        },
+        {
+          "label": "Paint your team's rocket in striking neon flames",
+          "statEffects": {
+            "looks": 2,
+            "happiness": 3
+          },
+          "resultText": "It was undoubtedly the most stylish projectile on the field, drawing cheers from the entire class."
+        },
+        {
+          "label": "Serve as launch safety warden and range tracker",
+          "statEffects": {
+            "karma": 3,
+            "smarts": 2,
+            "happiness": 2
+          },
+          "resultText": "You ensured flawless countdown safety and retrieved every rocket without incident."
+        }
+      ]
+    },
+    {
+      "id": "school_life_secret_snack_cooperative",
+      "minAge": 10,
+      "maxAge": 16,
+      "text": "School canteen prices soar. You and two trusted classmates buy wholesale roasted peanuts and fresh pastries, pooling sales on {moneyApp}.",
+      "weight": 4,
+      "tags": [
+        "education"
+      ],
+      "choices": [
+        {
+          "label": "Run the snack cooperative discreetly between classes",
+          "statEffects": {
+            "money": 2000,
+            "smarts": 3,
+            "happiness": 3
+          },
+          "resultText": "Your fresh, fair-priced snacks make you the most popular entrepreneur in your year."
+        },
+        {
+          "label": "Donate surplus fruit and buns to hungry younger students",
+          "statEffects": {
+            "karma": 6,
+            "happiness": 5
+          },
+          "resultText": "Your quiet generosity warms hearts and keeps younger classmates energized through long afternoons."
+        },
+        {
+          "label": "Liquidate remaining stock at cost and shut down before prefects investigate",
+          "statEffects": {
+            "smarts": 2,
+            "happiness": 1
+          },
+          "resultText": "You closed the shop cleanly with a tidy profit and zero disciplinary warnings."
+        }
+      ]
+    },
+    {
+      "id": "school_life_pre_exam_motivational_walk",
+      "minAge": 12,
+      "maxAge": 18,
+      "text": "The morning before the grueling {primaryExam}, your class teacher invites everyone for a peaceful sunrise walk along the river.",
+      "weight": 4,
+      "tags": [
+        "education",
+        "positive"
+      ],
+      "choices": [
+        {
+          "label": "Take deep breaths of cool morning air and visualize calm success",
+          "statEffects": {
+            "health": 3,
+            "smarts": 2,
+            "happiness": 6
+          },
+          "resultText": "Exam anxiety melts away into quiet confidence. You enter the examination hall completely focused."
+        },
+        {
+          "label": "Thank your teacher with a heartfelt handwritten thank-you note",
+          "statEffects": {
+            "karma": 5,
+            "happiness": 4
+          },
+          "resultText": "Your teacher touches their heart with tears in their eyes, wishing you grand blessings on the {primaryExam}."
+        },
+        {
+          "label": "Share motivational jokes with anxious classmates to lighten the mood",
+          "statEffects": {
+            "karma": 4,
+            "happiness": 5
+          },
+          "resultText": "Laughter echoes along the riverbank, breaking the tension and uniting the entire class."
+        }
+      ]
+    },
+    {
+      "id": "school_life_interdistrict_athletics_relay",
+      "minAge": 12,
+      "maxAge": 18,
+      "text": "You are chosen to run the anchor leg of the school's four-by-one-hundred-meter relay sprint at the provincial sports arena.",
+      "weight": 4,
+      "tags": [
+        "education",
+        "positive"
+      ],
+      "choices": [
+        {
+          "label": "Receive the baton cleanly and sprint like lightning down the final straight",
+          "statEffects": {
+            "health": 5,
+            "looks": 2,
+            "happiness": 7
+          },
+          "resultText": "You lunge across the finish line first by half a shoe length! Your team hoists you onto their shoulders."
+        },
+        {
+          "label": "Cheer tirelessly for all your school's field athletes from the stands",
+          "statEffects": {
+            "karma": 4,
+            "happiness": 4
+          },
+          "resultText": "Your booming school spirit lifts teammates to personal bests in javelin and long jump."
+        },
+        {
+          "label": "Congratulate your fierce rivals warmly after the race",
+          "statEffects": {
+            "karma": 5,
+            "smarts": 1,
+            "happiness": 4
+          },
+          "resultText": "True sportsmanship wins lasting respect from athletes and coaches across all competing districts."
+        }
+      ]
     }
   ]
 }

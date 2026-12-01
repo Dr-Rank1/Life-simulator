@@ -338,13 +338,15 @@ fun DockedStatStrip(
     stress: Int? = null,
     pendingDeltas: List<StatDeltaEvent> = emptyList(),
     onDeltaFinished: (Long) -> Unit = {},
+    showBorder: Boolean = true,
+    containerColor: Color = SlateNavyCard,
     modifier: Modifier = Modifier
 ) {
     Surface(
         modifier = modifier.fillMaxWidth(),
-        color = SlateNavyCard,
-        border = BorderStroke(1.dp, HairlineBorder),
-        tonalElevation = 4.dp
+        color = containerColor,
+        border = if (showBorder) BorderStroke(1.dp, HairlineBorder) else null,
+        tonalElevation = if (containerColor == Color.Transparent) 0.dp else 4.dp
     ) {
         Box(modifier = Modifier.fillMaxWidth()) {
             // Floating cash delta pill anchored in the center above the panel
@@ -536,15 +538,15 @@ private fun DockedStatBarItem(
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(5.dp)
-                    .clip(RoundedCornerShape(2.5.dp))
-                    .background(SlateNavyMuted)
+                    .height(6.dp)
+                    .clip(RoundedCornerShape(3.dp))
+                    .background(SlateNavyElevated)
             ) {
                 Box(
                     modifier = Modifier
                         .fillMaxWidth(animatedProgress)
                         .fillMaxHeight()
-                        .clip(RoundedCornerShape(2.5.dp))
+                        .clip(RoundedCornerShape(3.dp))
                         .background(barColor)
                 )
             }

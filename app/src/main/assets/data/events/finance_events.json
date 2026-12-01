@@ -1438,6 +1438,236 @@
           "resultText": "You kept total flexibility, ready to seize sudden opportunities that demand immediate settlement."
         }
       ]
+    },
+    {
+      "id": "finance_community_stokvel_payout_turn",
+      "minAge": 22,
+      "maxAge": 65,
+      "text": "It is finally your designated turn in the community rotating credit circle. A substantial lump sum arrives directly in your {moneyApp} wallet.",
+      "weight": 4,
+      "tags": [
+        "finance",
+        "positive"
+      ],
+      "choices": [
+        {
+          "label": "Deposit the lump sum into a diversified interest-bearing savings account",
+          "statEffects": {
+            "money": 12000,
+            "smarts": 4,
+            "happiness": 6
+          },
+          "resultText": "You protected the capital against impulse spending, watching compound interest grow steadily."
+        },
+        {
+          "label": "Renovate family home roofing and install rainwater harvesting tanks",
+          "statEffects": {
+            "money": -5000,
+            "karma": 4,
+            "happiness": 7
+          },
+          "familyRelationshipEffect": 8,
+          "resultText": "A clean new roof and sparkling freshwater cisterns delight the entire household."
+        },
+        {
+          "label": "Treat your credit circle partners to a celebratory dinner",
+          "statEffects": {
+            "money": -2000,
+            "happiness": 5,
+            "karma": 3
+          },
+          "resultText": "Good food and laughter cemented the trust that keeps community finance thriving."
+        }
+      ]
+    },
+    {
+      "id": "finance_green_energy_bond_subscription",
+      "minAge": 24,
+      "maxAge": 70,
+      "text": "The national treasury issues certified green bonds to fund clean electric {transportMode} networks and solar water plants across secondary towns.",
+      "weight": 4,
+      "tags": [
+        "finance"
+      ],
+      "choices": [
+        {
+          "label": "Subscribe to a five-year green sovereign bond tranche",
+          "statEffects": {
+            "money": -10000,
+            "smarts": 4,
+            "karma": 6,
+            "happiness": 4
+          },
+          "resultText": "Guaranteed semi-annual coupon yields support your savings while modernizing municipal clean transit."
+        },
+        {
+          "label": "Research competitive yields across domestic bond issues first",
+          "statEffects": {
+            "smarts": 3,
+            "happiness": 2
+          },
+          "resultText": "Your financial diligence pays off as you identify the highest-yielding green municipal tranches."
+        },
+        {
+          "label": "Keep your funds in flexible short-term deposits instead",
+          "statEffects": {
+            "happiness": 1
+          },
+          "resultText": "You preserved cash liquidity, ready for sudden business opportunities."
+        }
+      ]
+    },
+    {
+      "id": "finance_artisan_cooperative_credit_line",
+      "minAge": 21,
+      "maxAge": 60,
+      "text": "A neighborhood credit union invites you to join their cooperative member board, offering low-interest emergency lines via {moneyApp}.",
+      "weight": 4,
+      "tags": [
+        "finance"
+      ],
+      "choices": [
+        {
+          "label": "Join the cooperative and deposit monthly member shares",
+          "statEffects": {
+            "money": -2000,
+            "smarts": 3,
+            "karma": 5,
+            "happiness": 4
+          },
+          "resultText": "Your shares earn handsome annual dividends while helping local market vendors access credit."
+        },
+        {
+          "label": "Volunteer as a member audit committee representative",
+          "statEffects": {
+            "smarts": 4,
+            "karma": 6,
+            "happiness": 4
+          },
+          "resultText": "Your eagle-eyed financial audits ensure member savings remain safe from bad loans."
+        },
+        {
+          "label": "Politely decline and manage your funds independently",
+          "statEffects": {
+            "happiness": 1
+          },
+          "resultText": "You preferred keeping your finances personal and unentangled."
+        }
+      ]
+    },
+    {
+      "id": "finance_emergency_cross_border_remittance",
+      "minAge": 20,
+      "maxAge": 70,
+      "text": "Distant relatives face sudden medical bills following a flash flood and request emergency family assistance sent instantly via {moneyApp}.",
+      "weight": 4,
+      "tags": [
+        "finance"
+      ],
+      "choices": [
+        {
+          "label": "Transfer emergency medical funds immediately on {moneyApp}",
+          "statEffects": {
+            "money": -4000,
+            "karma": 8,
+            "happiness": 5
+          },
+          "familyRelationshipEffect": 10,
+          "resultText": "Your swift support allowed the family clinic to administer immediate treatment and medicine."
+        },
+        {
+          "label": "Coordinate a family-wide emergency collection to share the burden",
+          "statEffects": {
+            "money": -1500,
+            "smarts": 2,
+            "karma": 5,
+            "happiness": 3
+          },
+          "familyRelationshipEffect": 6,
+          "resultText": "Cousins rallied together, covering the entire hospital bill within twenty-four hours."
+        },
+        {
+          "label": "Explain that your own budget is currently overextended",
+          "statEffects": {
+            "happiness": -2
+          },
+          "familyRelationshipEffect": -4,
+          "resultText": "They managed through other channels, but conversations grew cooler for a few months."
+        }
+      ]
+    },
+    {
+      "id": "finance_speculative_suburban_plot_syndicate",
+      "minAge": 25,
+      "maxAge": 65,
+      "text": "Work colleagues invite you to buy into a collective five-acre agricultural plot situated right beside a planned {transportMode} highway extension.",
+      "weight": 4,
+      "tags": [
+        "finance"
+      ],
+      "choices": [
+        {
+          "label": "Invest your share and verify the land title deed at the lands registry",
+          "statEffects": {
+            "money": -15000,
+            "smarts": 4,
+            "happiness": 5
+          },
+          "resultText": "The clean title deed is registered. When highway construction begins, the land value triples."
+        },
+        {
+          "label": "Hire an independent surveyor to inspect boundary beacons first",
+          "statEffects": {
+            "money": -2000,
+            "smarts": 3,
+            "happiness": 2
+          },
+          "resultText": "Your surveyor uncovered an overlapping dispute, saving you from a costly legal headache."
+        },
+        {
+          "label": "Pass on speculative real estate and keep your cash safe",
+          "statEffects": {
+            "happiness": 1
+          },
+          "resultText": "You avoided land speculation, sleeping soundly without boundary disputes."
+        }
+      ]
+    },
+    {
+      "id": "finance_high_yield_digital_savings_vault",
+      "minAge": 18,
+      "maxAge": 75,
+      "text": "Your preferred {moneyApp} rolls out an automated locked-savings vault offering competitive annual yield with zero withdrawal penalties.",
+      "weight": 4,
+      "tags": [
+        "finance",
+        "positive"
+      ],
+      "choices": [
+        {
+          "label": "Lock away a portion of monthly earnings to build a six-month emergency fund",
+          "statEffects": {
+            "money": 5000,
+            "smarts": 4,
+            "happiness": 5
+          },
+          "resultText": "Automated micro-savings compound quietly, creating an unshakeable financial cushion."
+        },
+        {
+          "label": "Use the savings vault to accumulate funds for future travel",
+          "statEffects": {
+            "happiness": 4
+          },
+          "resultText": "Watching your holiday fund grow brings a cheerful skip to your daily commute."
+        },
+        {
+          "label": "Stick to your conventional bank account",
+          "statEffects": {
+            "happiness": 1
+          },
+          "resultText": "You maintained your established banking habits with familiar branch tellers."
+        }
+      ]
     }
   ]
 }

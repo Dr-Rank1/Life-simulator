@@ -28,6 +28,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.semantics.Role
@@ -78,11 +79,17 @@ fun DrillDownRow(
     lockBadgeText: String? = null,
     trailingContent: (@Composable () -> Unit)? = null,
     enabled: Boolean = true,
-    insideContainer: Boolean = false
+    insideContainer: Boolean = false,
+    artworkName: String = CardArtworkCatalog.forActionTopic(title)
 ) {
     val isRowEnabled = enabled && !isAgeLocked
     val view = LocalView.current
     val feedbackManager = runCatching { LocalFeedbackManager.current }.getOrNull()
+    val effectiveTint = if (iconTint != Color.Unspecified && iconTint != Color.Transparent) {
+        iconTint
+    } else {
+        EmeraldCash
+    }
 
     val rowContent = @Composable {
         Row(
@@ -271,6 +278,9 @@ fun DrillDownRow(
         }
     }
 
+    val cardBg = if (isRowEnabled) lerp(SlateNavyCard, effectiveTint, 0.06f) else SlateNavyMuted
+    val cardBorderColor = if (isRowEnabled) effectiveTint.copy(alpha = 0.24f) else HairlineBorder
+
     Card(
         modifier = modifier
             .fillMaxWidth()
@@ -283,14 +293,26 @@ fun DrillDownRow(
                     onClick()
                 }
             ),
-        shape = RoundedCornerShape(12.dp),
+        shape = RoundedCornerShape(14.dp),
         colors = CardDefaults.cardColors(
-            containerColor = SlateNavyCard,
+            containerColor = cardBg,
             disabledContainerColor = SlateNavyMuted
         ),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
-        border = BorderStroke(1.dp, HairlineBorder)
+        elevation = CardDefaults.cardElevation(defaultElevation = if (isRowEnabled) 2.dp else 0.dp),
+        border = BorderStroke(1.dp, cardBorderColor)
     ) {
-        rowContent()
+        Box(modifier = Modifier.fillMaxWidth()) {
+            FadingCardArtwork(
+                drawableName = artworkName,
+                maxAlpha = if (isRowEnabled) 0.20f else 0.07f,
+                scale = 1.10f,
+                leftFadeEndFraction = 0.44f,
+                modifier = Modifier
+                    .align(Alignment.CenterEnd)
+                    .width(86.dp)
+                    .height(64.dp)
+            )
+            rowContent()
+        }
     }
 }

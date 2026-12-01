@@ -16,6 +16,8 @@ import com.maisha.game.data.model.Gender
 import com.maisha.game.data.model.Stats
 import com.maisha.game.data.remote.RandomNameService
 import com.maisha.game.domain.FamilyGenerator
+import com.maisha.game.domain.LifeArchetypeEngine
+import com.maisha.game.domain.ScenarioPreset
 import com.maisha.game.domain.StartingStatArchetype
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -37,6 +39,7 @@ data class CharacterCreationUiState(
     val countrySearchQuery: String = "",
     val avatarConfig: AvatarConfig = AvatarConfig.random().copy(facialHair = null, eyewear = null),
     val selectedArchetype: StartingStatArchetype? = StartingStatArchetype.BALANCED,
+    val selectedScenario: ScenarioPreset = ScenarioPreset.CLASSIC_BALANCED,
     val selectedStats: Stats = StartingStatArchetype.BALANCED.buildInitialStats(),
     val nameError: String? = null,
     val isSaving: Boolean = false,
@@ -247,6 +250,10 @@ class CharacterCreationViewModel @Inject constructor(
         }
     }
 
+    fun onScenarioSelected(scenario: ScenarioPreset) {
+        _uiState.update { it.copy(selectedScenario = scenario) }
+    }
+
     fun onStartLife() {
         val state = _uiState.value
         val trimmedName = state.name.trim().ifEmpty {
@@ -261,7 +268,7 @@ class CharacterCreationViewModel @Inject constructor(
             val stats = applySecondWindBonus(baseStats, bonusStat)
             val countryName = CountryCatalog.getCountry(state.selectedCountryCode).displayName
             val birthLog = context.getString(R.string.log_character_born, countryName)
-            val character = Character(
+            val rawCharacter = Character(
                 name = trimmedName,
                 age = 0,
                 gender = state.selectedGender,
@@ -278,6 +285,7 @@ class CharacterCreationViewModel @Inject constructor(
                     countryCode = state.selectedCountryCode
                 )
             )
+            val character = LifeArchetypeEngine.applyScenarioPreset(state.selectedScenario, rawCharacter)
             characterRepository.saveGame(slotId, character, triggeredEventIds = emptySet())
             _uiState.update {
                 it.copy(

@@ -22,8 +22,21 @@ data class Job(
     /** Military track: education gates are bypassed; enables deployments and combat risk. */
     val isMilitary: Boolean = false,
     /** Requires [Character.hasDrivingLicense] to apply. */
-    val requiresDrivingLicense: Boolean = false
+    val requiresDrivingLicense: Boolean = false,
+    /** Optional specialized professional certification required to apply. */
+    val requiredLicense: CareerLicense? = null,
+    /** Optional accredited adult vocational trade certificate required to apply. */
+    val requiredTrade: TradeCertificate? = null
 )
+
+@Serializable
+enum class CareerLicense {
+    MEDICAL_BOARD,
+    BAR_EXAM,
+    ENGINEERING_CHARTER,
+    FLIGHT_COMMERCIAL,
+    EXECUTIVE_MBA
+}
 
 /**
  * Career history for a [Character]: current job, past titles, tenure, and office politics.
@@ -111,7 +124,11 @@ data class CareerState(
     /** Completed critical PIP work milestone this year. */
     val pipDeliverableCompletedThisYear: Boolean = false,
     /** Rebutted or appealed PIP to HR this year. */
-    val pipAppealedThisYear: Boolean = false
+    val pipAppealedThisYear: Boolean = false,
+    /** Earned specialized professional certifications unlocking premier careers. */
+    val acquiredLicenses: Set<CareerLicense> = emptySet(),
+    /** Whether a professional licensing exam was already attempted this year. */
+    val licenseExamAttemptedThisYear: Boolean = false
 )
 
 @Serializable

@@ -36,6 +36,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -51,6 +52,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
@@ -62,6 +64,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -79,6 +82,7 @@ import com.maisha.game.data.model.Gender
 import com.maisha.game.data.model.HolidayFlavor
 import com.maisha.game.data.model.LifeEvent
 import com.maisha.game.data.model.Person
+import com.maisha.game.data.model.RelationType
 import com.maisha.game.data.model.Stats
 import com.maisha.game.feedback.HapticType
 import com.maisha.game.feedback.SoundEffect
@@ -119,7 +123,8 @@ private enum class EventTone { POSITIVE, NEGATIVE, HOLIDAY, NEUTRAL }
 private data class EventCategoryVisual(
     val titleRes: Int,
     val icon: ImageVector,
-    val accent: Color
+    val accent: Color,
+    val artworkRes: String
 )
 
 private data class ChoiceStatHint(
@@ -156,6 +161,7 @@ fun EventDialogStyled(
             flavor.notableHolidays.randomOrNull()
         } else null
     }
+    val npc = remember(event.id, character) { EventNpcResolver.resolveNpc(character, event) }
     val resolvedNarrativeText = remember(event.text, flavor, holiday) {
         FlavorInterpolator.interpolate(event.text, flavor, holiday)
     }
@@ -174,7 +180,7 @@ fun EventDialogStyled(
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .background(com.maisha.game.ui.theme.ObsidianBg.copy(alpha = 0.75f))
+                .background(Color(0xFF0F172A).copy(alpha = 0.48f))
                 .padding(horizontal = 16.dp, vertical = 20.dp),
             contentAlignment = Alignment.Center
         ) {
@@ -195,10 +201,10 @@ fun EventDialogStyled(
                         .heightIn(max = 640.dp),
                     shape = RoundedCornerShape(20.dp),
                     colors = CardDefaults.cardColors(
-                        containerColor = com.maisha.game.ui.theme.SlateNavyCard
+                        containerColor = lerp(com.maisha.game.ui.theme.SlateNavyCard, category.accent, 0.04f)
                     ),
                     elevation = CardDefaults.cardElevation(defaultElevation = 16.dp),
-                    border = androidx.compose.foundation.BorderStroke(1.dp, com.maisha.game.ui.theme.HairlineBorder)
+                    border = androidx.compose.foundation.BorderStroke(1.dp, category.accent.copy(alpha = 0.35f))
                 ) {
                     Column(modifier = Modifier.fillMaxWidth()) {
                         EventDialogHeroHeader(
@@ -207,6 +213,7 @@ fun EventDialogStyled(
                             playerAge = playerAge,
                             countryCode = character.countryCode,
                             holiday = holiday,
+                            npc = npc,
                             showQueue = eventQueueTotal > 1,
                             eventQueueIndex = eventQueueIndex,
                             eventQueueTotal = eventQueueTotal
@@ -263,6 +270,7 @@ private fun EventDialogHeroHeader(
     playerAge: Int,
     countryCode: String,
     holiday: HolidayFlavor?,
+    npc: Person?,
     showQueue: Boolean,
     eventQueueIndex: Int,
     eventQueueTotal: Int
@@ -270,49 +278,103 @@ private fun EventDialogHeroHeader(
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .background(com.maisha.game.ui.theme.SlateNavyCard)
-            .padding(horizontal = 20.dp, vertical = 18.dp)
+            .background(lerp(com.maisha.game.ui.theme.SlateNavyCard, category.accent, 0.10f))
     ) {
-        Column(modifier = Modifier.fillMaxWidth()) {
+        FadingCardArtwork(
+            drawableName = category.artworkRes,
+            modifier = Modifier
+                .align(Alignment.TopEnd)
+                .size(width = 132.dp, height = 104.dp),
+            maxAlpha = 0.24f,
+            scale = 1.15f
+        )
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 20.dp, vertical = 18.dp)
+        ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
-                    modifier = Modifier.weight(1f)
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .size(40.dp)
-                            .clip(RoundedCornerShape(10.dp))
-                            .background(category.accent.copy(alpha = 0.16f))
-                            .border(1.dp, category.accent.copy(alpha = 0.35f), RoundedCornerShape(10.dp)),
-                        contentAlignment = Alignment.Center
+                if (npc != null) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        modifier = Modifier.weight(1f)
                     ) {
-                        MaishaIcon(
-                            icon = category.icon,
-                            size = 20.dp,
-                            tint = category.accent
-                        )
+                        Box(
+                            modifier = Modifier
+                                .size(42.dp)
+                                .clip(CircleShape)
+                                .background(category.accent.copy(alpha = 0.16f))
+                                .border(1.5.dp, category.accent.copy(alpha = 0.45f), CircleShape),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            AvatarImage(
+                                config = npc.avatarConfig,
+                                size = 38.dp,
+                                age = npc.age,
+                                expression = ExpressionResolver.resolvePersonExpression(npc),
+                                seed = npc.id
+                            )
+                        }
+                        Column {
+                            Text(
+                                text = npc.name,
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.Bold,
+                                color = com.maisha.game.ui.theme.OffWhitePrimary,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                            Text(
+                                text = relationLabel(npc.relation).uppercase(),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = category.accent,
+                                fontWeight = FontWeight.Bold,
+                                letterSpacing = 0.8.sp,
+                                fontSize = 11.sp
+                            )
+                        }
                     }
-                    Column {
-                        Text(
-                            text = if (holiday != null) holiday.name.uppercase() else stringResource(category.titleRes).uppercase(),
-                            style = MaterialTheme.typography.labelSmall,
-                            color = category.accent,
-                            fontWeight = FontWeight.Bold,
-                            letterSpacing = 0.8.sp,
-                            fontSize = 11.sp
-                        )
-                        Text(
-                            text = stringResource(R.string.event_dialog_subtitle),
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold,
-                            color = com.maisha.game.ui.theme.OffWhitePrimary
-                        )
+                } else {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .size(40.dp)
+                                .clip(RoundedCornerShape(10.dp))
+                                .background(category.accent.copy(alpha = 0.16f))
+                                .border(1.dp, category.accent.copy(alpha = 0.35f), RoundedCornerShape(10.dp)),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            MaishaIcon(
+                                icon = category.icon,
+                                size = 20.dp,
+                                tint = category.accent
+                            )
+                        }
+                        Column {
+                            Text(
+                                text = if (holiday != null) holiday.name.uppercase() else stringResource(category.titleRes).uppercase(),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = category.accent,
+                                fontWeight = FontWeight.Bold,
+                                letterSpacing = 0.8.sp,
+                                fontSize = 11.sp
+                            )
+                            Text(
+                                text = stringResource(R.string.event_dialog_subtitle),
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.Bold,
+                                color = com.maisha.game.ui.theme.OffWhitePrimary
+                            )
+                        }
                     }
                 }
                 Row(
@@ -390,6 +452,18 @@ private fun EventDialogHeroHeader(
             }
         }
     }
+}
+
+private fun relationLabel(relation: RelationType): String = when (relation) {
+    RelationType.MOTHER -> "Mother"
+    RelationType.FATHER -> "Father"
+    RelationType.SIBLING -> "Sibling"
+    RelationType.SPOUSE -> "Spouse"
+    RelationType.CHILD -> "Child"
+    RelationType.GRANDCHILD -> "Grandchild"
+    RelationType.FRIEND -> "Friend"
+    RelationType.BEST_FRIEND -> "Best Friend"
+    RelationType.ENEMY -> "Rival"
 }
 
 @Composable
@@ -544,8 +618,8 @@ private fun EventChoiceCard(
     val backgroundColor by animateColorAsState(
         targetValue = when {
             flashing -> accent.copy(alpha = 0.22f)
-            pressed -> accent.copy(alpha = 0.12f)
-            else -> com.maisha.game.ui.theme.SlateNavyElevated
+            pressed -> accent.copy(alpha = 0.14f)
+            else -> lerp(com.maisha.game.ui.theme.SlateNavyCard, accent, 0.06f)
         },
         animationSpec = tween(90),
         label = "eventChoiceBg"
@@ -554,13 +628,20 @@ private fun EventChoiceCard(
         targetValue = when {
             flashing -> accent
             pressed -> accent.copy(alpha = 0.55f)
-            else -> com.maisha.game.ui.theme.HairlineBorder
+            else -> accent.copy(alpha = 0.24f)
         },
         animationSpec = tween(90),
         label = "eventChoiceBorder"
     )
 
     val hints = remember(choice, countryCode) { buildChoiceStatHints(choice, countryCode) }
+    val isRisky = remember(choice) {
+        val happinessDelta = choice.statEffects["happiness"] ?: 0
+        val healthDelta = choice.statEffects["health"] ?: 0
+        choice.triggersCrime != null || "crime" in choice.label.lowercase() || "bribe" in choice.label.lowercase() ||
+            "steal" in choice.label.lowercase() || "danger" in choice.label.lowercase() || "fight" in choice.label.lowercase() ||
+            healthDelta <= -5 || happinessDelta <= -6
+    }
 
     LaunchedEffect(pendingClick) {
         if (pendingClick) {
@@ -633,13 +714,22 @@ private fun EventChoiceCard(
             modifier = Modifier.weight(1f),
             verticalArrangement = Arrangement.spacedBy(4.dp)
         ) {
-            Text(
-                text = resolvedLabel,
-                style = MaterialTheme.typography.titleSmall,
-                fontWeight = FontWeight.Bold,
-                color = com.maisha.game.ui.theme.OffWhitePrimary,
-                fontSize = 14.sp
-            )
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                Text(
+                    text = resolvedLabel,
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.Bold,
+                    color = com.maisha.game.ui.theme.OffWhitePrimary,
+                    fontSize = 14.sp,
+                    modifier = Modifier.weight(1f, fill = false)
+                )
+                if (isRisky) {
+                    ChoiceRiskChip(label = stringResource(R.string.badge_risk_high))
+                }
+            }
             if (hints.isNotEmpty()) {
                 FlowRow(
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
@@ -651,6 +741,34 @@ private fun EventChoiceCard(
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun ChoiceRiskChip(label: String) {
+    Row(
+        modifier = Modifier
+            .clip(RoundedCornerShape(6.dp))
+            .background(com.maisha.game.ui.theme.CrimsonDanger.copy(alpha = 0.16f))
+            .border(0.5.dp, com.maisha.game.ui.theme.CrimsonDanger.copy(alpha = 0.45f), RoundedCornerShape(6.dp))
+            .padding(horizontal = 6.dp, vertical = 2.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(3.dp)
+    ) {
+        Icon(
+            imageVector = AppIcons.UnderworldHeat,
+            contentDescription = null,
+            tint = com.maisha.game.ui.theme.CrimsonDanger,
+            modifier = Modifier.size(10.dp)
+        )
+        Text(
+            text = label.uppercase(),
+            style = MaterialTheme.typography.labelSmall,
+            fontWeight = FontWeight.Bold,
+            color = com.maisha.game.ui.theme.CrimsonDanger,
+            fontSize = 9.sp,
+            letterSpacing = 0.4.sp
+        )
     }
 }
 
@@ -734,62 +852,74 @@ private fun categoryVisualFor(event: LifeEvent): EventCategoryVisual {
         "milestone" in tags || "graduation" in tags || "heritage" in tags || "birth" in tags -> EventCategoryVisual(
             R.string.event_category_milestone,
             AppIcons.Achievements,
-            GoldAccent
+            GoldAccent,
+            "img_empty_achievements"
         )
         "windfall" in tags || "lottery" in tags || "inheritance" in tags || ("finance" in tags && hasMoneyGain) -> EventCategoryVisual(
             R.string.event_category_windfall,
             AppIcons.Wealth,
-            LifeGreen
+            LifeGreen,
+            "img_achievement_wealth"
         )
         "scandal" in tags || "drama" in tags || "secret" in tags || "blackmail" in tags || "exposure" in tags -> EventCategoryVisual(
             R.string.event_category_scandal,
             AppIcons.Mischief,
-            CoralNegative
+            CoralNegative,
+            "img_stat_karma"
         )
         "romance" in tags || "dating" in tags || "marriage" in tags || "crush" in tags || "partner" in tags -> EventCategoryVisual(
             R.string.event_category_romance,
             AppIcons.Relationship,
-            AccentPink
+            AccentPink,
+            "img_achievement_family"
         )
         "education" in tags || "school" in tags || "university" in tags || "exam" in tags || "study" in tags -> EventCategoryVisual(
             R.string.event_category_school,
             AppIcons.Education,
-            StatSmarts
+            StatSmarts,
+            "img_achievement_education"
         )
         "career" in tags || "job" in tags || "workplace" in tags || "promotion" in tags || "salary" in tags -> EventCategoryVisual(
             R.string.event_category_career,
             AppIcons.Career,
-            TealPrimary
+            TealPrimary,
+            "img_achievement_career"
         )
         "health" in tags || "illness" in tags || "disease" in tags || "hospital" in tags || "clinic" in tags -> EventCategoryVisual(
             R.string.event_category_health,
             AppIcons.Health,
-            StatHealth
+            StatHealth,
+            "img_stat_health"
         )
         "crime" in tags || "prison" in tags || "underworld" in tags || "heist" in tags || "theft" in tags || "gang" in tags -> EventCategoryVisual(
             R.string.event_category_underworld,
             AppIcons.CrimePickpocket,
-            Color(0xFF881337)
+            Color(0xFF881337),
+            "img_icon_crime_fraud"
         )
         "finance" in tags -> EventCategoryVisual(
             R.string.event_category_finance,
             AppIcons.Wealth,
-            StatMoney
+            StatMoney,
+            "img_stat_money"
         )
         "family" in tags -> EventCategoryVisual(
             R.string.event_category_family,
             AppIcons.Family,
-            StatRelationship
+            StatRelationship,
+            "img_empty_family"
         )
         FlavorInterpolator.HOLIDAY_TAG in tags || "holiday" in tags -> EventCategoryVisual(
             R.string.event_category_holiday,
             AppIcons.Happiness,
-            GoldAccent
+            GoldAccent,
+            "img_achievement_worldly"
         )
         else -> EventCategoryVisual(
             R.string.event_category_life,
             AppIcons.NavLife,
-            GoldAccent
+            GoldAccent,
+            "img_onboarding_world"
         )
     }
 }

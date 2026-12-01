@@ -21,24 +21,31 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.TrendingUp
+import androidx.compose.material.icons.automirrored.rounded.DirectionsRun
+import androidx.compose.material.icons.automirrored.rounded.ExitToApp
+import androidx.compose.material.icons.rounded.Block
+import androidx.compose.material.icons.rounded.Shield
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -46,6 +53,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -56,11 +64,18 @@ import com.maisha.game.R
 import com.maisha.game.domain.CrimePushLuckSession
 import com.maisha.game.domain.ExamFocusChallenge
 import com.maisha.game.domain.ExamFocusTactic
+import com.maisha.game.domain.GridCellPos
 import com.maisha.game.domain.NegotiationChallenge
 import com.maisha.game.domain.NegotiationTactics
+import com.maisha.game.domain.NegotiationType
+import com.maisha.game.domain.PrisonBreakSession
 import com.maisha.game.domain.PushLuckAction
 import com.maisha.game.ui.theme.AppIcons
 import com.maisha.game.ui.theme.BorderCardSlate
+import com.maisha.game.ui.theme.CardAzureBg
+import com.maisha.game.ui.theme.CardAzureBorder
+import com.maisha.game.ui.theme.CardHoneyBg
+import com.maisha.game.ui.theme.CardHoneyBorder
 import com.maisha.game.ui.theme.CoralNegative
 import com.maisha.game.ui.theme.DeepSlate
 import com.maisha.game.ui.theme.GoldAccent
@@ -71,28 +86,32 @@ import com.maisha.game.ui.theme.InkSecondary
 import com.maisha.game.ui.theme.InkTertiary
 import com.maisha.game.ui.theme.LifeGreen
 import com.maisha.game.ui.theme.PaperWhite
+import com.maisha.game.ui.theme.SlateNavyMuted
 import com.maisha.game.ui.theme.StatHealth
 import com.maisha.game.ui.theme.TealPrimary
 import com.maisha.game.util.formatMoney
+import com.valentinilk.shimmer.shimmer
+import kotlin.math.abs
 import kotlin.math.roundToInt
 
 /**
- * 3-second interactive focus check for major exams and finals.
+ * Interactive focus + live exam trivia/logic check for major exams and finals.
  */
 @Composable
 fun ExamFocusDialog(
     challenge: ExamFocusChallenge,
-    onResolve: (ExamFocusTactic, Boolean) -> Unit,
+    onResolve: (ExamFocusTactic, Boolean, Boolean?) -> Unit,
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val timerProgress = remember { Animatable(1f) }
     var timerExpired by remember { mutableStateOf(false) }
+    var selectedAnswerIndex by remember(challenge.question?.id) { mutableStateOf<Int?>(null) }
 
     LaunchedEffect(Unit) {
         timerProgress.animateTo(
             targetValue = 0f,
-            animationSpec = tween(durationMillis = 3500, easing = LinearEasing)
+            animationSpec = tween(durationMillis = 8000, easing = LinearEasing)
         )
         timerExpired = true
     }
@@ -103,17 +122,26 @@ fun ExamFocusDialog(
                 .fillMaxWidth()
                 .padding(vertical = 12.dp),
             shape = RoundedCornerShape(20.dp),
-            colors = CardDefaults.cardColors(containerColor = com.maisha.game.ui.theme.SlateNavyCard),
-            border = BorderStroke(1.dp, com.maisha.game.ui.theme.HairlineBorder),
+            colors = CardDefaults.cardColors(containerColor = lerp(PaperWhite, TealPrimary, 0.04f)),
+            border = BorderStroke(1.5.dp, CardAzureBorder),
             elevation = CardDefaults.cardElevation(defaultElevation = 8.dp)
         ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(18.dp)
-                    .verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
+            Box(modifier = Modifier.fillMaxWidth()) {
+                FadingCardArtwork(
+                    drawableName = "img_stat_smarts",
+                    modifier = Modifier
+                        .align(Alignment.TopEnd)
+                        .size(width = 110.dp, height = 88.dp),
+                    maxAlpha = 0.20f,
+                    scale = 1.12f
+                )
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(18.dp)
+                        .verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
                 // Header
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -211,12 +239,81 @@ fun ExamFocusDialog(
                     lineHeight = 16.sp
                 )
 
+                val question = challenge.question
+                if (question != null) {
+                    Surface(
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(14.dp),
+                        color = CardAzureBg,
+                        border = BorderStroke(1.dp, CardAzureBorder)
+                    ) {
+                        Column(
+                            modifier = Modifier.padding(12.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            Text(
+                                text = stringResource(R.string.label_exam_question_header, question.category),
+                                style = MaterialTheme.typography.labelSmall,
+                                fontWeight = FontWeight.Bold,
+                                color = TealPrimary
+                            )
+                            Text(
+                                text = question.prompt,
+                                style = MaterialTheme.typography.bodyMedium,
+                                fontWeight = FontWeight.SemiBold,
+                                color = InkPrimary
+                            )
+                            question.options.forEachIndexed { idx, opt ->
+                                val isPicked = selectedAnswerIndex == idx
+                                val isRight = idx == question.correctIndex
+                                val bg = when {
+                                    selectedAnswerIndex == null -> PaperWhite
+                                    isPicked && isRight -> LifeGreen.copy(alpha = 0.14f)
+                                    isPicked && !isRight -> CoralNegative.copy(alpha = 0.14f)
+                                    isRight -> LifeGreen.copy(alpha = 0.08f)
+                                    else -> PaperWhite
+                                }
+                                val border = when {
+                                    selectedAnswerIndex == null -> Hairline
+                                    isPicked && isRight -> LifeGreen
+                                    isPicked && !isRight -> CoralNegative
+                                    isRight -> LifeGreen.copy(alpha = 0.5f)
+                                    else -> Hairline
+                                }
+                                Surface(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .clip(RoundedCornerShape(10.dp))
+                                        .clickable(enabled = selectedAnswerIndex == null) {
+                                            selectedAnswerIndex = idx
+                                        },
+                                    shape = RoundedCornerShape(10.dp),
+                                    color = bg,
+                                    border = BorderStroke(1.dp, border)
+                                ) {
+                                    Text(
+                                        text = "${('A' + idx)}. $opt",
+                                        style = MaterialTheme.typography.bodySmall,
+                                        fontWeight = if (isPicked) FontWeight.Bold else FontWeight.Medium,
+                                        color = InkPrimary,
+                                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp)
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+
+                val questionCorrect = question?.let { q ->
+                    selectedAnswerIndex?.let { it == q.correctIndex }
+                }
+
                 // Tactical Choice 1: Analytical
                 FocusTacticCard(
                     title = stringResource(R.string.btn_tactic_analytical),
                     description = stringResource(R.string.desc_tactic_analytical),
                     accentColor = TealPrimary,
-                    onClick = { onResolve(ExamFocusTactic.ANALYTICAL_PRECISION, !timerExpired) }
+                    onClick = { onResolve(ExamFocusTactic.ANALYTICAL_PRECISION, !timerExpired, questionCorrect) }
                 )
 
                 // Tactical Choice 2: Instinctive
@@ -224,7 +321,7 @@ fun ExamFocusDialog(
                     title = stringResource(R.string.btn_tactic_instinctive),
                     description = stringResource(R.string.desc_tactic_instinctive),
                     accentColor = LifeGreen,
-                    onClick = { onResolve(ExamFocusTactic.INSTINCTIVE_SPEED, !timerExpired) }
+                    onClick = { onResolve(ExamFocusTactic.INSTINCTIVE_SPEED, !timerExpired, questionCorrect) }
                 )
 
                 // Tactical Choice 3: High-Stakes Shortcut
@@ -232,8 +329,9 @@ fun ExamFocusDialog(
                     title = stringResource(R.string.btn_tactic_shortcut),
                     description = stringResource(R.string.desc_tactic_shortcut),
                     accentColor = GoldAccent,
-                    onClick = { onResolve(ExamFocusTactic.HIGH_STAKES_SHORTCUT, !timerExpired) }
+                    onClick = { onResolve(ExamFocusTactic.HIGH_STAKES_SHORTCUT, !timerExpired, questionCorrect) }
                 )
+                }
             }
         }
     }
@@ -252,8 +350,8 @@ private fun FocusTacticCard(
             .clip(RoundedCornerShape(12.dp))
             .clickable(onClick = onClick),
         shape = RoundedCornerShape(12.dp),
-        color = com.maisha.game.ui.theme.SlateNavyElevated,
-        border = BorderStroke(1.dp, accentColor.copy(alpha = 0.45f)),
+        color = lerp(PaperWhite, accentColor, 0.08f),
+        border = BorderStroke(1.dp, accentColor.copy(alpha = 0.38f)),
         shadowElevation = 2.dp
     ) {
         Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -364,37 +462,48 @@ fun CrimePushLuckSheet(
             Surface(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(16.dp),
-                color = DeepSlate,
-                border = BorderStroke(1.dp, GoldAccent.copy(alpha = 0.5f)),
+                color = CardHoneyBg,
+                border = BorderStroke(1.5.dp, CardHoneyBorder),
                 shadowElevation = 3.dp
             ) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(16.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(4.dp)
-                ) {
-                    Text(
-                        text = stringResource(
-                            R.string.label_current_loot,
-                            formatMoney(session.currentLoot, countryCode)
-                        ),
-                        style = MaterialTheme.typography.titleLarge,
-                        fontWeight = FontWeight.Bold,
-                        color = GoldAccent,
-                        fontSize = 20.sp
+                Box(modifier = Modifier.fillMaxWidth()) {
+                    FadingCardArtwork(
+                        drawableName = "img_achievement_wealth",
+                        modifier = Modifier
+                            .align(Alignment.CenterEnd)
+                            .size(width = 110.dp, height = 80.dp),
+                        maxAlpha = 0.24f,
+                        scale = 1.15f
                     )
-                    if (session.stage < session.maxStages) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(16.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(4.dp)
+                    ) {
                         Text(
                             text = stringResource(
-                                R.string.label_next_stage_loot,
-                                formatMoney(session.nextStageLoot, countryCode)
+                                R.string.label_current_loot,
+                                formatMoney(session.currentLoot, countryCode)
                             ),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = PaperWhite.copy(alpha = 0.85f),
-                            fontSize = 12.sp
+                            style = MaterialTheme.typography.titleLarge,
+                            fontWeight = FontWeight.Bold,
+                            color = Color(0xFF92400E),
+                            fontSize = 20.sp,
+                            modifier = Modifier.shimmer()
                         )
+                        if (session.stage < session.maxStages) {
+                            Text(
+                                text = stringResource(
+                                    R.string.label_next_stage_loot,
+                                    formatMoney(session.nextStageLoot, countryCode)
+                                ),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = InkSecondary,
+                                fontSize = 12.sp
+                            )
+                        }
                     }
                 }
             }
@@ -474,27 +583,43 @@ fun CrimePushLuckSheet(
 @Composable
 fun NegotiationDialog(
     challenge: NegotiationChallenge,
-    onResolve: (NegotiationTactics) -> Unit,
+    onResolve: (NegotiationTactics, Int, Boolean) -> Unit,
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    var askPercent by remember(challenge.subjectLabel) { mutableIntStateOf(10) }
+    var rapportBoosted by remember(challenge.subjectLabel) { mutableStateOf(false) }
+    val effectiveResistance = (challenge.party.resistanceLevel - if (rapportBoosted) 10 else 0).coerceIn(0, 100)
+    val patienceFraction = ((100 - effectiveResistance) / 100f).coerceIn(0.10f, 1f)
+    val showsCounterOffer = challenge.type == NegotiationType.SALARY_RAISE ||
+        challenge.type == NegotiationType.PROMOTION
+
     Dialog(onDismissRequest = onDismiss) {
         Card(
             modifier = modifier
                 .fillMaxWidth()
                 .padding(vertical = 12.dp),
             shape = RoundedCornerShape(20.dp),
-            colors = CardDefaults.cardColors(containerColor = com.maisha.game.ui.theme.SlateNavyCard),
-            border = BorderStroke(1.dp, com.maisha.game.ui.theme.HairlineBorder),
+            colors = CardDefaults.cardColors(containerColor = lerp(PaperWhite, TealPrimary, 0.04f)),
+            border = BorderStroke(1.5.dp, CardAzureBorder),
             elevation = CardDefaults.cardElevation(defaultElevation = 8.dp)
         ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(18.dp)
-                    .verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
+            Box(modifier = Modifier.fillMaxWidth()) {
+                FadingCardArtwork(
+                    drawableName = "img_stat_smarts",
+                    modifier = Modifier
+                        .align(Alignment.TopEnd)
+                        .size(width = 110.dp, height = 88.dp),
+                    maxAlpha = 0.20f,
+                    scale = 1.12f
+                )
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(18.dp)
+                        .verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
                 // Header
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -524,16 +649,25 @@ fun NegotiationDialog(
                 Surface(
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(12.dp),
-                    color = com.maisha.game.ui.theme.SlateNavyElevated,
-                    border = BorderStroke(1.dp, com.maisha.game.ui.theme.HairlineBorder)
+                    color = CardAzureBg,
+                    border = BorderStroke(1.dp, CardAzureBorder)
                 ) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(10.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(10.dp)
-                    ) {
+                    Box(modifier = Modifier.fillMaxWidth()) {
+                        FadingCardArtwork(
+                            drawableName = "img_nav_career",
+                            modifier = Modifier
+                                .align(Alignment.CenterEnd)
+                                .size(width = 86.dp, height = 62.dp),
+                            maxAlpha = 0.16f,
+                            scale = 1.1f
+                        )
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(10.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(10.dp)
+                        ) {
                         PersonAvatar(
                             avatarConfig = com.maisha.game.data.model.AvatarConfig.DEFAULT,
                             size = 38,
@@ -570,6 +704,7 @@ fun NegotiationDialog(
                                 fontSize = 10.sp
                             )
                         }
+                        }
                     }
                 }
 
@@ -580,12 +715,94 @@ fun NegotiationDialog(
                     lineHeight = 16.sp
                 )
 
+                // Counterpart Patience Meter + Rapport Warmup
+                Surface(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(12.dp),
+                    color = lerp(PaperWhite, GoldAccent, 0.06f),
+                    border = BorderStroke(1.dp, GoldAccent.copy(alpha = 0.28f))
+                ) {
+                    Column(
+                        modifier = Modifier.padding(12.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(
+                                text = stringResource(R.string.label_counterpart_patience, (patienceFraction * 100).roundToInt()),
+                                style = MaterialTheme.typography.labelMedium,
+                                fontWeight = FontWeight.Bold,
+                                color = if (patienceFraction >= 0.45f) LifeGreen else CoralNegative
+                            )
+                            FilterChip(
+                                selected = rapportBoosted,
+                                onClick = { if (!rapportBoosted) rapportBoosted = true },
+                                enabled = !rapportBoosted,
+                                label = {
+                                    Text(
+                                        text = if (rapportBoosted) {
+                                            stringResource(R.string.label_rapport_built)
+                                        } else {
+                                            stringResource(R.string.btn_build_rapport)
+                                        },
+                                        fontSize = 11.sp
+                                    )
+                                }
+                            )
+                        }
+                        LinearProgressIndicator(
+                            progress = { patienceFraction },
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(6.dp)
+                                .clip(RoundedCornerShape(3.dp)),
+                            color = if (patienceFraction >= 0.45f) LifeGreen else CoralNegative,
+                            trackColor = SlateNavyMuted
+                        )
+
+                        if (showsCounterOffer) {
+                            Spacer(modifier = Modifier.height(2.dp))
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text(
+                                    text = stringResource(R.string.label_counter_offer_ask),
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = InkPrimary,
+                                    fontWeight = FontWeight.SemiBold
+                                )
+                                Text(
+                                    text = "+$askPercent%",
+                                    style = MaterialTheme.typography.titleSmall,
+                                    fontWeight = FontWeight.Bold,
+                                    color = if (askPercent >= 16) GoldAccent else TealPrimary
+                                )
+                            }
+                            Slider(
+                                value = askPercent.toFloat(),
+                                onValueChange = { askPercent = it.roundToInt().coerceIn(4, 25) },
+                                valueRange = 4f..25f,
+                                steps = 20,
+                                colors = SliderDefaults.colors(
+                                    thumbColor = TealPrimary,
+                                    activeTrackColor = TealPrimary
+                                )
+                            )
+                        }
+                    }
+                }
+
                 // Tactic 1: Value / Metrics
                 FocusTacticCard(
                     title = stringResource(R.string.btn_tactic_metrics),
                     description = stringResource(R.string.desc_tactic_metrics),
                     accentColor = TealPrimary,
-                    onClick = { onResolve(NegotiationTactics.VALUE_METRICS) }
+                    onClick = { onResolve(NegotiationTactics.VALUE_METRICS, askPercent, rapportBoosted) }
                 )
 
                 // Tactic 2: Charisma / Empathy
@@ -593,7 +810,7 @@ fun NegotiationDialog(
                     title = stringResource(R.string.btn_tactic_empathy),
                     description = stringResource(R.string.desc_tactic_empathy),
                     accentColor = LifeGreen,
-                    onClick = { onResolve(NegotiationTactics.CHARISMA_EMPATHY) }
+                    onClick = { onResolve(NegotiationTactics.CHARISMA_EMPATHY, askPercent, rapportBoosted) }
                 )
 
                 // Tactic 3: Assertive Leverage
@@ -601,8 +818,171 @@ fun NegotiationDialog(
                     title = stringResource(R.string.btn_tactic_leverage),
                     description = stringResource(R.string.desc_tactic_leverage),
                     accentColor = GoldAccent,
-                    onClick = { onResolve(NegotiationTactics.ASSERTIVE_LEVERAGE) }
+                    onClick = { onResolve(NegotiationTactics.ASSERTIVE_LEVERAGE, askPercent, rapportBoosted) }
                 )
+                }
+            }
+        }
+    }
+}
+
+/**
+ * Interactive 4x4 tactical grid for prison escape attempts.
+ */
+@Composable
+fun PrisonBreakGridDialog(
+    session: PrisonBreakSession,
+    onStep: (Int, Int) -> Unit,
+    onDismiss: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Dialog(onDismissRequest = onDismiss) {
+        Card(
+            modifier = modifier
+                .fillMaxWidth()
+                .padding(vertical = 12.dp),
+            shape = RoundedCornerShape(20.dp),
+            colors = CardDefaults.cardColors(containerColor = PaperWhite),
+            border = BorderStroke(1.5.dp, CoralNegative.copy(alpha = 0.5f)),
+            elevation = CardDefaults.cardElevation(defaultElevation = 8.dp)
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(18.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = stringResource(R.string.dialog_prison_break_title),
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold,
+                            color = InkPrimary
+                        )
+                        Text(
+                            text = stringResource(R.string.label_turns_left, session.turnsRemaining),
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = FontWeight.SemiBold,
+                            color = if (session.turnsRemaining <= 3) CoralNegative else TealPrimary
+                        )
+                    }
+                    IconButton(onClick = onDismiss, modifier = Modifier.size(28.dp)) {
+                        Icon(imageVector = Icons.Default.Close, contentDescription = null, tint = InkTertiary)
+                    }
+                }
+
+                Text(
+                    text = session.statusMessage,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = InkSecondary
+                )
+
+                // 4x4 Tactical Grid
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    for (r in 0 until session.gridSize) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
+                            for (c in 0 until session.gridSize) {
+                                val pos = GridCellPos(r, c)
+                                val isPlayer = session.playerPos == pos
+                                val isExit = session.exitPos == pos
+                                val isBlocked = pos in session.blockedCells
+                                val hasGuard = session.guards.any { it.row == r && it.col == c }
+                                val manhattan = abs(r - session.playerPos.row) + abs(c - session.playerPos.col)
+                                val isReachable = manhattan <= 1 && !isBlocked
+
+                                val tileColor = when {
+                                    isPlayer -> TealPrimary
+                                    isExit -> LifeGreen.copy(alpha = 0.22f)
+                                    hasGuard -> CoralNegative.copy(alpha = 0.20f)
+                                    isBlocked -> SlateNavyMuted
+                                    isReachable -> TealPrimary.copy(alpha = 0.08f)
+                                    else -> PaperWhite
+                                }
+                                val tileBorder = when {
+                                    isPlayer -> TealPrimary
+                                    isExit -> LifeGreen
+                                    hasGuard -> CoralNegative
+                                    isReachable -> TealPrimary.copy(alpha = 0.45f)
+                                    else -> Hairline
+                                }
+
+                                Surface(
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .height(52.dp)
+                                        .clip(RoundedCornerShape(10.dp))
+                                        .clickable(enabled = isReachable) { onStep(r, c) },
+                                    shape = RoundedCornerShape(10.dp),
+                                    color = tileColor,
+                                    border = BorderStroke(1.dp, tileBorder)
+                                ) {
+                                    Box(contentAlignment = Alignment.Center) {
+                                        when {
+                                            isPlayer -> Icon(
+                                                imageVector = Icons.AutoMirrored.Rounded.DirectionsRun,
+                                                contentDescription = stringResource(R.string.cd_breakout_player),
+                                                tint = Color.White,
+                                                modifier = Modifier.size(22.dp)
+                                            )
+                                            hasGuard -> Icon(
+                                                imageVector = Icons.Rounded.Shield,
+                                                contentDescription = stringResource(R.string.cd_breakout_guard),
+                                                tint = CoralNegative,
+                                                modifier = Modifier.size(20.dp)
+                                            )
+                                            isExit -> Icon(
+                                                imageVector = Icons.AutoMirrored.Rounded.ExitToApp,
+                                                contentDescription = stringResource(R.string.cd_breakout_exit),
+                                                tint = LifeGreen,
+                                                modifier = Modifier.size(22.dp)
+                                            )
+                                            isBlocked -> Icon(
+                                                imageVector = Icons.Rounded.Block,
+                                                contentDescription = null,
+                                                tint = InkTertiary,
+                                                modifier = Modifier.size(16.dp)
+                                            )
+                                            isReachable -> Text(
+                                                text = stringResource(R.string.label_step_here),
+                                                style = MaterialTheme.typography.labelSmall,
+                                                color = TealPrimary,
+                                                fontSize = 10.sp
+                                            )
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    OutlinedButton(
+                        onClick = { onStep(session.playerPos.row, session.playerPos.col) },
+                        modifier = Modifier.weight(1f),
+                        shape = RoundedCornerShape(10.dp)
+                    ) {
+                        Text(stringResource(R.string.btn_wait_turn))
+                    }
+                    OutlinedButton(
+                        onClick = onDismiss,
+                        modifier = Modifier.weight(1f),
+                        shape = RoundedCornerShape(10.dp)
+                    ) {
+                        Text(stringResource(R.string.btn_abort))
+                    }
+                }
             }
         }
     }

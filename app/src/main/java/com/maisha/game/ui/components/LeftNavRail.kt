@@ -19,6 +19,12 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.AccountBalanceWallet
+import androidx.compose.material.icons.rounded.Explore
+import androidx.compose.material.icons.rounded.Favorite
+import androidx.compose.material.icons.rounded.Groups
+import androidx.compose.material.icons.rounded.Work
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -38,13 +44,15 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.maisha.game.R
-import com.maisha.game.ui.theme.AppIcons
+import com.maisha.game.ui.theme.AccentPink
+import com.maisha.game.ui.theme.AmberWarning
 import com.maisha.game.ui.theme.DeepSlate
-import com.maisha.game.ui.theme.DeepSlateCard
+import com.maisha.game.ui.theme.EmeraldCash
+import com.maisha.game.ui.theme.HairlineBorder
 import com.maisha.game.ui.theme.InkSecondary
 import com.maisha.game.ui.theme.InkTertiary
 import com.maisha.game.ui.theme.RoyalIndigo
-import com.maisha.game.ui.theme.RoyalIndigoSoft
+import com.maisha.game.ui.theme.TealPrimary
 
 private data class NavRailItem(
     val tab: MainTab,
@@ -53,11 +61,11 @@ private data class NavRailItem(
 )
 
 private val railTabs = listOf(
-    NavRailItem(MainTab.LIFE, R.string.nav_life, AppIcons.NavLife),
-    NavRailItem(MainTab.FAMILY, R.string.nav_people, AppIcons.NavFamily),
-    NavRailItem(MainTab.CAREER, R.string.nav_career, AppIcons.NavCareer),
-    NavRailItem(MainTab.ASSETS, R.string.nav_assets, AppIcons.NavAssets),
-    NavRailItem(MainTab.ACTIONS, R.string.nav_actions, AppIcons.NavActions)
+    NavRailItem(MainTab.LIFE, R.string.nav_life, Icons.Rounded.Favorite),
+    NavRailItem(MainTab.FAMILY, R.string.nav_people, Icons.Rounded.Groups),
+    NavRailItem(MainTab.CAREER, R.string.nav_career, Icons.Rounded.Work),
+    NavRailItem(MainTab.ASSETS, R.string.nav_assets, Icons.Rounded.AccountBalanceWallet),
+    NavRailItem(MainTab.ACTIONS, R.string.nav_actions, Icons.Rounded.Explore)
 )
 
 /**
@@ -77,13 +85,13 @@ fun LeftNavRail(
 ) {
     Column(
         modifier = modifier
-            .widthIn(min = 60.dp, max = 76.dp)
+            .widthIn(min = 64.dp, max = 80.dp)
             .fillMaxHeight()
             .background(DeepSlate)
             .drawBehind {
                 // Subtle 1dp right border anchoring the HUD rail
                 drawLine(
-                    color = DeepSlateCard,
+                    color = HairlineBorder,
                     start = Offset(size.width, 0f),
                     end = Offset(size.width, size.height),
                     strokeWidth = 1.dp.toPx()
@@ -98,11 +106,18 @@ fun LeftNavRail(
             val selected = selectedTab == item.tab
             val disabled = item.tab in disabledTabs
             val label = stringResource(item.labelRes)
+            val tabAccent = when (item.tab) {
+                MainTab.LIFE -> EmeraldCash
+                MainTab.FAMILY -> AccentPink
+                MainTab.CAREER -> RoyalIndigo
+                MainTab.ASSETS -> AmberWarning
+                MainTab.ACTIONS -> TealPrimary
+            }
 
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .heightIn(min = 56.dp)
+                    .heightIn(min = 54.dp)
                     .padding(vertical = 2.dp)
                     .semantics { role = Role.Tab }
                     .clickable(enabled = !disabled) { onTabSelected(item.tab) },
@@ -116,13 +131,14 @@ fun LeftNavRail(
                             .width(4.dp)
                             .height(28.dp)
                             .clip(RoundedCornerShape(topEnd = 3.dp, bottomEnd = 3.dp))
-                            .background(RoyalIndigo)
+                            .background(tabAccent)
                     )
                 }
 
                 Column(
                     horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.Center
+                    verticalArrangement = Arrangement.Center,
+                    modifier = Modifier.padding(horizontal = 4.dp)
                 ) {
                     // Soft highlight box behind icon when active
                     Box(
@@ -130,7 +146,7 @@ fun LeftNavRail(
                             .size(34.dp)
                             .clip(RoundedCornerShape(10.dp))
                             .background(
-                                if (selected) RoyalIndigoSoft
+                                if (selected) tabAccent.copy(alpha = 0.16f)
                                 else Color.Transparent
                             ),
                         contentAlignment = Alignment.Center
@@ -140,8 +156,8 @@ fun LeftNavRail(
                             contentDescription = label,
                             tint = when {
                                 disabled -> InkTertiary
-                                selected -> RoyalIndigo
-                                else -> InkSecondary
+                                selected -> tabAccent
+                                else -> tabAccent.copy(alpha = 0.72f)
                             },
                             modifier = Modifier.size(22.dp)
                         )
@@ -157,7 +173,7 @@ fun LeftNavRail(
                         fontSize = 10.sp,
                         color = when {
                             disabled -> InkTertiary
-                            selected -> RoyalIndigo
+                            selected -> tabAccent
                             else -> InkSecondary
                         }
                     )
@@ -172,7 +188,9 @@ fun LeftNavRail(
                 enabled = ageUpEnabled,
                 isLoading = isAgingUp,
                 currentAge = currentAge,
-                modifier = Modifier.padding(horizontal = 4.dp)
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 6.dp)
             )
         }
     }

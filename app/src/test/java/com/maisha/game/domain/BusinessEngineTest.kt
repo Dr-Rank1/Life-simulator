@@ -233,4 +233,20 @@ class BusinessEngineTest {
             is BusinessResult.Failed -> error("Expected sell success: ${result.reason}")
         }
     }
+
+    @Test
+    fun scaleCost_increasesWithCompanyStage() {
+        val character = TestFixtures.character(countryCode = "KE")
+        val bootstrapCost = engine.scaleCost(character, CompanyStage.BOOTSTRAP)
+        val seedCost = engine.scaleCost(character, CompanyStage.SEED)
+        val growthCost = engine.scaleCost(character, CompanyStage.GROWTH)
+        val expansionCost = engine.scaleCost(character, CompanyStage.EXPANSION)
+        val enterpriseCost = engine.scaleCost(character, CompanyStage.ENTERPRISE)
+
+        assertTrue(bootstrapCost > 0)
+        assertTrue(seedCost > bootstrapCost)
+        assertTrue(growthCost > seedCost)
+        assertTrue(expansionCost > growthCost)
+        assertTrue(enterpriseCost > expansionCost)
+    }
 }

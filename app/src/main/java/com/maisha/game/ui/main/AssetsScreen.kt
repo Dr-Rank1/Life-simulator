@@ -1,6 +1,7 @@
 // app/src/main/java/com/maisha/game/ui/main/AssetsScreen.kt
 package com.maisha.game.ui.main
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -19,6 +20,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -31,9 +33,9 @@ import androidx.compose.material.icons.rounded.AccountBalance
 import androidx.compose.material.icons.rounded.Description
 import androidx.compose.material.icons.rounded.DirectionsCar
 import androidx.compose.material.icons.rounded.Home
+import androidx.compose.material.icons.automirrored.rounded.TrendingUp
 import androidx.compose.material.icons.rounded.Public
 import androidx.compose.material.icons.rounded.Savings
-import androidx.compose.material.icons.rounded.TrendingUp
 import com.maisha.game.data.CountryCatalog
 import com.maisha.game.ui.components.CategoryFilterChipRow
 import com.maisha.game.ui.components.ConfirmActionDialog
@@ -52,6 +54,7 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
@@ -93,6 +96,7 @@ import androidx.compose.ui.unit.sp
 import com.maisha.game.R
 import com.maisha.game.data.AssetCatalog
 import com.maisha.game.data.CatalogAsset
+import com.maisha.game.data.EconomyScaler
 import com.maisha.game.data.IllustrationCatalog
 import com.maisha.game.data.local.OnboardingTips
 import com.maisha.game.data.model.AnnualCashFlow
@@ -105,12 +109,14 @@ import com.maisha.game.data.model.EconomicClimate
 import com.maisha.game.data.model.Person
 import com.maisha.game.data.model.RelationType
 import com.maisha.game.domain.FinanceEngine
+import com.maisha.game.domain.GameEngine
 import com.maisha.game.ui.components.AssetHeroImage
 import com.maisha.game.ui.components.DismissibleTipCard
 import com.maisha.game.ui.components.EmptyStateCard
 import com.maisha.game.ui.components.StatBar
 import com.maisha.game.ui.components.StatType
 import com.maisha.game.ui.illustrations.EmptyStateIllustration
+import com.maisha.game.ui.theme.AmberWarning
 import com.maisha.game.ui.theme.CoralNegative
 import com.maisha.game.ui.theme.CreamBg
 import com.maisha.game.ui.theme.GoldAccent
@@ -152,6 +158,7 @@ fun AssetsScreen(
     onWithdrawSavings: (Int) -> Unit,
     onSetLivingStandard: (com.maisha.game.data.model.LivingStandard) -> Unit,
     onSetPortfolioStrategy: (com.maisha.game.data.model.PortfolioStrategy) -> Unit,
+    onSetPortfolioAllocation: (com.maisha.game.data.model.PortfolioAllocation) -> Unit = {},
     onAssetsMessageDismissed: () -> Unit,
     onDismissAssetsMarketsTip: () -> Unit = {},
     onPerformLeisure: (com.maisha.game.domain.LeisureActivity) -> Unit = {},
@@ -160,6 +167,9 @@ fun AssetsScreen(
     onServiceAsset: (String) -> Unit = {},
     onDepositJuniorTrust: (Int) -> Unit = {},
     onRepayStudentLoan: (Int) -> Unit = {},
+    onDrawCreditLine: (Int) -> Unit = {},
+    onRepayCreditLine: (Int) -> Unit = {},
+    onDeclareBankruptcy: () -> Unit = {},
     billingProducts: Map<String, com.android.billingclient.api.ProductDetails> = emptyMap(),
     isBillingConnected: Boolean = false,
     isBillingAvailable: Boolean = true,
@@ -442,9 +452,9 @@ fun AssetsScreen(
                             .fillMaxWidth()
                             .padding(vertical = 12.dp),
                         shape = MaishaRadius.cardShape,
-                        colors = CardDefaults.cardColors(containerColor = PaperWhite),
+                        colors = CardDefaults.cardColors(containerColor = com.maisha.game.ui.theme.CardTealBg),
                         elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
-                        border = androidx.compose.foundation.BorderStroke(1.dp, com.maisha.game.ui.theme.Hairline)
+                        border = androidx.compose.foundation.BorderStroke(1.dp, com.maisha.game.ui.theme.CardTealBorder)
                     ) {
                         Column(
                             modifier = Modifier
@@ -517,6 +527,8 @@ fun AssetsScreen(
                 val propertyEquity = houses.sumOf { (it.currentValue - it.mortgageBalance).coerceAtLeast(0) }
                 val vehicleUpkeep = vehicles.sumOf { it.monthlyUpkeep * 12 }
 
+                val canOwnEstateOrVehicle = character.age >= 18
+
                 item(key = "drill_assets_group") {
                     InsetCardContainer(title = stringResource(R.string.screen_assets)) {
                         DrillDownRow(
@@ -530,8 +542,10 @@ fun AssetsScreen(
                             iconTint = LifeGreen,
                             trailingBadge = if (houses.isNotEmpty()) "${houses.size}" else null,
                             trailingBadgeColor = LifeGreen,
+                            isAgeLocked = !canOwnEstateOrVehicle,
+                            lockBadgeText = if (!canOwnEstateOrVehicle) stringResource(R.string.badge_age_locked, 18) else null,
                             insideContainer = true,
-                            onClick = { activeAssetSheet = AssetSheet.REAL_ESTATE }
+                            onClick = { if (canOwnEstateOrVehicle) activeAssetSheet = AssetSheet.REAL_ESTATE }
                         )
 
                         InsetDivider()
@@ -547,8 +561,10 @@ fun AssetsScreen(
                             iconTint = TealPrimary,
                             trailingBadge = if (vehicles.isNotEmpty()) "${vehicles.size}" else null,
                             trailingBadgeColor = TealPrimary,
+                            isAgeLocked = !canOwnEstateOrVehicle,
+                            lockBadgeText = if (!canOwnEstateOrVehicle) stringResource(R.string.badge_age_locked, 18) else null,
                             insideContainer = true,
-                            onClick = { activeAssetSheet = AssetSheet.VEHICLES }
+                            onClick = { if (canOwnEstateOrVehicle) activeAssetSheet = AssetSheet.VEHICLES }
                         )
 
                         InsetDivider()
@@ -573,6 +589,29 @@ fun AssetsScreen(
                             onClick = { activeAssetSheet = AssetSheet.LIVING_STANDARD }
                         )
 
+                        if (character.age >= 18) {
+                            InsetDivider()
+
+                            val creditLimit = financeEngine.calculateCreditLimit(character)
+                            val creditUsed = character.finance.creditLineBalance
+                            val totalObligations = creditUsed + character.education.studentLoanBalance +
+                                character.assets.sumOf { it.mortgageBalance }
+                            DrillDownRow(
+                                title = stringResource(R.string.asset_cat_credit_debt),
+                                subtitle = stringResource(
+                                    R.string.credit_limit_apr_format,
+                                    formatMoney(creditLimit, character.countryCode),
+                                    financeEngine.creditAprPercent(character.finance.creditScore)
+                                ),
+                                icon = AppIcons.Money,
+                                iconTint = if (totalObligations > 0) CoralNegative else TealPrimary,
+                                trailingBadge = if (creditUsed > 0) formatMoney(creditUsed, character.countryCode) else null,
+                                trailingBadgeColor = if (creditUsed > 0) CoralNegative else null,
+                                insideContainer = true,
+                                onClick = { activeAssetSheet = AssetSheet.DEBT_LIABILITIES }
+                            )
+                        }
+
                         if (willBeneficiaries.isNotEmpty() && character.alive) {
                             InsetDivider()
 
@@ -595,7 +634,7 @@ fun AssetsScreen(
                 }
             }
 
-            if (show(AssetsCategory.MARKETS)) {
+            if (character.age >= 16 && show(AssetsCategory.MARKETS)) {
                 item {
                     SavingsAccountCard(
                         savingsBalance = character.savingsBalance,
@@ -618,7 +657,10 @@ fun AssetsScreen(
                         canWithdraw = character.investmentPortfolioValue > 0 && character.alive,
                         onDeposit = { showInvestDialog = true },
                         onWithdraw = { showWithdrawDialog = true },
-                        onSetStrategy = onSetPortfolioStrategy
+                        onSetStrategy = onSetPortfolioStrategy,
+                        allocation = character.finance.portfolioAllocation,
+                        returnHistory = character.finance.portfolioReturnHistory,
+                        onSetAllocation = onSetPortfolioAllocation
                     )
                 }
             }
@@ -670,7 +712,7 @@ fun AssetsScreen(
                         )
                     }
                 } else {
-                    items(character.assets, key = { it.id }) { asset ->
+                    itemsIndexed(character.assets, key = { idx, asset -> "${asset.id}_$idx" }) { _, asset ->
                         OwnedAssetCard(
                             asset = asset,
                             countryCode = character.countryCode,
@@ -727,7 +769,7 @@ fun AssetsScreen(
                     }
                 }
 
-                items(shopCatalog, key = { it.id }) { catalogItem ->
+                itemsIndexed(shopCatalog, key = { idx, catalogItem -> "shop_${catalogItem.id}_$idx" }) { _, catalogItem ->
                     ShopAssetCard(
                         item = catalogItem,
                         countryCode = character.countryCode,
@@ -820,6 +862,8 @@ fun AssetsScreen(
         WillEditorDialog(
             beneficiaries = willBeneficiaries,
             initialWill = character.will,
+            netWorth = netWorth,
+            countryCode = character.countryCode,
             onDismiss = { showWillEditor = false },
             onSave = { will ->
                 onSaveWill(will)
@@ -1022,7 +1066,10 @@ fun AssetsScreen(
                         canWithdraw = character.investmentPortfolioValue > 0 && character.alive,
                         onDeposit = { showInvestDialog = true },
                         onWithdraw = { showWithdrawDialog = true },
-                        onSetStrategy = onSetPortfolioStrategy
+                        onSetStrategy = onSetPortfolioStrategy,
+                        allocation = character.finance.portfolioAllocation,
+                        returnHistory = character.finance.portfolioReturnHistory,
+                        onSetAllocation = onSetPortfolioAllocation
                     )
                 }
             }
@@ -1063,6 +1110,7 @@ fun AssetsScreen(
         AssetSheet.DEBT_LIABILITIES -> {
             DebtLiabilitiesSheet(
                 character = character,
+                financeEngine = financeEngine,
                 onPayMortgage = { id ->
                     activeAssetSheet = AssetSheet.NONE
                     onPayMortgage(id)
@@ -1074,6 +1122,12 @@ fun AssetsScreen(
                 onRepayStudentLoan = { amount ->
                     activeAssetSheet = AssetSheet.NONE
                     onRepayStudentLoan(amount)
+                },
+                onDrawCreditLine = onDrawCreditLine,
+                onRepayCreditLine = onRepayCreditLine,
+                onDeclareBankruptcy = {
+                    activeAssetSheet = AssetSheet.NONE
+                    onDeclareBankruptcy()
                 },
                 onDismiss = { activeAssetSheet = AssetSheet.NONE }
             )
@@ -1444,7 +1498,10 @@ private fun InvestmentPortfolioCard(
     canWithdraw: Boolean,
     onDeposit: () -> Unit,
     onWithdraw: () -> Unit,
-    onSetStrategy: (com.maisha.game.data.model.PortfolioStrategy) -> Unit
+    onSetStrategy: (com.maisha.game.data.model.PortfolioStrategy) -> Unit,
+    allocation: com.maisha.game.data.model.PortfolioAllocation = com.maisha.game.data.model.PortfolioAllocation(),
+    returnHistory: List<Int> = emptyList(),
+    onSetAllocation: (com.maisha.game.data.model.PortfolioAllocation) -> Unit = {}
 ) {
     val returnColor = when {
         lastReturnPercent > 0 -> SuccessGreen
@@ -1487,6 +1544,104 @@ private fun InvestmentPortfolioCard(
                 fontWeight = FontWeight.SemiBold,
                 color = returnColor
             )
+            if (returnHistory.isNotEmpty()) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(34.dp)
+                        .padding(vertical = 2.dp),
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                    verticalAlignment = Alignment.Bottom
+                ) {
+                    returnHistory.forEach { pct ->
+                        val frac = (kotlin.math.abs(pct) / 45f).coerceIn(0.18f, 1f)
+                        Box(
+                            modifier = Modifier
+                                .weight(1f)
+                                .height((28 * frac).dp)
+                                .background(
+                                    color = if (pct >= 0) SuccessGreen else CoralNegative,
+                                    shape = RoundedCornerShape(topStart = 3.dp, topEnd = 3.dp)
+                                )
+                        )
+                    }
+                }
+            }
+            // Multi-asset sleeve bar
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(8.dp)
+            ) {
+                if (allocation.indexEtfPercent > 0) {
+                    Box(
+                        modifier = Modifier
+                            .weight(allocation.indexEtfPercent.toFloat())
+                            .height(8.dp)
+                            .background(TealPrimary, RoundedCornerShape(2.dp))
+                    )
+                }
+                if (allocation.equitiesPercent > 0) {
+                    Box(
+                        modifier = Modifier
+                            .weight(allocation.equitiesPercent.toFloat())
+                            .height(8.dp)
+                            .background(SuccessGreen, RoundedCornerShape(2.dp))
+                    )
+                }
+                if (allocation.bondsPercent > 0) {
+                    Box(
+                        modifier = Modifier
+                            .weight(allocation.bondsPercent.toFloat())
+                            .height(8.dp)
+                            .background(GoldAccent, RoundedCornerShape(2.dp))
+                    )
+                }
+                if (allocation.venturePercent > 0) {
+                    Box(
+                        modifier = Modifier
+                            .weight(allocation.venturePercent.toFloat())
+                            .height(8.dp)
+                            .background(CoralNegative, RoundedCornerShape(2.dp))
+                    )
+                }
+            }
+            Text(
+                text = stringResource(
+                    R.string.format_portfolio_sleeves,
+                    allocation.indexEtfPercent,
+                    allocation.equitiesPercent,
+                    allocation.bondsPercent,
+                    allocation.venturePercent
+                ),
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                val safeMix = com.maisha.game.data.model.PortfolioAllocation(25, 10, 65, 0)
+                val coreMix = com.maisha.game.data.model.PortfolioAllocation(60, 20, 15, 5)
+                val ventureMix = com.maisha.game.data.model.PortfolioAllocation(20, 45, 5, 30)
+                FilterChip(
+                    selected = allocation == safeMix,
+                    onClick = { onSetAllocation(safeMix) },
+                    label = { Text(stringResource(R.string.sleeve_safe_bonds), style = MaterialTheme.typography.labelSmall) }
+                )
+                FilterChip(
+                    selected = allocation == coreMix,
+                    onClick = { onSetAllocation(coreMix) },
+                    label = { Text(stringResource(R.string.sleeve_index_core), style = MaterialTheme.typography.labelSmall) }
+                )
+                FilterChip(
+                    selected = allocation == ventureMix,
+                    onClick = { onSetAllocation(ventureMix) },
+                    label = { Text(stringResource(R.string.sleeve_venture_tilt), style = MaterialTheme.typography.labelSmall) }
+                )
+            }
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -1604,6 +1759,8 @@ private fun PortfolioTransferDialog(
 private fun WillEditorDialog(
     beneficiaries: List<Person>,
     initialWill: Map<String, Int>?,
+    netWorth: Int,
+    countryCode: String,
     onDismiss: () -> Unit,
     onSave: (Map<String, Int>) -> Unit,
     onClear: () -> Unit
@@ -1624,6 +1781,11 @@ private fun WillEditorDialog(
     }
     val total = shares.values.sum()
     val canSave = total == 100
+    val grudgeThreshold = EconomyScaler.scaleAmount(GameEngine.WILL_GRUDGE_MIN_NET_WORTH_KENYA, countryCode)
+    val hasExcludedAdultHeir = netWorth >= grudgeThreshold && beneficiaries.any { person ->
+        (person.relation == RelationType.SPOUSE || (person.relation == RelationType.CHILD && person.age >= 18)) &&
+            (shares[person.id] ?: 0) == 0
+    }
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -1691,6 +1853,20 @@ private fun WillEditorDialog(
                     fontWeight = FontWeight.SemiBold,
                     color = if (canSave) SuccessGreen else CoralNegative
                 )
+                if (hasExcludedAdultHeir) {
+                    Surface(
+                        shape = RoundedCornerShape(10.dp),
+                        color = AmberWarning.copy(alpha = 0.14f),
+                        border = BorderStroke(1.dp, AmberWarning.copy(alpha = 0.45f))
+                    ) {
+                        Text(
+                            text = stringResource(R.string.will_disinherit_warning),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = AmberWarning,
+                            modifier = Modifier.padding(10.dp)
+                        )
+                    }
+                }
             }
         },
         confirmButton = {
@@ -1724,6 +1900,7 @@ private fun willRelationLabel(person: Person): String = when (person.relation) {
         stringResource(R.string.relation_partner_dating)
     }
     RelationType.CHILD -> stringResource(R.string.relation_child)
+    RelationType.GRANDCHILD -> stringResource(R.string.relation_grandchild)
     else -> person.relation.name
 }
 
@@ -2298,9 +2475,9 @@ private fun FinanceSummaryCard(
     Card(
         modifier = modifier.fillMaxWidth(),
         shape = MaishaRadius.cardShape,
-        colors = CardDefaults.cardColors(containerColor = PaperWhite),
+        colors = CardDefaults.cardColors(containerColor = com.maisha.game.ui.theme.CardMintBg),
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
-        border = androidx.compose.foundation.BorderStroke(1.dp, com.maisha.game.ui.theme.Hairline)
+        border = androidx.compose.foundation.BorderStroke(1.dp, com.maisha.game.ui.theme.CardMintBorder)
     ) {
         Column(
             modifier = Modifier
@@ -2518,7 +2695,7 @@ private fun FinanceSummaryCard(
                 )
                 FinanceQuickActionButton(
                     label = CountryCatalog.financeProfileFor(character.countryCode).primaryInstrument.localName,
-                    icon = Icons.Rounded.TrendingUp,
+                    icon = Icons.AutoMirrored.Rounded.TrendingUp,
                     color = TealPrimary,
                     onClick = onOpenCountryFinance
                 )
@@ -2768,13 +2945,38 @@ private fun LedgerItemRow(
 @Composable
 private fun DebtLiabilitiesSheet(
     character: Character,
+    financeEngine: FinanceEngine = remember { FinanceEngine() },
     onPayMortgage: (String) -> Unit,
     onPrepayMortgagePrincipal: (String, Int) -> Unit,
     onRepayStudentLoan: (Int) -> Unit,
+    onDrawCreditLine: (Int) -> Unit = {},
+    onRepayCreditLine: (Int) -> Unit = {},
+    onDeclareBankruptcy: () -> Unit = {},
     onDismiss: () -> Unit
 ) {
     val mortgagedHouses = character.assets.filter { it.mortgageBalance > 0 }
     val hasStudentLoan = character.education.studentLoanBalance > 0
+    val creditLimit = financeEngine.calculateCreditLimit(character)
+    val creditBalance = character.finance.creditLineBalance.coerceAtLeast(0)
+    val availableCredit = (creditLimit - creditBalance).coerceAtLeast(0)
+    val creditApr = financeEngine.creditAprPercent(character.finance.creditScore)
+    val utilizationPct = if (creditLimit > 0) ((creditBalance.toFloat() / creditLimit) * 100f).toInt().coerceIn(0, 100) else 0
+    val canBankrupt = financeEngine.canDeclareBankruptcy(character)
+    var confirmBankruptcy by remember { mutableStateOf(false) }
+
+    if (confirmBankruptcy) {
+        ConfirmActionDialog(
+            title = stringResource(R.string.dialog_bankruptcy_title),
+            description = stringResource(R.string.dialog_bankruptcy_body),
+            confirmLabel = stringResource(R.string.btn_declare_bankruptcy),
+            severity = ConfirmSeverity.WARNING,
+            onConfirm = {
+                confirmBankruptcy = false
+                onDeclareBankruptcy()
+            },
+            onDismiss = { confirmBankruptcy = false }
+        )
+    }
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,
@@ -2800,7 +3002,217 @@ private fun DebtLiabilitiesSheet(
                 color = InkTertiary
             )
 
-            if (mortgagedHouses.isEmpty() && !hasStudentLoan) {
+            character.finance.yearsSinceBankruptcy?.let { yrs ->
+                Surface(
+                    shape = RoundedCornerShape(10.dp),
+                    color = CoralNegative.copy(alpha = 0.10f),
+                    border = androidx.compose.foundation.BorderStroke(1.dp, CoralNegative.copy(alpha = 0.35f)),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text(
+                        text = stringResource(R.string.bankruptcy_banner_active, yrs),
+                        style = MaterialTheme.typography.labelMedium,
+                        fontWeight = FontWeight.SemiBold,
+                        color = CoralNegative,
+                        modifier = Modifier.padding(10.dp)
+                    )
+                }
+            }
+
+            if (character.age >= 18) {
+                val utilColor = when {
+                    utilizationPct >= 70 -> CoralNegative
+                    utilizationPct >= 30 -> GoldAccent
+                    else -> SuccessGreen
+                }
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = MaishaRadius.cardShape,
+                    colors = CardDefaults.cardColors(containerColor = com.maisha.game.ui.theme.CardAzureBg),
+                    border = androidx.compose.foundation.BorderStroke(1.dp, com.maisha.game.ui.theme.CardAzureBorder)
+                ) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(14.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(
+                                text = stringResource(R.string.credit_card_title),
+                                style = MaterialTheme.typography.titleSmall,
+                                fontWeight = FontWeight.Bold,
+                                color = com.maisha.game.ui.theme.InkPrimary
+                            )
+                            Surface(
+                                shape = RoundedCornerShape(8.dp),
+                                color = utilColor.copy(alpha = 0.14f)
+                            ) {
+                                Text(
+                                    text = "$creditApr% APR",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    fontWeight = FontWeight.Bold,
+                                    color = utilColor,
+                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
+                                )
+                            }
+                        }
+                        Text(
+                            text = stringResource(
+                                R.string.credit_balance_used,
+                                formatMoney(creditBalance, character.countryCode),
+                                utilizationPct
+                            ),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = InkSecondary
+                        )
+                        LinearProgressIndicator(
+                            progress = { (utilizationPct / 100f).coerceIn(0f, 1f) },
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(6.dp)
+                                .clip(RoundedCornerShape(3.dp)),
+                            color = utilColor,
+                            trackColor = Hairline
+                        )
+                        Text(
+                            text = stringResource(
+                                R.string.credit_limit_apr_format,
+                                formatMoney(creditLimit, character.countryCode),
+                                creditApr
+                            ),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = InkTertiary
+                        )
+
+                        val drawSmall = minOf(availableCredit, (creditLimit / 4).coerceAtLeast(1_000))
+                        val drawMed = minOf(availableCredit, (creditLimit / 2).coerceAtLeast(drawSmall))
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            if (drawSmall > 0) {
+                                OutlinedButton(
+                                    onClick = { onDrawCreditLine(drawSmall) },
+                                    modifier = Modifier.weight(1f),
+                                    shape = RoundedCornerShape(10.dp)
+                                ) {
+                                    Text(
+                                        text = stringResource(
+                                            R.string.credit_borrow_btn,
+                                            formatMoney(drawSmall, character.countryCode)
+                                        ),
+                                        style = MaterialTheme.typography.labelSmall,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
+                                }
+                            }
+                            if (drawMed > drawSmall) {
+                                OutlinedButton(
+                                    onClick = { onDrawCreditLine(drawMed) },
+                                    modifier = Modifier.weight(1f),
+                                    shape = RoundedCornerShape(10.dp)
+                                ) {
+                                    Text(
+                                        text = stringResource(
+                                            R.string.credit_borrow_btn,
+                                            formatMoney(drawMed, character.countryCode)
+                                        ),
+                                        style = MaterialTheme.typography.labelSmall,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
+                                }
+                            }
+                        }
+
+                        if (creditBalance > 0) {
+                            val payChunk = minOf(creditBalance, maxOf(creditBalance / 2, 1_000))
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                Button(
+                                    onClick = { onRepayCreditLine(payChunk) },
+                                    enabled = character.stats.money >= payChunk,
+                                    modifier = Modifier.weight(1f),
+                                    shape = RoundedCornerShape(10.dp),
+                                    colors = ButtonDefaults.buttonColors(containerColor = TealPrimary)
+                                ) {
+                                    Text(
+                                        text = stringResource(
+                                            R.string.credit_repay_btn,
+                                            formatMoney(payChunk, character.countryCode)
+                                        ),
+                                        style = MaterialTheme.typography.labelSmall,
+                                        maxLines = 1
+                                    )
+                                }
+                                Button(
+                                    onClick = { onRepayCreditLine(creditBalance) },
+                                    enabled = character.stats.money >= creditBalance,
+                                    modifier = Modifier.weight(1f),
+                                    shape = RoundedCornerShape(10.dp),
+                                    colors = ButtonDefaults.buttonColors(containerColor = LifeGreen)
+                                ) {
+                                    Text(
+                                        text = stringResource(R.string.credit_pay_full_btn),
+                                        style = MaterialTheme.typography.labelSmall,
+                                        maxLines = 1
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            if (canBankrupt) {
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = MaishaRadius.cardShape,
+                    colors = CardDefaults.cardColors(containerColor = CoralNegative.copy(alpha = 0.06f)),
+                    border = androidx.compose.foundation.BorderStroke(1.dp, CoralNegative.copy(alpha = 0.35f))
+                ) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(14.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        Text(
+                            text = stringResource(R.string.bankruptcy_section_title),
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.Bold,
+                            color = CoralNegative
+                        )
+                        Text(
+                            text = stringResource(R.string.bankruptcy_section_desc),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = InkSecondary
+                        )
+                        OutlinedButton(
+                            onClick = { confirmBankruptcy = true },
+                            shape = RoundedCornerShape(10.dp),
+                            border = androidx.compose.foundation.BorderStroke(1.dp, CoralNegative),
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Text(
+                                text = stringResource(R.string.btn_declare_bankruptcy),
+                                color = CoralNegative,
+                                fontWeight = FontWeight.Bold
+                            )
+                        }
+                    }
+                }
+            }
+
+            if (mortgagedHouses.isEmpty() && !hasStudentLoan && creditBalance == 0) {
                 EmptyStateCard(
                     illustration = EmptyStateIllustration.ASSETS,
                     title = "Debt Free",
@@ -2813,8 +3225,8 @@ private fun DebtLiabilitiesSheet(
                 Card(
                     modifier = Modifier.fillMaxWidth(),
                     shape = MaishaRadius.cardShape,
-                    colors = CardDefaults.cardColors(containerColor = CreamBg.copy(alpha = 0.5f)),
-                    border = androidx.compose.foundation.BorderStroke(1.dp, com.maisha.game.ui.theme.Hairline)
+                    colors = CardDefaults.cardColors(containerColor = com.maisha.game.ui.theme.CardRoseBg),
+                    border = androidx.compose.foundation.BorderStroke(1.dp, com.maisha.game.ui.theme.CardRoseBorder)
                 ) {
                     Column(
                         modifier = Modifier

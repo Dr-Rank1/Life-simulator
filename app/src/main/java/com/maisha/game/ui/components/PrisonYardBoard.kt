@@ -2,6 +2,7 @@ package com.maisha.game.ui.components
 
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -31,6 +32,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.maisha.game.R
 import com.maisha.game.data.EconomyScaler
@@ -40,6 +42,14 @@ import com.maisha.game.data.model.PrisonGang
 import com.maisha.game.domain.CrimeEngine
 import com.maisha.game.ui.theme.AppIcons
 import com.maisha.game.ui.theme.BorderCardSlate
+import com.maisha.game.ui.theme.CardCoralBg
+import com.maisha.game.ui.theme.CardCoralBorder
+import com.maisha.game.ui.theme.CardHoneyBg
+import com.maisha.game.ui.theme.CardHoneyBorder
+import com.maisha.game.ui.theme.CardMintBg
+import com.maisha.game.ui.theme.CardMintBorder
+import com.maisha.game.ui.theme.CardRoseBg
+import com.maisha.game.ui.theme.CardRoseBorder
 import com.maisha.game.ui.theme.CoralNegative
 import com.maisha.game.ui.theme.CreamBg
 import com.maisha.game.ui.theme.GoldAccent
@@ -67,6 +77,18 @@ fun PrisonYardBoard(
     val paroleOdds = (crimeEngine.paroleChance(record) * 100).toInt()
     val escapeOdds = (crimeEngine.calculateEscapeChance(character) * 100).toInt()
 
+    val standingStatus = when {
+        record.cellblockStanding >= 75 -> stringResource(R.string.label_standing_status_respected)
+        record.cellblockStanding >= 40 -> stringResource(R.string.label_standing_status_neutral)
+        else -> stringResource(R.string.label_standing_status_targeted)
+    }
+
+    val standingColor = when {
+        record.cellblockStanding >= 75 -> SuccessGreen
+        record.cellblockStanding >= 40 -> TealPrimary
+        else -> CoralNegative
+    }
+
     Column(
         modifier = modifier
             .fillMaxWidth()
@@ -76,8 +98,8 @@ fun PrisonYardBoard(
         // Facility Header & Sentence Tracker
         Card(
             shape = RoundedCornerShape(16.dp),
-            colors = CardDefaults.cardColors(containerColor = PaperWhite),
-            border = BorderStroke(1.dp, BorderCardSlate),
+            colors = CardDefaults.cardColors(containerColor = CardRoseBg),
+            border = BorderStroke(1.dp, CardRoseBorder),
             modifier = Modifier.fillMaxWidth()
         ) {
             Column(
@@ -93,19 +115,20 @@ fun PrisonYardBoard(
                 ) {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        modifier = Modifier.weight(1f, fill = false)
                     ) {
                         Surface(
-                            shape = RoundedCornerShape(8.dp),
+                            shape = RoundedCornerShape(10.dp),
                             color = CoralNegative.copy(alpha = 0.12f),
-                            modifier = Modifier.size(38.dp)
+                            modifier = Modifier.size(42.dp)
                         ) {
                             Box(contentAlignment = Alignment.Center) {
                                 Icon(
                                     imageVector = AppIcons.PrisonBars,
                                     contentDescription = null,
                                     tint = CoralNegative,
-                                    modifier = Modifier.size(20.dp)
+                                    modifier = Modifier.size(22.dp)
                                 )
                             }
                         }
@@ -114,7 +137,9 @@ fun PrisonYardBoard(
                                 text = stringResource(R.string.prison_yard_dashboard_title),
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.Bold,
-                                color = InkPrimary
+                                color = InkPrimary,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
                             )
                             Text(
                                 text = stringResource(R.string.prison_facility_label, facilityName),
@@ -126,12 +151,20 @@ fun PrisonYardBoard(
 
                     // Security Tier Badge
                     Surface(
-                        shape = RoundedCornerShape(16.dp),
+                        shape = RoundedCornerShape(12.dp),
                         color = when {
                             record.totalSentenceYears >= 15 -> CoralNegative.copy(alpha = 0.15f)
                             record.totalSentenceYears >= 5 -> GoldAccent.copy(alpha = 0.15f)
                             else -> TealPrimary.copy(alpha = 0.15f)
-                        }
+                        },
+                        border = BorderStroke(
+                            1.dp,
+                            when {
+                                record.totalSentenceYears >= 15 -> CoralNegative.copy(alpha = 0.45f)
+                                record.totalSentenceYears >= 5 -> GoldAccent.copy(alpha = 0.45f)
+                                else -> TealPrimary.copy(alpha = 0.4f)
+                            }
+                        )
                     ) {
                         Text(
                             text = when {
@@ -155,7 +188,8 @@ fun PrisonYardBoard(
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
                             text = stringResource(
@@ -164,14 +198,15 @@ fun PrisonYardBoard(
                                 record.totalSentenceYears,
                                 record.yearsRemaining
                             ),
-                            style = MaterialTheme.typography.labelMedium,
+                            style = MaterialTheme.typography.labelSmall,
                             fontWeight = FontWeight.SemiBold,
                             color = InkPrimary
                         )
                         Text(
                             text = "${(sentenceProgress * 100).toInt()}%",
-                            style = MaterialTheme.typography.labelMedium,
-                            color = InkSecondary
+                            style = MaterialTheme.typography.labelSmall,
+                            fontWeight = FontWeight.Bold,
+                            color = TealPrimary
                         )
                     }
                     LinearProgressIndicator(
@@ -185,14 +220,14 @@ fun PrisonYardBoard(
                     )
                 }
 
-                // Cellblock Dynamics Meters: Standing, Gang, Rivalry Heat
+                // Cellblock Dynamics Gauges: Respect, Gang, and Rivalry
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     DynamicsMiniPill(
-                        label = stringResource(R.string.prison_cellblock_respect, record.cellblockStanding),
-                        color = SuccessGreen,
+                        label = "${stringResource(R.string.prison_cellblock_respect, record.cellblockStanding)} ($standingStatus)",
+                        color = standingColor,
                         modifier = Modifier.weight(1f)
                     )
                     DynamicsMiniPill(
@@ -206,10 +241,28 @@ fun PrisonYardBoard(
                         modifier = Modifier.weight(1f)
                     )
                 }
+
+                // Rivalry Hostility Warning if elevated
+                if (record.inmateRivalryHeat >= 50) {
+                    Surface(
+                        shape = RoundedCornerShape(8.dp),
+                        color = CoralNegative.copy(alpha = 0.10f),
+                        border = BorderStroke(1.dp, CoralNegative.copy(alpha = 0.35f)),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text(
+                            text = stringResource(R.string.label_rivalry_heat_alert),
+                            style = MaterialTheme.typography.bodySmall,
+                            fontWeight = FontWeight.Bold,
+                            color = CoralNegative,
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
+                        )
+                    }
+                }
             }
         }
 
-        // Daily Routine & Growth Cards
+        // Daily Routine & Rehabilitation Cards
         Text(
             text = "Daily Routine & Rehabilitation",
             style = MaterialTheme.typography.labelLarge,
@@ -233,7 +286,7 @@ fun PrisonYardBoard(
 
             PrisonActionTile(
                 title = stringResource(R.string.btn_prison_law_library),
-                subtitle = "Study Legal Case Law (+Smarts, +Parole)",
+                subtitle = "Study Legal Precedent (+Smarts, +Parole)",
                 icon = AppIcons.Smarts,
                 enabled = true,
                 onClick = { onPerformActivity(PrisonActivity.LIBRARY) },
@@ -267,8 +320,8 @@ fun PrisonYardBoard(
         // Yard Crew Alliance Card
         Card(
             shape = RoundedCornerShape(14.dp),
-            colors = CardDefaults.cardColors(containerColor = CreamBg),
-            border = BorderStroke(1.dp, BorderCardSlate),
+            colors = CardDefaults.cardColors(containerColor = CardHoneyBg),
+            border = BorderStroke(1.dp, CardHoneyBorder),
             modifier = Modifier.fillMaxWidth()
         ) {
             Row(
@@ -289,12 +342,14 @@ fun PrisonYardBoard(
                         text = if (record.prisonGang == PrisonGang.NONE) {
                             "Join a yard crew for defense against shiv attacks (+18 Respect, +12 Notoriety)."
                         } else {
-                            "Current Crew: $gangLabel. Deepen rank in the cellblock."
+                            "Current Crew: $gangLabel. Deepen your syndicate standing."
                         },
                         style = MaterialTheme.typography.bodySmall,
                         color = InkSecondary
                     )
                 }
+
+                Spacer(Modifier.width(8.dp))
 
                 Button(
                     onClick = { onPerformActivity(PrisonActivity.PRISON_YARD_GANG) },
@@ -317,16 +372,25 @@ fun PrisonYardBoard(
         // Parole Petition Card
         Card(
             shape = RoundedCornerShape(14.dp),
-            colors = CardDefaults.cardColors(containerColor = PaperWhite),
-            border = BorderStroke(1.dp, if (isParoleEligible) SuccessGreen else BorderCardSlate),
+            colors = CardDefaults.cardColors(containerColor = if (isParoleEligible) CardMintBg else CardHoneyBg),
+            border = BorderStroke(1.dp, if (isParoleEligible) CardMintBorder else CardHoneyBorder),
             modifier = Modifier.fillMaxWidth()
         ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(14.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
+            Box(modifier = Modifier.fillMaxWidth()) {
+                FadingCardArtwork(
+                    drawableName = "img_stat_karma",
+                    modifier = Modifier
+                        .align(Alignment.TopEnd)
+                        .size(width = 108.dp, height = 82.dp),
+                    maxAlpha = 0.16f,
+                    scale = 1.12f
+                )
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(14.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
@@ -336,7 +400,12 @@ fun PrisonYardBoard(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        Icon(AppIcons.CourtGavel, contentDescription = null, tint = if (isParoleEligible) SuccessGreen else InkSecondary, modifier = Modifier.size(20.dp))
+                        Icon(
+                            AppIcons.CourtGavel,
+                            contentDescription = null,
+                            tint = if (isParoleEligible) SuccessGreen else InkSecondary,
+                            modifier = Modifier.size(20.dp)
+                        )
                         Text(
                             text = stringResource(R.string.prison_parole_title),
                             style = MaterialTheme.typography.titleSmall,
@@ -361,8 +430,9 @@ fun PrisonYardBoard(
 
                 if (isParoleEligible) {
                     Text(
-                        text = "Parole Board Approval Probability: $paroleOdds% (Parole Bonus: +${record.paroleBonus})",
+                        text = "Parole Board Approval Probability: $paroleOdds% (Parole Prep Bonus: +${record.paroleBonus})",
                         style = MaterialTheme.typography.bodySmall,
+                        fontWeight = FontWeight.SemiBold,
                         color = SuccessGreen
                     )
                 } else {
@@ -384,22 +454,32 @@ fun PrisonYardBoard(
                 ) {
                     Text(stringResource(R.string.btn_petition_parole_board), fontWeight = FontWeight.Bold)
                 }
+                }
             }
         }
 
         // Prison Breakout Planner Card
         Card(
             shape = RoundedCornerShape(14.dp),
-            colors = CardDefaults.cardColors(containerColor = PaperWhite),
-            border = BorderStroke(1.dp, CoralNegative.copy(alpha = 0.5f)),
+            colors = CardDefaults.cardColors(containerColor = CardCoralBg),
+            border = BorderStroke(1.dp, CardCoralBorder),
             modifier = Modifier.fillMaxWidth()
         ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(14.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
+            Box(modifier = Modifier.fillMaxWidth()) {
+                FadingCardArtwork(
+                    drawableName = "img_icon_crime_shoplift",
+                    modifier = Modifier
+                        .align(Alignment.TopEnd)
+                        .size(width = 112.dp, height = 84.dp),
+                    maxAlpha = 0.18f,
+                    scale = 1.12f
+                )
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(14.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
@@ -409,7 +489,12 @@ fun PrisonYardBoard(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        Icon(AppIcons.PrisonEscape, contentDescription = null, tint = CoralNegative, modifier = Modifier.size(20.dp))
+                        Icon(
+                            AppIcons.PrisonEscape,
+                            contentDescription = null,
+                            tint = CoralNegative,
+                            modifier = Modifier.size(20.dp)
+                        )
                         Text(
                             text = stringResource(R.string.prison_escape_title),
                             style = MaterialTheme.typography.titleSmall,
@@ -433,7 +518,7 @@ fun PrisonYardBoard(
                 }
 
                 Text(
-                    text = stringResource(R.string.escape_warning_notice),
+                    text = stringResource(R.string.desc_breakout_danger),
                     style = MaterialTheme.typography.bodySmall,
                     color = InkSecondary
                 )
@@ -446,7 +531,8 @@ fun PrisonYardBoard(
                 ) {
                     Icon(AppIcons.PrisonEscape, contentDescription = null, modifier = Modifier.size(16.dp))
                     Spacer(Modifier.width(6.dp))
-                    Text(stringResource(R.string.btn_attempt_breakout), fontWeight = FontWeight.Bold)
+                    Text(stringResource(R.string.btn_escape_breakout), fontWeight = FontWeight.Bold)
+                }
                 }
             }
         }
@@ -465,7 +551,9 @@ private fun DynamicsMiniPill(label: String, color: Color, modifier: Modifier = M
             style = MaterialTheme.typography.labelSmall,
             fontWeight = FontWeight.SemiBold,
             color = color,
-            modifier = Modifier.padding(horizontal = 8.dp, vertical = 6.dp)
+            modifier = Modifier.padding(horizontal = 8.dp, vertical = 6.dp),
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
         )
     }
 }
@@ -491,19 +579,27 @@ private fun PrisonActionTile(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             modifier = Modifier.fillMaxWidth()
         ) {
-            Icon(icon, contentDescription = null, tint = if (enabled) TealPrimary else InkTertiary, modifier = Modifier.size(20.dp))
+            Icon(
+                icon,
+                contentDescription = null,
+                tint = if (enabled) TealPrimary else InkTertiary,
+                modifier = Modifier.size(20.dp)
+            )
             Column {
                 Text(
                     text = title,
                     style = MaterialTheme.typography.labelMedium,
                     fontWeight = FontWeight.Bold,
-                    color = if (enabled) InkPrimary else InkTertiary
+                    color = if (enabled) InkPrimary else InkTertiary,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
                 )
                 Text(
                     text = subtitle,
                     style = MaterialTheme.typography.bodySmall,
                     color = InkSecondary,
-                    maxLines = 1
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
                 )
             }
         }

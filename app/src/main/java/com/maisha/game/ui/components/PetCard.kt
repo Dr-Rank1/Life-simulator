@@ -1,6 +1,7 @@
 // app/src/main/java/com/maisha.game/ui/components/PetCard.kt
 package com.maisha.game.ui.components
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -29,6 +30,16 @@ import com.maisha.game.R
 import com.maisha.game.data.model.Pet
 import com.maisha.game.data.model.PetSpecies
 import com.maisha.game.ui.theme.AccentPink
+import com.maisha.game.ui.theme.CardAzureBg
+import com.maisha.game.ui.theme.CardAzureBorder
+import com.maisha.game.ui.theme.CardHoneyBg
+import com.maisha.game.ui.theme.CardHoneyBorder
+import com.maisha.game.ui.theme.CardMintBg
+import com.maisha.game.ui.theme.CardMintBorder
+import com.maisha.game.ui.theme.CardRoseBg
+import com.maisha.game.ui.theme.CardRoseBorder
+import com.maisha.game.ui.theme.CardTealBg
+import com.maisha.game.ui.theme.CardTealBorder
 import com.maisha.game.ui.theme.GoldAccent
 import com.maisha.game.ui.theme.LifeGreen
 import com.maisha.game.ui.theme.MaishaRadius
@@ -43,12 +54,12 @@ fun PetCard(
     modifier: Modifier = Modifier,
     onClick: (() -> Unit)? = null
 ) {
-    val speciesColor = when (pet.species) {
-        PetSpecies.DOG -> TealPrimary
-        PetSpecies.CAT -> GoldAccent
-        PetSpecies.BIRD -> AccentPink
-        PetSpecies.FISH -> NavyDeep
-        PetSpecies.EXOTIC -> LifeGreen
+    val (speciesColor, cardBg, cardBorder) = when (pet.species) {
+        PetSpecies.DOG -> Triple(TealPrimary, CardTealBg, CardTealBorder)
+        PetSpecies.CAT -> Triple(GoldAccent, CardHoneyBg, CardHoneyBorder)
+        PetSpecies.BIRD -> Triple(AccentPink, CardRoseBg, CardRoseBorder)
+        PetSpecies.FISH -> Triple(NavyDeep, CardAzureBg, CardAzureBorder)
+        PetSpecies.EXOTIC -> Triple(LifeGreen, CardMintBg, CardMintBorder)
     }
 
     Card(
@@ -57,17 +68,27 @@ fun PetCard(
         modifier = modifier.fillMaxWidth(),
         shape = MaishaRadius.cardShape,
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceVariant
+            containerColor = cardBg
         ),
-        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
+        border = BorderStroke(1.dp, cardBorder),
+        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
     ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(MaishaSpacing.md),
-            horizontalArrangement = Arrangement.spacedBy(MaishaSpacing.md),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
+        Box(modifier = Modifier.fillMaxWidth()) {
+            FadingCardArtwork(
+                drawableName = "img_empty_family",
+                modifier = Modifier
+                    .align(Alignment.CenterEnd)
+                    .size(width = 88.dp, height = 68.dp),
+                maxAlpha = 0.16f,
+                scale = 1.1f
+            )
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(MaishaSpacing.md),
+                horizontalArrangement = Arrangement.spacedBy(MaishaSpacing.md),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
             Box(
                 modifier = Modifier
                     .size(44.dp)
@@ -121,6 +142,7 @@ fun PetCard(
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
+            }
             }
         }
     }

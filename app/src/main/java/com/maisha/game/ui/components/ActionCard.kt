@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -30,6 +31,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.semantics.Role
@@ -79,7 +81,8 @@ fun ActionCard(
     accent: ActionCardAccent = ActionCardAccent.DEFAULT,
     questHint: String? = null,
     riskLabel: String? = null,
-    energyCost: Int? = null
+    energyCost: Int? = null,
+    artworkName: String = CardArtworkCatalog.forActionTopic(title)
 ) {
     val view = LocalView.current
     val feedbackManager = runCatching { LocalFeedbackManager.current }.getOrNull()
@@ -95,6 +98,8 @@ fun ActionCard(
         !enabled -> SlateNavyMuted
         else -> iconTint.copy(alpha = 0.16f)
     }
+    val cardBg = if (enabled) lerp(SlateNavyCard, iconTint, 0.065f) else SlateNavyMuted
+    val borderColor = if (enabled) iconTint.copy(alpha = 0.24f) else HairlineBorder
 
     Card(
         modifier = modifier
@@ -105,21 +110,32 @@ fun ActionCard(
                 feedbackManager?.triggerHaptic(view, HapticType.LIGHT_TAP)
                 onClick()
             },
-        shape = RoundedCornerShape(12.dp),
+        shape = RoundedCornerShape(14.dp),
         colors = CardDefaults.cardColors(
-            containerColor = SlateNavyCard,
+            containerColor = cardBg,
             disabledContainerColor = SlateNavyMuted
         ),
         elevation = CardDefaults.cardElevation(defaultElevation = if (enabled) 2.dp else 0.dp),
-        border = BorderStroke(1.dp, HairlineBorder)
+        border = BorderStroke(1.dp, borderColor)
     ) {
-        Row(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(horizontal = 14.dp, vertical = 8.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
+        Box(modifier = Modifier.fillMaxSize()) {
+            FadingCardArtwork(
+                drawableName = artworkName,
+                maxAlpha = if (enabled) 0.24f else 0.08f,
+                scale = 1.10f,
+                leftFadeEndFraction = 0.44f,
+                modifier = Modifier
+                    .align(Alignment.CenterEnd)
+                    .fillMaxHeight()
+                    .width(92.dp)
+            )
+            Row(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(horizontal = 14.dp, vertical = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
             // Left: 40dp Tinted Vector Icon Container
             Box(
                 modifier = Modifier
@@ -245,6 +261,7 @@ fun ActionCard(
                 tint = if (enabled) SteelSecondary else SteelTertiary,
                 modifier = Modifier.size(20.dp)
             )
+        }
         }
     }
 }

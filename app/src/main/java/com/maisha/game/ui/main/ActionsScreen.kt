@@ -23,7 +23,6 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.ChildCare
 import androidx.compose.material.icons.rounded.EmojiEvents
 import androidx.compose.material.icons.rounded.Flight
 import androidx.compose.material.icons.rounded.Gavel
@@ -32,6 +31,7 @@ import androidx.compose.material.icons.rounded.MedicalServices
 import androidx.compose.material.icons.rounded.Pets
 import androidx.compose.material.icons.rounded.School
 import androidx.compose.material.icons.rounded.Spa
+import androidx.compose.material.icons.rounded.Stroller
 import androidx.compose.material.icons.rounded.Work
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -56,6 +56,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -275,6 +276,7 @@ fun ActionsScreen(
         !awaitingTrial
     val crimeEngine = remember { CrimeEngine() }
     val careerEngine = remember { CareerEngine(HealthEngine(), RelocationEngine()) }
+    val educationEngine = remember { EducationEngine(RelocationEngine()) }
     val showStudentPartTime = character.alive &&
         !incarcerated &&
         !awaitingTrial &&
@@ -290,11 +292,7 @@ fun ActionsScreen(
     val showStudySession = character.alive &&
         !incarcerated &&
         !awaitingTrial &&
-        (character.education.stage == SchoolStage.PRIMARY ||
-            character.education.stage == SchoolStage.SECONDARY ||
-            character.education.stage == SchoolStage.UNIVERSITY) &&
-        !character.education.expelled &&
-        character.education.droppedOutFrom == null
+        educationEngine.isEnrolled(character)
     val donationAmounts = donationTiers.ifEmpty {
         listOf(100, 1_000, 10_000).map {
             EconomyScaler.scaleAmount(it, character.countryCode)
@@ -453,10 +451,11 @@ fun ActionsScreen(
                             ActivityGridCard(
                                 title = stringResource(R.string.act_cat_childhood_title),
                                 subtitle = childhoodSubtitle,
-                                icon = Icons.Rounded.ChildCare,
+                                icon = Icons.Rounded.Stroller,
                                 iconTint = LifeGreen,
                                 energyCost = 1,
                                 riskLevel = ActivityRiskLevel.SAFE,
+                                artworkName = "img_onboarding_welcome",
                                 onClick = { activeActionSheet = ActionSheet.CHILDHOOD }
                             )
                         }
@@ -479,7 +478,11 @@ fun ActionsScreen(
                     item {
                         ActivityGridCard(
                             title = stringResource(R.string.act_cat_doctor_health_title),
-                            subtitle = if (untreated.isNotEmpty()) "${untreated.size} untreated conditions" else stringResource(R.string.act_cat_doctor_health_desc),
+                            subtitle = if (untreated.isNotEmpty()) {
+                                pluralStringResource(R.plurals.untreated_conditions_count, untreated.size, untreated.size)
+                            } else {
+                                stringResource(R.string.act_cat_doctor_health_desc)
+                            },
                             icon = Icons.Rounded.MedicalServices,
                             iconTint = if (untreated.isNotEmpty()) CoralNegative else TealPrimary,
                             energyCost = 1,
@@ -566,16 +569,18 @@ fun ActionsScreen(
                                 )
                             }
                         }
-                        item {
-                            ActivityGridCard(
-                                title = stringResource(R.string.routine_category_commute),
-                                subtitle = stringResource(R.string.btn_transit_commute_desc),
-                                icon = Icons.Rounded.Flight,
-                                iconTint = TealPrimary,
-                                energyCost = 1,
-                                riskLevel = ActivityRiskLevel.LOW,
-                                onClick = onCommuteTransit
-                            )
+                        if (character.age >= 14 && character.alive && !incarcerated && !awaitingTrial) {
+                            item {
+                                ActivityGridCard(
+                                    title = stringResource(R.string.routine_category_commute),
+                                    subtitle = stringResource(R.string.btn_transit_commute_desc),
+                                    icon = Icons.Rounded.Flight,
+                                    iconTint = TealPrimary,
+                                    energyCost = 1,
+                                    riskLevel = ActivityRiskLevel.LOW,
+                                    onClick = onCommuteTransit
+                                )
+                            }
                         }
                     }
 
@@ -1509,7 +1514,8 @@ private fun CollapsibleSkillRow(
                 .fillMaxWidth()
                 .clickable(onClick = onToggleExpand),
             shape = RoundedCornerShape(16.dp),
-            colors = CardDefaults.cardColors(containerColor = PaperWhite)
+            colors = CardDefaults.cardColors(containerColor = com.maisha.game.ui.theme.CardAzureBg),
+            border = androidx.compose.foundation.BorderStroke(1.dp, com.maisha.game.ui.theme.CardAzureBorder)
         ) {
             Row(
                 modifier = Modifier

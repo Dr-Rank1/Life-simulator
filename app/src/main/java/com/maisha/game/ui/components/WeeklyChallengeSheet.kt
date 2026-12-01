@@ -58,6 +58,8 @@ import com.maisha.game.ui.theme.LifeGreen
 import com.maisha.game.ui.theme.LifeGreenPressed
 import com.maisha.game.ui.theme.LifeGreenSoft
 import com.maisha.game.ui.theme.PaperWhite
+import com.maisha.game.ui.theme.SlateNavyElevated
+import com.maisha.game.ui.theme.SlateNavyMuted
 import com.maisha.game.ui.theme.SurfaceMuted
 import com.maisha.game.ui.theme.TealPrimary
 import com.maisha.game.util.formatMoney
@@ -88,7 +90,7 @@ fun WeeklyChallengeSheet(
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
-        containerColor = PaperWhite,
+        containerColor = com.maisha.game.ui.theme.PaperWhite,
         shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp),
         modifier = modifier
     ) {
@@ -174,8 +176,8 @@ fun WeeklyChallengeSheet(
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(14.dp),
-                colors = CardDefaults.cardColors(containerColor = Color(0xFFF8FAFC)),
-                border = BorderStroke(1.dp, BorderCardSlate)
+                colors = CardDefaults.cardColors(containerColor = com.maisha.game.ui.theme.CardHoneyBg),
+                border = BorderStroke(1.dp, com.maisha.game.ui.theme.CardHoneyBorder)
             ) {
                 Column(
                     modifier = Modifier.padding(14.dp),
@@ -207,7 +209,7 @@ fun WeeklyChallengeSheet(
                             .height(8.dp)
                             .clip(RoundedCornerShape(4.dp)),
                         color = if (progress.isAllCompleted) LifeGreen else GoldAccent,
-                        trackColor = Color(0xFFE2E8F0)
+                        trackColor = SlateNavyElevated
                     )
                 }
             }
@@ -241,8 +243,8 @@ fun WeeklyChallengeSheet(
                 Card(
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(14.dp),
-                    colors = CardDefaults.cardColors(containerColor = Color(0xFFFAFBF6)),
-                    border = BorderStroke(1.dp, Color(0xFFE2E8C0))
+                    colors = CardDefaults.cardColors(containerColor = com.maisha.game.ui.theme.CardMintBg),
+                    border = BorderStroke(1.dp, com.maisha.game.ui.theme.CardMintBorder)
                 ) {
                     Column(
                         modifier = Modifier.padding(14.dp),
@@ -331,7 +333,7 @@ fun WeeklyChallengeSheet(
                         shape = RoundedCornerShape(12.dp),
                         colors = ButtonDefaults.buttonColors(
                             containerColor = LifeGreen,
-                            contentColor = PaperWhite
+                            contentColor = Color.White
                         )
                     ) {
                         Row(
@@ -360,7 +362,7 @@ fun WeeklyChallengeSheet(
                             .height(52.dp),
                         shape = RoundedCornerShape(12.dp),
                         colors = ButtonDefaults.buttonColors(
-                            disabledContainerColor = Color(0xFFE2E8F0),
+                            disabledContainerColor = SlateNavyElevated,
                             disabledContentColor = InkSecondary
                         )
                     ) {
@@ -398,8 +400,8 @@ private fun RequirementChecklistRow(
     Card(
         modifier = modifier.fillMaxWidth(),
         shape = RoundedCornerShape(12.dp),
-        colors = CardDefaults.cardColors(containerColor = if (isDone) Color(0xFFF0FDF4) else PaperWhite),
-        border = BorderStroke(1.dp, if (isDone) Color(0xFFBBF7D0) else BorderCardSlate)
+        colors = CardDefaults.cardColors(containerColor = if (isDone) LifeGreenSoft else SlateNavyMuted),
+        border = BorderStroke(1.dp, if (isDone) LifeGreen.copy(alpha = 0.45f) else BorderCardSlate)
     ) {
         Column(
             modifier = Modifier.padding(12.dp),
@@ -415,7 +417,7 @@ private fun RequirementChecklistRow(
                     modifier = Modifier
                         .size(26.dp)
                         .clip(CircleShape)
-                        .background(if (isDone) LifeGreen else Color(0xFFE2E8F0)),
+                        .background(if (isDone) LifeGreen else SlateNavyElevated),
                     contentAlignment = Alignment.Center
                 ) {
                     if (isDone) {

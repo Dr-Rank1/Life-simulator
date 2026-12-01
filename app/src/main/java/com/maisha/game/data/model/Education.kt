@@ -13,6 +13,45 @@ enum class SchoolStage {
 }
 
 @Serializable
+enum class TradeCertificate(
+    val title: String,
+    val tuitionBaseKenya: Int,
+    val unlockedJobTitle: String,
+    val description: String
+) {
+    AUTOMOTIVE_TECH(
+        title = "Automotive Diagnostics",
+        tuitionBaseKenya = 22_000,
+        unlockedJobTitle = "Master Diagnostic Tech",
+        description = "Master modern EV and powertrain systems (+8% pay)."
+    ),
+    ELECTRICAL_SYSTEMS(
+        title = "Industrial Electrical Systems",
+        tuitionBaseKenya = 26_000,
+        unlockedJobTitle = "Industrial Electrical Lead",
+        description = "High-voltage switchgear, automation & site grid certification (+8% pay)."
+    ),
+    CULINARY_ARTS(
+        title = "Culinary Arts & Pastry",
+        tuitionBaseKenya = 20_000,
+        unlockedJobTitle = "Executive Head Chef",
+        description = "Classical brigade kitchens, pastry arts & hospitality mastery (+8% pay)."
+    ),
+    IT_CLOUD_BOOTCAMP(
+        title = "Cloud & Security Bootcamp",
+        tuitionBaseKenya = 32_000,
+        unlockedJobTitle = "Cloud Systems Specialist",
+        description = "Intensive Linux, Kubernetes & cybersecurity practitioner track (+8% pay)."
+    ),
+    CONSTRUCTION_FOREMAN(
+        title = "Site Foremanship & Surveying",
+        tuitionBaseKenya = 28_000,
+        unlockedJobTitle = "Commercial Site Foreman",
+        description = "Structural scheduling, safety compliance & quantity surveying (+8% pay)."
+    )
+}
+
+@Serializable
 enum class StudyEffort {
     SLACK,
     NORMAL,
@@ -349,7 +388,11 @@ data class EducationState(
     /** Curfew hour in 24h format (e.g. 21 = 9:00 PM, 22 = 10:00 PM). */
     val curfewHour: Int = 21,
     /** Lightweight multi-year narrative consequence flags for callbacks and story arcs. */
-    val consequenceFlags: Set<String> = emptySet()
+    val consequenceFlags: Set<String> = emptySet(),
+    /** Accredited adult vocational certificates earned via Trade Academy. */
+    val tradeCertificates: Set<TradeCertificate> = emptySet(),
+    /** True when adult night school or trade academy was completed this year. */
+    val nightSchoolAttendedThisYear: Boolean = false
 ) {
     fun hasConsequenceFlag(flag: String): Boolean = consequenceFlags.contains(flag)
     fun addConsequenceFlag(flag: String): EducationState = copy(consequenceFlags = consequenceFlags + flag)

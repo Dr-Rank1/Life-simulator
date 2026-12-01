@@ -29,6 +29,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -37,12 +38,14 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material.icons.rounded.Person
+import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -63,6 +66,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalFocusManager
@@ -81,17 +85,30 @@ import androidx.compose.ui.unit.sp
 import com.maisha.game.R
 import com.maisha.game.data.CountryCatalog
 import com.maisha.game.data.model.Country
+import com.maisha.game.data.model.Expression
 import com.maisha.game.data.model.Gender
 import com.maisha.game.data.model.Stats
 import com.maisha.game.domain.StartingStatArchetype
 import com.maisha.game.feedback.HapticType
+import com.maisha.game.ui.avatar.ProceduralAvatarPortrait
 import com.maisha.game.ui.components.CountryFlag
+import com.maisha.game.ui.components.FadingCardArtwork
 import com.maisha.game.ui.feedback.LocalFeedbackManager
 import com.maisha.game.ui.theme.AmberWarning
 import com.maisha.game.ui.theme.AppIcons
+import com.maisha.game.ui.theme.CardAzureBg
+import com.maisha.game.ui.theme.CardAzureBorder
+import com.maisha.game.ui.theme.CardHoneyBg
+import com.maisha.game.ui.theme.CardHoneyBorder
+import com.maisha.game.ui.theme.CardMintBg
+import com.maisha.game.ui.theme.CardMintBorder
 import com.maisha.game.ui.theme.CrimsonDanger
 import com.maisha.game.ui.theme.EmeraldCash
+import com.maisha.game.ui.theme.GoldAccent
 import com.maisha.game.ui.theme.HairlineBorder
+import com.maisha.game.ui.theme.HeroForestEnd
+import com.maisha.game.ui.theme.HeroForestStart
+import com.maisha.game.ui.theme.HeroGoldBadge
 import com.maisha.game.ui.theme.MaishaFontFamily
 import com.maisha.game.ui.theme.MaishaTheme
 import com.maisha.game.ui.theme.ObsidianBg
@@ -103,13 +120,16 @@ import com.maisha.game.ui.theme.SlateNavyMuted
 import com.maisha.game.ui.theme.SteelSecondary
 import com.maisha.game.ui.theme.SteelTertiary
 import com.maisha.game.ui.theme.TabularFigures
+import com.valentinilk.shimmer.shimmer
 import kotlin.math.roundToInt
 
 /**
- * Minimalist, face-free dark character creation screen (AltLife & BitLife inspired).
- * Features an instant randomized preset generator, crisp segmented selectors for
- * Gender and Starting Country/City, a clean starting attributes preview card,
- * and a bold full-width Start Life CTA button.
+ * Dramatic, arcade-grade character creation screen (BitLife / Another Life flow).
+ * Features a bold game title header, instant randomizer/shuffle action with tactile feedback,
+ * interactive newborn procedural avatar hero preview with tap-to-cycle appearance,
+ * crisp country cards with flag + local currency/exam/transport preview,
+ * quick stat-archetype presets alongside custom stat allocation,
+ * and a full-width Start Life CTA.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -124,6 +144,7 @@ fun CharacterCreationScreen(
     onCycleAvatar: () -> Unit = {},
     onRandomizeLife: () -> Unit = {},
     onArchetypeSelected: (StartingStatArchetype) -> Unit = {},
+    onScenarioSelected: (com.maisha.game.domain.ScenarioPreset) -> Unit = {},
     onStatsChange: (Stats) -> Unit = {},
     onStartLife: () -> Unit = {},
     onContinueToAvatar: () -> Unit = {}
@@ -153,72 +174,212 @@ fun CharacterCreationScreen(
                 .padding(horizontal = 16.dp, vertical = 12.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            // -- Top Header with Arcade Preset Generator Action --------------------
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween
+            // -- Bold Game Title Header & Instant Shuffle Action --------------------
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(18.dp))
+                    .background(Brush.horizontalGradient(listOf(HeroForestStart, HeroForestEnd)))
             ) {
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = stringResource(R.string.title_new_life).uppercase(),
-                        style = MaterialTheme.typography.headlineMedium,
-                        fontWeight = FontWeight.ExtraBold,
-                        color = OffWhitePrimary,
-                        letterSpacing = 1.sp
-                    )
-                    if (uiState.secondWindBonusLabel != null) {
-                        Text(
-                            text = uiState.secondWindBonusLabel,
-                            style = MaterialTheme.typography.labelSmall,
-                            color = EmeraldCash,
-                            fontWeight = FontWeight.Bold
-                        )
-                    } else {
-                        Text(
-                            text = "Forge your destiny",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = SteelSecondary
-                        )
-                    }
-                }
-
-                // Instant Randomized Preset Generator Button
-                Surface(
-                    shape = RoundedCornerShape(12.dp),
-                    color = SlateNavyElevated,
-                    border = BorderStroke(1.dp, RoyalIndigo.copy(alpha = 0.45f)),
-                    shadowElevation = 2.dp,
+                FadingCardArtwork(
+                    drawableName = "img_onboarding_choices",
+                    maxAlpha = 0.22f,
+                    scale = 1.12f,
+                    leftFadeEndFraction = 0.42f,
                     modifier = Modifier
-                        .clip(RoundedCornerShape(12.dp))
-                        .clickable {
-                            feedbackManager?.triggerHaptic(view, HapticType.LIGHT_TAP)
-                            onRandomizeLife()
-                        }
-                        .semantics { role = Role.Button }
+                        .align(Alignment.CenterEnd)
+                        .size(width = 160.dp, height = 82.dp)
+                )
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 14.dp, vertical = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
                 ) {
-                    Row(
-                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    Column(modifier = Modifier.weight(1f)) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            Text(
+                                text = stringResource(R.string.label_game_brand_title).uppercase(),
+                                style = MaterialTheme.typography.headlineMedium,
+                                fontWeight = FontWeight.Black,
+                                color = Color.White,
+                                letterSpacing = 2.sp,
+                                fontFamily = MaishaFontFamily
+                            )
+                            Surface(
+                                shape = RoundedCornerShape(6.dp),
+                                color = Color(0x330F172A),
+                                border = BorderStroke(1.dp, HeroGoldBadge.copy(alpha = 0.65f))
+                            ) {
+                                Text(
+                                    text = stringResource(R.string.title_new_life).uppercase(),
+                                    style = MaterialTheme.typography.labelSmall,
+                                    fontWeight = FontWeight.ExtraBold,
+                                    color = HeroGoldBadge,
+                                    modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                                )
+                            }
+                        }
+                        if (uiState.secondWindBonusLabel != null) {
+                            Text(
+                                text = uiState.secondWindBonusLabel,
+                                style = MaterialTheme.typography.labelSmall,
+                                color = Color(0xFF6EE7B7),
+                                fontWeight = FontWeight.Bold
+                            )
+                        } else {
+                            Text(
+                                text = stringResource(R.string.label_game_brand_subtitle),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = Color.White.copy(alpha = 0.85f)
+                            )
+                        }
+                    }
+
+                    // Instant Shuffle / Randomize Life Button with Tactile Feedback
+                    Surface(
+                        shape = RoundedCornerShape(12.dp),
+                        color = Color(0x330F172A),
+                        border = BorderStroke(1.dp, HeroGoldBadge.copy(alpha = 0.55f)),
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(12.dp))
+                            .clickable {
+                                feedbackManager?.triggerHaptic(view, HapticType.LIGHT_TAP)
+                                onRandomizeLife()
+                            }
+                            .semantics { role = Role.Button }
                     ) {
-                        Icon(
-                            imageVector = AppIcons.Dice,
-                            contentDescription = stringResource(R.string.btn_quick_roll),
-                            tint = RoyalIndigo,
-                            modifier = Modifier.size(18.dp)
-                        )
-                        Text(
-                            text = stringResource(R.string.btn_quick_roll),
-                            style = MaterialTheme.typography.labelMedium,
-                            fontWeight = FontWeight.Bold,
-                            color = OffWhitePrimary
-                        )
+                        Row(
+                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
+                            Icon(
+                                imageVector = AppIcons.Dice,
+                                contentDescription = stringResource(R.string.btn_shuffle_life),
+                                tint = HeroGoldBadge,
+                                modifier = Modifier.size(18.dp)
+                            )
+                            Text(
+                                text = stringResource(R.string.btn_shuffle_life),
+                                style = MaterialTheme.typography.labelMedium,
+                                fontWeight = FontWeight.Bold,
+                                color = Color.White
+                            )
+                        }
                     }
                 }
             }
 
             Spacer(modifier = Modifier.height(2.dp))
+
+            // -- Newborn Procedural Avatar Hero Card with Tap-to-Cycle -------
+            Card(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(16.dp))
+                    .clickable {
+                        feedbackManager?.triggerHaptic(view, HapticType.LIGHT_TAP)
+                        onCycleAvatar()
+                    }
+                    .semantics { role = Role.Button },
+                shape = RoundedCornerShape(16.dp),
+                colors = CardDefaults.cardColors(containerColor = CardAzureBg),
+                border = BorderStroke(1.dp, CardAzureBorder),
+                elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+            ) {
+                Box(modifier = Modifier.fillMaxWidth()) {
+                    FadingCardArtwork(
+                        drawableName = "img_onboarding_welcome",
+                        maxAlpha = 0.22f,
+                        scale = 1.12f,
+                        leftFadeEndFraction = 0.45f,
+                        modifier = Modifier
+                            .align(Alignment.CenterEnd)
+                            .size(width = 124.dp, height = 96.dp)
+                    )
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(12.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(14.dp)
+                    ) {
+                    // Newborn Portrait Medallion with Country Flag Badge
+                    Box(
+                        modifier = Modifier
+                            .size(76.dp)
+                            .clip(CircleShape)
+                            .background(SlateNavyElevated)
+                            .border(2.dp, GoldAccent.copy(alpha = 0.6f), CircleShape)
+                    ) {
+                        ProceduralAvatarPortrait(
+                            config = uiState.avatarConfig,
+                            age = 0,
+                            expression = Expression.HAPPY,
+                            modifier = Modifier.fillMaxSize()
+                        )
+                    }
+
+                    Column(
+                        modifier = Modifier.weight(1f),
+                        verticalArrangement = Arrangement.spacedBy(2.dp)
+                    ) {
+                        Text(
+                            text = stringResource(R.string.label_character_look).uppercase(),
+                            style = MaterialTheme.typography.labelSmall,
+                            fontWeight = FontWeight.Bold,
+                            color = GoldAccent,
+                            letterSpacing = 1.sp
+                        )
+                        Text(
+                            text = stringResource(R.string.hint_cycle_look),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = SteelSecondary,
+                            fontSize = 11.sp,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
+
+                    // Quick Cycle Look Icon Button
+                    Surface(
+                        shape = RoundedCornerShape(10.dp),
+                        color = SlateNavyElevated,
+                        border = BorderStroke(1.dp, HairlineBorder),
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(10.dp))
+                            .clickable {
+                                feedbackManager?.triggerHaptic(view, HapticType.LIGHT_TAP)
+                                onCycleAvatar()
+                            }
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(4.dp)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.Refresh,
+                                contentDescription = stringResource(R.string.btn_cycle_look),
+                                tint = RoyalIndigo,
+                                modifier = Modifier.size(16.dp)
+                            )
+                            Text(
+                                text = stringResource(R.string.btn_cycle_look),
+                                style = MaterialTheme.typography.labelSmall,
+                                fontWeight = FontWeight.Bold,
+                                color = OffWhitePrimary
+                            )
+                        }
+                    }
+                }
+                }
+            }
 
             // -- Name Input with Randomize Dice ------------------------------
             OutlinedTextField(
@@ -359,7 +520,7 @@ fun CharacterCreationScreen(
                 }
             }
 
-            // -- Crisp Starting Country/City Drill-Down Card -----------------
+            // -- Crisp Starting Country Card with Flag + Dossier Preview -----
             Card(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -368,17 +529,27 @@ fun CharacterCreationScreen(
                         showCountrySheet = true
                     }
                     .semantics { role = Role.Button },
-                shape = RoundedCornerShape(12.dp),
-                colors = CardDefaults.cardColors(containerColor = SlateNavyCard),
+                shape = RoundedCornerShape(14.dp),
+                colors = CardDefaults.cardColors(containerColor = CardHoneyBg),
                 elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
-                border = BorderStroke(1.dp, HairlineBorder)
+                border = BorderStroke(1.dp, CardHoneyBorder)
             ) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(14.dp),
-                    verticalArrangement = Arrangement.spacedBy(10.dp)
-                ) {
+                Box(modifier = Modifier.fillMaxWidth()) {
+                    FadingCardArtwork(
+                        drawableName = "img_achievement_worldly",
+                        maxAlpha = 0.22f,
+                        scale = 1.12f,
+                        leftFadeEndFraction = 0.45f,
+                        modifier = Modifier
+                            .align(Alignment.TopEnd)
+                            .size(width = 132.dp, height = 104.dp)
+                    )
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(14.dp),
+                        verticalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         verticalAlignment = Alignment.CenterVertically,
@@ -389,7 +560,7 @@ fun CharacterCreationScreen(
                             horizontalArrangement = Arrangement.spacedBy(12.dp),
                             modifier = Modifier.weight(1f)
                         ) {
-                            CountryFlag(countryCode = selectedCountry.code, size = 32.dp)
+                            CountryFlag(countryCode = selectedCountry.code, size = 36.dp)
                             Column {
                                 Text(
                                     text = selectedCountry.displayName,
@@ -398,7 +569,7 @@ fun CharacterCreationScreen(
                                     color = OffWhitePrimary
                                 )
                                 Text(
-                                    text = "${selectedCountry.displayName} · ${stringResource(R.string.label_birthplace_dossier)}",
+                                    text = stringResource(R.string.label_country_dossier_subtitle),
                                     style = MaterialTheme.typography.labelSmall,
                                     color = SteelSecondary
                                 )
@@ -434,22 +605,33 @@ fun CharacterCreationScreen(
                         )
                     }
                 }
+                }
             }
 
-            // -- Clean Starting Attributes Preview Card ----------------------
+            // -- Starting Attributes: Presets & Live 4-Stat Meters HUD --------
             Card(
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(12.dp),
-                colors = CardDefaults.cardColors(containerColor = SlateNavyCard),
-                border = BorderStroke(1.dp, HairlineBorder),
+                shape = RoundedCornerShape(14.dp),
+                colors = CardDefaults.cardColors(containerColor = CardMintBg),
+                border = BorderStroke(1.dp, CardMintBorder),
                 elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
             ) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(14.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
+                Box(modifier = Modifier.fillMaxWidth()) {
+                    FadingCardArtwork(
+                        drawableName = "img_stat_smarts",
+                        maxAlpha = 0.18f,
+                        scale = 1.12f,
+                        leftFadeEndFraction = 0.45f,
+                        modifier = Modifier
+                            .align(Alignment.TopEnd)
+                            .size(width = 128.dp, height = 98.dp)
+                    )
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(14.dp),
+                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         verticalAlignment = Alignment.CenterVertically,
@@ -535,7 +717,7 @@ fun CharacterCreationScreen(
                             }
                         }
 
-                        // Custom Pill
+                        // Custom Allocation Pill
                         val isCustom = uiState.selectedArchetype == null
                         Box(
                             modifier = Modifier
@@ -589,6 +771,60 @@ fun CharacterCreationScreen(
                             value = uiState.selectedStats.looks
                         )
                     }
+
+                    HorizontalDivider(
+                        thickness = 0.5.dp,
+                        color = HairlineBorder.copy(alpha = 0.6f),
+                        modifier = Modifier.padding(top = 4.dp)
+                    )
+
+                    Text(
+                        text = stringResource(R.string.section_scenario_preset),
+                        style = MaterialTheme.typography.labelMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = SteelSecondary
+                    )
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .horizontalScroll(rememberScrollState()),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        com.maisha.game.domain.ScenarioPreset.entries.forEach { preset ->
+                            val isSelected = uiState.selectedScenario == preset
+                            val labelRes = when (preset) {
+                                com.maisha.game.domain.ScenarioPreset.CLASSIC_BALANCED -> R.string.scenario_classic_title
+                                com.maisha.game.domain.ScenarioPreset.ORPHAN_FROM_SCRATCH -> R.string.scenario_orphan_title
+                                com.maisha.game.domain.ScenarioPreset.POLITICAL_DYNASTY -> R.string.scenario_dynasty_title
+                                com.maisha.game.domain.ScenarioPreset.HARDCORE_ECONOMY -> R.string.scenario_hardcore_title
+                                com.maisha.game.domain.ScenarioPreset.UNDERWORLD_HUSTLE -> R.string.scenario_underworld_title
+                            }
+                            Box(
+                                modifier = Modifier
+                                    .clip(RoundedCornerShape(10.dp))
+                                    .background(if (isSelected) EmeraldCash.copy(alpha = 0.16f) else SlateNavyElevated)
+                                    .border(
+                                        1.dp,
+                                        if (isSelected) EmeraldCash else HairlineBorder,
+                                        RoundedCornerShape(10.dp)
+                                    )
+                                    .clickable {
+                                        feedbackManager?.triggerHaptic(view, HapticType.LIGHT_TAP)
+                                        onScenarioSelected(preset)
+                                    }
+                                    .padding(horizontal = 12.dp, vertical = 7.dp),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Text(
+                                    text = stringResource(labelRes),
+                                    style = MaterialTheme.typography.labelSmall,
+                                    fontWeight = if (isSelected) FontWeight.Bold else FontWeight.SemiBold,
+                                    color = if (isSelected) EmeraldCash else SteelSecondary
+                                )
+                            }
+                        }
+                    }
+                }
                 }
             }
 
@@ -652,7 +888,7 @@ fun CharacterCreationScreen(
                         .height(54.dp),
                     shape = RoundedCornerShape(14.dp),
                     colors = ButtonDefaults.buttonColors(
-                        containerColor = RoyalIndigo,
+                        containerColor = EmeraldCash,
                         contentColor = Color.White
                     ),
                     elevation = ButtonDefaults.buttonElevation(defaultElevation = 3.dp)
@@ -781,8 +1017,15 @@ fun CharacterCreationScreen(
         }
     }
 
-    // -- Custom Attributes Bottom Sheet (Dark Monospace Sliders) -------------
+    // -- Custom Attributes Bottom Sheet (Dark Monospace Sliders + Budget) -----
     if (showStatsSheet) {
+        val totalPoints = uiState.selectedStats.health +
+            uiState.selectedStats.happiness +
+            uiState.selectedStats.smarts +
+            uiState.selectedStats.looks
+        val pointsBudget = 300
+        val remainingPoints = pointsBudget - totalPoints
+
         ModalBottomSheet(
             onDismissRequest = { showStatsSheet = false },
             sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
@@ -796,18 +1039,43 @@ fun CharacterCreationScreen(
                     .padding(horizontal = 16.dp, vertical = 12.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
-                Column {
-                    Text(
-                        text = stringResource(R.string.custom_attributes_title),
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold,
-                        color = OffWhitePrimary
-                    )
-                    Text(
-                        text = stringResource(R.string.custom_attributes_subtitle),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = SteelSecondary
-                    )
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Column {
+                        Text(
+                            text = stringResource(R.string.label_custom_stat_allocation),
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold,
+                            color = OffWhitePrimary
+                        )
+                        Text(
+                            text = stringResource(R.string.label_stat_allocation_hint),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = SteelSecondary
+                        )
+                    }
+
+                    Surface(
+                        shape = RoundedCornerShape(8.dp),
+                        color = if (remainingPoints >= 0) EmeraldCash.copy(alpha = 0.15f) else CrimsonDanger.copy(alpha = 0.15f),
+                        border = BorderStroke(
+                            1.dp,
+                            if (remainingPoints >= 0) EmeraldCash.copy(alpha = 0.5f) else CrimsonDanger.copy(alpha = 0.5f)
+                        )
+                    ) {
+                        Text(
+                            text = stringResource(R.string.label_stat_points_left, remainingPoints),
+                            style = TabularFigures.copy(
+                                fontSize = 11.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = if (remainingPoints >= 0) EmeraldCash else CrimsonDanger
+                            ),
+                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                        )
+                    }
                 }
 
                 // Health Slider

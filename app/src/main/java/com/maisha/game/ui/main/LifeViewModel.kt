@@ -47,6 +47,7 @@ import com.maisha.game.domain.AdoptPetResult
 import com.maisha.game.domain.AgeUpResult
 import com.maisha.game.domain.AchievementEngine
 import com.maisha.game.domain.CareerEngine
+import com.maisha.game.domain.CrimeEngine
 import com.maisha.game.domain.CareerTrackPracticeResult
 import com.maisha.game.domain.EndorsementResult
 import com.maisha.game.domain.PrisonActivityResult
@@ -197,6 +198,8 @@ data class LifeUiState(
     val activeExamFocusChallenge: ExamFocusChallenge? = null,
     val activeCrimePushLuck: CrimePushLuckSession? = null,
     val activeNegotiation: NegotiationChallenge? = null,
+    val activePrisonBreak: com.maisha.game.domain.PrisonBreakSession? = null,
+    val projectedCashFlow: com.maisha.game.data.model.AnnualCashFlow = com.maisha.game.data.model.AnnualCashFlow(),
     val showDoubleLifeSheet: Boolean = false,
     val activeSecretConfrontation: SecretConfrontation? = null,
     val doubleLifeActionMessage: String? = null,
@@ -340,7 +343,8 @@ class LifeViewModel @Inject constructor(
                             yearQuestProgress = emptyList(),
                             weeklyChallenge = weeklyChallengeEngine.currentChallenge(),
                             weeklyChallengeCompleted = weeklyChallengeEngine.isComplete(character, weeklyChallengeEngine.currentChallenge()),
-                            activeSecretConfrontation = character.doubleLife.activeSecret?.pendingConfrontation
+                            activeSecretConfrontation = character.doubleLife.activeSecret?.pendingConfrontation,
+                            projectedCashFlow = gameEngine.previewAnnualCashFlow(character)
                         ).withDynasty(character, financeEngine.calculateNetWorth(character))
                     }
                     refreshYearQuestProgress(character)
@@ -938,6 +942,35 @@ class LifeViewModel @Inject constructor(
                 is BusinessResult.Failed -> {
                     val msg = when (result.reason) {
                         BusinessFailure.CANNOT_RAISE_CAPITAL -> context.getString(R.string.msg_business_capital_unavailable)
+                        BusinessFailure.ACTION_ALREADY_DONE -> context.getString(R.string.msg_business_action_done)
+                        else -> context.getString(R.string.msg_business_ineligible)
+                    }
+                    _uiState.update { it.copy(careerMessage = msg) }
+                }
+            }
+        }
+    }
+
+    fun onHireFamilyIntoBusiness(businessId: String, personId: String) {
+        val character = _uiState.value.character ?: return
+        viewModelScope.launch {
+            val statsBefore = character.stats
+            when (val result = gameEngine.hireFamilyMemberIntoBusiness(character, businessId, personId)) {
+                is BusinessResult.Success -> {
+                    persist(result.character)
+                    processMidLifeAchievements(result.character)
+                    appendStatDeltas(buildStatDeltas(statsBefore, result.character.stats))
+                    _uiState.update {
+                        it.copy(
+                            character = result.character,
+                            careerMessage = result.message ?: context.getString(R.string.msg_business_family_hired),
+                            netWorth = financeEngine.calculateNetWorth(result.character)
+                        )
+                    }
+                }
+                is BusinessResult.Failed -> {
+                    val msg = when (result.reason) {
+                        BusinessFailure.INSUFFICIENT_FUNDS -> context.getString(R.string.msg_business_insufficient)
                         BusinessFailure.ACTION_ALREADY_DONE -> context.getString(R.string.msg_business_action_done)
                         else -> context.getString(R.string.msg_business_ineligible)
                     }
@@ -2436,6 +2469,83 @@ class LifeViewModel @Inject constructor(
         }
     }
 
+    fun onDrawCreditLine(amount: Int) {
+        val character = _uiState.value.character ?: return
+        if (!character.alive) return
+        viewModelScope.launch {
+            when (val result = gameEngine.drawCreditLine(character, amount)) {
+                is FinanceEngine.CreditActionResult.Success -> {
+                    persist(result.character)
+                    enqueueFeedback(FeedbackCue(sound = SoundEffect.PURCHASE, haptic = HapticType.LIGHT_TAP))
+                    _uiState.update {
+                        it.copy(
+                            character = result.character,
+                            assetsMessage = result.message,
+                            netWorth = financeEngine.calculateNetWorth(result.character)
+                        )
+                    }
+                }
+                FinanceEngine.CreditActionResult.LimitExceeded -> {
+                    _uiState.update { it.copy(assetsMessage = context.getString(R.string.msg_credit_limit_exceeded)) }
+                }
+                FinanceEngine.CreditActionResult.Ineligible,
+                FinanceEngine.CreditActionResult.InsufficientFunds,
+                FinanceEngine.CreditActionResult.InvalidAmount -> {
+                    _uiState.update { it.copy(assetsMessage = context.getString(R.string.msg_credit_ineligible)) }
+                }
+            }
+        }
+    }
+
+    fun onRepayCreditLine(amount: Int) {
+        val character = _uiState.value.character ?: return
+        if (!character.alive) return
+        viewModelScope.launch {
+            when (val result = gameEngine.repayCreditLine(character, amount)) {
+                is FinanceEngine.CreditActionResult.Success -> {
+                    persist(result.character)
+                    enqueueFeedback(FeedbackCue(sound = SoundEffect.EVENT_POSITIVE, haptic = HapticType.SUCCESS))
+                    _uiState.update {
+                        it.copy(
+                            character = result.character,
+                            assetsMessage = result.message,
+                            netWorth = financeEngine.calculateNetWorth(result.character)
+                        )
+                    }
+                }
+                FinanceEngine.CreditActionResult.InsufficientFunds -> {
+                    _uiState.update { it.copy(assetsMessage = context.getString(R.string.msg_loan_repay_funds)) }
+                }
+                else -> {
+                    _uiState.update { it.copy(assetsMessage = context.getString(R.string.msg_credit_ineligible)) }
+                }
+            }
+        }
+    }
+
+    fun onDeclareBankruptcy() {
+        val character = _uiState.value.character ?: return
+        if (!character.alive) return
+        viewModelScope.launch {
+            when (val result = gameEngine.declareBankruptcy(character)) {
+                is FinanceEngine.CreditActionResult.Success -> {
+                    persist(result.character)
+                    enqueueFeedback(FeedbackCue(sound = SoundEffect.EVENT_NEGATIVE, haptic = HapticType.WARNING))
+                    _uiState.update {
+                        it.copy(
+                            character = result.character,
+                            assetsMessage = result.message,
+                            netWorth = financeEngine.calculateNetWorth(result.character)
+                        )
+                    }
+                }
+                else -> {
+                    _uiState.update { it.copy(assetsMessage = context.getString(R.string.msg_credit_ineligible)) }
+                }
+            }
+        }
+    }
+
     fun onPracticeCareerTrack() {
         val character = _uiState.value.character ?: return
         if (!character.alive) return
@@ -2568,6 +2678,12 @@ class LifeViewModel @Inject constructor(
     fun onPerformPrisonActivity(activity: PrisonActivity) {
         val character = _uiState.value.character ?: return
         if (!character.alive) return
+        if (activity == PrisonActivity.PRISON_ESCAPE_ATTEMPT) {
+            _uiState.update {
+                it.copy(activePrisonBreak = gameEngine.startPrisonBreakSession(character))
+            }
+            return
+        }
         viewModelScope.launch {
             when (val result = gameEngine.performPrisonActivity(character, activity)) {
                 is PrisonActivityResult.Success -> {
@@ -2850,6 +2966,140 @@ class LifeViewModel @Inject constructor(
             val updated = gameEngine.setPortfolioStrategy(character, strategy)
             persist(updated)
             _uiState.update { it.copy(character = updated) }
+        }
+    }
+
+    fun onSetPortfolioAllocation(allocation: com.maisha.game.data.model.PortfolioAllocation) {
+        val character = _uiState.value.character ?: return
+        if (!character.alive) return
+        viewModelScope.launch {
+            val updated = gameEngine.setPortfolioAllocation(character, allocation)
+            persist(updated)
+            _uiState.update {
+                it.copy(
+                    character = updated,
+                    assetsMessage = context.getString(R.string.msg_portfolio_rebalanced)
+                )
+            }
+        }
+    }
+
+    fun onTakeLicenseExam(license: com.maisha.game.data.model.CareerLicense) {
+        val character = _uiState.value.character ?: return
+        if (!character.alive) return
+        val statsBefore = character.stats
+        viewModelScope.launch {
+            when (val result = gameEngine.takeLicenseExam(character, license)) {
+                is com.maisha.game.domain.LicenseExamResult.Passed -> {
+                    persist(result.character)
+                    processMidLifeAchievements(result.character)
+                    appendStatDeltas(buildStatDeltas(statsBefore, result.character.stats, character.countryCode))
+                    enqueueFeedback(FeedbackCue(sound = SoundEffect.EVENT_POSITIVE, haptic = HapticType.SUCCESS))
+                    _uiState.update {
+                        it.copy(
+                            character = result.character,
+                            careerMessage = result.message,
+                            eligibleJobs = careerEngine.getEligibleJobs(result.character),
+                            netWorth = financeEngine.calculateNetWorth(result.character)
+                        )
+                    }
+                }
+                is com.maisha.game.domain.LicenseExamResult.Failed -> {
+                    persist(result.character)
+                    appendStatDeltas(buildStatDeltas(statsBefore, result.character.stats, character.countryCode))
+                    enqueueFeedback(FeedbackCue(sound = SoundEffect.EVENT_NEGATIVE, haptic = HapticType.WARNING))
+                    _uiState.update {
+                        it.copy(
+                            character = result.character,
+                            careerMessage = result.message
+                        )
+                    }
+                }
+                com.maisha.game.domain.LicenseExamResult.InsufficientFunds -> {
+                    _uiState.update { it.copy(careerMessage = context.getString(R.string.msg_business_insufficient)) }
+                }
+                com.maisha.game.domain.LicenseExamResult.AlreadyLicensed -> {
+                    _uiState.update { it.copy(careerMessage = context.getString(R.string.msg_license_already_earned)) }
+                }
+                com.maisha.game.domain.LicenseExamResult.AlreadyAttempted -> {
+                    _uiState.update { it.copy(careerMessage = context.getString(R.string.msg_license_already_attempted)) }
+                }
+                com.maisha.game.domain.LicenseExamResult.Ineligible -> {
+                    _uiState.update { it.copy(careerMessage = context.getString(R.string.msg_license_ineligible)) }
+                }
+            }
+        }
+    }
+
+    fun onEarnAdultSecondaryDiploma() {
+        val character = _uiState.value.character ?: return
+        if (!character.alive) return
+        val statsBefore = character.stats
+        viewModelScope.launch {
+            when (val result = gameEngine.earnAdultSecondaryDiploma(character)) {
+                is com.maisha.game.domain.AdultEducationResult.Success -> {
+                    persist(result.character)
+                    processMidLifeAchievements(result.character)
+                    appendStatDeltas(buildStatDeltas(statsBefore, result.character.stats, character.countryCode))
+                    enqueueFeedback(FeedbackCue(sound = SoundEffect.EVENT_POSITIVE, haptic = HapticType.SUCCESS))
+                    _uiState.update {
+                        it.copy(
+                            character = result.character,
+                            careerMessage = result.message,
+                            eligibleJobs = careerEngine.getEligibleJobs(result.character),
+                            netWorth = financeEngine.calculateNetWorth(result.character)
+                        )
+                    }
+                }
+                com.maisha.game.domain.AdultEducationResult.InsufficientFunds -> {
+                    _uiState.update { it.copy(careerMessage = context.getString(R.string.msg_business_insufficient)) }
+                }
+                com.maisha.game.domain.AdultEducationResult.AlreadyAttendedThisYear -> {
+                    _uiState.update { it.copy(careerMessage = context.getString(R.string.msg_adult_edu_done_year)) }
+                }
+                com.maisha.game.domain.AdultEducationResult.AlreadyEarned -> {
+                    _uiState.update { it.copy(careerMessage = context.getString(R.string.msg_adult_edu_earned)) }
+                }
+                com.maisha.game.domain.AdultEducationResult.Ineligible -> {
+                    _uiState.update { it.copy(careerMessage = context.getString(R.string.msg_adult_edu_ineligible)) }
+                }
+            }
+        }
+    }
+
+    fun onEarnTradeCertificate(certificate: com.maisha.game.data.model.TradeCertificate) {
+        val character = _uiState.value.character ?: return
+        if (!character.alive) return
+        val statsBefore = character.stats
+        viewModelScope.launch {
+            when (val result = gameEngine.earnTradeCertificate(character, certificate)) {
+                is com.maisha.game.domain.AdultEducationResult.Success -> {
+                    persist(result.character)
+                    processMidLifeAchievements(result.character)
+                    appendStatDeltas(buildStatDeltas(statsBefore, result.character.stats, character.countryCode))
+                    enqueueFeedback(FeedbackCue(sound = SoundEffect.EVENT_POSITIVE, haptic = HapticType.SUCCESS))
+                    _uiState.update {
+                        it.copy(
+                            character = result.character,
+                            careerMessage = result.message,
+                            eligibleJobs = careerEngine.getEligibleJobs(result.character),
+                            netWorth = financeEngine.calculateNetWorth(result.character)
+                        )
+                    }
+                }
+                com.maisha.game.domain.AdultEducationResult.InsufficientFunds -> {
+                    _uiState.update { it.copy(careerMessage = context.getString(R.string.msg_business_insufficient)) }
+                }
+                com.maisha.game.domain.AdultEducationResult.AlreadyAttendedThisYear -> {
+                    _uiState.update { it.copy(careerMessage = context.getString(R.string.msg_adult_edu_done_year)) }
+                }
+                com.maisha.game.domain.AdultEducationResult.AlreadyEarned -> {
+                    _uiState.update { it.copy(careerMessage = context.getString(R.string.msg_adult_edu_earned)) }
+                }
+                com.maisha.game.domain.AdultEducationResult.Ineligible -> {
+                    _uiState.update { it.copy(careerMessage = context.getString(R.string.msg_adult_edu_ineligible)) }
+                }
+            }
         }
     }
 
@@ -3342,13 +3592,70 @@ class LifeViewModel @Inject constructor(
         }
     }
 
-    fun onResolveNegotiation(tactic: NegotiationTactics) {
+    fun onStepPrisonBreak(targetRow: Int, targetCol: Int) {
+        val character = _uiState.value.character ?: return
+        val session = _uiState.value.activePrisonBreak ?: return
+        val statsBefore = character.stats
+
+        viewModelScope.launch {
+            when (val result = gameEngine.stepPrisonBreak(character, session, targetRow, targetCol)) {
+                is com.maisha.game.domain.PrisonBreakStepResult.Continue -> {
+                    enqueueFeedback(FeedbackCue(sound = SoundEffect.BUTTON_TAP, haptic = HapticType.LIGHT_TAP))
+                    _uiState.update { it.copy(activePrisonBreak = result.session) }
+                }
+                is com.maisha.game.domain.PrisonBreakStepResult.Escaped -> {
+                    persist(result.character)
+                    processMidLifeAchievements(result.character)
+                    appendStatDeltas(buildStatDeltas(statsBefore, result.character.stats, character.countryCode))
+                    enqueueFeedback(FeedbackCue(sound = SoundEffect.EVENT_POSITIVE, haptic = HapticType.SUCCESS))
+                    _uiState.update {
+                        it.copy(
+                            character = result.character,
+                            activePrisonBreak = null,
+                            actionMessage = result.message,
+                            eligibleJobs = careerEngine.getEligibleJobs(result.character),
+                            netWorth = financeEngine.calculateNetWorth(result.character)
+                        )
+                    }
+                }
+                is com.maisha.game.domain.PrisonBreakStepResult.Caught -> {
+                    persist(result.character)
+                    processMidLifeAchievements(result.character)
+                    appendStatDeltas(buildStatDeltas(statsBefore, result.character.stats, character.countryCode))
+                    enqueueFeedback(FeedbackCue(sound = SoundEffect.EVENT_NEGATIVE, haptic = HapticType.ERROR))
+                    _uiState.update {
+                        it.copy(
+                            character = result.character,
+                            activePrisonBreak = null,
+                            actionMessage = result.message
+                        )
+                    }
+                }
+            }
+        }
+    }
+
+    fun onDismissPrisonBreak() {
+        _uiState.update { it.copy(activePrisonBreak = null) }
+    }
+
+    fun onResolveNegotiation(
+        tactic: NegotiationTactics,
+        requestedAskPercent: Int = 8,
+        rapportBoosted: Boolean = false
+    ) {
         val character = _uiState.value.character ?: return
         val challenge = _uiState.value.activeNegotiation ?: return
         val statsBefore = character.stats
 
         viewModelScope.launch {
-            val outcome = gameEngine.evaluateNegotiation(character, challenge, tactic)
+            val outcome = gameEngine.evaluateNegotiation(
+                character = character,
+                challenge = challenge,
+                tactic = tactic,
+                requestedAskPercent = requestedAskPercent,
+                rapportBoosted = rapportBoosted
+            )
             var updatedCharacter = outcome.character
 
             if (challenge.type == NegotiationType.PRENUP) {
@@ -3423,18 +3730,23 @@ class LifeViewModel @Inject constructor(
             subjectSummary = subject,
             basePreparedness = gpaPreparedness,
             baseSmarts = character.stats.smarts,
-            baseStress = character.education.examStress
+            baseStress = character.education.examStress,
+            question = gameEngine.pickExamQuestion(character.age)
         )
         _uiState.update { it.copy(activeExamFocusChallenge = challenge) }
     }
 
-    fun onResolveExamFocus(tactic: ExamFocusTactic, rapidResponseBonus: Boolean) {
+    fun onResolveExamFocus(
+        tactic: ExamFocusTactic,
+        rapidResponseBonus: Boolean,
+        questionCorrect: Boolean? = null
+    ) {
         val character = _uiState.value.character ?: return
         val challenge = _uiState.value.activeExamFocusChallenge ?: return
         val statsBefore = character.stats
 
         viewModelScope.launch {
-            val result = gameEngine.evaluateExamFocus(character, tactic, rapidResponseBonus)
+            val result = gameEngine.evaluateExamFocus(character, tactic, rapidResponseBonus, questionCorrect)
             val gpaDelta = (result.scoreDelta / 100f) * 0.4f
             val updatedEdu = character.education.copy(
                 examStress = (character.education.examStress + result.stressDelta).coerceIn(0, 100),
@@ -3829,12 +4141,40 @@ class LifeViewModel @Inject constructor(
         }
     }
 
-    fun onGoToTrial(lawyerTier: LawyerTier) {
+    fun onPostBail() {
+        val character = _uiState.value.character ?: return
+        if (!character.criminalRecord.awaitingTrial) return
+        viewModelScope.launch {
+            when (val result = gameEngine.postBail(character)) {
+                is CrimeEngine.BailResult.Success -> {
+                    persist(result.character)
+                    enqueueFeedback(FeedbackCue(sound = SoundEffect.PURCHASE, haptic = HapticType.LIGHT_TAP))
+                    _uiState.update {
+                        it.copy(
+                            character = result.character,
+                            actionMessage = result.message,
+                            netWorth = financeEngine.calculateNetWorth(result.character)
+                        )
+                    }
+                }
+                CrimeEngine.BailResult.InsufficientFunds -> {
+                    _uiState.update { it.copy(actionMessage = context.getString(R.string.msg_business_insufficient)) }
+                }
+                CrimeEngine.BailResult.Ineligible -> Unit
+            }
+        }
+    }
+
+    fun onGoToTrial(
+        lawyerTier: LawyerTier,
+        strategy: com.maisha.game.data.model.TrialDefenseStrategy =
+            com.maisha.game.data.model.TrialDefenseStrategy.PLEAD_NOT_GUILTY
+    ) {
         val character = _uiState.value.character ?: return
         if (!character.criminalRecord.awaitingTrial) return
 
         viewModelScope.launch {
-            when (val result = gameEngine.goToTrial(character, lawyerTier)) {
+            when (val result = gameEngine.goToTrial(character, lawyerTier, strategy)) {
                 is TrialResult.Acquitted -> {
                     persist(result.character)
                     enqueueFeedback(
@@ -4985,6 +5325,7 @@ class LifeViewModel @Inject constructor(
 
     private suspend fun persist(character: Character) {
         characterRepository.saveGame(slotId, character, triggeredEventIds)
+        _uiState.update { it.copy(projectedCashFlow = gameEngine.previewAnnualCashFlow(character)) }
         if (!suppressQuestRefresh) {
             refreshYearQuestProgress(character)
         }

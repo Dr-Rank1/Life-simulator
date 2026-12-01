@@ -3,8 +3,10 @@ package com.maisha.game.ui.settings
 
 import android.content.Intent
 import android.net.Uri
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Column
@@ -13,6 +15,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -57,8 +60,12 @@ import com.maisha.game.data.CountryCatalog
 import com.maisha.game.ui.components.ConfirmActionDialog
 import com.maisha.game.ui.components.CountryFlagWithName
 import com.maisha.game.ui.components.ConfirmSeverity
+import com.maisha.game.ui.components.FadingCardArtwork
+import com.maisha.game.ui.theme.CardTealBg
+import com.maisha.game.ui.theme.CardTealBorder
 import com.maisha.game.ui.theme.CoralNegative
 import com.maisha.game.ui.theme.CreamBg
+import com.maisha.game.ui.theme.HeroForestStart
 import com.maisha.game.ui.theme.InkPrimary
 import com.maisha.game.ui.theme.TealPrimary
 import com.maisha.game.util.LocaleManager
@@ -117,9 +124,9 @@ fun SettingsScreen(
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = CreamBg,
-                    titleContentColor = InkPrimary,
-                    navigationIconContentColor = InkPrimary
+                    containerColor = HeroForestStart,
+                    titleContentColor = Color.White,
+                    navigationIconContentColor = Color.White
                 )
             )
         }
@@ -276,22 +283,32 @@ private fun SettingsSectionCard(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(14.dp),
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surface
+            containerColor = CardTealBg
         ),
-        border = androidx.compose.foundation.BorderStroke(1.dp, com.maisha.game.ui.theme.Hairline),
-        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+        border = BorderStroke(1.dp, CardTealBorder),
+        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
     ) {
-
-        Column(
-            modifier = Modifier.padding(14.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp)
-        ) {
-            Text(
-                text = title,
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold
+        Box(modifier = Modifier.fillMaxWidth()) {
+            FadingCardArtwork(
+                drawableName = "img_empty_actions",
+                maxAlpha = 0.14f,
+                scale = 1.12f,
+                leftFadeEndFraction = 0.45f,
+                modifier = Modifier
+                    .align(Alignment.TopEnd)
+                    .size(width = 116.dp, height = 84.dp)
             )
-            content()
+            Column(
+                modifier = Modifier.padding(14.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold
+                )
+                content()
+            }
         }
     }
 }

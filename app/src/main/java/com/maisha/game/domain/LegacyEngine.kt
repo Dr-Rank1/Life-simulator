@@ -34,7 +34,11 @@ data class HeirCandidatePreview(
     val heir: Person,
     val inheritanceCash: Int,
     val estateSharePercent: Int,
-    val relationshipLevel: Int
+    val relationshipLevel: Int,
+    val isEldest: Boolean = false,
+    val isPrimaryBeneficiary: Boolean = false,
+    val dominantTraitKey: String? = null,
+    val inheritedBusinessesCount: Int = 0
 )
 
 @Singleton
@@ -58,14 +62,18 @@ class LegacyEngine @Inject constructor(
             .sortedByDescending { it.age }
 
     /**
-     * Calculates rich preview metadata for each eligible heir, including their inheritance cash
-     * and estate percentage share based on the deceased's will or equal division.
+     * Calculates rich preview metadata for each eligible heir, including their inheritance cash,
+     * estate percentage share, eldest status, primary beneficiary status, and dominant traits.
      */
     fun previewHeirCandidates(deceased: Character): List<HeirCandidatePreview> {
         val eligible = eligibleHeirs(deceased)
         if (eligible.isEmpty()) return emptyList()
         val settlement = calculateEstateSettlement(deceased)
         val distributable = settlement.distributableCash
+        val oldestAge = eligible.maxOfOrNull { it.age } ?: 0
+        val will = deceased.will?.takeIf { isValidWill(deceased, it) }
+        val maxWillShareId = will?.maxByOrNull { it.value }?.key
+
         return eligible.map { heir ->
             val cash = calculateMoneyInheritance(deceased, distributable, heir)
             val percent = if (distributable > 0) {
@@ -73,13 +81,35 @@ class LegacyEngine @Inject constructor(
             } else {
                 0
             }
+            val isEldest = heir.age == oldestAge
+            val isPrimaryBeneficiary = (will != null && heir.id == maxWillShareId && (will[heir.id] ?: 0) > 0)
+            val trait = resolveHeirTraitKey(heir, isEldest)
+            val getsBusinesses = deceased.businesses.isNotEmpty() &&
+                (isPrimaryBeneficiary || (will == null && isEldest))
             HeirCandidatePreview(
                 heir = heir,
                 inheritanceCash = cash,
                 estateSharePercent = percent,
-                relationshipLevel = heir.relationshipLevel
+                relationshipLevel = heir.relationshipLevel,
+                isEldest = isEldest,
+                isPrimaryBeneficiary = isPrimaryBeneficiary,
+                dominantTraitKey = trait,
+                inheritedBusinessesCount = if (getsBusinesses) deceased.businesses.size else 0
             )
         }
+    }
+
+    /**
+     * Resolves an evocative trait tag summarizing the heir's standout quality for dynasty continuation.
+     */
+    fun resolveHeirTraitKey(heir: Person, isEldest: Boolean = false): String = when {
+        heir.stats.smarts >= 85 -> "heir_trait_scholar"
+        heir.stats.looks >= 85 -> "heir_trait_charismatic"
+        heir.stats.health >= 85 -> "heir_trait_athletic"
+        heir.stats.happiness >= 85 -> "heir_trait_optimist"
+        heir.stats.money >= 50_000 -> "heir_trait_prosperous"
+        isEldest -> "heir_trait_eldest"
+        else -> "heir_trait_balanced"
     }
 
     /** Spouse and living children who may appear in a custom will. */
@@ -174,6 +204,8 @@ class LegacyEngine @Inject constructor(
                 add("The ${ally.allyFamilyName} family affirmed their ancestral bond of solidarity.")
             }
         }
+        val inheritedBusinesses = deceased.businesses.map { it.copy(actionDoneThisYear = false) }
+        val inheritedCreditScore = maxOf(620, (deceased.finance.creditScore * 0.90f).toInt().coerceIn(580, 780))
         val legacyLog = buildList {
             addAll(settlementLog)
             addAll(willLog)
@@ -181,6 +213,9 @@ class LegacyEngine @Inject constructor(
             addAll(heritageLog)
             if (heirlooms.isNotEmpty()) {
                 add("Family heirlooms passed down: ${heirlooms.joinToString { it.name }}.")
+            }
+            if (inheritedBusinesses.isNotEmpty()) {
+                add("Assumed leadership of family businesses: ${inheritedBusinesses.joinToString { it.name }}.")
             }
             add("Continued the family legacy as ${deceased.name}'s heir at age ${heir.age}.")
         }
@@ -202,6 +237,15 @@ class LegacyEngine @Inject constructor(
             education = educationForAge(heir.age),
             career = CareerState(),
             assets = heirlooms,
+            businesses = inheritedBusinesses,
+            finance = deceased.finance.copy(
+                creditScore = inheritedCreditScore,
+                juniorTrustBalance = 0,
+                countryInstrumentBalance = 0,
+                countryInstrumentId = null,
+                mobileOverdraftUsed = 0,
+                lifetimeRemittancesSent = 0
+            ),
             criminalRecord = CriminalRecord(),
             activeConditions = emptyList(),
             eventLog = legacyLog,

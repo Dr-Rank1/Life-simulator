@@ -579,7 +579,14 @@ class FinanceEngine @Inject constructor(
             if (!asset.isRentedOut || !isRentable(asset)) {
                 asset
             } else {
-                val rent = calculateYearlyRent(asset)
+                val baseRent = calculateYearlyRent(asset)
+                val climateFactor = when (character.economicState.climate) {
+                    EconomicClimate.BOOM -> 1.10f
+                    EconomicClimate.INFLATION_SURGE -> 1.05f
+                    EconomicClimate.RECESSION -> 0.92f
+                    EconomicClimate.STEADY -> 1.0f
+                }
+                val rent = (baseRent * climateFactor).roundToInt().coerceAtLeast(100)
                 totalRent += rent
                 val happiness = (asset.tenantHappiness ?: STARTING_TENANT_HAPPINESS) +
                     Random.nextInt(TENANT_HAPPINESS_DRIFT_MIN, TENANT_HAPPINESS_DRIFT_MAX + 1)
@@ -717,8 +724,137 @@ class FinanceEngine @Inject constructor(
             character.finance.juniorTrustBalance.coerceAtLeast(0) +
             character.finance.countryInstrumentBalance.coerceAtLeast(0) -
             character.finance.mobileOverdraftUsed.coerceAtLeast(0) -
+            character.finance.creditLineBalance.coerceAtLeast(0) -
             character.education.studentLoanBalance.coerceAtLeast(0) -
             totalMortgages
+    }
+
+    sealed class CreditActionResult {
+        data class Success(val character: Character, val message: String) : CreditActionResult()
+        data object Ineligible : CreditActionResult()
+        data object LimitExceeded : CreditActionResult()
+        data object InsufficientFunds : CreditActionResult()
+        data object InvalidAmount : CreditActionResult()
+    }
+
+    fun creditAprPercent(creditScore: Int): Int = when (CreditRatingTier.forScore(creditScore)) {
+        CreditRatingTier.EXCELLENT -> 12
+        CreditRatingTier.GOOD -> 18
+        CreditRatingTier.FAIR -> 24
+        CreditRatingTier.POOR -> 32
+    }
+
+    fun calculateCreditLimit(character: Character): Int {
+        if (!character.alive || character.age < 18) return 0
+        val tierBaseKenya = when (CreditRatingTier.forScore(character.finance.creditScore)) {
+            CreditRatingTier.EXCELLENT -> 500_000
+            CreditRatingTier.GOOD -> 220_000
+            CreditRatingTier.FAIR -> 80_000
+            CreditRatingTier.POOR -> 25_000
+        }
+        val baseScaled = EconomyScaler.scaleAmount(tierBaseKenya, character.countryCode)
+        val salaryBoost = ((character.career.currentJob?.baseSalary ?: 0) * 0.35).roundToInt()
+        val raw = baseScaled + salaryBoost
+        return if (character.finance.yearsSinceBankruptcy != null) (raw / 2).coerceAtLeast(1) else raw
+    }
+
+    fun drawCreditLine(character: Character, amount: Int): CreditActionResult {
+        if (amount <= 0) return CreditActionResult.InvalidAmount
+        if (!character.alive ||
+            character.age < 18 ||
+            character.criminalRecord.currentlyIncarcerated ||
+            character.criminalRecord.awaitingTrial
+        ) {
+            return CreditActionResult.Ineligible
+        }
+        val limit = calculateCreditLimit(character)
+        val current = character.finance.creditLineBalance.coerceAtLeast(0)
+        if (limit <= 0 || current + amount > limit) return CreditActionResult.LimitExceeded
+
+        val nextBalance = current + amount
+        val highUtilPenalty = if (limit > 0 && nextBalance.toFloat() / limit.toFloat() > 0.70f) -3 else 0
+        val newScore = (character.finance.creditScore + highUtilPenalty).coerceIn(300, 850)
+        val msg = "Borrowed ${formatMoney(amount, character.countryCode)} on revolving credit line (${creditAprPercent(newScore)}% APR)."
+        val updated = character.copy(
+            stats = character.stats.copy(money = character.stats.money + amount),
+            finance = character.finance.copy(
+                creditLineBalance = nextBalance,
+                creditScore = newScore
+            ),
+            eventLog = EventLogCap.prepend(character.eventLog, msg)
+        )
+        return CreditActionResult.Success(updated, msg)
+    }
+
+    fun repayCreditLine(character: Character, amount: Int): CreditActionResult {
+        if (amount <= 0) return CreditActionResult.InvalidAmount
+        val balance = character.finance.creditLineBalance.coerceAtLeast(0)
+        if (balance <= 0) return CreditActionResult.Ineligible
+        val paid = amount.coerceAtMost(balance)
+        if (character.stats.money < paid) return CreditActionResult.InsufficientFunds
+
+        val nextBalance = balance - paid
+        val cleared = nextBalance == 0
+        val scoreGain = if (cleared) 12 else if (paid >= balance / 2) 7 else 3
+        val newScore = (character.finance.creditScore + scoreGain).coerceAtMost(850)
+        val msg = if (cleared) {
+            "Paid off credit line in full (${formatMoney(paid, character.countryCode)}). Credit score +$scoreGain!"
+        } else {
+            "Paid ${formatMoney(paid, character.countryCode)} toward credit line balance."
+        }
+        val updated = character.copy(
+            stats = character.stats.copy(money = character.stats.money - paid),
+            finance = character.finance.copy(
+                creditLineBalance = nextBalance,
+                creditScore = newScore,
+                onTimePaymentStreak = character.finance.onTimePaymentStreak + 1
+            ),
+            eventLog = EventLogCap.prepend(character.eventLog, msg)
+        )
+        return CreditActionResult.Success(updated, msg)
+    }
+
+    fun canDeclareBankruptcy(character: Character): Boolean {
+        if (!character.alive || character.age < 18 || character.criminalRecord.currentlyIncarcerated) {
+            return false
+        }
+        if (character.finance.yearsSinceBankruptcy != null) return false
+        val hasUnsecuredDebt = character.finance.creditLineBalance > 0 ||
+            character.finance.mobileOverdraftUsed > 0 ||
+            character.education.studentLoanBalance > 0
+        val cashCrisis = character.stats.money <= 0 && character.finance.lastCashFlow.netCashFlow < 0
+        return hasUnsecuredDebt || cashCrisis
+    }
+
+    fun declareBankruptcy(character: Character): CreditActionResult {
+        if (!canDeclareBankruptcy(character)) return CreditActionResult.Ineligible
+        val clearedCredit = character.finance.creditLineBalance
+        val clearedOverdraft = character.finance.mobileOverdraftUsed
+        val nonEssentialTypes = setOf(AssetType.CAR, AssetType.MOTORBIKE, AssetType.BOAT, AssetType.PRIVATE_JET)
+        val retainedAssets = character.assets.filter { it.isHeirloom || it.type !in nonEssentialTypes }
+        val liquidatedCount = character.assets.size - retainedAssets.size
+        val protectedCash = minOf(
+            character.stats.money,
+            EconomyScaler.scaleAmount(3_500, character.countryCode)
+        )
+        val extraNote = if (liquidatedCount > 0) " Non-essential vehicles ($liquidatedCount) surrendered." else ""
+        val msg = "Filed financial restructuring: cleared ${formatMoney(clearedCredit + clearedOverdraft, character.countryCode)} unsecured credit.$extraNote Credit resets to 340."
+        val updated = character.copy(
+            stats = character.stats.copy(
+                money = protectedCash,
+                happiness = clampStat(character.stats.happiness - 10)
+            ),
+            assets = retainedAssets,
+            finance = character.finance.copy(
+                creditLineBalance = 0,
+                mobileOverdraftUsed = 0,
+                creditScore = 340,
+                onTimePaymentStreak = 0,
+                yearsSinceBankruptcy = 0
+            ),
+            eventLog = EventLogCap.prepend(character.eventLog, msg)
+        )
+        return CreditActionResult.Success(updated, msg)
     }
 
     fun studentLiabilitySnapshot(character: Character) =
@@ -937,12 +1073,18 @@ class FinanceEngine @Inject constructor(
         return EconomyScaler.scaleAmount(raw.coerceAtLeast(1), character.countryCode)
     }
 
+    private fun isDependentOnParents(character: Character): Boolean =
+        character.age < 18 && character.family.any {
+            it.alive && (it.relation == RelationType.MOTHER || it.relation == RelationType.FATHER)
+        }
+
     /**
      * Deducts yearly cost of living. Shortfall floors cash at 0 and hits happiness/health;
      * luxury unpaid is especially painful. Frugal paid lifestyle drains a little joy.
+     * Dependent minors living with a parent have household living expenses covered.
      */
     fun applyCostOfLiving(character: Character): Character {
-        if (character.age < MIN_COST_OF_LIVING_AGE) return character
+        if (character.age < MIN_COST_OF_LIVING_AGE || isDependentOnParents(character)) return character
         val cost = estimateAnnualCostOfLiving(character)
         if (cost <= 0) return character
 
@@ -1209,31 +1351,79 @@ class FinanceEngine @Inject constructor(
         if (character.investmentPortfolioValue <= 0) {
             return character.copy(lastPortfolioReturnPercent = 0)
         }
-        val (baseMin, baseMax) = portfolioReturnRange(character.lifestyle.portfolioStrategy)
+        val allocation = character.finance.portfolioAllocation.takeIf { it.isValid() }
+            ?: defaultAllocationFor(character.lifestyle.portfolioStrategy)
+        val (baseMin, baseMax) = weightedPortfolioReturnRange(allocation, character.lifestyle.portfolioStrategy)
         val climateShift = when (character.economicState.climate) {
             EconomicClimate.BOOM -> 10
             EconomicClimate.STEADY -> 0
             EconomicClimate.INFLATION_SURGE -> -5
             EconomicClimate.RECESSION -> -15
         }
-        val returnPercent = Random.nextInt(baseMin + climateShift, baseMax + climateShift + 1)
+        val minBound = (baseMin + climateShift).coerceAtLeast(-55)
+        val maxBound = (baseMax + climateShift).coerceAtLeast(minBound)
+        val returnPercent = Random.nextInt(minBound, maxBound + 1)
         return applyPortfolioReturn(character, returnPercent, logMarketMove = true)
     }
 
     fun setPortfolioStrategy(character: Character, strategy: PortfolioStrategy): Character {
-        if (character.lifestyle.portfolioStrategy == strategy) return character
         val label = when (strategy) {
             PortfolioStrategy.CONSERVATIVE -> "conservative"
             PortfolioStrategy.BALANCED -> "balanced"
             PortfolioStrategy.AGGRESSIVE -> "aggressive"
         }
+        val alignedAllocation = defaultAllocationFor(strategy)
         return character.copy(
             lifestyle = character.lifestyle.copy(portfolioStrategy = strategy),
+            finance = character.finance.copy(portfolioAllocation = alignedAllocation),
             eventLog = EventLogCap.prepend(
                 character.eventLog,
-                "You switched your portfolio to a $label strategy."
+                "You switched your portfolio to a $label strategy (${alignedAllocation.indexEtfPercent}% ETF / ${alignedAllocation.equitiesPercent}% Equities / ${alignedAllocation.bondsPercent}% Bonds / ${alignedAllocation.venturePercent}% Venture)."
             )
         )
+    }
+
+    fun setPortfolioAllocation(
+        character: Character,
+        allocation: com.maisha.game.data.model.PortfolioAllocation
+    ): Character {
+        if (!allocation.isValid()) return character
+        val inferredStrategy = when {
+            allocation.bondsPercent >= 45 -> PortfolioStrategy.CONSERVATIVE
+            allocation.venturePercent >= 20 || allocation.equitiesPercent >= 45 -> PortfolioStrategy.AGGRESSIVE
+            else -> PortfolioStrategy.BALANCED
+        }
+        return character.copy(
+            lifestyle = character.lifestyle.copy(portfolioStrategy = inferredStrategy),
+            finance = character.finance.copy(portfolioAllocation = allocation),
+            eventLog = EventLogCap.prepend(
+                character.eventLog,
+                "Rebalanced portfolio: ${allocation.indexEtfPercent}% Index ETF, ${allocation.equitiesPercent}% Equities, ${allocation.bondsPercent}% Bonds, ${allocation.venturePercent}% Venture."
+            )
+        )
+    }
+
+    private fun defaultAllocationFor(strategy: PortfolioStrategy): com.maisha.game.data.model.PortfolioAllocation =
+        when (strategy) {
+            PortfolioStrategy.CONSERVATIVE -> com.maisha.game.data.model.PortfolioAllocation(30, 10, 55, 5)
+            PortfolioStrategy.BALANCED -> com.maisha.game.data.model.PortfolioAllocation(50, 25, 20, 5)
+            PortfolioStrategy.AGGRESSIVE -> com.maisha.game.data.model.PortfolioAllocation(25, 45, 5, 25)
+        }
+
+    private fun weightedPortfolioReturnRange(
+        allocation: com.maisha.game.data.model.PortfolioAllocation,
+        strategy: PortfolioStrategy
+    ): Pair<Int, Int> {
+        val sleeveMin = (allocation.indexEtfPercent * -12 +
+            allocation.equitiesPercent * -26 +
+            allocation.bondsPercent * 1 +
+            allocation.venturePercent * -48) / 100
+        val sleeveMax = (allocation.indexEtfPercent * 24 +
+            allocation.equitiesPercent * 38 +
+            allocation.bondsPercent * 9 +
+            allocation.venturePercent * 72) / 100
+        val (stratMin, stratMax) = portfolioReturnRange(strategy)
+        return ((sleeveMin + stratMin) / 2) to ((sleeveMax + stratMax) / 2)
     }
 
     private fun portfolioReturnRange(strategy: PortfolioStrategy): Pair<Int, Int> = when (strategy) {
@@ -1313,6 +1503,9 @@ class FinanceEngine @Inject constructor(
         return character.copy(
             investmentPortfolioValue = after,
             lastPortfolioReturnPercent = returnPercent,
+            finance = character.finance.copy(
+                portfolioReturnHistory = (character.finance.portfolioReturnHistory + returnPercent).takeLast(8)
+            ),
             eventLog = if (logLine != null) {
                 EventLogCap.prepend(character.eventLog, logLine)
             } else {
@@ -1610,13 +1803,30 @@ class FinanceEngine @Inject constructor(
         } else 0
         val partTime = 0
         val sideHustle = 0
-        val rental = character.assets.filter { it.isRentedOut && isRentable(it) }.sumOf { calculateYearlyRent(it) }
-        val dividends = if (character.savingsBalance > 0 && character.lastSavingsInterestPercent > 0) {
+        val climateYield = when (character.economicState.climate) {
+            EconomicClimate.BOOM -> 1.10f
+            EconomicClimate.INFLATION_SURGE -> 1.05f
+            EconomicClimate.RECESSION -> 0.92f
+            EconomicClimate.STEADY -> 1.0f
+        }
+        val rental = character.assets.filter { it.isRentedOut && isRentable(it) }
+            .sumOf { (calculateYearlyRent(it) * climateYield).roundToInt() }
+        val savingsDividend = if (character.savingsBalance > 0 && character.lastSavingsInterestPercent > 0) {
             ((character.savingsBalance * character.lastSavingsInterestPercent) / 100.0).toInt()
         } else 0
+        val bondCoupon = if (character.investmentPortfolioValue > 0) {
+            ((character.investmentPortfolioValue * (character.finance.portfolioAllocation.bondsPercent / 100.0)) * 0.04).toInt()
+        } else 0
+        val dividends = savingsDividend + bondCoupon
         val pension = if (character.career.isRetired) character.career.pensionAmount else 0
+        val policyBizMult = EconomyScaler.policyBusinessRevenueMultiplier(character.politics.activeTaxPolicy)
         val businessProfits = character.businesses.sumOf { b ->
-            (b.revenue * 0.10f).roundToInt().coerceAtLeast(0)
+            val raw = if (b.lastYearProfit != 0) {
+                b.lastYearProfit.coerceAtLeast(0)
+            } else {
+                (b.revenue * 0.12f * policyBizMult).roundToInt().coerceAtLeast(0)
+            }
+            ((raw * (b.equityShare / 100f)).roundToInt()).coerceAtLeast(0)
         }
         val socialMedia = if (character.socialMedia.hasAccount && character.socialMedia.followers >= 100_000) {
             calculateSocialMediaPayout(character)
@@ -1626,11 +1836,33 @@ class FinanceEngine @Inject constructor(
         val gross = salary + partTime + sideHustle + rental + dividends + pension + businessProfits + socialMedia + other
 
         val taxableIncome = (salary + partTime + sideHustle + rental + businessProfits + socialMedia).coerceAtLeast(0)
-        val tax = calculateIncomeTax(taxableIncome, character.countryCode)
-        val living = if (character.age >= MIN_COST_OF_LIVING_AGE) estimateAnnualCostOfLiving(character) else 0
+        val baseTax = calculateIncomeTax(taxableIncome, character.countryCode)
+        val tax = when (character.politics.activeTaxPolicy) {
+            TaxPolicyType.TAX_CUTS -> (baseTax * 0.85f).roundToInt()
+            TaxPolicyType.WEALTH_TAX -> {
+                val surchargeThreshold = EconomyScaler.scaleAmount(500_000, character.countryCode)
+                val surcharge = if (character.stats.money > surchargeThreshold) {
+                    ((character.stats.money - surchargeThreshold) * 0.02f).roundToInt()
+                } else 0
+                baseTax + surcharge
+            }
+            null -> baseTax
+        }
+        val living = if (character.age >= MIN_COST_OF_LIVING_AGE && !isDependentOnParents(character)) {
+            estimateAnnualCostOfLiving(character)
+        } else {
+            0
+        }
         val mortgage = character.assets.sumOf { if (it.mortgageBalance > 0) minOf(it.annualMortgagePayment, it.mortgageBalance) else 0 }
         val studentLoan = if (character.education.studentLoanBalance > 0 && character.alive && salary > 0) {
             (salary * StudentFinance.LOAN_REPAY_SALARY_FRACTION).roundToInt().coerceAtMost(character.education.studentLoanBalance)
+        } else 0
+        val creditLineBalance = character.finance.creditLineBalance.coerceAtLeast(0)
+        val creditPayment = if (creditLineBalance > 0 && character.alive) {
+            val apr = creditAprPercent(character.finance.creditScore)
+            val interest = (creditLineBalance * apr / 100.0).roundToInt()
+            val minPrincipal = ((creditLineBalance + interest) * 0.15).roundToInt().coerceAtLeast(1)
+            minOf(creditLineBalance + interest, maxOf(interest, minPrincipal))
         } else 0
         val assetUpkeep = if (character.assets.isNotEmpty()) {
             val raw = character.assets.sumOf { it.monthlyUpkeep * 12 }
@@ -1652,7 +1884,7 @@ class FinanceEngine @Inject constructor(
         }
         val otherExpenses = 0
 
-        val totalDeductions = tax + living + mortgage + studentLoan + assetUpkeep + childSupport + petUpkeep + otherExpenses
+        val totalDeductions = tax + living + mortgage + studentLoan + creditPayment + assetUpkeep + childSupport + petUpkeep + otherExpenses
         val net = gross - totalDeductions
 
         return AnnualCashFlow(
@@ -1670,6 +1902,7 @@ class FinanceEngine @Inject constructor(
             livingCost = living,
             mortgagePayments = mortgage,
             studentLoanPayment = studentLoan,
+            creditLinePayment = creditPayment,
             assetUpkeep = assetUpkeep,
             childSupport = childSupport,
             petUpkeep = petUpkeep,
@@ -1719,18 +1952,61 @@ class FinanceEngine @Inject constructor(
             score = (score - arrestPenalty).coerceAtLeast(300)
         }
 
-        val totalAnnualDebtService = cashFlow.mortgagePayments + cashFlow.studentLoanPayment
+        val totalAnnualDebtService = cashFlow.mortgagePayments + cashFlow.studentLoanPayment + cashFlow.creditLinePayment
         if (cashFlow.grossIncome > 0 && (totalAnnualDebtService.toDouble() / cashFlow.grossIncome.toDouble()) > 0.40) {
             score = (score - 5).coerceAtLeast(300)
         }
 
+        // Compound revolving credit line interest and attempt automatic minimum service payment
+        var updatedCreditBalance = character.finance.creditLineBalance.coerceAtLeast(0)
+        var cashAfterCredit = character.stats.money
+        var totalInterestAccrued = character.finance.totalCreditInterestPaid
+        var updatedLog = character.eventLog
+        if (updatedCreditBalance > 0 && character.alive) {
+            val apr = creditAprPercent(score)
+            val interest = (updatedCreditBalance * apr / 100.0).roundToInt().coerceAtLeast(1)
+            updatedCreditBalance += interest
+            totalInterestAccrued += interest
+            val minService = (updatedCreditBalance * 0.15).roundToInt().coerceAtLeast(1)
+            val paid = minOf(cashAfterCredit, minService, updatedCreditBalance)
+            if (paid > 0) {
+                cashAfterCredit -= paid
+                updatedCreditBalance -= paid
+            }
+            if (paid < minService) {
+                missed += 1
+                streak = 0
+                score = (score - 20).coerceAtLeast(300)
+                updatedLog = EventLogCap.prepend(updatedLog, "Missed minimum payment on credit line (-20 Credit Score).")
+            } else {
+                val limit = calculateCreditLimit(character)
+                val util = if (limit > 0) updatedCreditBalance.toFloat() / limit.toFloat() else 0f
+                if (util > 0.70f) score = (score - 6).coerceAtLeast(300)
+                else if (util < 0.30f) score = (score + 4).coerceAtMost(850)
+            }
+        }
+
+        val nextBankruptcyYears = character.finance.yearsSinceBankruptcy?.let { yrs ->
+            if (yrs + 1 >= 5) {
+                updatedLog = EventLogCap.prepend(updatedLog, "Bankruptcy mark cleared from credit file after 5 years!")
+                null
+            } else {
+                yrs + 1
+            }
+        }
+
         return character.copy(
+            stats = character.stats.copy(money = cashAfterCredit),
             finance = character.finance.copy(
                 creditScore = score,
                 onTimePaymentStreak = streak,
                 missedPaymentsCount = missed,
-                lastCashFlow = cashFlow
-            )
+                lastCashFlow = cashFlow,
+                creditLineBalance = updatedCreditBalance,
+                yearsSinceBankruptcy = nextBankruptcyYears,
+                totalCreditInterestPaid = totalInterestAccrued
+            ),
+            eventLog = updatedLog
         )
     }
 

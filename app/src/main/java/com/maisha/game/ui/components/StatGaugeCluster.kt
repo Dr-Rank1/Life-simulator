@@ -3,6 +3,7 @@ package com.maisha.game.ui.components
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -32,8 +33,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.maisha.game.data.model.Stats
+import com.maisha.game.ui.theme.HairlineBorder
 import com.maisha.game.ui.theme.InkPrimary
-import com.maisha.game.ui.theme.InkTertiary
+import com.maisha.game.ui.theme.InkSecondary
+import com.maisha.game.ui.theme.SlateNavyCard
 import com.maisha.game.ui.theme.StatHappiness
 import com.maisha.game.ui.theme.StatHealth
 import com.maisha.game.ui.theme.StatLooks
@@ -54,7 +57,8 @@ fun StatGaugeCluster(
             .fillMaxWidth()
             .clickable(onClick = onGaugeClick),
         shape = RoundedCornerShape(14.dp),
-        color = Color(0xFFF8FAFC)
+        color = SlateNavyCard,
+        border = BorderStroke(1.dp, HairlineBorder)
     ) {
         Row(
             modifier = Modifier
@@ -163,7 +167,7 @@ private fun StatRingGaugeItem(
             style = MaterialTheme.typography.labelSmall,
             fontSize = 8.sp,
             fontWeight = FontWeight.SemiBold,
-            color = InkTertiary,
+            color = InkSecondary,
             letterSpacing = 0.5.sp,
             maxLines = 1
         )

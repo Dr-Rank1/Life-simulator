@@ -1838,6 +1838,876 @@
           "resultText": "You passed leadership to younger civic organizers, enjoying a comfortable, sustainable home."
         }
       ]
+    },
+    {
+      "id": "arc_student_paper_1",
+      "minAge": 13,
+      "maxAge": 16,
+      "text": "While commuting by {transportMode} to school, an anonymous fellow student leaves a sealed envelope containing leaked receipts of misallocated school activity fees.",
+      "weight": 5,
+      "tags": [
+        "one_time",
+        "education"
+      ],
+      "choices": [
+        {
+          "label": "Publish the leaked audit in the independent student gazette",
+          "setsConsequenceFlag": "published_student_leak",
+          "statEffects": {
+            "smarts": 3,
+            "karma": 4,
+            "happiness": 2
+          },
+          "resultText": "Your front-page investigative report causes a sensation across the district, sparking student rallies and scrutiny."
+        },
+        {
+          "label": "Hand the documents privately to the vice-principal",
+          "statEffects": {
+            "smarts": 2,
+            "karma": 2,
+            "happiness": 1
+          },
+          "resultText": "The administration quietly opens an internal inquiry, thanking you for handling the matter discreetly."
+        },
+        {
+          "label": "Toss the envelope into the school recycling bin to avoid retaliation",
+          "statEffects": {
+            "happiness": 1
+          },
+          "resultText": "You decided peace of mind and safe studies mattered more than risking disciplinary trouble."
+        }
+      ]
+    },
+    {
+      "id": "arc_student_paper_2",
+      "minAge": 15,
+      "maxAge": 18,
+      "text": "Regional education inspectors arrive following your exposé. As {secondaryExam} study leave nears, a national press trust offers you a young reporter fellowship.",
+      "weight": 8,
+      "tags": [
+        "one_time",
+        "education",
+        "requires_event_arc_student_paper_1",
+        "requires_flag_published_student_leak"
+      ],
+      "choices": [
+        {
+          "label": "Accept the press fellowship and present your findings at the national symposium",
+          "statEffects": {
+            "smarts": 4,
+            "karma": 5,
+            "happiness": 4
+          },
+          "gpaEffect": 0.1,
+          "resultText": "Your keynote address on youth civic accountability receives standing ovations and national coverage."
+        },
+        {
+          "label": "Crowdfund a student press legal defense shield on {moneyApp}",
+          "statEffects": {
+            "money": 2500,
+            "smarts": 2,
+            "happiness": 3
+          },
+          "resultText": "Alumni and supportive parents send donations via {moneyApp}, establishing a permanent student editorial defense fund."
+        },
+        {
+          "label": "Decline the limelight to focus entirely on {secondaryExam} preparation",
+          "statEffects": {
+            "smarts": 4,
+            "happiness": 2
+          },
+          "resultText": "You poured your disciplined energy into library revision, securing top marks on the {secondaryExam}."
+        }
+      ]
+    },
+    {
+      "id": "arc_student_paper_3",
+      "minAge": 20,
+      "maxAge": 30,
+      "text": "Years after the high school investigation, an international freedom of information foundation invites you to direct an open-source civic reporting lab.",
+      "weight": 10,
+      "tags": [
+        "one_time",
+        "requires_event_arc_student_paper_2"
+      ],
+      "choices": [
+        {
+          "label": "Direct the investigative open-data bureau",
+          "statEffects": {
+            "money": 22000,
+            "smarts": 6,
+            "karma": 6,
+            "happiness": 6
+          },
+          "resultText": "Your bureau trains hundreds of young journalists, unearthing public accountability stories that transform regional governance."
+        },
+        {
+          "label": "Publish an acclaimed memoir detailing student civic courage",
+          "statEffects": {
+            "money": 35000,
+            "smarts": 4,
+            "happiness": 6
+          },
+          "resultText": "Your book becomes a regional bestseller, inspiring secondary school students to stand up for institutional honesty."
+        },
+        {
+          "label": "Establish an annual youth journalism scholarship via {moneyApp}",
+          "statEffects": {
+            "money": -8000,
+            "smarts": 3,
+            "karma": 10,
+            "happiness": 8
+          },
+          "resultText": "Your endowed scholarship funds full university tuition for promising student reporters year after year."
+        }
+      ]
+    },
+    {
+      "id": "arc_rail_romance_1",
+      "minAge": 18,
+      "maxAge": 28,
+      "text": "During a long-distance {transportMode} ride home for {holidayName}, you strike up an animated conversation with an artist sketching rural landscapes.",
+      "weight": 6,
+      "tags": [
+        "one_time",
+        "requires_single",
+        "positive",
+        "holiday"
+      ],
+      "choices": [
+        {
+          "label": "Exchange contacts, send a warm \"{greeting}!\", and split travel snacks on {moneyApp}",
+          "setsConsequenceFlag": "transit_romance_spark",
+          "statEffects": {
+            "happiness": 7,
+            "looks": 2
+          },
+          "resultText": "You laughed the entire four-hour journey. Phone notifications light up with sweet sketches and witty banter."
+        },
+        {
+          "label": "Share stories until the station and part with a polite holiday blessing",
+          "statEffects": {
+            "happiness": 3
+          },
+          "resultText": "A warm, fleeting encounter made the holiday journey pass by in a heartbeat."
+        },
+        {
+          "label": "Rest your head against the window and nap peacefully",
+          "statEffects": {
+            "health": 2,
+            "happiness": 1
+          },
+          "resultText": "You caught up on much-needed sleep as the rhythmic hum of the {transportMode} rocked you."
+        }
+      ]
+    },
+    {
+      "id": "arc_rail_romance_2",
+      "minAge": 21,
+      "maxAge": 32,
+      "text": "Two years of weekend visits on the {transportMode} have strengthened your romantic connection. Your traveling artist is awarded a landmark municipal gallery residency in your city.",
+      "weight": 8,
+      "tags": [
+        "one_time",
+        "requires_event_arc_rail_romance_1",
+        "requires_flag_transit_romance_spark",
+        "holiday"
+      ],
+      "choices": [
+        {
+          "label": "Help them lease a neighborhood studio and set up a joint nest-egg on {moneyApp}",
+          "setsConsequenceFlag": "transit_romance_committed",
+          "statEffects": {
+            "happiness": 9,
+            "money": -3000,
+            "looks": 2
+          },
+          "spouseRelationshipEffect": 12,
+          "resultText": "Living in the same city ends the exhausting long-distance weekend commute. Your home fills with colorful canvases and laughter."
+        },
+        {
+          "label": "Organize a celebratory exhibition banquet during {holidayName}",
+          "statEffects": {
+            "happiness": 7,
+            "money": -2000,
+            "karma": 3
+          },
+          "resultText": "Friends and gallery patrons gather for a vibrant celebration of art, love, and community."
+        },
+        {
+          "label": "Gently admit that living independently suits your career goals better",
+          "statEffects": {
+            "happiness": -2,
+            "smarts": 2
+          },
+          "resultText": "You mutually chose to step back into a cherished lifelong friendship without romantic pressures."
+        }
+      ]
+    },
+    {
+      "id": "arc_rail_romance_3",
+      "minAge": 25,
+      "maxAge": 42,
+      "text": "Years after that fateful {transportMode} journey, your partner unveils a sweeping public station mural inspired by that first conversation on {holidayName}.",
+      "weight": 10,
+      "tags": [
+        "one_time",
+        "requires_event_arc_rail_romance_2",
+        "requires_flag_transit_romance_committed",
+        "holiday"
+      ],
+      "choices": [
+        {
+          "label": "Celebrate the dedication with an emotional family gathering",
+          "statEffects": {
+            "happiness": 12,
+            "karma": 5,
+            "looks": 2
+          },
+          "spouseRelationshipEffect": 15,
+          "resultText": "Commuters pause beneath the soaring fresco, marveling at the vibrant celebration of human connection."
+        },
+        {
+          "label": "Endow a community youth art studio in the transit district",
+          "statEffects": {
+            "money": -6000,
+            "karma": 10,
+            "happiness": 8
+          },
+          "resultText": "Your joint endowment provides paints, easels, and guidance for hundreds of aspiring neighborhood artists."
+        },
+        {
+          "label": "Frame the original notebook sketch from that first ride in your hallway",
+          "statEffects": {
+            "happiness": 6
+          },
+          "resultText": "Every time you walk through the doorway, you remember the spark that started a lifetime of joy."
+        }
+      ]
+    },
+    {
+      "id": "arc_ancestral_well_1",
+      "minAge": 24,
+      "maxAge": 45,
+      "text": "Prolonged drought parches your family's home village. Extended family members send an urgent appeal via {moneyApp} to drill a deep solar-powered borehole.",
+      "weight": 5,
+      "tags": [
+        "one_time",
+        "finance"
+      ],
+      "choices": [
+        {
+          "label": "Wire savings on {moneyApp} to fund the solar pump and casing",
+          "setsConsequenceFlag": "sponsored_ancestral_well",
+          "statEffects": {
+            "money": -12000,
+            "karma": 9,
+            "happiness": 6
+          },
+          "familyRelationshipEffect": 12,
+          "resultText": "Engineers strike sweet, clear water at eighty meters depth. Relatives dance and ululate around the bubbling wellhead."
+        },
+        {
+          "label": "Organize a collaborative fundraising drive among working cousins",
+          "statEffects": {
+            "smarts": 3,
+            "karma": 6,
+            "happiness": 4
+          },
+          "familyRelationshipEffect": 8,
+          "resultText": "Cousins across three cities chip in on {moneyApp}, securing enough to drill a functional shared water point."
+        },
+        {
+          "label": "Recommend the elders petition the district drought committee instead",
+          "statEffects": {
+            "happiness": -2
+          },
+          "familyRelationshipEffect": -4,
+          "resultText": "Bureaucratic water tankers arrive weeks late. Family relations remain somewhat strained over the delay."
+        }
+      ]
+    },
+    {
+      "id": "arc_ancestral_well_2",
+      "minAge": 27,
+      "maxAge": 52,
+      "text": "The solar-powered well proves an extraordinary blessing! Irrigated crops flourish, and surplus produce is transported daily by {transportMode} to city markets.",
+      "weight": 8,
+      "tags": [
+        "one_time",
+        "requires_event_arc_ancestral_well_1",
+        "requires_flag_sponsored_ancestral_well"
+      ],
+      "choices": [
+        {
+          "label": "Reinvest profits into solar cold-storage sheds and processing units",
+          "setsConsequenceFlag": "expanded_agro_coop",
+          "statEffects": {
+            "money": 18000,
+            "smarts": 4,
+            "happiness": 7
+          },
+          "familyRelationshipEffect": 8,
+          "resultText": "The cooperative prevents post-harvest spoilage, shipping packaged organic produce directly to supermarkets."
+        },
+        {
+          "label": "Pipe surplus clean water free of charge to the primary school before {primaryExam} season",
+          "statEffects": {
+            "karma": 12,
+            "happiness": 9
+          },
+          "familyRelationshipEffect": 10,
+          "resultText": "School attendance skyrockets and waterborne illnesses plummet, earning heartfelt gratitude from headteachers."
+        },
+        {
+          "label": "Distribute cash dividends to all elderly relatives and family widows",
+          "statEffects": {
+            "happiness": 7,
+            "karma": 8
+          },
+          "familyRelationshipEffect": 14,
+          "resultText": "Elderly aunts and uncles receive quarterly stipends on {moneyApp}, blessing your name at every evening prayer."
+        }
+      ]
+    },
+    {
+      "id": "arc_ancestral_well_3",
+      "minAge": 35,
+      "maxAge": 65,
+      "text": "The agro-solar cooperative you nurtured wins a prestigious national food security trophy. The regional governor inaugurates a community ecological centre in your honor.",
+      "weight": 10,
+      "tags": [
+        "one_time",
+        "requires_event_arc_ancestral_well_2",
+        "requires_flag_expanded_agro_coop"
+      ],
+      "choices": [
+        {
+          "label": "Accept the civic dedication flanked by proud multi-generational relatives",
+          "statEffects": {
+            "happiness": 12,
+            "karma": 8,
+            "looks": 3
+          },
+          "familyRelationshipEffect": 12,
+          "resultText": "Three generations stand beside the polished plaque, celebrating how a family well transformed an entire district."
+        },
+        {
+          "label": "Endow a revolving micro-grant fund on {moneyApp} for rural youth farming cooperatives",
+          "statEffects": {
+            "money": -10000,
+            "karma": 14,
+            "happiness": 10
+          },
+          "resultText": "Your seed fund launches dozens of youth-led greenhouse initiatives across the province."
+        },
+        {
+          "label": "Commission a fleet of five refrigerated trucks to expand distribution",
+          "statEffects": {
+            "money": 32000,
+            "smarts": 5,
+            "happiness": 6
+          },
+          "resultText": "The cooperative becomes a commercial regional powerhouse, supplying healthy produce to three neighboring states."
+        }
+      ]
+    },
+    {
+      "id": "arc_tech_automation_1",
+      "minAge": 22,
+      "maxAge": 38,
+      "text": "Frustrated by chaotic scheduling during your daily {transportMode} commute, you develop a lightweight algorithm that synchronizes vehicle departures and avoids traffic jams.",
+      "weight": 5,
+      "tags": [
+        "one_time",
+        "requires_job"
+      ],
+      "choices": [
+        {
+          "label": "Publish the scheduling protocol as open-source code for local drivers",
+          "setsConsequenceFlag": "authored_transit_engine",
+          "statEffects": {
+            "smarts": 5,
+            "karma": 7,
+            "happiness": 5
+          },
+          "performanceEffect": 4,
+          "resultText": "Informal fleet drivers quickly adopt your web app, cutting commuter passenger wait times across the city."
+        },
+        {
+          "label": "Pitch the software to municipal transit administrators for a seed grant",
+          "statEffects": {
+            "money": 7000,
+            "smarts": 3,
+            "happiness": 4
+          },
+          "performanceEffect": 5,
+          "resultText": "City planners award you a modernization grant to pilot the tracking algorithm on two major arterial lines."
+        },
+        {
+          "label": "Use the code personally to bypass daily congestion in secret",
+          "statEffects": {
+            "smarts": 2,
+            "happiness": 2
+          },
+          "resultText": "You save forty-five minutes on every daily journey, enjoying leisurely mornings with coffee."
+        }
+      ]
+    },
+    {
+      "id": "arc_tech_automation_2",
+      "minAge": 25,
+      "maxAge": 45,
+      "text": "Thousands of independent {transportMode} operators run your dispatch engine daily. Commuter tips arrive on your {moneyApp}, but an aggressive multinational tech vendor threatens a patent lawsuit.",
+      "weight": 8,
+      "tags": [
+        "one_time",
+        "requires_event_arc_tech_automation_1",
+        "requires_flag_authored_transit_engine"
+      ],
+      "choices": [
+        {
+          "label": "Defend open-source software rights with pro-bono digital civil liberties lawyers",
+          "setsConsequenceFlag": "defended_open_transit",
+          "statEffects": {
+            "smarts": 6,
+            "karma": 9,
+            "happiness": 6
+          },
+          "resultText": "The landmark court verdict invalidates the predatory patent, establishing transit data as a protected public commons."
+        },
+        {
+          "label": "Negotiate a lucrative corporate licensing acquisition and consulting package",
+          "statEffects": {
+            "money": 45000,
+            "happiness": 4
+          },
+          "resultText": "You secured a life-changing financial payout while ensuring the app remains free for small vehicle operators."
+        },
+        {
+          "label": "Transfer the source code stewardship to an independent drivers' cooperative",
+          "statEffects": {
+            "karma": 8,
+            "happiness": 5
+          },
+          "resultText": "The transit union takes ownership of the platform, proudly maintaining it for grassroots mobility workers."
+        }
+      ]
+    },
+    {
+      "id": "arc_tech_automation_3",
+      "minAge": 30,
+      "maxAge": 58,
+      "text": "The national ministry of transport formally designates your dispatch architecture as the statutory open-data backbone for all metropolitan mobility.",
+      "weight": 10,
+      "tags": [
+        "one_time",
+        "requires_event_arc_tech_automation_2",
+        "requires_flag_defended_open_transit"
+      ],
+      "choices": [
+        {
+          "label": "Deliver the keynote address at the World Urban Transit Congress",
+          "statEffects": {
+            "money": 28000,
+            "smarts": 6,
+            "looks": 3,
+            "happiness": 9
+          },
+          "resultText": "Transit leaders from twenty nations study your community-first approach to digital public infrastructure."
+        },
+        {
+          "label": "Serve as Special Presidential Advisor on digital public infrastructure",
+          "statEffects": {
+            "smarts": 5,
+            "karma": 11,
+            "happiness": 7
+          },
+          "resultText": "Your national policy frameworks mandate open APIs across state rail, ferry, and urban bus transit networks."
+        },
+        {
+          "label": "Design zero-emission electric conversion blueprints for aging fleet vans",
+          "statEffects": {
+            "money": 20000,
+            "smarts": 8,
+            "happiness": 8
+          },
+          "resultText": "Affordable retrofit kits allow informal operators to transition to clean battery power, slashing urban smog."
+        }
+      ]
+    },
+    {
+      "id": "arc_counterfeit_syndicate_1",
+      "minAge": 20,
+      "maxAge": 35,
+      "text": "Near the central {transportMode} terminal, an old associate hands you an embossed folder of forged government treasury bonds, asking you to liquidate them on {moneyApp} for a thirty percent cut.",
+      "weight": 5,
+      "tags": [
+        "one_time"
+      ],
+      "choices": [
+        {
+          "label": "Hand the forged documents directly to the national economic crimes bureau",
+          "setsConsequenceFlag": "whistleblew_counterfeit_ring",
+          "statEffects": {
+            "smarts": 4,
+            "karma": 8,
+            "happiness": 3
+          },
+          "resultText": "Special detectives launch an undercover surveillance sting, assigning you protective liaison contact."
+        },
+        {
+          "label": "Firmly decline, shred their contact card, and cut all communication",
+          "statEffects": {
+            "karma": 3,
+            "happiness": 2
+          },
+          "resultText": "You walked away from dirty money and slept soundly with a completely clean conscience."
+        },
+        {
+          "label": "Test-cash a forged bond coupon at a commercial kiosk",
+          "statEffects": {
+            "money": 3000,
+            "karma": -8,
+            "happiness": -2
+          },
+          "triggersCrime": "FRAUD",
+          "resultText": "The teller glanced at the watermark suspiciously before handing over cash. You fled with your heart pounding."
+        }
+      ]
+    },
+    {
+      "id": "arc_counterfeit_syndicate_2",
+      "minAge": 24,
+      "maxAge": 42,
+      "text": "Special prosecutors subpoena you as their star witness in the landmark counterfeit bond trial. You receive anonymous threatening notes outside your doorway.",
+      "weight": 8,
+      "tags": [
+        "one_time",
+        "requires_event_arc_counterfeit_syndicate_1",
+        "requires_flag_whistleblew_counterfeit_ring"
+      ],
+      "choices": [
+        {
+          "label": "Testify boldly on the witness stand under judicial marshal protection",
+          "setsConsequenceFlag": "testified_court_syndicate",
+          "statEffects": {
+            "smarts": 5,
+            "karma": 11,
+            "happiness": 6
+          },
+          "resultText": "Your calm, meticulous forensic testimony shatters the defense, securing convictions against the entire syndicate leadership."
+        },
+        {
+          "label": "Submit a certified sworn video deposition from a secure remote location",
+          "statEffects": {
+            "smarts": 3,
+            "karma": 6,
+            "happiness": 3
+          },
+          "resultText": "The sealed video evidence stands up in court, protecting your physical anonymity while delivering justice."
+        },
+        {
+          "label": "Request relocation assistance and change your daily commuting habits",
+          "statEffects": {
+            "money": -3500,
+            "happiness": 1
+          },
+          "resultText": "You moved across town to a quiet, gated street, keeping a peaceful low profile."
+        }
+      ]
+    },
+    {
+      "id": "arc_counterfeit_syndicate_3",
+      "minAge": 28,
+      "maxAge": 55,
+      "text": "Following the syndicate's total dismantling, an international banking alliance appoints you as Lead Forensic Integrity Consultant.",
+      "weight": 10,
+      "tags": [
+        "one_time",
+        "requires_event_arc_counterfeit_syndicate_2",
+        "requires_flag_testified_court_syndicate"
+      ],
+      "choices": [
+        {
+          "label": "Direct nationwide financial cyber-security training for commercial bankers",
+          "statEffects": {
+            "money": 48000,
+            "smarts": 7,
+            "karma": 7,
+            "happiness": 8
+          },
+          "resultText": "Your practical field simulations harden banking systems across the continent against fraud."
+        },
+        {
+          "label": "Engineer a tamper-proof cryptographic bond validation registry",
+          "statEffects": {
+            "money": 65000,
+            "smarts": 8,
+            "happiness": 6
+          },
+          "resultText": "Central banks adopt your verification protocols, safeguarding sovereign debt markets from illicit manipulation."
+        },
+        {
+          "label": "Found a non-profit consumer protection watchdog educating vulnerable families",
+          "statEffects": {
+            "money": 20000,
+            "smarts": 4,
+            "karma": 12,
+            "happiness": 9
+          },
+          "resultText": "Your outreach programs protect millions of small market traders from predatory digital financial scams."
+        }
+      ]
+    },
+    {
+      "id": "arc_marathon_journey_1",
+      "minAge": 20,
+      "maxAge": 45,
+      "text": "Inspired by athletes sprinting smoothly along the {transportMode} highway at sunrise, you register for your country's premier national marathon held during {holidayName}.",
+      "weight": 5,
+      "tags": [
+        "one_time",
+        "positive",
+        "holiday"
+      ],
+      "choices": [
+        {
+          "label": "Commit to rigorous dawn endurance drills, interval tracks, and balanced nutrition",
+          "setsConsequenceFlag": "marathon_devotee",
+          "statEffects": {
+            "health": 9,
+            "looks": 3,
+            "happiness": 6
+          },
+          "resultText": "Months of discipline forge iron lungs and powerful legs. You cross the marathon finish line in three hours and twenty minutes!"
+        },
+        {
+          "label": "Hire an athletics coach and purchase carbon racing shoes on {moneyApp}",
+          "statEffects": {
+            "health": 6,
+            "money": -3000,
+            "happiness": 4
+          },
+          "resultText": "Expert pacing guidance helps you finish strong, proudly wearing your finisher's medal all weekend."
+        },
+        {
+          "label": "Jog casually on weekends and walk when fatigue sets in",
+          "statEffects": {
+            "health": 3,
+            "happiness": 2
+          },
+          "resultText": "You enjoyed the festive race atmosphere, snacking on oranges and cheering for fellow runners."
+        }
+      ]
+    },
+    {
+      "id": "arc_marathon_journey_2",
+      "minAge": 23,
+      "maxAge": 50,
+      "text": "Your outstanding marathon performance earns an invitation from an elite trail running squad to represent your district in an eighty-kilometer alpine mountain ultramarathon.",
+      "weight": 8,
+      "tags": [
+        "one_time",
+        "requires_event_arc_marathon_journey_1",
+        "requires_flag_marathon_devotee"
+      ],
+      "choices": [
+        {
+          "label": "Undertake rigorous high-altitude trail conditioning in the mountains",
+          "setsConsequenceFlag": "ultramarathon_athlete",
+          "statEffects": {
+            "health": 12,
+            "smarts": 2,
+            "happiness": 8
+          },
+          "resultText": "High-altitude oxygen drills build peerless stamina. You thrive in the cold mountain rain and steep scree passes."
+        },
+        {
+          "label": "Coach local secondary school distance runners preparing for their {secondaryExam} athletics trials",
+          "statEffects": {
+            "karma": 9,
+            "health": 6,
+            "happiness": 7
+          },
+          "resultText": "Your mentorship guides three student runners to regional championships and university athletic scholarships."
+        },
+        {
+          "label": "Pivot to low-impact cycling and swimming to safeguard your joints",
+          "statEffects": {
+            "health": 8,
+            "looks": 2,
+            "money": -2000
+          },
+          "resultText": "Triathlon training keeps your fitness soaring while sparing your knees from steep downhill pounding."
+        }
+      ]
+    },
+    {
+      "id": "arc_marathon_journey_3",
+      "minAge": 28,
+      "maxAge": 60,
+      "text": "You conquer the grueling eighty-kilometer alpine ultramarathon, crossing the misty summit finish line to the thunderous cheers of spectators.",
+      "weight": 10,
+      "tags": [
+        "one_time",
+        "requires_event_arc_marathon_journey_2",
+        "requires_flag_ultramarathon_athlete"
+      ],
+      "choices": [
+        {
+          "label": "Partner with an ethical sports foundation to build community running tracks",
+          "statEffects": {
+            "money": 32000,
+            "karma": 9,
+            "health": 7,
+            "happiness": 9
+          },
+          "resultText": "Your community running hubs give thousands of neighborhood youth free coaching and athletic shoes."
+        },
+        {
+          "label": "Author an inspiring memoir about grit, pacing, and overcoming mental walls",
+          "statEffects": {
+            "money": 24000,
+            "smarts": 4,
+            "happiness": 8
+          },
+          "resultText": "Your autobiography becomes an inspiring bestseller read by athletes, students, and professionals alike."
+        },
+        {
+          "label": "Enjoy a month-long restorative hot springs holiday with family",
+          "statEffects": {
+            "health": 14,
+            "happiness": 9,
+            "money": -4000
+          },
+          "resultText": "Rest, thermal mineral baths, and wholesome feasts restore your spirit and body to peak tranquility."
+        }
+      ]
+    },
+    {
+      "id": "arc_artisan_guild_1",
+      "minAge": 22,
+      "maxAge": 45,
+      "text": "Near the central {transportMode} depot, an elderly master woodcarver is forced to shutter their historical workshop due to unpaid rent and lack of digital access.",
+      "weight": 5,
+      "tags": [
+        "one_time"
+      ],
+      "choices": [
+        {
+          "label": "Pay off the back rent via {moneyApp} and digitize their master patterns online",
+          "setsConsequenceFlag": "partnered_artisan_shop",
+          "statEffects": {
+            "money": -8000,
+            "smarts": 3,
+            "karma": 7,
+            "happiness": 6
+          },
+          "resultText": "The workshop stays open! Your online catalog attracts architectural buyers seeking authentic cultural craftsmanship."
+        },
+        {
+          "label": "Apprentice under the master carver on weekends to preserve heritage woodworking techniques",
+          "statEffects": {
+            "smarts": 4,
+            "happiness": 5,
+            "health": 2
+          },
+          "resultText": "You learn the quiet wisdom of chisels, wood grain, and hand-rubbed beeswax finishes."
+        },
+        {
+          "label": "Commission a bespoke hand-carved dining table for your living room",
+          "statEffects": {
+            "money": -3000,
+            "happiness": 4
+          },
+          "resultText": "The magnificent heirloom table becomes the centerpiece of every family dinner and holiday meal."
+        }
+      ]
+    },
+    {
+      "id": "arc_artisan_guild_2",
+      "minAge": 25,
+      "maxAge": 52,
+      "text": "An eco-resort development group discovers your digitized artisan catalog and commissions three hundred custom hand-carved mahogany doors and friezes.",
+      "weight": 8,
+      "tags": [
+        "one_time",
+        "requires_event_arc_artisan_guild_1",
+        "requires_flag_partnered_artisan_shop"
+      ],
+      "choices": [
+        {
+          "label": "Recruit twenty young neighborhood apprentices and form a formal craft cooperative",
+          "setsConsequenceFlag": "accredited_craft_guild",
+          "statEffects": {
+            "money": 32000,
+            "smarts": 4,
+            "karma": 9,
+            "happiness": 8
+          },
+          "resultText": "The cooperative fulfills the commission on schedule, turning youth from street corners into skilled guild masters."
+        },
+        {
+          "label": "License the heritage geometric motifs exclusively to an international luxury furniture house",
+          "statEffects": {
+            "money": 50000,
+            "happiness": 5
+          },
+          "resultText": "Substantial royalty checks arrive reliably, giving the original carvers comfortable retirements."
+        },
+        {
+          "label": "Craft the pieces slowly in-house to protect heirloom standards without rushing",
+          "statEffects": {
+            "money": 20000,
+            "smarts": 5,
+            "happiness": 7
+          },
+          "resultText": "Every piece is an uncompromised masterpiece of joinery that wins praise in international design journals."
+        }
+      ]
+    },
+    {
+      "id": "arc_artisan_guild_3",
+      "minAge": 30,
+      "maxAge": 65,
+      "text": "The international cultural heritage agency designates your artisanal cooperative as an accredited Living Cultural Heritage Treasure.",
+      "weight": 10,
+      "tags": [
+        "one_time",
+        "requires_event_arc_artisan_guild_2",
+        "requires_flag_accredited_craft_guild"
+      ],
+      "choices": [
+        {
+          "label": "Establish an endowed international design academy training future generations of artisans",
+          "statEffects": {
+            "money": 38000,
+            "smarts": 7,
+            "karma": 11,
+            "happiness": 10
+          },
+          "resultText": "Your academy preserves ancestral artistic methods while teaching digital precision and international business."
+        },
+        {
+          "label": "Create a national preservation grant fund for endangered traditional trade guilds",
+          "statEffects": {
+            "money": -12000,
+            "karma": 14,
+            "happiness": 9
+          },
+          "resultText": "Glassblowers, weavers, and leatherworkers across five provinces receive life-saving workshop subsidies."
+        },
+        {
+          "label": "Curate a touring retrospective exhibition in premier world museums",
+          "statEffects": {
+            "money": 55000,
+            "looks": 4,
+            "happiness": 8
+          },
+          "resultText": "Global audiences celebrate the rich cultural heritage and sublime human craftsmanship of your guild."
+        }
+      ]
     }
   ]
 }

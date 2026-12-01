@@ -15,6 +15,15 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.AccountBalance
+import androidx.compose.material.icons.rounded.Diversity3
+import androidx.compose.material.icons.rounded.Gavel
+import androidx.compose.material.icons.rounded.HourglassBottom
+import androidx.compose.material.icons.rounded.Public
+import androidx.compose.material.icons.rounded.School
+import androidx.compose.material.icons.rounded.Work
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -248,9 +257,11 @@ private fun ShareWordmark() {
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        IllustrationImage(
-            ref = IllustrationCatalog.rasterNamed("img_icon_globe"),
-            size = 22.dp
+        Icon(
+            imageVector = Icons.Rounded.Public,
+            contentDescription = null,
+            tint = GoldAccent,
+            modifier = Modifier.size(20.dp)
         )
         Text(
             text = stringResource(R.string.app_name).uppercase(),
@@ -340,9 +351,19 @@ private fun ShareAchievementChip(
         horizontalArrangement = Arrangement.spacedBy(6.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        IllustrationImage(
-            ref = IllustrationCatalog.getIllustrationForAchievementCategory(badge.category),
-            size = 22.dp
+        Icon(
+            imageVector = when (badge.category) {
+                AchievementCategory.CAREER -> Icons.Rounded.Work
+                AchievementCategory.EDUCATION -> Icons.Rounded.School
+                AchievementCategory.FAMILY -> Icons.Rounded.Diversity3
+                AchievementCategory.WEALTH -> Icons.Rounded.AccountBalance
+                AchievementCategory.LONGEVITY -> Icons.Rounded.HourglassBottom
+                AchievementCategory.MISCHIEF -> Icons.Rounded.Gavel
+                AchievementCategory.WORLDLY -> Icons.Rounded.Public
+            },
+            contentDescription = null,
+            tint = GoldAccent,
+            modifier = Modifier.size(16.dp)
         )
         Text(
             text = stringResource(badge.titleRes),

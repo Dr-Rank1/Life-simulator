@@ -4,6 +4,7 @@ package com.maisha.game.ui.components
 import android.graphics.Paint
 import android.os.Build
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -48,17 +49,19 @@ fun CountryFlag(
     if (useFallback) {
         Box(
             modifier = modifier
-                .size(size)
-                .clip(RoundedCornerShape(4.dp))
-                .background(MaterialTheme.colorScheme.surfaceVariant)
+                .size(width = size + 6.dp, height = size)
+                .clip(RoundedCornerShape(6.dp))
+                .background(com.maisha.game.ui.theme.CardTealBg)
+                .border(1.dp, com.maisha.game.ui.theme.CardTealBorder, RoundedCornerShape(6.dp))
                 .semantics { contentDescription = flagDescription },
             contentAlignment = Alignment.Center
         ) {
             Text(
                 text = countryCode.uppercase().take(2),
                 style = MaterialTheme.typography.labelSmall,
-                fontWeight = FontWeight.Bold,
-                fontSize = (size.value * 0.35f).sp
+                fontWeight = FontWeight.ExtraBold,
+                color = com.maisha.game.ui.theme.TealPrimary,
+                fontSize = (size.value * 0.42f).sp
             )
         }
     } else {

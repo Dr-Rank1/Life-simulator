@@ -36,7 +36,11 @@ import androidx.compose.ui.unit.sp
 import com.maisha.game.R
 import com.maisha.game.domain.WeeklyChallenge
 import com.maisha.game.domain.WeeklyChallengeProgress
-import com.maisha.game.ui.theme.BorderCardSlate
+import com.maisha.game.ui.theme.AppIcons
+import com.maisha.game.ui.theme.CardHoneyBg
+import com.maisha.game.ui.theme.CardHoneyBorder
+import com.maisha.game.ui.theme.CardMintBg
+import com.maisha.game.ui.theme.CardMintBorder
 import com.maisha.game.ui.theme.GoldAccent
 import com.maisha.game.ui.theme.HairlineSoft
 import com.maisha.game.ui.theme.InkPrimary
@@ -45,7 +49,9 @@ import com.maisha.game.ui.theme.LifeGreen
 import com.maisha.game.ui.theme.LifeGreenPressed
 import com.maisha.game.ui.theme.LifeGreenSoft
 import com.maisha.game.ui.theme.PaperWhite
+import com.maisha.game.ui.theme.RoyalIndigo
 import com.maisha.game.ui.theme.SurfaceMuted
+import com.valentinilk.shimmer.shimmer
 
 /**
  * Prominent weekly challenge card displayed on LifeScreen.
@@ -78,6 +84,7 @@ fun WeeklyChallengeCard(
     val totalCount = progress?.totalCount ?: 1
     val fraction = progress?.overallFraction ?: if (isCompleted) 1f else 0f
     val timeRemaining = progress?.formattedTimeRemaining() ?: ""
+    val readyToClaim = isAllCompletedReady(isCompleted, isClaimed)
 
     Card(
         modifier = modifier
@@ -85,23 +92,35 @@ fun WeeklyChallengeCard(
             .clip(RoundedCornerShape(16.dp))
             .clickable(onClick = onClick),
         shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = PaperWhite),
+        colors = CardDefaults.cardColors(
+            containerColor = if (isClaimed) CardMintBg else CardHoneyBg
+        ),
         border = BorderStroke(
-            width = if (isAllCompletedReady(isCompleted, isClaimed)) 1.5.dp else 1.dp,
+            width = if (readyToClaim) 1.5.dp else 1.dp,
             color = when {
-                isClaimed -> LifeGreenSoft
-                isAllCompletedReady(isCompleted, isClaimed) -> GoldAccent
-                else -> BorderCardSlate
+                isClaimed -> CardMintBorder
+                readyToClaim -> GoldAccent
+                else -> CardHoneyBorder
             }
         ),
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
     ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(14.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
+        Box(modifier = Modifier.fillMaxWidth()) {
+            FadingCardArtwork(
+                drawableName = "img_empty_achievements",
+                maxAlpha = 0.24f,
+                scale = 1.10f,
+                leftFadeEndFraction = 0.45f,
+                modifier = Modifier
+                    .align(Alignment.TopEnd)
+                    .size(width = 132.dp, height = 114.dp)
+            )
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(14.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
             // Header Row: Trophy + Category + Time Remaining Countdown Pill
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -174,10 +193,12 @@ fun WeeklyChallengeCard(
 
                 Spacer(modifier = Modifier.width(8.dp))
 
-                StatusPill(
-                    isClaimed = isClaimed,
-                    isCompleted = isCompleted
-                )
+                Box(modifier = if (readyToClaim) Modifier.shimmer() else Modifier) {
+                    StatusPill(
+                        isClaimed = isClaimed,
+                        isCompleted = isCompleted
+                    )
+                }
             }
 
             // Requirements Progress & Bar
@@ -212,7 +233,42 @@ fun WeeklyChallengeCard(
                     color = if (isCompleted) LifeGreen else GoldAccent,
                     trackColor = HairlineSoft
                 )
+
+                // Rewards preview & Jump action cue
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(4.dp)
+                    ) {
+                        Icon(
+                            imageVector = AppIcons.Wealth,
+                            contentDescription = null,
+                            tint = GoldAccent,
+                            modifier = Modifier.size(12.dp)
+                        )
+                        Text(
+                            text = "+${challenge.reward.karmaBonus} Karma · Ribbon",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = GoldAccent,
+                            fontWeight = FontWeight.Medium,
+                            fontSize = 11.sp
+                        )
+                    }
+
+                    Text(
+                        text = if (isCompleted) stringResource(R.string.challenge_card_badge_ready) else stringResource(R.string.btn_view),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = if (isCompleted) LifeGreen else RoyalIndigo,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 11.sp
+                    )
+                }
             }
+        }
         }
     }
 }

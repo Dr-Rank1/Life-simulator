@@ -45,5 +45,7 @@ data class Business(
     /** Product/service quality rating (0..100). */
     val productQuality: Int = 60,
     /** Whether an executive action has been taken this in-game year. */
-    val actionDoneThisYear: Boolean = false
+    val actionDoneThisYear: Boolean = false,
+    /** IDs of living family or trusted allies formally employed in this company. */
+    val familyEmployeeIds: List<String> = emptyList()
 )

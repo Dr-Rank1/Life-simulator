@@ -268,14 +268,18 @@ class RelationshipEngine @Inject constructor(
     }
 
     /**
-     * Gentle annual drift toward neutral (50) for family not interacted with this year.
+     * Gentle annual drift toward neutral (50) for family not interacted with this year,
+     * plus autonomous life/career progression and milestone events for adult NPCs.
      * Spouse/child: 1 pt/year; others: 2 pts/year.
      */
     fun tickFamilyYear(character: Character): FamilyYearTickResult {
         val notices = mutableListOf<RelationshipDecayNotice>()
+        val autonomousLogs = mutableListOf<String>()
         // Support costs use pre-tick ages (care for the year just lived).
-        val withSupport = financeEngine.applyChildSupport(character)
-        val family = withSupport.family.map { person ->
+        var workingStats = financeEngine.applyChildSupport(character).stats
+        var giftReceivedThisYear = false
+
+        val family = character.family.map { person ->
             val beforeTier = relationshipTierFor(person.relationshipLevel)
             val decayed = if (!person.interactedThisYear) {
                 person.copy(relationshipLevel = driftTowardNeutral(person.relationshipLevel, person.relation))
@@ -290,17 +294,126 @@ class RelationshipEngine @Inject constructor(
                     newTier = afterTier
                 )
             }
+
+            val nextAge = person.age + 1
+            var occupation = decayed.occupation
+            var npcMoney = decayed.stats.money
+            var milestones = decayed.milestones
+
+            if (decayed.alive && nextAge in 21..68) {
+                if ((occupation.isBlank() || occupation.equals("Student", ignoreCase = true)) && nextAge in 22..25) {
+                    val starterRole = NPC_CAREER_POOL[(decayed.id.hashCode() and Int.MAX_VALUE) % NPC_CAREER_POOL.size]
+                    occupation = starterRole
+                    npcMoney += EconomyScaler.scaleAmount(8_000, decayed.countryCode)
+                    if (autonomousLogs.size < 2) {
+                        autonomousLogs += "${decayed.name} started working as a $starterRole."
+                    }
+                } else if (Random.nextFloat() < 0.08f && autonomousLogs.size < 2) {
+                    val roll = Random.nextFloat()
+                    val hasActiveCareer = occupation.isNotBlank() &&
+                        !occupation.equals("Unemployed", ignoreCase = true) &&
+                        !occupation.equals("Student", ignoreCase = true) &&
+                        !occupation.equals("Retired", ignoreCase = true)
+                    when {
+                        roll < 0.55f && hasActiveCareer && !occupation.startsWith("Senior ") -> {
+                            occupation = "Senior $occupation"
+                            npcMoney += EconomyScaler.scaleAmount(24_000, decayed.countryCode)
+                            milestones = RelationshipMilestoneCap.trim(
+                                milestones + RelationshipMilestone.fromKind(
+                                    age = character.age,
+                                    kind = MilestoneKind.CAREER_MILESTONE,
+                                    subjectName = decayed.name
+                                )
+                            )
+                            autonomousLogs += "${decayed.name} earned a promotion to $occupation!"
+                        }
+                        roll < 0.85f && !occupation.contains("Founder", ignoreCase = true) -> {
+                            occupation = "Independent Founder"
+                            npcMoney += EconomyScaler.scaleAmount(38_000, decayed.countryCode)
+                            milestones = RelationshipMilestoneCap.trim(
+                                milestones + RelationshipMilestone.fromKind(
+                                    age = character.age,
+                                    kind = MilestoneKind.VENTURE_LAUNCHED,
+                                    subjectName = decayed.name
+                                )
+                            )
+                            autonomousLogs += "${decayed.name} launched a new independent venture!"
+                        }
+                        !giftReceivedThisYear &&
+                            decayed.relationshipLevel >= 72 &&
+                            workingStats.money < EconomyScaler.scaleAmount(10_000, character.countryCode) &&
+                            npcMoney >= EconomyScaler.scaleAmount(15_000, decayed.countryCode) -> {
+                            val gift = EconomyScaler.scaleAmount(5_000, character.countryCode)
+                            npcMoney -= gift
+                            workingStats = workingStats.copy(money = workingStats.money + gift)
+                            giftReceivedThisYear = true
+                            autonomousLogs += "${decayed.name} checked in on you and gifted ${formatMoney(gift, character.countryCode)}."
+                        }
+                    }
+                }
+            }
+
             decayed.copy(
-                age = person.age + 1,
+                age = nextAge,
+                occupation = occupation,
+                stats = decayed.stats.copy(money = npcMoney),
+                milestones = milestones,
                 complimentsThisYear = 0,
                 interactedThisYear = false,
                 interactedTypesThisYear = emptyList()
             ).coerceRelationship()
         }
+        val updatedFamily = applySocialStatusShifts(family)
+        val grandchild = maybeSpawnGrandchild(
+            character = character,
+            currentFamily = updatedFamily,
+            autonomousLogs = autonomousLogs
+        )
         return FamilyYearTickResult(
-            family = applySocialStatusShifts(family),
+            family = if (grandchild != null) updatedFamily + grandchild else updatedFamily,
             decayNotices = notices,
-            stats = withSupport.stats
+            stats = workingStats,
+            autonomousEvents = autonomousLogs
+        )
+    }
+
+    private fun maybeSpawnGrandchild(
+        character: Character,
+        currentFamily: List<Person>,
+        autonomousLogs: MutableList<String>
+    ): Person? {
+        val existingGrandchildren = currentFamily.count { it.relation == RelationType.GRANDCHILD }
+        if (existingGrandchildren >= MAX_GRANDCHILDREN) return null
+        val eligibleParents = currentFamily.filter {
+            it.relation == RelationType.CHILD &&
+                it.alive &&
+                it.age in 24..42 &&
+                it.relationshipLevel >= 40
+        }
+        if (eligibleParents.isEmpty()) return null
+        if (Random.nextFloat() >= GRANDCHILD_BIRTH_CHANCE) return null
+
+        val parentChild = eligibleParents.random()
+        val gender = if (Random.nextBoolean()) Gender.MALE else Gender.FEMALE
+        val grandchildName = NamePool.randomFullName(gender, parentChild.countryCode)
+        autonomousLogs += "${parentChild.name} welcomed a baby, $grandchildName! You're a grandparent."
+        return Person(
+            id = UUID.randomUUID().toString(),
+            name = grandchildName,
+            relation = RelationType.GRANDCHILD,
+            gender = gender,
+            age = 0,
+            relationshipLevel = 70,
+            stats = Stats(
+                health = Random.nextInt(55, 86),
+                happiness = Random.nextInt(55, 86)
+            ),
+            avatarConfig = FamilyGenerator.inheritAvatarConfig(
+                character.avatarConfig,
+                parentChild.avatarConfig
+            ),
+            countryCode = parentChild.countryCode,
+            secondaryCountryCode = parentChild.secondaryCountryCode
         )
     }
 
@@ -501,7 +614,8 @@ class RelationshipEngine @Inject constructor(
 
     fun divorceSettlementCost(character: Character, partner: Person? = null): Int {
         val base = EconomyScaler.scaleAmount(DIVORCE_SETTLEMENT_KENYA, character.countryCode)
-        return if (partner?.prenupSigned == true) {
+        val effectivePartner = partner ?: character.spouse()
+        return if (effectivePartner?.prenupSigned == true) {
             (base * PRENUP_SETTLEMENT_FRACTION).roundToInt()
         } else {
             base
@@ -1118,6 +1232,7 @@ class RelationshipEngine @Inject constructor(
         val messageKey = when (member.relation) {
             RelationType.SPOUSE -> "msg_spend_time_spouse"
             RelationType.CHILD -> "msg_spend_time_child"
+            RelationType.GRANDCHILD -> "msg_spend_time_grandchild"
             else -> "msg_spend_time_other"
         }
         return FamilyInteractionResult(
@@ -1164,7 +1279,10 @@ class RelationshipEngine @Inject constructor(
         memberIndex: Int,
         member: Person
     ): FamilyInteractionResult {
-        if (member.relation == RelationType.SPOUSE || member.relation == RelationType.CHILD) {
+        if (member.relation == RelationType.SPOUSE ||
+            member.relation == RelationType.CHILD ||
+            member.relation == RelationType.GRANDCHILD
+        ) {
             return FamilyInteractionResult(
                 character = character,
                 messageKey = "msg_ask_money_not_applicable"
@@ -1874,7 +1992,7 @@ class RelationshipEngine @Inject constructor(
     }
 
     private fun decayPointsFor(relation: RelationType): Int = when (relation) {
-        RelationType.SPOUSE, RelationType.CHILD -> DECAY_POINTS_COHABITING
+        RelationType.SPOUSE, RelationType.CHILD, RelationType.GRANDCHILD -> DECAY_POINTS_COHABITING
         else -> DECAY_POINTS_PER_YEAR
     }
 
@@ -1977,7 +2095,9 @@ class RelationshipEngine @Inject constructor(
         const val FIRST_DATE_COST_KENYA = 2_000
         const val CHILD_HOSPITAL_COST_KENYA = 25_000
         const val DIVORCE_SETTLEMENT_KENYA = 40_000
-        private const val PRENUP_SETTLEMENT_FRACTION = 0.25f
+        const val PRENUP_SETTLEMENT_FRACTION = 0.25f
+        private const val MAX_GRANDCHILDREN = 4
+        private const val GRANDCHILD_BIRTH_CHANCE = 0.14f
         const val ADOPTION_FEE_KENYA = 75_000
         const val MIN_ADOPT_AGE = 25
         private const val MIN_ADOPTED_CHILD_AGE = 2
@@ -2000,6 +2120,19 @@ class RelationshipEngine @Inject constructor(
 
         fun partyBudgetNiceKenya(): Int =
             (PARTY_BUDGET_MIN_KENYA + PARTY_BUDGET_MAX_KENYA) / 2
+
+        private val NPC_CAREER_POOL = listOf(
+            "Software Analyst",
+            "Registered Nurse",
+            "Civil Engineer",
+            "Accountant",
+            "School Teacher",
+            "Graphic Designer",
+            "Pharmacist",
+            "Merchant",
+            "Architect",
+            "Chef"
+        )
     }
 
     fun allowanceCost(character: Character): Int = Companion.allowanceCost(character)

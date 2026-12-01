@@ -23,6 +23,7 @@ data class AnnualCashFlow(
     val livingCost: Int = 0,
     val mortgagePayments: Int = 0,
     val studentLoanPayment: Int = 0,
+    val creditLinePayment: Int = 0,
     val assetUpkeep: Int = 0,
     val childSupport: Int = 0,
     val petUpkeep: Int = 0,
@@ -52,6 +53,21 @@ enum class CreditRatingTier(val minScore: Int, val maxScore: Int) {
     }
 }
 
+@Serializable
+data class PortfolioAllocation(
+    val indexEtfPercent: Int = 50,
+    val equitiesPercent: Int = 25,
+    val bondsPercent: Int = 20,
+    val venturePercent: Int = 5
+) {
+    fun isValid(): Boolean =
+        indexEtfPercent >= 0 &&
+            equitiesPercent >= 0 &&
+            bondsPercent >= 0 &&
+            venturePercent >= 0 &&
+            (indexEtfPercent + equitiesPercent + bondsPercent + venturePercent == 100)
+}
+
 /**
  * Persisted state of a character's personal financial standing and history.
  */
@@ -69,5 +85,15 @@ data class PersonalFinanceState(
     /** Outstanding mobile overdraft balance drawn (e.g. Fuliza in Kenya). */
     val mobileOverdraftUsed: Int = 0,
     /** Cumulative foreign remittances sent home to family abroad in resident currency. */
-    val lifetimeRemittancesSent: Int = 0
+    val lifetimeRemittancesSent: Int = 0,
+    /** Target allocation mix across diversified investment sleeves (must sum to 100%). */
+    val portfolioAllocation: PortfolioAllocation = PortfolioAllocation(),
+    /** Historical annual portfolio return percentages (latest up to 8 years). */
+    val portfolioReturnHistory: List<Int> = emptyList(),
+    /** Revolving personal credit line / credit card principal balance. */
+    val creditLineBalance: Int = 0,
+    /** Years since declaring bankruptcy; clears at 5 years. Null when never declared or recovered. */
+    val yearsSinceBankruptcy: Int? = null,
+    /** Cumulative credit line interest paid across life. */
+    val totalCreditInterestPaid: Int = 0
 )

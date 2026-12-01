@@ -23,8 +23,14 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.AccountBalanceWallet
+import androidx.compose.material.icons.rounded.Explore
+import androidx.compose.material.icons.rounded.Groups
+import androidx.compose.material.icons.rounded.Work
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -42,6 +48,7 @@ import androidx.compose.ui.draw.scale
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalView
@@ -57,16 +64,20 @@ import androidx.compose.ui.unit.sp
 import com.maisha.game.R
 import com.maisha.game.feedback.HapticType
 import com.maisha.game.ui.feedback.LocalFeedbackManager
-import com.maisha.game.ui.theme.AppIcons
+import com.maisha.game.ui.theme.AccentPink
+import com.maisha.game.ui.theme.AmberWarning
+import com.maisha.game.ui.theme.EmeraldCash
+import com.maisha.game.ui.theme.EmeraldCashBright
+import com.maisha.game.ui.theme.EmeraldCashLip
+import com.maisha.game.ui.theme.EmeraldCashPressed
 import com.maisha.game.ui.theme.HairlineBorder
+import com.maisha.game.ui.theme.OffWhitePrimary
 import com.maisha.game.ui.theme.RoyalIndigo
-import com.maisha.game.ui.theme.RoyalIndigoLip
-import com.maisha.game.ui.theme.RoyalIndigoPressed
-import com.maisha.game.ui.theme.RoyalIndigoSoft
 import com.maisha.game.ui.theme.SlateNavyCard
+import com.maisha.game.ui.theme.SlateNavyElevated
 import com.maisha.game.ui.theme.SlateNavyMuted
-import com.maisha.game.ui.theme.SteelSecondary
 import com.maisha.game.ui.theme.SteelTertiary
+import com.maisha.game.ui.theme.TealPrimary
 
 enum class MainTab {
     LIFE,
@@ -77,8 +88,8 @@ enum class MainTab {
 }
 
 /**
- * Modern AltLife/BitLife 4-tab docked action dock with a prominent center + Age button.
- * Flanking tabs: Occupation (Career), Assets, Relationships (Family), Activities (Actions).
+ * Modern high-craft 4-tab docked action bar with a prominent center emerald + Age button.
+ * Flanking tabs: Career, Assets, People (Family), Actions.
  */
 @Composable
 fun ActionDockWithCenterAge(
@@ -89,27 +100,29 @@ fun ActionDockWithCenterAge(
     isAgingUp: Boolean,
     currentAge: Int,
     disabledTabs: Set<MainTab> = emptySet(),
+    showTopBorder: Boolean = true,
+    containerColor: Color = SlateNavyCard,
     modifier: Modifier = Modifier
 ) {
     Surface(
         modifier = modifier.fillMaxWidth(),
-        color = SlateNavyCard,
-        border = BorderStroke(1.dp, HairlineBorder),
-        tonalElevation = 4.dp
+        color = containerColor,
+        border = if (showTopBorder) BorderStroke(1.dp, HairlineBorder) else null,
+        tonalElevation = if (containerColor == Color.Transparent) 0.dp else 4.dp
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
                 .navigationBarsPadding()
-                .padding(horizontal = 4.dp, vertical = 6.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
+                .padding(horizontal = 6.dp, vertical = 7.dp),
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            // Tab 1: Occupation (CAREER)
+            // Tab 1: Career (CAREER)
             DockActionTab(
                 tab = MainTab.CAREER,
-                label = stringResource(R.string.nav_occupation),
-                icon = AppIcons.Career,
+                label = stringResource(R.string.nav_career),
+                icon = Icons.Rounded.Work,
                 selected = selectedTab == MainTab.CAREER,
                 disabled = MainTab.CAREER in disabledTabs,
                 onSelect = {
@@ -123,7 +136,7 @@ fun ActionDockWithCenterAge(
             DockActionTab(
                 tab = MainTab.ASSETS,
                 label = stringResource(R.string.nav_assets),
-                icon = AppIcons.NavAssets,
+                icon = Icons.Rounded.AccountBalanceWallet,
                 selected = selectedTab == MainTab.ASSETS,
                 disabled = MainTab.ASSETS in disabledTabs,
                 onSelect = {
@@ -133,20 +146,20 @@ fun ActionDockWithCenterAge(
                 modifier = Modifier.weight(1f)
             )
 
-            // Center tactile + Age trigger
+            // Center tactile emerald + Age trigger
             CenterAgeUpTrigger(
                 onClick = onAgeUp,
                 enabled = ageUpEnabled,
                 isLoading = isAgingUp,
                 currentAge = currentAge,
-                modifier = Modifier.padding(horizontal = 4.dp)
+                modifier = Modifier.padding(horizontal = 2.dp)
             )
 
-            // Tab 3: Relationships (FAMILY)
+            // Tab 3: People (FAMILY)
             DockActionTab(
                 tab = MainTab.FAMILY,
-                label = stringResource(R.string.nav_relationships),
-                icon = AppIcons.NavFamily,
+                label = stringResource(R.string.nav_people),
+                icon = Icons.Rounded.Groups,
                 selected = selectedTab == MainTab.FAMILY,
                 disabled = MainTab.FAMILY in disabledTabs,
                 onSelect = {
@@ -156,11 +169,11 @@ fun ActionDockWithCenterAge(
                 modifier = Modifier.weight(1f)
             )
 
-            // Tab 4: Activities (ACTIONS)
+            // Tab 4: Actions (ACTIONS)
             DockActionTab(
                 tab = MainTab.ACTIONS,
-                label = stringResource(R.string.nav_activities),
-                icon = AppIcons.NavActions,
+                label = stringResource(R.string.nav_actions),
+                icon = Icons.Rounded.Explore,
                 selected = selectedTab == MainTab.ACTIONS,
                 disabled = MainTab.ACTIONS in disabledTabs,
                 onSelect = {
@@ -183,67 +196,88 @@ private fun DockActionTab(
     onSelect: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val tabAccent = when (tab) {
+        MainTab.CAREER -> RoyalIndigo
+        MainTab.ASSETS -> AmberWarning
+        MainTab.FAMILY -> AccentPink
+        MainTab.ACTIONS -> TealPrimary
+        MainTab.LIFE -> EmeraldCash
+    }
+    val pillBg = when {
+        disabled -> SlateNavyMuted.copy(alpha = 0.45f)
+        selected -> tabAccent.copy(alpha = 0.16f)
+        else -> lerp(SlateNavyCard, tabAccent, 0.065f)
+    }
+    val pillBorder = when {
+        disabled -> HairlineBorder.copy(alpha = 0.4f)
+        selected -> tabAccent.copy(alpha = 0.75f)
+        else -> tabAccent.copy(alpha = 0.22f)
+    }
+    val iconTintColor = when {
+        disabled -> SteelTertiary
+        selected -> tabAccent
+        else -> tabAccent.copy(alpha = 0.85f)
+    }
+    val labelTintColor = when {
+        disabled -> SteelTertiary
+        selected -> tabAccent
+        else -> OffWhitePrimary.copy(alpha = 0.78f)
+    }
+
     Column(
         modifier = modifier
-            .clip(RoundedCornerShape(12.dp))
+            .clip(RoundedCornerShape(14.dp))
+            .background(pillBg)
+            .border(
+                width = if (selected) 1.25.dp else 1.dp,
+                color = pillBorder,
+                shape = RoundedCornerShape(14.dp)
+            )
             .clickable(
                 interactionSource = remember { MutableInteractionSource() },
                 indication = null,
                 enabled = !disabled,
                 onClick = onSelect
             )
-            .padding(vertical = 4.dp, horizontal = 2.dp),
+            .padding(vertical = 6.dp, horizontal = 4.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
-        Box(
-            modifier = Modifier
-                .size(34.dp)
-                .clip(RoundedCornerShape(10.dp))
-                .background(
-                    if (selected) RoyalIndigoSoft
-                    else Color.Transparent
-                )
-                .border(
-                    width = 1.dp,
-                    color = if (selected) RoyalIndigo.copy(alpha = 0.35f) else Color.Transparent,
-                    shape = RoundedCornerShape(10.dp)
-                ),
-            contentAlignment = Alignment.Center
-        ) {
-            Icon(
-                imageVector = icon,
-                contentDescription = label,
-                tint = when {
-                    disabled -> SteelTertiary
-                    selected -> RoyalIndigo
-                    else -> SteelSecondary
-                },
-                modifier = Modifier.size(20.dp)
-            )
-        }
+        Icon(
+            imageVector = icon,
+            contentDescription = label,
+            tint = iconTintColor,
+            modifier = Modifier.size(20.dp)
+        )
 
-        Spacer(modifier = Modifier.height(2.dp))
+        Spacer(modifier = Modifier.height(3.dp))
 
         Text(
             text = label,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
-            fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+            fontWeight = if (selected) FontWeight.Bold else FontWeight.SemiBold,
             style = MaterialTheme.typography.labelSmall,
-            fontSize = 10.sp,
-            color = when {
-                disabled -> SteelTertiary
-                selected -> RoyalIndigo
-                else -> SteelSecondary
-            },
+            fontSize = 10.5.sp,
+            color = labelTintColor,
             textAlign = TextAlign.Center
         )
+
+        if (selected) {
+            Spacer(modifier = Modifier.height(2.dp))
+            Box(
+                modifier = Modifier
+                    .width(20.dp)
+                    .height(2.5.dp)
+                    .clip(RoundedCornerShape(2.dp))
+                    .background(tabAccent)
+            )
+        }
     }
 }
 
 /**
- * Tactile 3D physical center + Age button with press scale physics and haptic feedback.
+ * Tactile 3D physical center + Age button with emerald gradient, press scale physics, and haptic feedback.
  */
 @Composable
 fun CenterAgeUpTrigger(
@@ -268,22 +302,22 @@ fun CenterAgeUpTrigger(
     )
 
     val buttonBrush = when {
-        !canPress -> Brush.verticalGradient(listOf(Color(0xFF1E2736), SlateNavyMuted))
-        pressed -> Brush.verticalGradient(listOf(RoyalIndigoPressed, RoyalIndigoLip))
-        else -> Brush.verticalGradient(listOf(RoyalIndigo, RoyalIndigoPressed))
+        !canPress -> Brush.verticalGradient(listOf(SlateNavyElevated, SlateNavyMuted))
+        pressed -> Brush.verticalGradient(listOf(EmeraldCashPressed, EmeraldCashLip))
+        else -> Brush.verticalGradient(listOf(EmeraldCashBright, EmeraldCash, EmeraldCashPressed))
     }
-    val lipColor = if (canPress) RoyalIndigoLip else SlateNavyMuted
+    val lipColor = if (canPress) EmeraldCashLip else SlateNavyMuted
     val contentColor = if (canPress) Color.White else SteelTertiary
 
     Box(
         modifier = modifier
-            .widthIn(min = 78.dp, max = 92.dp)
+            .widthIn(min = 58.dp, max = 92.dp)
             .height(54.dp)
             .scale(scale)
             .shadow(
-                elevation = if (canPress && !pressed) 4.dp else 0.dp,
+                elevation = if (canPress && !pressed) 6.dp else 0.dp,
                 shape = RoundedCornerShape(16.dp),
-                spotColor = RoyalIndigo.copy(alpha = 0.4f)
+                spotColor = EmeraldCash.copy(alpha = 0.45f)
             )
             .clip(RoundedCornerShape(16.dp))
             .background(lipColor)
@@ -308,13 +342,13 @@ fun CenterAgeUpTrigger(
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(51.dp)
+                .height(50.dp)
                 .padding(top = if (pressed && canPress) 3.dp else 0.dp)
                 .clip(RoundedCornerShape(16.dp))
                 .background(buttonBrush)
                 .border(
                     width = 1.dp,
-                    color = if (canPress) Color.White.copy(alpha = 0.22f) else HairlineBorder,
+                    color = if (canPress) Color.White.copy(alpha = 0.30f) else HairlineBorder,
                     shape = RoundedCornerShape(16.dp)
                 ),
             contentAlignment = Alignment.Center
@@ -335,16 +369,16 @@ fun CenterAgeUpTrigger(
                         style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.Black,
                         color = contentColor,
-                        fontSize = 13.sp,
-                        letterSpacing = 0.5.sp,
+                        fontSize = 13.5.sp,
+                        letterSpacing = 0.4.sp,
                         maxLines = 1
                     )
                     Text(
                         text = "Yr ${currentAge + 1}",
                         style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = "tnum"),
                         fontWeight = FontWeight.Bold,
-                        color = if (canPress) Color.White.copy(alpha = 0.82f) else SteelTertiary,
-                        fontSize = 9.sp,
+                        color = if (canPress) Color.White.copy(alpha = 0.90f) else SteelTertiary,
+                        fontSize = 9.5.sp,
                         maxLines = 1
                     )
                 }

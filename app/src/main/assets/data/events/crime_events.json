@@ -629,6 +629,195 @@
           "resultText": "You left the card untouched at the station coffee counter, protecting your personal safety and family."
         }
       ]
+    },
+    {
+      "id": "crime_counterfeit_commuter_pass_scam",
+      "minAge": 15,
+      "maxAge": 50,
+      "text": "A shady peddler outside the {transportMode} terminal whispers that they have cloned monthly transit passes for a fraction of the official price.",
+      "weight": 4,
+      "tags": [
+        "crime"
+      ],
+      "choices": [
+        {
+          "label": "Refuse and report the fraudster to station security officers",
+          "statEffects": {
+            "karma": 5,
+            "happiness": 2
+          },
+          "resultText": "Transit police apprehend the scammer on the spot, confiscating dozens of fake magnetic cards."
+        },
+        {
+          "label": "Buy a counterfeit card to save commuting costs",
+          "statEffects": {
+            "money": -1000,
+            "karma": -6
+          },
+          "triggersCrime": "FRAUD",
+          "resultText": "The card buzzer flashed red at the turnstile. You had to run to avoid security officers."
+        },
+        {
+          "label": "Ignore the whisper completely and walk briskly to your platform",
+          "statEffects": {
+            "happiness": 1
+          },
+          "resultText": "You stayed out of trouble and boarded your scheduled {transportMode} without delay."
+        }
+      ]
+    },
+    {
+      "id": "crime_phishing_money_app_alert",
+      "minAge": 18,
+      "maxAge": 70,
+      "text": "Your phone buzzes with an urgent SMS claiming your {moneyApp} account is suspended, asking you to click an unverified link to reset your PIN.",
+      "weight": 4,
+      "tags": [
+        "crime"
+      ],
+      "choices": [
+        {
+          "label": "Recognize the cyber-phishing scam, block the number, and report it to the provider",
+          "statEffects": {
+            "smarts": 4,
+            "karma": 3,
+            "happiness": 3
+          },
+          "resultText": "Your prompt reporting leads to the scam domain being blacklisted, protecting hundreds of users."
+        },
+        {
+          "label": "Forward the alert to elderly family members with a warning about digital scams",
+          "statEffects": {
+            "smarts": 2,
+            "karma": 6,
+            "happiness": 4
+          },
+          "familyRelationshipEffect": 5,
+          "resultText": "Your relatives thank you warmly for keeping their mobile savings safe from digital predators."
+        },
+        {
+          "label": "Delete the message and verify your account balance directly in the official app",
+          "statEffects": {
+            "smarts": 2,
+            "happiness": 1
+          },
+          "resultText": "Your funds are completely safe. You reinforced your account security with biometric login."
+        }
+      ]
+    },
+    {
+      "id": "crime_street_market_pickpocket_chase",
+      "minAge": 16,
+      "maxAge": 60,
+      "text": "At a crowded open-air market near the {transportMode} stop, a pickpocket snatches a grandmother's purse and darts through the fruit stalls.",
+      "weight": 4,
+      "tags": [
+        "crime",
+        "positive"
+      ],
+      "choices": [
+        {
+          "label": "Sprint after the thief and corner them with nearby market traders",
+          "statEffects": {
+            "health": 2,
+            "karma": 8,
+            "happiness": 6
+          },
+          "resultText": "You tackled the thief and recovered the purse. The grandmother kisses your forehead with tearful blessings."
+        },
+        {
+          "label": "Raise a loud alarm and help comfort the shaken elderly victim",
+          "statEffects": {
+            "karma": 5,
+            "happiness": 3
+          },
+          "resultText": "Traders rallied around the elder, offering tea and reporting the incident to nearby patrols."
+        },
+        {
+          "label": "Chip in cash to replace the stolen market money via {moneyApp}",
+          "statEffects": {
+            "money": -1500,
+            "karma": 7,
+            "happiness": 5
+          },
+          "resultText": "The market stallholders cheered your generosity, restoring her faith in human decency."
+        }
+      ]
+    },
+    {
+      "id": "crime_illegal_wildlife_shipment_discovery",
+      "minAge": 21,
+      "maxAge": 65,
+      "text": "Taking a shortcut through an industrial depot by the {transportMode} freight line, you hear distressed bird calls from sealed wooden crates marked as machinery.",
+      "weight": 3,
+      "tags": [
+        "crime"
+      ],
+      "choices": [
+        {
+          "label": "Discreetly photograph the shipping manifest and alert wildlife enforcement",
+          "statEffects": {
+            "smarts": 4,
+            "karma": 9,
+            "happiness": 5
+          },
+          "resultText": "Rangers raid the depot within hours, rescuing dozens of endangered parrots and arresting smugglers."
+        },
+        {
+          "label": "Tip off an environmental investigative journalist anonymously",
+          "statEffects": {
+            "karma": 6,
+            "smarts": 3,
+            "happiness": 3
+          },
+          "resultText": "Front-page newspaper coverage exposes the international trafficking route, shuttering the depot."
+        },
+        {
+          "label": "Hurry out of the depot immediately to avoid dangerous smugglers",
+          "statEffects": {
+            "happiness": 1
+          },
+          "resultText": "You exited the quiet alley without being seen, keeping yourself safe from underworld figures."
+        }
+      ]
+    },
+    {
+      "id": "crime_underground_gambling_den_raid",
+      "minAge": 18,
+      "maxAge": 55,
+      "text": "An acquaintance brings you to a secret basement dice game behind a neighborhood tavern. Suddenly, police whistles scream and sirens echo down the lane.",
+      "weight": 3,
+      "tags": [
+        "crime"
+      ],
+      "choices": [
+        {
+          "label": "Slip through the kitchen exit calmly before officers cordon the alley",
+          "statEffects": {
+            "smarts": 3,
+            "happiness": 3
+          },
+          "resultText": "You melted into the commuter crowd near the {transportMode} stop, swearing off shady dens forever."
+        },
+        {
+          "label": "Cooperate peacefully with the raiding officers and pay a municipal administrative fine",
+          "statEffects": {
+            "money": -3000,
+            "karma": 2,
+            "happiness": -2
+          },
+          "resultText": "You settled the fine with clean hands, grateful to avoid formal charges on your record."
+        },
+        {
+          "label": "Try to grab chips off the gaming table during the scramble",
+          "statEffects": {
+            "karma": -6,
+            "happiness": -4
+          },
+          "triggersCrime": "THEFT",
+          "resultText": "Officers tackled you with cash in hand. You spent the night in a holding cell learning a harsh lesson."
+        }
+      ]
     }
   ]
 }

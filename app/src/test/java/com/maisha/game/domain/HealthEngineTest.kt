@@ -135,4 +135,35 @@ class HealthEngineTest {
             assertTrue("Odds for $tier should be in range 1..99", odds in 1..99)
         }
     }
+
+    @Test
+    fun getVitalityTier_correctlyCategorizesHealthTiers() {
+        assertEquals(HealthEngine.VitalityTier.PEAK, engine.getVitalityTier(90))
+        assertEquals(HealthEngine.VitalityTier.PEAK, engine.getVitalityTier(80))
+        assertEquals(HealthEngine.VitalityTier.STABLE, engine.getVitalityTier(79))
+        assertEquals(HealthEngine.VitalityTier.STABLE, engine.getVitalityTier(50))
+        assertEquals(HealthEngine.VitalityTier.COMPROMISED, engine.getVitalityTier(49))
+        assertEquals(HealthEngine.VitalityTier.COMPROMISED, engine.getVitalityTier(30))
+        assertEquals(HealthEngine.VitalityTier.CRITICAL, engine.getVitalityTier(29))
+        assertEquals(HealthEngine.VitalityTier.CRITICAL, engine.getVitalityTier(5))
+    }
+
+    @Test
+    fun annualDrain_computesAccurateDeterioration() {
+        val mild = com.maisha.game.data.model.HealthCondition(id = "1", name = "Cold", severity = 1)
+        val mod = com.maisha.game.data.model.HealthCondition(id = "2", name = "Flu", severity = 2)
+        val severe = com.maisha.game.data.model.HealthCondition(id = "3", name = "Pneumonia", severity = 3)
+        val chronicManaged = com.maisha.game.data.model.HealthCondition(id = "4", name = "Asthma", severity = 2, isChronic = true, treated = true)
+
+        assertEquals(3, engine.expectedAnnualDrain(mild))
+        assertEquals(6, engine.expectedAnnualDrain(mod))
+        assertEquals(9, engine.expectedAnnualDrain(severe))
+        assertEquals(1, engine.expectedAnnualDrain(chronicManaged))
+
+        val sickChar = TestFixtures.character(
+            activeConditions = listOf(mild, mod, chronicManaged)
+        )
+        // 3 + 6 + 1 = 10
+        assertEquals(10, engine.totalAnnualDrain(sickChar))
+    }
 }

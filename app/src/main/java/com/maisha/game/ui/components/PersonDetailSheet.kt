@@ -25,23 +25,28 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.AttachMoney
+import androidx.compose.material.icons.rounded.AutoFixHigh
+import androidx.compose.material.icons.rounded.Campaign
 import androidx.compose.material.icons.rounded.CardGiftcard
 import androidx.compose.material.icons.rounded.Celebration
 import androidx.compose.material.icons.rounded.ChevronRight
-import androidx.compose.material.icons.rounded.ChildCare
+import androidx.compose.material.icons.rounded.Coffee
+import androidx.compose.material.icons.rounded.Diamond
 import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.material.icons.rounded.FavoriteBorder
-import androidx.compose.material.icons.rounded.Flight
+import androidx.compose.material.icons.rounded.FlightTakeoff
+import androidx.compose.material.icons.rounded.Gavel
 import androidx.compose.material.icons.rounded.Handshake
-import androidx.compose.material.icons.rounded.Psychology
-import androidx.compose.material.icons.rounded.QuestionAnswer
+import androidx.compose.material.icons.rounded.HeartBroken
+import androidx.compose.material.icons.rounded.Lightbulb
+import androidx.compose.material.icons.rounded.Payments
+import androidx.compose.material.icons.rounded.RecordVoiceOver
 import androidx.compose.material.icons.rounded.School
-import androidx.compose.material.icons.rounded.SentimentSatisfied
-import androidx.compose.material.icons.rounded.SentimentVeryDissatisfied
+import androidx.compose.material.icons.rounded.SpeakerNotesOff
 import androidx.compose.material.icons.rounded.SportsEsports
-import androidx.compose.material.icons.rounded.Toys
+import androidx.compose.material.icons.rounded.Stroller
 import androidx.compose.material.icons.rounded.Warning
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -77,18 +82,28 @@ import com.maisha.game.domain.RelationshipEngine
 import com.maisha.game.ui.avatar.ProceduralAvatarPortrait
 import com.maisha.game.ui.illustrations.EmptyStateIllustration
 import com.maisha.game.ui.theme.AccentPink
-import com.maisha.game.ui.theme.AppIcons
+import com.maisha.game.ui.theme.AmberWarning
 import com.maisha.game.ui.theme.CoralNegative
+import com.maisha.game.ui.theme.CrimsonDanger
+import com.maisha.game.ui.theme.EmeraldCash
 import com.maisha.game.ui.theme.GoldAccent
 import com.maisha.game.ui.theme.Hairline
+import com.maisha.game.ui.theme.HairlineBorder
 import com.maisha.game.ui.theme.InkPrimary
 import com.maisha.game.ui.theme.InkSecondary
 import com.maisha.game.ui.theme.InkTertiary
 import com.maisha.game.ui.theme.LifeGreen
+import com.maisha.game.ui.theme.OffWhitePrimary
 import com.maisha.game.ui.theme.PaperWhite
+import com.maisha.game.ui.theme.SlateNavyCard
+import com.maisha.game.ui.theme.SlateNavyMuted
+import com.maisha.game.ui.theme.StatKarma
+import com.maisha.game.ui.theme.SteelTertiary
 import com.maisha.game.ui.theme.SurfaceMuted
+import com.maisha.game.ui.theme.TabularFigures
 import com.maisha.game.ui.theme.TealPrimary
 import com.maisha.game.util.formatMoney
+import kotlin.math.roundToInt
 
 @Composable
 fun PersonDetailSheet(
@@ -112,10 +127,11 @@ fun PersonDetailSheet(
 ) {
     val isSpouse = member.relation == RelationType.SPOUSE
     val isChild = member.relation == RelationType.CHILD
+    val isGrandchild = member.relation == RelationType.GRANDCHILD
     val isEnemy = member.relation == RelationType.ENEMY
     val isMinorChild = RelationshipEngine.isMinorChild(member)
     val isAdultChild = RelationshipEngine.isAdultChild(member)
-    val canAskForMoney = !isSpouse && !isChild
+    val canAskForMoney = !isSpouse && !isChild && !isGrandchild
     val canSetUpDate = member.relation == RelationType.SIBLING ||
         member.relation == RelationType.FRIEND ||
         member.relation == RelationType.BEST_FRIEND
@@ -171,10 +187,15 @@ fun PersonDetailSheet(
     val resolvedDivorceCost = if (divorceSettlementCost > 0) {
         divorceSettlementCost
     } else {
-        EconomyScaler.scaleAmount(
+        val base = EconomyScaler.scaleAmount(
             RelationshipEngine.DIVORCE_SETTLEMENT_KENYA,
             playerCountryCode
         )
+        if (member.prenupSigned) {
+            (base * RelationshipEngine.PRENUP_SETTLEMENT_FRACTION).roundToInt()
+        } else {
+            base
+        }
     }
     val financialSupportCost = EconomyScaler.scaleAmount(
         RelationshipEngine.FINANCIAL_SUPPORT_COST_KENYA,
@@ -369,27 +390,47 @@ fun PersonDetailSheet(
     }
 
     Column(modifier = Modifier.fillMaxWidth()) {
-        // BitLife-Style Character Header Card
+        // Warm Pastel Character Header Card with fading illustration
+        val relColor = relationColor(member.relation)
+        val headerArtwork = when (member.relation) {
+            RelationType.SPOUSE -> "img_asset_heirloom_ring"
+            RelationType.CHILD, RelationType.GRANDCHILD -> "img_achievement_family"
+            RelationType.ENEMY -> "img_stat_karma"
+            RelationType.SIBLING -> "img_empty_actions"
+            RelationType.FRIEND -> "img_onboarding_choices"
+            RelationType.BEST_FRIEND -> "img_achievement_family"
+            else -> "img_empty_family"
+        }
         Surface(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 16.dp, vertical = 6.dp),
             shape = RoundedCornerShape(18.dp),
-            color = SurfaceMuted.copy(alpha = 0.5f),
-            border = BorderStroke(1.dp, Hairline)
+            color = lerp(SlateNavyCard, relColor, 0.10f),
+            border = BorderStroke(1.dp, relColor.copy(alpha = 0.28f))
         ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(14.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp)
-            ) {
-                // Top Row: 64dp Avatar + Role/Clique Badges + Name & Occupation
+            Box(modifier = Modifier.fillMaxWidth()) {
+                FadingCardArtwork(
+                    drawableName = headerArtwork,
+                    maxAlpha = 0.28f,
+                    scale = 1.12f,
+                    leftFadeEndFraction = 0.42f,
+                    modifier = Modifier
+                        .align(Alignment.TopEnd)
+                        .width(140.dp)
+                        .height(104.dp)
+                )
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(14.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                // Top Row: 56dp Avatar + Role/Clique Badges + Name & Occupation
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(14.dp)
                 ) {
-                    val relColor = relationColor(member.relation)
                     val initials = getPersonInitials(member.name)
                     Box(
                         modifier = Modifier
@@ -422,7 +463,7 @@ fun PersonDetailSheet(
                                 RelationType.SPOUSE -> AccentPink
                                 RelationType.MOTHER, RelationType.FATHER -> TealPrimary
                                 RelationType.SIBLING -> GoldAccent
-                                RelationType.CHILD -> LifeGreen
+                                RelationType.CHILD, RelationType.GRANDCHILD -> LifeGreen
                                 RelationType.ENEMY -> CoralNegative
                                 RelationType.BEST_FRIEND -> GoldAccent
                                 else -> TealPrimary
@@ -462,6 +503,28 @@ fun PersonDetailSheet(
                                         modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
                                         fontSize = 10.sp
                                     )
+                                }
+                                if (member.isMarried) {
+                                    val prenupTint = if (member.prenupSigned) LifeGreen else AmberWarning
+                                    Surface(
+                                        shape = RoundedCornerShape(6.dp),
+                                        color = prenupTint.copy(alpha = 0.14f)
+                                    ) {
+                                        Text(
+                                            text = stringResource(
+                                                if (member.prenupSigned) {
+                                                    R.string.badge_prenup_signed
+                                                } else {
+                                                    R.string.badge_prenup_none
+                                                }
+                                            ),
+                                            style = MaterialTheme.typography.labelSmall,
+                                            fontWeight = FontWeight.SemiBold,
+                                            color = prenupTint,
+                                            modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
+                                            fontSize = 10.sp
+                                        )
+                                    }
                                 }
                             }
                         }
@@ -733,6 +796,7 @@ fun PersonDetailSheet(
                     }
                 }
             }
+            }
         }
 
         // Tactile 2-Column Grid of Interaction Tiles
@@ -759,8 +823,9 @@ fun PersonDetailSheet(
                     tile1 = {
                         InteractionTile(
                             title = stringResource(R.string.tile_visit),
-                            icon = AppIcons.SpendTime,
+                            icon = Icons.Rounded.Coffee,
                             iconTint = TealPrimary,
+                            artworkName = CardArtworkCatalog.forInteraction("visit"),
                             isUsedThisYear = visitDone,
                             onClick = { handleInteraction(InteractionType.SPEND_TIME, null) }
                         )
@@ -768,8 +833,9 @@ fun PersonDetailSheet(
                     tile2 = {
                         InteractionTile(
                             title = stringResource(R.string.tile_discuss_life),
-                            icon = Icons.Rounded.Psychology,
+                            icon = Icons.Rounded.Lightbulb,
                             iconTint = GoldAccent,
+                            artworkName = CardArtworkCatalog.forInteraction("advice"),
                             isUsedThisYear = discussDone,
                             onClick = { handleInteraction(InteractionType.DISCUSS_LIFE_CHOICES, null) }
                         )
@@ -780,8 +846,9 @@ fun PersonDetailSheet(
                     tile1 = {
                         InteractionTile(
                             title = stringResource(R.string.tile_financial_support),
-                            icon = Icons.Rounded.AttachMoney,
+                            icon = Icons.Rounded.Payments,
                             iconTint = LifeGreen,
+                            artworkName = CardArtworkCatalog.forInteraction("support"),
                             costLabel = formatMoney(financialSupportCost, playerCountryCode),
                             enabled = playerMoney >= financialSupportCost,
                             onClick = { pendingFinancialSupport.request(Unit) }
@@ -792,6 +859,7 @@ fun PersonDetailSheet(
                             title = stringResource(R.string.tile_celebrate),
                             icon = Icons.Rounded.Celebration,
                             iconTint = AccentPink,
+                            artworkName = CardArtworkCatalog.forInteraction("celebrate"),
                             costLabel = formatMoney(celebrateMilestoneCost, playerCountryCode),
                             enabled = playerMoney >= celebrateMilestoneCost,
                             onClick = { pendingCelebrateMilestone.request(Unit) }
@@ -810,8 +878,9 @@ fun PersonDetailSheet(
                     tile1 = {
                         InteractionTile(
                             title = stringResource(R.string.tile_play_together),
-                            icon = Icons.Rounded.Toys,
+                            icon = Icons.Rounded.SportsEsports,
                             iconTint = LifeGreen,
+                            artworkName = CardArtworkCatalog.forInteraction("spend_time"),
                             isUsedThisYear = playDone,
                             onClick = { handleInteraction(InteractionType.SPEND_TIME, null) }
                         )
@@ -821,6 +890,7 @@ fun PersonDetailSheet(
                             title = stringResource(R.string.tile_help_homework),
                             icon = Icons.Rounded.School,
                             iconTint = TealPrimary,
+                            artworkName = "img_achievement_education",
                             isUsedThisYear = hwDone,
                             onClick = { handleInteraction(InteractionType.HELP_WITH_HOMEWORK, null) }
                         )
@@ -831,8 +901,9 @@ fun PersonDetailSheet(
                     tile1 = {
                         InteractionTile(
                             title = stringResource(R.string.tile_allowance),
-                            icon = Icons.Rounded.AttachMoney,
+                            icon = Icons.Rounded.Payments,
                             iconTint = GoldAccent,
+                            artworkName = CardArtworkCatalog.forInteraction("allowance"),
                             costLabel = formatMoney(allowanceCost, playerCountryCode),
                             enabled = playerMoney >= allowanceCost,
                             onClick = { pendingAllowance.request(Unit) }
@@ -841,8 +912,9 @@ fun PersonDetailSheet(
                     tile2 = {
                         InteractionTile(
                             title = stringResource(R.string.tile_discipline),
-                            icon = AppIcons.Argue,
+                            icon = Icons.Rounded.Gavel,
                             iconTint = CoralNegative,
+                            artworkName = CardArtworkCatalog.forInteraction("argue"),
                             onClick = { handleInteraction(InteractionType.DISCIPLINE, null) }
                         )
                     }
@@ -855,6 +927,7 @@ fun PersonDetailSheet(
                             title = stringResource(R.string.btn_gift_small),
                             icon = Icons.Rounded.CardGiftcard,
                             iconTint = AccentPink,
+                            artworkName = "img_asset_heirloom_watch",
                             costLabel = formatMoney(giftSmallCost, playerCountryCode),
                             enabled = playerMoney >= giftSmallCost,
                             onClick = { pendingGiftTier.request(GiftTier.SMALL) }
@@ -866,6 +939,7 @@ fun PersonDetailSheet(
                             title = stringResource(R.string.btn_gift_medium),
                             icon = Icons.Rounded.CardGiftcard,
                             iconTint = AccentPink,
+                            artworkName = CardArtworkCatalog.forInteraction("gift"),
                             costLabel = formatMoney(giftMedCost, playerCountryCode),
                             enabled = playerMoney >= giftMedCost,
                             onClick = { pendingGiftTier.request(GiftTier.MEDIUM) }
@@ -885,6 +959,7 @@ fun PersonDetailSheet(
                             title = stringResource(R.string.tile_cuddle),
                             icon = Icons.Rounded.Favorite,
                             iconTint = AccentPink,
+                            artworkName = CardArtworkCatalog.forInteraction("family"),
                             isUsedThisYear = cuddleDone,
                             onClick = { handleInteraction(InteractionType.SPEND_TIME, null) }
                         )
@@ -892,8 +967,9 @@ fun PersonDetailSheet(
                     tile2 = {
                         InteractionTile(
                             title = stringResource(R.string.tile_babble),
-                            icon = Icons.Rounded.SentimentSatisfied,
+                            icon = Icons.Rounded.RecordVoiceOver,
                             iconTint = GoldAccent,
+                            artworkName = CardArtworkCatalog.forInteraction("toddler"),
                             isUsedThisYear = babbleDone,
                             onClick = { handleInteraction(InteractionType.COMPLIMENT, null) }
                         )
@@ -904,8 +980,9 @@ fun PersonDetailSheet(
                     tile1 = {
                         InteractionTile(
                             title = stringResource(R.string.tile_tantrum),
-                            icon = Icons.Rounded.SentimentVeryDissatisfied,
+                            icon = Icons.Rounded.Campaign,
                             iconTint = CoralNegative,
+                            artworkName = CardArtworkCatalog.forInteraction("conflict"),
                             isUsedThisYear = tantrumDone,
                             onClick = { handleInteraction(InteractionType.ARGUE, null) }
                         )
@@ -922,8 +999,9 @@ fun PersonDetailSheet(
                     tile1 = {
                         InteractionTile(
                             title = stringResource(R.string.tile_play_together),
-                            icon = Icons.Rounded.Toys,
+                            icon = Icons.Rounded.SportsEsports,
                             iconTint = LifeGreen,
+                            artworkName = CardArtworkCatalog.forInteraction("spend_time"),
                             isUsedThisYear = playDone,
                             onClick = { handleInteraction(InteractionType.SPEND_TIME, null) }
                         )
@@ -933,6 +1011,7 @@ fun PersonDetailSheet(
                             title = stringResource(R.string.tile_compliment),
                             icon = Icons.Rounded.Favorite,
                             iconTint = AccentPink,
+                            artworkName = CardArtworkCatalog.forInteraction("compliment"),
                             isUsedThisYear = compDone,
                             onClick = { handleInteraction(InteractionType.COMPLIMENT, null) }
                         )
@@ -943,8 +1022,9 @@ fun PersonDetailSheet(
                     tile1 = {
                         InteractionTile(
                             title = stringResource(R.string.tile_tantrum),
-                            icon = Icons.Rounded.SentimentVeryDissatisfied,
+                            icon = Icons.Rounded.Campaign,
                             iconTint = CoralNegative,
+                            artworkName = CardArtworkCatalog.forInteraction("conflict"),
                             isUsedThisYear = tantrumDone,
                             onClick = { handleInteraction(InteractionType.ARGUE, null) }
                         )
@@ -961,10 +1041,12 @@ fun PersonDetailSheet(
 
                 InteractionGridRow(
                     tile1 = {
+                        val playTogether = isChild || (isGrandchild && member.age < 12)
                         InteractionTile(
-                            title = if (isChild) stringResource(R.string.tile_play_together) else stringResource(R.string.tile_spend_time),
-                            icon = AppIcons.SpendTime,
+                            title = if (playTogether) stringResource(R.string.tile_play_together) else stringResource(R.string.tile_spend_time),
+                            icon = if (playTogether) Icons.Rounded.SportsEsports else Icons.Rounded.Coffee,
                             iconTint = TealPrimary,
+                            artworkName = CardArtworkCatalog.forInteraction(if (playTogether) "spend_time" else "family"),
                             isUsedThisYear = spendTimeDone,
                             onClick = { handleInteraction(InteractionType.SPEND_TIME, null) }
                         )
@@ -974,6 +1056,7 @@ fun PersonDetailSheet(
                             title = stringResource(R.string.tile_compliment),
                             icon = Icons.Rounded.Favorite,
                             iconTint = AccentPink,
+                            artworkName = CardArtworkCatalog.forInteraction("compliment"),
                             isUsedThisYear = compDone,
                             onClick = { handleInteraction(InteractionType.COMPLIMENT, null) }
                         )
@@ -984,8 +1067,9 @@ fun PersonDetailSheet(
                     tile1 = {
                         InteractionTile(
                             title = stringResource(R.string.tile_ask_advice),
-                            icon = Icons.Rounded.QuestionAnswer,
+                            icon = Icons.Rounded.Lightbulb,
                             iconTint = GoldAccent,
+                            artworkName = CardArtworkCatalog.forInteraction("advice"),
                             isUsedThisYear = adviceDone,
                             onClick = { handleInteraction(InteractionType.ASK_FOR_ADVICE, null) }
                         )
@@ -994,8 +1078,9 @@ fun PersonDetailSheet(
                         {
                             InteractionTile(
                                 title = stringResource(R.string.tile_ask_money),
-                                icon = Icons.Rounded.AttachMoney,
+                                icon = Icons.Rounded.Payments,
                                 iconTint = LifeGreen,
+                                artworkName = CardArtworkCatalog.forInteraction("money"),
                                 isUsedThisYear = moneyDone,
                                 enabled = moneyUnlocked && !moneyDone,
                                 costLabel = if (!moneyUnlocked) stringResource(R.string.btn_ask_for_money_locked) else null,
@@ -1018,6 +1103,7 @@ fun PersonDetailSheet(
                                 title = stringResource(R.string.btn_gift_small),
                                 icon = Icons.Rounded.CardGiftcard,
                                 iconTint = AccentPink,
+                                artworkName = "img_asset_heirloom_watch",
                                 costLabel = formatMoney(giftSmallCost, playerCountryCode),
                                 enabled = playerMoney >= giftSmallCost,
                                 onClick = { pendingGiftTier.request(GiftTier.SMALL) }
@@ -1028,6 +1114,7 @@ fun PersonDetailSheet(
                                 title = stringResource(R.string.btn_gift_medium),
                                 icon = Icons.Rounded.CardGiftcard,
                                 iconTint = AccentPink,
+                                artworkName = "img_asset_heirloom_ring",
                                 costLabel = formatMoney(giftMedCost, playerCountryCode),
                                 enabled = playerMoney >= giftMedCost,
                                 onClick = { pendingGiftTier.request(GiftTier.MEDIUM) }
@@ -1039,8 +1126,9 @@ fun PersonDetailSheet(
                         tile1 = {
                             InteractionTile(
                                 title = stringResource(R.string.btn_gift_large),
-                                icon = Icons.Rounded.CardGiftcard,
-                                iconTint = AccentPink,
+                                icon = Icons.Rounded.Diamond,
+                                iconTint = StatKarma,
+                                artworkName = CardArtworkCatalog.forInteraction("jewelry"),
                                 costLabel = formatMoney(giftLargeCost, playerCountryCode),
                                 enabled = playerMoney >= giftLargeCost,
                                 onClick = { pendingGiftTier.request(GiftTier.LARGE) }
@@ -1049,8 +1137,9 @@ fun PersonDetailSheet(
                         tile2 = {
                             InteractionTile(
                                 title = stringResource(R.string.tile_vacation),
-                                icon = Icons.Rounded.Flight,
+                                icon = Icons.Rounded.FlightTakeoff,
                                 iconTint = TealPrimary,
+                                artworkName = CardArtworkCatalog.forInteraction("travel"),
                                 costLabel = formatMoney(travelCost, playerCountryCode),
                                 enabled = travelEnabled && playerMoney >= travelCost,
                                 onClick = { pendingTravel.request(Unit) }
@@ -1072,6 +1161,7 @@ fun PersonDetailSheet(
                                 title = stringResource(R.string.tile_sibling_team_up),
                                 icon = Icons.Rounded.Handshake,
                                 iconTint = LifeGreen,
+                                artworkName = CardArtworkCatalog.forInteraction("family"),
                                 isUsedThisYear = teamUpDone,
                                 onClick = { handleInteraction(InteractionType.SIBLING_TEAM_UP, null) }
                             )
@@ -1082,6 +1172,7 @@ fun PersonDetailSheet(
                                     title = stringResource(R.string.tile_sibling_borrow),
                                     icon = Icons.Rounded.CardGiftcard,
                                     iconTint = GoldAccent,
+                                    artworkName = "img_asset_heirloom_watch",
                                     isUsedThisYear = borrowDone,
                                     onClick = { handleInteraction(InteractionType.SIBLING_BORROW_ITEM, null) }
                                 )
@@ -1096,6 +1187,7 @@ fun PersonDetailSheet(
                                     title = stringResource(R.string.tile_sibling_compete),
                                     icon = Icons.Rounded.SportsEsports,
                                     iconTint = CoralNegative,
+                                    artworkName = CardArtworkCatalog.forInteraction("prank"),
                                     isUsedThisYear = competeDone,
                                     onClick = { handleInteraction(InteractionType.SIBLING_COMPETE, null) }
                                 )
@@ -1112,8 +1204,9 @@ fun PersonDetailSheet(
                     tile1 = {
                         InteractionTile(
                             title = stringResource(R.string.tile_prank),
-                            icon = AppIcons.Mischief,
+                            icon = Icons.Rounded.AutoFixHigh,
                             iconTint = GoldAccent,
+                            artworkName = CardArtworkCatalog.forInteraction("prank"),
                             isUsedThisYear = prankDone,
                             onClick = { handleInteraction(InteractionType.PRANK, null) }
                         )
@@ -1124,6 +1217,7 @@ fun PersonDetailSheet(
                                 title = stringResource(R.string.tile_set_up_date),
                                 icon = Icons.Rounded.FavoriteBorder,
                                 iconTint = AccentPink,
+                                artworkName = CardArtworkCatalog.forInteraction("date"),
                                 isUsedThisYear = dateDone,
                                 onClick = { handleInteraction(InteractionType.SET_UP_ON_DATE, null) }
                             )
@@ -1139,8 +1233,9 @@ fun PersonDetailSheet(
                     tile1 = {
                         InteractionTile(
                             title = if (isChild) stringResource(R.string.btn_scold) else stringResource(R.string.tile_argue),
-                            icon = AppIcons.Argue,
+                            icon = Icons.Rounded.Campaign,
                             iconTint = CoralNegative,
+                            artworkName = CardArtworkCatalog.forInteraction("argue"),
                             isUsedThisYear = argueDone,
                             onClick = { handleInteraction(InteractionType.ARGUE, null) }
                         )
@@ -1148,8 +1243,9 @@ fun PersonDetailSheet(
                     tile2 = {
                         InteractionTile(
                             title = stringResource(R.string.tile_insult),
-                            icon = AppIcons.Insult,
+                            icon = Icons.Rounded.SpeakerNotesOff,
                             iconTint = CoralNegative,
+                            artworkName = CardArtworkCatalog.forInteraction("insult"),
                             isUsedThisYear = insultDone,
                             onClick = { handleInteraction(InteractionType.INSULT, null) }
                         )
@@ -1166,6 +1262,7 @@ fun PersonDetailSheet(
                             title = stringResource(R.string.tile_reconcile),
                             icon = Icons.Rounded.Handshake,
                             iconTint = LifeGreen,
+                            artworkName = CardArtworkCatalog.forInteraction("family"),
                             onClick = { onReconcileRivalry(member.id) }
                         )
                     }
@@ -1184,6 +1281,7 @@ fun PersonDetailSheet(
                                     title = stringResource(R.string.tile_make_exclusive),
                                     icon = Icons.Rounded.Favorite,
                                     iconTint = AccentPink,
+                                    artworkName = CardArtworkCatalog.forInteraction("romance"),
                                     enabled = member.relationshipLevel >= 40,
                                     onClick = onMakeExclusive
                                 )
@@ -1196,8 +1294,9 @@ fun PersonDetailSheet(
                         tile1 = {
                             InteractionTile(
                                 title = stringResource(R.string.tile_propose),
-                                icon = Icons.Rounded.Favorite,
+                                icon = Icons.Rounded.Diamond,
                                 iconTint = AccentPink,
+                                artworkName = CardArtworkCatalog.forInteraction("propose"),
                                 enabled = proposeUnlocked,
                                 costLabel = if (!proposeUnlocked) {
                                     stringResource(R.string.btn_propose_locked, RelationshipEngine.PROPOSAL_THRESHOLD)
@@ -1210,6 +1309,7 @@ fun PersonDetailSheet(
                                 title = stringResource(R.string.tile_propose_prenup),
                                 icon = Icons.Rounded.Handshake,
                                 iconTint = GoldAccent,
+                                artworkName = "img_asset_heirloom_scroll",
                                 enabled = proposeUnlocked,
                                 costLabel = if (!proposeUnlocked) {
                                     stringResource(R.string.btn_propose_locked, RelationshipEngine.PROPOSAL_THRESHOLD)
@@ -1227,6 +1327,7 @@ fun PersonDetailSheet(
                                 title = stringResource(R.string.tile_date_night),
                                 icon = Icons.Rounded.Favorite,
                                 iconTint = AccentPink,
+                                artworkName = CardArtworkCatalog.forInteraction("date"),
                                 costLabel = formatMoney(resolvedDateNightCost, playerCountryCode),
                                 enabled = playerMoney >= resolvedDateNightCost,
                                 onClick = { pendingDateNight.request(Unit) }
@@ -1235,8 +1336,9 @@ fun PersonDetailSheet(
                         tile2 = {
                             InteractionTile(
                                 title = stringResource(R.string.tile_have_baby),
-                                icon = Icons.Rounded.ChildCare,
+                                icon = Icons.Rounded.Stroller,
                                 iconTint = LifeGreen,
+                                artworkName = CardArtworkCatalog.forInteraction("toddler"),
                                 costLabel = formatMoney(resolvedChildCost, playerCountryCode),
                                 enabled = playerMoney >= resolvedChildCost,
                                 onClick = { pendingHaveChild.request(Unit) }
@@ -1250,8 +1352,12 @@ fun PersonDetailSheet(
                     tile1 = {
                         InteractionTile(
                             title = if (member.isMarried) stringResource(R.string.tile_divorce) else stringResource(R.string.tile_break_up),
-                            icon = AppIcons.Argue,
+                            icon = Icons.Rounded.HeartBroken,
                             iconTint = CoralNegative,
+                            artworkName = CardArtworkCatalog.forInteraction("divorce"),
+                            costLabel = if (member.isMarried) {
+                                formatMoney(resolvedDivorceCost, playerCountryCode)
+                            } else null,
                             onClick = {
                                 if (member.isMarried) pendingDivorce.request(Unit)
                                 else pendingBreakUp.request(Unit)
@@ -1293,95 +1399,121 @@ private fun InteractionTile(
     title: String,
     icon: ImageVector,
     iconTint: Color,
+    artworkName: String? = null,
     costLabel: String? = null,
     isUsedThisYear: Boolean = false,
     enabled: Boolean = true,
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val active = enabled && !isUsedThisYear
+    val cardBg = if (isUsedThisYear) {
+        SlateNavyMuted
+    } else if (!enabled) {
+        lerp(SlateNavyMuted, SlateNavyCard, 0.5f)
+    } else {
+        lerp(SlateNavyCard, iconTint, 0.095f)
+    }
+    val borderColor = if (!active) HairlineBorder else iconTint.copy(alpha = 0.28f)
+
     Surface(
         onClick = onClick,
-        enabled = enabled && !isUsedThisYear,
-        shape = RoundedCornerShape(12.dp),
-        color = if (isUsedThisYear) com.maisha.game.ui.theme.SlateNavyMuted else com.maisha.game.ui.theme.SlateNavyCard,
-        border = BorderStroke(1.dp, com.maisha.game.ui.theme.HairlineBorder),
-        shadowElevation = if (isUsedThisYear || !enabled) 0.dp else 2.dp,
+        enabled = active,
+        shape = RoundedCornerShape(14.dp),
+        color = cardBg,
+        border = BorderStroke(1.dp, borderColor),
+        shadowElevation = if (!active) 0.dp else 2.dp,
         modifier = modifier
             .fillMaxWidth()
-            .height(68.dp)
+            .height(70.dp)
     ) {
-        Row(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(horizontal = 12.dp, vertical = 8.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            Box(
-                modifier = Modifier
-                    .size(40.dp)
-                    .clip(RoundedCornerShape(10.dp))
-                    .background(
-                        if (isUsedThisYear) com.maisha.game.ui.theme.SteelTertiary.copy(alpha = 0.12f)
-                        else iconTint.copy(alpha = 0.16f)
-                    )
-                    .border(
-                        1.dp,
-                        if (isUsedThisYear) com.maisha.game.ui.theme.SteelTertiary.copy(alpha = 0.25f)
-                        else iconTint.copy(alpha = 0.32f),
-                        RoundedCornerShape(10.dp)
-                    ),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    imageVector = icon,
-                    contentDescription = null,
-                    tint = if (isUsedThisYear) com.maisha.game.ui.theme.SteelTertiary else iconTint,
-                    modifier = Modifier.size(20.dp)
+        Box(modifier = Modifier.fillMaxSize()) {
+            if (!artworkName.isNullOrBlank()) {
+                FadingCardArtwork(
+                    drawableName = artworkName,
+                    maxAlpha = if (active) 0.34f else 0.10f,
+                    scale = 1.14f,
+                    leftFadeEndFraction = 0.46f,
+                    modifier = Modifier
+                        .align(Alignment.CenterEnd)
+                        .fillMaxHeight()
+                        .width(78.dp)
                 )
             }
 
-            Column(
-                modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.Center
+            Row(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(horizontal = 10.dp, vertical = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
             ) {
-                Text(
-                    text = title,
-                    style = MaterialTheme.typography.bodyLarge,
-                    fontWeight = FontWeight.Bold,
-                    color = if (isUsedThisYear) com.maisha.game.ui.theme.SteelTertiary else com.maisha.game.ui.theme.OffWhitePrimary,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    fontSize = 14.sp
-                )
-                if (isUsedThisYear) {
-                    Text(
-                        text = stringResource(R.string.tile_used_badge),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = com.maisha.game.ui.theme.SteelTertiary,
-                        fontWeight = FontWeight.Medium,
-                        fontSize = 11.sp
-                    )
-                } else if (!costLabel.isNullOrBlank()) {
-                    Text(
-                        text = costLabel,
-                        style = com.maisha.game.ui.theme.TabularFigures.copy(
-                            fontSize = 11.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = if (enabled) com.maisha.game.ui.theme.EmeraldCash else com.maisha.game.ui.theme.CrimsonDanger
+                Box(
+                    modifier = Modifier
+                        .size(36.dp)
+                        .clip(RoundedCornerShape(10.dp))
+                        .background(
+                            if (!active) SteelTertiary.copy(alpha = 0.12f)
+                            else iconTint.copy(alpha = 0.18f)
+                        )
+                        .border(
+                            1.dp,
+                            if (!active) SteelTertiary.copy(alpha = 0.24f)
+                            else iconTint.copy(alpha = 0.34f),
+                            RoundedCornerShape(10.dp)
                         ),
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        imageVector = icon,
+                        contentDescription = null,
+                        tint = if (!active) SteelTertiary else iconTint,
+                        modifier = Modifier.size(18.dp)
                     )
                 }
-            }
 
-            Icon(
-                imageVector = Icons.Rounded.ChevronRight,
-                contentDescription = null,
-                tint = if (isUsedThisYear) com.maisha.game.ui.theme.SteelTertiary.copy(alpha = 0.4f) else com.maisha.game.ui.theme.SteelSecondary,
-                modifier = Modifier.size(18.dp)
-            )
+                Column(
+                    modifier = Modifier.weight(1f),
+                    verticalArrangement = Arrangement.Center
+                ) {
+                    Text(
+                        text = title,
+                        style = MaterialTheme.typography.bodyLarge,
+                        fontWeight = FontWeight.Bold,
+                        color = if (!active) SteelTertiary else OffWhitePrimary,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        fontSize = 13.5.sp
+                    )
+                    if (isUsedThisYear) {
+                        Text(
+                            text = stringResource(R.string.tile_used_badge),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = SteelTertiary,
+                            fontWeight = FontWeight.Medium,
+                            fontSize = 11.sp
+                        )
+                    } else if (!costLabel.isNullOrBlank()) {
+                        Text(
+                            text = costLabel,
+                            style = TabularFigures.copy(
+                                fontSize = 11.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = if (enabled) EmeraldCash else CrimsonDanger
+                            ),
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
+                }
+
+                Icon(
+                    imageVector = Icons.Rounded.ChevronRight,
+                    contentDescription = null,
+                    tint = if (!active) SteelTertiary.copy(alpha = 0.4f) else iconTint.copy(alpha = 0.85f),
+                    modifier = Modifier.size(18.dp)
+                )
+            }
         }
     }
 }

@@ -82,7 +82,7 @@ fun DynastyVaultStoreSheet(
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
-        containerColor = PaperWhite,
+        containerColor = com.maisha.game.ui.theme.PaperWhite,
         modifier = modifier
     ) {
         Column(
@@ -265,8 +265,8 @@ private fun StoreItemCard(
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(12.dp),
-        colors = CardDefaults.cardColors(containerColor = PaperWhite),
-        border = BorderStroke(1.dp, Hairline)
+        colors = CardDefaults.cardColors(containerColor = com.maisha.game.ui.theme.CardAzureBg),
+        border = BorderStroke(1.dp, com.maisha.game.ui.theme.CardAzureBorder)
     ) {
         Row(
             modifier = Modifier
@@ -357,8 +357,8 @@ private fun StoreVoucherCard(
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(12.dp),
-        colors = CardDefaults.cardColors(containerColor = PaperWhite),
-        border = BorderStroke(1.dp, Hairline)
+        colors = CardDefaults.cardColors(containerColor = com.maisha.game.ui.theme.CardAzureBg),
+        border = BorderStroke(1.dp, com.maisha.game.ui.theme.CardAzureBorder)
     ) {
         Row(
             modifier = Modifier

@@ -1,14 +1,17 @@
 package com.maisha.game.ui.main
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -31,12 +34,20 @@ import com.maisha.game.data.model.Character
 import com.maisha.game.data.model.PartTimeDemand
 import com.maisha.game.data.model.PartTimeJob
 import com.maisha.game.domain.CareerEngine
+import com.maisha.game.ui.components.FadingCardArtwork
 import com.maisha.game.ui.components.StatBar
 import com.maisha.game.ui.components.StatType
+import com.maisha.game.ui.theme.CardAzureBg
+import com.maisha.game.ui.theme.CardAzureBorder
+import com.maisha.game.ui.theme.CardHoneyBg
+import com.maisha.game.ui.theme.CardHoneyBorder
+import com.maisha.game.ui.theme.CardMintBg
+import com.maisha.game.ui.theme.CardMintBorder
 import com.maisha.game.ui.theme.CoralNegative
 import com.maisha.game.ui.theme.CreamBg
 import com.maisha.game.ui.theme.GoldAccent
 import com.maisha.game.ui.theme.Hairline
+import com.maisha.game.ui.theme.HeroForestStart
 import com.maisha.game.ui.theme.InkTertiary
 import com.maisha.game.ui.theme.LifeGreen
 import com.maisha.game.ui.theme.MaishaRadius
@@ -55,9 +66,19 @@ fun PartTimeEnergyHeader(
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = MaishaRadius.cardShape,
-        colors = CardDefaults.cardColors(containerColor = PaperWhite)
+        colors = CardDefaults.cardColors(containerColor = CardHoneyBg),
+        border = BorderStroke(1.dp, CardHoneyBorder)
     ) {
-        Column(modifier = Modifier.padding(14.dp)) {
+        Box(modifier = Modifier.fillMaxWidth()) {
+            FadingCardArtwork(
+                drawableName = "img_nav_career",
+                modifier = Modifier
+                    .align(Alignment.TopEnd)
+                    .size(width = 112.dp, height = 84.dp),
+                maxAlpha = 0.18f,
+                scale = 1.12f
+            )
+            Column(modifier = Modifier.padding(14.dp)) {
             Text(
                 text = stringResource(R.string.section_part_time_marketplace),
                 style = MaterialTheme.typography.titleSmall,
@@ -103,6 +124,7 @@ fun PartTimeEnergyHeader(
                 }
             }
         }
+        }
     }
 }
 
@@ -121,9 +143,19 @@ fun ActivePartTimeManagementCard(
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = MaishaRadius.cardShape,
-        colors = CardDefaults.cardColors(containerColor = LifeGreen.copy(alpha = 0.12f))
+        colors = CardDefaults.cardColors(containerColor = CardMintBg),
+        border = BorderStroke(1.dp, CardMintBorder)
     ) {
-        Column(modifier = Modifier.padding(14.dp)) {
+        Box(modifier = Modifier.fillMaxWidth()) {
+            FadingCardArtwork(
+                drawableName = "img_achievement_career",
+                modifier = Modifier
+                    .align(Alignment.TopEnd)
+                    .size(width = 112.dp, height = 84.dp),
+                maxAlpha = 0.20f,
+                scale = 1.12f
+            )
+            Column(modifier = Modifier.padding(14.dp)) {
             Text(
                 text = stringResource(R.string.section_active_hustle),
                 style = MaterialTheme.typography.labelMedium,
@@ -169,6 +201,7 @@ fun ActivePartTimeManagementCard(
                 Text(stringResource(R.string.btn_quit_part_time_prominent))
             }
         }
+        }
     }
 }
 
@@ -191,15 +224,24 @@ fun PartTimeJobMarketCard(
             .fillMaxWidth()
             .border(
                 width = 1.dp,
-                color = if (available) TealPrimary.copy(alpha = 0.3f) else Hairline,
+                color = if (available) CardAzureBorder else Hairline,
                 shape = shape
             ),
         shape = shape,
         colors = CardDefaults.cardColors(
-            containerColor = if (available) PaperWhite else SlateNavyMuted
+            containerColor = if (available) CardAzureBg else SlateNavyMuted
         )
     ) {
-        Column(modifier = Modifier.padding(12.dp)) {
+        Box(modifier = Modifier.fillMaxWidth()) {
+            FadingCardArtwork(
+                drawableName = "img_nav_career",
+                modifier = Modifier
+                    .align(Alignment.TopEnd)
+                    .size(width = 104.dp, height = 82.dp),
+                maxAlpha = if (available) 0.18f else 0.08f,
+                scale = 1.12f
+            )
+            Column(modifier = Modifier.padding(12.dp)) {
             Text(
                 text = partTimeMarketplaceTitle(job),
                 style = MaterialTheme.typography.titleSmall,
@@ -252,10 +294,11 @@ fun PartTimeJobMarketCard(
                 enabled = available,
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(10.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = TealPrimary)
+                colors = ButtonDefaults.buttonColors(containerColor = HeroForestStart)
             ) {
                 Text(stringResource(R.string.btn_apply_part_time))
             }
+        }
         }
     }
 }

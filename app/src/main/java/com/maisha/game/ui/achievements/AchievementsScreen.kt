@@ -23,6 +23,13 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material.icons.rounded.AccountBalance
+import androidx.compose.material.icons.rounded.Diversity3
+import androidx.compose.material.icons.rounded.Gavel
+import androidx.compose.material.icons.rounded.HourglassBottom
+import androidx.compose.material.icons.rounded.Public
+import androidx.compose.material.icons.rounded.School
+import androidx.compose.material.icons.rounded.Work
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -57,15 +64,20 @@ import com.maisha.game.util.achievementDescription
 import com.maisha.game.util.formatMoney
 import com.maisha.game.ui.components.AppLoadingIndicator
 import com.maisha.game.ui.components.EmptyStateCard
+import com.maisha.game.ui.components.FadingCardArtwork
 import com.maisha.game.ui.components.IllustrationImage
 import com.maisha.game.ui.illustrations.EmptyStateIllustration
+import com.maisha.game.ui.theme.CardHoneyBg
+import com.maisha.game.ui.theme.CardHoneyBorder
 import com.maisha.game.ui.theme.CreamBg
 import com.maisha.game.ui.theme.GoldAccent
+import com.maisha.game.ui.theme.HeroForestStart
 import com.maisha.game.ui.theme.InkPrimary
 import com.maisha.game.ui.theme.MaishaRadius
 import com.maisha.game.ui.theme.MaishaTheme
 import com.maisha.game.ui.theme.PaperWhite
 import com.maisha.game.ui.theme.TealPrimary
+import com.valentinilk.shimmer.shimmer
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -102,9 +114,9 @@ fun AchievementsScreen(
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = CreamBg,
-                    titleContentColor = InkPrimary,
-                    navigationIconContentColor = InkPrimary
+                    containerColor = HeroForestStart,
+                    titleContentColor = Color.White,
+                    navigationIconContentColor = Color.White
                 )
             )
         }
@@ -147,8 +159,8 @@ fun AchievementsScreen(
             ScrollableTabRow(
                 selectedTabIndex = pagerState.currentPage,
                 edgePadding = 12.dp,
-                containerColor = MaterialTheme.colorScheme.surface,
-                contentColor = TealPrimary
+                containerColor = CardHoneyBg,
+                contentColor = HeroForestStart
             ) {
                 categories.forEachIndexed { index, category ->
                     val count = uiState.items.count {
@@ -242,42 +254,62 @@ private fun AchievementTrophyCard(
     Card(
         modifier = Modifier
             .fillMaxWidth()
-            .alpha(if (unlocked) 1f else 0.92f),
+            .alpha(if (unlocked) 1f else 0.94f),
         shape = MaishaRadius.cardShape,
         colors = CardDefaults.cardColors(
-            containerColor = if (unlocked) GoldAccent.copy(alpha = 0.12f) else PaperWhite
+            containerColor = if (unlocked) CardHoneyBg else PaperWhite
         ),
         border = androidx.compose.foundation.BorderStroke(
             1.dp,
-            if (unlocked) GoldAccent.copy(alpha = 0.5f) else com.maisha.game.ui.theme.Hairline
+            if (unlocked) CardHoneyBorder else com.maisha.game.ui.theme.Hairline
         ),
-        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+        elevation = CardDefaults.cardElevation(defaultElevation = if (unlocked) 2.dp else 1.dp)
     ) {
-
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(12.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            Box(
+        Box(modifier = Modifier.fillMaxWidth()) {
+            if (unlocked) {
+                FadingCardArtwork(
+                    drawableName = "img_empty_achievements",
+                    maxAlpha = 0.22f,
+                    scale = 1.12f,
+                    leftFadeEndFraction = 0.45f,
+                    modifier = Modifier
+                        .align(Alignment.TopEnd)
+                        .size(width = 110.dp, height = 88.dp)
+                )
+            }
+            Column(
                 modifier = Modifier
-                    .size(44.dp)
-                    .background(
-                        color = if (unlocked) {
-                            GoldAccent.copy(alpha = 0.22f)
-                        } else {
-                            MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.12f)
-                        },
-                        shape = RoundedCornerShape(12.dp)
-                    ),
-                contentAlignment = Alignment.Center
+                    .fillMaxWidth()
+                    .padding(12.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                IllustrationImage(
-                    ref = IllustrationCatalog.getIllustrationForAchievementCategory(
-                        item.achievement.category
-                    ),
-                    size = 36.dp
+                Box(
+                    modifier = Modifier
+                        .size(44.dp)
+                        .then(if (unlocked) Modifier.shimmer() else Modifier)
+                        .background(
+                            color = if (unlocked) {
+                                GoldAccent.copy(alpha = 0.22f)
+                            } else {
+                                MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.12f)
+                            },
+                            shape = RoundedCornerShape(12.dp)
+                        ),
+                    contentAlignment = Alignment.Center
+                ) {
+                Icon(
+                    imageVector = when (item.achievement.category) {
+                        AchievementCategory.CAREER -> Icons.Rounded.Work
+                        AchievementCategory.EDUCATION -> Icons.Rounded.School
+                        AchievementCategory.FAMILY -> Icons.Rounded.Diversity3
+                        AchievementCategory.WEALTH -> Icons.Rounded.AccountBalance
+                        AchievementCategory.LONGEVITY -> Icons.Rounded.HourglassBottom
+                        AchievementCategory.MISCHIEF -> Icons.Rounded.Gavel
+                        AchievementCategory.WORLDLY -> Icons.Rounded.Public
+                    },
+                    contentDescription = null,
+                    tint = if (unlocked) Color(0xFFB45309) else MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.size(22.dp)
                 )
                 if (!unlocked) {
                     Icon(
@@ -313,7 +345,7 @@ private fun AchievementTrophyCard(
             )
 
             if (showProgress) {
-                val fraction = item.progressFraction!!.coerceIn(0f, 1f)
+                val fraction = (item.progressFraction ?: 0f).coerceIn(0f, 1f)
                 LinearProgressIndicator(
                     progress = { fraction },
                     modifier = Modifier
@@ -325,8 +357,8 @@ private fun AchievementTrophyCard(
                 Text(
                     text = progressLabel(
                         achievementId = item.achievement.id,
-                        current = item.progressCurrent!!,
-                        target = item.progressTarget!!,
+                        current = item.progressCurrent ?: 0,
+                        target = item.progressTarget ?: 1,
                         countryCode = countryCode
                     ),
                     style = MaterialTheme.typography.labelSmall,
@@ -345,6 +377,7 @@ private fun AchievementTrophyCard(
                     overflow = TextOverflow.Ellipsis
                 )
             }
+        }
         }
     }
 }

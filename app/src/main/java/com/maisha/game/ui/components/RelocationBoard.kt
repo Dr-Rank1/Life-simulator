@@ -1,6 +1,5 @@
 package com.maisha.game.ui.components
 
-import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -17,7 +16,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.runtime.key
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -25,13 +23,14 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -51,6 +50,14 @@ import com.maisha.game.data.model.Country
 import com.maisha.game.domain.RelocationEngine
 import com.maisha.game.ui.theme.AppIcons
 import com.maisha.game.ui.theme.BorderCardSlate
+import com.maisha.game.ui.theme.CardAzureBg
+import com.maisha.game.ui.theme.CardAzureBorder
+import com.maisha.game.ui.theme.CardHoneyBg
+import com.maisha.game.ui.theme.CardHoneyBorder
+import com.maisha.game.ui.theme.CardMintBg
+import com.maisha.game.ui.theme.CardMintBorder
+import com.maisha.game.ui.theme.CardTealBg
+import com.maisha.game.ui.theme.CardTealBorder
 import com.maisha.game.ui.theme.CoralNegative
 import com.maisha.game.ui.theme.CreamBg
 import com.maisha.game.ui.theme.GoldAccent
@@ -113,7 +120,8 @@ fun RelocationBoard(
         ResidenceHeaderCard(
             character = character,
             currentCountry = currentCountry,
-            currentFlavor = currentFlavor
+            currentFlavor = currentFlavor,
+            relocationEngine = relocationEngine
         )
 
         // Tab Selector
@@ -146,7 +154,7 @@ fun RelocationBoard(
             if (showDrivingTest) {
                 DrivingTestActionCard(
                     fee = drivingTestFee,
-                    countryCode = character.countryCode,
+                    country = currentCountry,
                     canAfford = canAffordDriving,
                     onTakeTest = onTakeDrivingTest
                 )
@@ -168,12 +176,31 @@ fun RelocationBoard(
                     canApply = canApplyCitizenship,
                     fee = citizenshipFee,
                     canAfford = canAffordCitizenship,
+                    relocationEngine = relocationEngine,
                     onApply = onApplyForCitizenship
                 )
             } else {
                 NativeCitizenDossierCard(currentCountry = currentCountry)
             }
+
+            // Passport Stamp Collection Card
+            PassportStampsCard(character = character)
         } else {
+            // Chapter banner subtitle
+            Surface(
+                shape = RoundedCornerShape(12.dp),
+                color = CreamBg.copy(alpha = 0.7f),
+                border = BorderStroke(1.dp, BorderCardSlate.copy(alpha = 0.6f)),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text(
+                    text = stringResource(R.string.relocation_chapter_subtitle),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = InkSecondary,
+                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp)
+                )
+            }
+
             // Emigration Destination Cards
             destinations.forEach { destination ->
                 key(destination.code) {
@@ -186,6 +213,7 @@ fun RelocationBoard(
                         character.countryCode,
                         destination.code
                     )
+                    val pppRate = relocationEngine.pppRateComparison(character.countryCode, destination.code)
 
                     DestinationCountryCard(
                         character = character,
@@ -195,6 +223,7 @@ fun RelocationBoard(
                         canAfford = canAffordMove,
                         holdsPassport = holdsPassport,
                         convertedCash = convertedCash,
+                        pppRate = pppRate,
                         onSelect = { destinationToConfirm = destination }
                     )
                 }
@@ -204,7 +233,7 @@ fun RelocationBoard(
         Spacer(modifier = Modifier.height(16.dp))
     }
 
-    // Emigration Confirmation Dialog
+    // New Life Chapter Emigration Confirmation Dialog
     destinationToConfirm?.let { destination ->
         val flightFee = relocationEngine.relocationFee(character)
         val canAffordMove = character.stats.money >= flightFee
@@ -213,6 +242,8 @@ fun RelocationBoard(
             character.countryCode,
             destination.code
         )
+        val pppRate = relocationEngine.pppRateComparison(character.countryCode, destination.code)
+        val holdsPassport = character.holdsCitizenship(destination.code)
 
         Dialog(onDismissRequest = { destinationToConfirm = null }) {
             Surface(
@@ -226,45 +257,84 @@ fun RelocationBoard(
                     modifier = Modifier.padding(20.dp),
                     verticalArrangement = Arrangement.spacedBy(14.dp)
                 ) {
-                    Text(
-                        text = stringResource(R.string.dialog_relocate_title, destination.displayName),
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold,
-                        color = InkPrimary
-                    )
-                    Text(
-                        text = stringResource(
-                            R.string.dialog_relocate_desc,
-                            destination.currencyCode,
-                            destination.displayName,
-                            formatMoney(flightFee, character.countryCode)
-                        ),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = InkSecondary
-                    )
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        CountryFlag(countryCode = destination.code, size = 32.dp)
+                        Column {
+                            Text(
+                                text = stringResource(R.string.relocation_chapter_banner),
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.Bold,
+                                color = InkPrimary
+                            )
+                            Text(
+                                text = "Moving to ${destination.displayName}",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = TealPrimary,
+                                fontWeight = FontWeight.SemiBold
+                            )
+                        }
+                    }
 
+                    // Key transition breakdown
                     Surface(
-                        shape = RoundedCornerShape(10.dp),
+                        shape = RoundedCornerShape(12.dp),
                         color = CreamBg,
                         border = BorderStroke(1.dp, BorderCardSlate)
                     ) {
                         Column(
-                            modifier = Modifier.padding(12.dp),
-                            verticalArrangement = Arrangement.spacedBy(4.dp)
+                            modifier = Modifier.padding(14.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween
+                            ) {
+                                Text(
+                                    text = "Starting Net Liquid Cash:",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = InkSecondary
+                                )
+                                Text(
+                                    text = "${destination.currencySymbol}${convertedCash} ${destination.currencyCode}",
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    fontWeight = FontWeight.Bold,
+                                    color = TealPrimary
+                                )
+                            }
                             Text(
-                                text = "Projected Starting Cash:",
+                                text = stringResource(R.string.label_exchange_rate_ratio, pppRate),
                                 style = MaterialTheme.typography.labelSmall,
                                 color = InkSecondary
                             )
+                            Spacer(modifier = Modifier.height(2.dp))
                             Text(
-                                text = "${destination.currencySymbol}${convertedCash} ${destination.currencyCode}",
-                                style = MaterialTheme.typography.bodyLarge,
-                                fontWeight = FontWeight.Bold,
-                                color = TealPrimary
+                                text = stringResource(R.string.label_career_reset_notice, destination.displayName),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = InkSecondary
+                            )
+                            Text(
+                                text = stringResource(R.string.label_credit_reset_notice, destination.displayName),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = InkSecondary
+                            )
+                            Text(
+                                text = if (holdsPassport) "Full citizenship rights on arrival." else "Entering on a 1-year tourist visa. Requalify and extend legally.",
+                                style = MaterialTheme.typography.bodySmall,
+                                fontWeight = FontWeight.SemiBold,
+                                color = if (holdsPassport) SuccessGreen else GoldAccent
                             )
                         }
                     }
+
+                    Text(
+                        text = "Flight and relocation logistics fee: ${formatMoney(flightFee, character.countryCode)}",
+                        style = MaterialTheme.typography.bodySmall,
+                        fontWeight = FontWeight.SemiBold,
+                        color = if (canAffordMove) InkPrimary else CoralNegative
+                    )
 
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -303,18 +373,28 @@ fun RelocationBoard(
 private fun ResidenceHeaderCard(
     character: Character,
     currentCountry: Country,
-    currentFlavor: com.maisha.game.data.model.CountryFlavor
+    currentFlavor: com.maisha.game.data.model.CountryFlavor,
+    relocationEngine: RelocationEngine
 ) {
     Card(
         shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = PaperWhite),
-        border = BorderStroke(1.dp, BorderCardSlate),
+        colors = CardDefaults.cardColors(containerColor = CardTealBg),
+        border = BorderStroke(1.dp, CardTealBorder),
         modifier = Modifier.fillMaxWidth()
     ) {
-        Column(
-            modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
+        Box(modifier = Modifier.fillMaxWidth()) {
+            FadingCardArtwork(
+                drawableName = "img_onboarding_world",
+                modifier = Modifier
+                    .align(Alignment.TopEnd)
+                    .size(width = 128.dp, height = 96.dp),
+                maxAlpha = 0.22f,
+                scale = 1.15f
+            )
+            Column(
+                modifier = Modifier.padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -324,19 +404,7 @@ private fun ResidenceHeaderCard(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
-                    Surface(
-                        shape = RoundedCornerShape(8.dp),
-                        color = TealPrimary.copy(alpha = 0.12f),
-                        border = BorderStroke(1.dp, TealPrimary.copy(alpha = 0.35f))
-                    ) {
-                        Text(
-                            text = currentCountry.code,
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold,
-                            color = TealPrimary,
-                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
-                        )
-                    }
+                    CountryFlag(countryCode = currentCountry.code, size = 32.dp)
 
                     Column {
                         Text(
@@ -353,31 +421,66 @@ private fun ResidenceHeaderCard(
                     }
                 }
 
+                val isExpat = character.isLivingAbroad()
                 Surface(
                     shape = RoundedCornerShape(10.dp),
-                    color = if (character.isLivingAbroad()) GoldAccent.copy(alpha = 0.12f) else SuccessGreen.copy(alpha = 0.12f),
+                    color = if (isExpat) TealPrimary.copy(alpha = 0.12f) else SuccessGreen.copy(alpha = 0.12f),
                     border = BorderStroke(
                         1.dp,
-                        if (character.isLivingAbroad()) GoldAccent.copy(alpha = 0.35f) else SuccessGreen.copy(alpha = 0.35f)
+                        if (isExpat) TealPrimary.copy(alpha = 0.35f) else SuccessGreen.copy(alpha = 0.35f)
                     )
                 ) {
                     Text(
-                        text = if (character.isLivingAbroad()) "Expat Resident" else "Native Citizen",
+                        text = if (isExpat) "Expatriate Status" else "Native Citizen",
                         style = MaterialTheme.typography.labelSmall,
                         fontWeight = FontWeight.Bold,
-                        color = if (character.isLivingAbroad()) GoldAccent else SuccessGreen,
+                        color = if (isExpat) TealPrimary else SuccessGreen,
                         modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
                     )
                 }
             }
 
+            // Local Flavor preview strip
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
             ) {
                 InfoTag(label = "Commute", value = currentFlavor.commonTransportMode)
                 InfoTag(label = "Hospital", value = currentFlavor.privateHospitalName)
-                InfoTag(label = "Banking", value = currentFlavor.popularMoneyAppOrBank ?: "Banking")
+                InfoTag(label = "Money App", value = currentFlavor.popularMoneyAppOrBank ?: "Banking")
+            }
+
+            // Naturalization progress if living abroad
+            if (character.isLivingAbroad()) {
+                val (served, needed) = relocationEngine.naturalizationProgress(character)
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Text(
+                            text = stringResource(R.string.label_residence_progress, served),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = InkSecondary
+                        )
+                        Text(
+                            text = if (served >= needed) "Eligible for Dual Passport" else "$served / $needed Yrs",
+                            style = MaterialTheme.typography.labelSmall,
+                            fontWeight = FontWeight.Bold,
+                            color = if (served >= needed) SuccessGreen else TealPrimary
+                        )
+                    }
+                    LinearProgressIndicator(
+                        progress = { served.toFloat() / needed.toFloat() },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(6.dp)
+                            .clip(RoundedCornerShape(3.dp)),
+                        color = if (served >= needed) SuccessGreen else TealPrimary,
+                        trackColor = Color(0xFFD5E6E4)
+                    )
+                }
+            }
             }
         }
     }
@@ -388,13 +491,18 @@ private fun InfoTag(label: String, value: String) {
     Surface(
         shape = RoundedCornerShape(8.dp),
         color = CreamBg,
-        border = BorderStroke(1.dp, BorderCardSlate)
+        border = BorderStroke(1.dp, BorderCardSlate),
+        modifier = Modifier.fillMaxWidth(0.333f)
     ) {
-        Column(modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)) {
+        Column(
+            modifier = Modifier.padding(6.dp),
+            verticalArrangement = Arrangement.spacedBy(2.dp)
+        ) {
             Text(
                 text = label,
                 style = MaterialTheme.typography.labelSmall,
-                color = InkTertiary
+                color = InkTertiary,
+                maxLines = 1
             )
             Text(
                 text = value,
@@ -411,17 +519,26 @@ private fun InfoTag(label: String, value: String) {
 private fun NativeCitizenDossierCard(currentCountry: Country) {
     Card(
         shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = PaperWhite),
-        border = BorderStroke(1.dp, BorderCardSlate),
+        colors = CardDefaults.cardColors(containerColor = CardMintBg),
+        border = BorderStroke(1.dp, CardMintBorder),
         modifier = Modifier.fillMaxWidth()
     ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(20.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
+        Box(modifier = Modifier.fillMaxWidth()) {
+            FadingCardArtwork(
+                drawableName = "img_achievement_worldly",
+                modifier = Modifier
+                    .align(Alignment.TopEnd)
+                    .size(width = 112.dp, height = 84.dp),
+                maxAlpha = 0.20f,
+                scale = 1.12f
+            )
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(20.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
             Box(
                 modifier = Modifier
                     .size(44.dp)
@@ -448,6 +565,7 @@ private fun NativeCitizenDossierCard(currentCountry: Country) {
                 color = InkSecondary,
                 textAlign = androidx.compose.ui.text.style.TextAlign.Center
             )
+            }
         }
     }
 }
@@ -462,8 +580,8 @@ private fun VisaRenewalActionCard(
 ) {
     Card(
         shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = PaperWhite),
-        border = BorderStroke(1.dp, BorderCardSlate),
+        colors = CardDefaults.cardColors(containerColor = CardHoneyBg),
+        border = BorderStroke(1.dp, CardHoneyBorder),
         modifier = Modifier.fillMaxWidth()
     ) {
         Column(
@@ -539,52 +657,90 @@ private fun CitizenshipApplicationCard(
     canApply: Boolean,
     fee: Int,
     canAfford: Boolean,
+    relocationEngine: RelocationEngine,
     onApply: () -> Unit
 ) {
+    val remainingYears = relocationEngine.yearsUntilNaturalization(character)
+
     Card(
         shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = PaperWhite),
-        border = BorderStroke(1.dp, BorderCardSlate),
+        colors = CardDefaults.cardColors(containerColor = CardAzureBg),
+        border = BorderStroke(1.dp, CardAzureBorder),
         modifier = Modifier.fillMaxWidth()
     ) {
-        Column(
-            modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp)
-        ) {
-            Text(
-                text = "Dual Citizenship Naturalization",
-                style = MaterialTheme.typography.bodyMedium,
-                fontWeight = FontWeight.Bold,
-                color = InkPrimary
+        Box(modifier = Modifier.fillMaxWidth()) {
+            FadingCardArtwork(
+                drawableName = "img_onboarding_world",
+                modifier = Modifier
+                    .align(Alignment.TopEnd)
+                    .size(width = 110.dp, height = 84.dp),
+                maxAlpha = 0.18f,
+                scale = 1.12f
             )
-            Text(
-                text = if (canApply) {
-                    stringResource(R.string.immigration_citizenship_desc, formatMoney(fee, character.countryCode))
-                } else {
-                    stringResource(
-                        R.string.immigration_citizenship_locked,
-                        RelocationEngine.NATURALIZATION_YEARS,
-                        character.yearsInCurrentCountry
+            Column(
+                modifier = Modifier.padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Column {
+                    Text(
+                        text = "Dual Citizenship Naturalization",
+                        style = MaterialTheme.typography.bodyMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = InkPrimary
                     )
-                },
-                style = MaterialTheme.typography.bodySmall,
-                color = InkSecondary
-            )
+                    Text(
+                        text = if (canApply) {
+                            stringResource(R.string.label_naturalization_ready)
+                        } else {
+                            stringResource(R.string.label_naturalization_needed, remainingYears)
+                        },
+                        style = MaterialTheme.typography.bodySmall,
+                        color = if (canApply) SuccessGreen else InkSecondary
+                    )
+                }
+
+                Surface(
+                    shape = RoundedCornerShape(8.dp),
+                    color = if (canApply) SuccessGreen.copy(alpha = 0.12f) else CreamBg,
+                    border = BorderStroke(1.dp, if (canApply) SuccessGreen.copy(alpha = 0.35f) else BorderCardSlate)
+                ) {
+                    Text(
+                        text = if (canApply) "Eligible" else "Residency Locked",
+                        style = MaterialTheme.typography.labelSmall,
+                        fontWeight = FontWeight.Bold,
+                        color = if (canApply) SuccessGreen else InkTertiary,
+                        modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                    )
+                }
+            }
 
             if (canApply) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.End
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
+                    Text(
+                        text = "Exam Fee: ${formatMoney(fee, character.countryCode)}",
+                        style = MaterialTheme.typography.labelSmall,
+                        fontWeight = FontWeight.SemiBold,
+                        color = if (canAfford) TealPrimary else CoralNegative
+                    )
                     Button(
                         onClick = onApply,
                         enabled = canAfford,
                         shape = RoundedCornerShape(8.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = TealPrimary)
+                        colors = ButtonDefaults.buttonColors(containerColor = SuccessGreen)
                     ) {
-                        Text(stringResource(R.string.btn_apply_citizenship), fontWeight = FontWeight.Bold)
+                        Text("Sit Exam", fontWeight = FontWeight.Bold)
                     }
                 }
+            }
             }
         }
     }
@@ -593,14 +749,14 @@ private fun CitizenshipApplicationCard(
 @Composable
 private fun DrivingTestActionCard(
     fee: Int,
-    countryCode: String,
+    country: Country,
     canAfford: Boolean,
     onTakeTest: () -> Unit
 ) {
     Card(
         shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = PaperWhite),
-        border = BorderStroke(1.dp, BorderCardSlate),
+        colors = CardDefaults.cardColors(containerColor = CardHoneyBg),
+        border = BorderStroke(1.dp, CardHoneyBorder),
         modifier = Modifier.fillMaxWidth()
     ) {
         Row(
@@ -627,13 +783,13 @@ private fun DrivingTestActionCard(
 
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = stringResource(R.string.btn_take_driving_test),
+                    text = stringResource(R.string.label_driving_exam_title),
                     style = MaterialTheme.typography.bodyMedium,
                     fontWeight = FontWeight.Bold,
                     color = InkPrimary
                 )
                 Text(
-                    text = "Test Fee: ${formatMoney(fee, countryCode)}",
+                    text = "Test Fee: ${formatMoney(fee, country.code)}",
                     style = MaterialTheme.typography.bodySmall,
                     color = if (canAfford) TealPrimary else CoralNegative
                 )
@@ -653,6 +809,71 @@ private fun DrivingTestActionCard(
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
+private fun PassportStampsCard(character: Character) {
+    val historyCountries = remember(character.relocationHistory, character.birthCountryCode) {
+        (listOf(character.birthCountryCode) + character.relocationHistory).distinct()
+    }
+
+    Card(
+        shape = RoundedCornerShape(16.dp),
+        colors = CardDefaults.cardColors(containerColor = CardAzureBg),
+        border = BorderStroke(1.dp, CardAzureBorder),
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Box(modifier = Modifier.fillMaxWidth()) {
+            FadingCardArtwork(
+                drawableName = "img_onboarding_world",
+                modifier = Modifier
+                    .align(Alignment.TopEnd)
+                    .size(width = 110.dp, height = 84.dp),
+                maxAlpha = 0.18f,
+                scale = 1.12f
+            )
+            Column(
+                modifier = Modifier.padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+            Text(
+                text = stringResource(R.string.label_passport_stamps),
+                style = MaterialTheme.typography.bodyMedium,
+                fontWeight = FontWeight.Bold,
+                color = InkPrimary
+            )
+
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                historyCountries.forEach { code ->
+                    val country = CountryCatalog.getCountry(code)
+                    Surface(
+                        shape = RoundedCornerShape(8.dp),
+                        color = CreamBg,
+                        border = BorderStroke(1.dp, BorderCardSlate)
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
+                            CountryFlag(countryCode = code, size = 16.dp)
+                            Text(
+                                text = country.displayName,
+                                style = MaterialTheme.typography.labelSmall,
+                                fontWeight = FontWeight.SemiBold,
+                                color = InkPrimary
+                            )
+                        }
+                    }
+                }
+            }
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
 private fun DestinationCountryCard(
     character: Character,
     destination: Country,
@@ -661,18 +882,28 @@ private fun DestinationCountryCard(
     canAfford: Boolean,
     holdsPassport: Boolean,
     convertedCash: Int,
+    pppRate: String,
     onSelect: () -> Unit
 ) {
     Card(
         shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = PaperWhite),
-        border = BorderStroke(1.dp, BorderCardSlate),
+        colors = CardDefaults.cardColors(containerColor = CardTealBg),
+        border = BorderStroke(1.dp, CardTealBorder),
         modifier = Modifier.fillMaxWidth()
     ) {
-        Column(
-            modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
+        Box(modifier = Modifier.fillMaxWidth()) {
+            FadingCardArtwork(
+                drawableName = "img_onboarding_world",
+                modifier = Modifier
+                    .align(Alignment.TopEnd)
+                    .size(width = 128.dp, height = 96.dp),
+                maxAlpha = 0.22f,
+                scale = 1.15f
+            )
+            Column(
+                modifier = Modifier.padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -682,19 +913,7 @@ private fun DestinationCountryCard(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
-                    Surface(
-                        shape = RoundedCornerShape(8.dp),
-                        color = TealPrimary.copy(alpha = 0.12f),
-                        border = BorderStroke(1.dp, TealPrimary.copy(alpha = 0.35f))
-                    ) {
-                        Text(
-                            text = destination.code,
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold,
-                            color = TealPrimary,
-                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
-                        )
-                    }
+                    CountryFlag(countryCode = destination.code, size = 32.dp)
 
                     Column {
                         Text(
@@ -729,7 +948,7 @@ private fun DestinationCountryCard(
                 }
             }
 
-            // Authentic Flavor pills
+            // Authentic Flavor Highlights
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(6.dp)
@@ -739,7 +958,7 @@ private fun DestinationCountryCard(
                 InfoTag(label = "Money App", value = flavor.popularMoneyAppOrBank ?: "Banking")
             }
 
-            // PPP Cash Conversion & Logistics
+            // PPP Cash Conversion & Logistics Strip
             Surface(
                 shape = RoundedCornerShape(10.dp),
                 color = CreamBg.copy(alpha = 0.5f),
@@ -764,6 +983,11 @@ private fun DestinationCountryCard(
                             fontWeight = FontWeight.Bold,
                             color = TealPrimary
                         )
+                        Text(
+                            text = pppRate,
+                            style = MaterialTheme.typography.labelSmall,
+                            color = InkTertiary
+                        )
                     }
 
                     Button(
@@ -771,7 +995,7 @@ private fun DestinationCountryCard(
                         enabled = canAfford,
                         shape = RoundedCornerShape(8.dp),
                         colors = ButtonDefaults.buttonColors(containerColor = TealPrimary),
-                        contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 12.dp, vertical = 6.dp)
+                        contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 14.dp, vertical = 6.dp)
                     ) {
                         Text(
                             text = "Emigrate",
@@ -780,6 +1004,7 @@ private fun DestinationCountryCard(
                         )
                     }
                 }
+            }
             }
         }
     }

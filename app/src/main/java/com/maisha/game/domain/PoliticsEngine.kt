@@ -4,10 +4,12 @@ package com.maisha.game.domain
 import com.maisha.game.data.EconomyScaler
 import com.maisha.game.data.model.CampaignAgenda
 import com.maisha.game.data.model.Character
+import com.maisha.game.data.model.EconomicClimate
 import com.maisha.game.data.model.EventChoice
 import com.maisha.game.data.model.LifeEvent
 import com.maisha.game.data.model.PoliticalOffice
 import com.maisha.game.data.model.PoliticalState
+import com.maisha.game.data.model.TaxPolicyType
 import com.maisha.game.util.clampStat
 import com.maisha.game.util.formatMoney
 import javax.inject.Inject
@@ -387,10 +389,38 @@ class PoliticsEngine @Inject constructor(
             )
 
         val drift = Random.nextInt(APPROVAL_DRIFT_MIN, APPROVAL_DRIFT_MAX + 1)
+        val economicShift = when (character.economicState.climate) {
+            EconomicClimate.BOOM -> 4
+            EconomicClimate.STEADY -> 0
+            EconomicClimate.INFLATION_SURGE -> -3
+            EconomicClimate.RECESSION -> -5
+        }
+        val standingShift = when {
+            character.socialEcosystem.communityStandingScore >= 70 -> 2
+            character.socialEcosystem.communityStandingScore < 30 -> -2
+            else -> 0
+        }
+        var extraScandal = 0
+        if (character.businesses.isNotEmpty() && character.politics.activeTaxPolicy == TaxPolicyType.TAX_CUTS) {
+            extraScandal += 5
+        }
+        if ((character.doubleLife.activeSecret?.exposureRisk ?: 0) >= 50) {
+            extraScandal += 6
+        }
         val scandalPenalty = (character.politics.scandalHeat / 10)
-        val newApproval = (character.politics.approvalRating + drift - scandalPenalty).coerceIn(0, 100)
+        val newApproval = (character.politics.approvalRating + drift + economicShift + standingShift - scandalPenalty)
+            .coerceIn(0, 100)
         val newYearsInOffice = character.politics.yearsInOffice + 1
         val newTermYearsLeft = (character.politics.termYearsLeft - 1).coerceAtLeast(0)
+        val updatedScandalHeat = (character.politics.scandalHeat + extraScandal - 5).coerceIn(0, 100)
+
+        var log = character.eventLog
+        if (extraScandal > 0 && updatedScandalHeat > character.politics.scandalHeat) {
+            log = EventLogCap.prepend(
+                log,
+                "Press scrutiny grew over potential conflicts of interest while you hold public office (+$extraScandal Scandal Heat)."
+            )
+        }
 
         var updated = character.copy(
             politics = character.politics.copy(
@@ -399,8 +429,9 @@ class PoliticsEngine @Inject constructor(
                 termYearsLeft = newTermYearsLeft,
                 campaignedThisYear = false,
                 politicalActionDoneThisYear = false,
-                scandalHeat = (character.politics.scandalHeat - 5).coerceAtLeast(0)
-            )
+                scandalHeat = updatedScandalHeat
+            ),
+            eventLog = log
         )
 
         // Impeachment check if public approval collapses

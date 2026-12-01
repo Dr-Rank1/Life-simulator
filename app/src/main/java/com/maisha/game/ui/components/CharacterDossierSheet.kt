@@ -96,7 +96,7 @@ fun CharacterDossierSheet(
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
-        containerColor = PaperWhite,
+        containerColor = com.maisha.game.ui.theme.PaperWhite,
         shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp)
     ) {
         Column(
@@ -425,8 +425,8 @@ private fun DossierSectionCard(
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = Color(0xFFF8FAFC)),
-        border = androidx.compose.foundation.BorderStroke(1.dp, BorderCardSlate)
+        colors = CardDefaults.cardColors(containerColor = com.maisha.game.ui.theme.CardAzureBg),
+        border = androidx.compose.foundation.BorderStroke(1.dp, com.maisha.game.ui.theme.CardAzureBorder)
     ) {
         Column(
             modifier = Modifier.padding(14.dp),

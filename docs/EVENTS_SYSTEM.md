@@ -27,7 +27,7 @@ flowchart TD
 
 ---
 
-## 2. Event Pack Inventory (19 JSON Files, 551 Total Events)
+## 2. Event Pack Inventory (19 JSON Files, 613 Total Events)
 
 All narrative event packs reside in `app/src/main/assets/data/events/`:
 
@@ -35,23 +35,23 @@ All narrative event packs reside in `app/src/main/assets/data/events/`:
 |---|---|:---:|:---:|---|
 | `starter_events.json` | Newborn, infant, and toddler moments | 28 | 0–5 | Baby milestones, parenting interactions |
 | `education_events.json` | School life, exam preparations, homework dilemmas | 35 | 6–22 | `education`, `study_effort` |
-| `school_life_events.json` | Classmate secrets, crushes, bullies, clubs, exam crams, yearbook farewells | 18 | 6–18 | `education`, classmates roster interactions |
-| `career_events.json` | Workplace dilemmas, promotions, office politics | 39 | 18–70 | `career`, `requires_job`, `work_effort` |
+| `school_life_events.json` | Classmate secrets, study circles, cultural days, rockets, exam walks, relays | 24 | 6–18 | `education`, classmates roster interactions |
+| `career_events.json` | Workplace dilemmas, hackathons, whistleblower audits, exchange residencies, union pacts | 45 | 18–70 | `career`, `requires_job`, `work_effort` |
 | `wave4_workplace_events.json` | Advanced corporate politics, PIPs, boss interactions | 8 | 18–65 | `requires_job`, corporate tracks |
 | `wave4_side_hustle_events.json`| Freelancing, streaming, craft businesses | 7 | 14–60 | Side hustle management |
 | `wave4_hobbies_events.json` | Creative pursuits, sports, gaming, outdoor activities | 7 | 8–80 | Leisure & hobbies |
-| `relationship_events.json` | Family dynamics, dating dilemmas, marriage choices | 41 | 13–80 | `relationship`, `requires_spouse`, `requires_child` |
+| `relationship_events.json` | Family pilgrimages, botanical picnics, ancestral proverbs, sibling ventures, golden banquets | 47 | 13–90 | `relationship`, `requires_spouse`, `requires_child`, `requires_parent` |
 | `wave4_love_sex_events.json` | Intimate romance, relationship tests, proposals | 7 | 16–70 | `requires_spouse`, `requires_partner` |
 | `wave4_children_events.json` | Parenting dilemmas, child milestones, family drama | 8 | 18–80 | `requires_child` |
-| `finance_events.json` | Money windfalls, cooperative SACCO/Chama dividends, route syndicates, family emergency remittances, sovereign bonds | 45 | 18–85 | `finance`, wealth thresholds |
-| `crime_events.json` | Street crime encounters, pickpocket standoffs, neighborhood watch, counterfeit app alerts, anonymous drops | 17 | 14–65 | `crime`, law enforcement encounters |
+| `finance_events.json` | Money windfalls, rotating credit payouts, green bonds, artisan credit, land syndicates, digital savings vaults | 51 | 18–85 | `finance`, wealth thresholds |
+| `crime_events.json` | Street crime encounters, counterfeit transit passes, phishing alerts, pickpocket chases, wildlife trafficking | 22 | 14–70 | `crime`, law enforcement encounters |
 | `wave4_crime_events.json` | Underworld syndicates, heist planning, prison life | 7 | 16–70 | `crime`, `incarcerated` |
 | `midlife_events.json` | Midlife crises, career shifts, health warnings | 25 | 35–65 | Mature adulthood dilemmas |
 | `general_events.json` | Broad cross-cutting life moments (largest pool) | 146 | 6–90 | Universal human experiences |
 | `holiday_events.json` | Country holiday celebrations, homecomings, midnight vigils, charity drives | 19 | 4–90 | `holiday`, holiday cooldowns |
 | `wave3_events.json` | Specialized medical, legal, and lifestyle dilemmas | 15 | 18–80 | Wave 3 system integrations |
-| `narrative_arcs_events.json` | Cohesive multi-year narrative story arcs and country-authentic life stage milestones | 46 | 5–95 | `one_time`, `requires_event_<id>`, `requires_flag_<flag>`, `education`, `requires_job`, `holiday` |
-| `wildcard_twists_events.json` | Bizarre inheritances, safe deposit boxes, viral street food, shortwave distress, urban beekeeping, fate forks | 33 | 8–95 | `one_time`, `requires_event_<id>`, `requires_flag_<flag>`, `education`, `holiday` |
+| `narrative_arcs_events.json` | Cohesive multi-year narrative story arcs and country-authentic life stage milestones | 67 | 5–95 | `one_time`, `requires_event_<id>`, `requires_flag_<flag>`, `education`, `requires_job`, `holiday` |
+| `wildcard_twists_events.json` | Bizarre inheritances, vintage scooters, raptor rescues, seed vaults, submarines, geodes, street murals | 45 | 8–95 | `one_time`, `requires_event_<id>`, `requires_flag_<flag>`, `education`, `holiday` |
 
 ---
 
@@ -208,7 +208,35 @@ The narrative engine features cohesive 2- and 3-step storyline arcs and conseque
 6. **Civic Solar Microgrid & Energy Democracy (`arc_civic_green_energy_1..3`):**
    - Crowdfunding a rooftop neighborhood solar array on {moneyApp} during grid blackouts.
    - Expanding to power local streetlights and clinics, and advising national renewable energy commissions.
-7. **Wildcard Mystery Safes, Street Food & Curiosities (`wildcard_twists_events.json`):**
-   - Dormant bank safe deposit boxes containing vintage gold sovereigns and historic surveys (`twist_mystery_safe_deposit_1..2`).
-   - Viral street food recipes recorded during {holidayName} scaling into boutique kiosk franchises (`twist_viral_holiday_street_food_1..2`).
-   - Unchecked lottery tickets found in {transportMode} seat cushions, amateur shortwave distress relays, and rooftop urban beekeeping.
+7. **Student Press Leaks & Open-Source Integrity (`arc_student_paper_1..3`):**
+   - Uncovering misallocated school activity fund receipts on the morning {transportMode}.
+   - Publishing the leaked audit in the independent student gazette (`published_student_leak`) and winning a national press symposium fellowship while revising for {secondaryExam}.
+   - Leading an open-source civic reporting lab or endowing a youth journalism scholarship via {moneyApp}.
+8. **Cross-City Transit Romance & Public Art Legacy (`arc_rail_romance_1..3`):**
+   - Striking up an electric connection with an artist sketching on the long-distance {transportMode} during {holidayName}.
+   - Navigating weekend commutes, leasing a shared urban studio (`transit_romance_committed`), and managing savings on {moneyApp}.
+   - Celebrating a tenth-anniversary station mural unveiling and endowing a community youth art studio.
+9. **Ancestral Well & Agro-Solar Cooperative (`arc_ancestral_well_1..3`):**
+   - Mobilizing family funds on {moneyApp} to drill a deep solar-powered borehole during severe rural drought (`sponsored_ancestral_well`).
+   - Transporting surplus organic vegetables by {transportMode} to city markets and piping clean water free to primary schools during {primaryExam}.
+   - Transforming the venture into a nationally recognized agro-ecological training center.
+10. **Open Transit Automation & Statutory Mobility Standard (`arc_tech_automation_1..3`):**
+    - Writing an open vehicle dispatch and traffic synchronization algorithm for daily {transportMode} operators (`authored_transit_engine`).
+    - Defending open-source code rights in court against corporate litigation with pro-bono digital civil liberties lawyers (`defended_open_transit`).
+    - Standardizing the protocol as the official national open-data backbone for metropolitan mobility.
+11. **Counterfeit Bond Sting to Forensic Anti-Fraud Leadership (`arc_counterfeit_syndicate_1..3`):**
+    - Handed forged government bond coupons near the transit terminal to cash on {moneyApp}; alerting financial detectives (`whistleblew_counterfeit_ring`).
+    - Standing firm on the witness stand against syndicate intimidation under federal protection (`testified_court_syndicate`).
+    - Directing nationwide anti-fraud training for banking alliances and engineering cryptographic bond validation protocols.
+12. **High-Altitude Marathon to Mountain Ultramarathon (`arc_marathon_journey_1..3`):**
+    - Training along the {transportMode} highway for the national marathon held during {holidayName} (`marathon_devotee`).
+    - Conquering high-altitude alpine trails, coaching youth runners preparing for {secondaryExam} athletics trials, and competing in an 80km ultramarathon (`ultramarathon_athlete`).
+    - Crossing the alpine summit finish line, partnering with sports foundations, and building community running tracks.
+13. **Heritage Craft Workshop to Global Living Treasure (`arc_artisan_guild_1..3`):**
+    - Rescuing a historical master woodcarving shop facing eviction near the {transportMode} depot (`partnered_artisan_shop`).
+    - Fulfilling an international eco-resort commission and organizing twenty neighborhood youth into an accredited guild (`accredited_craft_guild`).
+    - Achieving recognition as a Living Cultural Heritage Treasure, establishing an endowed design academy, and touring global museums.
+14. **Wildcard Curiosities, Twists & Rescues (`wildcard_twists_events.json`):**
+    - Dormant bank safe deposit boxes containing vintage gold sovereigns and historic surveys (`twist_mystery_safe_deposit_1..2`).
+    - Viral street food recipes recorded during {holidayName} scaling into boutique kiosk franchises (`twist_viral_holiday_street_food_1..2`).
+    - Vintage two-stroke scooter restorations (`twist_vintage_scooter_restoration`), injured balcony raptor rehabilitation (`twist_injured_hawk_balcony`), transit blitz chess hustles (`twist_plaza_chess_grandmaster_hustle`), 80-year-old heirloom crop seed vaults (`twist_ancestral_heirloom_seed_vault`), homemade river submersibles (`twist_backyard_submersible_river_run`), creek crystal geodes (`twist_rare_geode_creek_discovery`), lost commuter wallet rescues (`twist_lost_commuter_wallet_good_samaritan`), neighborhood artisan sourdough chains (`twist_artisan_sourdough_neighborhood_exchange`), underpass civic murals (`twist_underpass_mural_crowdfund`), and brass rooftop telescopes (`twist_brass_telescope_lunar_eclipse`).

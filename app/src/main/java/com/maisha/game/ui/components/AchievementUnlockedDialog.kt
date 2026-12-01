@@ -12,8 +12,10 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.slideOutVertically
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -51,13 +53,19 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.maisha.game.R
 import com.maisha.game.data.model.Achievement
+import com.maisha.game.data.model.AchievementCategory
 import com.maisha.game.feedback.HapticType
 import com.maisha.game.ui.feedback.LocalFeedbackManager
-import com.maisha.game.data.IllustrationCatalog
-import com.maisha.game.ui.components.IllustrationImage
+import com.maisha.game.ui.theme.AppIcons
 import com.maisha.game.util.achievementDescription
+import com.maisha.game.ui.theme.CardHoneyBg
+import com.maisha.game.ui.theme.CardHoneyBorder
+import com.maisha.game.ui.theme.EmeraldCash
 import com.maisha.game.ui.theme.GoldAccent
+import com.maisha.game.ui.theme.InkPrimary
+import com.maisha.game.ui.theme.InkSecondary
 import com.maisha.game.ui.theme.TealPrimary
+import com.valentinilk.shimmer.shimmer
 import kotlinx.coroutines.delay
 import kotlin.math.cos
 import kotlin.math.sin
@@ -114,81 +122,96 @@ fun AchievementUnlockedDialog(
                     .padding(horizontal = 16.dp),
                 shape = RoundedCornerShape(20.dp),
                 colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.surface
+                    containerColor = CardHoneyBg
                 ),
+                border = BorderStroke(1.5.dp, CardHoneyBorder),
                 elevation = CardDefaults.cardElevation(defaultElevation = 8.dp)
             ) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(20.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(12.dp),
-                        verticalAlignment = Alignment.CenterVertically
+                Box(modifier = Modifier.fillMaxWidth()) {
+                    FadingCardArtwork(
+                        drawableName = "img_empty_achievements",
+                        modifier = Modifier
+                            .align(Alignment.TopEnd)
+                            .size(width = 128.dp, height = 104.dp),
+                        maxAlpha = 0.25f,
+                        scale = 1.15f
+                    )
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(20.dp),
+                        verticalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
-                        Box(
-                            modifier = Modifier.size(56.dp),
-                            contentAlignment = Alignment.Center
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(12.dp),
+                            verticalAlignment = Alignment.CenterVertically
                         ) {
-                            AchievementSparkleBurst(modifier = Modifier.size(56.dp))
                             Box(
-                                modifier = Modifier
-                                    .size(44.dp)
-                                    .background(
-                                        color = GoldAccent.copy(alpha = 0.2f),
-                                        shape = RoundedCornerShape(12.dp)
-                                    ),
+                                modifier = Modifier.size(56.dp),
                                 contentAlignment = Alignment.Center
                             ) {
-                                IllustrationImage(
-                                    ref = IllustrationCatalog.getIllustrationForAchievementCategory(
-                                        achievement.category
-                                    ),
-                                    size = 36.dp
+                                AchievementSparkleBurst(modifier = Modifier.size(56.dp))
+                                Box(
+                                    modifier = Modifier
+                                        .size(44.dp)
+                                        .background(
+                                            color = GoldAccent.copy(alpha = 0.22f),
+                                            shape = RoundedCornerShape(12.dp)
+                                        )
+                                        .border(1.dp, CardHoneyBorder, RoundedCornerShape(12.dp))
+                                        .shimmer(),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Icon(
+                                        imageVector = AppIcons.forAchievementCategory(achievement.category),
+                                        contentDescription = null,
+                                        tint = Color(0xFFB45309),
+                                        modifier = Modifier.size(24.dp)
+                                    )
+                                }
+                            }
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = stringResource(R.string.achievement_unlocked_title),
+                                    style = MaterialTheme.typography.labelMedium,
+                                    fontWeight = FontWeight.Bold,
+                                    color = Color(0xFFB45309)
+                                )
+                                Text(
+                                    text = stringResource(achievement.titleRes),
+                                    style = MaterialTheme.typography.titleMedium,
+                                    fontWeight = FontWeight.Bold,
+                                    color = InkPrimary,
+                                    maxLines = 2
                                 )
                             }
                         }
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(
-                                text = stringResource(R.string.achievement_unlocked_title),
-                                style = MaterialTheme.typography.labelMedium,
-                                color = GoldAccent
+
+                        Text(
+                            text = achievementDescription(context, achievement, countryCode),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = InkSecondary,
+                            textAlign = TextAlign.Start
+                        )
+
+                        Button(
+                            onClick = { pendingDismiss = true },
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(48.dp),
+                            shape = RoundedCornerShape(12.dp),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = EmeraldCash,
+                                contentColor = Color.White
                             )
+                        ) {
                             Text(
-                                text = stringResource(achievement.titleRes),
-                                style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.Bold,
-                                maxLines = 2
+                                text = stringResource(R.string.btn_nice),
+                                style = MaterialTheme.typography.labelLarge,
+                                fontWeight = FontWeight.SemiBold
                             )
                         }
-                    }
-
-                    Text(
-                        text = achievementDescription(context, achievement, countryCode),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        textAlign = TextAlign.Start
-                    )
-
-                    Button(
-                        onClick = { pendingDismiss = true },
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(48.dp),
-                        shape = RoundedCornerShape(12.dp),
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = TealPrimary,
-                            contentColor = MaterialTheme.colorScheme.onPrimary
-                        )
-                    ) {
-                        Text(
-                            text = stringResource(R.string.btn_nice),
-                            style = MaterialTheme.typography.labelLarge,
-                            fontWeight = FontWeight.SemiBold
-                        )
                     }
                 }
             }

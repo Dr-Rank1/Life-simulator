@@ -11,6 +11,7 @@ enum class RelationType {
     SIBLING,
     SPOUSE,
     CHILD,
+    GRANDCHILD,
     FRIEND,
     BEST_FRIEND,
     ENEMY

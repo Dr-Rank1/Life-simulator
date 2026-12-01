@@ -1334,6 +1334,105 @@
     <string name="archetype_everyday">The Everyday Life</string>
     <string name="leisure_museum_title">Visit Museum</string>
     <string name="leisure_museum_desc">Explore art, history, and science.</string>
-    <string name="leisure_effect_museum">Small boost to smarts and happiness.</string>
-    <string name="msg_leisure_museum">You visited a museum and saw %1$s.</string>
+    <string name="leisure_effect_museum">Huongeza akili na furaha kidogo.</string>
+    <string name="msg_leisure_museum">Ulitembelea jumba la makumbusho na kuona %1$s.</string>
+
+    <!-- Plurals added for grammar accuracy -->
+    <plurals name="untreated_conditions_count">
+        <item quantity="one">Hali %d isiyotibiwa</item>
+        <item quantity="other">Hali %d zisizotibiwa</item>
+    </plurals>
+    <plurals name="eligible_jobs_count">
+        <item quantity="one">Kazi %d inayofaa</item>
+        <item quantity="other">Kazi %d zinazofaa</item>
+    </plurals>
+    <plurals name="actions_left_count">
+        <item quantity="one">Hatua %d Imebaki</item>
+        <item quantity="other">Hatua %d Zimebaki</item>
+    </plurals>
+
+    <!-- Life-Stage, Night School & Trade Academy -->
+    <string name="hud_status_infant">Mtoto Mchanga</string>
+    <string name="hud_status_toddler">Mtoto Mdogo</string>
+    <string name="hud_status_student">Mwanafunzi</string>
+    <string name="hud_status_unemployed">Hana Kazi</string>
+    <string name="hud_status_incarcerated">Gerezani</string>
+    <string name="edu_completed_secondary">Amemaliza Sekondari (%1$s)</string>
+    <string name="edu_completed_secondary_no_grade">Amemaliza Shule ya Sekondari</string>
+    <string name="edu_left_primary">Aliondoka baada ya Shule ya Msingi</string>
+    <string name="career_prison_suspended_title">Kazi na Shule Zimesimamishwa</string>
+    <string name="career_prison_suspended_desc">Ajira, masomo, biashara mpya, na kampeni za kisiasa vimesimamishwa ukiwa gerezani.</string>
+    <string name="politics_underage_note">Ofisi ya umma na kampeni hufunguka ukiwa na umri wa miaka %1$d.</string>
+    <string name="family_prison_notice">Kuchumbiana na kuandaa sherehe hakupatikani ukiwa gerezani.</string>
+    <string name="leisure_none_in_category">Hakuna shughuli zinazopatikana katika kundi hili sasa hivi.</string>
+    <string name="section_trade_academy">Masomo ya Jioni na Chuo cha Ufundi</string>
+    <string name="desc_trade_academy">Pata cheti cha sekondari cha watu wazima (GED) au vyeti vya ufundi</string>
+    <string name="badge_ged_available">GED Wazi</string>
+    <string name="adult_ged_title">Cheti cha Sekondari cha Watu Wazima (GED)</string>
+    <string name="adult_ged_desc">Kamilisha diploma ya sekondari ukiwa mtu mzima ili kufungua ajira za sekondari na chuo kikuu.</string>
+    <string name="btn_enroll_ged">Pata Diploma (%1$s)</string>
+    <string name="badge_certified">Ana Cheti</string>
+    <string name="btn_certify_trade">Pata Cheti (%1$s)</string>
+    <string name="msg_adult_edu_done_year">Tayari umekamilisha programu ya chuo mwaka huu.</string>
+    <string name="msg_adult_edu_earned">Tayari una sifa hiyo.</string>
+    <string name="msg_adult_edu_ineligible">Timiza mahitaji ya umri (18+) na hali kwanza.</string>
+    <string name="job_ineligible_trade">Inahitaji cheti cha %1$s</string>
+
+    <!-- Multi-Asset Portfolio, Licenses, Presets & HUD -->
+    <string name="msg_portfolio_rebalanced">Mgawanyo wa uwekezaji umesasishwa!</string>
+    <string name="format_portfolio_sleeves">ETF %1$d%% · Hisa %2$d%% · Hati %3$d%% · Miradi %4$d%%</string>
+    <string name="sleeve_safe_bonds">Hati Salama</string>
+    <string name="sleeve_index_core">Mfuko Mkuu</string>
+    <string name="sleeve_venture_tilt">Mitaji Mipya</string>
+    <string name="section_professional_licenses">Leseni na Bodi za Kitaalamu</string>
+    <string name="desc_professional_licenses">Fanya mitihani ya kufuzu ili kufungua kazi maalum na nyongeza ya 10% ya mshahara</string>
+    <string name="btn_sit_license_exam">Fanya Mtihani</string>
+    <string name="badge_license_earned">Imepatikana</string>
+    <string name="msg_license_already_earned">Tayari una leseni hiyo ya kitaalamu.</string>
+    <string name="msg_license_already_attempted">Tayari ulijaribu mtihani wa leseni mwaka huu.</string>
+    <string name="msg_license_ineligible">Timiza masharti ya umri (21+), akili, au taaluma kwanza.</string>
+    <string name="hud_forecast_net">Salio %1$s/mwaka</string>
+    <string name="hud_action_ready_single">Hatua 1 Imebaki</string>
+    <string name="hud_actions_ready">Hatua %1$d Zimebaki</string>
+    <string name="feed_agenda_quests">Malengo %1$d/%2$d</string>
+    <string name="feed_agenda_weekly">Wiki %1$d/%2$d</string>
+    <string name="section_scenario_preset">Mpangilio wa Maisha</string>
+    <string name="scenario_classic_title">Mwanzo wa Kawaida</string>
+    <string name="scenario_classic_desc">Historia ya kawaida ya familia na uchumi tulivu.</string>
+    <string name="scenario_orphan_title">Yatima Kuanzia Mwanzo</string>
+    <string name="scenario_orphan_desc">Bila msaada wa familia. Jitahidi mwenyewe tangu mwanzo.</string>
+    <string name="scenario_dynasty_title">Nasaba ya Kisiasa</string>
+    <string name="scenario_dynasty_desc">Urithi wa kiraia, mfuko wa familia, na macho ya umma.</string>
+    <string name="scenario_hardcore_title">Uchumi Mgumu</string>
+    <string name="scenario_hardcore_desc">Anza katika mdororo mkali wa uchumi unaopima kila hatua.</string>
+    <string name="scenario_underworld_title">Maisha ya Siri</string>
+    <string name="scenario_underworld_desc">Akili ya mtaani na njia za mkato zenye utata.</string>
+
+    <!-- Revolving Credit, Bankruptcy, Courtroom & Extended Family -->
+    <string name="asset_cat_credit_debt">Mkopo na Msamaha wa Madeni</string>
+    <string name="credit_card_title">Mkopo wa Kadi ya Kibinafsi</string>
+    <string name="credit_limit_apr_format">Kikomo %1$s · Riba %2$d%%</string>
+    <string name="credit_balance_used">Deni: %1$s (%2$d%% limetumika)</string>
+    <string name="credit_borrow_btn">Kopa %1$s</string>
+    <string name="credit_repay_btn">Lipa %1$s</string>
+    <string name="credit_pay_full_btn">Maliza Yote</string>
+    <string name="bankruptcy_banner_active">Urejeshaji wa Mkopo · Miaka %1$d/5</string>
+    <string name="bankruptcy_section_title">Marekebisho ya Kifedha (Kufilisika)</string>
+    <string name="bankruptcy_section_desc">Hufuta madeni yasiyo na dhamana na overdraft ya simu. Magari yasiyo muhimu hurejeshwa na alama ya mkopo huwekwa 340 kwa miaka 5.</string>
+    <string name="btn_declare_bankruptcy">Omba Marekebisho</string>
+    <string name="dialog_bankruptcy_title">Tangaza Kufilisika?</string>
+    <string name="dialog_bankruptcy_body">Madeni ya kadi na overdraft yatafutwa, magari ziada yatarejeshwa, na alama ya mkopo itashuka hadi 340 kwa miaka 5 ya kupona.</string>
+    <string name="msg_credit_limit_exceeded">Kiasi hicho kinazidi kikomo chako cha mkopo.</string>
+    <string name="msg_credit_ineligible">Huduma ya mkopo haipatikani sasa hivi.</string>
+    <string name="label_tactical_stance">Mbinu ya Utetezi Mahakamani</string>
+    <string name="btn_post_bail">Weka Dhamana (%1$s) · +8%% Nafasi</string>
+    <string name="badge_bail_posted">Dhamana Imewekwa (+8% Mahakamani)</string>
+    <string name="badge_no_bail_hold">Hakuna Dhamana (Hatari Kubwa)</string>
+    <string name="court_plea_reduced_exposure">Kikomo cha adhabu ya makubaliano: hadi miaka %1$d</string>
+    <string name="relation_grandchild">Mjukuu</string>
+    <string name="section_grandchildren">Wajukuu</string>
+    <string name="msg_spend_time_grandchild">Ulitumia muda mzuri wa furaha na mjukuu wako %s.</string>
+    <string name="badge_prenup_signed">Ana Mkataba wa Ndoa</string>
+    <string name="badge_prenup_none">Bila Mkataba</string>
+    <string name="will_disinherit_warning">Kumwondoa mwenzi au mtoto mtu mzima kutapunguza uhusiano (-12) na kuleta kinyongo cha urithi.</string>
 </resources>

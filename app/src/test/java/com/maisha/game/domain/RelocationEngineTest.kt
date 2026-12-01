@@ -228,5 +228,30 @@ class RelocationEngineTest {
         assertTrue(moved.eventLog.first().contains("flight and relocation logistics"))
     }
 
+    @Test
+    fun `naturalizationProgress and yearsUntilNaturalization compute accurate milestones`() {
+        val expatEarly = baseCharacter().copy(
+            countryCode = "GB",
+            birthCountryCode = "KE",
+            yearsInCurrentCountry = 2
+        )
+        val (servedEarly, needed) = engine.naturalizationProgress(expatEarly)
+        assertEquals(2, servedEarly)
+        assertEquals(5, needed)
+        assertEquals(3, engine.yearsUntilNaturalization(expatEarly))
+
+        val expatMature = expatEarly.copy(yearsInCurrentCountry = 6)
+        val (servedMature, _) = engine.naturalizationProgress(expatMature)
+        assertEquals(5, servedMature)
+        assertEquals(0, engine.yearsUntilNaturalization(expatMature))
+    }
+
+    @Test
+    fun `pppRateComparison formats valid exchange description`() {
+        val rateDesc = engine.pppRateComparison("KE", "US")
+        assertTrue(rateDesc.contains("KES"))
+        assertTrue(rateDesc.contains("USD"))
+    }
+
     private fun baseCharacter() = TestFixtures.character(age = 22, countryCode = "KE")
 }

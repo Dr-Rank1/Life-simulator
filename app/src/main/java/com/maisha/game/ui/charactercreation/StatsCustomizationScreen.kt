@@ -160,7 +160,7 @@ fun StatsCustomizationScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(PaperWhite)
+            .background(com.maisha.game.ui.theme.CreamBg)
     ) {
         Column(
             modifier = Modifier
@@ -234,8 +234,8 @@ fun StatsCustomizationScreen(
                         colors = FilterChipDefaults.filterChipColors(
                             selectedContainerColor = GoldAccent.copy(alpha = 0.25f),
                             selectedLabelColor = InkPrimary,
-                            containerColor = PaperWhite,
-                            labelColor = InkPrimary.copy(alpha = 0.75f)
+                            containerColor = com.maisha.game.ui.theme.CardHoneyBg,
+                            labelColor = InkPrimary.copy(alpha = 0.8f)
                         ),
                         border = FilterChipDefaults.filterChipBorder(
                             enabled = true,
@@ -260,8 +260,8 @@ fun StatsCustomizationScreen(
                     colors = FilterChipDefaults.filterChipColors(
                         selectedContainerColor = TealPrimary.copy(alpha = 0.15f),
                         selectedLabelColor = InkPrimary,
-                        containerColor = PaperWhite,
-                        labelColor = InkPrimary.copy(alpha = 0.75f)
+                        containerColor = com.maisha.game.ui.theme.CardTealBg,
+                        labelColor = InkPrimary.copy(alpha = 0.8f)
                     ),
                     border = FilterChipDefaults.filterChipBorder(
                         enabled = true,

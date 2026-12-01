@@ -28,6 +28,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -80,8 +81,8 @@ fun RoutineDilemmaDialog(
                 .fillMaxWidth(0.92f)
                 .padding(vertical = 16.dp),
             shape = RoundedCornerShape(20.dp),
-            colors = CardDefaults.cardColors(containerColor = PaperWhite),
-            border = BorderStroke(1.5.dp, categoryColor.copy(alpha = 0.4f)),
+            colors = CardDefaults.cardColors(containerColor = lerp(PaperWhite, categoryColor, 0.05f)),
+            border = BorderStroke(1.5.dp, categoryColor.copy(alpha = 0.45f)),
             elevation = CardDefaults.cardElevation(defaultElevation = 6.dp)
         ) {
             Column(
@@ -142,16 +143,26 @@ fun RoutineDilemmaDialog(
                 Card(
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(12.dp),
-                    colors = CardDefaults.cardColors(containerColor = CreamMuted),
-                    border = BorderStroke(1.dp, BorderCardSlate.copy(alpha = 0.5f))
+                    colors = CardDefaults.cardColors(containerColor = lerp(PaperWhite, categoryColor, 0.11f)),
+                    border = BorderStroke(1.dp, categoryColor.copy(alpha = 0.30f))
                 ) {
-                    Text(
-                        text = interpolatedPrompt,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = InkPrimary,
-                        lineHeight = 20.sp,
-                        modifier = Modifier.padding(14.dp)
-                    )
+                    Box(modifier = Modifier.fillMaxWidth()) {
+                        FadingCardArtwork(
+                            drawableName = CardArtworkCatalog.forActionTopic(dilemma.category.name),
+                            modifier = Modifier
+                                .align(Alignment.CenterEnd)
+                                .size(width = 92.dp, height = 74.dp),
+                            maxAlpha = 0.18f,
+                            scale = 1.1f
+                        )
+                        Text(
+                            text = interpolatedPrompt,
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = InkPrimary,
+                            lineHeight = 20.sp,
+                            modifier = Modifier.padding(14.dp)
+                        )
+                    }
                 }
 
                 Spacer(modifier = Modifier.height(16.dp))
@@ -200,8 +211,8 @@ private fun DilemmaChoiceCard(
             .fillMaxWidth()
             .clickable(onClick = onClick),
         shape = RoundedCornerShape(14.dp),
-        colors = CardDefaults.cardColors(containerColor = PaperWhite),
-        border = BorderStroke(1.dp, BorderCardSlate),
+        colors = CardDefaults.cardColors(containerColor = lerp(PaperWhite, categoryColor, 0.05f)),
+        border = BorderStroke(1.dp, categoryColor.copy(alpha = 0.28f)),
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
     ) {
         Column(

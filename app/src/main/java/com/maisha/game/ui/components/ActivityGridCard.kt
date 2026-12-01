@@ -36,6 +36,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -82,7 +83,8 @@ fun ActivityGridCard(
     questHint: String? = null,
     enabled: Boolean = true,
     onClick: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    artworkName: String = CardArtworkCatalog.forActionTopic(title)
 ) {
     val interactionSource = remember { MutableInteractionSource() }
     val isPressed by interactionSource.collectIsPressedAsState()
@@ -108,17 +110,34 @@ fun ActivityGridCard(
             ),
         shape = RoundedCornerShape(18.dp),
         colors = CardDefaults.cardColors(
-            containerColor = if (enabled) PaperWhite else SlateNavyMuted
+            containerColor = if (enabled) lerp(PaperWhite, iconTint, 0.085f) else SlateNavyMuted
         ),
         elevation = CardDefaults.cardElevation(defaultElevation = if (isPressed) 1.dp else 2.dp),
-        border = BorderStroke(1.dp, if (questHint != null) GoldAccent.copy(alpha = 0.5f) else BorderCardSlate)
+        border = BorderStroke(
+            width = if (questHint != null) 1.5.dp else 1.dp,
+            color = when {
+                questHint != null -> GoldAccent.copy(alpha = 0.65f)
+                enabled -> iconTint.copy(alpha = 0.25f)
+                else -> BorderCardSlate
+            }
+        )
     ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(12.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
+        Box(modifier = Modifier.fillMaxWidth()) {
+            FadingCardArtwork(
+                drawableName = artworkName,
+                maxAlpha = if (enabled) 0.22f else 0.08f,
+                scale = 1.12f,
+                leftFadeEndFraction = 0.42f,
+                modifier = Modifier
+                    .align(Alignment.BottomEnd)
+                    .size(width = 88.dp, height = 74.dp)
+            )
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(12.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
             // Top Row: Medallion & Energy Pips / Badge
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -229,6 +248,7 @@ fun ActivityGridCard(
                     }
                 }
             }
+        }
         }
     }
 }

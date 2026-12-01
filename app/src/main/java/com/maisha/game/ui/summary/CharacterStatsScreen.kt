@@ -1,8 +1,10 @@
 // app/src/main/java/com/maisha/game/ui/summary/CharacterStatsScreen.kt (modified — originally-from label after relocation)
 package com.maisha.game.ui.summary
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -10,6 +12,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -29,6 +32,7 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -44,6 +48,7 @@ import com.maisha.game.data.model.RelationType
 import com.maisha.game.data.model.SchoolStage
 import com.maisha.game.data.model.Stats
 import com.maisha.game.ui.components.ConditionBadge
+import com.maisha.game.ui.components.FadingCardArtwork
 import com.maisha.game.ui.components.MoneyStatRow
 import com.maisha.game.ui.components.PersonCard
 import com.maisha.game.ui.components.RecordBadge
@@ -55,7 +60,13 @@ import com.maisha.game.domain.AncestrySummary
 import com.maisha.game.domain.IntegrationLevel
 import com.maisha.game.domain.integrationLevel
 import com.maisha.game.domain.isExpat
+import com.maisha.game.ui.theme.CardAzureBg
+import com.maisha.game.ui.theme.CardAzureBorder
+import com.maisha.game.ui.theme.CardTealBg
+import com.maisha.game.ui.theme.CardTealBorder
+import com.maisha.game.ui.theme.CreamBg
 import com.maisha.game.ui.theme.GoldAccent
+import com.maisha.game.ui.theme.HeroForestStart
 import com.maisha.game.ui.theme.TealPrimary
 import com.maisha.game.util.formatMoney
 
@@ -71,13 +82,15 @@ fun CharacterStatsScreen(
 ) {
     Scaffold(
         modifier = modifier.fillMaxSize(),
+        containerColor = CreamBg,
         topBar = {
             TopAppBar(
                 title = {
                     Text(
                         text = stringResource(R.string.screen_full_life),
                         maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
+                        overflow = TextOverflow.Ellipsis,
+                        fontWeight = FontWeight.Bold
                     )
                 },
                 navigationIcon = {
@@ -89,8 +102,9 @@ fun CharacterStatsScreen(
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.surface,
-                    titleContentColor = MaterialTheme.colorScheme.onSurface
+                    containerColor = HeroForestStart,
+                    titleContentColor = Color.White,
+                    navigationIconContentColor = Color.White
                 )
             )
         }
@@ -196,7 +210,7 @@ fun CharacterStatsScreen(
                 item {
                     SectionTitle(title = stringResource(R.string.label_family))
                 }
-                itemsIndexed(character.family, key = { _, person -> person.id }) { _, person ->
+                itemsIndexed(character.family, key = { idx, person -> "${person.id}_$idx" }) { _, person ->
                     PersonCard(
                         person = person,
                         relationLabel = relationLabel(person),
@@ -271,76 +285,97 @@ private fun CurrentLifeHeader(character: Character) {
         Gender.FEMALE -> stringResource(R.string.gender_female)
     }
 
-    Column(
+    Card(
         modifier = Modifier.fillMaxWidth(),
-        horizontalAlignment = Alignment.CenterHorizontally
+        shape = RoundedCornerShape(18.dp),
+        colors = CardDefaults.cardColors(containerColor = CardTealBg),
+        border = BorderStroke(1.dp, CardTealBorder),
+        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
     ) {
-        com.maisha.game.ui.components.PersonAvatar(
-            avatarConfig = character.avatarConfig,
-            size = 64,
-            age = character.age,
-            seed = character.name
-        )
-        Spacer(modifier = Modifier.height(10.dp))
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(6.dp)
-        ) {
-            com.maisha.game.ui.components.CountryFlag(countryCode = character.countryCode, size = 20.dp)
-            Text(
-                text = character.name,
-                style = MaterialTheme.typography.headlineSmall,
-                fontWeight = FontWeight.Bold,
-                textAlign = TextAlign.Center,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis
+        Box(modifier = Modifier.fillMaxWidth()) {
+            FadingCardArtwork(
+                drawableName = "img_onboarding_world",
+                maxAlpha = 0.22f,
+                scale = 1.12f,
+                leftFadeEndFraction = 0.45f,
+                modifier = Modifier
+                    .align(Alignment.TopEnd)
+                    .size(width = 160.dp, height = 110.dp)
             )
-        }
-        if (character.hasDrivingLicense) {
-            Spacer(modifier = Modifier.height(6.dp))
-            Card(
-                shape = RoundedCornerShape(8.dp),
-                colors = CardDefaults.cardColors(containerColor = TealPrimary.copy(alpha = 0.2f))
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(16.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                Text(
-                    text = stringResource(R.string.badge_licensed_driver),
-                    style = MaterialTheme.typography.labelMedium,
-                    fontWeight = FontWeight.SemiBold,
-                    color = TealPrimary,
-                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp)
+                com.maisha.game.ui.components.PersonAvatar(
+                    avatarConfig = character.avatarConfig,
+                    size = 64,
+                    age = character.age,
+                    seed = character.name
                 )
+                Spacer(modifier = Modifier.height(10.dp))
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    com.maisha.game.ui.components.CountryFlag(countryCode = character.countryCode, size = 20.dp)
+                    Text(
+                        text = character.name,
+                        style = MaterialTheme.typography.headlineSmall,
+                        fontWeight = FontWeight.Bold,
+                        textAlign = TextAlign.Center,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+                if (character.hasDrivingLicense) {
+                    Spacer(modifier = Modifier.height(6.dp))
+                    Card(
+                        shape = RoundedCornerShape(8.dp),
+                        colors = CardDefaults.cardColors(containerColor = TealPrimary.copy(alpha = 0.2f))
+                    ) {
+                        Text(
+                            text = stringResource(R.string.badge_licensed_driver),
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = FontWeight.SemiBold,
+                            color = TealPrimary,
+                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp)
+                        )
+                    }
+                }
+                if (character.isExpat()) {
+                    ExpatJourneyRow(character = character)
+                    Spacer(modifier = Modifier.height(8.dp))
+                    IntegrationStatusCard(character = character)
+                }
+                Text(
+                    text = stringResource(
+                        R.string.format_character_stats_header,
+                        genderLabel,
+                        character.age,
+                        character.birthYear
+                    ),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis
+                )
+                Spacer(modifier = Modifier.height(8.dp))
+                Card(
+                    shape = RoundedCornerShape(12.dp),
+                    colors = CardDefaults.cardColors(containerColor = TealPrimary)
+                ) {
+                    Text(
+                        text = stringResource(R.string.status_living),
+                        style = MaterialTheme.typography.labelLarge,
+                        fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.onPrimary,
+                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp)
+                    )
+                }
             }
-        }
-        if (character.isExpat()) {
-            ExpatJourneyRow(character = character)
-            Spacer(modifier = Modifier.height(8.dp))
-            IntegrationStatusCard(character = character)
-        }
-        Text(
-            text = stringResource(
-                R.string.format_character_stats_header,
-                genderLabel,
-                character.age,
-                character.birthYear
-            ),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            textAlign = TextAlign.Center,
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis
-        )
-        Spacer(modifier = Modifier.height(8.dp))
-        Card(
-            shape = RoundedCornerShape(12.dp),
-            colors = CardDefaults.cardColors(containerColor = TealPrimary)
-        ) {
-            Text(
-                text = stringResource(R.string.status_living),
-                style = MaterialTheme.typography.labelLarge,
-                fontWeight = FontWeight.SemiBold,
-                color = MaterialTheme.colorScheme.onPrimary,
-                modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp)
-            )
         }
     }
 }
@@ -519,7 +554,8 @@ private fun OverviewSectionCard(character: Character, netWorth: Int) {
             value = EducationFormatter.formatStatus(
                 character.education,
                 resources,
-                character.countryCode
+                character.countryCode,
+                character.age
             )
         )
         if (character.education.gpa > 0f &&
@@ -560,19 +596,31 @@ private fun SectionCard(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(14.dp),
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceVariant
-        )
+            containerColor = CardAzureBg
+        ),
+        border = BorderStroke(1.dp, CardAzureBorder)
     ) {
-        Column(
-            modifier = Modifier.padding(14.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            Text(
-                text = title,
-                style = MaterialTheme.typography.titleSmall,
-                fontWeight = FontWeight.SemiBold
+        Box(modifier = Modifier.fillMaxWidth()) {
+            FadingCardArtwork(
+                drawableName = "img_stat_smarts",
+                maxAlpha = 0.16f,
+                scale = 1.12f,
+                leftFadeEndFraction = 0.45f,
+                modifier = Modifier
+                    .align(Alignment.TopEnd)
+                    .size(width = 120.dp, height = 88.dp)
             )
-            content()
+            Column(
+                modifier = Modifier.padding(14.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.Bold
+                )
+                content()
+            }
         }
     }
 }
@@ -653,6 +701,7 @@ private fun relationLabel(person: Person): String = when (person.relation) {
         stringResource(R.string.relation_partner)
     }
     RelationType.CHILD -> stringResource(R.string.relation_child)
+    RelationType.GRANDCHILD -> stringResource(R.string.relation_grandchild)
     RelationType.FRIEND -> stringResource(R.string.relation_friend)
     RelationType.BEST_FRIEND -> stringResource(R.string.relation_best_friend)
     RelationType.ENEMY -> stringResource(R.string.relation_enemy)

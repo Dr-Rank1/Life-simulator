@@ -3,6 +3,7 @@ package com.maisha.game.ui.components
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -34,8 +35,10 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.maisha.game.R
+import com.maisha.game.data.EconomyScaler
 import com.maisha.game.data.model.CareerTrack
 import com.maisha.game.data.model.Character
 import com.maisha.game.data.model.FameTier
@@ -44,6 +47,11 @@ import com.maisha.game.domain.CareerEngine
 import com.maisha.game.domain.SocialMediaEngine
 import com.maisha.game.ui.theme.AppIcons
 import com.maisha.game.ui.theme.BorderCardSlate
+import com.maisha.game.ui.theme.CardHoneyBg
+import com.maisha.game.ui.theme.CardHoneyBorder
+import com.maisha.game.ui.theme.CardLavenderBg
+import com.maisha.game.ui.theme.CardLavenderBorder
+import com.maisha.game.ui.theme.CardTealBg
 import com.maisha.game.ui.theme.CoralNegative
 import com.maisha.game.ui.theme.CreamBg
 import com.maisha.game.ui.theme.GoldAccent
@@ -54,6 +62,7 @@ import com.maisha.game.ui.theme.PaperWhite
 import com.maisha.game.ui.theme.SuccessGreen
 import com.maisha.game.ui.theme.TealPrimary
 import com.maisha.game.util.formatMoney
+import kotlin.math.roundToInt
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -83,18 +92,27 @@ fun FameSocialMediaBoard(
         modifier = modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        // Section 1: Social Media & Creator Hub
+        // Section 1: Social Media & Creator Progression Hub
         Card(
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(16.dp),
-            colors = CardDefaults.cardColors(containerColor = PaperWhite),
-            border = BorderStroke(1.dp, BorderCardSlate)
+            colors = CardDefaults.cardColors(containerColor = CardHoneyBg),
+            border = BorderStroke(1.dp, CardHoneyBorder)
         ) {
-            Column(
-                modifier = Modifier.padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                // Header with Fame Tier & Follower Count
+            Box(modifier = Modifier.fillMaxWidth()) {
+                FadingCardArtwork(
+                    drawableName = "img_job_media",
+                    modifier = Modifier
+                        .align(Alignment.TopEnd)
+                        .size(width = 128.dp, height = 96.dp),
+                    maxAlpha = 0.22f,
+                    scale = 1.15f
+                )
+                Column(
+                    modifier = Modifier.padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(14.dp)
+                ) {
+                // Header: Fame Tier, Followers & Verified Badge
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
@@ -102,7 +120,8 @@ fun FameSocialMediaBoard(
                 ) {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        modifier = Modifier.weight(1f, fill = false)
                     ) {
                         Box(
                             modifier = Modifier
@@ -119,20 +138,39 @@ fun FameSocialMediaBoard(
                             )
                         }
                         Column {
-                            Text(
-                                text = fameTierLabel(social.fameTier),
-                                style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.Bold,
-                                color = InkPrimary
-                            )
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(6.dp)
+                            ) {
+                                Text(
+                                    text = fameTierLabel(social.fameTier),
+                                    style = MaterialTheme.typography.titleMedium,
+                                    fontWeight = FontWeight.Bold,
+                                    color = InkPrimary
+                                )
+                                if (social.isVerified) {
+                                    Surface(
+                                        shape = RoundedCornerShape(4.dp),
+                                        color = TealPrimary.copy(alpha = 0.15f)
+                                    ) {
+                                        Text(
+                                            text = stringResource(R.string.label_verified_creator),
+                                            style = MaterialTheme.typography.labelSmall,
+                                            fontWeight = FontWeight.Bold,
+                                            color = TealPrimary,
+                                            modifier = Modifier.padding(horizontal = 4.dp, vertical = 1.dp)
+                                        )
+                                    }
+                                }
+                            }
                             Text(
                                 text = if (social.hasAccount) {
-                                    "${social.followers} followers" + if (social.isVerified) " (Verified)" else ""
+                                    stringResource(R.string.format_followers_count, formatFollowerNumber(social.followers))
                                 } else {
-                                    "No Account Yet"
+                                    stringResource(R.string.label_no_social_account)
                                 },
                                 style = MaterialTheme.typography.labelSmall,
-                                color = if (social.isVerified) TealPrimary else InkTertiary
+                                color = InkTertiary
                             )
                         }
                     }
@@ -144,7 +182,7 @@ fun FameSocialMediaBoard(
                         border = BorderStroke(1.dp, BorderCardSlate)
                     ) {
                         Text(
-                            text = "Fame: ${career.fame}%",
+                            text = stringResource(R.string.format_career_fame, career.fame),
                             style = MaterialTheme.typography.labelSmall,
                             fontWeight = FontWeight.Bold,
                             color = TealPrimary,
@@ -154,22 +192,46 @@ fun FameSocialMediaBoard(
                 }
 
                 if (social.hasAccount) {
-                    // Audience Trust & Burnout Gauges
-                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    // 5-Tier Fame Milestone Stepper & Next Tier Progress
+                    FameTierMilestoneStepper(
+                        currentTier = social.fameTier,
+                        followers = social.followers,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+
+                    // Audience Trust & Organic Momentum
+                    val isMomentumActive = social.reputation >= 85 && social.followers >= 1_000
+                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         Row(
                             modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
                         ) {
                             Text(
                                 text = "${stringResource(R.string.label_creator_reputation)}: ${social.reputation}%",
                                 style = MaterialTheme.typography.labelSmall,
                                 color = InkSecondary
                             )
-                            Text(
-                                text = if (social.reputation >= 80) "High Goodwill" else "Polarized",
-                                style = MaterialTheme.typography.labelSmall,
-                                color = InkTertiary
-                            )
+                            if (isMomentumActive) {
+                                Surface(
+                                    shape = RoundedCornerShape(6.dp),
+                                    color = SuccessGreen.copy(alpha = 0.12f)
+                                ) {
+                                    Text(
+                                        text = stringResource(R.string.label_momentum_active),
+                                        style = MaterialTheme.typography.labelSmall,
+                                        fontWeight = FontWeight.Bold,
+                                        color = SuccessGreen,
+                                        modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                                    )
+                                }
+                            } else {
+                                Text(
+                                    text = if (social.reputation >= 60) "High Goodwill" else "Mixed Trust",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = InkTertiary
+                                )
+                            }
                         }
                         LinearProgressIndicator(
                             progress = { social.reputation / 100f },
@@ -181,42 +243,76 @@ fun FameSocialMediaBoard(
                             trackColor = BorderCardSlate
                         )
 
+                        if (isMomentumActive) {
+                            Text(
+                                text = stringResource(R.string.desc_momentum_active),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = SuccessGreen
+                            )
+                        }
+                    }
+
+                    // Burnout Alert Meter & Hazard Zones
+                    val burnout = social.creatorBurnout
+                    val burnoutStatusText = when {
+                        burnout >= 80 -> stringResource(R.string.label_burnout_critical)
+                        burnout >= 50 -> stringResource(R.string.label_burnout_strained)
+                        else -> stringResource(R.string.label_burnout_healthy)
+                    }
+                    val burnoutStatusColor = when {
+                        burnout >= 80 -> CoralNegative
+                        burnout >= 50 -> GoldAccent
+                        else -> TealPrimary
+                    }
+
+                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         Row(
                             modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
                         ) {
                             Text(
-                                text = "${stringResource(R.string.label_creator_burnout)}: ${social.creatorBurnout}%",
+                                text = "${stringResource(R.string.label_creator_burnout)}: $burnout% ($burnoutStatusText)",
                                 style = MaterialTheme.typography.labelSmall,
-                                color = if (social.creatorBurnout >= 75) CoralNegative else InkSecondary
+                                fontWeight = if (burnout >= 80) FontWeight.Bold else FontWeight.Normal,
+                                color = burnoutStatusColor
                             )
                             Text(
-                                text = if (social.creatorBurnout >= 75) "Severe Burnout Risk" else "Healthy",
+                                text = if (burnout >= 80) "Penalty Risk!" else "Normal",
                                 style = MaterialTheme.typography.labelSmall,
-                                color = if (social.creatorBurnout >= 75) CoralNegative else InkTertiary
+                                fontWeight = FontWeight.SemiBold,
+                                color = burnoutStatusColor
                             )
                         }
                         LinearProgressIndicator(
-                            progress = { social.creatorBurnout / 100f },
+                            progress = { burnout / 100f },
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .height(6.dp)
                                 .clip(RoundedCornerShape(3.dp)),
-                            color = if (social.creatorBurnout >= 75) CoralNegative else TealPrimary,
+                            color = burnoutStatusColor,
                             trackColor = BorderCardSlate
                         )
+
+                        if (burnout >= 80) {
+                            Text(
+                                text = stringResource(R.string.desc_burnout_critical),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = CoralNegative
+                            )
+                        }
                     }
 
-                    // Drama Resolution Banner (if active)
+                    // Online Drama Resolution Banner
                     if (social.dramaActive) {
                         Surface(
                             shape = RoundedCornerShape(10.dp),
                             color = CoralNegative.copy(alpha = 0.08f),
-                            border = BorderStroke(1.dp, CoralNegative.copy(alpha = 0.3f)),
+                            border = BorderStroke(1.dp, CoralNegative.copy(alpha = 0.35f)),
                             modifier = Modifier.fillMaxWidth()
                         ) {
                             Column(
-                                modifier = Modifier.padding(10.dp),
+                                modifier = Modifier.padding(12.dp),
                                 verticalArrangement = Arrangement.spacedBy(8.dp)
                             ) {
                                 Text(
@@ -230,7 +326,10 @@ fun FameSocialMediaBoard(
                                     style = MaterialTheme.typography.bodySmall,
                                     color = InkTertiary
                                 )
-                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                ) {
                                     Button(
                                         onClick = { onHandleDrama(true) },
                                         shape = RoundedCornerShape(8.dp),
@@ -250,13 +349,16 @@ fun FameSocialMediaBoard(
                         }
                     }
 
-                    // Creator Actions Flow
+                    // Strategic Creator Actions Flow
+                    val estimatedBrandPayout = estimateBrandPayout(social.followers, social.reputation, countryCode)
+                    val partnerName = brandPartnerNameFor(social.fameTier)
+
                     FlowRow(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                         verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        // Post Content
+                        // 1. Post Viral Update
                         Button(
                             onClick = onPostContent,
                             shape = RoundedCornerShape(10.dp),
@@ -264,10 +366,10 @@ fun FameSocialMediaBoard(
                         ) {
                             Icon(AppIcons.Looks, contentDescription = null, modifier = Modifier.size(16.dp))
                             Spacer(Modifier.width(6.dp))
-                            Text("Post Viral Update")
+                            Text(stringResource(R.string.action_post_viral))
                         }
 
-                        // Brand Deal / Sponsorship
+                        // 2. Brand Sponsorship Deal (if >= 5k followers)
                         if (social.followers >= SocialMediaEngine.SPONSORSHIP_MIN_FOLLOWERS) {
                             OutlinedButton(
                                 onClick = onBrandSponsorship,
@@ -277,11 +379,14 @@ fun FameSocialMediaBoard(
                             ) {
                                 Icon(AppIcons.BrandSponsor, contentDescription = null, tint = GoldAccent, modifier = Modifier.size(16.dp))
                                 Spacer(Modifier.width(6.dp))
-                                Text(stringResource(R.string.btn_brand_sponsorship), color = GoldAccent)
+                                Text(
+                                    text = "${stringResource(R.string.btn_brand_sponsorship)} (${formatMoney(estimatedBrandPayout, countryCode)})",
+                                    color = GoldAccent
+                                )
                             }
                         }
 
-                        // Creator Collaboration
+                        // 3. Creator Collaboration
                         OutlinedButton(
                             onClick = onCreatorCollab,
                             enabled = !social.collabDoneThisYear,
@@ -293,18 +398,19 @@ fun FameSocialMediaBoard(
                             Text(stringResource(R.string.btn_creator_collab), color = TealPrimary)
                         }
 
-                        // Digital Detox
+                        // 4. Digital Detox Retreat
                         OutlinedButton(
                             onClick = onDigitalDetox,
                             enabled = !social.detoxDoneThisYear,
-                            shape = RoundedCornerShape(10.dp)
+                            shape = RoundedCornerShape(10.dp),
+                            border = BorderStroke(1.dp, if (burnout >= 50) GoldAccent else BorderCardSlate)
                         ) {
                             Icon(AppIcons.DigitalDetox, contentDescription = null, modifier = Modifier.size(16.dp))
                             Spacer(Modifier.width(6.dp))
                             Text(stringResource(R.string.btn_digital_detox))
                         }
 
-                        // Monetize Ads
+                        // 5. Monetize Ad Share (if >= 100k followers)
                         if (social.followers >= SocialMediaEngine.MONETIZATION_FOLLOWER_THRESHOLD) {
                             OutlinedButton(
                                 onClick = onMonetizeAds,
@@ -325,37 +431,53 @@ fun FameSocialMediaBoard(
                         shape = RoundedCornerShape(10.dp),
                         colors = ButtonDefaults.buttonColors(containerColor = TealPrimary)
                     ) {
-                        Text("Create Social Media Account")
+                        Icon(AppIcons.Looks, contentDescription = null, modifier = Modifier.size(16.dp))
+                        Spacer(Modifier.width(6.dp))
+                        Text(stringResource(R.string.btn_create_social_account))
                     }
+                }
                 }
             }
         }
 
-        // Section 2: Talent & Track Drills (Athleticism & Music)
+        // Section 2: Talent & Celebrity Tracks (Athleticism & Music)
         Card(
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(16.dp),
-            colors = CardDefaults.cardColors(containerColor = PaperWhite),
-            border = BorderStroke(1.dp, BorderCardSlate)
+            colors = CardDefaults.cardColors(containerColor = CardLavenderBg),
+            border = BorderStroke(1.dp, CardLavenderBorder)
         ) {
-            Column(
-                modifier = Modifier.padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
+            Box(modifier = Modifier.fillMaxWidth()) {
+                FadingCardArtwork(
+                    drawableName = "img_achievement_career",
+                    modifier = Modifier
+                        .align(Alignment.TopEnd)
+                        .size(width = 120.dp, height = 90.dp),
+                    maxAlpha = 0.20f,
+                    scale = 1.12f
+                )
+                Column(
+                    modifier = Modifier.padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(14.dp)
+                ) {
                 Text(
-                    text = "Talent & Celebrity Tracks",
-                    style = MaterialTheme.typography.titleSmall,
+                    text = stringResource(R.string.label_talent_celebrity_tracks),
+                    style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
                     color = InkPrimary
                 )
 
-                // Athleticism Meter
+                // Athleticism Progress Bar
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
-                        Text("Athleticism: ${career.athleticism}%", style = MaterialTheme.typography.labelSmall)
+                        Text(
+                            text = "${stringResource(R.string.label_athleticism)}: ${career.athleticism}%",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = InkSecondary
+                        )
                     }
                     LinearProgressIndicator(
                         progress = { career.athleticism / 100f },
@@ -368,13 +490,17 @@ fun FameSocialMediaBoard(
                     )
                 }
 
-                // Musical Talent Meter
+                // Musical Talent Progress Bar
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
-                        Text("Musical Talent: ${career.musicalTalent}%", style = MaterialTheme.typography.labelSmall)
+                        Text(
+                            text = "${stringResource(R.string.label_musical_talent)}: ${career.musicalTalent}%",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = InkSecondary
+                        )
                     }
                     LinearProgressIndicator(
                         progress = { career.musicalTalent / 100f },
@@ -431,19 +557,20 @@ fun FameSocialMediaBoard(
                     }
                 }
 
-                // Pro Track Progression
+                // Pro Track Progression Card
                 if (career.careerTrack == CareerTrack.PRO_SPORTS || career.careerTrack == CareerTrack.ENTERTAINMENT) {
                     Surface(
-                        shape = RoundedCornerShape(10.dp),
+                        shape = RoundedCornerShape(12.dp),
                         color = CreamBg,
+                        border = BorderStroke(1.dp, BorderCardSlate),
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Row(
-                            modifier = Modifier.padding(10.dp),
+                            modifier = Modifier.padding(12.dp),
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Column {
+                            Column(modifier = Modifier.weight(1f)) {
                                 Text(
                                     text = careerEngine.trackStageLabel(career.careerTrack, career.trackLevel),
                                     style = MaterialTheme.typography.labelMedium,
@@ -451,39 +578,180 @@ fun FameSocialMediaBoard(
                                     color = InkPrimary
                                 )
                                 Text(
-                                    text = "Practice Progress: ${career.trackProgress}/100",
+                                    text = stringResource(R.string.format_practice_progress, career.trackProgress),
                                     style = MaterialTheme.typography.labelSmall,
                                     color = InkTertiary
                                 )
                             }
+                            Spacer(Modifier.width(8.dp))
                             Button(
                                 onClick = onPracticeCareerTrack,
                                 shape = RoundedCornerShape(8.dp),
                                 colors = ButtonDefaults.buttonColors(containerColor = TealPrimary)
                             ) {
-                                Text("Train Track")
+                                Text(stringResource(R.string.btn_train_track))
                             }
                         }
                     }
                 } else if (character.age >= 16) {
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
                         OutlinedButton(
                             onClick = { onStartCareerTrack(CareerTrack.PRO_SPORTS) },
                             shape = RoundedCornerShape(10.dp)
                         ) {
-                            Text("Start Pro Sports")
+                            Text(stringResource(R.string.btn_start_pro_sports))
                         }
                         OutlinedButton(
                             onClick = { onStartCareerTrack(CareerTrack.ENTERTAINMENT) },
                             shape = RoundedCornerShape(10.dp)
                         ) {
-                            Text("Start Entertainment")
+                            Text(stringResource(R.string.btn_start_entertainment))
                         }
                     }
+                }
                 }
             }
         }
     }
+}
+
+/**
+ * Visual 5-Tier Fame Stepper & Follower Target Tracker
+ */
+@Composable
+private fun FameTierMilestoneStepper(
+    currentTier: FameTier,
+    followers: Int,
+    modifier: Modifier = Modifier
+) {
+    val tiers = listOf(
+        FameTier.UNKNOWN to 0,
+        FameTier.LOCAL to SocialMediaEngine.LOCAL_FOLLOWERS,
+        FameTier.REGIONAL to SocialMediaEngine.REGIONAL_FOLLOWERS,
+        FameTier.NATIONAL to SocialMediaEngine.NATIONAL_FOLLOWERS,
+        FameTier.GLOBAL to SocialMediaEngine.GLOBAL_FOLLOWERS
+    )
+    val currentIndex = currentTier.ordinal
+
+    val nextTierPair = tiers.getOrNull(currentIndex + 1)
+
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(12.dp))
+            .background(CreamBg)
+            .padding(vertical = 10.dp, horizontal = 8.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp)
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            tiers.forEachIndexed { index, (tier, _) ->
+                val isCompleted = index < currentIndex
+                val isCurrent = index == currentIndex
+
+                val nodeBg = when {
+                    isCurrent -> GoldAccent
+                    isCompleted -> TealPrimary
+                    else -> BorderCardSlate
+                }
+                val textColor = when {
+                    isCurrent || isCompleted -> PaperWhite
+                    else -> InkTertiary
+                }
+
+                Box(
+                    modifier = Modifier
+                        .size(24.dp)
+                        .clip(CircleShape)
+                        .background(nodeBg)
+                        .then(
+                            if (isCurrent) Modifier.border(2.dp, InkPrimary, CircleShape) else Modifier
+                        ),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        text = "${index + 1}",
+                        style = MaterialTheme.typography.labelSmall,
+                        fontWeight = FontWeight.Bold,
+                        color = textColor
+                    )
+                }
+
+                if (index < tiers.lastIndex) {
+                    Box(
+                        modifier = Modifier
+                            .weight(1f)
+                            .height(3.dp)
+                            .padding(horizontal = 2.dp)
+                            .background(
+                                if (index < currentIndex) TealPrimary else BorderCardSlate
+                            )
+                    )
+                }
+            }
+        }
+
+        // Progress Text to Next Tier
+        if (nextTierPair != null) {
+            val (nextTier, threshold) = nextTierPair
+            val progressShare = (followers.toFloat() / threshold).coerceIn(0f, 1f)
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = stringResource(
+                        R.string.format_next_tier_progress,
+                        formatFollowerNumber(followers),
+                        formatFollowerNumber(threshold),
+                        fameTierLabel(nextTier)
+                    ),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = InkTertiary
+                )
+                Text(
+                    text = "${(progressShare * 100).roundToInt()}%",
+                    style = MaterialTheme.typography.labelSmall,
+                    fontWeight = FontWeight.Bold,
+                    color = GoldAccent
+                )
+            }
+        } else {
+            Text(
+                text = stringResource(R.string.label_max_tier_reached),
+                style = MaterialTheme.typography.labelSmall,
+                fontWeight = FontWeight.Bold,
+                color = GoldAccent
+            )
+        }
+    }
+}
+
+private fun formatFollowerNumber(count: Int): String = when {
+    count >= 1_000_000 -> String.format("%.1fM", count / 1_000_000f)
+    count >= 1_000 -> String.format("%.1fK", count / 1_000f)
+    else -> count.toString()
+}
+
+private fun estimateBrandPayout(followers: Int, reputation: Int, countryCode: String): Int {
+    val f = followers.coerceAtLeast(SocialMediaEngine.SPONSORSHIP_MIN_FOLLOWERS)
+    val repMult = (reputation / 75f).coerceIn(0.6f, 1.5f)
+    val base = (f * 0.15f * repMult).roundToInt()
+    return EconomyScaler.scaleAmount(base.coerceIn(15_000, 5_000_000), countryCode)
+}
+
+private fun brandPartnerNameFor(tier: FameTier): String = when (tier) {
+    FameTier.UNKNOWN, FameTier.LOCAL -> "Local Streetwear Boutique"
+    FameTier.REGIONAL -> "Pulse Energy Drinks"
+    FameTier.NATIONAL -> "Apex Audio Tech"
+    FameTier.GLOBAL -> "Luxe Global Haute Couture"
 }
 
 @Composable

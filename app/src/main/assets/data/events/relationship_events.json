@@ -6,16 +6,22 @@
       "maxAge": 45,
       "text": "You're getting ready for a first date. Your palms are sweaty and you keep changing outfits.",
       "weight": 5,
-      "tags": ["relationship"],
+      "tags": [
+        "relationship"
+      ],
       "choices": [
         {
           "label": "Take a deep breath and go",
-          "statEffects": { "happiness": 5 },
+          "statEffects": {
+            "happiness": 5
+          },
           "resultText": "The date goes fine. You laugh at your own nervousness."
         },
         {
           "label": "Cancel at the last minute",
-          "statEffects": { "happiness": -3 },
+          "statEffects": {
+            "happiness": -3
+          },
           "resultText": "You stay home. Relief mixes with a twinge of regret."
         }
       ]
@@ -26,17 +32,24 @@
       "maxAge": 55,
       "text": "Your partner wants you to meet their parents over Sunday lunch. The table is set and everyone is watching.",
       "weight": 4,
-      "tags": ["relationship", "requires_spouse"],
+      "tags": [
+        "relationship",
+        "requires_spouse"
+      ],
       "choices": [
         {
           "label": "Bring a thoughtful gift",
-          "statEffects": { "happiness": 4 },
+          "statEffects": {
+            "happiness": 4
+          },
           "spouseRelationshipEffect": 8,
           "resultText": "The parents warm up. Your partner squeezes your hand under the table."
         },
         {
           "label": "Wing it and hope for the best",
-          "statEffects": { "happiness": -2 },
+          "statEffects": {
+            "happiness": -2
+          },
           "spouseRelationshipEffect": -3,
           "resultText": "Awkward silences abound. You survive on polite smiles."
         }
@@ -48,17 +61,26 @@
       "maxAge": 60,
       "text": "You and your partner argue about money — savings, bills, and whether that new purchase was necessary.",
       "weight": 5,
-      "tags": ["relationship", "requires_spouse"],
+      "tags": [
+        "relationship",
+        "requires_spouse"
+      ],
       "choices": [
         {
           "label": "Sit down and make a budget together",
-          "statEffects": { "happiness": -2, "money": 5000 },
+          "statEffects": {
+            "happiness": -2,
+            "money": 5000
+          },
           "spouseRelationshipEffect": 5,
           "resultText": "It's tense but productive. You agree on a plan."
         },
         {
           "label": "Storm off and spend to feel better",
-          "statEffects": { "happiness": 3, "money": -15000 },
+          "statEffects": {
+            "happiness": 3,
+            "money": -15000
+          },
           "spouseRelationshipEffect": -10,
           "resultText": "Retail therapy feels good briefly. The argument lingers."
         }
@@ -70,17 +92,25 @@
       "maxAge": 70,
       "text": "Your wedding anniversary is coming up. A nice dinner would mark the occasion properly.",
       "weight": 4,
-      "tags": ["relationship", "requires_married"],
+      "tags": [
+        "relationship",
+        "requires_married"
+      ],
       "choices": [
         {
           "label": "Book a fancy dinner out",
-          "statEffects": { "money": -12000, "happiness": 8 },
+          "statEffects": {
+            "money": -12000,
+            "happiness": 8
+          },
           "spouseRelationshipEffect": 10,
           "resultText": "Candles, good food, and quiet laughter. A night to remember."
         },
         {
           "label": "Cook at home and keep it simple",
-          "statEffects": { "happiness": 4 },
+          "statEffects": {
+            "happiness": 4
+          },
           "spouseRelationshipEffect": 5,
           "resultText": "Homemade stew and old stories. Simple and sweet."
         }
@@ -92,17 +122,24 @@
       "maxAge": 60,
       "text": "Your partner comes home buzzing — they got promoted at work! They're already planning how to celebrate.",
       "weight": 3,
-      "tags": ["relationship", "requires_spouse"],
+      "tags": [
+        "relationship",
+        "requires_spouse"
+      ],
       "choices": [
         {
           "label": "Celebrate properly",
-          "statEffects": { "happiness": 10 },
+          "statEffects": {
+            "happiness": 10
+          },
           "spouseRelationshipEffect": 5,
           "resultText": "You toast their success. Pride fills the room."
         },
         {
           "label": "Remind them you had a long day too",
-          "statEffects": { "happiness": -4 },
+          "statEffects": {
+            "happiness": -4
+          },
           "spouseRelationshipEffect": -5,
           "resultText": "The mood deflates. They wanted more enthusiasm."
         }
@@ -114,16 +151,23 @@
       "maxAge": 55,
       "text": "Your child's first day of school arrives. Tiny uniform, oversized backpack, and brave tears at the gate.",
       "weight": 4,
-      "tags": ["relationship", "requires_child_school_age"],
+      "tags": [
+        "relationship",
+        "requires_child_school_age"
+      ],
       "choices": [
         {
           "label": "Walk them to class personally",
-          "statEffects": { "happiness": 8 },
+          "statEffects": {
+            "happiness": 8
+          },
           "resultText": "They cling to your hand, then wave goodbye. You blink back tears."
         },
         {
           "label": "Let the {transportMode} handle it",
-          "statEffects": { "happiness": 2 },
+          "statEffects": {
+            "happiness": 2
+          },
           "resultText": "The {transportMode} pulls away. You hope they made friends by recess."
         }
       ]
@@ -134,18 +178,26 @@
       "maxAge": 65,
       "text": "Tension flares between your partner and one of your parents. Old habits and new loyalties collide at a family gathering.",
       "weight": 4,
-      "tags": ["relationship", "requires_spouse", "requires_parent"],
+      "tags": [
+        "relationship",
+        "requires_spouse",
+        "requires_parent"
+      ],
       "choices": [
         {
           "label": "Mediate calmly",
-          "statEffects": { "happiness": -3 },
+          "statEffects": {
+            "happiness": -3
+          },
           "spouseRelationshipEffect": 5,
           "familyRelationshipEffect": 3,
           "resultText": "Nobody wins outright, but the shouting stops."
         },
         {
           "label": "Take your partner's side",
-          "statEffects": { "happiness": -5 },
+          "statEffects": {
+            "happiness": -5
+          },
           "spouseRelationshipEffect": 8,
           "familyRelationshipEffect": -8,
           "resultText": "Your partner appreciates the loyalty. A parent goes quiet."
@@ -158,18 +210,25 @@
       "maxAge": 50,
       "text": "You and your spouse have been talking about having another child. Diapers, school fees, and sleepless nights loom large.",
       "weight": 3,
-      "tags": ["relationship", "requires_married"],
+      "tags": [
+        "relationship",
+        "requires_married"
+      ],
       "choices": [
         {
           "label": "Let's do it",
-          "statEffects": { "happiness": 6 },
+          "statEffects": {
+            "happiness": 6
+          },
           "spouseRelationshipEffect": 5,
           "triggersHaveChild": true,
           "resultText": "You agree to expand the family. Excitement and nerves mix together."
         },
         {
           "label": "Not right now",
-          "statEffects": { "happiness": -2 },
+          "statEffects": {
+            "happiness": -2
+          },
           "spouseRelationshipEffect": -3,
           "resultText": "You table the idea for later. Relief and disappointment share the room."
         }
@@ -181,10 +240,28 @@
       "maxAge": 55,
       "text": "Your spouse shows you photos of rescue puppies online. They want to adopt one this weekend.",
       "weight": 4,
-      "tags": ["relationship", "requires_spouse"],
+      "tags": [
+        "relationship",
+        "requires_spouse"
+      ],
       "choices": [
-        { "label": "Visit the shelter together", "statEffects": { "happiness": 7, "money": -4000 }, "spouseRelationshipEffect": 8, "resultText": "A wagging tail greeted you at the door that evening." },
-        { "label": "Say the timing is wrong", "statEffects": { "happiness": -3 }, "spouseRelationshipEffect": -6, "resultText": "They closed the laptop quietly. The apartment felt colder." }
+        {
+          "label": "Visit the shelter together",
+          "statEffects": {
+            "happiness": 7,
+            "money": -4000
+          },
+          "spouseRelationshipEffect": 8,
+          "resultText": "A wagging tail greeted you at the door that evening."
+        },
+        {
+          "label": "Say the timing is wrong",
+          "statEffects": {
+            "happiness": -3
+          },
+          "spouseRelationshipEffect": -6,
+          "resultText": "They closed the laptop quietly. The apartment felt colder."
+        }
       ]
     },
     {
@@ -193,10 +270,27 @@
       "maxAge": 60,
       "text": "Your sibling calls in tears. They need a large loan to cover rent and medical bills before month end.",
       "weight": 4,
-      "tags": ["relationship"],
+      "tags": [
+        "relationship"
+      ],
       "choices": [
-        { "label": "Lend what you can afford", "statEffects": { "money": -25000, "happiness": 3 }, "siblingRelationshipEffect": 12, "resultText": "They promised to repay you. Family came first." },
-        { "label": "Refuse — you are saving too", "statEffects": { "happiness": -4 }, "siblingRelationshipEffect": -10, "resultText": "The call ended abruptly. Silence lingered for weeks." }
+        {
+          "label": "Lend what you can afford",
+          "statEffects": {
+            "money": -25000,
+            "happiness": 3
+          },
+          "siblingRelationshipEffect": 12,
+          "resultText": "They promised to repay you. Family came first."
+        },
+        {
+          "label": "Refuse — you are saving too",
+          "statEffects": {
+            "happiness": -4
+          },
+          "siblingRelationshipEffect": -10,
+          "resultText": "The call ended abruptly. Silence lingered for weeks."
+        }
       ]
     },
     {
@@ -205,10 +299,26 @@
       "maxAge": 40,
       "text": "Someone you have been dating admits they are still paying off a hidden debt from a failed business.",
       "weight": 4,
-      "tags": ["relationship", "requires_single"],
+      "tags": [
+        "relationship",
+        "requires_single"
+      ],
       "choices": [
-        { "label": "Appreciate the honesty", "statEffects": { "happiness": 4, "smarts": 1 }, "resultText": "Trust deepened, even if the future looked complicated." },
-        { "label": "End things tonight", "statEffects": { "happiness": -5 }, "resultText": "You wished they had told you sooner. The door closed firmly." }
+        {
+          "label": "Appreciate the honesty",
+          "statEffects": {
+            "happiness": 4,
+            "smarts": 1
+          },
+          "resultText": "Trust deepened, even if the future looked complicated."
+        },
+        {
+          "label": "End things tonight",
+          "statEffects": {
+            "happiness": -5
+          },
+          "resultText": "You wished they had told you sooner. The door closed firmly."
+        }
       ]
     },
     {
@@ -217,10 +327,27 @@
       "maxAge": 55,
       "text": "Your spouse suggests relocating for their dream job in another city. Boxes and goodbyes flash through your mind.",
       "weight": 3,
-      "tags": ["relationship", "requires_married"],
+      "tags": [
+        "relationship",
+        "requires_married"
+      ],
       "choices": [
-        { "label": "Agree to explore the move", "statEffects": { "happiness": 2 }, "spouseRelationshipEffect": 10, "resultText": "You started researching neighbourhoods together." },
-        { "label": "Insist on staying put", "statEffects": { "happiness": -4 }, "spouseRelationshipEffect": -8, "resultText": "They nodded, but disappointment hung in the air." }
+        {
+          "label": "Agree to explore the move",
+          "statEffects": {
+            "happiness": 2
+          },
+          "spouseRelationshipEffect": 10,
+          "resultText": "You started researching neighbourhoods together."
+        },
+        {
+          "label": "Insist on staying put",
+          "statEffects": {
+            "happiness": -4
+          },
+          "spouseRelationshipEffect": -8,
+          "resultText": "They nodded, but disappointment hung in the air."
+        }
       ]
     },
     {
@@ -229,10 +356,28 @@
       "maxAge": 65,
       "text": "Your parent hints they cannot cover upcoming medical bills alone. Pride wars with need in their voice.",
       "weight": 4,
-      "tags": ["relationship", "requires_parent"],
+      "tags": [
+        "relationship",
+        "requires_parent"
+      ],
       "choices": [
-        { "label": "Send money this week", "statEffects": { "money": -15000, "happiness": 4 }, "familyRelationshipEffect": 10, "resultText": "Gratitude poured through the phone. Duty felt like love." },
-        { "label": "Offer emotional support only", "statEffects": { "happiness": -3 }, "familyRelationshipEffect": -6, "resultText": "They thanked you stiffly. The bills remained." }
+        {
+          "label": "Send money this week",
+          "statEffects": {
+            "money": -15000,
+            "happiness": 4
+          },
+          "familyRelationshipEffect": 10,
+          "resultText": "Gratitude poured through the phone. Duty felt like love."
+        },
+        {
+          "label": "Offer emotional support only",
+          "statEffects": {
+            "happiness": -3
+          },
+          "familyRelationshipEffect": -6,
+          "resultText": "They thanked you stiffly. The bills remained."
+        }
       ]
     },
     {
@@ -241,10 +386,29 @@
       "maxAge": 50,
       "text": "Your toddler melts down in the middle of the market — screaming, kicking, and drawing stares from every stall.",
       "weight": 5,
-      "tags": ["relationship", "requires_child_toddler"],
+      "tags": [
+        "relationship",
+        "requires_child_toddler"
+      ],
       "choices": [
-        { "label": "Kneel and calm them patiently", "statEffects": { "happiness": -2, "health": -1 }, "childRelationshipEffect": 10, "resultText": "It took forever, but they clung to you and the storm passed." },
-        { "label": "Snap and drag them home", "statEffects": { "happiness": -6, "health": -2 }, "childRelationshipEffect": -8, "resultText": "Quiet at last — and a cold silence between you." }
+        {
+          "label": "Kneel and calm them patiently",
+          "statEffects": {
+            "happiness": -2,
+            "health": -1
+          },
+          "childRelationshipEffect": 10,
+          "resultText": "It took forever, but they clung to you and the storm passed."
+        },
+        {
+          "label": "Snap and drag them home",
+          "statEffects": {
+            "happiness": -6,
+            "health": -2
+          },
+          "childRelationshipEffect": -8,
+          "resultText": "Quiet at last — and a cold silence between you."
+        }
       ]
     },
     {
@@ -253,10 +417,28 @@
       "maxAge": 48,
       "text": "Bedtime has become a negotiation. Your toddler wants one more story, then water, then the light on.",
       "weight": 4,
-      "tags": ["relationship", "requires_child_toddler"],
+      "tags": [
+        "relationship",
+        "requires_child_toddler"
+      ],
       "choices": [
-        { "label": "Read one more story", "statEffects": { "happiness": 3, "health": -1 }, "childRelationshipEffect": 6, "resultText": "They fell asleep mid-sentence. Worth every yawn." },
-        { "label": "Hold the line firmly", "statEffects": { "happiness": -3 }, "childRelationshipEffect": -4, "resultText": "Lights out. Tears, then silence. You both need sleep." }
+        {
+          "label": "Read one more story",
+          "statEffects": {
+            "happiness": 3,
+            "health": -1
+          },
+          "childRelationshipEffect": 6,
+          "resultText": "They fell asleep mid-sentence. Worth every yawn."
+        },
+        {
+          "label": "Hold the line firmly",
+          "statEffects": {
+            "happiness": -3
+          },
+          "childRelationshipEffect": -4,
+          "resultText": "Lights out. Tears, then silence. You both need sleep."
+        }
       ]
     },
     {
@@ -265,10 +447,29 @@
       "maxAge": 55,
       "text": "Your child has a role in the school play. Rehearsals run late and they beg you to come opening night.",
       "weight": 5,
-      "tags": ["relationship", "requires_child_primary"],
+      "tags": [
+        "relationship",
+        "requires_child_primary"
+      ],
       "choices": [
-        { "label": "Clear your evening and go", "statEffects": { "happiness": 8, "money": -2000 }, "childRelationshipEffect": 12, "resultText": "They spotted you in the crowd and beamed through every line." },
-        { "label": "Send money for the costume only", "statEffects": { "money": -5000, "happiness": -4 }, "childRelationshipEffect": -6, "resultText": "The costume was perfect. Your empty seat was not." }
+        {
+          "label": "Clear your evening and go",
+          "statEffects": {
+            "happiness": 8,
+            "money": -2000
+          },
+          "childRelationshipEffect": 12,
+          "resultText": "They spotted you in the crowd and beamed through every line."
+        },
+        {
+          "label": "Send money for the costume only",
+          "statEffects": {
+            "money": -5000,
+            "happiness": -4
+          },
+          "childRelationshipEffect": -6,
+          "resultText": "The costume was perfect. Your empty seat was not."
+        }
       ]
     },
     {
@@ -277,10 +478,29 @@
       "maxAge": 55,
       "text": "Report cards are out. Your child's marks are mixed — strong in one subject, struggling in another.",
       "weight": 4,
-      "tags": ["relationship", "requires_child_primary"],
+      "tags": [
+        "relationship",
+        "requires_child_primary"
+      ],
       "choices": [
-        { "label": "Hire a tutor", "statEffects": { "money": -15000, "happiness": 2 }, "childRelationshipEffect": 8, "resultText": "Extra lessons helped. They felt supported, not scolded." },
-        { "label": "Push them harder at home", "statEffects": { "happiness": -5, "health": -2 }, "childRelationshipEffect": -5, "resultText": "Homework nights got tense. Progress was uneven." }
+        {
+          "label": "Hire a tutor",
+          "statEffects": {
+            "money": -15000,
+            "happiness": 2
+          },
+          "childRelationshipEffect": 8,
+          "resultText": "Extra lessons helped. They felt supported, not scolded."
+        },
+        {
+          "label": "Push them harder at home",
+          "statEffects": {
+            "happiness": -5,
+            "health": -2
+          },
+          "childRelationshipEffect": -5,
+          "resultText": "Homework nights got tense. Progress was uneven."
+        }
       ]
     },
     {
@@ -289,10 +509,29 @@
       "maxAge": 50,
       "text": "Your child wants a birthday party with classmates. The guest list and cake budget keep growing.",
       "weight": 4,
-      "tags": ["relationship", "requires_child"],
+      "tags": [
+        "relationship",
+        "requires_child"
+      ],
       "choices": [
-        { "label": "Throw the full party", "statEffects": { "money": -20000, "happiness": 6 }, "childRelationshipEffect": 10, "resultText": "Chaos, cake, and a memory they will talk about for years." },
-        { "label": "Keep it small at home", "statEffects": { "money": -5000, "happiness": 1 }, "childRelationshipEffect": 2, "resultText": "A quiet cake with family. Sweet, if a little underwhelming." }
+        {
+          "label": "Throw the full party",
+          "statEffects": {
+            "money": -20000,
+            "happiness": 6
+          },
+          "childRelationshipEffect": 10,
+          "resultText": "Chaos, cake, and a memory they will talk about for years."
+        },
+        {
+          "label": "Keep it small at home",
+          "statEffects": {
+            "money": -5000,
+            "happiness": 1
+          },
+          "childRelationshipEffect": 2,
+          "resultText": "A quiet cake with family. Sweet, if a little underwhelming."
+        }
       ]
     },
     {
@@ -301,10 +540,29 @@
       "maxAge": 60,
       "text": "Your teenager comes home past curfew, phone glowing, attitude sharp. The house feels like a battlefield.",
       "weight": 5,
-      "tags": ["relationship", "requires_child_teen"],
+      "tags": [
+        "relationship",
+        "requires_child_teen"
+      ],
       "choices": [
-        { "label": "Talk it through calmly", "statEffects": { "happiness": -3, "health": -1 }, "childRelationshipEffect": 8, "resultText": "They rolled their eyes — then admitted they were scared you would not listen." },
-        { "label": "Ground them for a month", "statEffects": { "happiness": -8, "health": -2 }, "childRelationshipEffect": -12, "resultText": "Doors slammed. The silence afterward was louder." }
+        {
+          "label": "Talk it through calmly",
+          "statEffects": {
+            "happiness": -3,
+            "health": -1
+          },
+          "childRelationshipEffect": 8,
+          "resultText": "They rolled their eyes — then admitted they were scared you would not listen."
+        },
+        {
+          "label": "Ground them for a month",
+          "statEffects": {
+            "happiness": -8,
+            "health": -2
+          },
+          "childRelationshipEffect": -12,
+          "resultText": "Doors slammed. The silence afterward was louder."
+        }
       ]
     },
     {
@@ -313,10 +571,28 @@
       "maxAge": 58,
       "text": "You overhear your teen planning something risky with friends. They insist everyone else is doing it.",
       "weight": 4,
-      "tags": ["relationship", "requires_child_teen"],
+      "tags": [
+        "relationship",
+        "requires_child_teen"
+      ],
       "choices": [
-        { "label": "Set a firm boundary", "statEffects": { "happiness": -4 }, "childRelationshipEffect": -3, "resultText": "They called you unfair. You slept a little easier." },
-        { "label": "Trust them and stay available", "statEffects": { "happiness": -2, "health": -1 }, "childRelationshipEffect": 6, "resultText": "They texted you later. Trust held — barely." }
+        {
+          "label": "Set a firm boundary",
+          "statEffects": {
+            "happiness": -4
+          },
+          "childRelationshipEffect": -3,
+          "resultText": "They called you unfair. You slept a little easier."
+        },
+        {
+          "label": "Trust them and stay available",
+          "statEffects": {
+            "happiness": -2,
+            "health": -1
+          },
+          "childRelationshipEffect": 6,
+          "resultText": "They texted you later. Trust held — barely."
+        }
       ]
     },
     {
@@ -325,10 +601,27 @@
       "maxAge": 50,
       "text": "It is your child's first day at a new school. They cling to your hand at the gate.",
       "weight": 4,
-      "tags": ["relationship", "requires_child_school_age"],
+      "tags": [
+        "relationship",
+        "requires_child_school_age"
+      ],
       "choices": [
-        { "label": "Walk them in and stay a minute", "statEffects": { "happiness": 4 }, "childRelationshipEffect": 8, "resultText": "A brave wave goodbye. You both made it." },
-        { "label": "A quick hug and go", "statEffects": { "happiness": -2 }, "childRelationshipEffect": -2, "resultText": "Efficient — and a little heartbreaking." }
+        {
+          "label": "Walk them in and stay a minute",
+          "statEffects": {
+            "happiness": 4
+          },
+          "childRelationshipEffect": 8,
+          "resultText": "A brave wave goodbye. You both made it."
+        },
+        {
+          "label": "A quick hug and go",
+          "statEffects": {
+            "happiness": -2
+          },
+          "childRelationshipEffect": -2,
+          "resultText": "Efficient — and a little heartbreaking."
+        }
       ]
     },
     {
@@ -337,10 +630,26 @@
       "maxAge": 55,
       "text": "Your best friend is getting married and asks you to stand with them at the ceremony.",
       "weight": 4,
-      "tags": ["relationship", "requires_best_friend"],
+      "tags": [
+        "relationship",
+        "requires_best_friend"
+      ],
       "choices": [
-        { "label": "Say yes and plan a toast", "statEffects": { "money": -8000, "happiness": 10 }, "resultText": "You cry during the vows. They call you family." },
-        { "label": "Attend as a guest only", "statEffects": { "happiness": 4 }, "resultText": "Still a beautiful day — a little more distant." }
+        {
+          "label": "Say yes and plan a toast",
+          "statEffects": {
+            "money": -8000,
+            "happiness": 10
+          },
+          "resultText": "You cry during the vows. They call you family."
+        },
+        {
+          "label": "Attend as a guest only",
+          "statEffects": {
+            "happiness": 4
+          },
+          "resultText": "Still a beautiful day — a little more distant."
+        }
       ]
     },
     {
@@ -349,11 +658,34 @@
       "maxAge": 45,
       "text": "A friend texts at midnight: they need to crash on your couch for a few weeks.",
       "weight": 4,
-      "tags": ["relationship", "requires_friend"],
+      "tags": [
+        "relationship",
+        "requires_friend"
+      ],
       "choices": [
-        { "label": "Open your door", "statEffects": { "happiness": 3, "money": -2000 }, "resultText": "Crowded, messy, and somehow warmer." },
-        { "label": "Offer money for a hostel instead", "statEffects": { "money": -5000, "happiness": 1 }, "resultText": "They understand. Mostly." },
-        { "label": "Say no", "statEffects": { "happiness": -4 }, "resultText": "The silence afterward stings." }
+        {
+          "label": "Open your door",
+          "statEffects": {
+            "happiness": 3,
+            "money": -2000
+          },
+          "resultText": "Crowded, messy, and somehow warmer."
+        },
+        {
+          "label": "Offer money for a hostel instead",
+          "statEffects": {
+            "money": -5000,
+            "happiness": 1
+          },
+          "resultText": "They understand. Mostly."
+        },
+        {
+          "label": "Say no",
+          "statEffects": {
+            "happiness": -4
+          },
+          "resultText": "The silence afterward stings."
+        }
       ]
     },
     {
@@ -362,10 +694,27 @@
       "maxAge": 50,
       "text": "An enemy is spreading a rumor about you. People are whispering.",
       "weight": 4,
-      "tags": ["relationship", "requires_enemy"],
+      "tags": [
+        "relationship",
+        "requires_enemy"
+      ],
       "choices": [
-        { "label": "Confront them publicly", "statEffects": { "happiness": -3, "smarts": 1 }, "resultText": "It gets messy — but the rumor dies." },
-        { "label": "Ignore it and rise above", "statEffects": { "happiness": 2, "smarts": 2 }, "resultText": "Time clears your name better than shouting." }
+        {
+          "label": "Confront them publicly",
+          "statEffects": {
+            "happiness": -3,
+            "smarts": 1
+          },
+          "resultText": "It gets messy — but the rumor dies."
+        },
+        {
+          "label": "Ignore it and rise above",
+          "statEffects": {
+            "happiness": 2,
+            "smarts": 2
+          },
+          "resultText": "Time clears your name better than shouting."
+        }
       ]
     },
     {
@@ -374,10 +723,26 @@
       "maxAge": 40,
       "text": "Your friends plan a weekend trip and want you in.",
       "weight": 3,
-      "tags": ["relationship", "requires_friend"],
+      "tags": [
+        "relationship",
+        "requires_friend"
+      ],
       "choices": [
-        { "label": "Go all in", "statEffects": { "money": -12000, "happiness": 9 }, "resultText": "Stories for years. Photos you will never delete." },
-        { "label": "Skip this one", "statEffects": { "happiness": -2 }, "resultText": "FOMO hits when the group chat explodes." }
+        {
+          "label": "Go all in",
+          "statEffects": {
+            "money": -12000,
+            "happiness": 9
+          },
+          "resultText": "Stories for years. Photos you will never delete."
+        },
+        {
+          "label": "Skip this one",
+          "statEffects": {
+            "happiness": -2
+          },
+          "resultText": "FOMO hits when the group chat explodes."
+        }
       ]
     },
     {
@@ -386,10 +751,26 @@
       "maxAge": 45,
       "text": "You run into your enemy at a public event. The air goes cold.",
       "weight": 3,
-      "tags": ["relationship", "requires_enemy"],
+      "tags": [
+        "relationship",
+        "requires_enemy"
+      ],
       "choices": [
-        { "label": "Offer a truce", "statEffects": { "happiness": 2, "smarts": 1 }, "resultText": "They hesitate. Maybe the war is tiring them too." },
-        { "label": "Trade barbs", "statEffects": { "happiness": -5 }, "resultText": "Everyone watches. Nobody wins." }
+        {
+          "label": "Offer a truce",
+          "statEffects": {
+            "happiness": 2,
+            "smarts": 1
+          },
+          "resultText": "They hesitate. Maybe the war is tiring them too."
+        },
+        {
+          "label": "Trade barbs",
+          "statEffects": {
+            "happiness": -5
+          },
+          "resultText": "Everyone watches. Nobody wins."
+        }
       ]
     },
     {
@@ -398,11 +779,34 @@
       "maxAge": 55,
       "text": "A friend is in a financial bind and asks for a serious loan.",
       "weight": 3,
-      "tags": ["relationship", "requires_friend"],
+      "tags": [
+        "relationship",
+        "requires_friend"
+      ],
       "choices": [
-        { "label": "Lend what you can", "statEffects": { "money": -15000, "happiness": 4 }, "resultText": "They promise to pay you back. You hope they mean it." },
-        { "label": "Help them budget instead", "statEffects": { "happiness": 1, "smarts": 2 }, "resultText": "Not what they wanted — but maybe what they needed." },
-        { "label": "Refuse", "statEffects": { "happiness": -3 }, "resultText": "Friendship cools. Your savings stay intact." }
+        {
+          "label": "Lend what you can",
+          "statEffects": {
+            "money": -15000,
+            "happiness": 4
+          },
+          "resultText": "They promise to pay you back. You hope they mean it."
+        },
+        {
+          "label": "Help them budget instead",
+          "statEffects": {
+            "happiness": 1,
+            "smarts": 2
+          },
+          "resultText": "Not what they wanted — but maybe what they needed."
+        },
+        {
+          "label": "Refuse",
+          "statEffects": {
+            "happiness": -3
+          },
+          "resultText": "Friendship cools. Your savings stay intact."
+        }
       ]
     },
     {
@@ -411,10 +815,26 @@
       "maxAge": 50,
       "text": "Your best friend confides a heavy secret and asks you to keep it.",
       "weight": 3,
-      "tags": ["relationship", "requires_best_friend"],
+      "tags": [
+        "relationship",
+        "requires_best_friend"
+      ],
       "choices": [
-        { "label": "Swear silence", "statEffects": { "happiness": 3 }, "resultText": "Trust deepens. The secret sits heavy — and safe." },
-        { "label": "Urge them to get help", "statEffects": { "happiness": 1, "smarts": 2 }, "resultText": "They are hurt, then grateful." }
+        {
+          "label": "Swear silence",
+          "statEffects": {
+            "happiness": 3
+          },
+          "resultText": "Trust deepens. The secret sits heavy — and safe."
+        },
+        {
+          "label": "Urge them to get help",
+          "statEffects": {
+            "happiness": 1,
+            "smarts": 2
+          },
+          "resultText": "They are hurt, then grateful."
+        }
       ]
     },
     {
@@ -423,10 +843,26 @@
       "maxAge": 40,
       "text": "A close friend is moving to another city. The farewell party is this weekend.",
       "weight": 3,
-      "tags": ["relationship", "requires_friend"],
+      "tags": [
+        "relationship",
+        "requires_friend"
+      ],
       "choices": [
-        { "label": "Throw them a send-off", "statEffects": { "money": -6000, "happiness": 5 }, "resultText": "Hugs, tears, and a promise to visit." },
-        { "label": "A quiet goodbye", "statEffects": { "happiness": 2 }, "resultText": "Short and sincere. You both know it matters." }
+        {
+          "label": "Throw them a send-off",
+          "statEffects": {
+            "money": -6000,
+            "happiness": 5
+          },
+          "resultText": "Hugs, tears, and a promise to visit."
+        },
+        {
+          "label": "A quiet goodbye",
+          "statEffects": {
+            "happiness": 2
+          },
+          "resultText": "Short and sincere. You both know it matters."
+        }
       ]
     },
     {
@@ -435,11 +871,36 @@
       "maxAge": 80,
       "text": "Your grown child calls with big career news — a promotion, a resignation, or a bold new venture.",
       "weight": 4,
-      "tags": ["relationship", "requires_child"],
+      "tags": [
+        "relationship",
+        "requires_child"
+      ],
       "choices": [
-        { "label": "Celebrate their ambition", "statEffects": { "happiness": 8 }, "childRelationshipEffect": 10, "resultText": "Pride poured through the phone. They felt seen." },
-        { "label": "Offer cautious advice", "statEffects": { "happiness": 2, "smarts": 1 }, "childRelationshipEffect": 3, "resultText": "They listened politely. Whether they followed it is another story." },
-        { "label": "Compare to your own path", "statEffects": { "happiness": -4 }, "childRelationshipEffect": -6, "resultText": "The conversation turned defensive. Old dynamics resurfaced." }
+        {
+          "label": "Celebrate their ambition",
+          "statEffects": {
+            "happiness": 8
+          },
+          "childRelationshipEffect": 10,
+          "resultText": "Pride poured through the phone. They felt seen."
+        },
+        {
+          "label": "Offer cautious advice",
+          "statEffects": {
+            "happiness": 2,
+            "smarts": 1
+          },
+          "childRelationshipEffect": 3,
+          "resultText": "They listened politely. Whether they followed it is another story."
+        },
+        {
+          "label": "Compare to your own path",
+          "statEffects": {
+            "happiness": -4
+          },
+          "childRelationshipEffect": -6,
+          "resultText": "The conversation turned defensive. Old dynamics resurfaced."
+        }
       ]
     },
     {
@@ -448,11 +909,38 @@
       "maxAge": 80,
       "text": "Your adult child announces they're getting married. Invitations, guest lists, and family politics follow.",
       "weight": 4,
-      "tags": ["relationship", "requires_child", "milestone"],
+      "tags": [
+        "relationship",
+        "requires_child",
+        "milestone"
+      ],
       "choices": [
-        { "label": "Help plan generously", "statEffects": { "money": -25000, "happiness": 10 }, "childRelationshipEffect": 12, "resultText": "Tasteful, joyful, exhausting. They thanked you through tears." },
-        { "label": "Attend and stay out of the details", "statEffects": { "money": -8000, "happiness": 6 }, "childRelationshipEffect": 6, "resultText": "Your seat was front row. Drama stayed backstage." },
-        { "label": "Voice concerns about their partner", "statEffects": { "happiness": -8 }, "childRelationshipEffect": -12, "resultText": "The invitation still came — with colder handwriting." }
+        {
+          "label": "Help plan generously",
+          "statEffects": {
+            "money": -25000,
+            "happiness": 10
+          },
+          "childRelationshipEffect": 12,
+          "resultText": "Tasteful, joyful, exhausting. They thanked you through tears."
+        },
+        {
+          "label": "Attend and stay out of the details",
+          "statEffects": {
+            "money": -8000,
+            "happiness": 6
+          },
+          "childRelationshipEffect": 6,
+          "resultText": "Your seat was front row. Drama stayed backstage."
+        },
+        {
+          "label": "Voice concerns about their partner",
+          "statEffects": {
+            "happiness": -8
+          },
+          "childRelationshipEffect": -12,
+          "resultText": "The invitation still came — with colder handwriting."
+        }
       ]
     },
     {
@@ -461,11 +949,37 @@
       "maxAge": 80,
       "text": "Your grown child asks for a substantial loan — rent, business capital, or medical bills they can't cover alone.",
       "weight": 5,
-      "tags": ["relationship", "requires_child"],
+      "tags": [
+        "relationship",
+        "requires_child"
+      ],
       "choices": [
-        { "label": "Lend what you can afford", "statEffects": { "money": -30000, "happiness": 2 }, "childRelationshipEffect": 10, "resultText": "They promised to repay you. Family came first." },
-        { "label": "Offer advice instead of cash", "statEffects": { "happiness": -3, "smarts": 2 }, "childRelationshipEffect": -4, "resultText": "Not what they wanted. Maybe what they needed." },
-        { "label": "Refuse — you've retired your wallet", "statEffects": { "happiness": -5 }, "childRelationshipEffect": -10, "resultText": "Silence stretched between you for weeks." }
+        {
+          "label": "Lend what you can afford",
+          "statEffects": {
+            "money": -30000,
+            "happiness": 2
+          },
+          "childRelationshipEffect": 10,
+          "resultText": "They promised to repay you. Family came first."
+        },
+        {
+          "label": "Offer advice instead of cash",
+          "statEffects": {
+            "happiness": -3,
+            "smarts": 2
+          },
+          "childRelationshipEffect": -4,
+          "resultText": "Not what they wanted. Maybe what they needed."
+        },
+        {
+          "label": "Refuse — you've retired your wallet",
+          "statEffects": {
+            "happiness": -5
+          },
+          "childRelationshipEffect": -10,
+          "resultText": "Silence stretched between you for weeks."
+        }
       ]
     },
     {
@@ -474,11 +988,38 @@
       "maxAge": 80,
       "text": "Your adult child tells you they're expecting a baby. You're going to be a grandparent.",
       "weight": 5,
-      "tags": ["relationship", "requires_child", "milestone", "positive"],
+      "tags": [
+        "relationship",
+        "requires_child",
+        "milestone",
+        "positive"
+      ],
       "choices": [
-        { "label": "Shower them with joy and support", "statEffects": { "happiness": 12 }, "childRelationshipEffect": 12, "resultText": "Tears, hugs, and already-planned visit dates." },
-        { "label": "Offer practical help when the time comes", "statEffects": { "happiness": 8, "money": -5000 }, "childRelationshipEffect": 8, "resultText": "A crib, a casserole, a listening ear — you meant it." },
-        { "label": "Worry aloud about their readiness", "statEffects": { "happiness": -4 }, "childRelationshipEffect": -6, "resultText": "Their smile dimmed. You wished you'd bitten your tongue." }
+        {
+          "label": "Shower them with joy and support",
+          "statEffects": {
+            "happiness": 12
+          },
+          "childRelationshipEffect": 12,
+          "resultText": "Tears, hugs, and already-planned visit dates."
+        },
+        {
+          "label": "Offer practical help when the time comes",
+          "statEffects": {
+            "happiness": 8,
+            "money": -5000
+          },
+          "childRelationshipEffect": 8,
+          "resultText": "A crib, a casserole, a listening ear — you meant it."
+        },
+        {
+          "label": "Worry aloud about their readiness",
+          "statEffects": {
+            "happiness": -4
+          },
+          "childRelationshipEffect": -6,
+          "resultText": "Their smile dimmed. You wished you'd bitten your tongue."
+        }
       ]
     },
     {
@@ -487,11 +1028,35 @@
       "maxAge": 80,
       "text": "A grown child you haven't spoken to in months — or years — reaches out with a tentative message.",
       "weight": 4,
-      "tags": ["relationship", "requires_child"],
+      "tags": [
+        "relationship",
+        "requires_child"
+      ],
       "choices": [
-        { "label": "Reply warmly and suggest meeting", "statEffects": { "happiness": 6 }, "childRelationshipEffect": 15, "resultText": "Awkward coffee became a long overdue talk." },
-        { "label": "Respond but keep your guard up", "statEffects": { "happiness": 2 }, "childRelationshipEffect": 5, "resultText": "Small steps. Trust rebuilt in inches." },
-        { "label": "Ignore the message", "statEffects": { "happiness": -6 }, "childRelationshipEffect": -8, "resultText": "The silence on your side spoke louder than words." }
+        {
+          "label": "Reply warmly and suggest meeting",
+          "statEffects": {
+            "happiness": 6
+          },
+          "childRelationshipEffect": 15,
+          "resultText": "Awkward coffee became a long overdue talk."
+        },
+        {
+          "label": "Respond but keep your guard up",
+          "statEffects": {
+            "happiness": 2
+          },
+          "childRelationshipEffect": 5,
+          "resultText": "Small steps. Trust rebuilt in inches."
+        },
+        {
+          "label": "Ignore the message",
+          "statEffects": {
+            "happiness": -6
+          },
+          "childRelationshipEffect": -8,
+          "resultText": "The silence on your side spoke louder than words."
+        }
       ]
     },
     {
@@ -500,11 +1065,36 @@
       "maxAge": 80,
       "text": "Your adult child announces they're moving abroad for work or love. Another timezone, another life.",
       "weight": 4,
-      "tags": ["relationship", "requires_child"],
+      "tags": [
+        "relationship",
+        "requires_child"
+      ],
       "choices": [
-        { "label": "Support the move wholeheartedly", "statEffects": { "happiness": 4 }, "childRelationshipEffect": 10, "resultText": "Video calls and visit plans. Distance, not absence." },
-        { "label": "Ask them to reconsider", "statEffects": { "happiness": -5 }, "childRelationshipEffect": -8, "resultText": "They went anyway. Goodbyes at the airport hurt." },
-        { "label": "Plan your first visit before they leave", "statEffects": { "money": -20000, "happiness": 6 }, "childRelationshipEffect": 8, "resultText": "One more week together. Memories to hold until flights resume." }
+        {
+          "label": "Support the move wholeheartedly",
+          "statEffects": {
+            "happiness": 4
+          },
+          "childRelationshipEffect": 10,
+          "resultText": "Video calls and visit plans. Distance, not absence."
+        },
+        {
+          "label": "Ask them to reconsider",
+          "statEffects": {
+            "happiness": -5
+          },
+          "childRelationshipEffect": -8,
+          "resultText": "They went anyway. Goodbyes at the airport hurt."
+        },
+        {
+          "label": "Plan your first visit before they leave",
+          "statEffects": {
+            "money": -20000,
+            "happiness": 6
+          },
+          "childRelationshipEffect": 8,
+          "resultText": "One more week together. Memories to hold until flights resume."
+        }
       ]
     },
     {
@@ -513,11 +1103,40 @@
       "maxAge": 80,
       "text": "Your grown child faces a health scare. Hospital corridors feel as frightening as when they were small.",
       "weight": 5,
-      "tags": ["relationship", "requires_child", "negative"],
+      "tags": [
+        "relationship",
+        "requires_child",
+        "negative"
+      ],
       "choices": [
-        { "label": "Stay by their side through treatment", "statEffects": { "happiness": -6, "health": -3, "money": -10000 }, "childRelationshipEffect": 15, "resultText": "Sleepless chairs and held hands. They knew you never left." },
-        { "label": "Coordinate family support from home", "statEffects": { "money": -8000, "happiness": -4 }, "childRelationshipEffect": 8, "resultText": "Meals, calls, prayers. You did what distance allowed." },
-        { "label": "Struggle and pull away", "statEffects": { "happiness": -10, "health": -4 }, "childRelationshipEffect": -10, "resultText": "Fear made you small. They noticed your absence." }
+        {
+          "label": "Stay by their side through treatment",
+          "statEffects": {
+            "happiness": -6,
+            "health": -3,
+            "money": -10000
+          },
+          "childRelationshipEffect": 15,
+          "resultText": "Sleepless chairs and held hands. They knew you never left."
+        },
+        {
+          "label": "Coordinate family support from home",
+          "statEffects": {
+            "money": -8000,
+            "happiness": -4
+          },
+          "childRelationshipEffect": 8,
+          "resultText": "Meals, calls, prayers. You did what distance allowed."
+        },
+        {
+          "label": "Struggle and pull away",
+          "statEffects": {
+            "happiness": -10,
+            "health": -4
+          },
+          "childRelationshipEffect": -10,
+          "resultText": "Fear made you small. They noticed your absence."
+        }
       ]
     },
     {
@@ -526,11 +1145,38 @@
       "maxAge": 80,
       "text": "The holidays approach and your grown children debate who hosts, who travels, and who brings the kids.",
       "weight": 4,
-      "tags": ["relationship", "requires_child"],
+      "tags": [
+        "relationship",
+        "requires_child"
+      ],
       "choices": [
-        { "label": "Open your home to everyone", "statEffects": { "money": -15000, "happiness": 8, "health": -2 }, "childRelationshipEffect": 10, "resultText": "Crowded, loud, perfect. The table barely fit." },
-        { "label": "Travel to be near them instead", "statEffects": { "money": -12000, "happiness": 6 }, "childRelationshipEffect": 8, "resultText": "Unfamiliar kitchen, familiar laughter. Worth the trip." },
-        { "label": "Spend the holiday quietly alone", "statEffects": { "happiness": -6 }, "childRelationshipEffect": -4, "resultText": "A small meal, a quiet TV. You told yourself it was fine." }
+        {
+          "label": "Open your home to everyone",
+          "statEffects": {
+            "money": -15000,
+            "happiness": 8,
+            "health": -2
+          },
+          "childRelationshipEffect": 10,
+          "resultText": "Crowded, loud, perfect. The table barely fit."
+        },
+        {
+          "label": "Travel to be near them instead",
+          "statEffects": {
+            "money": -12000,
+            "happiness": 6
+          },
+          "childRelationshipEffect": 8,
+          "resultText": "Unfamiliar kitchen, familiar laughter. Worth the trip."
+        },
+        {
+          "label": "Spend the holiday quietly alone",
+          "statEffects": {
+            "happiness": -6
+          },
+          "childRelationshipEffect": -4,
+          "resultText": "A small meal, a quiet TV. You told yourself it was fine."
+        }
       ]
     },
     {
@@ -539,11 +1185,36 @@
       "maxAge": 80,
       "text": "Your grown child vents about raising their own kids. They ask how you handled the hard years.",
       "weight": 4,
-      "tags": ["relationship", "requires_child"],
+      "tags": [
+        "relationship",
+        "requires_child"
+      ],
       "choices": [
-        { "label": "Share honest stories without lecturing", "statEffects": { "happiness": 5, "smarts": 1 }, "childRelationshipEffect": 10, "resultText": "They laughed at your mistakes. Wisdom without judgment." },
-        { "label": "Tell them they're overthinking it", "statEffects": { "happiness": -2 }, "childRelationshipEffect": -5, "resultText": "Unhelpful shorthand. They stopped asking." },
-        { "label": "Admit you don't remember — you muddled through too", "statEffects": { "happiness": 4 }, "childRelationshipEffect": 6, "resultText": "Relief in shared imperfection. Parenting has no manual." }
+        {
+          "label": "Share honest stories without lecturing",
+          "statEffects": {
+            "happiness": 5,
+            "smarts": 1
+          },
+          "childRelationshipEffect": 10,
+          "resultText": "They laughed at your mistakes. Wisdom without judgment."
+        },
+        {
+          "label": "Tell them they're overthinking it",
+          "statEffects": {
+            "happiness": -2
+          },
+          "childRelationshipEffect": -5,
+          "resultText": "Unhelpful shorthand. They stopped asking."
+        },
+        {
+          "label": "Admit you don't remember — you muddled through too",
+          "statEffects": {
+            "happiness": 4
+          },
+          "childRelationshipEffect": 6,
+          "resultText": "Relief in shared imperfection. Parenting has no manual."
+        }
       ]
     },
     {
@@ -552,11 +1223,37 @@
       "maxAge": 80,
       "text": "Your grown children raise the topic of inheritance — wills, property, and fairness between siblings.",
       "weight": 3,
-      "tags": ["relationship", "requires_child"],
+      "tags": [
+        "relationship",
+        "requires_child"
+      ],
       "choices": [
-        { "label": "Draft a clear will with a lawyer", "statEffects": { "money": -8000, "happiness": 2, "smarts": 2 }, "childRelationshipEffect": 5, "resultText": "Paperwork now, fewer fights later. You hope." },
-        { "label": "Defer the conversation", "statEffects": { "happiness": -3 }, "childRelationshipEffect": -4, "resultText": "Awkward silence. The question will return." },
-        { "label": "Divide assets openly at the table", "statEffects": { "happiness": -5 }, "childRelationshipEffect": -2, "resultText": "Tension and transparency. At least nothing was hidden." }
+        {
+          "label": "Draft a clear will with a lawyer",
+          "statEffects": {
+            "money": -8000,
+            "happiness": 2,
+            "smarts": 2
+          },
+          "childRelationshipEffect": 5,
+          "resultText": "Paperwork now, fewer fights later. You hope."
+        },
+        {
+          "label": "Defer the conversation",
+          "statEffects": {
+            "happiness": -3
+          },
+          "childRelationshipEffect": -4,
+          "resultText": "Awkward silence. The question will return."
+        },
+        {
+          "label": "Divide assets openly at the table",
+          "statEffects": {
+            "happiness": -5
+          },
+          "childRelationshipEffect": -2,
+          "resultText": "Tension and transparency. At least nothing was hidden."
+        }
       ]
     },
     {
@@ -565,11 +1262,39 @@
       "maxAge": 80,
       "text": "Roles reverse — your adult child insists on helping you after a fall, illness, or lonely stretch.",
       "weight": 4,
-      "tags": ["relationship", "requires_child", "positive"],
+      "tags": [
+        "relationship",
+        "requires_child",
+        "positive"
+      ],
       "choices": [
-        { "label": "Accept their help gratefully", "statEffects": { "happiness": 4, "health": 5 }, "childRelationshipEffect": 10, "resultText": "Meals delivered, drives arranged. Love flowed both directions." },
-        { "label": "Refuse — you raised them to be independent, not your nurse", "statEffects": { "happiness": -4, "health": -3 }, "childRelationshipEffect": -6, "resultText": "Pride slowed healing. They worried from afar." },
-        { "label": "Negotiate limited help on your terms", "statEffects": { "happiness": 2, "health": 3 }, "childRelationshipEffect": 6, "resultText": "Groceries yes, moving in no. Compromise kept dignity." }
+        {
+          "label": "Accept their help gratefully",
+          "statEffects": {
+            "happiness": 4,
+            "health": 5
+          },
+          "childRelationshipEffect": 10,
+          "resultText": "Meals delivered, drives arranged. Love flowed both directions."
+        },
+        {
+          "label": "Refuse — you raised them to be independent, not your nurse",
+          "statEffects": {
+            "happiness": -4,
+            "health": -3
+          },
+          "childRelationshipEffect": -6,
+          "resultText": "Pride slowed healing. They worried from afar."
+        },
+        {
+          "label": "Negotiate limited help on your terms",
+          "statEffects": {
+            "happiness": 2,
+            "health": 3
+          },
+          "childRelationshipEffect": 6,
+          "resultText": "Groceries yes, moving in no. Compromise kept dignity."
+        }
       ]
     },
     {
@@ -578,11 +1303,290 @@
       "maxAge": 80,
       "text": "Your grown child shows up unannounced at your door with bags and a grin.",
       "weight": 4,
-      "tags": ["relationship", "requires_child", "positive"],
+      "tags": [
+        "relationship",
+        "requires_child",
+        "positive"
+      ],
       "choices": [
-        { "label": "Drop everything and welcome them in", "statEffects": { "happiness": 10, "money": -3000 }, "childRelationshipEffect": 12, "resultText": "Takeout, old photos, hours of talk. The best surprise." },
-        { "label": "Enjoy the visit but ask them to call next time", "statEffects": { "happiness": 6 }, "childRelationshipEffect": 4, "resultText": "Joy mixed with mild scolding. They promised — mostly." },
-        { "label": "Say you're too busy right now", "statEffects": { "happiness": -5 }, "childRelationshipEffect": -8, "resultText": "Their smile faltered at the threshold. You regretted it instantly." }
+        {
+          "label": "Drop everything and welcome them in",
+          "statEffects": {
+            "happiness": 10,
+            "money": -3000
+          },
+          "childRelationshipEffect": 12,
+          "resultText": "Takeout, old photos, hours of talk. The best surprise."
+        },
+        {
+          "label": "Enjoy the visit but ask them to call next time",
+          "statEffects": {
+            "happiness": 6
+          },
+          "childRelationshipEffect": 4,
+          "resultText": "Joy mixed with mild scolding. They promised — mostly."
+        },
+        {
+          "label": "Say you're too busy right now",
+          "statEffects": {
+            "happiness": -5
+          },
+          "childRelationshipEffect": -8,
+          "resultText": "Their smile faltered at the threshold. You regretted it instantly."
+        }
+      ]
+    },
+    {
+      "id": "relationship_family_holiday_pilgrimage",
+      "minAge": 16,
+      "maxAge": 85,
+      "text": "As {holidayName} approaches, three generations of your family pack bags and travel together on the crowded {transportMode} to the ancestral hometown.",
+      "weight": 4,
+      "tags": [
+        "relationship",
+        "holiday",
+        "positive"
+      ],
+      "choices": [
+        {
+          "label": "Help elderly relatives with their luggage and share travel stories",
+          "statEffects": {
+            "karma": 7,
+            "happiness": 7
+          },
+          "familyRelationshipEffect": 10,
+          "resultText": "The journey is filled with folk songs, shared oranges, and fond memories of childhood homecomings."
+        },
+        {
+          "label": "Sponsor the family feast ingredients and celebratory gifts on {moneyApp}",
+          "statEffects": {
+            "money": -4000,
+            "karma": 6,
+            "happiness": 6
+          },
+          "familyRelationshipEffect": 8,
+          "resultText": "A grand banquet under the shade trees gathers aunts, uncles, and cousins in joyful reunion."
+        },
+        {
+          "label": "Organize a family group photo in front of the ancestral homestead",
+          "statEffects": {
+            "looks": 2,
+            "happiness": 5
+          },
+          "familyRelationshipEffect": 6,
+          "resultText": "The framed multi-generational portrait becomes a treasured centerpiece on every relative's wall."
+        }
+      ]
+    },
+    {
+      "id": "relationship_partner_surprise_picnic_botanical",
+      "minAge": 18,
+      "maxAge": 70,
+      "text": "Your partner surprises you on a sunlit Saturday by packing a basket of your favorite foods and whisking you away to the historic botanical gardens.",
+      "weight": 4,
+      "tags": [
+        "relationship",
+        "requires_spouse",
+        "positive"
+      ],
+      "choices": [
+        {
+          "label": "Stroll hand-in-hand through the rose gardens and share deep dreams",
+          "statEffects": {
+            "happiness": 8,
+            "looks": 2
+          },
+          "spouseRelationshipEffect": 12,
+          "resultText": "Surrounded by blooming orchids and birdsong, you fell in love all over again."
+        },
+        {
+          "label": "Present them with a surprise handwritten love letter from your pocket",
+          "statEffects": {
+            "happiness": 9,
+            "karma": 3
+          },
+          "spouseRelationshipEffect": 15,
+          "resultText": "Tears of joy sparkle in their eyes as they read your tender words beneath the weeping willows."
+        },
+        {
+          "label": "Relax lazily on the picnic blanket and enjoy an afternoon nap in the sun",
+          "statEffects": {
+            "health": 4,
+            "happiness": 6
+          },
+          "spouseRelationshipEffect": 8,
+          "resultText": "A peaceful breeze and quiet companionship made all the stress of the week evaporate."
+        }
+      ]
+    },
+    {
+      "id": "relationship_elder_traditional_proverb_counsel",
+      "minAge": 15,
+      "maxAge": 80,
+      "text": "An elder sits with you on the quiet evening veranda, greeting you with a gentle \"{greeting}\" and offering ancestral proverbs on resilience and integrity.",
+      "weight": 4,
+      "tags": [
+        "relationship",
+        "requires_parent",
+        "positive"
+      ],
+      "choices": [
+        {
+          "label": "Listen with undivided attention and treasure their timeless advice",
+          "statEffects": {
+            "smarts": 4,
+            "karma": 6,
+            "happiness": 6
+          },
+          "familyRelationshipEffect": 8,
+          "resultText": "Their profound life experience gives you deep clarity on weathering life's storms with grace."
+        },
+        {
+          "label": "Record their voice and ancestral family histories for future generations",
+          "statEffects": {
+            "smarts": 3,
+            "karma": 5,
+            "happiness": 5
+          },
+          "familyRelationshipEffect": 7,
+          "resultText": "The precious audio recordings preserve lineage lore and dialect memories that will endure for centuries."
+        },
+        {
+          "label": "Brew a fresh pot of herbal tea and serve them with warm respect",
+          "statEffects": {
+            "karma": 5,
+            "happiness": 4
+          },
+          "familyRelationshipEffect": 9,
+          "resultText": "A warm cup shared in companionable silence deepened your bond beyond mere spoken words."
+        }
+      ]
+    },
+    {
+      "id": "relationship_sibling_joint_business_proposal",
+      "minAge": 20,
+      "maxAge": 65,
+      "text": "Your sibling proposes opening a neighborhood bakery café together right opposite the busy {transportMode} commuter station.",
+      "weight": 4,
+      "tags": [
+        "relationship"
+      ],
+      "choices": [
+        {
+          "label": "Partner with them as equal co-founders and draft a fair business agreement",
+          "statEffects": {
+            "money": -8000,
+            "smarts": 3,
+            "happiness": 6
+          },
+          "siblingRelationshipEffect": 10,
+          "resultText": "The commuter café becomes an instant morning hit, filling with fresh coffee aromas and loyal customers."
+        },
+        {
+          "label": "Provide seed funding via {moneyApp} as a silent supportive investor",
+          "statEffects": {
+            "money": -5000,
+            "karma": 5,
+            "happiness": 4
+          },
+          "siblingRelationshipEffect": 7,
+          "resultText": "Your sibling thrives as independent manager, sending regular dividend returns to your {moneyApp}."
+        },
+        {
+          "label": "Advise them on pricing and marketing while keeping your finances separate",
+          "statEffects": {
+            "smarts": 2,
+            "happiness": 2
+          },
+          "siblingRelationshipEffect": 4,
+          "resultText": "Good sisterly or brotherly counsel helped them launch without putting family capital at risk."
+        }
+      ]
+    },
+    {
+      "id": "relationship_child_school_play_lead_role",
+      "minAge": 25,
+      "maxAge": 65,
+      "text": "Your school-aged child runs home beaming: they have been chosen for the lead role in the annual district musical before {primaryExam} break!",
+      "weight": 4,
+      "tags": [
+        "relationship",
+        "requires_child",
+        "positive"
+      ],
+      "choices": [
+        {
+          "label": "Rehearse their lines every evening and help sew their stage costume",
+          "statEffects": {
+            "happiness": 8,
+            "karma": 5
+          },
+          "childRelationshipEffect": 12,
+          "resultText": "Opening night is a triumph! Your child delivers their lines flawlessly, waving proudly at you from the stage."
+        },
+        {
+          "label": "Treat the entire drama cast to celebratory ice cream after rehearsals via {moneyApp}",
+          "statEffects": {
+            "money": -1500,
+            "karma": 4,
+            "happiness": 6
+          },
+          "childRelationshipEffect": 8,
+          "resultText": "The kids cheered your arrival with ice cream tubs, making rehearsals the highlight of their term."
+        },
+        {
+          "label": "Sit in the front row with a bouquet of flowers and cheer thunderously",
+          "statEffects": {
+            "happiness": 7
+          },
+          "childRelationshipEffect": 10,
+          "resultText": "Seeing your radiant face in the audience gave your child the courage to shine like a true star."
+        }
+      ]
+    },
+    {
+      "id": "relationship_golden_anniversary_community_banquet",
+      "minAge": 55,
+      "maxAge": 90,
+      "text": "Children, grandchildren, and neighbors surprise you and your spouse with a magnificent golden anniversary street banquet during {holidayName}.",
+      "weight": 4,
+      "tags": [
+        "relationship",
+        "requires_spouse",
+        "holiday",
+        "positive"
+      ],
+      "choices": [
+        {
+          "label": "Dance in the centre of the avenue surrounded by cheering generations",
+          "statEffects": {
+            "happiness": 14,
+            "health": 4,
+            "looks": 2
+          },
+          "spouseRelationshipEffect": 18,
+          "familyRelationshipEffect": 12,
+          "resultText": "Holding your partner's hand after decades together, you danced with the boundless joy of true soulmates."
+        },
+        {
+          "label": "Give an emotional speech thanking your community for fifty years of love and support",
+          "statEffects": {
+            "karma": 8,
+            "happiness": 10
+          },
+          "spouseRelationshipEffect": 12,
+          "familyRelationshipEffect": 10,
+          "resultText": "Your heartfelt tribute moved neighbours to tears, celebrating a love story that anchored the whole block."
+        },
+        {
+          "label": "Feast quietly with your closest circle and cherish the sunset",
+          "statEffects": {
+            "happiness": 8,
+            "health": 2
+          },
+          "spouseRelationshipEffect": 10,
+          "resultText": "A warm plate of holiday delicacies and peaceful contentment rounded out an unforgettable milestone."
+        }
       ]
     }
   ]

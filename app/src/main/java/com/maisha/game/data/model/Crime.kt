@@ -49,8 +49,18 @@ data class CriminalRecord(
     /** Prison work detail completed in the current year. */
     val prisonJobDoneThisYear: Boolean = false,
     /** Friction and tension with rival cellblock factions (0–100). */
-    val inmateRivalryHeat: Int = 0
+    val inmateRivalryHeat: Int = 0,
+    /** True after posting pretrial bail — reduces heat and boosts courtroom odds. */
+    val bailPosted: Boolean = false
 )
+
+@Serializable
+enum class TrialDefenseStrategy(val label: String, val summary: String) {
+    PLEAD_NOT_GUILTY("Fight Charge", "Standard trial defense—full risk, full acquittal upside."),
+    CHALLENGE_EVIDENCE("Challenge Evidence", "Attack warrant & chain of custody (+14% odds at Smarts 60+)."),
+    PLEA_BARGAIN("Plea Deal", "Reduce exposure by 50% if convicted."),
+    CHARACTER_APPEAL("Character Appeal", "Present community goodwill & record (+12% odds at Karma 55+).")
+}
 
 @Serializable
 enum class PrisonGang {

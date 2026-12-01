@@ -6,6 +6,7 @@ import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -64,9 +65,18 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.vector.ImageVector
+import com.valentinilk.shimmer.shimmer
+import dev.chrisbanes.haze.HazeState
+import dev.chrisbanes.haze.hazeEffect
+import dev.chrisbanes.haze.hazeSource
+import dev.chrisbanes.haze.materials.ExperimentalHazeMaterialsApi
+import dev.chrisbanes.haze.materials.HazeMaterials
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -123,7 +133,6 @@ import com.maisha.game.ui.components.LifeArchetypeStrings
 import com.maisha.game.ui.components.NegotiationDialog
 import com.maisha.game.ui.components.RoutineDilemmaDialog
 import com.maisha.game.ui.components.SecretConfrontationDialog
-import com.maisha.game.ui.components.StageBackdropCanvas
 import com.maisha.game.ui.components.StatGaugeCluster
 import com.maisha.game.ui.components.resolveStageBackdrop
 import com.maisha.game.ui.components.AgeUpButton
@@ -142,22 +151,37 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.ui.text.TextStyle
 import com.maisha.game.ui.components.ActionDockWithCenterAge
+import com.maisha.game.ui.components.FadingCardArtwork
 import com.maisha.game.ui.theme.AccentPink
 import com.maisha.game.ui.theme.AmberWarning
+import com.maisha.game.ui.theme.CardAzureBg
+import com.maisha.game.ui.theme.CardAzureBorder
+import com.maisha.game.ui.theme.CardLavenderBg
+import com.maisha.game.ui.theme.CardLavenderBorder
+import com.maisha.game.ui.theme.CardMintBg
+import com.maisha.game.ui.theme.CardMintBorder
 import com.maisha.game.ui.theme.CrimsonDanger
 import com.maisha.game.ui.theme.EmeraldCash
 import com.maisha.game.ui.theme.EmeraldCashSoft
 import com.maisha.game.ui.theme.HairlineBorder
+import com.maisha.game.ui.theme.HeroForestEnd
+import com.maisha.game.ui.theme.HeroForestStart
+import com.maisha.game.ui.theme.HeroGoldBadge
+import com.maisha.game.ui.theme.LifeGreenPressed
 import com.maisha.game.ui.theme.ObsidianBg
 import com.maisha.game.ui.theme.OffWhitePrimary
 import com.maisha.game.ui.theme.RoyalIndigo
+import com.maisha.game.ui.theme.RoyalIndigoSoft
 import com.maisha.game.ui.theme.SlateNavyCard
 import com.maisha.game.ui.theme.SlateNavyElevated
 import com.maisha.game.ui.theme.SlateNavyMuted
 import com.maisha.game.ui.theme.StatKarma
 import com.maisha.game.ui.theme.SteelSecondary
 import com.maisha.game.ui.theme.SteelTertiary
+import com.maisha.game.ui.theme.SurfaceMuted
 import com.maisha.game.ui.theme.TabularFigures
+import com.maisha.game.ui.theme.TealPrimary
+import androidx.compose.material.icons.rounded.ChevronRight
 import com.maisha.game.ui.theme.BorderCardSlate
 import com.maisha.game.ui.theme.CanvasBg
 import com.maisha.game.ui.theme.DeepSlate
@@ -175,9 +199,13 @@ import com.maisha.game.ui.feedback.FeedbackEffect
 import com.maisha.game.ui.illustrations.EmptyStateIllustration
 import com.maisha.game.ui.navigation.NavAnimations
 import com.maisha.game.ui.theme.AppIcons
+import com.maisha.game.ui.theme.CardHoneyBg
+import com.maisha.game.ui.theme.CardRoseBg
+import com.maisha.game.ui.theme.CardRoseBorder
 import com.maisha.game.ui.theme.CoralNegative
 import com.maisha.game.ui.theme.CreamBg
 import com.maisha.game.ui.theme.CreamMuted
+import com.maisha.game.ui.theme.CrimsonDangerSoft
 import com.maisha.game.ui.theme.GoldAccent
 import com.maisha.game.ui.theme.Hairline
 import androidx.compose.material.icons.rounded.EmojiEvents
@@ -209,6 +237,7 @@ import com.maisha.game.ui.theme.TealLight
 import com.maisha.game.ui.theme.TealPrimary
 import com.maisha.game.util.formatMoney
 
+@OptIn(ExperimentalHazeMaterialsApi::class)
 @Composable
 fun LifeScreen(
     uiState: LifeUiState,
@@ -296,12 +325,21 @@ fun LifeScreen(
     onDepositCountryInstrument: (Int) -> Unit = {},
     onWithdrawCountryInstrument: (Int) -> Unit = {},
     onSendRemittance: (Int) -> Unit = {},
+    onDrawCreditLine: (Int) -> Unit = {},
+    onRepayCreditLine: (Int) -> Unit = {},
+    onDeclareBankruptcy: () -> Unit = {},
     onSetLivingStandard: (com.maisha.game.data.model.LivingStandard) -> Unit,
     onSetPortfolioStrategy: (com.maisha.game.data.model.PortfolioStrategy) -> Unit,
+    onSetPortfolioAllocation: (com.maisha.game.data.model.PortfolioAllocation) -> Unit = {},
+    onTakeLicenseExam: (com.maisha.game.data.model.CareerLicense) -> Unit = {},
+    onEarnAdultSecondaryDiploma: () -> Unit = {},
+    onEarnTradeCertificate: (com.maisha.game.data.model.TradeCertificate) -> Unit = {},
     onAssetsMessageDismissed: () -> Unit,
     onAttemptCrime: (CrimeType) -> Unit,
     onAttemptTargetedCrime: (com.maisha.game.data.model.CrimeTarget) -> Unit = {},
     onGoToTrial: (com.maisha.game.data.model.LawyerTier) -> Unit,
+    onGoToTrialWithStrategy: (com.maisha.game.data.model.LawyerTier, com.maisha.game.data.model.TrialDefenseStrategy) -> Unit = { tier, _ -> onGoToTrial(tier) },
+    onPostBail: () -> Unit = {},
     lawyerPublicAffordable: Boolean,
     lawyerAverageFee: Int,
     lawyerAverageAffordable: Boolean,
@@ -372,11 +410,13 @@ fun LifeScreen(
     onBribeInformantCrime: () -> Unit = {},
     onPushLuckStep: (PushLuckAction) -> Unit = {},
     onDismissCrimePushLuck: () -> Unit = {},
-    onResolveNegotiation: (NegotiationTactics) -> Unit = {},
+    onResolveNegotiation: (NegotiationTactics, Int, Boolean) -> Unit = { _, _, _ -> },
     onDismissNegotiation: () -> Unit = {},
     onTriggerExamFocusCheck: (String?, String?) -> Unit = { _, _ -> },
-    onResolveExamFocus: (ExamFocusTactic, Boolean) -> Unit = { _, _ -> },
+    onResolveExamFocus: (ExamFocusTactic, Boolean, Boolean?) -> Unit = { _, _, _ -> },
     onDismissExamFocus: () -> Unit = {},
+    onStepPrisonBreak: (Int, Int) -> Unit = { _, _ -> },
+    onDismissPrisonBreak: () -> Unit = {},
     onOpenDoubleLifeSheet: () -> Unit = {},
     onDismissDoubleLifeSheet: () -> Unit = {},
     onAdoptSecretIdentity: (SecretIdentityType, String, String?) -> Unit = { _, _, _ -> },
@@ -399,6 +439,7 @@ fun LifeScreen(
     onPivotBusiness: (String, com.maisha.game.data.model.BusinessIndustry) -> Unit = { _, _ -> },
     onRaiseCapital: (String) -> Unit = {},
     onLiquidateBusiness: (String) -> Unit = {},
+    onHireFamilyIntoBusiness: (String, String) -> Unit = { _, _ -> },
     onStartCampaignRun: (com.maisha.game.data.model.PoliticalOffice, com.maisha.game.data.model.CampaignAgenda, Int) -> Unit = { _, _, _ -> },
     onHoldCampaignRally: () -> Unit = {},
     onFundraiseCampaign: () -> Unit = {},
@@ -495,7 +536,9 @@ fun LifeScreen(
             averageAffordable = lawyerAverageAffordable,
             expensiveFee = lawyerExpensiveFee,
             expensiveAffordable = lawyerExpensiveAffordable,
-            onSelectLawyer = onGoToTrial
+            onSelectLawyer = onGoToTrial,
+            onSelectDefense = onGoToTrialWithStrategy,
+            onPostBail = onPostBail
         )
     }
 
@@ -562,6 +605,7 @@ fun LifeScreen(
         FinancialBreakdownSheet(
             character = character,
             netWorth = uiState.netWorth,
+            projectedCashFlow = uiState.projectedCashFlow,
             onDismiss = { showFinancialBreakdown = false }
         )
     }
@@ -611,6 +655,14 @@ fun LifeScreen(
             challenge = challenge,
             onResolve = onResolveNegotiation,
             onDismiss = onDismissNegotiation
+        )
+    }
+
+    uiState.activePrisonBreak?.let { session ->
+        com.maisha.game.ui.components.PrisonBreakGridDialog(
+            session = session,
+            onStep = onStepPrisonBreak,
+            onDismiss = onDismissPrisonBreak
         )
     }
 
@@ -664,6 +716,7 @@ fun LifeScreen(
             .background(if (incarcerated) NavyDeep else MaterialTheme.colorScheme.background)
     ) {
         val isWideLayout = maxWidth >= 600.dp
+        val hazeState = remember { HazeState() }
         Scaffold(
             modifier = Modifier.then(
                 if (eventActive) Modifier.blur(16.dp) else Modifier
@@ -685,35 +738,51 @@ fun LifeScreen(
             },
             bottomBar = {
                 if (!isWideLayout && !eventActive) {
-                    Column(
+                    Surface(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .background(CanvasBg)
+                            .hazeEffect(
+                                state = hazeState,
+                                style = HazeMaterials.thin(containerColor = SlateNavyCard)
+                            ),
+                        color = SlateNavyCard.copy(alpha = 0.88f),
+                        border = BorderStroke(1.dp, HeroForestEnd.copy(alpha = 0.16f)),
+                        tonalElevation = 0.dp
                     ) {
-                        DockedStatStrip(
-                            happiness = character.stats.happiness,
-                            health = character.stats.health,
-                            smarts = character.stats.smarts,
-                            looks = character.stats.looks,
-                            energy = activeEnergy,
-                            stress = activeStress,
-                            pendingDeltas = uiState.pendingStatDeltas,
-                            onDeltaFinished = onStatDeltaFinished
-                        )
-                        ActionDockWithCenterAge(
-                            selectedTab = selectedTab,
-                            onTabSelected = { selectedTabOrdinal = it.ordinal },
-                            onAgeUp = {
-                                selectedTabOrdinal = MainTab.LIFE.ordinal
-                                onAgeUp()
-                            },
-                            ageUpEnabled = character.alive &&
-                                !uiState.isAgingUp &&
-                                !character.criminalRecord.awaitingTrial,
-                            isAgingUp = uiState.isAgingUp,
-                            currentAge = character.age,
-                            disabledTabs = disabledTabs
-                        )
+                        Column(modifier = Modifier.fillMaxWidth()) {
+                            DockedStatStrip(
+                                happiness = character.stats.happiness,
+                                health = character.stats.health,
+                                smarts = character.stats.smarts,
+                                looks = character.stats.looks,
+                                energy = activeEnergy,
+                                stress = activeStress,
+                                pendingDeltas = uiState.pendingStatDeltas,
+                                onDeltaFinished = onStatDeltaFinished,
+                                showBorder = false,
+                                containerColor = Color.Transparent
+                            )
+                            HorizontalDivider(
+                                thickness = 0.5.dp,
+                                color = HairlineBorder.copy(alpha = 0.65f)
+                            )
+                            ActionDockWithCenterAge(
+                                selectedTab = selectedTab,
+                                onTabSelected = { selectedTabOrdinal = it.ordinal },
+                                onAgeUp = {
+                                    selectedTabOrdinal = MainTab.LIFE.ordinal
+                                    onAgeUp()
+                                },
+                                ageUpEnabled = character.alive &&
+                                    !uiState.isAgingUp &&
+                                    !character.criminalRecord.awaitingTrial,
+                                isAgingUp = uiState.isAgingUp,
+                                currentAge = character.age,
+                                disabledTabs = disabledTabs,
+                                showTopBorder = false,
+                                containerColor = Color.Transparent
+                            )
+                        }
                     }
                 }
             }
@@ -742,6 +811,9 @@ fun LifeScreen(
                         onStatDeltaFinished = onStatDeltaFinished,
                         onYearRecapDismissed = onYearRecapDismissed,
                         onDismissYearQuestsTip = onDismissYearQuestsTip,
+                        onTabSelected = { selectedTabOrdinal = it.ordinal },
+                        onOpenQuests = { showQuestsSheet = true },
+                        onExpandFinances = { showFinancialBreakdown = true },
                         modifier = Modifier.fillMaxSize()
                     )
             MainTab.FAMILY -> FamilyScreen(
@@ -840,6 +912,10 @@ fun LifeScreen(
                 onPivotBusiness = onPivotBusiness,
                 onRaiseCapital = onRaiseCapital,
                 onLiquidateBusiness = onLiquidateBusiness,
+                onHireFamilyIntoBusiness = onHireFamilyIntoBusiness,
+                onTakeLicenseExam = onTakeLicenseExam,
+                onEarnAdultSecondaryDiploma = onEarnAdultSecondaryDiploma,
+                onEarnTradeCertificate = onEarnTradeCertificate,
                 onStartCampaignRun = onStartCampaignRun,
                 onHoldCampaignRally = onHoldCampaignRally,
                 onFundraiseCampaign = onFundraiseCampaign,
@@ -877,12 +953,16 @@ fun LifeScreen(
                 onWithdrawSavings = onWithdrawSavings,
                 onSetLivingStandard = onSetLivingStandard,
                 onSetPortfolioStrategy = onSetPortfolioStrategy,
+                onSetPortfolioAllocation = onSetPortfolioAllocation,
                 onAssetsMessageDismissed = onAssetsMessageDismissed,
                 onDismissAssetsMarketsTip = onDismissAssetsMarketsTip,
                 onPerformLeisure = onPerformLeisure,
                 onPayMortgage = onPayMortgage,
                 onPrepayMortgagePrincipal = onPrepayMortgagePrincipal,
                 onRepayStudentLoan = onRepayStudentLoan,
+                onDrawCreditLine = onDrawCreditLine,
+                onRepayCreditLine = onRepayCreditLine,
+                onDeclareBankruptcy = onDeclareBankruptcy,
                 onDepositJuniorTrust = onDepositJuniorTrust,
                 onServiceAsset = onServiceAsset,
                 billingProducts = uiState.billingProducts,
@@ -950,6 +1030,7 @@ fun LifeScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
+                .hazeSource(state = hazeState)
         ) {
             if (isWideLayout) {
                 Row(
@@ -1033,11 +1114,11 @@ private fun GameNotificationHost(
         Card(
             shape = RoundedCornerShape(16.dp),
             colors = CardDefaults.cardColors(
-                containerColor = NavyElevated
+                containerColor = Color(0xFF0E3B2F)
             ),
             border = BorderStroke(
                 width = 1.dp,
-                color = if (isQuestOrChallenge) GoldAccent.copy(alpha = 0.6f) else TealPrimary.copy(alpha = 0.6f)
+                color = if (isQuestOrChallenge) HeroGoldBadge.copy(alpha = 0.65f) else EmeraldCash.copy(alpha = 0.55f)
             ),
             elevation = CardDefaults.cardElevation(defaultElevation = 8.dp),
             modifier = Modifier
@@ -1056,14 +1137,14 @@ private fun GameNotificationHost(
                         .size(32.dp)
                         .clip(CircleShape)
                         .background(
-                            if (isQuestOrChallenge) GoldAccent.copy(alpha = 0.18f) else TealPrimary.copy(alpha = 0.18f)
+                            if (isQuestOrChallenge) HeroGoldBadge.copy(alpha = 0.18f) else Color.White.copy(alpha = 0.14f)
                         ),
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
                         imageVector = if (isQuestOrChallenge) AppIcons.Achievements else AppIcons.NavActions,
                         contentDescription = null,
-                        tint = if (isQuestOrChallenge) GoldAccent else TealLight,
+                        tint = if (isQuestOrChallenge) HeroGoldBadge else Color(0xFF6EE7B7),
                         modifier = Modifier.size(18.dp)
                     )
                 }
@@ -1078,16 +1159,17 @@ private fun GameNotificationHost(
                     modifier = Modifier.weight(1f)
                 )
 
-                if (data.visuals.actionLabel != null) {
+                val actionLabel = data.visuals.actionLabel
+                if (actionLabel != null) {
                     TextButton(
                         onClick = { data.performAction() },
                         contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp)
                     ) {
                         Text(
-                            text = data.visuals.actionLabel!!,
+                            text = actionLabel,
                             style = MaterialTheme.typography.labelMedium,
                             fontWeight = FontWeight.Bold,
-                            color = TealLight
+                            color = HeroGoldBadge
                         )
                     }
                 } else {
@@ -1098,7 +1180,7 @@ private fun GameNotificationHost(
                         Icon(
                             imageVector = Icons.Default.Close,
                             contentDescription = stringResource(R.string.content_desc_dismiss_notification),
-                            tint = InkTertiary,
+                            tint = Color.White.copy(alpha = 0.72f),
                             modifier = Modifier.size(16.dp)
                         )
                     }
@@ -1125,13 +1207,21 @@ private fun parseYearBlocks(entries: List<String>, currentAge: Int): List<YearBl
     var curAge = currentAge
     var curEntries = mutableListOf<YearLogItem>()
 
+    fun flushCurrentBlock() {
+        if (curEntries.isEmpty()) return
+        val existingLast = blocks.lastOrNull()
+        if (existingLast != null && existingLast.age == curAge) {
+            blocks[blocks.lastIndex] = existingLast.copy(entries = existingLast.entries + curEntries)
+        } else {
+            blocks.add(YearBlock(age = curAge, entries = curEntries.toList()))
+        }
+        curEntries.clear()
+    }
+
     for (raw in entries) {
         val trimmed = raw.trim()
         if (trimmed.startsWith("── Age ") || (trimmed.startsWith("Age ") && trimmed.length <= 8 && trimmed.any { it.isDigit() })) {
-            if (curEntries.isNotEmpty()) {
-                blocks.add(YearBlock(age = curAge, entries = curEntries.toList()))
-                curEntries.clear()
-            }
+            flushCurrentBlock()
             val parsedAge = trimmed.filter { it.isDigit() }.toIntOrNull() ?: curAge
             curAge = parsedAge
         } else if (trimmed.isNotEmpty()) {
@@ -1154,9 +1244,7 @@ private fun parseYearBlocks(entries: List<String>, currentAge: Int): List<YearBl
             )
         }
     }
-    if (curEntries.isNotEmpty()) {
-        blocks.add(YearBlock(age = curAge, entries = curEntries.toList()))
-    }
+    flushCurrentBlock()
     return blocks
 }
 
@@ -1177,6 +1265,9 @@ private fun LifeTabContent(
     onStatDeltaFinished: (Long) -> Unit,
     onYearRecapDismissed: () -> Unit,
     onDismissYearQuestsTip: () -> Unit = {},
+    onTabSelected: (MainTab) -> Unit = {},
+    onOpenQuests: () -> Unit = {},
+    onExpandFinances: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val journalEntries = remember(character.eventLog) {
@@ -1210,40 +1301,42 @@ private fun LifeTabContent(
             LazyColumn(
                 state = listState,
                 modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(top = 8.dp, bottom = 24.dp, start = 12.dp, end = 12.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
+                contentPadding = PaddingValues(top = 6.dp, bottom = 24.dp, start = 14.dp, end = 14.dp),
+                verticalArrangement = Arrangement.spacedBy(2.dp)
             ) {
-                item { Spacer(modifier = Modifier.height(4.dp)) }
+                // Card-free HUD strip: Yearly Action Pips + Net Cash-Flow Forecast + Economic Climate
+                item(key = "hud_pills_strip") {
+                    AgeUpHudPillsRow(
+                        character = character,
+                        projectedNetCashFlow = uiState.projectedCashFlow.netCashFlow,
+                        onExpandFinances = onExpandFinances,
+                        onOpenTab = onTabSelected
+                    )
+                }
 
+                // Inline card-free Year Recap callout
                 if (uiState.yearRecapLines.isNotEmpty()) {
-                    item {
-                        YearRecapCard(
+                    item(key = "year_recap_inline") {
+                        YearRecapInlineBanner(
                             lines = uiState.yearRecapLines,
                             onDismiss = onYearRecapDismissed
                         )
                     }
                 }
 
-                uiState.weeklyChallengeProgress?.let { progress ->
-                    item {
-                        WeeklyChallengeCard(
-                            progress = progress,
-                            onClick = onOpenWeeklyChallenge
-                        )
-                    }
-                }
-
-                uiState.character?.let { character ->
-                    item {
-                        ContextualThisYearStrip(
+                // Single unified hairline-divided Agenda Strip (replaces 4 stacked cards)
+                val activeGoal = character.bucketList.firstOrNull { !it.completed }
+                if (uiState.weeklyChallengeProgress != null || uiState.yearQuests.isNotEmpty() || activeGoal != null) {
+                    item(key = "unified_agenda_strip") {
+                        UnifiedYearAgendaStrip(
                             character = character,
-                            weeklyChallengeProgress = uiState.weeklyChallengeProgress,
+                            quests = uiState.yearQuests,
+                            progress = uiState.yearQuestProgress,
+                            weeklyProgress = uiState.weeklyChallengeProgress,
+                            activeGoal = activeGoal,
+                            onOpenQuests = onOpenQuests,
                             onOpenWeeklyChallenge = onOpenWeeklyChallenge,
-                            onExploreChildhoodAptitude = onExploreChildhoodAptitude,
-                            onMingleWithSchoolClique = onMingleWithSchoolClique,
-                            onRequestCurfewExtension = onRequestCurfewExtension,
-                            onWorkPipDeliverable = onWorkPipDeliverable,
-                            onViewCharacterStats = onViewCharacterStats
+                            onOpenBucketList = { onTabSelected(MainTab.ACTIONS) }
                         )
                     }
                 }
@@ -1258,11 +1351,11 @@ private fun LifeTabContent(
                         )
                     }
                 } else {
-                    yearBlocks.forEach { block ->
+                    yearBlocks.forEachIndexed { blockIndex, block ->
                         val hasMilestone = block.entries.any {
                             it.category == EventLogCategory.MILESTONE || it.tone == EventLogTone.MILESTONE
                         }
-                        item(key = "header_${block.age}") {
+                        item(key = "header_${blockIndex}_${block.age}") {
                             YearMilestoneHeader(
                                 age = block.age,
                                 hasMilestone = hasMilestone
@@ -1270,9 +1363,12 @@ private fun LifeTabContent(
                         }
                         itemsIndexed(
                             items = block.entries,
-                            key = { idx, entry -> "entry_${block.age}_${idx}_${entry.text.hashCode()}" }
-                        ) { _, entry ->
-                            StoryEventCard(entry = entry)
+                            key = { idx, _ -> "entry_${blockIndex}_${block.age}_$idx" }
+                        ) { idx, entry ->
+                            JournalTimelineRow(
+                                entry = entry,
+                                showBottomDivider = idx < block.entries.lastIndex
+                            )
                         }
                     }
                     if (!journalExpanded && hiddenJournalCount > 0) {
@@ -1429,110 +1525,374 @@ private fun YearMilestoneHeader(
 }
 
 @Composable
-private fun StoryEventCard(
+private fun JournalTimelineRow(
     entry: YearLogItem,
+    showBottomDivider: Boolean = true,
     modifier: Modifier = Modifier
 ) {
     val category = remember(entry.text, entry.category) {
         resolveStoryCategory(entry)
     }
 
-    Card(
-        modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(12.dp),
-        colors = CardDefaults.cardColors(containerColor = SlateNavyCard),
-        border = BorderStroke(1.dp, HairlineBorder),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(IntrinsicSize.Min)
+                .padding(horizontal = 4.dp, vertical = 9.dp),
+            verticalAlignment = Alignment.Top,
+            horizontalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            // 3dp left semantic accent bar
             Box(
                 modifier = Modifier
-                    .width(3.dp)
-                    .fillMaxHeight()
-                    .background(category.accentColor)
-            )
-
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 12.dp, vertical = 10.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    .padding(top = 2.dp)
+                    .size(26.dp)
+                    .clip(CircleShape)
+                    .background(category.accentColor.copy(alpha = 0.12f)),
+                contentAlignment = Alignment.Center
             ) {
-                // Crisp vector icon badge
-                Box(
-                    modifier = Modifier
-                        .size(32.dp)
-                        .clip(RoundedCornerShape(8.dp))
-                        .background(category.accentColor.copy(alpha = 0.14f))
-                        .border(1.dp, category.accentColor.copy(alpha = 0.3f), RoundedCornerShape(8.dp)),
-                    contentAlignment = Alignment.Center
+                Icon(
+                    imageVector = category.icon,
+                    contentDescription = category.label,
+                    tint = category.accentColor,
+                    modifier = Modifier.size(14.dp)
+                )
+            }
+
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(2.dp)
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Icon(
-                        imageVector = category.icon,
-                        contentDescription = category.label,
-                        tint = category.accentColor,
-                        modifier = Modifier.size(17.dp)
+                    Text(
+                        text = category.label,
+                        style = MaterialTheme.typography.labelSmall,
+                        fontSize = 10.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = category.accentColor,
+                        letterSpacing = 0.4.sp
                     )
-                }
 
-                Column(
-                    modifier = Modifier.weight(1f),
-                    verticalArrangement = Arrangement.spacedBy(2.dp)
-                ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Text(
-                            text = category.label,
-                            style = MaterialTheme.typography.labelSmall,
-                            fontSize = 9.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = category.accentColor.copy(alpha = 0.85f),
-                            letterSpacing = 0.5.sp
-                        )
+                    if (!entry.deltaBadge.isNullOrBlank()) {
+                        val isNegative = entry.deltaBadge.startsWith("-")
+                        val deltaBg = if (isNegative) CrimsonDangerSoft else EmeraldCashSoft
+                        val deltaTextColor = if (isNegative) CrimsonDanger else EmeraldCash
 
-                        if (!entry.deltaBadge.isNullOrBlank()) {
-                            val isNegative = entry.deltaBadge.startsWith("-")
-                            val deltaBg = if (isNegative) CrimsonDanger.copy(alpha = 0.16f) else EmeraldCash.copy(alpha = 0.16f)
-                            val deltaTextColor = if (isNegative) CrimsonDanger else EmeraldCash
-                            val deltaBorder = if (isNegative) CrimsonDanger.copy(alpha = 0.35f) else EmeraldCash.copy(alpha = 0.35f)
-
-                            Box(
-                                modifier = Modifier
-                                    .clip(RoundedCornerShape(4.dp))
-                                    .background(deltaBg)
-                                    .border(0.5.dp, deltaBorder, RoundedCornerShape(4.dp))
-                                    .padding(horizontal = 5.dp, vertical = 1.dp)
-                            ) {
-                                Text(
-                                    text = entry.deltaBadge,
-                                    style = TabularFigures,
-                                    fontSize = 10.sp,
-                                    color = deltaTextColor
-                                )
-                            }
+                        Box(
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(6.dp))
+                                .background(deltaBg)
+                                .padding(horizontal = 6.dp, vertical = 1.dp)
+                        ) {
+                            Text(
+                                text = entry.deltaBadge,
+                                style = TabularFigures,
+                                fontSize = 10.sp,
+                                color = deltaTextColor
+                            )
                         }
                     }
+                }
 
-                    Text(
-                        text = entry.text,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = OffWhitePrimary,
-                        fontSize = 13.5.sp,
-                        lineHeight = 18.sp
-                    )
+                Text(
+                    text = entry.text,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = OffWhitePrimary,
+                    fontSize = 13.5.sp,
+                    lineHeight = 19.sp
+                )
+            }
+        }
+        if (showBottomDivider) {
+            HorizontalDivider(
+                thickness = 0.5.dp,
+                color = HairlineBorder.copy(alpha = 0.75f),
+                modifier = Modifier.padding(start = 40.dp, end = 4.dp)
+            )
+        }
+    }
+}
+
+@Composable
+private fun AgeUpHudPillsRow(
+    character: Character,
+    projectedNetCashFlow: Int,
+    onExpandFinances: () -> Unit,
+    onOpenTab: (MainTab) -> Unit
+) {
+    val actionsAvailable = remember(character) {
+        if (!character.alive || character.criminalRecord.currentlyIncarcerated) return@remember 0
+        var ready = 0
+        if (!character.career.isRetired && character.career.currentJob != null && !character.career.officeWorkActionDoneThisYear) ready++
+        val activeInSchool = character.education.droppedOutFrom == null &&
+            !character.education.expelled &&
+            (character.education.stage == SchoolStage.UNIVERSITY ||
+                (character.education.stage == SchoolStage.PRIMARY && character.age <= 15) ||
+                (character.education.stage == SchoolStage.SECONDARY && character.age <= 18 &&
+                    !(character.education.currentGrade >= 4 && character.education.kcseGrade != null && character.age >= 18)))
+        if (activeInSchool && !character.education.examPrepDoneThisYear && character.education.pendingExams.any { it.yearsUntilDue <= 0 }) ready++
+        if (!character.career.isRetired && character.age >= 14 && !character.career.sideHustleDoneThisYear) ready++
+        if (character.family.any { it.alive && !it.interactedThisYear }) ready++
+        ready
+    }
+
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .horizontalScroll(rememberScrollState())
+            .padding(vertical = 4.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        if (character.age >= 6) {
+            val isPos = projectedNetCashFlow >= 0
+            Surface(
+                shape = RoundedCornerShape(99.dp),
+                color = if (isPos) CardMintBg else CardRoseBg,
+                border = BorderStroke(1.dp, if (isPos) CardMintBorder else CardRoseBorder),
+                modifier = Modifier
+                    .clip(RoundedCornerShape(99.dp))
+                    .clickable(onClick = onExpandFinances)
+            ) {
+                Text(
+                    text = stringResource(
+                        R.string.hud_forecast_net,
+                        (if (isPos) "+" else "") + formatMoney(projectedNetCashFlow, character.countryCode)
+                    ),
+                    style = TabularFigures,
+                    fontSize = 11.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = if (isPos) EmeraldCash else CrimsonDanger,
+                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
+                )
+            }
+        }
+
+        if (actionsAvailable > 0) {
+            Surface(
+                shape = RoundedCornerShape(99.dp),
+                color = CardAzureBg,
+                border = BorderStroke(1.dp, CardAzureBorder),
+                modifier = Modifier
+                    .clip(RoundedCornerShape(99.dp))
+                    .clickable { onOpenTab(MainTab.ACTIONS) }
+            ) {
+                Text(
+                    text = pluralStringResource(
+                        R.plurals.actions_left_count,
+                        actionsAvailable,
+                        actionsAvailable
+                    ),
+                    style = MaterialTheme.typography.labelSmall,
+                    fontWeight = FontWeight.Bold,
+                    color = RoyalIndigo,
+                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
+                )
+            }
+        }
+
+        val climateColor = when (character.economicState.climate) {
+            com.maisha.game.data.model.EconomicClimate.BOOM -> EmeraldCash
+            com.maisha.game.data.model.EconomicClimate.STEADY -> SteelSecondary
+            com.maisha.game.data.model.EconomicClimate.INFLATION_SURGE -> AmberWarning
+            com.maisha.game.data.model.EconomicClimate.RECESSION -> CrimsonDanger
+        }
+        Surface(
+            shape = RoundedCornerShape(99.dp),
+            color = PaperWhite,
+            border = BorderStroke(1.dp, HairlineBorder),
+            modifier = Modifier
+                .clip(RoundedCornerShape(99.dp))
+                .clickable { onOpenTab(MainTab.ASSETS) }
+        ) {
+            Text(
+                text = character.economicState.climate.name.replace('_', ' ').lowercase()
+                    .replaceFirstChar { it.uppercase() },
+                style = MaterialTheme.typography.labelSmall,
+                fontWeight = FontWeight.SemiBold,
+                color = climateColor,
+                modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
+            )
+        }
+    }
+}
+
+@Composable
+private fun YearRecapInlineBanner(lines: List<String>, onDismiss: () -> Unit) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(CardHoneyBg.copy(alpha = 0.85f), RoundedCornerShape(10.dp))
+            .padding(horizontal = 12.dp, vertical = 8.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalAlignment = Alignment.Top
+    ) {
+        Box(
+            modifier = Modifier
+                .width(3.dp)
+                .height(34.dp)
+                .background(AmberWarning, RoundedCornerShape(2.dp))
+        )
+        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(
+                text = stringResource(R.string.section_year_recap),
+                style = MaterialTheme.typography.labelMedium,
+                fontWeight = FontWeight.Bold,
+                color = InkPrimary
+            )
+            lines.forEach { line ->
+                Text(
+                    text = "• $line",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = SteelSecondary
+                )
+            }
+        }
+        Text(
+            text = stringResource(R.string.btn_dismiss_year_recap),
+            style = MaterialTheme.typography.labelSmall,
+            color = RoyalIndigo,
+            fontWeight = FontWeight.Bold,
+            modifier = Modifier
+                .clip(RoundedCornerShape(8.dp))
+                .clickable(onClick = onDismiss)
+                .padding(horizontal = 6.dp, vertical = 2.dp)
+        )
+    }
+}
+
+@Composable
+private fun UnifiedYearAgendaStrip(
+    character: Character,
+    quests: List<YearQuest>,
+    progress: List<YearQuestProgress>,
+    weeklyProgress: com.maisha.game.domain.WeeklyChallengeProgress?,
+    activeGoal: BucketGoal?,
+    onOpenQuests: () -> Unit,
+    onOpenWeeklyChallenge: () -> Unit,
+    onOpenBucketList: () -> Unit
+) {
+    val completedQuests = progress.count { it.completed }
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 4.dp)
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            if (quests.isNotEmpty()) {
+                Surface(
+                    shape = RoundedCornerShape(10.dp),
+                    color = PaperWhite,
+                    border = BorderStroke(1.dp, HairlineBorder),
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(10.dp))
+                        .clickable(onClick = onOpenQuests)
+                ) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        Icon(
+                            imageVector = AppIcons.Achievements,
+                            contentDescription = null,
+                            tint = GoldAccent,
+                            modifier = Modifier.size(14.dp)
+                        )
+                        Text(
+                            text = stringResource(R.string.feed_agenda_quests, completedQuests, quests.size),
+                            style = MaterialTheme.typography.labelSmall,
+                            fontWeight = FontWeight.Bold,
+                            color = InkPrimary
+                        )
+                    }
+                }
+            }
+
+            weeklyProgress?.let { wp ->
+                Surface(
+                    shape = RoundedCornerShape(10.dp),
+                    color = if (wp.isClaimed) CardMintBg else PaperWhite,
+                    border = BorderStroke(1.dp, if (wp.isClaimed) CardMintBorder else HairlineBorder),
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(10.dp))
+                        .clickable(onClick = onOpenWeeklyChallenge)
+                ) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        Icon(
+                            imageVector = AppIcons.NavLife,
+                            contentDescription = null,
+                            tint = RoyalIndigo,
+                            modifier = Modifier.size(14.dp)
+                        )
+                        Text(
+                            text = stringResource(R.string.feed_agenda_weekly, wp.completedCount, wp.totalCount),
+                            style = MaterialTheme.typography.labelSmall,
+                            fontWeight = FontWeight.Bold,
+                            color = InkPrimary
+                        )
+                    }
+                }
+            }
+
+            activeGoal?.let { goal ->
+                Surface(
+                    shape = RoundedCornerShape(10.dp),
+                    color = CardLavenderBg,
+                    border = BorderStroke(1.dp, CardLavenderBorder),
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(10.dp))
+                        .clickable(onClick = onOpenBucketList)
+                ) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        Icon(
+                            imageVector = AppIcons.Smarts,
+                            contentDescription = null,
+                            tint = GoldAccent,
+                            modifier = Modifier.size(14.dp)
+                        )
+                        Text(
+                            text = bucketSpotlightTitle(goal.kind),
+                            style = MaterialTheme.typography.labelSmall,
+                            fontWeight = FontWeight.SemiBold,
+                            color = InkPrimary,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
                 }
             }
         }
     }
+}
+
+@Suppress("UNUSED_PARAMETER")
+@Composable
+private fun StoryEventCard(
+    entry: YearLogItem,
+    modifier: Modifier = Modifier
+) {
+    JournalTimelineRow(entry = entry, modifier = modifier)
 }
 
 private data class ThisYearFocusItem(
@@ -1658,16 +2018,26 @@ private fun ContextualThisYearStrip(
     Card(
         modifier = modifier.fillMaxWidth(),
         shape = RoundedCornerShape(14.dp),
-        colors = CardDefaults.cardColors(containerColor = PaperWhite),
-        border = BorderStroke(1.dp, BorderCardSlate),
+        colors = CardDefaults.cardColors(containerColor = CardAzureBg),
+        border = BorderStroke(1.dp, CardAzureBorder),
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
     ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(12.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
+        Box(modifier = Modifier.fillMaxWidth()) {
+            FadingCardArtwork(
+                drawableName = "img_nav_life",
+                maxAlpha = 0.18f,
+                scale = 1.12f,
+                leftFadeEndFraction = 0.44f,
+                modifier = Modifier
+                    .align(Alignment.TopEnd)
+                    .size(width = 112.dp, height = 84.dp)
+            )
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(12.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -1764,6 +2134,7 @@ private fun ContextualThisYearStrip(
                 }
             }
         }
+        }
     }
 }
 
@@ -1788,46 +2159,76 @@ private fun CompactTopHud(
     val occupationText = remember(
         character.criminalRecord.currentlyIncarcerated,
         character.age,
-        character.education.stage,
-        character.career.currentJob
+        character.education,
+        character.career.currentJob,
+        character.career.isRetired,
+        character.businesses.size
     ) {
+        val activeJob = character.career.currentJob
+        val edu = character.education
+        val activePrimary = !edu.expelled && edu.droppedOutFrom == null &&
+            edu.stage == SchoolStage.PRIMARY && character.age <= 15
+        val activeSecondary = !edu.expelled && edu.droppedOutFrom == null &&
+            edu.stage == SchoolStage.SECONDARY && character.age <= 18 &&
+            !(edu.currentGrade >= 4 && edu.kcseGrade != null && character.age >= 18)
+        val activeUni = !edu.expelled && edu.droppedOutFrom == null &&
+            edu.stage == SchoolStage.UNIVERSITY
         when {
             character.criminalRecord.currentlyIncarcerated -> "Incarcerated"
             character.age <= 2 -> if (character.age == 0) "Infant" else "Toddler"
-            character.education.stage == SchoolStage.PRIMARY -> "Primary"
-            character.education.stage == SchoolStage.SECONDARY -> "High School"
-            character.education.stage == SchoolStage.UNIVERSITY -> "University"
-            character.career.currentJob != null -> character.career.currentJob!!.title
+            activePrimary -> "Primary"
+            activeSecondary -> "High School"
+            activeUni -> "University"
+            character.career.isRetired -> "Retired"
+            activeJob != null -> activeJob.title
+            character.businesses.isNotEmpty() -> "Entrepreneur"
             else -> "Unemployed"
         }
     }
 
-    Surface(
-        modifier = modifier.fillMaxWidth(),
-        color = SlateNavyCard,
-        border = BorderStroke(1.dp, HairlineBorder),
-        tonalElevation = 2.dp
+    val incarcerated = character.criminalRecord.currentlyIncarcerated
+    val heroStart = if (incarcerated) Color(0xFF7F1D1D) else HeroForestStart
+    val heroEnd = if (incarcerated) Color(0xFF991B1B) else HeroForestEnd
+
+    Box(
+        modifier = modifier
+            .fillMaxWidth()
+            .background(
+                Brush.horizontalGradient(
+                    colors = listOf(heroStart, heroEnd)
+                )
+            )
     ) {
+        FadingCardArtwork(
+            drawableName = if (incarcerated) "img_stat_karma" else "img_onboarding_choices",
+            maxAlpha = 0.20f,
+            scale = 1.12f,
+            leftFadeEndFraction = 0.36f,
+            modifier = Modifier
+                .align(Alignment.CenterEnd)
+                .width(156.dp)
+                .height(54.dp)
+        )
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 10.dp, vertical = 7.dp),
+                .padding(horizontal = 10.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             // Character Avatar (tap to dossier)
             Box(
                 modifier = Modifier
-                    .size(36.dp)
+                    .size(40.dp)
                     .clip(CircleShape)
-                    .background(SlateNavyMuted)
-                    .border(1.dp, HairlineBorder, CircleShape)
+                    .background(Color(0x330F172A))
+                    .border(1.5.dp, HeroGoldBadge.copy(alpha = 0.8f), CircleShape)
                     .clickable(onClick = onViewCharacterStats),
                 contentAlignment = Alignment.Center
             ) {
                 PersonAvatar(
                     avatarConfig = character.avatarConfig,
-                    size = 32,
+                    size = 36,
                     age = character.age,
                     expression = expression,
                     forPlayerCharacter = true,
@@ -1850,8 +2251,8 @@ private fun CompactTopHud(
                     Text(
                         text = character.name,
                         style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.Bold,
-                        color = OffWhitePrimary,
+                        fontWeight = FontWeight.ExtraBold,
+                        color = Color.White,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.weight(1f, fill = false)
@@ -1868,27 +2269,26 @@ private fun CompactTopHud(
                     // Age Pill (tnum)
                     Surface(
                         shape = RoundedCornerShape(4.dp),
-                        color = SlateNavyMuted,
-                        border = BorderStroke(0.5.dp, HairlineBorder)
+                        color = Color(0x330F172A),
+                        border = BorderStroke(0.5.dp, Color.White.copy(alpha = 0.28f))
                     ) {
                         Text(
                             text = stringResource(R.string.format_age, character.age),
                             style = TabularFigures,
                             fontSize = 10.sp,
-                            color = SteelSecondary,
-                            modifier = Modifier.padding(horizontal = 4.dp, vertical = 1.dp)
+                            color = Color.White,
+                            modifier = Modifier.padding(horizontal = 5.dp, vertical = 1.dp)
                         )
                     }
 
                     // Occupation / School Badge
                     Surface(
                         shape = RoundedCornerShape(4.dp),
-                        color = if (character.criminalRecord.currentlyIncarcerated) CrimsonDanger.copy(alpha = 0.12f)
-                        else SlateNavyMuted,
+                        color = if (incarcerated) Color(0x66DC2626) else Color(0x330F172A),
                         border = BorderStroke(
                             0.5.dp,
-                            if (character.criminalRecord.currentlyIncarcerated) CrimsonDanger.copy(alpha = 0.35f)
-                            else HairlineBorder
+                            if (incarcerated) Color.White.copy(alpha = 0.45f)
+                            else Color.White.copy(alpha = 0.25f)
                         )
                     ) {
                         Text(
@@ -1896,7 +2296,7 @@ private fun CompactTopHud(
                             style = MaterialTheme.typography.labelSmall,
                             fontSize = 10.sp,
                             fontWeight = FontWeight.SemiBold,
-                            color = if (character.criminalRecord.currentlyIncarcerated) CrimsonDanger else SteelSecondary,
+                            color = Color.White.copy(alpha = 0.94f),
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                             modifier = Modifier.padding(horizontal = 5.dp, vertical = 1.dp)
@@ -1907,28 +2307,29 @@ private fun CompactTopHud(
 
             // Formatted Cash Counter (tnum) with tap-to-expand financial breakdown
             Surface(
-                shape = RoundedCornerShape(8.dp),
-                color = SlateNavyMuted,
-                border = BorderStroke(1.dp, EmeraldCash.copy(alpha = 0.35f)),
+                shape = RoundedCornerShape(9.dp),
+                color = Color(0x330F172A),
+                border = BorderStroke(1.dp, HeroGoldBadge.copy(alpha = 0.55f)),
                 modifier = Modifier
-                    .clip(RoundedCornerShape(8.dp))
+                    .clip(RoundedCornerShape(9.dp))
                     .clickable(onClick = onExpandFinances)
             ) {
                 Row(
-                    modifier = Modifier.padding(horizontal = 7.dp, vertical = 4.dp),
+                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(4.dp)
+                    horizontalArrangement = Arrangement.spacedBy(3.dp)
                 ) {
                     Text(
                         text = formatMoney(animatedMoney, character.countryCode),
                         style = TabularFigures,
                         fontSize = 12.sp,
-                        color = EmeraldCash
+                        fontWeight = FontWeight.ExtraBold,
+                        color = HeroGoldBadge
                     )
                     Icon(
                         imageVector = Icons.Filled.ChevronRight,
                         contentDescription = stringResource(R.string.hud_financial_breakdown_title),
-                        tint = EmeraldCash.copy(alpha = 0.7f),
+                        tint = HeroGoldBadge.copy(alpha = 0.85f),
                         modifier = Modifier.size(12.dp)
                     )
                 }
@@ -1937,11 +2338,11 @@ private fun CompactTopHud(
             // Quest counter badge (if active quests)
             if (questCount > 0) {
                 Surface(
-                    shape = RoundedCornerShape(8.dp),
-                    color = SlateNavyMuted,
-                    border = BorderStroke(1.dp, AmberWarning.copy(alpha = 0.35f)),
+                    shape = RoundedCornerShape(9.dp),
+                    color = Color(0x330F172A),
+                    border = BorderStroke(1.dp, HeroGoldBadge.copy(alpha = 0.40f)),
                     modifier = Modifier
-                        .clip(RoundedCornerShape(8.dp))
+                        .clip(RoundedCornerShape(9.dp))
                         .clickable(onClick = onOpenQuests)
                 ) {
                     Row(
@@ -1952,14 +2353,14 @@ private fun CompactTopHud(
                         Icon(
                             imageVector = AppIcons.Achievements,
                             contentDescription = null,
-                            tint = AmberWarning,
+                            tint = HeroGoldBadge,
                             modifier = Modifier.size(11.dp)
                         )
                         Text(
                             text = "$questCompleted/$questCount",
                             style = TabularFigures,
                             fontSize = 10.sp,
-                            color = AmberWarning
+                            color = Color.White
                         )
                     }
                 }
@@ -1973,7 +2374,7 @@ private fun CompactTopHud(
                 Icon(
                     imageVector = Icons.Filled.Settings,
                     contentDescription = stringResource(R.string.content_desc_settings),
-                    tint = SteelSecondary,
+                    tint = Color.White.copy(alpha = 0.90f),
                     modifier = Modifier.size(18.dp)
                 )
             }
@@ -1986,6 +2387,7 @@ private fun CompactTopHud(
 private fun FinancialBreakdownSheet(
     character: Character,
     netWorth: Int,
+    projectedCashFlow: com.maisha.game.data.model.AnnualCashFlow = character.finance.lastCashFlow,
     onDismiss: () -> Unit
 ) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
@@ -2001,7 +2403,7 @@ private fun FinancialBreakdownSheet(
     }
     val studentLoanVal = character.education.studentLoanBalance
     val annualSalary = character.career.currentJob?.baseSalary ?: 0
-    val cashFlow = character.finance.lastCashFlow
+    val cashFlow = projectedCashFlow
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,
@@ -2689,10 +3091,10 @@ private fun StatusInfoCard(
     Card(
         modifier = Modifier
             .fillMaxWidth()
-            .border(1.dp, Hairline, MaishaRadius.cardShape),
+            .border(1.dp, com.maisha.game.ui.theme.CardTealBorder, MaishaRadius.cardShape),
         shape = MaishaRadius.cardShape,
         colors = CardDefaults.cardColors(
-            containerColor = PaperWhite
+            containerColor = com.maisha.game.ui.theme.CardTealBg
         ),
         elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
     ) {
@@ -2715,10 +3117,15 @@ private fun StatusInfoCard(
             StatusInfoRow(
                 icon = { MaishaIcon(AppIcons.Education, contentDescription = null, size = 22.dp) },
                 label = stringResource(R.string.label_education),
-                value = EducationFormatter.formatStatus(education, resources, countryCode)
+                value = EducationFormatter.formatStatus(education, resources, countryCode, character.age)
             )
-            if (education.gpa > 0f && education.stage != SchoolStage.NONE &&
-                education.stage != SchoolStage.GRADUATED
+            if (education.gpa > 0f &&
+                !education.expelled &&
+                education.droppedOutFrom == null &&
+                (education.stage == SchoolStage.UNIVERSITY ||
+                    (education.stage == SchoolStage.PRIMARY && character.age <= 15) ||
+                    (education.stage == SchoolStage.SECONDARY && character.age <= 18 &&
+                        !(education.currentGrade >= 4 && education.kcseGrade != null && character.age >= 18)))
             ) {
                 Text(
                     text = stringResource(R.string.format_gpa, education.gpa),
@@ -2915,67 +3322,228 @@ private fun EventLogStrip(entry: String, ageTag: Int) {
 private fun YearQuestsCard(
     quests: List<YearQuest>,
     progress: List<YearQuestProgress>,
-    countryCode: String
+    countryCode: String,
+    onOpenQuests: () -> Unit = {},
+    onNavigateToTab: (MainTab) -> Unit = {}
 ) {
+    val completedCount = progress.count { it.completed }
+    val totalCount = quests.size
+
     Card(
         modifier = Modifier
             .fillMaxWidth()
-            .border(1.dp, Hairline, MaishaRadius.cardShape),
-        shape = MaishaRadius.cardShape,
-        colors = CardDefaults.cardColors(
-            containerColor = PaperWhite
-        ),
-        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+            .clip(RoundedCornerShape(16.dp))
+            .clickable(onClick = onOpenQuests),
+        shape = RoundedCornerShape(16.dp),
+        colors = CardDefaults.cardColors(containerColor = CardMintBg),
+        border = BorderStroke(1.dp, CardMintBorder),
+        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
     ) {
-
-        Column(
-            modifier = Modifier.padding(12.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            Text(
-                text = stringResource(R.string.section_year_quests),
-                style = MaterialTheme.typography.titleSmall,
-                fontWeight = FontWeight.SemiBold,
-                color = InkPrimary
+        Box(modifier = Modifier.fillMaxWidth()) {
+            FadingCardArtwork(
+                drawableName = "img_empty_achievements",
+                maxAlpha = 0.20f,
+                scale = 1.12f,
+                leftFadeEndFraction = 0.44f,
+                modifier = Modifier
+                    .align(Alignment.TopEnd)
+                    .size(width = 128.dp, height = 98.dp)
             )
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(14.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    Icon(
+                        imageVector = AppIcons.Achievements,
+                        contentDescription = null,
+                        tint = GoldAccent,
+                        modifier = Modifier.size(16.dp)
+                    )
+                    Text(
+                        text = stringResource(R.string.section_year_quests).uppercase(),
+                        style = MaterialTheme.typography.labelSmall,
+                        fontWeight = FontWeight.Bold,
+                        color = GoldAccent,
+                        letterSpacing = 0.6.sp
+                    )
+                }
+
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    Text(
+                        text = "$completedCount/$totalCount",
+                        style = com.maisha.game.ui.theme.TabularFigures.copy(
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = if (completedCount == totalCount) LifeGreen else GoldAccent
+                        )
+                    )
+                    Icon(
+                        imageVector = Icons.Rounded.ChevronRight,
+                        contentDescription = null,
+                        tint = InkSecondary,
+                        modifier = Modifier.size(14.dp)
+                    )
+                }
+            }
+
             quests.forEach { quest ->
                 val match = progress.firstOrNull { it.quest.kind == quest.kind }
                 val current = match?.current ?: 0
                 val done = match?.completed == true
-                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                val questFraction = (current.toFloat() / quest.target.coerceAtLeast(1)).coerceIn(0f, 1f)
+
+                val targetTab = when (quest.kind) {
+                    YearQuestKind.RAISE_HAPPINESS,
+                    YearQuestKind.RAISE_HEALTH,
+                    YearQuestKind.STAY_OUT_OF_TROUBLE -> MainTab.ACTIONS
+                    YearQuestKind.BOND_FAMILY -> MainTab.FAMILY
+                    YearQuestKind.STUDY_SMARTS,
+                    YearQuestKind.HOLD_JOB,
+                    YearQuestKind.RAISE_SKILL -> MainTab.CAREER
+                    YearQuestKind.EARN_MONEY,
+                    YearQuestKind.GROW_SAVINGS,
+                    YearQuestKind.GROW_FOLLOWERS -> MainTab.ASSETS
+                }
+
+                val actionLabelRes = when (quest.kind) {
+                    YearQuestKind.RAISE_HAPPINESS,
+                    YearQuestKind.RAISE_HEALTH,
+                    YearQuestKind.STAY_OUT_OF_TROUBLE -> R.string.nav_actions
+                    YearQuestKind.BOND_FAMILY -> R.string.nav_family
+                    YearQuestKind.STUDY_SMARTS,
+                    YearQuestKind.HOLD_JOB,
+                    YearQuestKind.RAISE_SKILL -> R.string.nav_career
+                    YearQuestKind.EARN_MONEY,
+                    YearQuestKind.GROW_SAVINGS,
+                    YearQuestKind.GROW_FOLLOWERS -> R.string.nav_assets
+                }
+
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(10.dp))
+                        .background(SlateNavyCard.copy(alpha = 0.90f))
+                        .border(0.5.dp, CardMintBorder.copy(alpha = 0.8f), RoundedCornerShape(10.dp))
+                        .padding(10.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
                             text = yearQuestTitle(quest, countryCode),
-                            style = MaterialTheme.typography.bodySmall,
+                            style = MaterialTheme.typography.bodyMedium,
+                            fontWeight = FontWeight.SemiBold,
+                            color = InkPrimary,
                             modifier = Modifier.weight(1f)
                         )
-                        Text(
-                            text = if (done) {
-                                stringResource(R.string.year_quest_complete_badge)
-                            } else {
-                                stringResource(
-                                    R.string.year_quest_progress,
-                                    current.coerceAtMost(quest.target),
-                                    quest.target
+                        Spacer(modifier = Modifier.width(8.dp))
+                        if (done) {
+                            Box(
+                                modifier = Modifier
+                                    .shimmer()
+                                    .clip(RoundedCornerShape(99.dp))
+                                    .background(LifeGreenSoft)
+                                    .padding(horizontal = 8.dp, vertical = 2.dp)
+                            ) {
+                                Text(
+                                    text = stringResource(R.string.year_quest_complete_badge),
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = LifeGreenPressed,
+                                    fontWeight = FontWeight.Bold,
+                                    fontSize = 10.sp
                                 )
-                            },
+                            }
+                        } else {
+                            Box(
+                                modifier = Modifier
+                                    .clip(RoundedCornerShape(99.dp))
+                                    .background(RoyalIndigoSoft)
+                                    .clickable { onNavigateToTab(targetTab) }
+                                    .padding(horizontal = 8.dp, vertical = 3.dp)
+                            ) {
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(2.dp)
+                                ) {
+                                    Text(
+                                        text = stringResource(actionLabelRes),
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = RoyalIndigo,
+                                        fontWeight = FontWeight.Bold,
+                                        fontSize = 10.sp
+                                    )
+                                    Icon(
+                                        imageVector = Icons.Rounded.ChevronRight,
+                                        contentDescription = null,
+                                        tint = RoyalIndigo,
+                                        modifier = Modifier.size(10.dp)
+                                    )
+                                }
+                            }
+                        }
+                    }
+
+                    LinearProgressIndicator(
+                        progress = { if (done) 1f else questFraction },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(5.dp)
+                            .clip(RoundedCornerShape(3.dp)),
+                        color = if (done) LifeGreen else GoldAccent,
+                        trackColor = HairlineBorder
+                    )
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        val rewardString = buildString {
+                            append("+${quest.rewardKarma} Karma")
+                            if (quest.rewardHappiness > 0) append(" · +${quest.rewardHappiness} Joy")
+                            if (quest.rewardCashKenya > 0) {
+                                val scaled = EconomyScaler.scaleAmount(quest.rewardCashKenya, countryCode)
+                                append(" · +${formatMoney(scaled, countryCode)}")
+                            }
+                        }
+                        Text(
+                            text = rewardString,
                             style = MaterialTheme.typography.labelSmall,
-                            color = if (done) SuccessGreen else TealPrimary,
-                            fontWeight = FontWeight.SemiBold
+                            color = GoldAccent,
+                            fontSize = 10.sp,
+                            fontWeight = FontWeight.Medium
+                        )
+
+                        Text(
+                            text = if (done) stringResource(R.string.year_quest_complete_badge)
+                            else stringResource(R.string.year_quest_progress, current.coerceAtMost(quest.target), quest.target),
+                            style = com.maisha.game.ui.theme.TabularFigures.copy(
+                                fontSize = 10.sp,
+                                color = InkSecondary,
+                                fontWeight = FontWeight.SemiBold
+                            )
                         )
                     }
-                    StatBar(
-                        type = StatType.PERFORMANCE,
-                        value = current.coerceAtMost(quest.target),
-                        maxValue = quest.target.coerceAtLeast(1),
-                        label = "",
-                        showIcon = false
-                    )
                 }
             }
+        }
         }
     }
 }
@@ -3073,9 +3641,11 @@ private fun YearFocusStrip(
 @Composable
 private fun YearRecapCard(lines: List<String>, onDismiss: () -> Unit) {
     Card(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier
+            .fillMaxWidth()
+            .border(1.dp, com.maisha.game.ui.theme.CardHoneyBorder, MaishaRadius.cardShape),
         shape = MaishaRadius.cardShape,
-        colors = CardDefaults.cardColors(containerColor = PaperWhite)
+        colors = CardDefaults.cardColors(containerColor = com.maisha.game.ui.theme.CardHoneyBg)
     ) {
         Column(
             modifier = Modifier.padding(12.dp),
@@ -3115,38 +3685,113 @@ private fun YearRecapCard(lines: List<String>, onDismiss: () -> Unit) {
 }
 
 @Composable
-private fun BucketSpotlightRow(kind: BucketGoalKind) {
+private fun BucketSpotlightRow(
+    goal: BucketGoal,
+    countryCode: String,
+    onOpenBucketList: () -> Unit
+) {
     Card(
-        modifier = Modifier.fillMaxWidth(),
-        shape = MaishaRadius.cardShape,
-        colors = CardDefaults.cardColors(containerColor = PaperWhite)
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(16.dp))
+            .clickable(onClick = onOpenBucketList),
+        shape = RoundedCornerShape(16.dp),
+        colors = CardDefaults.cardColors(containerColor = CardLavenderBg),
+        border = BorderStroke(1.dp, CardLavenderBorder),
+        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
     ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 12.dp, vertical = 10.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = stringResource(R.string.section_bucket_spotlight),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = InkTertiary,
-                    fontWeight = FontWeight.Bold
-                )
-                Text(
-                    text = bucketSpotlightTitle(kind),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = InkPrimary,
-                    fontWeight = FontWeight.SemiBold
-                )
-            }
-            HeroChip(
-                text = stringResource(R.string.bucket_spotlight_pending),
-                bg = GoldAccent.copy(alpha = 0.18f),
-                fg = GoldAccent
+        Box(modifier = Modifier.fillMaxWidth()) {
+            FadingCardArtwork(
+                drawableName = "img_asset_heirloom_watch",
+                maxAlpha = 0.24f,
+                scale = 1.12f,
+                leftFadeEndFraction = 0.44f,
+                modifier = Modifier
+                    .align(Alignment.CenterEnd)
+                    .size(width = 110.dp, height = 74.dp)
             )
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(14.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                modifier = Modifier.weight(1f)
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(38.dp)
+                        .clip(RoundedCornerShape(10.dp))
+                        .background(GoldAccent.copy(alpha = 0.16f))
+                        .border(1.dp, GoldAccent.copy(alpha = 0.35f), RoundedCornerShape(10.dp)),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        imageVector = AppIcons.Smarts,
+                        contentDescription = null,
+                        tint = GoldAccent,
+                        modifier = Modifier.size(20.dp)
+                    )
+                }
+                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text(
+                        text = stringResource(R.string.section_bucket_spotlight).uppercase(),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = GoldAccent,
+                        fontWeight = FontWeight.Bold,
+                        letterSpacing = 0.6.sp,
+                        fontSize = 10.sp
+                    )
+                    Text(
+                        text = bucketSpotlightTitle(goal.kind),
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.Bold,
+                        color = InkPrimary
+                    )
+                    if (goal.commitmentPaid > 0) {
+                        Text(
+                            text = stringResource(
+                                R.string.format_bucket_commitment,
+                                formatMoney(goal.commitmentPaid, countryCode)
+                            ),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = InkSecondary,
+                            fontSize = 11.sp
+                        )
+                    }
+                }
+            }
+
+            Box(
+                modifier = Modifier
+                    .clip(RoundedCornerShape(99.dp))
+                    .background(GoldAccent.copy(alpha = 0.16f))
+                    .padding(horizontal = 10.dp, vertical = 4.dp)
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    Text(
+                        text = stringResource(R.string.bucket_spotlight_pending),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = GoldAccent,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 11.sp
+                    )
+                    Icon(
+                        imageVector = Icons.Rounded.ChevronRight,
+                        contentDescription = null,
+                        tint = GoldAccent,
+                        modifier = Modifier.size(12.dp)
+                    )
+                }
+            }
+        }
         }
     }
 }

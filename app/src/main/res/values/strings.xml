@@ -103,6 +103,7 @@
     <!-- Common buttons -->
     <string name="btn_confirm">Confirm</string>
     <string name="btn_cancel">Cancel</string>
+    <string name="btn_view">View</string>
     <string name="btn_buy">Buy</string>
     <string name="btn_sell">Sell</string>
     <string name="btn_continue">Continue</string>
@@ -710,6 +711,96 @@
     <string name="dialog_drama_desc">Social commentary sparked heated online controversy. Choose your response strategy:</string>
     <string name="btn_apologize_humble">Apologize with Humility</string>
     <string name="btn_double_down">Double Down &amp; Fight</string>
+
+    <!-- Business Progression Board -->
+    <string name="label_stage_stepper_step">Stage %1$d</string>
+    <string name="label_net_cashflow">Net Cashflow</string>
+    <string name="label_cashflow_profitable">Cashflow Positive</string>
+    <string name="label_cashflow_burning">Burning Cash</string>
+    <string name="format_founder_equity_share">%1$d%% Equity · %2$s Value</string>
+    <string name="format_annual_burn_metric">%1$s / yr</string>
+    <string name="format_annual_rev_metric">%1$s / yr</string>
+    <string name="label_morale_inspired">High Morale</string>
+    <string name="label_morale_stable">Stable Morale</string>
+    <string name="label_morale_strained">Team Strained</string>
+    <string name="label_morale_crisis">Crisis</string>
+    <string name="label_quality_leader">Market Leader</string>
+    <string name="label_quality_high">High Standard</string>
+    <string name="label_quality_standard">Standard</string>
+    <string name="label_quality_mvp">Early MVP</string>
+    <string name="action_reward_product">Boosts product quality and growth odds</string>
+    <string name="action_reward_scale">Hires talent, expands capacity and valuation</string>
+    <string name="action_reward_raise">Raises VC capital, boosts valuation, dilutes 15% equity</string>
+    <string name="action_reward_pivot">Retools company into a new industry sector</string>
+    <string name="action_reward_sell">Cash out founder equity stake</string>
+    <string name="action_reward_liquidate">Recover residual assets and wind down</string>
+    <string name="label_enterprise_valuation">Enterprise Valuation</string>
+    <string name="label_annual_revenue">Annual Revenue</string>
+    <string name="format_scale_cost">Cost: %1$s</string>
+    <string name="format_founder_cashout">Cash out %1$s</string>
+    <string name="format_liquidation_recovery">Recover ~%1$s</string>
+    <string name="label_founder_stake">Founder Stake</string>
+
+    <!-- Politics Progression Board -->
+    <string name="flow_step_candidacy">Candidacy</string>
+    <string name="flow_step_campaign">Campaign</string>
+    <string name="flow_step_election">Election Day</string>
+    <string name="flow_step_in_office">In Office</string>
+    <string name="flow_step_legacy">Term Legacy</string>
+    <string name="label_polling_lead_comfortable">Comfortable Lead</string>
+    <string name="label_polling_lead_slight">Slight Edge</string>
+    <string name="label_polling_deficit_narrow">Narrow Deficit</string>
+    <string name="label_polling_deficit_large">Trailing Heavily</string>
+    <string name="label_win_threshold">50% Victory Line</string>
+    <string name="format_win_probability">Est. Win Odds: %1$d%%</string>
+    <string name="label_term_year_progress">Year %1$d of 4</string>
+    <string name="label_approval_high_standing">High Standing</string>
+    <string name="label_approval_majority">Majority Support</string>
+    <string name="label_approval_minority">Minority Opposition</string>
+    <string name="label_approval_impeachment_hazard">Impeachment Hazard</string>
+    <string name="label_scandal_alert">Political Scandal Active</string>
+    <string name="desc_scandal_drag">High controversy heat drags public approval each year.</string>
+    <string name="dialog_scandal_inquiry_title">Public Inquiry</string>
+    <string name="dialog_scandal_coverup_title">Attempt Cover-Up</string>
+    <string name="label_rally_action_desc">Mobilize supporters and shift voter momentum</string>
+    <string name="label_fundraise_action_desc">Pitch wealthy donors to swell your campaign war chest</string>
+    <string name="label_state_address_desc">Deliver major address to boost public approval</string>
+    <string name="label_signature_reform_desc">Enact major platform policy reform</string>
+    <string name="label_tax_relief_desc">Enact tax relief to stimulate economy and approval</string>
+    <string name="label_term_completion">Term Complete</string>
+    <string name="label_run_office_title">Run for Public Office</string>
+    <string name="desc_run_office_sub">Launch an election campaign, mobilize voters, and enact signature policies.</string>
+    <string name="label_campaign_fee">Campaign Filing Fee</string>
+    <string name="hint_run_office_reqs">Requires age 30+, citizenship, clean record, and executive smarts.</string>
+
+    <!-- Fame & Social Media Progression Board -->
+    <string name="format_next_tier_progress">%1$s / %2$s followers to %3$s</string>
+    <string name="label_max_tier_reached">Peak Global Stardom Achieved</string>
+    <string name="label_momentum_active">Organic Momentum Active</string>
+    <string name="desc_momentum_active" formatted="false">+5% annual word-of-mouth follower boost (Reputation 85%+)</string>
+    <string name="label_burnout_healthy">Calm and Creative</string>
+    <string name="label_burnout_strained">Elevated Stress</string>
+    <string name="label_burnout_critical">Critical Burnout Penalty</string>
+    <string name="desc_burnout_critical" formatted="false">Burnout 80%+ causes follower churn and happiness loss!</string>
+    <string name="format_brand_partner">Brand Partner: %1$s</string>
+    <string name="format_est_payout">Est. Payout: %1$s</string>
+    <string name="action_post_viral">Post Viral Update</string>
+    <string name="action_post_viral_desc">Share fresh content with viral algorithm upside</string>
+    <string name="action_sponsorship_desc">Sign commercial campaign with corporate sponsor</string>
+    <string name="action_collab_desc">Collaborate with fellow creators for shared audience growth</string>
+    <string name="action_detox_desc">Step away from screens to relieve 40% creator burnout</string>
+    <string name="action_monetize_desc">Collect yearly digital ad share revenues</string>
+    <string name="label_talent_celebrity_tracks">Talent and Celebrity Tracks</string>
+    <string name="label_athleticism">Athleticism</string>
+    <string name="label_musical_talent">Musical Talent</string>
+    <string name="format_practice_progress">Practice Progress: %1$d / 100</string>
+    <string name="btn_train_track">Train Track</string>
+    <string name="btn_start_pro_sports">Start Pro Sports Track</string>
+    <string name="btn_start_entertainment">Start Entertainment Track</string>
+    <string name="label_verified_creator">Verified</string>
+    <string name="format_followers_count">%1$s followers</string>
+    <string name="label_no_social_account">No Social Media Account</string>
+    <string name="format_career_fame">Fame: %1$d%%</string>
     <string name="lifestyle_gym_title">Join gym</string>
     <string name="lifestyle_gym_active">Gym membership (active)</string>
     <string name="lifestyle_gym_desc">Boost health and looks with a yearly membership.</string>
@@ -1941,6 +2032,18 @@
         <item quantity="one">%d year remaining</item>
         <item quantity="other">%d years remaining</item>
     </plurals>
+    <plurals name="untreated_conditions_count">
+        <item quantity="one">%d untreated condition</item>
+        <item quantity="other">%d untreated conditions</item>
+    </plurals>
+    <plurals name="eligible_jobs_count">
+        <item quantity="one">%d Eligible</item>
+        <item quantity="other">%d Eligible</item>
+    </plurals>
+    <plurals name="actions_left_count">
+        <item quantity="one">%d Action Left</item>
+        <item quantity="other">%d Actions Left</item>
+    </plurals>
     <string name="leisure_museum_title">Visit Museum</string>
     <string name="leisure_museum_desc">Explore art, history, and science.</string>
     <string name="leisure_effect_museum">Small boost to smarts and happiness.</string>
@@ -2195,7 +2298,7 @@
     <string name="part_time_locked_age">Unlocks at age 16</string>
     <string name="full_time_locked_age">Unlocks at age 18 or secondary school graduation</string>
     <string name="assets_minor_title">Dependent Minor</string>
-    <string name="assets_minor_desc">You live with your parents. Real estate and vehicle financing unlock at age 16+.</string>
+    <string name="assets_minor_desc">You live with your parents. Savings open at age 16+, while real estate and vehicle purchases unlock at age 18+.</string>
     <string name="health_insurance_minor_desc">Minors are covered under their parents\' policy until age 18.</string>
     <string name="health_insurance_minor_blocked">Health insurance unlocks at age 18.</string>
     <string name="no_countries_match">No countries match your search.</string>
@@ -3137,10 +3240,52 @@
     <string name="heir_inheritance_share">Inheritance: %1$s (%2$d%% share)</string>
     <string name="heir_no_heirs_notice">No living children aged 16 or older survived to carry forward the family torch.</string>
     <string name="heir_successor_badge">Successor</string>
+    <string name="label_game_brand_title">Maisha</string>
+    <string name="label_game_brand_subtitle">Life Simulator</string>
+    <string name="btn_shuffle_life">Shuffle Life</string>
+    <string name="label_character_look">Appearance</string>
+    <string name="btn_cycle_look">Change Look</string>
+    <string name="hint_cycle_look">Tap portrait to customize appearance</string>
+    <string name="label_custom_stat_allocation">Custom Stat Allocation</string>
+    <string name="label_stat_points_left">%1$d points available</string>
+    <string name="label_stat_allocation_hint">Adjust newborn starting attributes (40–100)</string>
+    <string name="label_country_dossier_title">Starting Country</string>
+    <string name="label_country_dossier_subtitle">Economy, currency, exams, and transit</string>
+    <string name="monument_in_loving_memory">In Loving Memory</string>
+    <string name="monument_monument_badge">Memorial Dossier</string>
+    <string name="monument_cause_of_death_label">Cause of Death</string>
+    <string name="monument_life_highlights_label">Standout Highlights</string>
+    <string name="monument_final_net_worth_label">Final Net Worth</string>
+    <string name="monument_continue_heir_prompt">Carry forward the dynasty with an eligible heir</string>
+    <string name="btn_continue_as_heir_banner">Continue as Heir</string>
+    <string name="monument_highlight_wealth_millionaire">Self-Made Millionaire</string>
+    <string name="monument_highlight_wealth_prosperous">Prosperous Estate</string>
+    <string name="monument_highlight_graduated">University Graduate</string>
+    <string name="monument_highlight_career_pinnacle">Executive &amp; Industry Leader</string>
+    <string name="monument_highlight_career_promotions">Distinguished Career</string>
+    <string name="monument_highlight_family_large">Raised a Thriving Dynasty</string>
+    <string name="monument_highlight_family_parent">Devoted Parent</string>
+    <string name="monument_highlight_public_servant">Elected Public Servant</string>
+    <string name="monument_highlight_virtuous">Pillar of Integrity &amp; Honor</string>
+    <string name="heir_dynasty_succession">Dynasty Succession</string>
+    <string name="heir_trait_eldest">Eldest Child</string>
+    <string name="heir_trait_scholar">Intellectual</string>
+    <string name="heir_trait_charismatic">Charismatic</string>
+    <string name="heir_trait_athletic">Athletic</string>
+    <string name="heir_trait_optimist">High Spirited</string>
+    <string name="heir_trait_prosperous">Prosperous</string>
+    <string name="heir_trait_balanced">Balanced</string>
+    <string name="btn_choose_heir_action">Select Heir</string>
+    <string name="heir_estate_share_label">Inherited Share</string>
+    <string name="heir_stat_smarts">Smarts: %1$d%%</string>
+    <string name="heir_stat_health">Health: %1$d%%</string>
+    <string name="heir_stat_looks">Looks: %1$d%%</string>
+    <string name="heir_stat_happiness">Happiness: %1$d%%</string>
 
     <!-- Crime Heist Board & Underworld Heat -->
     <string name="underworld_board_title">Underworld Syndicate Board</string>
     <string name="heat_meter_title">Police Heat Level</string>
+    <string name="label_wanted_level">Wanted Level %1$d/5</string>
     <string name="heat_status_cold">Cold (Clean Radar)</string>
     <string name="heat_status_monitored">Monitored (Patrols Alerted)</string>
     <string name="heat_status_hot">Hot (Task Force Assembled)</string>
@@ -3148,6 +3293,7 @@
     <string name="heat_status_most_wanted">Most Wanted (Full Manhunt)</string>
     <string name="btn_lay_low_safehouse">Lay Low (Safehouse)</string>
     <string name="btn_bribe_police_informant">Bribe Informant (%1$s)</string>
+    <string name="desc_safehouse_lay_low">Cool down -35 police heat off the grid</string>
     <string name="tab_street_crimes">Street Crimes</string>
     <string name="tab_property_gta">Burglary &amp; GTA</string>
     <string name="tab_major_heists">Major Heists</string>
@@ -3158,15 +3304,32 @@
     <string name="btn_execute_crime">Execute Strike</string>
     <string name="btn_case_blueprint">Case Target (+5 Heat)</string>
     <string name="label_age_gate_heist">Requires Age 18+</string>
+    <string name="label_risk_tier">Risk Tier: %1$s</string>
+    <string name="payout_tier_low">Low Stakes</string>
+    <string name="payout_tier_med">Moderate Loot</string>
+    <string name="payout_tier_high">High Stakes Heist</string>
+    <string name="payout_tier_syndicate">Syndicate Vault Score</string>
+    <string name="label_required_skills">Req: %1$s</string>
+    <string name="label_heat_penalty_warning" formatted="false">Active Heat %1$d%% penalizes success by -%2$d%%</string>
 
     <!-- Courtroom Trial & Verdict -->
     <string name="court_proceedings_title">Criminal Court of Justice</string>
     <string name="court_case_heading">The State v. %1$s</string>
+    <string name="court_docket_case_no">Docket #%1$05d</string>
     <string name="court_charge_dossier">Charged Offense: %1$s</string>
     <string name="court_prosecution_meter">Prosecution Evidence Strength: %1$d%%</string>
     <string name="court_defense_odds_pill">Projected Acquittal Odds: %1$d%%</string>
     <string name="court_max_sentence_warning">Maximum Sentence Exposure: %1$d Years</string>
+    <string name="label_defense_strategy">Defense Strategy</string>
+    <string name="label_prosecution_vs_defense">Evidence vs. Defense Mitigations</string>
+    <string name="label_risk_outlook">Sentence Risk Outlook</string>
+    <string name="outlook_max_penalty">Maximum Sentence Exposure</string>
+    <string name="outlook_reduced_sentence">Substantial Sentence Reduction</string>
+    <string name="outlook_full_acquittal">Full Dismissal &amp; Expunged Record</string>
+    <string name="label_karma_mitigation">Karma Cleanliness: +%1$d%%</string>
+    <string name="label_smarts_defense">Smarts Defense: +%1$d%%</string>
     <string name="btn_enter_court_defense">Enter Plea &amp; Await Verdict</string>
+    <string name="btn_plea_verdict">Enter Plea &amp; Face Verdict</string>
     <string name="court_verdict_not_guilty">NOT GUILTY — ALL CHARGES DISMISSED</string>
     <string name="court_verdict_guilty_sentenced">FOUND GUILTY — SENTENCED TO %1$d YEARS</string>
     <string name="court_verdict_probation">FOUND GUILTY — RELEASED ON PROBATION</string>
@@ -3178,6 +3341,15 @@
     <string name="prison_cellblock_respect">Cellblock Standing: %1$d/100</string>
     <string name="prison_crew_affiliation">Yard Crew: %1$s</string>
     <string name="prison_inmate_rivalry">Rivalry Heat: %1$d/100</string>
+    <string name="label_standing_status_respected">Respected Veteran</string>
+    <string name="label_standing_status_neutral">Neutral Inmate</string>
+    <string name="label_standing_status_targeted">Targeted / High Danger</string>
+    <string name="label_rivalry_heat_alert">Rival Gang Hostility: Ambush Hazard!</string>
+    <string name="label_parole_progress">Parole Review Approval: %1$d%%</string>
+    <string name="label_breakout_odds">Breakout Odds: %1$d%%</string>
+    <string name="desc_breakout_danger">Armed guard towers and razor wire. Capture adds +4 years to sentence!</string>
+    <string name="btn_escape_breakout">Attempt Perimeter Breakout</string>
+    <string name="prison_crew_none">Independent (No Crew)</string>
     <string name="btn_prison_labor_action">Work Prison Detail</string>
     <string name="btn_prison_law_library">Study Legal Case Law</string>
     <string name="btn_yard_iron_workout">Yard Iron Workout</string>
@@ -3247,4 +3419,165 @@
     <string name="msg_relocation_success">Relocated successfully to %1$s.</string>
     <string name="msg_relocation_cannot_afford">You cannot afford the flight and relocation logistics fees.</string>
     <string name="msg_relocation_ineligible">You cannot relocate at this time.</string>
+
+    <!-- Enhanced Health & Wellness Hub -->
+    <string name="vitality_status_peak">Peak Vitality</string>
+    <string name="vitality_status_stable">Stable Health</string>
+    <string name="vitality_status_compromised">Compromised Vitality</string>
+    <string name="vitality_status_critical">Critical Health Warning</string>
+    <string name="drain_alert_title">Active Health Deterioration</string>
+    <string name="drain_alert_desc">Active illnesses are draining ~%1$d Health each year. Seek clinical care to halt damage.</string>
+    <string name="label_drain_mild">-2 to -5 Health/yr</string>
+    <string name="label_drain_moderate">-4 to -8 Health/yr</string>
+    <string name="label_drain_severe">-6 to -12 Health/yr</string>
+    <string name="label_drain_chronic">-1 Health/yr (Managed)</string>
+    <string name="treatment_tradeoff_public">Affordable municipal care with standard recovery rates.</string>
+    <string name="treatment_tradeoff_private">Premier specialist hospital with highest cure probability (%1$d%%).</string>
+    <string name="treatment_tradeoff_alternative">Holistic natural wellness lifted by herbal care (+Karma &amp; Mood).</string>
+    <string name="treatment_tradeoff_therapy">Clinical therapy specialized for stress, burnout, and mental healing (+Mood).</string>
+    <string name="infancy_care_guarantee">Pediatric treatment is 100% free with guaranteed recovery under age 3.</string>
+
+    <!-- Enhanced Leisure & Lifestyle Board -->
+    <string name="leisure_rr_title">Rest &amp; Recreation Balance</string>
+    <string name="leisure_rr_desc">Invest time in leisure to recharge happiness, maintain health, and master creative hobbies.</string>
+    <string name="payoff_stat_mood">+%1$d Mood</string>
+    <string name="payoff_stat_health">+%1$d Health</string>
+    <string name="payoff_stat_smarts">+%1$d Smarts</string>
+    <string name="payoff_stat_cash">+%1$s Cash</string>
+    <string name="category_vacations_desc">Weekend getaways, scenic nature days, and cultural city breaks.</string>
+    <string name="category_hobbies_desc">Creative arts, museums, literature reading, and intellectual leisure.</string>
+    <string name="category_wellness_desc">Restorative spa days, meditation, annual checkups, and social circles.</string>
+    <string name="category_luxury_desc">Exclusive high-status experiences aboard private yachts and aircraft.</string>
+
+    <!-- Enhanced Relocation Chapter Board -->
+    <string name="relocation_chapter_banner">New Life Chapter Migration</string>
+    <string name="relocation_chapter_subtitle">Relocate across borders with real-time PPP currency conversion, credential updates, and local immersion.</string>
+    <string name="label_local_greeting">Local Greeting: %1$s</string>
+    <string name="label_residence_progress">Naturalization: %1$d of 5 Years Served</string>
+    <string name="label_naturalization_ready">Eligible for Dual Citizenship Examination</string>
+    <string name="label_naturalization_needed">%1$d more years of residency needed</string>
+    <string name="label_passport_stamps">Passport Stamp History</string>
+    <string name="label_birth_country">Birthplace: %1$s</string>
+    <string name="label_current_residence">Current Residence: %1$s</string>
+    <string name="label_exchange_rate_ratio">PPP Rate: %1$s</string>
+    <string name="label_career_reset_notice">Former job resigned upon migration. Local employment requires requalifying under %1$s labor laws.</string>
+    <string name="label_credit_reset_notice">Credit profile establishes a fresh 600 baseline in %1$s.</string>
+    <string name="label_driving_exam_title">Localized Driving Certification</string>
+    <string name="label_driving_exam_desc">Take the official driving exam in %1$s to obtain a driver license.</string>
+
+    <!-- Business Family Hiring -->
+    <string name="btn_hire_family_business">Appoint Family Ally</string>
+    <string name="dialog_hire_family_title">Appoint Family or Ally</string>
+    <string name="dialog_hire_family_desc">Onboard a trusted adult family member or ally as an advisor for %1$s (+5%% annual team synergy, +10 bond).</string>
+    <string name="msg_business_family_hired">Appointed family ally to your leadership team!</string>
+
+    <!-- Interactive Mini-Games (Exam Question, Negotiation Counter-Offer, Prison Break Grid) -->
+    <string name="label_exam_question_header">Live Exam Question · %1$s</string>
+    <string name="label_counterpart_patience">Patience: %1$d%%</string>
+    <string name="btn_build_rapport">Warm Up Rapport</string>
+    <string name="label_rapport_built">Rapport Warmed</string>
+    <string name="label_counter_offer_ask">Counter-Offer Target</string>
+    <string name="dialog_prison_break_title">Cellblock Breakout Grid</string>
+    <string name="label_turns_left">%1$d turns remaining</string>
+    <string name="label_step_here">Step</string>
+    <string name="btn_wait_turn">Wait Here</string>
+    <string name="btn_abort">Abort</string>
+    <string name="cd_breakout_player">Inmate position</string>
+    <string name="cd_breakout_guard">Patrolling guard</string>
+    <string name="cd_breakout_exit">Prison exit gate</string>
+
+    <!-- Autonomous NPC Milestones & Multi-Gen Business Inheritance -->
+    <string name="milestone_career_advance">%1$s earned a career promotion</string>
+    <string name="milestone_venture_launched">%1$s launched an independent venture</string>
+    <string name="heir_inherited_businesses">+%1$d Biz</string>
+
+    <!-- Multi-Asset Portfolio & Professional Licenses -->
+    <string name="msg_portfolio_rebalanced">Portfolio allocation updated!</string>
+    <string name="format_portfolio_sleeves">Index ETF %1$d%% · Equities %2$d%% · Bonds %3$d%% · Venture %4$d%%</string>
+    <string name="sleeve_safe_bonds">Safe Bonds</string>
+    <string name="sleeve_index_core">Index Core</string>
+    <string name="sleeve_venture_tilt">Venture Tilt</string>
+    <string name="section_professional_licenses">Professional Licenses &amp; Boards</string>
+    <string name="desc_professional_licenses">Sit qualifying exams to unlock specialist roles and +10% pay</string>
+    <string name="btn_sit_license_exam">Sit Exam</string>
+    <string name="badge_license_earned">Earned</string>
+    <string name="msg_license_already_earned">You already hold that professional license.</string>
+    <string name="msg_license_already_attempted">You already attempted a licensing exam this year.</string>
+    <string name="msg_license_ineligible">Meet age (21+), smarts, or major prerequisites first.</string>
+
+    <!-- Age-Up HUD Pills & Agenda Strip -->
+    <string name="hud_forecast_net">Net %1$s/yr</string>
+    <string name="hud_action_ready_single">1 Action Left</string>
+    <string name="hud_actions_ready">%1$d Actions Left</string>
+    <string name="feed_agenda_quests">Quests %1$d/%2$d</string>
+    <string name="feed_agenda_weekly">Weekly %1$d/%2$d</string>
+
+    <!-- Scenario Presets -->
+    <string name="section_scenario_preset">Life Challenge Preset</string>
+    <string name="scenario_classic_title">Balanced Start</string>
+    <string name="scenario_classic_desc">Standard family background and neutral starting market.</string>
+    <string name="scenario_orphan_title">Orphan From Scratch</string>
+    <string name="scenario_orphan_desc">Zero family safety net. Self-made hustle from age zero.</string>
+    <string name="scenario_dynasty_title">Political Dynasty</string>
+    <string name="scenario_dynasty_desc">Civic heritage, trust fund, and lofty public scrutiny.</string>
+    <string name="scenario_hardcore_title">Hardcore Economy</string>
+    <string name="scenario_hardcore_desc">Begin in a tough recession that tests every financial move.</string>
+    <string name="scenario_underworld_title">Underworld Hustle</string>
+    <string name="scenario_underworld_desc">Streetwise instincts and morally grey shortcuts.</string>
+
+    <!-- Life-Stage & Out-of-School Gating -->
+    <string name="edu_completed_secondary">Completed Secondary (%1$s)</string>
+    <string name="edu_completed_secondary_no_grade">Completed Secondary School</string>
+    <string name="edu_left_primary">Left after Primary School</string>
+    <string name="career_prison_suspended_title">Career &amp; School Suspended</string>
+    <string name="career_prison_suspended_desc">Employment, school attendance, business startups, and political campaigning are suspended while incarcerated.</string>
+    <string name="politics_underage_note">Public office and campaigning unlock at age %1$d.</string>
+    <string name="family_prison_notice">Dating and hosting parties are unavailable while incarcerated.</string>
+    <string name="leisure_none_in_category">No activities available in this category right now.</string>
+
+    <!-- Adult Night School & Vocational Trade Academy -->
+    <string name="section_trade_academy">Night School &amp; Trade Academy</string>
+    <string name="desc_trade_academy">Earn an adult high-school GED or vocational trade certificates</string>
+    <string name="badge_ged_available">GED Open</string>
+    <string name="adult_ged_title">Adult Secondary Equivalency (GED)</string>
+    <string name="adult_ged_desc">Complete your secondary diploma as an adult to unlock secondary jobs and university admission.</string>
+    <string name="btn_enroll_ged">Earn Diploma (%1$s)</string>
+    <string name="badge_certified">Certified</string>
+    <string name="btn_certify_trade">Certify (%1$s)</string>
+    <string name="msg_adult_edu_done_year">You have already completed an academy program this year.</string>
+    <string name="msg_adult_edu_earned">You already hold that credential.</string>
+    <string name="msg_adult_edu_ineligible">Meet the age (18+) and status requirements first.</string>
+    <string name="job_ineligible_trade">Requires %1$s certificate</string>
+
+    <!-- Revolving Credit Lines & Bankruptcy Relief -->
+    <string name="asset_cat_credit_debt">Credit Line &amp; Debt Relief</string>
+    <string name="credit_card_title">Personal Credit Line</string>
+    <string name="credit_limit_apr_format">Limit %1$s · %2$d%% APR</string>
+    <string name="credit_balance_used">Balance: %1$s (%2$d%% used)</string>
+    <string name="credit_borrow_btn">Borrow %1$s</string>
+    <string name="credit_repay_btn">Pay %1$s</string>
+    <string name="credit_pay_full_btn">Clear All</string>
+    <string name="bankruptcy_banner_active">Credit Recovery Active · %1$d/5 yrs clean</string>
+    <string name="bankruptcy_section_title">Financial Restructuring (Bankruptcy)</string>
+    <string name="bankruptcy_section_desc">Clears unsecured credit &amp; mobile overdraft. Non-essential vehicles are surrendered and credit resets to 340 for 5 years.</string>
+    <string name="btn_declare_bankruptcy">File Restructuring</string>
+    <string name="dialog_bankruptcy_title">File Personal Bankruptcy?</string>
+    <string name="dialog_bankruptcy_body">Unsecured credit card balances and mobile overdraft will be wiped, non-essential vehicles surrendered, and your credit score will reset to 340 for 5 recovery years.</string>
+    <string name="msg_credit_limit_exceeded">That draw exceeds your available credit limit.</string>
+    <string name="msg_credit_ineligible">Credit actions are unavailable right now.</string>
+
+    <!-- Courtroom Bail & Defense Tactics -->
+    <string name="label_tactical_stance">Courtroom Defense Tactic</string>
+    <string name="btn_post_bail">Post Bail (%1$s) · +8%% Odds</string>
+    <string name="badge_bail_posted">Bail Posted (+8% Courtroom Edge)</string>
+    <string name="badge_no_bail_hold">No-Bail Hold (High Heat)</string>
+    <string name="court_plea_reduced_exposure">Plea bargain cap: up to %1$d yr(s)</string>
+
+    <!-- Extended Family: Grandchildren, Prenup & Will Grudges -->
+    <string name="relation_grandchild">Grandchild</string>
+    <string name="section_grandchildren">Grandchildren</string>
+    <string name="msg_spend_time_grandchild">You spent joyful quality time with your grandchild %s.</string>
+    <string name="badge_prenup_signed">Prenup Protected</string>
+    <string name="badge_prenup_none">No Prenup</string>
+    <string name="will_disinherit_warning">Excluding a living spouse or adult child cuts their bond (-12) and triggers an inheritance grudge.</string>
 </resources>

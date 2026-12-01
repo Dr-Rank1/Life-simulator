@@ -20,9 +20,9 @@ import androidx.compose.material.icons.rounded.AccountBalance
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.PhoneAndroid
+import androidx.compose.material.icons.automirrored.rounded.TrendingUp
 import androidx.compose.material.icons.rounded.Remove
 import androidx.compose.material.icons.rounded.Security
-import androidx.compose.material.icons.rounded.TrendingUp
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -52,6 +52,14 @@ import com.maisha.game.data.CountryCatalog
 import com.maisha.game.data.EconomyScaler
 import com.maisha.game.data.model.Character
 import com.maisha.game.data.model.FinancialRiskLevel
+import com.maisha.game.ui.theme.CardAzureBg
+import com.maisha.game.ui.theme.CardAzureBorder
+import com.maisha.game.ui.theme.CardCoralBg
+import com.maisha.game.ui.theme.CardCoralBorder
+import com.maisha.game.ui.theme.CardHoneyBg
+import com.maisha.game.ui.theme.CardHoneyBorder
+import com.maisha.game.ui.theme.CardMintBg
+import com.maisha.game.ui.theme.CardMintBorder
 import com.maisha.game.ui.theme.CoralNegative
 import com.maisha.game.ui.theme.CreamBg
 import com.maisha.game.ui.theme.GoldAccent
@@ -84,7 +92,7 @@ fun CountryFinanceSheet(
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
-        containerColor = PaperWhite,
+        containerColor = com.maisha.game.ui.theme.PaperWhite,
         modifier = modifier
     ) {
         Column(
@@ -164,8 +172,8 @@ fun CountryFinanceSheet(
                 Card(
                     modifier = Modifier.weight(1f),
                     shape = RoundedCornerShape(12.dp),
-                    colors = CardDefaults.cardColors(containerColor = PaperWhite),
-                    border = BorderStroke(1.dp, Hairline)
+                    colors = CardDefaults.cardColors(containerColor = CardMintBg),
+                    border = BorderStroke(1.dp, CardMintBorder)
                 ) {
                     Column(
                         modifier = Modifier.padding(12.dp),
@@ -181,7 +189,7 @@ fun CountryFinanceSheet(
                             horizontalArrangement = Arrangement.spacedBy(4.dp)
                         ) {
                             Icon(
-                                imageVector = Icons.Rounded.TrendingUp,
+                                imageVector = Icons.AutoMirrored.Rounded.TrendingUp,
                                 contentDescription = null,
                                 tint = LifeGreen,
                                 modifier = Modifier.size(16.dp)
@@ -200,8 +208,8 @@ fun CountryFinanceSheet(
                 Card(
                     modifier = Modifier.weight(1f),
                     shape = RoundedCornerShape(12.dp),
-                    colors = CardDefaults.cardColors(containerColor = PaperWhite),
-                    border = BorderStroke(1.dp, Hairline)
+                    colors = CardDefaults.cardColors(containerColor = CardAzureBg),
+                    border = BorderStroke(1.dp, CardAzureBorder)
                 ) {
                     Column(
                         modifier = Modifier.padding(12.dp),
@@ -241,8 +249,8 @@ fun CountryFinanceSheet(
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(12.dp),
-                colors = CardDefaults.cardColors(containerColor = CreamBg),
-                border = BorderStroke(1.dp, Hairline)
+                colors = CardDefaults.cardColors(containerColor = CardHoneyBg),
+                border = BorderStroke(1.dp, CardHoneyBorder)
             ) {
                 Column(
                     modifier = Modifier
@@ -369,8 +377,8 @@ fun CountryFinanceSheet(
                 Card(
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(12.dp),
-                    colors = CardDefaults.cardColors(containerColor = PaperWhite),
-                    border = BorderStroke(1.dp, GoldAccent.copy(alpha = 0.4f))
+                    colors = CardDefaults.cardColors(containerColor = if (used > 0) CardCoralBg else CardHoneyBg),
+                    border = BorderStroke(1.dp, if (used > 0) CardCoralBorder else CardHoneyBorder)
                 ) {
                     Column(
                         modifier = Modifier.padding(14.dp),

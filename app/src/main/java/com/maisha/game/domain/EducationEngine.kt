@@ -35,6 +35,7 @@ import com.maisha.game.data.model.SchoolStage
 import com.maisha.game.data.model.PartTimeDemand
 import com.maisha.game.data.model.StudentFinance
 import com.maisha.game.data.model.StudyEffort
+import com.maisha.game.data.model.TradeCertificate
 import com.maisha.game.data.model.UniversityFunding
 import com.maisha.game.data.model.UniversityMajor
 import com.maisha.game.data.model.VisaType
@@ -61,6 +62,14 @@ sealed class ChildhoodAptitudeResult {
     data object TooYoung : ChildhoodAptitudeResult()
     data object Ineligible : ChildhoodAptitudeResult()
     data object AlreadyDoneThisYear : ChildhoodAptitudeResult()
+}
+
+sealed class AdultEducationResult {
+    data class Success(val character: Character, val message: String) : AdultEducationResult()
+    data object Ineligible : AdultEducationResult()
+    data object InsufficientFunds : AdultEducationResult()
+    data object AlreadyAttendedThisYear : AdultEducationResult()
+    data object AlreadyEarned : AdultEducationResult()
 }
 
 sealed class SchoolActionResult {
@@ -113,10 +122,10 @@ class EducationEngine @Inject constructor(
      */
     fun enrollIfEligible(character: Character): Character {
         val education = character.education
-        if (education.expelled) return character
+        if (education.expelled || education.droppedOutFrom != null) return character
 
         return when {
-            character.age >= PRIMARY_ENROLL_AGE &&
+            character.age in PRIMARY_ENROLL_AGE..PRIMARY_MAX_AUTO_ENROLL_AGE &&
                 education.stage == SchoolStage.NONE -> {
                 val enrolled = character.copy(
                     education = education.copy(
@@ -132,10 +141,9 @@ class EducationEngine @Inject constructor(
                 ensureSchoolRoster(enrolled)
             }
 
-            character.age >= SECONDARY_ENROLL_AGE &&
+            character.age in SECONDARY_ENROLL_AGE..MAX_SECONDARY_ACTIVE_AGE &&
                 education.kcpePassed == true &&
-                education.stage == SchoolStage.PRIMARY &&
-                education.droppedOutFrom != SchoolStage.SECONDARY -> {
+                education.stage == SchoolStage.PRIMARY -> {
                 val enrolled = character.copy(
                     education = education.copy(
                         stage = SchoolStage.SECONDARY,
@@ -191,14 +199,8 @@ class EducationEngine @Inject constructor(
 
     /** Sets the effort applied on the next grade advance during Age Up. */
     fun setPlannedStudyEffort(character: Character, effort: StudyEffort): Character {
+        if (!isEnrolled(character)) return character
         val education = character.education
-        if (education.expelled || education.droppedOutFrom != null) return character
-        if (education.stage != SchoolStage.PRIMARY &&
-            education.stage != SchoolStage.SECONDARY &&
-            education.stage != SchoolStage.UNIVERSITY
-        ) {
-            return character
-        }
         val stressDelta = when (effort) {
             StudyEffort.HARD -> 8
             StudyEffort.NORMAL -> -2
@@ -263,9 +265,8 @@ class EducationEngine @Inject constructor(
     }
 
     fun isSchoolClubEligible(character: Character): Boolean {
-        if (!character.alive || character.criminalRecord.currentlyIncarcerated) return false
+        if (!isEnrolled(character) || character.criminalRecord.currentlyIncarcerated) return false
         val education = character.education
-        if (education.expelled || education.droppedOutFrom != null) return false
         if (character.age !in SCHOOL_CLUB_MIN_AGE..SCHOOL_CLUB_MAX_AGE) return false
         return education.stage == SchoolStage.SECONDARY ||
             (education.stage == SchoolStage.PRIMARY && education.currentGrade >= 6)
@@ -2811,30 +2812,175 @@ class EducationEngine @Inject constructor(
         )
     }
 
-    /** True when still enrolled in secondary or university and eligible to leave voluntarily. */
-    fun canVoluntarilyDropOut(character: Character): Boolean {
-        val education = character.education
-        if (education.expelled) return false
-        return education.stage == SchoolStage.SECONDARY || education.stage == SchoolStage.UNIVERSITY
+    fun adultNightSchoolCost(countryCode: String): Int =
+        EconomyScaler.scaleAmount(NIGHT_SCHOOL_GED_FEE_KENYA, countryCode)
+
+    fun canEarnAdultSecondaryDiploma(character: Character): Boolean {
+        if (!character.alive || character.age < ADULT_NIGHT_SCHOOL_MIN_AGE) return false
+        if (isEnrolled(character)) return false
+        if (character.criminalRecord.currentlyIncarcerated || character.criminalRecord.awaitingTrial) {
+            return false
+        }
+        if (character.education.nightSchoolAttendedThisYear) return false
+        if (character.education.stage == SchoolStage.GRADUATED) return false
+        return !(character.education.stage == SchoolStage.SECONDARY && character.education.kcseGrade != null)
     }
 
-    fun isEnrolled(character: Character): Boolean {
+    /**
+     * Completes an accredited Adult High School Equivalency (GED) program so older dropouts or
+     * primary leavers unlock secondary careers and university admissions without entering teen classrooms.
+     */
+    fun earnAdultSecondaryDiploma(character: Character): AdultEducationResult {
+        if (character.education.stage == SchoolStage.GRADUATED ||
+            (character.education.stage == SchoolStage.SECONDARY && character.education.kcseGrade != null)
+        ) {
+            return AdultEducationResult.AlreadyEarned
+        }
+        if (character.education.nightSchoolAttendedThisYear) {
+            return AdultEducationResult.AlreadyAttendedThisYear
+        }
+        if (!canEarnAdultSecondaryDiploma(character)) return AdultEducationResult.Ineligible
+
+        val fee = adultNightSchoolCost(character.countryCode)
+        if (character.stats.money < fee) return AdultEducationResult.InsufficientFunds
+
+        val message = "Earned an Adult Secondary Equivalence Diploma at Night Academy (${formatMoney(fee, character.countryCode)}). University and secondary jobs unlocked!"
+        val updated = character.copy(
+            stats = character.stats.copy(
+                money = character.stats.money - fee,
+                smarts = clampStat(character.stats.smarts + 5),
+                happiness = clampStat(character.stats.happiness + 4)
+            ),
+            education = character.education.copy(
+                stage = SchoolStage.SECONDARY,
+                currentGrade = SECONDARY_MAX_GRADE,
+                kcpePassed = true,
+                kcseGrade = "B",
+                gpa = character.education.gpa.coerceAtLeast(3.1f),
+                droppedOutFrom = null,
+                expelled = false,
+                schoolName = "Community Night Academy",
+                nightSchoolAttendedThisYear = true
+            ),
+            eventLog = EventLogCap.prepend(character.eventLog, message)
+        )
+        return AdultEducationResult.Success(updated, message)
+    }
+
+    fun tradeCertificateCost(character: Character, certificate: TradeCertificate): Int =
+        EconomyScaler.scaleAmount(certificate.tuitionBaseKenya, character.countryCode)
+
+    fun canEarnTradeCertificate(character: Character, certificate: TradeCertificate): Boolean {
+        if (!character.alive || character.age < TRADE_ACADEMY_MIN_AGE) return false
+        if (character.criminalRecord.currentlyIncarcerated || character.criminalRecord.awaitingTrial) {
+            return false
+        }
+        if (certificate in character.education.tradeCertificates) return false
+        if (character.education.nightSchoolAttendedThisYear) return false
+        return true
+    }
+
+    /**
+     * Completes a practical vocational trade bootcamp, granting specialist job qualification and +8% active pay raise.
+     */
+    fun earnTradeCertificate(character: Character, certificate: TradeCertificate): AdultEducationResult {
+        if (certificate in character.education.tradeCertificates) {
+            return AdultEducationResult.AlreadyEarned
+        }
+        if (character.education.nightSchoolAttendedThisYear) {
+            return AdultEducationResult.AlreadyAttendedThisYear
+        }
+        if (!canEarnTradeCertificate(character, certificate)) return AdultEducationResult.Ineligible
+
+        val fee = tradeCertificateCost(character, certificate)
+        if (character.stats.money < fee) return AdultEducationResult.InsufficientFunds
+
+        val bumpedJob = if (!character.career.isRetired) {
+            character.career.currentJob?.let { job ->
+                if (job.requiredLicense == null && job.requiredTrade == null) {
+                    job.copy(baseSalary = (job.baseSalary * TRADE_SALARY_MULTIPLIER).roundToInt())
+                } else {
+                    job
+                }
+            }
+        } else {
+            character.career.currentJob
+        }
+
+        val message = "Certified in ${certificate.title}! Unlocked ${certificate.unlockedJobTitle} career path."
+        val updated = character.copy(
+            stats = character.stats.copy(
+                money = character.stats.money - fee,
+                smarts = clampStat(character.stats.smarts + 4),
+                happiness = clampStat(character.stats.happiness + 3)
+            ),
+            education = character.education.copy(
+                tradeCertificates = character.education.tradeCertificates + certificate,
+                nightSchoolAttendedThisYear = true
+            ),
+            career = character.career.copy(currentJob = bumpedJob),
+            eventLog = EventLogCap.prepend(character.eventLog, message)
+        )
+        return AdultEducationResult.Success(updated, message)
+    }
+
+    /** True when still enrolled in secondary or university and eligible to leave voluntarily. */
+    fun canVoluntarilyDropOut(character: Character): Boolean {
+        if (!isEnrolled(character)) return false
         val stage = character.education.stage
-        return !character.education.expelled &&
-            (stage == SchoolStage.PRIMARY ||
-                stage == SchoolStage.SECONDARY ||
-                stage == SchoolStage.UNIVERSITY)
+        return stage == SchoolStage.SECONDARY || stage == SchoolStage.UNIVERSITY
+    }
+
+    /**
+     * True while actively attending Primary, Secondary (not yet finished/aged out), or University.
+     * Note: secondary leavers keep [SchoolStage.SECONDARY] as their educational credential for
+     * job eligibility once finished or past school age, while [isEnrolled] returns false.
+     */
+    fun isEnrolled(character: Character): Boolean {
+        if (!character.alive) return false
+        val education = character.education
+        if (education.expelled || education.droppedOutFrom != null) return false
+        return when (education.stage) {
+            SchoolStage.PRIMARY -> character.age <= MAX_PRIMARY_ACTIVE_AGE
+            SchoolStage.SECONDARY -> {
+                val secondaryCompleted = education.currentGrade >= SECONDARY_MAX_GRADE &&
+                    education.kcseGrade != null &&
+                    character.age >= SECONDARY_COMPLETE_MIN_AGE
+                character.age <= MAX_SECONDARY_ACTIVE_AGE && !secondaryCompleted
+            }
+            SchoolStage.UNIVERSITY -> true
+            SchoolStage.NONE, SchoolStage.GRADUATED -> false
+        }
     }
 
     /** Age school NPCs, decay unattended relationships, reset yearly school action flags. */
     fun tickSchoolYear(character: Character): Character {
         if (!isEnrolled(character)) {
-            return if (character.education.schoolPeople.isNotEmpty()) {
+            val edu = character.education
+            val hasStaleSchoolState = edu.schoolPeople.isNotEmpty() ||
+                edu.pendingExams.isNotEmpty() ||
+                edu.schoolClub != null ||
+                edu.examStress > 0 ||
+                edu.pendingExpulsionHearing ||
+                edu.onProbation ||
+                edu.detentionCountThisYear > 0 ||
+                edu.nightSchoolAttendedThisYear
+            return if (hasStaleSchoolState) {
                 character.copy(
-                    education = character.education.copy(
+                    education = clearActiveClubMembership(edu).copy(
                         schoolPeople = emptyList(),
+                        pendingExams = emptyList(),
+                        examStress = 0,
                         academicActionDoneThisYear = false,
-                        socialActionDoneThisYear = false
+                        socialActionDoneThisYear = false,
+                        examPrepDoneThisYear = false,
+                        plannedCheatOnExam = false,
+                        pendingExpulsionHearing = false,
+                        onProbation = false,
+                        detentionCountThisYear = 0,
+                        detentionServedThisYear = false,
+                        principalAppealDoneThisYear = false,
+                        nightSchoolAttendedThisYear = false
                     )
                 )
             } else {
@@ -2877,6 +3023,7 @@ class EducationEngine @Inject constructor(
                 principalAppealDoneThisYear = false,
                 campusJobDoneThisYear = false,
                 internshipDoneThisYear = false,
+                nightSchoolAttendedThisYear = false,
                 // Clean year clears probation.
                 onProbation = if (
                     !character.education.pendingExpulsionHearing &&
@@ -4482,7 +4629,15 @@ class EducationEngine @Inject constructor(
         private const val CHEAT_EXPEL_CHANCE = 0.12f
 
         private const val PRIMARY_ENROLL_AGE = 6
+        private const val PRIMARY_MAX_AUTO_ENROLL_AGE = 12
+        private const val MAX_PRIMARY_ACTIVE_AGE = 15
         private const val SECONDARY_ENROLL_AGE = 14
+        private const val SECONDARY_COMPLETE_MIN_AGE = 18
+        private const val MAX_SECONDARY_ACTIVE_AGE = 18
+        private const val NIGHT_SCHOOL_GED_FEE_KENYA = 18_000
+        private const val ADULT_NIGHT_SCHOOL_MIN_AGE = 19
+        const val TRADE_ACADEMY_MIN_AGE = 18
+        private const val TRADE_SALARY_MULTIPLIER = 1.08
         private const val PRIMARY_EXIT_EXAM_AGE = 13
         private const val SECONDARY_EXIT_EXAM_AGE = 17
         private const val PRIMARY_MAX_GRADE = 8

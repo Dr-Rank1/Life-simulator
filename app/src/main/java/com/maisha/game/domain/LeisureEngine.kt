@@ -77,6 +77,13 @@ sealed class LeisureResult {
     data object Ineligible : LeisureResult()
 }
 
+data class LeisurePayoffs(
+    val happinessDelta: Int,
+    val healthDelta: Int,
+    val smartsDelta: Int,
+    val cashEarned: Int = 0
+)
+
 /**
  * Cash-only leisure / childhood activities — happiness/health/smarts tradeoffs, no gambling.
  * Costs are Kenya-baseline, scaled via [EconomyScaler].
@@ -223,6 +230,11 @@ class LeisureEngine @Inject constructor(
             updated = maybeCollectPrint(updated, flavor)
         }
         return LeisureResult.Success(updated, activity, flavor)
+    }
+
+    fun getPayoffs(activity: LeisureActivity, countryCode: String = "KE"): LeisurePayoffs {
+        val (happy, health, smarts, money) = deltas(activity, 0, countryCode)
+        return LeisurePayoffs(happy, health, smarts, money.coerceAtLeast(0))
     }
 
     /** @deprecated Prefer [activitiesFor]. */

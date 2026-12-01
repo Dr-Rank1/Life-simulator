@@ -20,8 +20,10 @@ import com.maisha.game.data.model.Gender
 import com.maisha.game.data.model.LifestyleOption
 import com.maisha.game.data.model.LifeEvent
 import com.maisha.game.data.model.Achievement
+import com.maisha.game.data.model.MilestoneKind
 import com.maisha.game.data.model.Person
 import com.maisha.game.data.model.RelationType
+import com.maisha.game.data.model.RelationshipMilestone
 import com.maisha.game.data.model.SchoolStage
 import com.maisha.game.data.model.StudyEffort
 import com.maisha.game.data.model.WorkEffort
@@ -162,9 +164,14 @@ class GameEngine @Inject constructor(
         updatedCharacter = applyCultureShockPenalty(updatedCharacter)
 
         val tickResult = relationshipEngine.tickFamilyYear(updatedCharacter)
+        var familyLog = updatedCharacter.eventLog
+        for (line in tickResult.autonomousEvents) {
+            familyLog = EventLogCap.prepend(familyLog, line)
+        }
         updatedCharacter = updatedCharacter.copy(
             family = tickResult.family,
-            stats = tickResult.stats
+            stats = tickResult.stats,
+            eventLog = familyLog
         )
         decayNotices = tickResult.decayNotices
         updatedCharacter = relationshipEngine.tickPetsYear(updatedCharacter).character
@@ -831,6 +838,15 @@ class GameEngine @Inject constructor(
     fun liquidateBusiness(character: Character, businessId: String): BusinessResult =
         businessEngine.liquidateBusiness(character, businessId)
 
+    fun hireFamilyMemberIntoBusiness(
+        character: Character,
+        businessId: String,
+        personId: String
+    ): BusinessResult = businessEngine.hireFamilyMember(character, businessId, personId)
+
+    fun previewAnnualCashFlow(character: Character) =
+        financeEngine.computeAnnualCashFlow(character)
+
     fun businessInvestmentTiers(character: Character): List<Int> =
         businessEngine.investmentTiers(character)
 
@@ -949,6 +965,24 @@ class GameEngine @Inject constructor(
         standard: com.maisha.game.data.model.LivingStandard
     ): Character = financeEngine.setLivingStandard(character, standard)
 
+    fun setPortfolioAllocation(
+        character: Character,
+        allocation: com.maisha.game.data.model.PortfolioAllocation
+    ): Character = financeEngine.setPortfolioAllocation(character, allocation)
+
+    fun takeLicenseExam(
+        character: Character,
+        license: com.maisha.game.data.model.CareerLicense
+    ): LicenseExamResult = careerEngine.takeLicenseExam(character, license)
+
+    fun earnAdultSecondaryDiploma(character: Character): AdultEducationResult =
+        educationEngine.earnAdultSecondaryDiploma(character)
+
+    fun earnTradeCertificate(
+        character: Character,
+        certificate: com.maisha.game.data.model.TradeCertificate
+    ): AdultEducationResult = educationEngine.earnTradeCertificate(character, certificate)
+
     fun setPlannedWorkEffort(character: Character, effort: WorkEffort): Character =
         careerEngine.setPlannedWorkEffort(character, effort)
 
@@ -992,17 +1026,13 @@ class GameEngine @Inject constructor(
         educationEngine.setPlannedStudyEffort(character, effort)
 
     fun performStudySession(character: Character): StudySessionResult {
-        if (!character.alive) return StudySessionResult.Ineligible
-        val stage = character.education.stage
-        if (stage != SchoolStage.PRIMARY &&
-            stage != SchoolStage.SECONDARY &&
-            stage != SchoolStage.UNIVERSITY
+        if (!educationEngine.isEnrolled(character) ||
+            character.criminalRecord.currentlyIncarcerated ||
+            character.criminalRecord.awaitingTrial
         ) {
             return StudySessionResult.Ineligible
         }
-        if (character.education.expelled || character.education.droppedOutFrom != null) {
-            return StudySessionResult.Ineligible
-        }
+        val stage = character.education.stage
         val withEffort = educationEngine.setPlannedStudyEffort(character, StudyEffort.HARD)
         val updated = when (stage) {
             SchoolStage.UNIVERSITY -> {
@@ -1075,6 +1105,21 @@ class GameEngine @Inject constructor(
         amount: Int
     ): FinanceEngine.StudentLoanRepayResult =
         financeEngine.repayStudentLoan(character, amount)
+
+    fun drawCreditLine(
+        character: Character,
+        amount: Int
+    ): FinanceEngine.CreditActionResult =
+        financeEngine.drawCreditLine(character, amount)
+
+    fun repayCreditLine(
+        character: Character,
+        amount: Int
+    ): FinanceEngine.CreditActionResult =
+        financeEngine.repayCreditLine(character, amount)
+
+    fun declareBankruptcy(character: Character): FinanceEngine.CreditActionResult =
+        financeEngine.declareBankruptcy(character)
 
     fun payOffMortgage(character: Character, assetId: String): Character =
         financeEngine.payOffMortgage(character, assetId)
@@ -1178,7 +1223,50 @@ class GameEngine @Inject constructor(
         require(legacyEngine.isValidWill(character, will)) {
             "Will shares must total exactly 100% among living spouse and children."
         }
-        return character.copy(will = will)
+        val estateNetWorth = calculateNetWorth(character)
+        val grudgeThreshold = EconomyScaler.scaleAmount(WILL_GRUDGE_MIN_NET_WORTH_KENYA, character.countryCode)
+        if (estateNetWorth < grudgeThreshold) {
+            return character.copy(will = will)
+        }
+
+        val disinheritedNames = mutableListOf<String>()
+        val updatedFamily = character.family.map { person ->
+            val isAdultHeir = person.alive && (
+                person.relation == RelationType.SPOUSE ||
+                    (person.relation == RelationType.CHILD && person.age >= 18)
+                )
+            val share = will[person.id] ?: 0
+            if (isAdultHeir && share == 0) {
+                disinheritedNames += person.name
+                val updatedMilestones = RelationshipMilestoneCap.trim(
+                    person.milestones + RelationshipMilestone.fromKind(
+                        age = character.age,
+                        kind = MilestoneKind.GRUDGE,
+                        subjectName = character.name
+                    )
+                )
+                person.copy(
+                    relationshipLevel = clampRelationshipLevel(
+                        person.relationshipLevel - WILL_DISINHERIT_BOND_PENALTY
+                    ),
+                    milestones = updatedMilestones
+                ).coerceRelationship()
+            } else {
+                person
+            }
+        }
+        var updatedLog = character.eventLog
+        if (disinheritedNames.isNotEmpty()) {
+            updatedLog = EventLogCap.prepend(
+                updatedLog,
+                "${disinheritedNames.joinToString(", ")} discovered they were excluded from your will and grew resentful."
+            )
+        }
+        return character.copy(
+            will = will,
+            family = updatedFamily,
+            eventLog = updatedLog
+        )
     }
 
     fun willBeneficiaries(character: Character) = legacyEngine.willBeneficiaries(character)
@@ -1326,17 +1414,45 @@ class GameEngine @Inject constructor(
         action: PushLuckAction
     ): PushLuckStepResult = miniChallengeEngine.resolvePushLuckStep(character, session, action)
 
+    fun pickExamQuestion(age: Int, seed: Int = kotlin.random.Random.nextInt()): ExamQuestion =
+        miniChallengeEngine.pickExamQuestion(age, seed)
+
     fun evaluateExamFocus(
         character: Character,
         tactic: ExamFocusTactic,
-        rapidResponseBonus: Boolean = false
-    ): ExamFocusResult = miniChallengeEngine.evaluateExamFocus(character, tactic, rapidResponseBonus)
+        rapidResponseBonus: Boolean = false,
+        questionCorrect: Boolean? = null
+    ): ExamFocusResult = miniChallengeEngine.evaluateExamFocus(character, tactic, rapidResponseBonus, questionCorrect)
+
+    fun estimateNegotiationSuccessChance(
+        character: Character,
+        challenge: NegotiationChallenge,
+        tactic: NegotiationTactics,
+        requestedAskPercent: Int = 8,
+        rapportBoosted: Boolean = false
+    ): Int = miniChallengeEngine.estimateNegotiationSuccessChance(
+        character, challenge, tactic, requestedAskPercent, rapportBoosted
+    )
 
     fun evaluateNegotiation(
         character: Character,
         challenge: NegotiationChallenge,
-        tactic: NegotiationTactics
-    ): NegotiationOutcome = miniChallengeEngine.evaluateNegotiation(character, challenge, tactic)
+        tactic: NegotiationTactics,
+        requestedAskPercent: Int = 8,
+        rapportBoosted: Boolean = false
+    ): NegotiationOutcome = miniChallengeEngine.evaluateNegotiation(
+        character, challenge, tactic, requestedAskPercent, rapportBoosted
+    )
+
+    fun startPrisonBreakSession(character: Character): PrisonBreakSession =
+        miniChallengeEngine.startPrisonBreakSession(character)
+
+    fun stepPrisonBreak(
+        character: Character,
+        session: PrisonBreakSession,
+        targetRow: Int,
+        targetCol: Int
+    ): PrisonBreakStepResult = miniChallengeEngine.stepPrisonBreak(character, session, targetRow, targetCol)
 
     fun caseCrimeTarget(character: Character, target: com.maisha.game.data.model.CrimeTarget): Character =
         crimeEngine.caseTarget(character, target)
@@ -1348,13 +1464,19 @@ class GameEngine @Inject constructor(
         crimeEngine.bribeInformant(character)
 
     /** Delegates to [CrimeEngine.goToTrial]. */
+    fun postBail(character: Character): CrimeEngine.BailResult =
+        crimeEngine.postBail(character)
+
     fun goToTrial(
         character: Character,
-        lawyerTier: com.maisha.game.data.model.LawyerTier
+        lawyerTier: com.maisha.game.data.model.LawyerTier,
+        strategy: com.maisha.game.data.model.TrialDefenseStrategy =
+            com.maisha.game.data.model.TrialDefenseStrategy.PLEAD_NOT_GUILTY
     ): TrialResult = crimeEngine.goToTrial(
         character = character,
         lawyerTier = lawyerTier,
-        netWorth = financeEngine.calculateNetWorth(character)
+        netWorth = financeEngine.calculateNetWorth(character),
+        strategy = strategy
     )
 
     fun lawyerFee(
@@ -1829,7 +1951,9 @@ class GameEngine @Inject constructor(
     private fun List<Person>.replaceAt(index: Int, person: Person): List<Person> =
         toMutableList().apply { this[index] = person }
 
-    private companion object {
+    companion object {
+        const val WILL_GRUDGE_MIN_NET_WORTH_KENYA = 35_000
+        const val WILL_DISINHERIT_BOND_PENALTY = 12
         private const val CULTURE_SHOCK_HAPPINESS_PENALTY = 10
         private const val TEEN_HAIRSTYLE_CHANGE_CHANCE = 0.35f
         private const val FACIAL_HAIR_GROWTH_CHANCE = 0.12f

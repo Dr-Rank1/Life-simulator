@@ -7,6 +7,7 @@ import com.maisha.game.data.JobPool
 import com.maisha.game.data.NamePool
 import com.maisha.game.data.model.AssetType
 import com.maisha.game.data.model.AvatarConfig
+import com.maisha.game.data.model.CareerLicense
 import com.maisha.game.data.model.CareerTrack
 import com.maisha.game.data.model.CareerState
 import com.maisha.game.data.model.Character
@@ -76,6 +77,15 @@ sealed class PartTimeJobResult {
     data class Success(val character: Character, val payout: Int) : PartTimeJobResult()
     data object Ineligible : PartTimeJobResult()
     data object AlreadyWorked : PartTimeJobResult()
+}
+
+sealed class LicenseExamResult {
+    data class Passed(val character: Character, val license: CareerLicense, val message: String) : LicenseExamResult()
+    data class Failed(val character: Character, val license: CareerLicense, val message: String) : LicenseExamResult()
+    data object InsufficientFunds : LicenseExamResult()
+    data object AlreadyLicensed : LicenseExamResult()
+    data object AlreadyAttempted : LicenseExamResult()
+    data object Ineligible : LicenseExamResult()
 }
 
 sealed class StudentEnergyRestResult {
@@ -166,6 +176,8 @@ class CareerEngine @Inject constructor(
         }
         if (!isJobEligible(character)) return false
         if (job.requiresDrivingLicense && !character.hasDrivingLicense) return false
+        if (job.requiredLicense != null && job.requiredLicense !in character.career.acquiredLicenses) return false
+        if (job.requiredTrade != null && job.requiredTrade !in character.education.tradeCertificates) return false
         if (job.minFollowers > 0) {
             if (!character.socialMedia.hasAccount ||
                 character.socialMedia.followers < job.minFollowers
@@ -2403,13 +2415,16 @@ class CareerEngine @Inject constructor(
     }
 
     fun tickCareerTrackYear(character: Character): Character {
-        val track = character.career.careerTrack
-        if (track == CareerTrack.NONE || character.career.trackLevel >= MAX_TRACK_LEVEL) {
-            return character
+        val clearedAttempt = character.copy(
+            career = character.career.copy(licenseExamAttemptedThisYear = false)
+        )
+        val track = clearedAttempt.career.careerTrack
+        if (track == CareerTrack.NONE || clearedAttempt.career.trackLevel >= MAX_TRACK_LEVEL) {
+            return clearedAttempt
         }
-        var newProgress = character.career.trackProgress + TRACK_PASSIVE_GAIN
-        var newLevel = character.career.trackLevel
-        var updated = character
+        var newProgress = clearedAttempt.career.trackProgress + TRACK_PASSIVE_GAIN
+        var newLevel = clearedAttempt.career.trackLevel
+        var updated = clearedAttempt
         if (newProgress >= TRACK_LEVEL_THRESHOLD) {
             newProgress = 0
             newLevel = (newLevel + 1).coerceAtMost(MAX_TRACK_LEVEL)
@@ -2418,9 +2433,112 @@ class CareerEngine @Inject constructor(
         return updated.copy(
             career = updated.career.copy(
                 trackProgress = newProgress,
-                trackLevel = newLevel
+                trackLevel = newLevel,
+                licenseExamAttemptedThisYear = false
             )
         )
+    }
+
+    fun licenseExamFee(character: Character, license: CareerLicense): Int {
+        val base = when (license) {
+            CareerLicense.MEDICAL_BOARD -> 24_000
+            CareerLicense.BAR_EXAM -> 20_000
+            CareerLicense.ENGINEERING_CHARTER -> 18_000
+            CareerLicense.FLIGHT_COMMERCIAL -> 22_000
+            CareerLicense.EXECUTIVE_MBA -> 25_000
+        }
+        return EconomyScaler.scaleAmount(base, character.countryCode)
+    }
+
+    fun canSitLicenseExam(character: Character, license: CareerLicense): Boolean {
+        if (!character.alive ||
+            character.age < MIN_LICENSE_AGE ||
+            character.criminalRecord.currentlyIncarcerated ||
+            character.criminalRecord.awaitingTrial ||
+            character.career.isRetired
+        ) {
+            return false
+        }
+        if (license in character.career.acquiredLicenses) return false
+        if (character.career.licenseExamAttemptedThisYear) return false
+        return when (license) {
+            CareerLicense.MEDICAL_BOARD ->
+                character.education.universityMajor == UniversityMajor.MEDICINE ||
+                    character.education.universityMajor == UniversityMajor.NURSING ||
+                    character.stats.smarts >= 72
+            CareerLicense.BAR_EXAM ->
+                character.education.universityMajor == UniversityMajor.LAW ||
+                    character.stats.smarts >= 70
+            CareerLicense.ENGINEERING_CHARTER ->
+                character.education.universityMajor == UniversityMajor.ENGINEERING ||
+                    character.education.universityMajor == UniversityMajor.COMPUTER_SCIENCE ||
+                    character.stats.smarts >= 68
+            CareerLicense.FLIGHT_COMMERCIAL ->
+                character.hasDrivingLicense && character.stats.health >= 65 && character.stats.smarts >= 60
+            CareerLicense.EXECUTIVE_MBA ->
+                character.education.universityMajor == UniversityMajor.BUSINESS ||
+                    character.career.promotionsEarned >= 1 ||
+                    character.stats.smarts >= 65
+        }
+    }
+
+    fun takeLicenseExam(character: Character, license: CareerLicense): LicenseExamResult {
+        if (license in character.career.acquiredLicenses) return LicenseExamResult.AlreadyLicensed
+        if (character.career.licenseExamAttemptedThisYear) return LicenseExamResult.AlreadyAttempted
+        if (!canSitLicenseExam(character, license)) return LicenseExamResult.Ineligible
+
+        val fee = licenseExamFee(character, license)
+        if (character.stats.money < fee) return LicenseExamResult.InsufficientFunds
+
+        val title = licenseLabel(license)
+        val passOdds = (0.40f + (character.stats.smarts / 100f) * 0.45f + (character.career.performance / 100f) * 0.10f)
+            .coerceIn(0.35f, 0.94f)
+        val passed = Random.nextFloat() < passOdds
+
+        return if (passed) {
+            val newLicenses = character.career.acquiredLicenses + license
+            val salaryBump = character.career.currentJob?.let { job ->
+                if (job.requiredLicense == null) job.copy(baseSalary = (job.baseSalary * 1.10).roundToInt()) else job
+            }
+            val msg = "Passed the $title certification exam! Premier specialist career paths are now open."
+            val updated = character.copy(
+                stats = character.stats.copy(
+                    money = character.stats.money - fee,
+                    happiness = clampStat(character.stats.happiness + 10),
+                    smarts = clampStat(character.stats.smarts + 3)
+                ),
+                career = character.career.copy(
+                    currentJob = salaryBump,
+                    acquiredLicenses = newLicenses,
+                    licenseExamAttemptedThisYear = true,
+                    trackProgress = (character.career.trackProgress + 20).coerceAtMost(99)
+                ),
+                eventLog = EventLogCap.prepend(character.eventLog, msg)
+            )
+            LicenseExamResult.Passed(updated, license, msg)
+        } else {
+            val msg = "Did not pass the $title board this attempt. Review materials and re-sit next year."
+            val updated = character.copy(
+                stats = character.stats.copy(
+                    money = character.stats.money - fee,
+                    happiness = clampStat(character.stats.happiness - 5)
+                ),
+                career = character.career.copy(
+                    licenseExamAttemptedThisYear = true,
+                    stress = clampStress(character.career.stress + 8f)
+                ),
+                eventLog = EventLogCap.prepend(character.eventLog, msg)
+            )
+            LicenseExamResult.Failed(updated, license, msg)
+        }
+    }
+
+    fun licenseLabel(license: CareerLicense): String = when (license) {
+        CareerLicense.MEDICAL_BOARD -> "Medical Board"
+        CareerLicense.BAR_EXAM -> "Bar Admission"
+        CareerLicense.ENGINEERING_CHARTER -> "Chartered Engineering"
+        CareerLicense.FLIGHT_COMMERCIAL -> "Commercial Flight"
+        CareerLicense.EXECUTIVE_MBA -> "Executive MBA"
     }
 
     /** Yearly fame income, passive talent from lifestyle/clubs, idle decay, and social spikes. */
@@ -3367,6 +3485,7 @@ class CareerEngine @Inject constructor(
         private const val SIDE_HUSTLE_HEALTH_MAX = 3
         const val SIDE_HUSTLE_BURNOUT_MULTIPLIER = 2f
         const val MIN_TRACK_AGE = 16
+        const val MIN_LICENSE_AGE = 21
         private const val PRO_SPORTS_MIN_HEALTH = 55
         private const val PRO_SPORTS_MIN_ATHLETICISM = 40
         private const val ENTERTAINMENT_MIN_TALENT = 35

@@ -11,7 +11,8 @@ object EducationFormatter {
     fun formatStatus(
         education: EducationState,
         res: Resources,
-        countryCode: String = "XX"
+        countryCode: String = "XX",
+        age: Int = -1
     ): String {
         if (education.expelled) return res.getString(R.string.edu_expelled)
         when (education.droppedOutFrom) {
@@ -22,18 +23,30 @@ object EducationFormatter {
         return when (education.stage) {
             SchoolStage.NONE -> res.getString(R.string.edu_not_enrolled)
             SchoolStage.PRIMARY -> {
-                val school = education.schoolName ?: res.getString(R.string.edu_primary_school_fallback)
-                res.getString(R.string.edu_primary_class, education.currentGrade, school)
+                if (age >= 16) {
+                    res.getString(R.string.edu_left_primary)
+                } else {
+                    val school = education.schoolName ?: res.getString(R.string.edu_primary_school_fallback)
+                    res.getString(R.string.edu_primary_class, education.currentGrade, school)
+                }
             }
             SchoolStage.SECONDARY -> {
-                val school = education.schoolName ?: res.getString(R.string.edu_secondary_school_fallback)
-                val gradeLabel = com.maisha.game.data.CountryCatalog.flavorFor(countryCode).secondaryGradeLabel
-                res.getString(
-                    R.string.edu_secondary_year,
-                    gradeLabel,
-                    education.currentGrade,
-                    school
-                )
+                val secondaryFinished = (education.currentGrade >= 4 && education.kcseGrade != null && (age < 0 || age >= 18)) ||
+                    age >= 19
+                if (secondaryFinished) {
+                    education.kcseGrade?.let { grade ->
+                        res.getString(R.string.edu_completed_secondary, grade)
+                    } ?: res.getString(R.string.edu_completed_secondary_no_grade)
+                } else {
+                    val school = education.schoolName ?: res.getString(R.string.edu_secondary_school_fallback)
+                    val gradeLabel = com.maisha.game.data.CountryCatalog.flavorFor(countryCode).secondaryGradeLabel
+                    res.getString(
+                        R.string.edu_secondary_year,
+                        gradeLabel,
+                        education.currentGrade,
+                        school
+                    )
+                }
             }
             SchoolStage.UNIVERSITY -> {
                 val course = education.courseOfStudy ?: res.getString(R.string.edu_general_studies)

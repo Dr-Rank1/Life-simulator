@@ -199,6 +199,21 @@ class RelocationEngine @Inject constructor() {
             character.yearsInCurrentCountry >= NATURALIZATION_YEARS &&
             !character.holdsCitizenship(character.countryCode)
 
+    fun naturalizationProgress(character: Character): Pair<Int, Int> =
+        Pair(character.yearsInCurrentCountry.coerceAtMost(NATURALIZATION_YEARS), NATURALIZATION_YEARS)
+
+    fun yearsUntilNaturalization(character: Character): Int =
+        (NATURALIZATION_YEARS - character.yearsInCurrentCountry).coerceAtLeast(0)
+
+    fun pppRateComparison(originCountryCode: String, destCountryCode: String): String {
+        val base = 1_000
+        val converted = EconomyScaler.convertCurrency(base, originCountryCode, destCountryCode)
+        val origin = CountryCatalog.getCountry(originCountryCode)
+        val dest = CountryCatalog.getCountry(destCountryCode)
+        val ratio = converted.toDouble() / base
+        return "1 ${origin.currencyCode} ≈ ${String.format(java.util.Locale.US, "%.2f", ratio)} ${dest.currencyCode}"
+    }
+
     fun canRenewVisa(character: Character): Boolean =
         character.isLivingAbroad() && character.currentVisa != null
 

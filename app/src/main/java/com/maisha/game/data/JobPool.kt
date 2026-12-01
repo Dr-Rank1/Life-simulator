@@ -1,11 +1,13 @@
 package com.maisha.game.data
 
 import com.maisha.game.data.model.AssetType
+import com.maisha.game.data.model.CareerLicense
 import com.maisha.game.data.model.Character
 import com.maisha.game.data.model.HustleType
 import com.maisha.game.data.model.Job
 import com.maisha.game.data.model.SchoolStage
 import com.maisha.game.data.model.SkillType
+import com.maisha.game.data.model.TradeCertificate
 
 /**
  * Career board: a worldwide universal catalog plus distinctive local jobs per country.
@@ -24,7 +26,9 @@ object JobPool {
         followers: Int = 0,
         skill: SkillType? = null,
         skillLevel: Int = 0,
-        military: Boolean = false
+        military: Boolean = false,
+        requiredLicense: CareerLicense? = null,
+        requiredTrade: TradeCertificate? = null
     ) = Job(
         id = id,
         title = title,
@@ -34,7 +38,9 @@ object JobPool {
         minFollowers = followers,
         skillBypass = skill,
         minSkillLevel = skillLevel,
-        isMilitary = military
+        isMilitary = military,
+        requiredLicense = requiredLicense,
+        requiredTrade = requiredTrade
     )
 
     private val secondary = SchoolStage.SECONDARY
@@ -106,7 +112,19 @@ object JobPool {
         // Military (education bypassed in CareerEngine)
         job("military_private", "Private", none, 280_000, military = true),
         job("military_sergeant", "Sergeant", none, 420_000, military = true),
-        job("military_general", "General", none, 900_000, military = true)
+        job("military_general", "General", none, 900_000, military = true),
+        // Licensed Premier Specialties
+        job("chief_surgeon", "Chief Surgeon", graduated, 2_200_000, requiredLicense = CareerLicense.MEDICAL_BOARD),
+        job("senior_trial_partner", "Senior Trial Partner", graduated, 2_100_000, requiredLicense = CareerLicense.BAR_EXAM),
+        job("principal_chartered_engineer", "Principal Chartered Engineer", graduated, 1_900_000, requiredLicense = CareerLicense.ENGINEERING_CHARTER),
+        job("airline_captain", "Airline Captain", secondary, 1_850_000, license = true, requiredLicense = CareerLicense.FLIGHT_COMMERCIAL),
+        job("managing_director", "Managing Director", graduated, 2_400_000, requiredLicense = CareerLicense.EXECUTIVE_MBA),
+        // Accredited Vocational Trade Specialties (accessible via adult GED / secondary + Trade Certificate)
+        job("master_diagnostic_tech", "Master Diagnostic Tech", secondary, 680_000, requiredTrade = TradeCertificate.AUTOMOTIVE_TECH),
+        job("industrial_electrical_lead", "Industrial Electrical Lead", secondary, 760_000, requiredTrade = TradeCertificate.ELECTRICAL_SYSTEMS),
+        job("executive_head_chef", "Executive Head Chef", secondary, 740_000, skill = SkillType.COOKING, skillLevel = 55, requiredTrade = TradeCertificate.CULINARY_ARTS),
+        job("cloud_systems_specialist", "Cloud Systems Specialist", secondary, 960_000, skill = SkillType.PROGRAMMING, skillLevel = 50, requiredTrade = TradeCertificate.IT_CLOUD_BOOTCAMP),
+        job("commercial_site_foreman", "Commercial Site Foreman", secondary, 790_000, requiredTrade = TradeCertificate.CONSTRUCTION_FOREMAN)
     )
 
     // —— Local jobs (shown first on that country's career board) ——

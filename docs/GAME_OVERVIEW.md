@@ -224,70 +224,79 @@ com.maisha.game.domain/
 #### 8. `BusinessEngine` & Interactive Entrepreneurship
 - **Role:** Simulates the founder journey from scrappy bootstrapped venture to enterprise conglomerate.
 - **Key Systems:**
-  - **5-Tier Company Lifecycle:** Companies advance through `BOOTSTRAP`, `SEED`, `GROWTH`, `EXPANSION`, and `ENTERPRISE` stages, triggered when valuations cross country-scaled milestones.
-  - **Financial Metrics & Burn Rate:** Transparent annual balance sheet tracking Gross Revenue vs Annual Burn Rate (payroll, office leases, server costs, marketing), calculating net annual company profit/loss.
-  - **Valuation & Equity Ownership:** Starting founders hold 100% equity; equity dilutes upon raising venture funding rounds.
-  - **Team Morale & Product Quality:** Morale reacts dynamically to profitability, layoffs, or salary cuts. Product quality gates customer churn and organic revenue growth.
-  - **Interactive Founder Agency:**
-    - *Launch Product/Service:* Invest in R&D to boost product quality and annual revenue.
-    - *Scale Headcount:* Expand engineering/sales teams to accelerate growth stage.
-    - *Pivot Industry:* Realign the company to an adjacent sector for a country-scaled retooling cost.
-    - *Raise Capital:* Dilute 10-25% equity for immediate liquid cash injection into company reserves.
-    - *Sell Business / Liquidate:* Cash out equity for personal net worth or orderly liquidation.
+  - **Interactive Progression Board (`BusinessProgressionCard.kt`):**
+    - **5-Node Milestone Stage Stepper:** Visual horizontal stage tracker connecting `BOOTSTRAP`, `SEED`, `GROWTH`, `EXPANSION`, and `ENTERPRISE` stages with completed checks and current stage highlights.
+    - **Revenue vs. Burn Comparative Flow:** Side-by-side metric comparison and visual proportional bar comparing Annual Revenue to Annual Operating Burn, with dynamic net cashflow pills (*Cashflow Positive* vs. *Burning Cash*).
+    - **Enterprise Valuation & Founder Stake:** Calculates total valuation alongside the founder's exact equity percentage and liquid founder stake value (`formatMoney(valuation * equityShare / 100)`).
+    - **Morale & Product Quality Gauges:** Dual progress meters with status pills (*High Morale*, *Stable Morale*, *Team Strained*, *Crisis*; *Market Leader*, *High Standard*, *Standard*, *Early MVP*) and employee headcount.
+    - **Risk-Reward Decision Actions:**
+      - *Launch Product/Service:* R&D drive to increase quality and growth odds.
+      - *Scale Operations:* Expand engineering and sales headcount with real-time cost preview (`format_scale_cost`) and burn rate expansion.
+      - *Raise Venture Capital:* Dilutes 15% equity in exchange for higher valuation tiers and founder cash liquidity (available when equity >= 25% and stage != ENTERPRISE).
+      - *Pivot Industry:* Restructure into a new market sector for country-scaled retooling cost.
+      - *Sell / Exit Company:* Cash out full founder equity stake into character liquid wealth.
+      - *Liquidate Residual Assets:* Orderly shutdown recovering residual asset value (~18% of valuation).
 
 #### 9. `PoliticsEngine` & Public Office Governance
 - **Role:** Simulates democratic political campaigns, electoral outcomes, and executive governance.
 - **Key Systems:**
-  - **Offices of State:** City Mayor (Age 21+), State Governor (Age 25+), and Head of State / President (Age 35+).
-  - **Campaign Agendas:** Choose a signature platform: `INFRASTRUCTURE`, `EDUCATION`, `HEALTHCARE`, `TAX_RELIEF`, or `ANTI_CORRUPTION`.
-  - **Active Campaign Loop:** Manage voter polling support (0-100), war chest donations, grassroots campaign rallies, and donor fundraising banquets.
-  - **Election Day Resolution:** Evaluates final voter support against candidate Smarts, Karma, and opponent standing to resolve victory or defeat.
-  - **Officeholder Governance Board:**
-    - 4-year term countdown with maximum term-limits enforcement.
-    - Dynamic Public Approval Rating (0-100) and Scandal Heat meter.
-    - Deliver State Addresses to rally national morale and voter confidence.
-    - Enact Signature Legislative Reforms delivering lasting civic stat boosts.
-    - Manage political scandals through public transparency or cover-ups.
-    - Impeachment proceedings if approval drops below critical threshold (20%).
+  - **Interactive Progression Board (`PoliticalCampaignBoard.kt`):**
+    - **5-Step Trajectory Flow Banner:** Visual banner mapping where the politician is: `1. Candidacy` -> `2. Campaign` -> `3. Election Day` -> `4. In Office` -> `5. Term Legacy`.
+    - **Active Campaign Board:**
+      - Polling Support Meter with prominent **50% Victory Line** threshold marker and polling status (*Comfortable Lead*, *Slight Edge*, *Narrow Deficit*, *Trailing Heavily*).
+      - **Projected Win Probability:** Real-time odds estimate (`format_win_probability`) computed from candidate Smarts, Looks, War Chest, and office difficulty.
+      - War chest balance tracker, Grassroots Rallies, Donor Fundraising, and high-stakes Election Day showdown.
+    - **Officeholder Governance Dashboard:**
+      - Official state seal and office title with **4-Year Term Stepper** (`Yr 1`, `Yr 2`, `Yr 3`, `Yr 4 (Election)`).
+      - **Public Approval Standing Zones:** Color-coded zones for *High Standing* (>=70%), *Majority Support* (50-69%), *Minority Opposition* (35-49%), and *Impeachment Hazard* (<35%).
+      - **Political Scandal Flare-Ups:** Controversy heat alert with choices between an Independent Public Inquiry or Political Cover-Up.
+      - Executive powers: State Addresses, Signature Platform Policy Reforms, and Tax Relief measures.
+    - **Run for Office Setup Card:** Target office selector (Mayor, Governor, President), platform agenda selection (`INFRASTRUCTURE`, `EDUCATION`, `HEALTHCARE`, `TAX_RELIEF`, `ANTI_CORRUPTION`), and statutory eligibility checks.
 
 #### 10. `SocialMediaEngine` & Creator Economy
 - **Role:** Models influencer culture, social media platforms, audience trust, and monetization.
 - **Key Systems:**
-  - **5-Tier Fame Ribbon:** Progression across `UNKNOWN`, `RISING_STAR`, `MICRO_INFLUENCER`, `VIRAL_CELEB`, and `GLOBAL_ICON` with verified checkmark status.
-  - **Audience Trust & Creator Burnout:** Balance viral reach against Audience Trust (0-100) and Creator Burnout (0-100). High burnout degrades health and content quality.
-  - **Interactive Creator Agency:**
-    - *Post Content:* Generate viral posts to grow follower count and build momentum.
-    - *Brand Sponsorship Deals:* High-yield country-scaled sponsor payouts scaled to follower count and trust.
-    - *Creator Collaborations:* Cross-promote with fellow influencers for mutual follower growth.
-    - *Digital Detox:* Step away from social feeds to reset burnout to zero.
-    - *Ad Monetization:* Turn on platform creator funds for passive annual ad dividends.
-    - *Drama & Cancel Culture PR:* Handle controversies through public accountability or pushing back against cancel mobs.
+  - **Interactive Progression Board (`FameSocialMediaBoard.kt`):**
+    - **5-Tier Milestone Stepper:** Visual tier progression from `UNKNOWN` (0) -> `LOCAL STAR` (1k) -> `REGIONAL INFLUENCER` (10k) -> `NATIONAL CELEBRITY` (100k) -> `GLOBAL ICON` (1M) with verified creator badge.
+    - **Follower Milestone Progress Bar:** Real-time progress bar tracking followers from the current tier floor to the next tier threshold (e.g. `4,200 / 10,000 to Regional Influencer (42%)`).
+    - **Audience Trust & Organic Momentum:** Trust gauge (0-100%) with **Organic Momentum Active** bonus (+5% annual word-of-mouth follower boost when reputation >= 85% and followers >= 1,000).
+    - **Burnout Hazard Meter & Alert Zones:** 3-tier color-coded stress zones: *Calm and Creative* (<50%), *Elevated Stress* (50-79%), and *Critical Burnout Penalty* (>=80%, triggering yearly follower churn and happiness loss).
+    - **Commercial Decision Actions:**
+      - *Post Viral Update:* High-upside content creation with viral algorithm boost.
+      - *Brand Sponsorship Deals:* Commercial brand deals featuring partner tiers (*Local Boutique*, *Pulse Energy Drinks*, *Apex Audio Tech*, *Luxe Global Haute Couture*) and estimated payout previews (`formatMoney(estimatedPayout)`).
+      - *Creator Collaborations:* Partner with peers and superstars for mutual viral follower growth.
+      - *Digital Detox Retreat:* Step away from feeds to relieve 40% creator burnout.
+      - *Monetize Ad Share:* Platform ad revenues unlocked at 100k+ followers.
+      - *Drama Resolution:* Resolve online controversies by apologizing humbly (+Trust, +Karma) or doubling down (+Rage-followers, -Reputation, +Burnout).
+    - **Talent & Celebrity Tracks:** Athleticism and Musical Talent development meters, practice drills, and Pro Sports/Entertainment track level progression.
 
 #### 11. `HealthEngine`, `LeisureEngine` & `RelocationEngine`
 - **Health & Wellness Hub (`HealthWellnessHub`):**
-  - *Vitality & Physiological Dashboard:* Displays live physical health meter, mental equilibrium, active insurance coverage, and active conditions with severity pills (Mild, Moderate, Severe, Chronic Managed, and Years Untreated).
-  - *4-Tier Treatment Comparisons:*
-    - *Public Clinic (`CareTier.PUBLIC_CLINIC`):* Subsidized, affordable government healthcare with standard recovery odds.
-    - *Private Hospital (`CareTier.PRIVATE_HOSPITAL`):* Premier clinical care branded with the country\'s top hospital name (`{privateHospital}`), yielding 80-94% recovery odds and covered by health insurance copays.
+  - *Vitality & Physiological Dashboard:* Displays live physical health meter, mental equilibrium, active insurance coverage, 4-tier vitality status pill (*Peak Vitality*, *Stable Health*, *Compromised Vitality*, *Critical Health Warning*), and active annual illness deterioration alert (~X Health/yr).
+  - *4-Tier Treatment Comparisons with Clear Trade-Offs:*
+    - *Public Clinic (`CareTier.PUBLIC_CLINIC`):* Subsidized, affordable government healthcare with standard recovery odds and free insurance copays.
+    - *Private Hospital (`CareTier.PRIVATE_HOSPITAL`):* Premier clinical care branded with the country's top hospital name (`{privateHospital}`), yielding 80-94% recovery odds and covered by health insurance copays.
     - *Alternative Medicine (`CareTier.ALTERNATIVE_MEDICINE`):* Herbal, acupuncture, and holistic wellness practices providing +5 Happiness and +4 Karma whether cured or failed.
     - *Mental Wellness & Therapy (`CareTier.MENTAL_WELLNESS`):* Dedicated psychiatric and psychological counseling delivering 72-88% cure rates for stress/PTSD/burnout conditions and +12 Happiness boost.
   - *Rock-Solid Infancy Protection:* Age 0-2 infants and toddlers strictly receive 100% free pediatric care (0 cost), guaranteed 95% cure rates, zero debt stress, and zero chronic illness onset under age 3.
   - *Preventative Wellness Subscriptions:* One-tap enrollment for Gym Membership, Premium Nutrition & Diet, Personal Therapy, and Health Insurance with annual fees scaled by economy factor.
 - **Leisure & Lifestyle Hub (`LeisureLifestyleBoard`):**
-  - *Categorized Experience Boards:*
+  - *Rest & Recreation Balance Strip:* Quick-look dashboard showing Mood (Happiness), Physical Vitality (Health), and available wallet cash.
+  - *Categorized Experience Boards with Immediate Payoff Badges:*
     - *Vacations & Travel:* Weekend Retreats (+12 Mood, +5 Health), Nature Hikes (+8 Mood, +4 Health), City Theater & Shows (+9 Mood), Night Out (+10 Mood, -3 Health), Caregiver Park Outings, and Playgrounds.
-    - *Hobbies & Culture:* High Museum Visits (collect fine art prints), Library Book Reading, Senior Memoir Writing, Youth Passions, Study Buddy Sessions, Gaming Marathons, and Mall Hangouts.
+    - *Hobbies & Culture:* High Museum Visits (collect fine art prints), Library Book Reading, Senior Memoir Writing, Youth Passions (+Aptitude), Study Buddy Sessions, Gaming Marathons, and Mall Hangouts.
     - *Mind & Wellness:* Mindful Meditation (free tension relief, +4 Mood, +2 Health), Spa Days (+7 Mood, +6 Health), Annual Checkups (+6 Health), Reunion Dinners (+10 Mood), and Senior Community Clubs.
     - *Luxury Lifestyle:* Yacht Cruise Days (+15 Mood, +3 Health, requires owning Boat/Yacht asset), and Private Jet Getaways (+18 Mood, +2 Health, requires owning Private Jet asset).
-  - *Tactile Payoff Badges:* Direct indicators for immediate mood, health, smarts, karma, and asset prerequisite status.
+  - *Mathematical Payoff Badges:* Direct indicators for exact deltas (`+12 Mood`, `+5 Health`, `+4 Smarts`, `+Cash Pay`) and asset prerequisite status.
 - **Relocation & Border Hopping Hub (`RelocationBoard`):**
-  - *Residence & Visa Dossier:* Live tracking of current country residence, citizenship status, visa type, and years remaining, with one-tap actions for Visa Renewal and 5-Year Dual Citizenship Naturalization.
+  - *Residence & Visa Dossier:* Live tracking of current country residence, citizenship status, visa type, years remaining, and 5-Year Naturalization Progress Meter toward dual citizenship.
+  - *Passport Stamp Collection:* Visual stamp collection honoring all foreign nations lived in and birthplace.
   - *Licensing & Transit:* Driving license road tests with country-scaled fees and authentic daily commute options.
-  - *Global Emigration Board:* Interactive destination browser across all 14 foreign countries featuring:
-    - National currency code, symbol, and economy factor.
-    - Authentic flavor tokens: Daily Commute (`{transportMode}`), Top Private Hospital (`{privateHospital}`), and Local Money App (`{popularMoneyAppOrBank}`).
-    - Purchasing Power Parity (PPP) Cash Conversion preview showing exactly how current wealth translates into the destination currency.
-    - Flight and international moving logistics fees deducted cleanly upon departure, resetting local credit scores to 600 and opening a new chapter abroad.
+  - *Global Emigration & New Chapter Migration Board:* Interactive destination browser across all 14 foreign countries featuring:
+    - 32dp National Flag, currency code, symbol, and economy factor.
+    - Authentic flavor tokens: Daily Commute (`{transportMode}`), Top Private Hospital (`{privateHospital}`), Local Money App (`{popularMoneyAppOrBank}`), and Local Greeting (`{greetingPhrase}`).
+    - Purchasing Power Parity (PPP) Cash Conversion preview showing exactly how current wealth translates into destination currency with real-time exchange rates (`1 KES ≈ 0.01 USD`).
+    - New Life Chapter Confirmation Modal explaining currency shifts, employment credential requalification, and credit profile reset to 600 baseline.
 
 #### 12. `LifeArchetypeEngine`
 - **Role:** Resolves silk-sash memorial ribbons, dynamic life chapter titles, evocative narrative epitaphs, and multi-generational legacy stamps upon player death and throughout life progression.
@@ -489,11 +498,11 @@ Maisha has undergone a complete **Material 3 modernization**:
 15. **Expressive Relationship Cards (`PersonCard`):** 50dp framed avatars, live mood expressions, temperament pills (Volatile, Balanced, Calm), 5-segment arcade bond meters, and instant 1-tap quick actions (Spend Time, Compliment, Deep Talk) directly on family and social circle cards.
 16. **Rank Progression Track & Opportunity Badges (`CareerHeroCard` & `JobOpportunityCard`):** Node steppers for corporate promotions and club insignia, accompanied by arcade opportunity stamps (*HIRING NOW*, *COMPETITIVE*, *FAST TRACK*, *ON PROBATION*).
 17. **Character Dossier Modal Sheet (`CharacterDossierSheet`):** Clean modal sheet housing secondary character profile stats (Credit Score & Rating Tier, Karma progress, Public Fame, Community Standing tier, Childhood Aptitudes, School Clique, Police Heat & Arrests, Lifetime Remittances, and Active Multi-Year Consequence Flags).
-18. **Game-Feel Character Creation (`CharacterCreationScreen`):** Bold game title header with arcade subtitle and instant Quick Roll randomizer button with tactile spring feedback (`AppIcons.Dice`). Features crisp Country Opportunity Cards showcasing flag, local currency, secondary exam preview, commute mode, and 1-tap Starting Aptitude Archetype Presets (`StartingStatArchetype`: Balanced, Prodigy, Athlete, Charmer, Hustler, Custom) alongside live 4-stat meters HUD.
-19. **Commemorative Monument & Tombstone Dossier (`MemorialHeader` & `LifeSummaryScreen`):** Arched monumental gravestone slab with stone bevel styling, top Silk Sash Life Ribbon Banner with custom vector crest (`AppIcons.Tombstone`), gilded medallion holding `ProceduralAvatarPortrait` with peaceful expression, carved monument metrics strip (Lifetime Net Worth, Pinnacle Career, Family Lineage), and a prominent hero-grade "Continue as Heir" CTA button.
-20. **Rich Heir Dossier Cards (`HeirSelectionDialog`):** Replaces cramped text lists with rich heir dossier cards featuring `HeirCandidatePreview` calculated inheritance cash and estate share percentage, 56dp `ProceduralAvatarPortrait` with mood synced to bond, relationship bond %, stats preview, and gold inheritance share pill.
-21. **Enhanced Narrative Event Dialogs (`EventDialogStyled`):** Dynamic national holiday flavor interpolation (`{holidayName}`, `{holidayDescription}`), category emblem + country code & age badges in the hero header, and 28dp circular numeric index badges (`1`, `2`, `3`) with category outline on tactile choice cards.
-22. **Interactive Year Quests, Weekly Challenges & Bucket List Sheet (`YearQuestsSheet` & `LeftNavRail`):** Detailed goal cards surfacing live progress bars, granular rewards (Karma, Happiness, and localized Cash), active Bucket List commitments, and direct navigation tab cues. `LeftNavRail` on wide/landscape screens and `YearQuestsSheet` now feature smooth vertical scrolling to guarantee zero clipping on ~360dp compact screens or under high accessibility font scales.
+18. **Game-Feel Character Creation (`CharacterCreationScreen`):** Bold game title header ("MAISHA" in `GoldAccent` with `NEW LIFE` badge) + subtitle ("LIFE SIMULATOR · FORGE YOUR DESTINY") and instant Shuffle Life randomizer button with tactile spring feedback (`AppIcons.Dice`). Features interactive newborn procedural avatar hero card with circular medallion and tap-to-cycle appearance (`onCycleAvatar()`), crisp Country Opportunity Cards showcasing 36dp flag, local currency, secondary exam preview, commute mode, and 1-tap Starting Aptitude Archetype Presets (`StartingStatArchetype`: Balanced, Prodigy, Athlete, Charmer, Hustler, Custom) alongside live 4-stat meters HUD and custom stat allocation with point budget tracking.
+19. **Commemorative Monument & Tombstone Dossier (`MemorialHeader` & `LifeSummaryScreen`):** Arched monumental gravestone slab silhouette (`44.dp` top arch) with double gold/slate bevel styling, top Silk Sash Life Ribbon Banner with custom vector crest (`AppIcons.Tombstone`), gilded medallion holding `ProceduralAvatarPortrait` with peaceful expression, "IN LOVING MEMORY" crest, Cause of Death commemorative plaque with narrative flavor text and poetic epitaph, dynamic Standout Life Highlights chips (`LifeArchetypeEngine.resolveMonumentHighlights`: Self-Made Millionaire, University Graduate, Executive Leader, Thriving Dynasty), carved monument metrics strip (Lifetime Net Worth, Pinnacle Career, Family Lineage, Legacy Ribbon), and a prominent elevated "Continue as Heir" dynasty succession card with crown emblem and live heir count badge.
+20. **Rich Heir Dossier Cards (`HeirSelectionDialog`):** Replaces cramped text lists with rich heir dossier cards featuring `HeirCandidatePreview` calculated inheritance cash and estate share percentage, 56dp `ProceduralAvatarPortrait` with mood synced to bond, dominant trait badge (`LegacyEngine.resolveHeirTraitKey`: Eldest Child, Intellectual, Charismatic, Athletic, High Spirited, Prosperous, Balanced), relationship bond meter, 4-stat micro-strip (Smarts, Health, Looks, Happiness), gold inheritance share pill with primary successor badge, and tactile "Select Heir" CTA button.
+21. **Enhanced Narrative Event Dialogs (`EventDialogStyled`):** Dynamic national holiday flavor interpolation (`{holidayName}`, `{holidayDescription}`), country-specific commute, exams, and money app placeholders (`{transportMode}`, `{primaryExam}`, `{secondaryExam}`, `{moneyApp}`, `{greeting}`), category emblem + country code & age badges in the hero header, dynamic NPC speaker portrait resolution via `EventNpcResolver` and `ExpressionResolver` displaying the interlocutor's mood and family relation badge, and tactile choice cards with numeric index badges (`1`, `2`, `3`), warning risk badges (`RISK`) for hazardous choices, profit pills, and stat impact hints (`ChoiceStatChip`).
+22. **Interactive Year Quests, Weekly Challenges & Bucket List Progression (`YearQuestsCard`, `WeeklyChallengeCard`, `BucketSpotlightRow`, `YearQuestsSheet` & `LeftNavRail`):** Detailed goal cards surfacing live progress bars, granular rewards (Karma, Happiness, and localized Cash), active Bucket List commitments, and direct navigation tab jump cues (Actions, Family, Career, Assets). `LeftNavRail` on wide/landscape screens and `YearQuestsSheet` now feature smooth vertical scrolling to guarantee zero clipping on ~360dp compact screens or under high accessibility font scales, with `CenterAgeUpTrigger` min-width relaxed for seamless vertical rail docking.
 
 ---
 

@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -86,6 +87,7 @@ import com.maisha.game.ui.components.CountryFlag
 import com.maisha.game.ui.components.countryDisplayName
 import com.maisha.game.ui.components.DismissibleTipCard
 import com.maisha.game.ui.components.EmptyStateCard
+import com.maisha.game.ui.components.FadingCardArtwork
 import com.maisha.game.ui.components.InsetCardContainer
 import com.maisha.game.ui.components.InsetDivider
 import com.maisha.game.ui.components.PersonAvatar
@@ -105,6 +107,8 @@ import com.maisha.game.ui.theme.Hairline
 import com.maisha.game.ui.theme.InkPrimary
 import com.maisha.game.ui.theme.InkSecondary
 import com.maisha.game.ui.theme.AppIcons
+import com.maisha.game.ui.theme.CardTealBg
+import com.maisha.game.ui.theme.CardTealBorder
 import com.maisha.game.ui.theme.CreamBg
 import com.maisha.game.ui.theme.GoldAccent
 import com.maisha.game.ui.theme.InkTertiary
@@ -200,8 +204,12 @@ fun FamilyScreen(
         character.age
     )
     val friendCount = character.family.count { it.alive && it.isPlatonicAlly() }
+    val incarcerated = character.criminalRecord.currentlyIncarcerated
+    val awaitingTrial = character.criminalRecord.awaitingTrial
     val canHostParty = character.alive &&
         character.age >= 16 &&
+        !incarcerated &&
+        !awaitingTrial &&
         character.family.any {
             it.alive && (it.isPlatonicAlly() || it.relation == RelationType.SIBLING)
         }
@@ -209,8 +217,8 @@ fun FamilyScreen(
         character.age >= 6 &&
         !character.lifestyle.socializedThisYear &&
         friendCount < RelationshipEngine.MAX_FRIENDS &&
-        !character.criminalRecord.currentlyIncarcerated &&
-        !character.criminalRecord.awaitingTrial
+        !incarcerated &&
+        !awaitingTrial
 
     LaunchedEffect(uiState.familyInteractionMessage) {
         uiState.familyInteractionMessage?.let { message ->
@@ -228,6 +236,7 @@ fun FamilyScreen(
 
     val partner = character.family.filter { it.relation == RelationType.SPOUSE }
     val children = character.family.filter { it.relation == RelationType.CHILD }
+    val grandchildren = character.family.filter { it.relation == RelationType.GRANDCHILD }
     val parents = character.family.filter {
         it.relation == RelationType.MOTHER || it.relation == RelationType.FATHER
     }
@@ -240,6 +249,7 @@ fun FamilyScreen(
     val others = character.family.filter {
         it.relation != RelationType.SPOUSE &&
             it.relation != RelationType.CHILD &&
+            it.relation != RelationType.GRANDCHILD &&
             it.relation != RelationType.MOTHER &&
             it.relation != RelationType.FATHER &&
             it.relation != RelationType.SIBLING &&
@@ -322,7 +332,16 @@ fun FamilyScreen(
                 )
             }
 
-            if (character.age >= 18 && !character.hasSpouse()) {
+            if (incarcerated) {
+                Text(
+                    text = stringResource(R.string.family_prison_notice),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = CoralNegative,
+                    modifier = Modifier.padding(horizontal = 4.dp, vertical = 4.dp)
+                )
+            }
+
+            if (character.alive && character.age >= 18 && !character.hasSpouse() && !incarcerated && !awaitingTrial) {
                 Button(
                     onClick = onFindDate,
                     modifier = Modifier.fillMaxWidth(),
@@ -358,17 +377,18 @@ fun FamilyScreen(
                 Spacer(modifier = Modifier.height(8.dp))
             }
 
+            val canDateFromEmpty = character.alive && character.age >= 18 && !character.hasSpouse() && !incarcerated && !awaitingTrial
             if (!hasAnyPeopleOrPets) {
                 EmptyStateCard(
                     illustration = EmptyStateIllustration.FAMILY,
                     title = stringResource(R.string.empty_family_title),
                     message = stringResource(R.string.empty_family),
-                    actionLabel = if (character.age >= 18 && !character.hasSpouse()) {
+                    actionLabel = if (canDateFromEmpty) {
                         stringResource(R.string.btn_find_date)
                     } else {
                         null
                     },
-                    onAction = if (character.age >= 18 && !character.hasSpouse()) {
+                    onAction = if (canDateFromEmpty) {
                         onFindDate
                     } else {
                         null
@@ -435,6 +455,20 @@ fun FamilyScreen(
                             FamilySectionHeader(title = stringResource(R.string.section_children), count = children.size)
                         }
                         items(children, key = { "child_${it.id}" }) { member ->
+                            FamilyPersonCard(
+                                member = member,
+                                playerCountryCode = character.countryCode,
+                                onQuickAction = { type -> onInteraction(member.id, type, null) }
+                            ) {
+                                onMemberClick(member)
+                            }
+                        }
+                    }
+                    if (grandchildren.isNotEmpty()) {
+                        item(key = "section_grandchildren_header") {
+                            FamilySectionHeader(title = stringResource(R.string.section_grandchildren), count = grandchildren.size)
+                        }
+                        items(grandchildren, key = { "grandchild_${it.id}" }) { member ->
                             FamilyPersonCard(
                                 member = member,
                                 playerCountryCode = character.countryCode,
@@ -672,8 +706,8 @@ private fun PartyTierButton(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(12.dp),
         colors = ButtonDefaults.buttonColors(
-            containerColor = GoldAccent.copy(alpha = 0.85f),
-            contentColor = InkPrimary
+            containerColor = GoldAccent.copy(alpha = 0.92f),
+            contentColor = Color.White
         )
     ) {
         Text("$label · $costLabel", fontWeight = FontWeight.SemiBold)
@@ -843,7 +877,7 @@ private fun DatingProspectsSheet(
                         shape = RoundedCornerShape(10.dp),
                         colors = ButtonDefaults.buttonColors(
                             containerColor = AccentPink,
-                            contentColor = InkPrimary
+                            contentColor = Color.White
                         )
                     ) {
                         Text(
@@ -871,6 +905,7 @@ private fun relationLabel(member: Person): String = when (member.relation) {
         else -> stringResource(R.string.relation_partner_dating)
     }
     RelationType.CHILD -> stringResource(R.string.relation_child)
+    RelationType.GRANDCHILD -> stringResource(R.string.relation_grandchild)
     RelationType.FRIEND -> stringResource(R.string.relation_friend)
     RelationType.BEST_FRIEND -> stringResource(R.string.relation_best_friend)
     RelationType.ENEMY -> stringResource(R.string.relation_enemy)
@@ -886,15 +921,27 @@ fun CommunityStandingCard(
 ) {
     Card(
         modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(12.dp),
+        shape = RoundedCornerShape(14.dp),
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f)
-        )
+            containerColor = CardTealBg
+        ),
+        border = BorderStroke(1.dp, CardTealBorder),
+        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
     ) {
-        Column(
-            modifier = Modifier.padding(14.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
+        Box(modifier = Modifier.fillMaxWidth()) {
+            FadingCardArtwork(
+                drawableName = "img_empty_family",
+                maxAlpha = 0.22f,
+                scale = 1.12f,
+                leftFadeEndFraction = 0.45f,
+                modifier = Modifier
+                    .align(Alignment.TopEnd)
+                    .size(width = 128.dp, height = 104.dp)
+            )
+            Column(
+                modifier = Modifier.padding(14.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -1041,6 +1088,7 @@ fun CommunityStandingCard(
                     }
                 }
             }
+        }
         }
     }
 }

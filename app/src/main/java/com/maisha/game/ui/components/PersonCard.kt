@@ -35,6 +35,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -55,6 +56,7 @@ import com.maisha.game.data.model.SocialBondType
 import com.maisha.game.data.model.relationshipTierFor
 import com.maisha.game.domain.InteractionType
 import com.maisha.game.feedback.HapticType
+import com.maisha.game.ui.avatar.AvatarImage
 import com.maisha.game.ui.feedback.LocalFeedbackManager
 import com.maisha.game.ui.theme.AccentPink
 import com.maisha.game.ui.theme.AmberWarning
@@ -62,6 +64,7 @@ import com.maisha.game.ui.theme.CrimsonDanger
 import com.maisha.game.ui.theme.EmeraldCash
 import com.maisha.game.ui.theme.GoldAccent
 import com.maisha.game.ui.theme.HairlineBorder
+import com.maisha.game.ui.theme.LifeGreen
 import com.maisha.game.ui.theme.OffWhitePrimary
 import com.maisha.game.ui.theme.RoyalIndigo
 import com.maisha.game.ui.theme.SlateNavyCard
@@ -92,10 +95,10 @@ fun relationColor(relation: RelationType): Color = when (relation) {
     RelationType.MOTHER, RelationType.FATHER -> TealPrimary
     RelationType.SIBLING -> AmberWarning
     RelationType.CHILD -> AccentPink
+    RelationType.GRANDCHILD -> LifeGreen
     RelationType.FRIEND -> TealLight
     RelationType.BEST_FRIEND -> GoldAccent
     RelationType.ENEMY -> CrimsonDanger
-    else -> SteelSecondary
 }
 
 /**
@@ -155,11 +158,23 @@ fun PersonCard(
         else -> CrimsonDanger
     }
 
+    val roleArtwork = remember(person.relation) {
+        when (person.relation) {
+            RelationType.SPOUSE -> "img_asset_heirloom_ring"
+            RelationType.CHILD, RelationType.GRANDCHILD -> "img_achievement_family"
+            RelationType.ENEMY -> "img_stat_karma"
+            RelationType.SIBLING -> "img_empty_actions"
+            RelationType.FRIEND -> "img_onboarding_choices"
+            RelationType.BEST_FRIEND -> "img_achievement_family"
+            else -> "img_empty_family"
+        }
+    }
+    val cardBg = lerp(SlateNavyCard, relColor, 0.065f)
     val cardBorder = when (person.relation) {
-        RelationType.BEST_FRIEND -> BorderStroke(1.dp, GoldAccent.copy(alpha = 0.5f))
-        RelationType.ENEMY -> BorderStroke(1.dp, CrimsonDanger.copy(alpha = 0.5f))
-        RelationType.SPOUSE -> BorderStroke(1.dp, RoyalIndigo.copy(alpha = 0.4f))
-        else -> BorderStroke(1.dp, HairlineBorder)
+        RelationType.BEST_FRIEND -> BorderStroke(1.dp, GoldAccent.copy(alpha = 0.45f))
+        RelationType.ENEMY -> BorderStroke(1.dp, CrimsonDanger.copy(alpha = 0.45f))
+        RelationType.SPOUSE -> BorderStroke(1.dp, RoyalIndigo.copy(alpha = 0.35f))
+        else -> BorderStroke(1.dp, relColor.copy(alpha = 0.22f))
     }
 
     Card(
@@ -174,37 +189,46 @@ fun PersonCard(
                 feedbackManager?.triggerHaptic(view, HapticType.LIGHT_TAP)
                 onClick()
             },
-        shape = RoundedCornerShape(12.dp),
+        shape = RoundedCornerShape(14.dp),
         colors = CardDefaults.cardColors(
-            containerColor = SlateNavyCard,
+            containerColor = cardBg,
             disabledContainerColor = SlateNavyMuted
         ),
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
         border = cardBorder
     ) {
-        Row(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(horizontal = 14.dp, vertical = 8.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            // Left: 40dp Geometric / Monogram Avatar Badge (No faces or emojis)
+        Box(modifier = Modifier.fillMaxSize()) {
+            FadingCardArtwork(
+                drawableName = roleArtwork,
+                maxAlpha = 0.22f,
+                scale = 1.10f,
+                leftFadeEndFraction = 0.44f,
+                modifier = Modifier
+                    .align(Alignment.CenterEnd)
+                    .fillMaxHeight()
+                    .width(88.dp)
+            )
+            Row(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(horizontal = 14.dp, vertical = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+            // Left: 42dp Procedural Character Portrait Avatar
             Box(
                 modifier = Modifier
-                    .size(40.dp)
-                    .clip(RoundedCornerShape(10.dp))
-                    .background(relColor.copy(alpha = 0.16f))
-                    .border(1.dp, relColor.copy(alpha = 0.38f), RoundedCornerShape(10.dp)),
+                    .size(42.dp)
+                    .clip(CircleShape)
+                    .background(relColor.copy(alpha = 0.14f))
+                    .border(1.2.dp, relColor.copy(alpha = 0.45f), CircleShape),
                 contentAlignment = Alignment.Center
             ) {
-                Text(
-                    text = initials,
-                    style = TabularFigures.copy(
-                        fontSize = 14.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = relColor
-                    )
+                PersonAvatar(
+                    avatarConfig = person.avatarConfig,
+                    size = 40,
+                    age = person.age,
+                    seed = person.id
                 )
             }
 
@@ -341,6 +365,7 @@ fun PersonCard(
                     modifier = Modifier.size(20.dp)
                 )
             }
+            }
         }
     }
 }
@@ -389,7 +414,7 @@ fun PersonAvatar(
 
 /**
  * Backwards compatibility overload for PersonAvatar taking AvatarConfig.
- * Renders a clean monogram/geometric badge using the provided seed or initials.
+ * Renders the procedural character portrait using [AvatarImage].
  */
 @Composable
 fun PersonAvatar(
@@ -402,22 +427,14 @@ fun PersonAvatar(
     hideFromAccessibility: Boolean = false,
     seed: String? = null
 ) {
-    val initials = (seed?.take(2)?.uppercase()) ?: "ID"
-    Box(
-        modifier = modifier
-            .size(size.dp)
-            .clip(RoundedCornerShape((size / 4).dp))
-            .background(TealPrimary.copy(alpha = 0.16f))
-            .border(1.dp, TealPrimary.copy(alpha = 0.38f), RoundedCornerShape((size / 4).dp)),
-        contentAlignment = Alignment.Center
-    ) {
-        Text(
-            text = initials,
-            style = TabularFigures.copy(
-                fontSize = (size * 0.35f).sp,
-                fontWeight = FontWeight.Bold,
-                color = TealPrimary
-            )
-        )
-    }
+    AvatarImage(
+        config = avatarConfig,
+        size = size.dp,
+        modifier = modifier,
+        age = age,
+        expression = expression,
+        forPlayerCharacter = forPlayerCharacter,
+        hideFromAccessibility = hideFromAccessibility,
+        seed = seed
+    )
 }

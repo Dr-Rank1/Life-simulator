@@ -44,6 +44,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.graphics.Brush
@@ -63,17 +64,28 @@ import com.maisha.game.ui.components.AppLoadingIndicator
 import com.maisha.game.ui.components.ConfirmActionDialog
 import com.maisha.game.ui.components.ConfirmSeverity
 import com.maisha.game.ui.components.CountryFlag
+import com.maisha.game.ui.components.FadingCardArtwork
 import com.maisha.game.ui.components.countryDisplayName
+import com.maisha.game.ui.theme.CardLavenderBg
+import com.maisha.game.ui.theme.CardLavenderBorder
+import com.maisha.game.ui.theme.CardMintBg
+import com.maisha.game.ui.theme.CardMintBorder
+import com.maisha.game.ui.theme.CardTealBg
 import com.maisha.game.ui.theme.CoralNegative
 import com.maisha.game.ui.theme.CreamBg
 import com.maisha.game.ui.theme.CreamMuted
+import com.maisha.game.ui.theme.EmeraldCash
+import com.maisha.game.ui.theme.EmeraldCashBright
 import com.maisha.game.ui.theme.GoldAccent
 import com.maisha.game.ui.theme.Hairline
+import com.maisha.game.ui.theme.HeroForestEnd
+import com.maisha.game.ui.theme.HeroForestStart
 import com.maisha.game.ui.theme.InkPrimary
 import com.maisha.game.ui.theme.MaishaRadius
-
+import com.valentinilk.shimmer.shimmer
 import com.maisha.game.ui.theme.MaishaSpacing
 import com.maisha.game.ui.theme.MaishaTheme
+import com.maisha.game.ui.theme.ObsidianBg
 import com.maisha.game.ui.theme.OutlineInk
 import com.maisha.game.ui.theme.PaperWhite
 import com.maisha.game.ui.theme.TealPrimary
@@ -120,33 +132,53 @@ fun SlotPickerScreen(
     }
 
     Column(
-        modifier = rootModifier.padding(horizontal = MaishaSpacing.md, vertical = MaishaSpacing.lg)
+        modifier = rootModifier.padding(horizontal = MaishaSpacing.md, vertical = MaishaSpacing.lg),
+        verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.Top
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(18.dp))
+                .background(Brush.horizontalGradient(listOf(HeroForestStart, HeroForestEnd)))
         ) {
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = stringResource(R.string.screen_slot_picker_title),
-                    style = MaterialTheme.typography.headlineSmall,
-                    fontWeight = FontWeight.Bold
-                )
-                Text(
-                    text = stringResource(R.string.screen_slot_picker_subtitle),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(top = 4.dp, bottom = 12.dp)
-                )
-            }
-            IconButton(onClick = onOpenSettings) {
-                Icon(
-                    imageVector = Icons.Default.Settings,
-                    contentDescription = stringResource(R.string.content_desc_settings),
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.size(24.dp)
-                )
+            FadingCardArtwork(
+                drawableName = "img_onboarding_world",
+                maxAlpha = 0.22f,
+                scale = 1.12f,
+                leftFadeEndFraction = 0.42f,
+                modifier = Modifier
+                    .align(Alignment.CenterEnd)
+                    .size(width = 160.dp, height = 84.dp)
+            )
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 14.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = stringResource(R.string.screen_slot_picker_title),
+                        style = MaterialTheme.typography.headlineSmall,
+                        fontWeight = FontWeight.Black,
+                        color = Color.White
+                    )
+                    Text(
+                        text = stringResource(R.string.screen_slot_picker_subtitle),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = Color.White.copy(alpha = 0.86f),
+                        modifier = Modifier.padding(top = 2.dp)
+                    )
+                }
+                IconButton(onClick = onOpenSettings) {
+                    Icon(
+                        imageVector = Icons.Default.Settings,
+                        contentDescription = stringResource(R.string.content_desc_settings),
+                        tint = Color.White.copy(alpha = 0.90f),
+                        modifier = Modifier.size(22.dp)
+                    )
+                }
             }
         }
 
@@ -280,20 +312,30 @@ private fun OccupiedSlotCard(
         formatMoney(worth, countryCode ?: "XX")
     }
 
+    val isAlive = slot.alive == true
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = MaishaRadius.cardShape,
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surface
+            containerColor = if (isAlive) CardMintBg else CardLavenderBg
         ),
-        border = BorderStroke(1.dp, Hairline),
-        elevation = CardDefaults.cardElevation(defaultElevation = 1.5.dp)
+        border = BorderStroke(1.dp, if (isAlive) CardMintBorder else CardLavenderBorder),
+        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
     ) {
-
-        Column(
-            modifier = Modifier.padding(14.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp)
-        ) {
+        Box(modifier = Modifier.fillMaxWidth()) {
+            FadingCardArtwork(
+                drawableName = if (isAlive) "img_nav_life" else "img_asset_heirloom_watch",
+                maxAlpha = 0.20f,
+                scale = 1.12f,
+                leftFadeEndFraction = 0.44f,
+                modifier = Modifier
+                    .align(Alignment.TopEnd)
+                    .size(width = 132.dp, height = 104.dp)
+            )
+            Column(
+                modifier = Modifier.padding(14.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -335,7 +377,7 @@ private fun OccupiedSlotCard(
                                 )
                             },
                             style = MaterialTheme.typography.bodySmall,
-                            color = if (slot.alive == true) TealPrimary else CoralNegative,
+                            color = if (slot.alive == true) EmeraldCash else CoralNegative,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
                         )
@@ -396,11 +438,15 @@ private fun OccupiedSlotCard(
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(10.dp),
                     colors = ButtonDefaults.buttonColors(
-                        containerColor = GoldAccent,
-                        contentColor = InkPrimary
+                        containerColor = EmeraldCash,
+                        contentColor = Color.White
                     )
                 ) {
-                    Text(stringResource(R.string.btn_continue), maxLines = 1)
+                    Text(
+                        text = stringResource(R.string.btn_continue),
+                        fontWeight = FontWeight.Bold,
+                        maxLines = 1
+                    )
                 }
             } else {
                 Row(
@@ -433,6 +479,7 @@ private fun OccupiedSlotCard(
                 }
             }
         }
+        }
     }
 }
 
@@ -441,22 +488,14 @@ private fun EmptySlotCard(
     slotId: Int,
     onStartNewLife: () -> Unit
 ) {
-    val infiniteTransition = rememberInfiniteTransition(label = "emptySlotPulse")
-    val pulseAlpha by infiniteTransition.animateFloat(
-        initialValue = 0.55f,
-        targetValue = 1f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 1100, easing = FastOutSlowInEasing),
-            repeatMode = RepeatMode.Reverse
-        ),
-        label = "emptyPulseAlpha"
-    )
     val dashColor = TealPrimary.copy(alpha = 0.75f)
     val cornerRadius = 16.dp
 
     Box(
         modifier = Modifier
             .fillMaxWidth()
+            .clip(RoundedCornerShape(cornerRadius))
+            .background(CardTealBg.copy(alpha = 0.60f))
             .drawBehind {
                 val stroke = Stroke(
                     width = 2.dp.toPx(),
@@ -468,10 +507,20 @@ private fun EmptySlotCard(
                     cornerRadius = CornerRadius(cornerRadius.toPx())
                 )
             }
-            .padding(14.dp)
     ) {
+        FadingCardArtwork(
+            drawableName = "img_onboarding_welcome",
+            maxAlpha = 0.22f,
+            scale = 1.12f,
+            leftFadeEndFraction = 0.44f,
+            modifier = Modifier
+                .align(Alignment.CenterEnd)
+                .size(width = 136.dp, height = 104.dp)
+        )
         Column(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(14.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
@@ -483,20 +532,20 @@ private fun EmptySlotCard(
             Text(
                 text = stringResource(R.string.slot_empty),
                 style = MaterialTheme.typography.titleSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                color = InkPrimary,
+                fontWeight = FontWeight.SemiBold
             )
             Button(
                 onClick = onStartNewLife,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .alpha(pulseAlpha),
+                modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(10.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = TealPrimary)
+                colors = ButtonDefaults.buttonColors(containerColor = EmeraldCash)
             ) {
                 Text(
                     text = stringResource(R.string.btn_create_new_life),
                     maxLines = 1,
-                    fontWeight = FontWeight.SemiBold
+                    fontWeight = FontWeight.Bold,
+                    color = Color.White
                 )
             }
         }

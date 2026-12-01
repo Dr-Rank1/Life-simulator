@@ -33,6 +33,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -42,6 +43,11 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.maisha.game.R
+import com.maisha.game.ui.theme.CardAzureBg
+import com.maisha.game.ui.theme.CardAzureBorder
+import com.maisha.game.ui.theme.CardHoneyBg
+import com.maisha.game.ui.theme.CardHoneyBorder
+import com.valentinilk.shimmer.shimmer
 import com.maisha.game.data.model.InterviewChoice
 import com.maisha.game.data.model.JobInterviewSession
 import com.maisha.game.ui.theme.BorderCardSlate
@@ -71,8 +77,8 @@ fun JobInterviewDialog(
                 .fillMaxWidth(0.92f)
                 .padding(vertical = 16.dp),
             shape = RoundedCornerShape(22.dp),
-            colors = CardDefaults.cardColors(containerColor = PaperWhite),
-            border = BorderStroke(1.dp, BorderCardSlate),
+            colors = CardDefaults.cardColors(containerColor = lerp(PaperWhite, TealPrimary, 0.03f)),
+            border = BorderStroke(1.5.dp, CardAzureBorder),
             elevation = CardDefaults.cardElevation(defaultElevation = 8.dp)
         ) {
             Column(
@@ -248,8 +254,8 @@ fun JobInterviewDialog(
                                     .fillMaxWidth()
                                     .padding(bottom = 10.dp),
                                 shape = RoundedCornerShape(10.dp),
-                                color = GoldAccent.copy(alpha = 0.10f),
-                                border = BorderStroke(1.dp, GoldAccent.copy(alpha = 0.25f))
+                                color = CardHoneyBg,
+                                border = BorderStroke(1.dp, CardHoneyBorder)
                             ) {
                                 Text(
                                     text = stringResource(InterviewStrings.stringResFor(fbKey)),
@@ -265,17 +271,27 @@ fun JobInterviewDialog(
                         Surface(
                             modifier = Modifier.fillMaxWidth(),
                             shape = RoundedCornerShape(14.dp),
-                            color = CreamMuted,
-                            border = BorderStroke(1.dp, BorderCardSlate)
+                            color = CardAzureBg,
+                            border = BorderStroke(1.dp, CardAzureBorder)
                         ) {
-                            Text(
-                                text = stringResource(InterviewStrings.stringResFor(question.promptResKey)),
-                                style = MaterialTheme.typography.bodyMedium,
-                                fontWeight = FontWeight.Medium,
-                                color = InkPrimary,
-                                modifier = Modifier.padding(14.dp),
-                                lineHeight = 21.sp
-                            )
+                            Box(modifier = Modifier.fillMaxWidth()) {
+                                FadingCardArtwork(
+                                    drawableName = "img_nav_career",
+                                    modifier = Modifier
+                                        .align(Alignment.CenterEnd)
+                                        .size(width = 96.dp, height = 74.dp),
+                                    maxAlpha = 0.16f,
+                                    scale = 1.1f
+                                )
+                                Text(
+                                    text = stringResource(InterviewStrings.stringResFor(question.promptResKey)),
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    fontWeight = FontWeight.Medium,
+                                    color = InkPrimary,
+                                    modifier = Modifier.padding(14.dp),
+                                    lineHeight = 21.sp
+                                )
+                            }
                         }
 
                         Spacer(modifier = Modifier.height(14.dp))
@@ -298,8 +314,8 @@ fun JobInterviewDialog(
                                     .padding(vertical = 4.dp)
                                     .clickable { onAnswerSelected(choice) },
                                 shape = RoundedCornerShape(12.dp),
-                                colors = CardDefaults.cardColors(containerColor = PaperWhite),
-                                border = BorderStroke(1.dp, BorderCardSlate)
+                                colors = CardDefaults.cardColors(containerColor = lerp(PaperWhite, TealPrimary, 0.05f)),
+                                border = BorderStroke(1.dp, CardAzureBorder)
                             ) {
                                 Row(
                                     modifier = Modifier

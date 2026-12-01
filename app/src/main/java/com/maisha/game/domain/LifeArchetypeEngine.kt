@@ -1,16 +1,32 @@
 package com.maisha.game.domain
 
+import com.maisha.game.data.EconomyScaler
 import com.maisha.game.data.model.CareerTrack
 import com.maisha.game.data.model.Character
 import com.maisha.game.data.model.ChildhoodAptitude
 import com.maisha.game.data.model.CommunityStandingTier
+import com.maisha.game.data.model.EconomicClimate
+import com.maisha.game.data.model.EconomicState
 import com.maisha.game.data.model.FamilyHeritageTag
 import com.maisha.game.data.model.Gender
 import com.maisha.game.data.model.RelationType
 import com.maisha.game.data.model.SchoolClique
 import com.maisha.game.data.model.SchoolStage
 import com.maisha.game.data.model.Stats
+import com.maisha.game.util.clampStat
 import kotlinx.serialization.Serializable
+
+@Serializable
+enum class ScenarioPreset(
+    val titleKey: String,
+    val descKey: String
+) {
+    CLASSIC_BALANCED("scenario_classic_title", "scenario_classic_desc"),
+    ORPHAN_FROM_SCRATCH("scenario_orphan_title", "scenario_orphan_desc"),
+    POLITICAL_DYNASTY("scenario_dynasty_title", "scenario_dynasty_desc"),
+    HARDCORE_ECONOMY("scenario_hardcore_title", "scenario_hardcore_desc"),
+    UNDERWORLD_HUSTLE("scenario_underworld_title", "scenario_underworld_desc")
+}
 
 @Serializable
 enum class StartingStatArchetype(
@@ -311,5 +327,80 @@ object LifeArchetypeEngine {
             character.generationNumber >= 2 -> "stamp_steadfast_torchbearer"
             else -> "stamp_humble_origin"
         }
+    }
+
+    /**
+     * Resolves standout life milestones / highlights for the commemorative monument.
+     */
+    fun resolveMonumentHighlights(character: Character, netWorth: Int = 0): List<String> = buildList {
+        if (netWorth >= 1_000_000) {
+            add("monument_highlight_wealth_millionaire")
+        } else if (netWorth >= 250_000) {
+            add("monument_highlight_wealth_prosperous")
+        }
+        if (character.education.stage == SchoolStage.GRADUATED) {
+            add("monument_highlight_graduated")
+        }
+        if (character.career.careerTrack != CareerTrack.NONE && character.career.trackLevel >= 3) {
+            add("monument_highlight_career_pinnacle")
+        } else if (character.career.promotionsEarned >= 2) {
+            add("monument_highlight_career_promotions")
+        }
+        val childCount = character.family.count { it.relation == RelationType.CHILD }
+        if (childCount >= 3) {
+            add("monument_highlight_family_large")
+        } else if (childCount >= 1) {
+            add("monument_highlight_family_parent")
+        }
+        if (character.politics.currentOffice != null) {
+            add("monument_highlight_public_servant")
+        }
+        if (character.stats.karma >= 80 && character.criminalRecord.timesArrested == 0) {
+            add("monument_highlight_virtuous")
+        }
+    }
+
+    /**
+     * Applies a selected [ScenarioPreset] challenge modifier to a newly born [Character].
+     */
+    fun applyScenarioPreset(preset: ScenarioPreset, character: Character): Character = when (preset) {
+        ScenarioPreset.CLASSIC_BALANCED -> character
+        ScenarioPreset.ORPHAN_FROM_SCRATCH -> character.copy(
+            family = emptyList(),
+            stats = character.stats.copy(
+                smarts = clampStat(character.stats.smarts + 6),
+                happiness = clampStat(character.stats.happiness - 6),
+                money = EconomyScaler.scaleAmount(5_000, character.countryCode)
+            ),
+            eventLog = character.eventLog + "Scenario active: Orphan From Scratch — build your destiny without a safety net."
+        )
+        ScenarioPreset.POLITICAL_DYNASTY -> character.copy(
+            socialEcosystem = character.socialEcosystem.copy(
+                familyHeritage = FamilyHeritageTag.PROSPEROUS_DYNASTY,
+                communityStandingScore = 72
+            ),
+            finance = character.finance.copy(
+                juniorTrustBalance = EconomyScaler.scaleAmount(45_000, character.countryCode)
+            ),
+            eventLog = character.eventLog + "Scenario active: Political Dynasty — born into high public expectations."
+        )
+        ScenarioPreset.HARDCORE_ECONOMY -> character.copy(
+            economicState = EconomicState(
+                climate = EconomicClimate.RECESSION,
+                marketModifier = 0.88f
+            ),
+            stats = character.stats.copy(
+                happiness = clampStat(character.stats.happiness - 8)
+            ),
+            eventLog = character.eventLog + "Scenario active: Hardcore Economy — tough recession cycles test every shilling."
+        )
+        ScenarioPreset.UNDERWORLD_HUSTLE -> character.copy(
+            stats = character.stats.copy(
+                karma = 32,
+                smarts = clampStat(character.stats.smarts + 6),
+                money = EconomyScaler.scaleAmount(8_000, character.countryCode)
+            ),
+            eventLog = character.eventLog + "Scenario active: Underworld Hustle — risky shortcuts await around every corner."
+        )
     }
 }

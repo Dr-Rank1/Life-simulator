@@ -1,6 +1,5 @@
 package com.maisha.game.ui.components
 
-import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -14,10 +13,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.runtime.key
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -30,6 +27,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -49,10 +47,20 @@ import com.maisha.game.data.model.Character
 import com.maisha.game.data.model.HealthCondition
 import com.maisha.game.data.model.LifestyleOption
 import com.maisha.game.domain.HealthEngine
+import com.maisha.game.domain.HealthEngine.VitalityTier
 import com.maisha.game.ui.theme.AppIcons
 import com.maisha.game.ui.theme.BorderCardSlate
+import com.maisha.game.ui.theme.CardCoralBg
+import com.maisha.game.ui.theme.CardCoralBorder
+import com.maisha.game.ui.theme.CardHoneyBg
+import com.maisha.game.ui.theme.CardHoneyBorder
+import com.maisha.game.ui.theme.CardMintBg
+import com.maisha.game.ui.theme.CardMintBorder
+import com.maisha.game.ui.theme.CardTealBg
+import com.maisha.game.ui.theme.CardTealBorder
 import com.maisha.game.ui.theme.CoralNegative
 import com.maisha.game.ui.theme.CreamBg
+import com.maisha.game.ui.theme.EmeraldCash
 import com.maisha.game.ui.theme.GoldAccent
 import com.maisha.game.ui.theme.InkPrimary
 import com.maisha.game.ui.theme.InkSecondary
@@ -84,12 +92,20 @@ fun HealthWellnessHub(
         // Vitality Header Card
         VitalitySummaryCard(
             character = character,
+            healthEngine = healthEngine,
             untreatedCount = untreated.size
         )
 
-        // Infancy Protection Banner
+        // Infancy Protection Banner (strictly protecting ages 0-2)
         if (character.age < 3) {
             InfancyProtectionBanner()
+        }
+
+        // Active Health Deterioration Warning if untreated illnesses exist
+        if (untreated.isNotEmpty()) {
+            ActiveDrainAlertBanner(
+                totalDrain = healthEngine.totalAnnualDrain(character)
+            )
         }
 
         // Active Conditions Header
@@ -160,7 +176,7 @@ fun HealthWellnessHub(
 
     // Treatment Confirmation Dialog
     selectedTreatment?.let { (condition, tier, cost) ->
-        val canAfford = character.stats.money >= cost
+        val canAfford = cost == 0 || character.stats.money >= cost
         val tierTitle = when (tier) {
             CareTier.PUBLIC_CLINIC -> stringResource(R.string.care_public_clinic)
             CareTier.PRIVATE_HOSPITAL -> CountryCatalog.flavorFor(character.countryCode).privateHospitalName
@@ -189,7 +205,7 @@ fun HealthWellnessHub(
                     )
                     Text(
                         text = "Undergo treatment for ${condition.name} at $tierTitle. Projected cure rate: $odds%." +
-                            (if (cost > 0) " Cost: ${formatMoney(cost, character.countryCode)}." else " Free pediatric care."),
+                            (if (cost > 0) " Cost: ${formatMoney(cost, character.countryCode)}." else " Free pediatric healthcare."),
                         style = MaterialTheme.typography.bodyMedium,
                         color = InkSecondary
                     )
@@ -312,18 +328,36 @@ fun HealthWellnessHub(
 @Composable
 private fun VitalitySummaryCard(
     character: Character,
+    healthEngine: HealthEngine,
     untreatedCount: Int
 ) {
+    val vitalityTier = healthEngine.getVitalityTier(character.stats.health)
+    val (tierLabelRes, tierColor) = when (vitalityTier) {
+        VitalityTier.PEAK -> Pair(R.string.vitality_status_peak, SuccessGreen)
+        VitalityTier.STABLE -> Pair(R.string.vitality_status_stable, TealPrimary)
+        VitalityTier.COMPROMISED -> Pair(R.string.vitality_status_compromised, GoldAccent)
+        VitalityTier.CRITICAL -> Pair(R.string.vitality_status_critical, CoralNegative)
+    }
+
     Card(
         shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = PaperWhite),
-        border = BorderStroke(1.dp, BorderCardSlate),
+        colors = CardDefaults.cardColors(containerColor = CardMintBg),
+        border = BorderStroke(1.dp, CardMintBorder),
         modifier = Modifier.fillMaxWidth()
     ) {
-        Column(
-            modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
+        Box(modifier = Modifier.fillMaxWidth()) {
+            FadingCardArtwork(
+                drawableName = "img_icon_clinic",
+                modifier = Modifier
+                    .align(Alignment.TopEnd)
+                    .size(width = 128.dp, height = 96.dp),
+                maxAlpha = 0.22f,
+                scale = 1.15f
+            )
+            Column(
+                modifier = Modifier.padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -335,16 +369,16 @@ private fun VitalitySummaryCard(
                 ) {
                     Box(
                         modifier = Modifier
-                            .size(40.dp)
+                            .size(42.dp)
                             .clip(CircleShape)
-                            .background(TealPrimary.copy(alpha = 0.12f)),
+                            .background(tierColor.copy(alpha = 0.12f)),
                         contentAlignment = Alignment.Center
                     ) {
                         Icon(
                             imageVector = AppIcons.Health,
                             contentDescription = null,
-                            tint = TealPrimary,
-                            modifier = Modifier.size(22.dp)
+                            tint = tierColor,
+                            modifier = Modifier.size(24.dp)
                         )
                     }
                     Column {
@@ -354,11 +388,18 @@ private fun VitalitySummaryCard(
                             fontWeight = FontWeight.Bold,
                             color = InkPrimary
                         )
-                        Text(
-                            text = if (untreatedCount > 0) "$untreatedCount active health issues" else "Optimal physiological condition",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = if (untreatedCount > 0) CoralNegative else InkSecondary
-                        )
+                        Surface(
+                            shape = RoundedCornerShape(6.dp),
+                            color = tierColor.copy(alpha = 0.12f)
+                        ) {
+                            Text(
+                                text = stringResource(tierLabelRes),
+                                style = MaterialTheme.typography.labelSmall,
+                                fontWeight = FontWeight.Bold,
+                                color = tierColor,
+                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                            )
+                        }
                     }
                 }
 
@@ -395,7 +436,7 @@ private fun VitalitySummaryCard(
                         text = "${character.stats.health}%",
                         style = MaterialTheme.typography.labelSmall,
                         fontWeight = FontWeight.Bold,
-                        color = if (character.stats.health >= 50) SuccessGreen else CoralNegative
+                        color = tierColor
                     )
                 }
                 LinearProgressIndicator(
@@ -404,7 +445,7 @@ private fun VitalitySummaryCard(
                         .fillMaxWidth()
                         .height(8.dp)
                         .clip(RoundedCornerShape(4.dp)),
-                    color = if (character.stats.health >= 50) SuccessGreen else CoralNegative,
+                    color = tierColor,
                     trackColor = CreamBg
                 )
             }
@@ -434,7 +475,52 @@ private fun VitalitySummaryCard(
                         .height(8.dp)
                         .clip(RoundedCornerShape(4.dp)),
                     color = if (character.stats.happiness >= 50) GoldAccent else CoralNegative,
-                    trackColor = CreamBg
+                    trackColor = Color(0xFFD7EAE0)
+                )
+            }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ActiveDrainAlertBanner(totalDrain: Int) {
+    Surface(
+        shape = RoundedCornerShape(12.dp),
+        color = CoralNegative.copy(alpha = 0.08f),
+        border = BorderStroke(1.dp, CoralNegative.copy(alpha = 0.35f)),
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Row(
+            modifier = Modifier.padding(12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(32.dp)
+                    .clip(CircleShape)
+                    .background(CoralNegative.copy(alpha = 0.15f)),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    imageVector = AppIcons.HealthHospital,
+                    contentDescription = null,
+                    tint = CoralNegative,
+                    modifier = Modifier.size(18.dp)
+                )
+            }
+            Column {
+                Text(
+                    text = stringResource(R.string.drain_alert_title),
+                    style = MaterialTheme.typography.labelMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = CoralNegative
+                )
+                Text(
+                    text = stringResource(R.string.drain_alert_desc, totalDrain),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = InkSecondary
                 )
             }
         }
@@ -456,7 +542,7 @@ private fun InfancyProtectionBanner() {
         ) {
             Box(
                 modifier = Modifier
-                    .size(28.dp)
+                    .size(32.dp)
                     .clip(CircleShape)
                     .background(SuccessGreen.copy(alpha = 0.15f)),
                 contentAlignment = Alignment.Center
@@ -465,7 +551,7 @@ private fun InfancyProtectionBanner() {
                     imageVector = AppIcons.Peaceful,
                     contentDescription = null,
                     tint = SuccessGreen,
-                    modifier = Modifier.size(16.dp)
+                    modifier = Modifier.size(18.dp)
                 )
             }
             Column {
@@ -476,7 +562,7 @@ private fun InfancyProtectionBanner() {
                     color = SuccessGreen
                 )
                 Text(
-                    text = "Toddlers and infants receive 100% free medical care with maximum cure rates.",
+                    text = stringResource(R.string.infancy_care_guarantee),
                     style = MaterialTheme.typography.bodySmall,
                     color = InkSecondary
                 )
@@ -489,17 +575,26 @@ private fun InfancyProtectionBanner() {
 private fun CleanBillOfHealthCard() {
     Card(
         shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = PaperWhite),
-        border = BorderStroke(1.dp, BorderCardSlate),
+        colors = CardDefaults.cardColors(containerColor = CardMintBg),
+        border = BorderStroke(1.dp, CardMintBorder),
         modifier = Modifier.fillMaxWidth()
     ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(24.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
+        Box(modifier = Modifier.fillMaxWidth()) {
+            FadingCardArtwork(
+                drawableName = "img_stat_health",
+                modifier = Modifier
+                    .align(Alignment.TopEnd)
+                    .size(width = 112.dp, height = 88.dp),
+                maxAlpha = 0.20f,
+                scale = 1.12f
+            )
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(24.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
             Box(
                 modifier = Modifier
                     .size(48.dp)
@@ -520,6 +615,7 @@ private fun CleanBillOfHealthCard() {
                 fontWeight = FontWeight.Medium,
                 color = InkPrimary
             )
+            }
         }
     }
 }
@@ -534,8 +630,13 @@ private fun ConditionTreatmentCard(
 ) {
     Card(
         shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = PaperWhite),
-        border = BorderStroke(1.dp, BorderCardSlate),
+        colors = CardDefaults.cardColors(
+            containerColor = if (condition.severity >= 3) CardCoralBg else CardHoneyBg
+        ),
+        border = BorderStroke(
+            1.dp,
+            if (condition.severity >= 3) CardCoralBorder else CardHoneyBorder
+        ),
         modifier = Modifier.fillMaxWidth()
     ) {
         Column(
@@ -563,29 +664,26 @@ private fun ConditionTreatmentCard(
                                 stringResource(R.string.label_years_untreated_plural, condition.yearsUntreated)
                             },
                             style = MaterialTheme.typography.bodySmall,
+                            fontWeight = if (condition.yearsUntreated >= 3 && condition.severity >= 2) FontWeight.Bold else FontWeight.Normal,
                             color = CoralNegative
                         )
                     }
                 }
 
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    val severityLabel = when (condition.severity) {
-                        1 -> stringResource(R.string.label_severity_mild)
-                        2 -> stringResource(R.string.label_severity_moderate)
-                        else -> stringResource(R.string.label_severity_severe)
+                    val (severityLabelRes, drainLabelRes, severityColor) = when (condition.severity) {
+                        1 -> Triple(R.string.label_severity_mild, R.string.label_drain_mild, SuccessGreen)
+                        2 -> Triple(R.string.label_severity_moderate, R.string.label_drain_moderate, GoldAccent)
+                        else -> Triple(R.string.label_severity_severe, R.string.label_drain_severe, CoralNegative)
                     }
-                    val severityColor = when (condition.severity) {
-                        1 -> SuccessGreen
-                        2 -> GoldAccent
-                        else -> CoralNegative
-                    }
+
                     Surface(
                         shape = RoundedCornerShape(8.dp),
                         color = severityColor.copy(alpha = 0.12f),
                         border = BorderStroke(1.dp, severityColor.copy(alpha = 0.35f))
                     ) {
                         Text(
-                            text = severityLabel,
+                            text = "${stringResource(severityLabelRes)} (${stringResource(drainLabelRes)})",
                             style = MaterialTheme.typography.labelSmall,
                             fontWeight = FontWeight.Bold,
                             color = severityColor,
@@ -600,7 +698,7 @@ private fun ConditionTreatmentCard(
                             border = BorderStroke(1.dp, TealPrimary.copy(alpha = 0.35f))
                         ) {
                             Text(
-                                text = stringResource(R.string.label_chronic_condition),
+                                text = "${stringResource(R.string.label_chronic_condition)} (${stringResource(R.string.label_drain_chronic)})",
                                 style = MaterialTheme.typography.labelSmall,
                                 fontWeight = FontWeight.Bold,
                                 color = TealPrimary,
@@ -613,6 +711,9 @@ private fun ConditionTreatmentCard(
 
             // 4 Treatment Tiers Comparison
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                val privateHospitalName = CountryCatalog.flavorFor(character.countryCode).privateHospitalName
+                val privateOdds = healthEngine.calculateRecoveryOdds(character, condition, CareTier.PRIVATE_HOSPITAL)
+
                 CareTierRow(
                     character = character,
                     condition = condition,
@@ -620,7 +721,7 @@ private fun ConditionTreatmentCard(
                     healthEngine = healthEngine,
                     icon = AppIcons.HealthClinic,
                     name = stringResource(R.string.care_public_clinic),
-                    description = stringResource(R.string.care_tier_public_desc),
+                    description = stringResource(R.string.treatment_tradeoff_public),
                     onSelect = onSelectTier
                 )
 
@@ -630,8 +731,8 @@ private fun ConditionTreatmentCard(
                     tier = CareTier.PRIVATE_HOSPITAL,
                     healthEngine = healthEngine,
                     icon = AppIcons.HealthHospital,
-                    name = CountryCatalog.flavorFor(character.countryCode).privateHospitalName,
-                    description = stringResource(R.string.care_tier_private_desc),
+                    name = privateHospitalName,
+                    description = stringResource(R.string.treatment_tradeoff_private, privateOdds),
                     onSelect = onSelectTier
                 )
 
@@ -642,7 +743,7 @@ private fun ConditionTreatmentCard(
                     healthEngine = healthEngine,
                     icon = AppIcons.Peaceful,
                     name = stringResource(R.string.care_alternative_medicine),
-                    description = stringResource(R.string.care_tier_alternative_desc),
+                    description = stringResource(R.string.treatment_tradeoff_alternative),
                     onSelect = onSelectTier
                 )
 
@@ -653,7 +754,7 @@ private fun ConditionTreatmentCard(
                     healthEngine = healthEngine,
                     icon = AppIcons.Happiness,
                     name = stringResource(R.string.care_mental_wellness),
-                    description = stringResource(R.string.care_tier_therapy_desc),
+                    description = stringResource(R.string.treatment_tradeoff_therapy),
                     onSelect = onSelectTier
                 )
             }
@@ -674,7 +775,7 @@ private fun CareTierRow(
 ) {
     val cost = healthEngine.estimateTreatmentCost(character, condition.severity, tier)
     val odds = healthEngine.calculateRecoveryOdds(character, condition, tier)
-    val canAfford = character.stats.money >= cost
+    val canAfford = cost == 0 || character.stats.money >= cost
 
     Surface(
         shape = RoundedCornerShape(12.dp),
@@ -691,7 +792,7 @@ private fun CareTierRow(
         ) {
             Box(
                 modifier = Modifier
-                    .size(34.dp)
+                    .size(36.dp)
                     .clip(CircleShape)
                     .background(TealPrimary.copy(alpha = 0.1f)),
                 contentAlignment = Alignment.Center
@@ -700,7 +801,7 @@ private fun CareTierRow(
                     imageVector = icon,
                     contentDescription = null,
                     tint = TealPrimary,
-                    modifier = Modifier.size(18.dp)
+                    modifier = Modifier.size(20.dp)
                 )
             }
 
@@ -732,7 +833,7 @@ private fun CareTierRow(
                     text = description,
                     style = MaterialTheme.typography.bodySmall,
                     color = InkSecondary,
-                    maxLines = 1
+                    maxLines = 2
                 )
             }
 
@@ -821,8 +922,8 @@ private fun SubscriptionRow(
 ) {
     Surface(
         shape = RoundedCornerShape(12.dp),
-        color = PaperWhite,
-        border = BorderStroke(1.dp, if (active) TealPrimary.copy(alpha = 0.5f) else BorderCardSlate),
+        color = if (active) CardMintBg else CardTealBg,
+        border = BorderStroke(1.dp, if (active) CardMintBorder else CardTealBorder),
         modifier = Modifier.fillMaxWidth()
     ) {
         Row(

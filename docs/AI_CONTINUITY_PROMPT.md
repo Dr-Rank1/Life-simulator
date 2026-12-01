@@ -117,7 +117,7 @@ app/src/main/java/com/maisha/game/
   ads/                     # AdMob wrappers (AdUnitConfig)
   util/                    # Extensions, formatMoney, clampStat
 
-app/src/main/assets/data/events/  # 18 JSON narrative event packs (multi-year story arcs, country flavor)
+app/src/main/assets/data/events/  # 19 JSON narrative event packs (613 total events, multi-year story arcs, country flavor)
 app/src/test/java/com/maisha/game/ # Domain unit tests & content coverage tests
 docs/                              # Centralized project documentation
 ```
@@ -214,16 +214,18 @@ Completely offline Canvas drawing engine (1,180+ lines):
 
 ### Entrepreneurship, Politics & Creator Economy Boards
 - **Business & Startups (`BusinessProgressionCard.kt`, `BusinessEngine.kt`):**
-  - 5-Tier Company Lifecycle: `BOOTSTRAP` -> `SEED` -> `GROWTH` -> `EXPANSION` -> `ENTERPRISE` based on country-scaled valuation milestones.
-  - Startup progression board displaying Revenue vs. Burn Rate indicator pill, Equity Ownership %, Company Valuation, Team Morale, and Product Quality gauges.
-  - Interactive founder agency: Launch product/service, scale headcount, pivot industry, raise venture capital (equity dilution), sell company, or liquidate assets.
+  - 5-Tier Company Lifecycle: `BOOTSTRAP` -> `SEED` -> `GROWTH` -> `EXPANSION` -> `ENTERPRISE` with connected 5-node milestone stepper.
+  - Startup progression board displaying Revenue vs. Burn Rate comparative visual meter, Net Cashflow status pills (*Cashflow Positive* vs *Burning Cash*), Equity Ownership %, Enterprise Valuation & liquid Founder Stake breakdown (`formatMoney(valuation * equityShare / 100)`), Team Morale, and Product Quality gauges.
+  - Interactive founder agency with clear risk-reward feedback: Launch product/service, scale headcount (with real-time cost preview), pivot industry, raise venture capital (equity dilution), sell full founder stake, or orderly asset liquidation.
 - **Politics & Public Office (`PoliticalCampaignBoard.kt`, `PoliticsEngine.kt`):**
-  - Run for Mayor, Governor, or President with 5 signature Campaign Agendas (`INFRASTRUCTURE`, `EDUCATION`, `HEALTHCARE`, `TAX_RELIEF`, `ANTI_CORRUPTION`).
-  - Active Campaign Loop: Polling support meters, war chest funds, campaign rallies, donor fundraising, and Election Day polling resolution.
-  - Officeholder Governance Dashboard: 4-year term countdown, public approval rating gauge, controversy heat meter, state addresses, signature reforms, and scandal damage control.
+  - Universal 5-step trajectory flow banner: `1. Candidacy` -> `2. Campaign` -> `3. Election Day` -> `4. In Office` -> `5. Term Legacy`.
+  - Active Campaign Loop: Polling support meter with **50% Victory Line** marker, calculated **Win Probability Odds** (`format_win_probability`), war chest tracking, grassroots campaign rallies, donor fundraising banquets, and Election Day polling showdown.
+  - Officeholder Governance Dashboard: 4-year term countdown stepper (`Yr 1`, `Yr 2`, `Yr 3`, `Yr 4`), 4-zone public approval rating gauge (*High Standing*, *Majority Support*, *Minority Opposition*, *Impeachment Hazard*), political controversy heat alert with Public Inquiry vs Cover-Up choices, state addresses, signature reforms, and tax relief policies.
 - **Fame & Creator Economy (`FameSocialMediaBoard.kt`, `SocialMediaEngine.kt`):**
-  - 5-Tier Fame Ribbon: `UNKNOWN`, `RISING_STAR`, `MICRO_INFLUENCER`, `VIRAL_CELEB`, `GLOBAL_ICON` with verified badge indicator.
-  - Creator actions: Post viral content, high-yield country-scaled brand sponsorship deals, creator collaborations, digital detox burnout resets, platform ad monetization, and viral drama/cancel culture PR management.
+  - 5-Tier Fame Milestone Stepper: `UNKNOWN` (0) -> `LOCAL STAR` (1k) -> `REGIONAL INFLUENCER` (10k) -> `NATIONAL CELEBRITY` (100k) -> `GLOBAL ICON` (1M) with verified creator badge and real-time next-tier follower progress bar.
+  - Audience trust gauge with **Organic Momentum Active** bonus (+5% annual word-of-mouth follower boost when reputation >= 85% and followers >= 1,000).
+  - 3-tier Burnout Hazard Meter (*Calm and Creative* <50%, *Elevated Stress* 50-79%, *Critical Burnout Penalty* >=80% with follower loss and happiness drop).
+  - Commercial decisions: Post viral update, tier-partnered brand deals with estimated payout previews, creator collaborations, digital detox burnout resets (-40%), platform ad monetization, and humble apology vs double down drama PR management.
 
 ---
 
@@ -255,6 +257,9 @@ Completely offline Canvas drawing engine (1,180+ lines):
 | `feature` | Event Dialog Styling, Quest Progress Bars & Adaptive Chrome: `EventDialogStyled` holiday flavor interpolation & choice card index badges, `WeeklyChallengeCard` and `WeeklyChallengeSheet` vector iconography, `YearQuestsSheet` active Bucket List goals & reward breakdown, and `LeftNavRail` unclipped vertical scrolling |
 | `fix` | Top-Anchored Game Notifications: Repositioned quest completions and snackbars from Scaffold bottom edge into a top-anchored `GameNotificationHost` pill below the HUD header, preventing obstruction of the Age+ button and providing 1-tap dismissal |
 | `fix` | Bottom Sheet Scrollable Crash Fix: Replaced `LazyColumn` with `Column` in `HealthWellnessHub`, `LeisureLifestyleBoard`, and `RelocationBoard` to eliminate fatal infinite height constraint `IllegalStateException` inside `ActionCategorySheet` |
+| `feature` | Dramatic Character Creation, Commemorative Tombstone Monument & Dynasty Heir Succession: Bold game header, instant life shuffle, newborn procedural avatar hero card with tap-to-cycle look, country opportunity preview card with 36dp flag & dossier pills, starting aptitude presets + custom point allocation sliders; arched stone monument (44dp top arch) with silk-sash crest ribbon, peaceful medallion portrait, cause-of-death plaque, dynamic highlight milestone chips, and prominent gold Continue as Heir card; rich Heir Dossier Cards with procedural avatars, relationship meter, dominant trait badges, 4-stat micro-strip, and inheritance cash/estate shares |
+| `feature` | Expressive Health & Wellness Hub, Bold Leisure Payoffs & New Life Chapter Emigration: `HealthEngine` 4-tier vitality pills, active illness annual drain alerts (~X HP/yr), 4 care tier trade-off descriptions & infancy zero-cost protection (`HealthWellnessHub`); `LeisureEngine` mathematical payoff badges (+Mood, +Health, +Smarts, +Cash) & R&R summary cluster (`LeisureLifestyleBoard`); `RelocationEngine` New Life Chapter Migration modal, 32dp country flags, PPP currency exchange previews, and 5-year naturalization tracker (`RelocationBoard`) |
+| `feature` | Narrative Event Hierarchy, Quest & Challenge Progression Boards & Adaptive Navigation Chrome: `EventDialogStyled` dynamic NPC speaker portrait resolution via `EventNpcResolver` and `ExpressionResolver`, country placeholder interpolation, and risk/reward pills on tactile choices; `WeeklyChallengeCard` rewards pill; `YearQuestsCard` and `BucketSpotlightRow` directly on `LifeScreen` with live progress bars, granular rewards (+Karma, +Joy, +Cash), and quick jump buttons (Actions, Family, Career, Assets); adaptive `LeftNavRail` and `CenterAgeUpTrigger` min-width relaxation for tablet/landscape layouts; `BucketListEngineTest` (100% pure Kotlin unit tests) |
 
 ---
 

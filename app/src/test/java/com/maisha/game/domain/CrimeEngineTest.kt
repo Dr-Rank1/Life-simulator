@@ -312,4 +312,107 @@ class CrimeEngineTest {
         assertTrue(cooled.criminalRecord.heatLevel < 60)
         assertTrue(cooled.criminalRecord.inmateRivalryHeat < 40)
     }
+
+    @Test
+    fun calculateTargetCrimeSuccessChance_heatAndAttemptsPenalizeOdds() {
+        val coolInmate = TestFixtures.character(
+            stats = Stats(smarts = 75),
+            criminalRecord = CriminalRecord(heatLevel = 0, crimeAttemptsThisYear = 0)
+        )
+        val hotInmate = TestFixtures.character(
+            stats = Stats(smarts = 75),
+            criminalRecord = CriminalRecord(heatLevel = 80, crimeAttemptsThisYear = 0)
+        )
+        val repeatedAttemptsInmate = TestFixtures.character(
+            stats = Stats(smarts = 75),
+            criminalRecord = CriminalRecord(heatLevel = 0, crimeAttemptsThisYear = 3)
+        )
+        val coolChance = engine.calculateTargetCrimeSuccessChance(coolInmate, CrimeTarget.BURGLARY_MANSION)
+        val hotChance = engine.calculateTargetCrimeSuccessChance(hotInmate, CrimeTarget.BURGLARY_MANSION)
+        val repeatedChance = engine.calculateTargetCrimeSuccessChance(repeatedAttemptsInmate, CrimeTarget.BURGLARY_MANSION)
+        assertTrue("High heat should reduce heist success chance", coolChance > hotChance)
+        assertTrue("Repeated attempts in same year should penalize odds", coolChance > repeatedChance)
+    }
+
+    @Test
+    fun calculateProsecutionStrength_priorArrestsAndSeverityIncreaseEvidence() {
+        val pettySingle = TestFixtures.character(
+            criminalRecord = CriminalRecord(
+                pendingCrimeType = CrimeType.PICKPOCKET.name,
+                heatLevel = 20,
+                timesArrested = 1
+            )
+        )
+        val fraudSingle = TestFixtures.character(
+            criminalRecord = CriminalRecord(
+                pendingCrimeType = CrimeType.FRAUD.name,
+                heatLevel = 20,
+                timesArrested = 1
+            )
+        )
+        val fraudRepeat = TestFixtures.character(
+            criminalRecord = CriminalRecord(
+                pendingCrimeType = CrimeType.FRAUD.name,
+                heatLevel = 20,
+                timesArrested = 4
+            )
+        )
+        val pettyEvidence = engine.calculateProsecutionStrength(pettySingle)
+        val fraudEvidence = engine.calculateProsecutionStrength(fraudSingle)
+        val repeatEvidence = engine.calculateProsecutionStrength(fraudRepeat)
+        assertTrue("Fraud should carry heavier prosecution evidence than pickpocket", fraudEvidence > pettyEvidence)
+        assertTrue("Multiple prior arrests should increase prosecution evidence", repeatEvidence > fraudEvidence)
+    }
+
+    @Test
+    fun calculateEscapeChance_pastAttemptsPenalizeOdds() {
+        val firstTimer = TestFixtures.character(
+            stats = Stats(smarts = 80),
+            criminalRecord = CriminalRecord(
+                cellblockStanding = 70,
+                notoriety = 50,
+                escapeAttemptsCount = 0
+            )
+        )
+        val chronicEscaper = TestFixtures.character(
+            stats = Stats(smarts = 80),
+            criminalRecord = CriminalRecord(
+                cellblockStanding = 70,
+                notoriety = 50,
+                escapeAttemptsCount = 3
+            )
+        )
+        val freshOdds = engine.calculateEscapeChance(firstTimer)
+        val penalizedOdds = engine.calculateEscapeChance(chronicEscaper)
+        assertTrue("Repeated breakout attempts should penalize escape odds", freshOdds > penalizedOdds)
+    }
+
+    @Test
+    fun safehouseActions_reduceHeatAndEnforceYearlyLimit() {
+        val fugitive = TestFixtures.character(
+            stats = Stats(money = 100_000),
+            criminalRecord = CriminalRecord(heatLevel = 75, heatActionDoneThisYear = false)
+        )
+        val laidLow = engine.layLow(fugitive)
+        assertEquals(40, laidLow.criminalRecord.heatLevel)
+        assertTrue(laidLow.criminalRecord.heatActionDoneThisYear)
+        val layLowAgain = engine.layLow(laidLow)
+        assertEquals(40, layLowAgain.criminalRecord.heatLevel)
+
+        val bribed = engine.bribeInformant(fugitive)
+        assertEquals(15, bribed.criminalRecord.heatLevel)
+        assertTrue(bribed.criminalRecord.heatActionDoneThisYear)
+        assertTrue(bribed.stats.money < fugitive.stats.money)
+    }
+
+    @Test
+    fun caseTarget_setsTargetAndRaisesHeat() {
+        val planner = TestFixtures.character(
+            age = 22,
+            criminalRecord = CriminalRecord(heatLevel = 10, casedTarget = null)
+        )
+        val cased = engine.caseTarget(planner, CrimeTarget.HEIST_BANK_VAULT)
+        assertEquals(CrimeTarget.HEIST_BANK_VAULT, cased.criminalRecord.casedTarget)
+        assertEquals(15, cased.criminalRecord.heatLevel)
+    }
 }
