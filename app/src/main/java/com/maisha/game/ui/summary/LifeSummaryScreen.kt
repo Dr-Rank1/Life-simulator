@@ -142,6 +142,7 @@ private const val CASCADE_DURATION_MS = 420
 @Composable
 fun LifeSummaryScreen(
     uiState: LifeSummaryUiState,
+    isAdsInitialized: Boolean = true,
     onStartNewLife: () -> Unit,
     onContinueLegacy: () -> Unit,
     onHeirSelected: (com.maisha.game.data.model.Person) -> Unit,
@@ -501,7 +502,7 @@ fun LifeSummaryScreen(
             }
 
             // -- Sponsored Banner Ad -----------------------------------------
-            if (AdUnitConfig.areAdsGloballyEnabled) {
+            if (!uiState.isAdFree && AdUnitConfig.isBannerEnabled) {
                 Text(
                     text = stringResource(R.string.label_sponsored),
                     style = MaterialTheme.typography.labelSmall,
@@ -513,6 +514,7 @@ fun LifeSummaryScreen(
                 )
                 AdaptiveBannerAd(
                     adUnitId = AdUnitConfig.BANNER,
+                    isSdkInitialized = isAdsInitialized,
                     modifier = Modifier.padding(bottom = 6.dp)
                 )
             }

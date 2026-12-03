@@ -24,8 +24,8 @@ android {
         applicationId = "com.maisha.game"
         minSdk = 26
         targetSdk = 36
-        versionCode = 2
-        versionName = "1.0.1"
+        versionCode = 3
+        versionName = "1.0.2"
         // Hosted policy for Play Store and in-app Settings (see docs/PRIVACY_POLICY.md).
         buildConfigField(
             "String",
@@ -47,24 +47,19 @@ android {
 
     buildTypes {
         debug {
+            val unityGameId = (project.findProperty("UNITY_GAME_ID") as String?)?.takeIf { it.isNotBlank() }
+                ?: "6237472"
+            val interstitial = (project.findProperty("UNITY_INTERSTITIAL") as String?)?.takeIf { it.isNotBlank() }
+                ?: "Interstitial_Android"
+            val rewarded = (project.findProperty("UNITY_REWARDED") as String?)?.takeIf { it.isNotBlank() }
+                ?: "Rewarded_Android"
+            val banner = (project.findProperty("UNITY_BANNER") as String?)?.takeIf { it.isNotBlank() }
+                ?: "Banner_Android"
             buildConfigField("Boolean", "USE_TEST_ADS", "true")
-            // Google sample units — safe for debug builds.
-            buildConfigField(
-                "String",
-                "AD_INTERSTITIAL",
-                "\"ca-app-pub-3940256099942544/1033173712\""
-            )
-            buildConfigField(
-                "String",
-                "AD_REWARDED",
-                "\"ca-app-pub-3940256099942544/5224354917\""
-            )
-            buildConfigField(
-                "String",
-                "AD_BANNER",
-                "\"ca-app-pub-3940256099942544/6300978111\""
-            )
-            manifestPlaceholders["admobAppId"] = "ca-app-pub-3940256099942544~3347511713"
+            buildConfigField("String", "UNITY_GAME_ID", "\"$unityGameId\"")
+            buildConfigField("String", "AD_INTERSTITIAL", "\"$interstitial\"")
+            buildConfigField("String", "AD_REWARDED", "\"$rewarded\"")
+            buildConfigField("String", "AD_BANNER", "\"$banner\"")
             manifestPlaceholders["playGamesAppId"] = "000000000000"
         }
         release {
@@ -78,19 +73,22 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
-            // Real units & IDs from gradle.properties. Empty ad units keep ads off — never ship test ad units.
-            val interstitial = (project.findProperty("ADMOB_INTERSTITIAL") as String?) ?: ""
-            val rewarded = (project.findProperty("ADMOB_REWARDED") as String?) ?: ""
-            val banner = (project.findProperty("ADMOB_BANNER") as String?) ?: ""
-            val admobAppId = (project.findProperty("ADMOB_APP_ID") as String?)?.takeIf { it.isNotBlank() }
-                ?: "ca-app-pub-3940256099942544~3347511713"
+            // Unity Ads project Game ID and Android Ad Unit IDs (overridable via gradle.properties).
+            val unityGameId = (project.findProperty("UNITY_GAME_ID") as String?)?.takeIf { it.isNotBlank() }
+                ?: "6237472"
+            val interstitial = (project.findProperty("UNITY_INTERSTITIAL") as String?)?.takeIf { it.isNotBlank() }
+                ?: "Interstitial_Android"
+            val rewarded = (project.findProperty("UNITY_REWARDED") as String?)?.takeIf { it.isNotBlank() }
+                ?: "Rewarded_Android"
+            val banner = (project.findProperty("UNITY_BANNER") as String?)?.takeIf { it.isNotBlank() }
+                ?: "Banner_Android"
             val playGamesAppId = (project.findProperty("PLAY_GAMES_APP_ID") as String?)?.takeIf { it.isNotBlank() }
                 ?: "000000000000"
             buildConfigField("Boolean", "USE_TEST_ADS", "false")
+            buildConfigField("String", "UNITY_GAME_ID", "\"$unityGameId\"")
             buildConfigField("String", "AD_INTERSTITIAL", "\"$interstitial\"")
             buildConfigField("String", "AD_REWARDED", "\"$rewarded\"")
             buildConfigField("String", "AD_BANNER", "\"$banner\"")
-            manifestPlaceholders["admobAppId"] = admobAppId
             manifestPlaceholders["playGamesAppId"] = playGamesAppId
         }
     }
@@ -147,7 +145,7 @@ dependencies {
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.okhttp)
 
-    implementation(libs.play.services.ads)
+    implementation(libs.unity.ads)
     implementation(libs.play.services.games)
     implementation(libs.play.billing)
     implementation(libs.kotlinx.coroutines.play.services)

@@ -83,6 +83,6 @@ Play offline anytime, switch effortlessly between 6 supported languages includin
 
 - **Offline-First Core Storage:** All character slots, dynasty ancestry trees, achievements, and preferences are stored locally via Room Database and Jetpack DataStore (`allowBackup` configured with `data_extraction_rules.xml` & `backup_rules.xml`).
 - **HTTPS-Only Network Requests:** `android:usesCleartextTraffic="false"` is enforced in `AndroidManifest.xml`; all optional flavor APIs use HTTPS with graceful bundled offline fallbacks and zero PII transmitted.
-- **Advertising ID (`AD_ID`):** Declared via Google Mobile Ads SDK (`com.google.android.gms.permission.AD_ID`); ad-supported tiers support opting out or unlocking `unlock_ad_free`.
+- **Advertising ID (`AD_ID`):** Declared via Unity Ads SDK (`com.google.android.gms.permission.AD_ID`); ad-supported tiers support opting out or unlocking `unlock_ad_free`.
 - **Target Audience / Content Rating:** General teen/mature life simulation (`12+` / `Teen` recommended due to simulated crime/courtroom/romance/alcohol-free mild themes — complete IARC questionnaire accordingly, confirming no real-money gambling).
 - **Play Games Services v2:** Optional cloud snapshots (`maisha_life_save`) and leaderboards (`NET_WORTH`, `LONGEST_LIFE`, `GENERATIONS`, `HAPPINESS`).

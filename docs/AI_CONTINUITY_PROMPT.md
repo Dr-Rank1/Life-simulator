@@ -42,7 +42,7 @@
 | **DataStore Preferences** | App settings (sound, haptics, language, onboarding, tips) |
 | **Kotlinx Serialization** | Event JSON parsing & deep state serialization |
 | **AndroidX WorkManager** | Contextual daily retention reminders |
-| **Google Mobile Ads (AdMob)** | Interstitial on age-ups, banner on slot picker, rewarded Second Wind |
+| **Unity Ads SDK 4.21** | Interstitial on age-ups, banner on life summary, rewarded Second Wind |
 | **Google Play Billing v7** | In-app store (`billing-ktx`), country-scaled vouchers, permanent ad removal & creator pass |
 | **Google Play Games Services v2** | Cloud save snapshots (`SnapshotsClient`) & global leaderboards |
 | **JUnit 4 & Kotlin Test** | Domain unit tests under `app/src/test/` |
@@ -114,7 +114,7 @@ app/src/main/java/com/maisha/game/
   di/                      # Hilt modules (AppModule, DatabaseModule)
   notifications/          # WorkManager daily retention reminders
   feedback/                # FeedbackManager (44.1kHz audio synthesis + multi-waveform haptics)
-  ads/                     # AdMob wrappers (AdUnitConfig)
+  ads/                     # Unity Ads wrappers (AdManager, AdUnitConfig, AdFrequencyController)
   util/                    # Extensions, formatMoney, clampStat
 
 app/src/main/assets/data/events/  # 19 JSON narrative event packs (613 total events, multi-year story arcs, country flavor)
@@ -201,7 +201,7 @@ Completely offline Canvas drawing engine (1,180+ lines):
 - **Mortgage Engine & Prepayments:** 30-year fixed amortization with credit-based APR. `prepayMortgagePrincipal` reduces principal balance, lowers future annual installments, and boosts credit score (+15 for prepayment, +25 for full payoff).
 - **15 Country-Authentic Financial Instruments:** Tailored financial instruments across all 15 countries with authentic localized naming, risk profiles, and yield rates (Kenya SACCO + Fuliza mobile overdraft living cost buffer, Nigeria FGN T-Bills, South Africa Stokvel, USA 401(k), UK ISA, India PPF, Japan NISA, Philippines Pag-IBIG MP2, Brazil Tesouro Direto, etc.) manageable via `CountryFinanceSheet`.
 - **Relocation FX & International Remittances:** Cross-border relocation through `RelocationEngine` converts wealth via `EconomyScaler.convertCurrency` PPP ratios and resets credit baseline to 600. Expatriates can remit cash back home via `RemittanceSheet` to boost family relationships, Happiness, and Karma.
-- **Google Play Billing Store (`DynastyVaultStoreSheet`):** Injected `@Singleton BillingManager` with `billing-ktx` 7.1.1, automatic reconnects, and `onResume` pending-purchase recovery. Consumable Dynasty Cash Vouchers scaled dynamically by country economy multipliers, plus permanent unlocks (`unlock_ad_free` disabling AdMob ads, `unlock_creator_pass` granting custom starting stats and perks).
+- **Google Play Billing Store (`DynastyVaultStoreSheet`):** Injected `@Singleton BillingManager` with `billing-ktx` 8.0.0, automatic reconnects, and `onResume` pending-purchase recovery. Consumable Dynasty Cash Vouchers scaled dynamically by country economy multipliers, plus permanent unlocks (`unlock_ad_free` disabling Unity Ads banners & interstitials, `unlock_creator_pass` granting custom starting stats and perks).
 - **Preventative Asset Servicing:** `serviceAsset` restores condition, marks `servicedThisYear`, and shields vehicles/properties from annual wear and critical breakdown failure events.
 - **Luxury vehicles:** Cars, speedboats, yachts, private jets with realistic depreciation and upkeep. Dedicated leisure activities (`YACHT_DAY`, `PRIVATE_JET_TRIP`).
 - **Tactile UI Dashboard (`AssetsScreen`):** Prominent `FinanceSummaryCard` at the top of the tab with Net Worth, Liquid Cash, Net Cash Flow (+/-), Credit Rating meter, and Economic Climate chip, backed by `CashFlowLedgerSheet`, `DebtLiabilitiesSheet`, `CountryFinanceSheet`, `RemittanceSheet`, and `DynastyVaultStoreSheet`.
@@ -266,5 +266,5 @@ Completely offline Canvas drawing engine (1,180+ lines):
 ## 9. Known Backlog & Suggested Next Steps
 
 1. **Additional Narrative Packs & Story Arcs:** Expand multi-year storyline event chains across under-represented countries and specific career tracks (e.g. space exploration, politics, pro athletics).
-2. **Production Release Prep:** Replace AdMob test IDs in `AdUnitConfig` with production IDs and finalize Google Play Console app assets.
+2. **Production Release Prep:** Configure Unity Ads placements (`Interstitial_Android`, `Rewarded_Android`, `Banner_Android`) in Unity Dashboard (`Game ID 6237472`) and finalize Google Play Console app assets.
 3. **Advanced Analytics & Sound Tuning:** Fine-tune audio latency on lower-end Android Go devices and verify custom haptic cues across Android 12–15.

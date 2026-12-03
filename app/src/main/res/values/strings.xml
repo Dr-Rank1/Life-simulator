@@ -2,7 +2,7 @@
 <resources>
     <string name="app_name">Maisha</string>
     <string name="play_store_app_name" translatable="false">Maisha: life simulator</string>
-    <!-- AdMob & Play Games IDs are injected via manifestPlaceholders in app/build.gradle.kts -->
+    <!-- Play Games ID is injected via manifestPlaceholders in app/build.gradle.kts; Unity Ads IDs via BuildConfig -->
 
     <!-- App -->
     <string name="tagline">Live your story. One year at a time.</string>

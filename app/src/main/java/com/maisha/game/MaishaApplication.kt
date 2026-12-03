@@ -8,7 +8,7 @@ import androidx.work.Configuration
 import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.ProcessLifecycleOwner
-import com.google.android.gms.ads.MobileAds
+import com.maisha.game.ads.AdManager
 import com.maisha.game.data.events.EventRepository
 import com.maisha.game.data.content.ContentCacheScheduler
 import com.maisha.game.data.content.ContentPrefetcher
@@ -48,6 +48,9 @@ class MaishaApplication : Application(), Configuration.Provider {
     @Inject
     lateinit var contentCacheScheduler: Lazy<ContentCacheScheduler>
 
+    @Inject
+    lateinit var adManager: Lazy<AdManager>
+
     private val applicationScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
 
     override val workManagerConfiguration: Configuration
@@ -61,7 +64,7 @@ class MaishaApplication : Application(), Configuration.Provider {
         // Defer SDK, WorkManager, notification channel, and asset preloads off the main thread.
         applicationScope.launch(Dispatchers.IO) {
             runCatching { NotificationHelper.createNotificationChannel(this@MaishaApplication) }
-            runCatching { MobileAds.initialize(this@MaishaApplication) }
+            runCatching { adManager.get().initialize() }
             runCatching { com.google.android.gms.games.PlayGamesSdk.initialize(this@MaishaApplication) }
             runCatching { contentPrefetcher.get().hydrateFromDisk() }
             runCatching {

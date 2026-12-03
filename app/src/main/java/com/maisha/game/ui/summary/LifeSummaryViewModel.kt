@@ -75,7 +75,8 @@ data class LifeSummaryUiState(
     val selectedHeir: com.maisha.game.data.model.Person? = null,
     val showLegacyConfirmation: Boolean = false,
     val navigateToLife: Boolean = false,
-    val slotId: Int = 0
+    val slotId: Int = 0,
+    val isAdFree: Boolean = false
 )
 
 @HiltViewModel
@@ -102,6 +103,11 @@ class LifeSummaryViewModel @Inject constructor(
     val uiState: StateFlow<LifeSummaryUiState> = _uiState.asStateFlow()
 
     init {
+        viewModelScope.launch {
+            settingsRepository.isAdFree.collect { adFree ->
+                _uiState.update { it.copy(isAdFree = adFree) }
+            }
+        }
         viewModelScope.launch {
             when (val result = characterRepository.loadGame(slotId)) {
                 is SavedGameLoadResult.Success -> {

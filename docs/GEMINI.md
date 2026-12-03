@@ -78,7 +78,7 @@ Players create a custom character and guide them year-by-year from birth to deat
 | **Concurrency** | Kotlin Coroutines & Flow | Asynchronous event processing and reactive `StateFlow` state streams. |
 | **Background Tasks** | AndroidX WorkManager | Contextual daily notifications and retention nudges. |
 | **Cloud & Social** | Google Play Games Services v2 | Cloud save snapshots (`SnapshotsClient`) and global leaderboards. |
-| **Monetization** | Google Mobile Ads (AdMob) & Play Billing v7 | Interstitials, banners, rewarded revive, country-scaled cash vouchers, and permanent unlocks (`unlock_ad_free`, `unlock_creator_pass`). |
+| **Monetization** | Unity Ads SDK 4.21 & Play Billing v8 | Interstitials, banners, rewarded revive, country-scaled cash vouchers, and permanent unlocks (`unlock_ad_free`, `unlock_creator_pass`). |
 | **Unit Testing** | JUnit 4, Kotlin Test | High-coverage domain tests for all engines (`app/src/test/`). |
 
 ---

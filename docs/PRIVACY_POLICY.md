@@ -65,12 +65,12 @@ During character creation, tapping **Random Name** may optionally request a firs
 
 ---
 
-## 5. Advertising (Google AdMob)
+## 5. Advertising (Unity Ads)
 
-Maisha may display ads provided by **Google Mobile Ads (AdMob)**:
-- **Ad Formats:** Banners on the character slot picker, occasional interstitial ads on age-ups, and optional rewarded video ads for the "Second Wind" revive mechanic upon premature character death.
+Maisha displays ads provided by **Unity Ads**:
+- **Ad Formats:** Banners on the life summary screen, occasional interstitial ads on age-ups, and optional rewarded video ads for the "Second Wind" revive mechanic upon premature character death.
 - **Ad-Free Option:** Players can permanently remove all banner and interstitial advertisements by purchasing the "Ad-Free Dynasty" unlock via Google Play Billing.
-- **Data Collection by AdMob:** Google AdMob may collect advertising identifiers (e.g., Android Advertising ID), approximate device location, and technical device specifications as outlined in [Google's Privacy & Terms](https://policies.google.com/privacy).
+- **Data Collection by Unity Ads:** Unity Ads may collect advertising identifiers (e.g., Android Advertising ID), approximate location derived from IP, and technical device specifications as outlined in [Unity's Privacy Policy](https://unity.com/legal/privacy-policy).
 - **User Control:** You can reset or opt out of personalized advertising at any time via Android System Settings (`Settings` &rarr; `Google` &rarr; `Ads`).
 - We do not sell, rent, or trade your personal data.
 
@@ -81,7 +81,7 @@ Maisha may display ads provided by **Google Mobile Ads (AdMob)**:
 Maisha offers optional digital purchases processed through **Google Play Billing** (`com.android.billingclient:billing-ktx`):
 - **Transaction Processing:** All purchase transactions (such as consumable Dynasty Cash Vouchers, permanent Ad-Free unlocks, and Creator Passes) are executed directly and securely by Google Play.
 - **No Financial Data Handled:** We do not collect, process, or store credit card numbers, banking details, or billing addresses. All payment data is handled exclusively by Google LLC under the [Google Payments Privacy Notice](https://payments.google.com/legaldocument?family=0.privacynotice).
-- **Entitlement Verification:** Purchase tokens and receipts are queried locally via Google Play APIs to grant game entitlements (e.g., crediting country-scaled dynasty funds or suppressing AdMob advertisements).
+- **Entitlement Verification:** Purchase tokens and receipts are queried locally via Google Play APIs to grant game entitlements (e.g., crediting country-scaled dynasty funds or suppressing Unity Ads banners and interstitials).
 
 ---
 
@@ -104,7 +104,7 @@ When you tap **Share My Life** on the Life Summary or Tombstone screen:
 
 ## 9. Children’s Privacy
 
-Maisha is designed as a general-audience life simulation game. We do not knowingly solicit or collect personal information from children under 13 (or under the applicable age of digital consent in your jurisdiction). If ads are enabled, AdMob ad requests are tagged with appropriate maximum content ratings.
+Maisha is designed as a general-audience life simulation game. We do not knowingly solicit or collect personal information from children under 13 (or under the applicable age of digital consent in your jurisdiction). Unity Ads privacy controls and COPPA/age-gate rules are configured at the Unity Monetization Dashboard level.
 
 ---
 

@@ -589,9 +589,10 @@ fun MaishaNavHost(
         ) {
             val viewModel: LifeSummaryViewModel = hiltViewModel()
             val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+            val isAdsInitialized by adManager.isInitializedFlow.collectAsStateWithLifecycle()
 
             LaunchedEffect(Unit) {
-                activity?.let { adManager.preloadRewarded(it.applicationContext) }
+                adManager.preloadRewarded()
             }
 
             LaunchedEffect(uiState.navigateToSlotPicker) {
@@ -631,6 +632,7 @@ fun MaishaNavHost(
 
             LifeSummaryScreen(
                 uiState = uiState,
+                isAdsInitialized = isAdsInitialized,
                 onStartNewLife = viewModel::onStartNewLife,
                 onContinueLegacy = viewModel::onContinueLegacyClicked,
                 onHeirSelected = viewModel::onHeirSelected,

@@ -30,10 +30,13 @@
 -keep class com.android.billingclient.api.** { *; }
 -dontwarn com.android.billingclient.api.**
 
-# Google Play Games Services v2 & Mobile Ads
--keep class com.google.android.gms.ads.** { *; }
+# Google Play Games Services v2 & Unity Ads
 -keep class com.google.android.gms.games.** { *; }
 -dontwarn com.google.android.gms.**
+-keep class com.unity3d.ads.** { *; }
+-keep class com.unity3d.services.** { *; }
+-keep public class gatewayprotocol.v1.** { *; }
+-dontwarn com.unity3d.**
 
 # OkHttp / Okio optional TLS provider suppressions
 -dontwarn okhttp3.**

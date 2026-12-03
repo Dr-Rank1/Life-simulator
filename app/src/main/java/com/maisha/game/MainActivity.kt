@@ -102,11 +102,12 @@ class MainActivity : ComponentActivity() {
             appReady = true
         }
 
-        // AdMob load APIs must run on the main thread (#008); defer until after first frame.
+        // Unity Ads SDK init + preloads deferred past the first frame.
         lifecycleScope.launch {
             delay(1_500)
-            adManager.preloadInterstitial(applicationContext)
-            adManager.preloadRewarded(applicationContext)
+            adManager.initialize()
+            adManager.preloadInterstitial()
+            adManager.preloadRewarded()
         }
 
         setContent {

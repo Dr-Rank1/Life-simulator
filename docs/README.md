@@ -201,7 +201,7 @@ flowchart TD
 - **Relocation FX & International Remittances (`RemittanceSheet.kt`):** Cross-border relocation through `RelocationEngine` converts liquid, savings, and trust funds via `EconomyScaler.convertCurrency` PPP ratios, liquidates local instruments, and initializes a clean 600 credit baseline. Expatriate characters can send remittances back home via `RemittanceSheet` with real-time currency conversion, strengthening family relationships (+5 to +18), character Happiness, and Karma.
 - **Google Play Billing Store (`DynastyVaultStoreSheet.kt`):** Injected `@Singleton BillingManager` with `billing-ktx` 7.1.1, auto-reconnection, `onResume` purchase recovery, and full offline fallback:
   - *Dynasty Cash Vouchers:* Consumables (`dynasty_cash_starter`, `dynasty_cash_fortune`, `dynasty_cash_tycoon`) scaled dynamically at redemption via `EconomyScaler.scaleAmount` per active character country.
-  - *Permanent Unlocks:* Ad-Free Experience (`unlock_ad_free` disabling AdMob interstitials and banners) and Creator Pass (`unlock_creator_pass` granting custom starting stats, unlimited re-rolls, and golden dynasty badge).
+  - *Permanent Unlocks:* Ad-Free Experience (`unlock_ad_free` disabling Unity Ads interstitials and banners) and Creator Pass (`unlock_creator_pass` granting custom starting stats, unlimited re-rolls, and golden dynasty badge).
 - **Tactile Financial Dashboard (`AssetsScreen.kt`):** `FinanceSummaryCard` at the top of the assets tab displaying Net Worth, Liquid Cash, Net Cash Flow (+/-), Credit Rating meter, and Economic Climate chip, backed by tactile bottom sheets: `CashFlowLedgerSheet`, `DebtLiabilitiesSheet`, `CountryFinanceSheet`, `RemittanceSheet`, and `DynastyVaultStoreSheet`.
 - **Luxury Assets & Preventative Servicing:** Houses, cars, speedboats, yachts, and private jets with country-scaled pricing, depreciation, and upkeep. Preventative servicing grants annual immunity to wear and critical breakdowns.
 
@@ -340,7 +340,7 @@ Event texts use dynamic tokens like `{transportMode}`, `{secondaryExam}`, `{mone
 - **UI Framework:** Jetpack Compose + Material 3 with adaptive layouts (`LeftNavRail` and `BottomNav`).
 - **Domain Purity:** Domain engines accept immutable data models and return updated copies without touching Android `Context` or Compose.
 - **Persistence:** Multi-slot Room database storing deep game state as versioned JSON blobs for seamless migration resilience.
-- **Billing & Monetization:** Google Play Billing v7 (`BillingManager.kt`) for consumable country-scaled vouchers and permanent unlocks; Google Mobile Ads (AdMob) with automatic ad suppression when `isAdFree` is purchased.
+- **Billing & Monetization:** Google Play Billing v8 (`BillingManager.kt`) for consumable country-scaled vouchers and permanent unlocks; Unity Ads SDK 4.21 with automatic ad suppression when `isAdFree` is purchased.
 - **Background Tasks:** AndroidX WorkManager for contextual daily retention reminders.
 - **Cloud & Social:** Google Play Games Services v2 cloud save snapshots (`SnapshotsClient`) and global leaderboards (Net Worth, Longest Life, Generations, Happiness).
 
@@ -387,4 +387,4 @@ All project documentation is consolidated within the [`docs/`](./) directory:
 - [**GEMINI.md**](GEMINI.md) — Technical context, domain engine responsibilities, and AI assistant guidelines.
 - [**AI_CONTINUITY_PROMPT.md**](AI_CONTINUITY_PROMPT.md) — Maintainer continuity prompt, commit timeline, and system inventory.
 - [**EVENTS_SYSTEM.md**](EVENTS_SYSTEM.md) — Narrative event engine schema, tag reference, and authoring guide.
-- [**PRIVACY_POLICY.md**](PRIVACY_POLICY.md) — Offline-first privacy policy, flavor APIs, AdMob, and Google Play Billing disclosure.
+- [**PRIVACY_POLICY.md**](PRIVACY_POLICY.md) — Offline-first privacy policy, flavor APIs, Unity Ads, and Google Play Billing disclosure.
