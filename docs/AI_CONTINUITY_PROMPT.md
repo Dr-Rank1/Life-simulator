@@ -2,7 +2,7 @@
 
 > **Purpose:** Read this document at the start of any new session so the assistant or developer understands **what Maisha is**, **what has already been built**, **what just shipped**, **what is still missing**, and **how to work in this repo without undoing progress**.
 >
-> **Last updated:** 2026-11-24 (BitLife/Another Life Arcade UI Overhaul: StageBackdropCanvas, Rolling HUD Counters, StatGaugeCluster, ActivityGridCard 2-Column Arcade Grid, Expressive Relationship Cards with 1-Tap Quick Actions, Rank Progression Steppers, CharacterDossierSheet)  
+> **Last updated:** 2026-12-08 (Synced through `eca506c`: Light Theme Redesign, Stage Gating, Deep Gameplay Expansion, Swahili `values-sw` Localization, Play Billing `8.0.0`, `targetSdk 36`, Unity Ads `4.21.0`; see root [`CLAUDE.md`](../CLAUDE.md) for the exhaustive AI reference)  
 > **Repository:** `https://github.com/Dr-Rank1/Life-simulator` (`origin/main`)  
 > **Package:** `com.maisha.game`
 
@@ -10,7 +10,7 @@
 
 ## 1. One-Paragraph Product Summary
 
-**Maisha** (Swahili for *life*) is a single-player Android **life simulation** game in the BitLife / Age Sim genre. The player creates a character, ages **one year at a time**, and makes active choices across education, career, relationships, finances, crime, health, politics, leisure, and legacy. The game is **offline-first**: narrative content lives in 19 JSON packs under `app/src/main/assets/data/events/`, and game rules live in pure Kotlin **domain engines**. It targets mid-range phones (**~360dp width**, **minSdk 26**, **targetSdk 35**) while supporting adaptive layouts (`LeftNavRail`) for tablets and foldables. The product is natively localized for **15 countries** (Kenya, Nigeria, South Africa, Egypt, USA, Canada, UK, France, Germany, India, Japan, Philippines, Indonesia, Brazil, Mexico) with real currencies, names, exam systems, transport modes, localized financial instruments, and money apps.
+**Maisha** (Swahili for *life*) is a single-player Android **life simulation** game in the BitLife / Age Sim genre. The player creates a character, ages **one year at a time**, and makes active choices across education, career, relationships, finances, crime, health, politics, leisure, and legacy. The game is **offline-first**: narrative content lives in 19 JSON packs (613 events) under `app/src/main/assets/data/events/`, and game rules live in pure Kotlin **domain engines**. It targets mid-range phones (**~360dp width**, **minSdk 26**, **targetSdk 36**) while supporting adaptive layouts (`LeftNavRail` for `>= 600dp` vs `ActionDockWithCenterAge` + Haze `DockedStatStrip` for `< 600dp`). The UI is localized into **6 languages** (`en`, `sw`, `fr`, `pt`, `es`, `hi`), and gameplay is natively localized for **15 countries** (Kenya, Nigeria, South Africa, Egypt, USA, Canada, UK, France, Germany, India, Japan, Philippines, Indonesia, Brazil, Mexico) with real currencies, names, exam systems, transport modes, localized financial instruments, and money apps.
 
 **Design north star:** Every year should feel like there is something meaningful to *do* (interactive systems, NPC actions, career agency, asset management), not only a passive random event card.
 
@@ -21,11 +21,11 @@
 1. **Read code before rewriting:** Prefer extending existing engines, viewmodels, and screens over inventing parallel systems.
 2. **Domain engines stay pure:** No `Context`, `Bitmap`, `View`, `Room`, `Compose`, or Android framework classes inside `app/src/main/java/com/maisha/game/domain/`. Engines take immutable models and return updated copies.
 3. **UI reads StateFlow only:** ViewModels (`@HiltViewModel`) own orchestration; Compose screens observe `StateFlow` and send user intents to ViewModel methods.
-4. **Small, focused diffs:** Match existing Compose patterns, Maisha theme tokens (`LifeGreen`, `PaperWhite`, `CanvasBg`, `StatTokens`), and `strings.xml` for user-facing copy.
+4. **Small, focused diffs:** Match existing Compose patterns, `Color.kt` light-theme tokens (`ObsidianBg = #F6F8FB`, `SlateNavyCard = #FFFFFF`, `RoyalIndigo = #2563EB`, `EmeraldCash = #059669`, `OffWhitePrimary = #0F172A`), and `strings.xml` for user-facing copy (note legacy dark-mode variable names now resolve to the daylight palette).
 5. **Events are content + gates:** New JSON events must be wired in `EventRepository.loadAllFromAssets` and registered in `GlobalContentCoverageTest`.
 6. **School NPCs are not family:** Classmates/teachers live on `education.schoolPeople` (`SchoolPerson`), not `Character.family`.
 7. **Git:** Commit and push **only when asked**. Do not force-push, amend commits, or change git config without instructions.
-8. **Documentation Location:** All project documentation lives in the root `docs/` folder (`README.md`, `GAME_OVERVIEW.md`, `GEMINI.md`, `AI_CONTINUITY_PROMPT.md`, `EVENTS_SYSTEM.md`, `PRIVACY_POLICY.md`). Keep them synchronized.
+8. **Documentation Location:** Master AI guidance lives in [`CLAUDE.md`](../CLAUDE.md); detailed docs live in `docs/` (`README.md`, `GAME_OVERVIEW.md`, `GEMINI.md`, `AI_CONTINUITY_PROMPT.md`, `EVENTS_SYSTEM.md`, `PRIVACY_POLICY.md`). Keep them synchronized.
 9. **Country neutrality:** Prefer country catalogs + `{placeholders}` over hardcoding Kenya or any specific country as the default experience.
 10. **Prefer player agency:** When asked for "more things to do," prefer interactive actions, bottom sheets, NPC mechanics, and UI surfaces over dumping static event text.
 
@@ -36,16 +36,16 @@
 | Technology | Role |
 |---|---|
 | **Kotlin 2.0+** | App programming language (Java 17 bytecode) |
-| **Jetpack Compose + Material 3** | Modern declarative UI, spring physics, adaptive layouts |
+| **Jetpack Compose + Material 3** | Modern declarative UI, spring animations, Haze glassmorphism, MaterialKolor dynamic daylight scheme, Fredoka typography |
 | **MVVM + Dagger Hilt** | Dependency injection & ViewModel lifecycle management |
-| **Room Database** | Multi-slot character saves (versioned JSON state blobs) |
-| **DataStore Preferences** | App settings (sound, haptics, language, onboarding, tips) |
-| **Kotlinx Serialization** | Event JSON parsing & deep state serialization |
-| **AndroidX WorkManager** | Contextual daily retention reminders |
-| **Unity Ads SDK 4.21** | Interstitial on age-ups, banner on life summary, rewarded Second Wind |
-| **Google Play Billing v7** | In-app store (`billing-ktx`), country-scaled vouchers, permanent ad removal & creator pass |
+| **Room Database** | Multi-slot character saves (v28, 3 slots, JSON state blobs — note `economicState`, `doubleLife`, `socialEcosystem`, and `finance` are currently in-memory defaults across DB reloads) |
+| **DataStore Preferences** | App settings (sound, haptics, language, onboarding, tips, weekly challenge claims, ad-free & creator pass) |
+| **Kotlinx Serialization** | Event JSON parsing & deep state serialization (`1.7.3`) |
+| **AndroidX WorkManager** | Contextual daily retention reminders & background flavor cache sync |
+| **Unity Ads SDK 4.21.0** | Interstitial every 5 age-ups, banner on life summary, rewarded Second Wind (`USE_TEST_ADS` in debug) |
+| **Google Play Billing 8.0.0** | In-app store (`billing-ktx`), country-scaled cash vouchers, permanent `unlock_ad_free` & `unlock_creator_pass` |
 | **Google Play Games Services v2** | Cloud save snapshots (`SnapshotsClient`) & global leaderboards |
-| **JUnit 4 & Kotlin Test** | Domain unit tests under `app/src/test/` |
+| **JUnit 4, Robolectric & Compose Test** | 82 domain, content-coverage, and UI stage-gating test files under `app/src/test/` |
 
 **Useful Gradle Commands:**
 
@@ -127,15 +127,15 @@ docs/                              # Centralized project documentation
 ## 6. Core UI & Navigation System
 
 ### Main Navigation (`MainTab`)
-The game layout adapts dynamically: compact phones use bottom navigation; tablets, foldables, and landscape mode automatically switch to `LeftNavRail`.
+The game layout adapts dynamically at `600.dp` width: compact phones use `CompactTopHud` + `ActionDockWithCenterAge` (4 flanking tabs: Career, Assets, People, Actions with a center emerald `+ Age` button; re-tapping active tab returns to `LIFE`) stacked below `DockedStatStrip` inside a Haze glass bottom bar; tablets, foldables, and landscape mode switch to `LeftNavRail` (all 5 tabs + docked Age button).
 
 | Tab | Key Surfaces & Responsibilities |
 |---|---|
-| **LIFE** | 76dp avatar hero header, cash & net worth counters, stat chips, connected year journal timeline, live quests, 3D Age Up Button |
-| **ACTIONS** | Drill-down rows: Childhood play (0–15), Leisure & Wellness, Health & Doctors, Crime & Underworld, Financial moves, Relocation |
-| **FAMILY** | Family list, dynamic dating candidate sheets (`DatingMatchSheet`), relationship progression, weddings & prenups, pet care |
-| **CAREER** | School (Primary/Secondary, exams, roster, clubs), 7 University majors (loans, work-study, honors), Jobs, Corporate Ladders, Workplace agency (`WorkplaceRosterSheet`), Fame/Talent Hub, Businesses, Politics |
-| **ASSETS** | Real estate (cash or 30-year amortized mortgage), Luxury vehicles (cars, yachts, speedboats, private jets), Investments, Living tiers, Wills |
+| **LIFE** | `CompactTopHud`, `AgeUpHudPillsRow` (action pips, net cash-flow forecast, economic climate), `YearRecapInlineBanner`, `UnifiedYearAgendaStrip` (Weekly Challenge, Year Quests, Bucket Goal), categorized journal timeline |
+| **ACTIONS** | Filterable `ActivityGridCard` grid & bottom sheets: Childhood play (0–15), Leisure & Wellness, Health & Doctors, Crime & Underworld (`CrimeHeistBoard` / `PrisonYardBoard`), `DoubleLifeSheet`, Skills, Side Hustles, Relocation |
+| **FAMILY** | Family list, `PersonCard` quick actions, `PersonDetailSheet`, dynamic dating candidate sheets (`DatingMatchSheet`), weddings & prenups, pet care (`PetDetailSheet`), Social Ecosystem feuds & alliances |
+| **CAREER** | Stage-gated School (`AcademicDossierCard`, exams, roster, clubs, cliques), 7 University majors (loans, work-study, honors), Night School GED & 5 `TradeCertificate`s, Jobs & 2-question interviews, 5 `CareerLicense` exams, Corporate Ladders, `WorkplaceRosterSheet`, Fame/Talent Hub, Businesses & family hiring, Politics |
+| **ASSETS** | `FinanceSummaryCard`, Real estate (cash or 30-year amortized mortgage), Revolving Credit Line & Bankruptcy (`DebtLiabilitiesSheet`), Multi-Asset `PortfolioAllocation`, 15 Country Finance Instruments, Remittances, Dynasty Vault Store, Luxury vehicles, Living tiers, Wills |
 
 ### Procedural 2D Avatar Portrait Engine (`ProceduralAvatarPortrait.kt`)
 Completely offline Canvas drawing engine (1,180+ lines):
@@ -260,6 +260,10 @@ Completely offline Canvas drawing engine (1,180+ lines):
 | `feature` | Dramatic Character Creation, Commemorative Tombstone Monument & Dynasty Heir Succession: Bold game header, instant life shuffle, newborn procedural avatar hero card with tap-to-cycle look, country opportunity preview card with 36dp flag & dossier pills, starting aptitude presets + custom point allocation sliders; arched stone monument (44dp top arch) with silk-sash crest ribbon, peaceful medallion portrait, cause-of-death plaque, dynamic highlight milestone chips, and prominent gold Continue as Heir card; rich Heir Dossier Cards with procedural avatars, relationship meter, dominant trait badges, 4-stat micro-strip, and inheritance cash/estate shares |
 | `feature` | Expressive Health & Wellness Hub, Bold Leisure Payoffs & New Life Chapter Emigration: `HealthEngine` 4-tier vitality pills, active illness annual drain alerts (~X HP/yr), 4 care tier trade-off descriptions & infancy zero-cost protection (`HealthWellnessHub`); `LeisureEngine` mathematical payoff badges (+Mood, +Health, +Smarts, +Cash) & R&R summary cluster (`LeisureLifestyleBoard`); `RelocationEngine` New Life Chapter Migration modal, 32dp country flags, PPP currency exchange previews, and 5-year naturalization tracker (`RelocationBoard`) |
 | `feature` | Narrative Event Hierarchy, Quest & Challenge Progression Boards & Adaptive Navigation Chrome: `EventDialogStyled` dynamic NPC speaker portrait resolution via `EventNpcResolver` and `ExpressionResolver`, country placeholder interpolation, and risk/reward pills on tactile choices; `WeeklyChallengeCard` rewards pill; `YearQuestsCard` and `BucketSpotlightRow` directly on `LifeScreen` with live progress bars, granular rewards (+Karma, +Joy, +Cash), and quick jump buttons (Actions, Family, Career, Assets); adaptive `LeftNavRail` and `CenterAgeUpTrigger` min-width relaxation for tablet/landscape layouts; `BucketListEngineTest` (100% pure Kotlin unit tests) |
+| `e6e92b0`..`fa18c26` | Visual HUD & Dock Overhaul: `ActionDockWithCenterAge`, `DockedStatStrip`, categorized story feed, `CompactTopHud`, Haze translucent dock, tabular figures, redesigned Character Creation & Memorial Tombstone screens |
+| `ec5c51e` | Deep Gameplay Expansion, Daylight Light Theme Redesign, Stage Gating & Swahili Localization: `Color.kt` Another-Life-inspired light palette + `MaterialKolor`, `Night School GED` & 5 `TradeCertificate`s, 5 `CareerLicense` exams, Revolving Credit Line & Bankruptcy, Multi-Asset `PortfolioAllocation`, Pretrial Bail & 4 `TrialDefenseStrategy` options, 4x4 Tactical Prison Break Grid, 5 `ScenarioPreset`s, Business Family Hiring & Inflation Burn, Political Conflict-of-Interest Scandals, `values-sw` Swahili strings, `StageGatingUiTest`, and `GameExpansionFeaturesTest` |
+| `e1d5daa`..`e23f4cb` | Release Hardening, Store Branding, Play Billing `8.0.0`, `targetSdk 36`, `versionCode 2` |
+| `eca506c` | Migrated completely from AdMob to **Unity Ads `4.21.0`** (`GAME_ID = "6237472"`, `Interstitial_Android`, `Rewarded_Android`, `Banner_Android`) and bumped `v1.0.2` (`versionCode 3`) |
 
 ---
 

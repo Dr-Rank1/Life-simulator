@@ -120,17 +120,29 @@ Tags are evaluated by `EventRepository` against the active `Character` state:
 | `requires_clique_<clique>` | School clique gating. Requires `character.education.schoolClique == <clique>`. |
 | `education` | Requires active enrollment in Primary, Secondary, or University (`passesEducationGate`). |
 | `requires_job` | Requires current employment (`passesCareerGate`). |
+| `requires_military` | Requires active employment in a military role (`passesMilitaryGate`). |
+| `requires_vehicle` | Requires owning a `CAR` or `MOTORBIKE` asset (`passesVehicleGate`). |
+| `requires_business` | Requires owning at least one `Business` (`passesBusinessGate`). |
+| `requires_office` | Requires holding an elected `PoliticalOffice` (`passesOfficeGate`). |
+| `requires_social_media` | Requires an active social media account (`passesSocialMediaGate`). |
+| `requires_skill_<TYPE>_<LVL>` | Requires `SkillProgress` for `<TYPE>` (`GUITAR`, `COOKING`, `MARTIAL_ARTS`, `PROGRAMMING`, `WRITING`) at level `>= <LVL>`. |
+| `requires_incarcerated` | Only eligible while incarcerated (non-incarcerated events are blocked while imprisoned). |
 | `requires_spouse` | Character must have an active spouse. |
 | `requires_married` | Character must be legally married. |
 | `requires_child` | Character must have at least one living child. |
+| `requires_parent` | Character must have a living Mother or Father in `family`. |
+| `requires_child_toddler` / `requires_child_primary` / `requires_child_teen` / `requires_child_school_age` | Character must have a living child in that age bracket. |
 | `requires_single` | Character must not have an active romantic partner. |
-| `finance` | Requires character to own assets or possess $\ge 50,000$ cash. |
-| `holiday` | Country holiday event; subject to cooldown via `lastHolidayAge`. |
+| `requires_friend` / `requires_best_friend` / `requires_enemy` / `requires_pet` | Requires corresponding `RelationType` or `Pet` presence. |
+| `requires_mixed_heritage` / `requires_mixed_heritage_child` | Requires mixed-country heritage context or mixed-heritage child. |
+| `requires_relocation` / `requires_expat` / `requires_non_citizen` | Requires prior relocation or living abroad without citizenship. |
+| `finance` | Requires owning assets, savings/portfolio, or meeting net asset/cash threshold. |
+| `requires_rental` / `requires_portfolio` | Requires owning a leased property or active investment portfolio. |
+| `holiday` | Country holiday event; subject to 3-year cooldown via `lastHolidayAge`. |
+| `positive` / `negative` | Karma weighting bias (`karma > 80` boosts positive `1.5x`; `karma < 20` boosts negative `1.5x`). |
 | `study_effort` | Choice labels parse for study intensity (slacker, normal, grind). |
 | `work_effort` | Choice labels parse for career effort (coast, normal, grind). |
-| `exam_system` | Excluded from the random narrative pool (handled by `EducationEngine`). |
-| `career_system` | Excluded from the random narrative pool (handled by `CareerEngine`). |
-| `relocation_system`| Excluded from the random narrative pool (handled by `RelocationEngine`). |
+| `exam_system` / `career_system` / `relocation_system` / `politics_system` | Excluded from the random narrative pool (emitted directly by domain engines). |
 
 ---
 
@@ -140,12 +152,13 @@ Authors should avoid hardcoding nation-specific terms in universal events. Inste
 
 | Placeholder | Token Source Field | Kenya (`KE`) | Nigeria (`NG`) | USA (`US`) | Philippines (`PH`) |
 |---|---|---|---|---|---|
-| `{transportMode}` | `commonTransportMode` | matatu | danfo | subway | jeepney |
-| `{primaryExam}` | `primaryExamName` | KCPE | Common Entrance | State Standardized Test | DepEd NAT |
-| `{secondaryExam}` | `secondaryExamName` | KCSE | WAEC | SAT | DepEd NAT |
+| `{transportMode}` | `commonTransportMode` | matatu | danfo | school bus | jeepney |
+| `{primaryExam}` | `primaryExamName` | KCPE | BECE | State Assessment | NAT |
+| `{secondaryExam}` | `secondaryExamName` | KCSE | WAEC | SAT | NAT Grade 12 |
 | `{moneyApp}` | `popularMoneyAppOrBank` | M-Pesa | OPay | Venmo | GCash |
-| `{greeting}` | `greetingPhrase` | Jambo | How far | Hey there | Kumusta |
-| `{holidayName}` | `HolidayFlavor.name` | Jamhuri Day | Independence Day | Thanksgiving | Rizal Day |
+| `{greeting}` | `greetingPhrase` | Habari | Sannu | Hey | Kumusta |
+| `{holidayName}` | `HolidayFlavor.name` | Jamhuri Day | Independence Day | Thanksgiving | Independence Day |
+| `{holidayDescription}` | `HolidayFlavor.approxAgeRelevantDescription` | *(Resolved country holiday summary)* | *(Resolved country holiday summary)* | *(Resolved country holiday summary)* | *(Resolved country holiday summary)* |
 
 ### Example Universal Event
 ```json
@@ -179,7 +192,7 @@ Authors should avoid hardcoding nation-specific terms in universal events. Inste
 2. **Globally Unique ID:** Ensure the `id` is unique across all 19 event packs.
 3. **Age Bounds:** Match `minAge` and `maxAge` to the intended life stage.
 4. **Appropriate Gating:** Add tags like `education` or `requires_job` to prevent nonsensical contexts (e.g. an unemployed infant getting a workplace event).
-5. **Universal Placeholders:** Use `{transportMode}`, `{secondaryExam}`, `{moneyApp}`, `{primaryExam}`, `{greeting}`, `{holidayName}` instead of hardcoded terms.
+5. **Universal Placeholders:** Use `{transportMode}`, `{secondaryExam}`, `{moneyApp}`, `{primaryExam}`, `{greeting}`, `{holidayName}`, `{holidayDescription}` instead of hardcoded terms.
 6. **Valid JSON Syntax:** No trailing commas or malformed quotes (Kotlinx Serialization requires strict JSON).
 7. **Verification Test:** Run `./gradlew :app:testDebugUnitTest --tests "com.maisha.game.data.GlobalContentCoverageTest"` to verify that all 19 event packs parse cleanly and resolve placeholders for all 15 countries.
 

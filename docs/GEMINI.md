@@ -1,10 +1,10 @@
 # Maisha (Life Simulator) — Project Overview & Gemini Context
 
-> **Last Updated:** 2026-11-24  
+> **Last Updated:** 2026-12-08 (See also root [`CLAUDE.md`](../CLAUDE.md))  
 > **Package:** `com.maisha.game`  
 > **Repository:** `https://github.com/Dr-Rank1/Life-simulator` (`origin/main`)  
-> **Target Platform:** Android (minSdk 26, targetSdk / compileSdk 35)  
-> **Primary Audience for this Document:** Gemini AI assistants, developers, and maintainers.
+> **Target Platform:** Android (`minSdk 26`, `targetSdk` / `compileSdk 36`)  
+> **Primary Audience for this Document:** AI assistants (Gemini, Claude), developers, and maintainers.
 
 ---
 
@@ -69,17 +69,17 @@ Players create a custom character and guide them year-by-year from birth to deat
 ### Languages & Frameworks
 | Layer | Technologies | Details |
 |---|---|---|
-| **Language** | Kotlin 2.0+ | 100% Kotlin codebase, targeting Java 17 bytecode. |
-| **UI Framework** | Jetpack Compose + Material 3 | Modern declarative UI, custom design tokens, spring animations, custom Canvas rendering. |
+| **Language** | Kotlin 2.0.21 | 100% Kotlin codebase (280 main files), targeting Java 17 bytecode. |
+| **UI Framework** | Jetpack Compose + Material 3 | Daylight light-theme redesign via MaterialKolor (`RoyalIndigo #2563EB` seed), Fredoka typography (`tnum`), Haze glass bottom dock, custom Canvas rendering. |
 | **Architecture** | MVVM + Clean Architecture | Strict separation between pure domain rules and Android UI. |
-| **Dependency Injection** | Dagger Hilt | `@HiltAndroidApp`, `@HiltViewModel`, modular DI structure. |
-| **Persistence** | Room + DataStore | Room for multi-slot character saves and offline cache; DataStore for preferences. |
-| **Serialization** | Kotlinx Serialization | JSON parser for narrative packs and deep state serialization. |
+| **Dependency Injection** | Dagger Hilt `2.52` | `@HiltAndroidApp`, `@HiltViewModel`, modular DI structure. |
+| **Persistence** | Room v28 + DataStore | Room for 3 character save slots and offline flavor cache; DataStore for preferences & meta bonuses. |
+| **Serialization** | Kotlinx Serialization `1.7.3` | JSON parser for 19 narrative event packs (613 events) and deep state serialization. |
 | **Concurrency** | Kotlin Coroutines & Flow | Asynchronous event processing and reactive `StateFlow` state streams. |
-| **Background Tasks** | AndroidX WorkManager | Contextual daily notifications and retention nudges. |
+| **Background Tasks** | AndroidX WorkManager `2.10.0` | Contextual daily notifications, retention nudges, and flavor cache sync. |
 | **Cloud & Social** | Google Play Games Services v2 | Cloud save snapshots (`SnapshotsClient`) and global leaderboards. |
-| **Monetization** | Unity Ads SDK 4.21 & Play Billing v8 | Interstitials, banners, rewarded revive, country-scaled cash vouchers, and permanent unlocks (`unlock_ad_free`, `unlock_creator_pass`). |
-| **Unit Testing** | JUnit 4, Kotlin Test | High-coverage domain tests for all engines (`app/src/test/`). |
+| **Monetization** | Unity Ads `4.21.0` & Play Billing `8.0.0` | Interstitials every 5 age-ups, banners on summary, rewarded Second Wind revive, country-scaled cash vouchers, and permanent unlocks (`unlock_ad_free`, `unlock_creator_pass`). |
+| **Unit Testing** | JUnit 4, Robolectric `4.14.1` | 82 test files covering domain engines, content coverage, and UI stage gating (`app/src/test/`). |
 
 ---
 
@@ -143,21 +143,18 @@ All business rules live in `app/src/main/java/com/maisha/game/domain/`.
 
 ## 4. UI System & Design Language
 
-The UI features a modern **Material 3 simulator aesthetic**:
-- **Palette (`Color.kt`):**
-  - Canvas: Warm crisp neutral `CanvasBg = #F8F9FA` / `SurfaceMuted = #EFF1F5`.
-  - Cards: Pure elevated `PaperWhite = #FFFFFF`.
-  - Typography: High-contrast slate hierarchy (`#1E293B`, `#64748B`, `#94A3B8`).
-  - Outlines: Elegant 1dp hairlines (`#E2E8F0` / `#CBD5E1`).
-  - Primary Accent: Fresh emerald `LifeGreen = #22C55E`, `LifeGreenDark = #16A34A`, `LifeGreenSoft = #DCFCE7`.
-  - Stat Tokens: Happiness (Amber `#F59E0B`), Health (Emerald `#10B981`), Smarts (Indigo `#6366F1`), Looks (Fuchsia `#D946EF`), Karma (Violet `#8B5CF6`).
+The UI features an **Another-Life-inspired Material 3 Daylight Simulator Aesthetic** (note: `Color.kt` retains legacy variable names like `ObsidianBg`, `SlateNavyCard`, and `OffWhitePrimary` for backwards compatibility, but maps them to light-mode hex values):
+- **Palette (`Color.kt` & `Theme.kt`):**
+  - Canvas: Crisp porcelain alabaster `ObsidianBg` / `CanvasBg = #F6F8FB`, muted slate `SlateNavyMuted = #E9EEF5`, elevated `SlateNavyElevated = #EDF1F7`.
+  - Cards: Pure white `SlateNavyCard` / `PaperWhite = #FFFFFF` with `1.dp` `HairlineBorder = #DCE4EE` outlines and pastel tinted cards (`CardMintBg`, `CardHoneyBg`, `CardAzureBg`, `CardRoseBg`, `CardLavenderBg`, `CardCoralBg`, `CardTealBg`).
+  - Typography: `Fredoka` (`res/font/fredoka.ttf`) with tabular numerals (`tnum`), high-contrast slate ink `OffWhitePrimary = #0F172A`, secondary `#475569`, tertiary `#64748B`.
+  - Brand Accents: `RoyalIndigo = #2563EB` (MaterialKolor seed), `EmeraldCash` / `LifeGreen = #059669` (`Age Up`, cash), `HeroForestStart = #1E3A8A` -> `HeroForestEnd = #2563EB`, `AmberWarning = #D97706`, `CrimsonDanger = #DC2626`.
+  - Stat Tokens: Health (`#EF4444`), Happiness (`#D97706`), Smarts (`#2563EB`), Looks (`#DB2777`), Karma (`#7C3AED`).
 - **Components:**
-  - **Procedural 2D Avatar (`ProceduralAvatarPortrait.kt`):** 100% offline Canvas-rendered portraits compositing skin, hair, facial features, expressions, and accessories with age and emotional progression.
-  - **Hero Header (`LifeScreen.kt`):** 76dp avatar with status ring, country flag + age pill, cash & net worth counters, and a 2x2 grid of micro-progress chips.
-  - **Connected Year Timeline (`LifeScreen.kt`):** Chronological event log with vertical milestone tracks and auto-scrolling.
-  - **3D Age Up Button (`AgeUpButton.kt`):** Full-width emerald 3D gradient button with spring press physics, layered depth, and tactile haptic feedback.
-  - **Adaptive Navigation:** `LeftNavRail` for tablets/foldables/landscape alongside `BottomNav` for phones.
-  - **DrillDownRow List Pattern:** Eliminates nested card sprawl by opening dedicated `ModalBottomSheet`s for actions, family, career, and assets.
+  - **Procedural 2D Avatar (`ProceduralAvatarPortrait.kt`):** 1,200+ lines of 100% offline Canvas-rendered portraits compositing skin, hair, facial features, expressions, and accessories with age and emotional progression.
+  - **Compact HUD & Unified Feed (`LifeScreen.kt`):** `CompactTopHud`, `AgeUpHudPillsRow`, `YearRecapInlineBanner`, `UnifiedYearAgendaStrip`, and categorized `StoryCategory` timeline.
+  - **Adaptive Navigation & Haze Glass Dock:** Compact phones (`< 600.dp`) use a Haze translucent bottom bar stacking `DockedStatStrip` (4 stats + conditional Energy/Stress + floating delta pills) over `ActionDockWithCenterAge` (4 flanking tabs + center emerald `+ Age` trigger); wide screens (`>= 600.dp`) use `LeftNavRail` with all 5 tabs.
+  - **DrillDownRow & Arcade Grids:** `ActivityGridCard` 2-column grids and `DrillDownRow`s opening scrollable `ModalBottomSheet`s (`Column` + `verticalScroll`, avoiding `LazyColumn` inside sheets).
 
 ---
 
@@ -198,20 +195,29 @@ The UI features a modern **Material 3 simulator aesthetic**:
     - Dynamic credit score (300-850), itemized annual cash-flow breakdown, 4-state macroeconomic cycle, junior trust piggy bank (0-17).
     - 15 Country-authentic financial instruments (SACCO, T-Bills, 401(k), ISA, PPF, NISA, Pag-IBIG MP2, etc.) and mobile overdraft buffer.
     - Relocation PPP FX currency conversion and international remittances (`remitMoneyHome`).
-    - Google Play Billing v7 (`BillingManager.kt`): consumable country-scaled cash vouchers and permanent unlocks (`unlock_ad_free`, `unlock_creator_pass`).
+    - Google Play Billing `8.0.0` (`BillingManager.kt`): consumable country-scaled cash vouchers and permanent unlocks (`unlock_ad_free`, `unlock_creator_pass`).
+11. **Deep Gameplay Expansion & 6-Locale Localization (`ec5c51e`–`eca506c`):**
+    - `ScenarioPreset`s on creation, Night School GED & 5 `TradeCertificate`s, 5 `CareerLicense` exams, Revolving Credit Line & Bankruptcy, Multi-Asset `PortfolioAllocation`, Pretrial Bail & 4 `TrialDefenseStrategy` options, 4x4 Tactical Prison Break Grid, Business Family Hiring, and `values-sw` Swahili UI localization alongside `en`, `fr`, `pt`, `es`, `hi`.
+    - Migrated completely from AdMob to Unity Ads `4.21.0` and bumped to `targetSdk 36` (`v1.0.2`).
 
 ---
 
-## 6. Guidelines for AI Assistants & Gemini Pair Programmers
+## 6. Standing Rules for AI Assistants (Claude & Gemini)
 
-1. **Respect Domain Engine Purity:** Never import Android framework classes (`Context`, `Bitmap`, `View`, `Compose`) inside `app/src/main/java/com/maisha/game/domain/`.
-2. **State Flows and ViewModels:** The UI reads state exclusively through `StateFlow` from ViewModels. Never mutate engine models directly from Composables.
-3. **Strings and Localization:** Always place user-facing copy in `res/values/strings.xml` with appropriate translation keys. Never hardcode strings in UI composables.
-4. **Country Neutrality:** Default logic must remain country-agnostic or draw from country catalogs. Restrict nation-specific logic to `restrictedToCountry` or catalog parameters.
-5. **Content Authoring:** When adding narrative events to `assets/data/events/`, always register them in `EventRepository.kt` and add them to `GlobalContentCoverageTest.kt`.
-6. **Documentation Location:** All project documentation is centralized in the root `docs/` folder. Keep `README.md`, `GAME_OVERVIEW.md`, `GEMINI.md`, `AI_CONTINUITY_PROMPT.md`, `EVENTS_SYSTEM.md`, and `PRIVACY_POLICY.md` updated and in sync.
-7. **Verification Commands:** Always verify code changes with:
-   ```bash
-   ./gradlew assembleDebug
-   ./gradlew testDebugUnitTest
-   ```
+Read first in every session: [`CLAUDE.md`](../CLAUDE.md), `docs/GEMINI.md`, [`docs/GAME_OVERVIEW.md`](GAME_OVERVIEW.md), [`docs/EVENTS_SYSTEM.md`](EVENTS_SYSTEM.md). If docs and code disagree, the code is the truth: report the mismatch.
+
+1. **Pure Domain Engines:** Keep `app/src/main/java/com/maisha/game/domain/` pure Kotlin (no `android.*`, Compose, or Room imports).
+2. **StateFlow-Only UI:** UI reads `StateFlow` from Hilt ViewModels; Composables never mutate engine models directly.
+3. **Strings & Localization:** Put all user-facing copy in `res/values/strings.xml` (no hardcoded strings). List new string keys at task end; do not run `scripts/backfill_translations.py` unless requested.
+4. **Country Neutrality:** Never default to Kenya. Use `CountryCatalog`, `EconomyScaler`, and `{placeholders}`. Use `restrictedToCountry` only for genuinely local content with a `_world` fallback twin.
+5. **Persistence:** New `Character` fields need serialization-safe defaults and Room migrations if columns are added; never break existing saves.
+6. **Event Registration:** Wire new event JSON files in both `EventRepository.loadAllFromAssets` and `GlobalContentCoverageTest.eventAssetPaths`.
+7. **UI Color.kt Warning:** Do not trust variable names in `Color.kt` (`ObsidianBg` is `#F6F8FB` light; `OffWhitePrimary` is `#0F172A` dark ink). Always read hex values.
+8. **Bottom Sheet Scrolling:** Never put `LazyColumn` inside a `ModalBottomSheet` without bounded height; use `Column` + `verticalScroll`.
+9. **No Emoji in UI Chrome:** Use `AppIcons`, `MaishaIcon`, or `CountryFlag`.
+10. **Stage & Prison Gating:** Run `StageGatingUiTest` before and after touching tab/card visibility.
+11. **Responsive & Accessibility:** Support `360dp` width, font scale `1.3`, light & dark theme (note `Theme.kt` currently hardcodes `isDark = false`), `40%` longer text, and `48dp` minimum touch targets.
+12. **Entry-Level Android 13 Performance (e.g. itel A665L):** No allocations inside `DrawScope` hot paths, no unbounded blur (note `LifeScreen.kt` currently uses `Modifier.blur(16.dp)` when `eventActive`), prefer animating transform & alpha.
+13. **Extend Existing Systems:** Read code before writing; keep diffs focused; zero stubs, TODOs, lorem ipsum, or dead buttons.
+14. **Verification:** Run `.\gradlew.bat assembleDebug` and `.\gradlew.bat testDebugUnitTest` on every change; never delete or weaken tests. For UI work, render & visually inspect results before finishing.
+15. **Git, Privacy & Closeout:** Commit and push to `https://github.com/Dr-Rank1/Life-simulator` after every prompt. Update `docs/PRIVACY_POLICY.md` and flag Play Data Safety impact on any new SDK/permission/network call/data collection. Close every task with: files changed, manual verification steps, new string keys, and known gaps, keeping `CLAUDE.md`, `docs/GEMINI.md`, and `docs/` synced.

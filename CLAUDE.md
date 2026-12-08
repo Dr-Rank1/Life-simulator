@@ -1,0 +1,471 @@
+# CLAUDE.md — Maisha (Life Simulator) Master AI Guide
+
+> **Purpose:** Authoritative technical, architectural, UI, and gameplay specification for Claude AI (and any AI assistant) working in `c:\Users\Ian\Documents\Apps\Life-simulator` (`com.maisha.game`).
+> **Last Synced with Codebase:** `eca506c` (Android `compileSdk`/`targetSdk 36`, `minSdk 26`, `versionCode 3`, `versionName 1.0.2`, Kotlin `2.0.21`, Jetpack Compose BOM `2024.12.01`, Unity Ads `4.21.0`, Play Billing `8.0.0`, Room `2.6.1` v28, 280 main Kotlin files, 82 unit test files, 19 event packs / 613 authored events, 15 countries, 6 languages).
+
+---
+
+## 1. What Maisha Is & Core Design Philosophy
+
+**Maisha** (Swahili for *life*) is an **offline-first, single-player Android life simulation game** in the BitLife / Another Life / Age Sim genre. Players create a character (or pick a scenario/archetype), live **one calendar year per turn** from birth through infancy, school, university, adult careers, romance, startups, politics, crime, wealth, and mortality — and upon death, receive a commemorative tombstone monument with a silk-sash ribbon and continue the family dynasty as an adult child heir.
+
+### Core Design Pillars
+1. **Player Agency Over Passive Randomness:** Between age-ups, players actively manage 5 primary tabs (`LIFE`, `CAREER`, `ASSETS`, `FAMILY`, `ACTIONS`) with deep interactive systems: school cliques & clubs, workplace rosters & PIP rebuttals, matchmaking candidate sheets, startups & family hiring, political rallies, underworld casing & tactical prison break grids, revolving credit lines, and global emigration.
+2. **True Global Flavor Across 15 Countries:** Not a US template with swapped flags. Maisha natively models **Kenya (`KE`), Nigeria (`NG`), South Africa (`ZA`), Egypt (`EG`), United States (`US`), Canada (`CA`), United Kingdom (`GB`), France (`FR`), Germany (`DE`), India (`IN`), Japan (`JP`), Philippines (`PH`), Indonesia (`ID`), Brazil (`BR`), and Mexico (`MX`)** with distinct currencies, PPP-inspired `EconomyScaler` multipliers, name catalogs (40+ male/female/surname entries each), exam titles, transport modes, mobile money/bank apps, hospitals, holidays, localized jobs, localized property names, and country-authentic financial instruments.
+3. **Offline-First Resilience:** All 19 event JSON packs (`613` events), 8 content fallback JSONs, procedural 2D Canvas avatar rendering (`ProceduralAvatarPortrait`), synthesized WAV sound effects, and pure Kotlin domain engines run 100% locally with zero network dependency. Background network prefetchers (10 flavor APIs + RandomUser) only enrich optional caches and fail silently offline.
+4. **Pure Kotlin Domain Layer:** Business logic lives in `app/src/main/java/com/maisha/game/domain/` and **must never import Android framework types** (`Context`, `View`, `Bitmap`, `Compose`, `Room`). Engines accept immutable `Character` copies and return updated copies + typed sealed results.
+
+---
+
+## 2. Tech Stack, Build Config & Verification Commands
+
+### Build & Dependency Versions (`gradle/libs.versions.toml` & `app/build.gradle.kts`)
+- **Namespace / App ID:** `com.maisha.game`
+- **SDK:** `minSdk = 26`, `compileSdk = 36`, `targetSdk = 36`, `JavaVersion.VERSION_17`
+- **Core:** AGP `8.7.3`, Kotlin `2.0.21`, KSP `2.0.21-1.0.28`, `coreKtx 1.15.0`, `lifecycle 2.8.7`, `activityCompose 1.9.3`, `appcompat 1.7.0`, `core-splashscreen 1.0.1`
+- **UI:** Jetpack Compose BOM `2024.12.01`, Material 3 + `material-icons-extended`, `navigation-compose 2.8.5`, `haze 1.3.1` (`haze-materials`), `compose-shimmer 1.3.1`, `material-kolor 2.0.2`, `coil-compose 2.7.0`
+- **DI & Persistence:** Dagger Hilt `2.52`, `hilt-navigation-compose 1.2.0`, Room `2.6.1` (DB version `28`), DataStore Preferences `1.1.1`, `kotlinx-serialization-json 1.7.3`
+- **Background & Network:** AndroidX WorkManager `2.10.0` + `hilt-work 1.2.0`, OkHttp `4.12.0`
+- **Monetization & Platform:** Unity Ads SDK `4.21.0` (`USE_TEST_ADS = true` in debug, `false` in release; `UNITY_GAME_ID = "6237472"`), Google Play Billing `8.0.0` (`billing-ktx`), Google Play Games Services v2 `20.1.2` (`play-services-games-v2`)
+- **Testing:** JUnit `4.13.2`, Robolectric `4.14.1`, `kotlinx-coroutines-test 1.9.0`, `androidx.compose.ui:ui-test-junit4`, `okhttp-mockwebserver 4.12.0`
+
+### Essential Commands (Run from Repo Root)
+```powershell
+# Build debug APK
+.\gradlew.bat assembleDebug
+
+# Install debug build on connected device/emulator
+.\gradlew.bat :app:installDebug
+
+# Run full unit + Robolectric + content coverage test suite (82 test files)
+.\gradlew.bat testDebugUnitTest
+
+# Run specific domain or content test suites
+.\gradlew.bat :app:testDebugUnitTest --tests "com.maisha.game.data.GlobalContentCoverageTest"
+.\gradlew.bat :app:testDebugUnitTest --tests "com.maisha.game.domain.GameExpansionFeaturesTest"
+.\gradlew.bat :app:testDebugUnitTest --tests "com.maisha.game.ui.StageGatingUiTest"
+
+# Backfill missing string translations across es, fr, hi, sw, pt (requires GEMINI_API_KEY + google-genai)
+python scripts/backfill_translations.py
+```
+
+---
+
+## 3. Complete Repository & Package Structure
+
+```text
+Life-simulator/
+├── CLAUDE.md                                # THIS FILE — Master AI technical & gameplay reference
+├── README.md                                # Project landing page
+├── docs/                                    # Secondary docs (GAME_OVERVIEW, EVENTS_SYSTEM, AI_CONTINUITY_PROMPT, GEMINI, PRIVACY_POLICY)
+├── scripts/backfill_translations.py         # Gemini API translation backfill for values-{es,fr,hi,sw,pt}
+├── production/                              # Play Store listing, release checklist, 1024/512 icons, screenshots
+└── app/src/
+    ├── main/
+    │   ├── AndroidManifest.xml              # INTERNET, VIBRATE, POST_NOTIFICATIONS, AD_ID, BILLING; WorkManagerInitializer removed (on-demand HiltWorkerFactory)
+    │   ├── assets/data/
+    │   │   ├── content/                     # 8 bundled fallback JSON string lists (artworks, books, car_makes, insults, quotes, space_news, streets, wanted)
+    │   │   └── events/                      # 19 authored LifeEvent JSON packs (613 total events)
+    │   ├── res/
+    │   │   ├── drawable/                    # Vector avatar fallback layers, launcher vectors, notification icon
+    │   │   ├── drawable-nodpi/              # WebP artwork for onboarding, achievements, assets, jobs, nav, empty states
+    │   │   ├── font/fredoka.ttf             # Primary UI font family
+    │   │   ├── raw/                         # 8 synthesized 44.1kHz WAV SFX (age_up, button_tap, death, money_gain, purchase, etc.)
+    │   │   └── values{,-es,-fr,-hi,-pt,-sw}/# Localized strings.xml (English + 5 translations; MissingTranslation lint = warning)
+    │   └── java/com/maisha/game/
+    │       ├── MainActivity.kt              # Splash hold until events + slots load; deferred Unity Ads init (1.5s); Play Billing refreshPurchases onResume
+    │       ├── MaishaApplication.kt         # @HiltAndroidApp + Configuration.Provider; PlayGamesSdk init; WorkManager daily reminder & content prefetcher
+    │       ├── ads/                         # AdManager (Unity Ads 4.21), AdUnitConfig, AdFrequencyController (every 5 age-ups), SessionAdTracker
+    │       ├── billing/                     # BillingManager (@Singleton, Play Billing 8.0), BillingProducts
+    │       ├── data/
+    │       │   ├── *Catalog.kt / *Pool.kt   # CountryCatalog, EconomyScaler, NamePool, JobPool, AssetCatalog, PetCatalog, DatingPool, AchievementCatalog, ExamNames, FlavorInterpolator, IllustrationCatalog
+    │       │   ├── content/                 # ContentPrefetcher, ContentCacheWorker/Scheduler + 10 cached repositories (Advice, Art, Book, CarMake, Insult, Quote, SpaceNews, Street, Trivia, Wanted)
+    │       │   ├── events/                  # EventRepository (@Singleton, age-indexed filter + weighted random picker)
+    │       │   ├── local/                   # MaishaDatabase (v28), DatabaseMigrations, CharacterDao/Entity/Repository/SaveMapper, AchievementDao/Entity/Repository, ProceduralCacheDao/Entity, SettingsRepository, MetaBonusRepository, DatabaseHealth
+    │       │   ├── model/                   # 38 immutable @Serializable models (Character, Stats, Education, Career, Finance, PersonalFinance, Asset, Crime, Person, Pet, Health, Lifestyle, Economic, Business, Politics, SocialMedia, DoubleLife, SocialEcosystem, RoutineDilemma, Country, CountryFlavor, Avatar, LifeEvent, EventChoice, etc.)
+    │       │   └── remote/                  # OkHttp clients (JsonHttpGateway, RandomUser, 10 flavor APIs) + PlayGamesService (v2 SnapshotsClient + Leaderboards)
+    │       ├── di/                          # ContentModule, DatabaseModule, NetworkModule
+    │       ├── domain/                      # 26 pure Kotlin domain engines + supporting value types/caps (40 files)
+    │       ├── feedback/                    # FeedbackManager (SoundPool + VibrationEffect waveforms), FeedbackTypes
+    │       ├── notifications/               # NotificationHelper, NotificationScheduler, DailyReminderWorker, ContextualNudgeWorker, NudgeType
+    │       ├── ui/
+    │       │   ├── achievements/            # AchievementsScreen & ViewModel
+    │       │   ├── avatar/                  # ProceduralAvatarPortrait (Canvas), AvatarRenderer, AvatarAssetMapper, AvatarPickerScreen, ExpressionResolver, EventNpcResolver
+    │       │   ├── celebration/             # CelebrationOverlay, CelebrationType
+    │       │   ├── charactercreation/       # CharacterCreationScreen, StatsCustomizationScreen, CharacterCreationViewModel
+    │       │   ├── components/              # 48 reusable sheets, boards, cards, HUDs, nav chrome, dialogs
+    │       │   ├── feedback/                # FeedbackEffect, FeedbackLocals
+    │       │   ├── illustrations/           # MaishaIllustrations
+    │       │   ├── legacy/                  # AncestryScreen
+    │       │   ├── main/                    # LifeScreen, ActionsScreen, FamilyScreen, CareerScreen, AssetsScreen, LifeViewModel, ArrestTrialDialog, EventDialog, formatters & UI helpers
+    │       │   ├── navigation/              # MaishaNavHost, NavAnimations
+    │       │   ├── onboarding/              # OnboardingScreen & ViewModel
+    │       │   ├── settings/                # SettingsScreen & ViewModel
+    │       │   ├── share/                   # ShareCardComposable, ShareCardData
+    │       │   ├── slots/                   # SlotPickerScreen & ViewModel
+    │       │   ├── splash/                  # SplashScreen
+    │       │   └── summary/                 # LifeSummaryScreen & ViewModel, HeirSelectionScreen, CharacterStatsScreen
+    │       └── util/                        # SerializationUtils, LocaleManager, FormatUtils, ClampUtils, EnglishOrdinals, HtmlEntities, ComposableToImage, ShareIntentHelper
+    └── test/java/com/maisha/game/           # 82 unit, serialization, content-coverage, benchmark, soak, and Robolectric Compose UI test files
+```
+
+---
+
+## 4. High-Level Architecture & Data Flow
+
+```text
+Compose UI (Screens, Tabs, BottomSheets, Dialogs)
+   │  observes StateFlow<UiState> via collectAsStateWithLifecycle()
+   │  emits user intents (onAgeUp, onApplyForJob, onVisitDoctor, ...)
+   ▼
+Hilt ViewModels (@HiltViewModel)
+   │  LifeViewModel (main 5-tab loop, 5,797 lines), CharacterCreationViewModel,
+   │  LifeSummaryViewModel, SlotPickerViewModel, SettingsViewModel, AchievementsViewModel, OnboardingViewModel
+   │  coordinates coroutines, FeedbackCue emission, StatDeltaEvent floats, CelebrationType queue, Room persistence
+   ▼
+GameEngine (@Singleton Central Orchestrator, 1,969 lines)
+   │  executes ordered yearly tick & delegates mid-year actions
+   ▼
+Pure Kotlin Domain Engines (NO Android Context / Compose / Room imports!)
+   │  EducationEngine, CareerEngine, FinanceEngine, RelationshipEngine, HealthEngine, CrimeEngine,
+   │  MortalityEngine, LegacyEngine, BusinessEngine, PoliticsEngine, SocialMediaEngine, RelocationEngine,
+   │  LeisureEngine, SkillEngine, MiniChallengeEngine, DoubleLifeEngine, SocialEcosystemEngine,
+   │  RoutineDilemmaEngine, YearQuestEngine, WeeklyChallengeEngine, BucketListEngine, MilestoneEngine,
+   │  AchievementEngine, LifeArchetypeEngine, FamilyGenerator, PersonGenerator, YearRecapBuilder
+   ▼
+Data & Platform Layer
+   ├── CharacterRepository (Room DB v28, 3 slots, JSON blob columns via SerializationUtils)
+   ├── AchievementRepository (Room DB) & SettingsRepository / MetaBonusRepository (DataStore)
+   ├── EventRepository (19 JSON packs, age-indexed cache) & 10 Content Repositories (Room cache + JSON fallback)
+   ├── BillingManager (Play Billing 8.0.0) & AdManager (Unity Ads 4.21.0)
+   └── PlayGamesService (Play Games v2 cloud saves & leaderboards) & NotificationScheduler (WorkManager)
+```
+
+---
+
+## 5. Navigation, App Startup & Screen Architecture
+
+### Startup Sequence (`MainActivity.kt` & `MaishaApplication.kt`)
+1. `MaishaApplication.onCreate()` disables default `WorkManagerInitializer` in `AndroidManifest.xml` (uses `HiltWorkerFactory`), then launches IO/Default coroutines for: notification channel creation, `AdManager.initialize()`, `PlayGamesSdk.initialize()`, `ContentPrefetcher.hydrateFromDisk()`, `ContentCacheScheduler` startup + periodic refresh, `EventRepository.ensureLoaded()`, and `NotificationScheduler.scheduleDailyReminder()`.
+2. `MainActivity.onCreate()` installs splash screen (`MaishaSplash`), holds splash via `keepSplashOnScreen` until `LocaleManager.applyLocale(...)`, `eventRepository.ensureLoaded()`, `hasCompletedOnboardingSnapshot()`, and (if onboarded) `characterRepository.getAllSlots().first()` complete.
+3. Unity Ads initialization + interstitial/rewarded preloads are deferred by `delay(1_500)` past the first frame.
+4. `onResume()` calls `billingManager.refreshPurchases()` and updates `settingsRepository.updateLastOpenedTimestamp()`.
+
+### NavHost Routes (`MaishaNavHost.kt`)
+| Route | Screen & ViewModel | Purpose |
+|---|---|---|
+| `onboarding` | `OnboardingScreen` / `OnboardingViewModel` | First-launch walkthrough; Skip or Finish navigates to `character_creation/0` |
+| `slot_picker` | `SlotPickerScreen` / `SlotPickerViewModel` | Displays 3 save slots (`0..2`) with avatar, name, age, country, generation, net worth, job, alive/dead status; Continue, View Summary, Start New Life (overwrite confirm), or Clear Corrupted |
+| `character_creation/{slotId}` | `CharacterCreationScreen` / `CharacterCreationViewModel` | BitLife/Another-Life "NEW LIFE" setup: Shuffle dice button, Name + Randomize (RandomUser API w/ NamePool fallback), Gender (Male/Female/Non-Binary), Baby `ProceduralAvatarPortrait` (tap to cycle), Country picker sheet (15 nations w/ flags & flavor preview), `ScenarioPreset` selector, `StartingStatArchetype` pills + custom slider modal |
+| `avatar_picker/{slotId}` | `AvatarPickerScreen` | Optional detailed avatar customization (shares parent `CharacterCreationViewModel`) |
+| `stats_picker/{slotId}` | `StatsCustomizationScreen` | Optional custom stat point allocation screen (shares parent `CharacterCreationViewModel`) |
+| `life/{slotId}` | `LifeScreen` / `LifeViewModel` | Primary 5-tab gameplay hub + overlays, sheets, and event modals |
+| `life_summary/{slotId}` | `LifeSummaryScreen` / `LifeSummaryViewModel` | Arched commemorative tombstone monument, silk-sash ribbon, epitaph, legacy stamp, standout highlights, share-card bitmap export, Unity Ads Rewarded "Second Wind" offer, and `HeirSelectionScreen` / dialog for dynasty succession |
+| `character_stats/{slotId}` | `CharacterStatsScreen` | Detailed character stats overview (shares `LifeViewModel` backstack entry) |
+| `ancestry/{slotId}` | `AncestryScreen` | Multi-generational family dynasty tree & `ancestryHistory` timeline |
+| `achievements` | `AchievementsScreen` / `AchievementsViewModel` | Global 43-achievement trophy gallery (persists across all slots/lives) |
+| `settings` | `SettingsScreen` / `SettingsViewModel` | Sound, haptics, notifications (with Android 13+ permission effect), 6-language selector, ISO flag fallback toggle, privacy policy link, full data reset |
+
+### Adaptive Main Gameplay Layout (`LifeScreen.kt`)
+`LifeScreen` checks `BoxWithConstraints` at **`maxWidth >= 600.dp`**:
+- **Compact Phones (`< 600.dp`):**
+  - **Top Bar:** `CompactTopHud` — clickable character avatar (opens `CharacterDossierSheet`), name, age, dynamic chapter title, `CountryFlag`, cash & net worth (tapping opens `FinancialBreakdownSheet`), Year Quest badge (opens `YearQuestsSheet`), Settings gear.
+  - **Bottom Bar (hidden while `currentEvent != null`):** Translucent Haze glass surface (`HazeMaterials.thin`) stacking:
+    1. `DockedStatStrip` — 4 animated threshold-colored bars (`HAPPY`, `HEALTH`, `SMARTS`, `LOOKS`) + conditional 5th bar (`ENERGY` if student/part-time/energy < 100, else `STRESS` if employed) + `FloatingStatDeltaPill` popups.
+    2. `ActionDockWithCenterAge` (`BottomNav.kt`) — 4 flanking tabs (`Career`, `Assets`, `[+ Age]`, `People`, `Actions`). Tapping an already-selected flanking tab returns to `MainTab.LIFE`. The center emerald `+ Age` trigger calls `onAgeUp()` and switches to `MainTab.LIFE`.
+- **Tablets / Foldables / Landscape (`>= 600.dp`):**
+  - Left `LeftNavRail` (64–80dp scrollable vertical spine) listing all 5 tabs (`LIFE`, `FAMILY`, `CAREER`, `ASSETS`, `ACTIONS`) + docked `CenterAgeUpTrigger`.
+  - Right column displays active tab content above `DockedStatStrip`.
+- **Incarceration Lock:** While `character.criminalRecord.currentlyIncarcerated == true`, `MainTab.CAREER` and `MainTab.ASSETS` are in `disabledTabs` and selection auto-resets to `MainTab.LIFE`.
+- **Overlays & Top Notifications:**
+  - `GameNotificationHost`: Top-center dark emerald pill (`#0E3B2F`) **below the HUD header** so it never covers the Age+ button.
+  - `EdgeGlowOverlay`: Ambient screen-edge glow for windfalls/achievements or critical health (`< 25`) / prison.
+  - `CelebrationOverlay`: Confetti/fanfare celebration animations.
+  - Background `Scaffold` blurs (`Modifier.blur(16.dp)`) when `uiState.currentEvent != null`.
+
+### Five Main Tabs & Stage Gating (`StageGatingUiTest.kt` verified)
+1. **`LIFE` (`LifeTabContent`):**
+   - `AgeUpHudPillsRow`: Horizontal scrollable pills for available yearly actions, projected annual `netCashFlow`, and `EconomicClimate`.
+   - `YearRecapInlineBanner`: Dismissible post-age-up summary bullets (`YearRecapBuilder`).
+   - `UnifiedYearAgendaStrip`: Single hairline-divided strip uniting `WeeklyChallengeProgress`, `YearQuests`, and active `BucketGoal`.
+   - Categorized Story Journal (`parseYearBlocks` + `YearMilestoneHeader` + `JournalTimelineRow`): Categorizes log entries into `CAREER`, `RELATIONSHIP`, `EDUCATION`, `HEALTH`, `WEALTH`, `RANDOM`, extracts `(+/-...)` delta badges, and caps initial display at `JOURNAL_VISIBLE_CAP = 30` with expand/collapse.
+2. **`CAREER` (`CareerScreen`):**
+   - Strictly stage-gated:
+     - **Incarcerated:** Shows "Career & School Suspended".
+     - **Age 3–5:** Shows "Early Childhood" & `ChildhoodAptitudeCard`; hides Job Listings and Night School.
+     - **Enrolled Primary/Secondary (ages 6–18):** Shows `AcademicDossierCard` ("School"), "Classmates, Teachers, Bully & Crush", School Clubs, Exams; hides University, Job Listings (except age 16+ part-time), and Night School.
+     - **University Student:** Campus jobs, internships, mixers, office hours, exam cramming, rivalry pranks, loan status.
+     - **Adult Non-Enrolled / Secondary Dropout (age 18–59):** Hides School cards; shows "Night School & Trade Academy" (with "GED Open" badge if secondary incomplete), `CareerHeroCard` / `JobOpportunityCard` (with 2-question `JobInterviewDialog`), `WorkplaceRosterSheet`, `PipAlertCard`, `LicenseExams`, `BusinessProgressionCard`, `PoliticalCampaignBoard`, and `FameSocialMediaBoard`.
+     - **Retired (`isRetired == true`, age 60+):** Shows pension status; hides "Job Listings" and "Night School & Trade Academy".
+3. **`ASSETS` (`AssetsScreen`):**
+   - Top `FinanceSummaryCard` (Net Worth, Liquid Cash, Projected Net Cash Flow, Credit Rating 300–850, Economic Climate).
+   - Dependent minor protection (`age < 18` shows Junior Trust Piggy Bank & blocks adult debt/mortgages).
+   - Drill-down rows & modal bottom sheets: `CashFlowLedgerSheet`, `DebtLiabilitiesSheet` (Mortgages + Credit Line & Debt Relief + Bankruptcy), `CountryFinanceSheet` (15 country vehicles + mobile overdraft), `RemittanceSheet`, `DynastyVaultStoreSheet` (Play Billing), Real Estate & Luxury Vehicle Shop (`AssetCatalog` + `CarMakeCatalog` + `StreetCatalog`), Portfolio Allocation (`PortfolioAllocation` 4 sleeves summing to 100% + `PortfolioStrategy`), Living Standards, and Last Will & Testament editor.
+4. **`FAMILY` (`FamilyScreen`):**
+   - Filterable (`ALL`, `FAMILY`, `FRIENDS`, `PETS`) roster of `PersonCard`s (with 50dp avatar, mood expression, temperament pill, 5-segment bond bar, 1-tap quick actions) & `PetCard`s.
+   - Opens `PersonDetailSheet` (64dp avatar, reactive speech quote, 2-column action tiles with "Used" indicators from `interactedTypesThisYear`) and `PetDetailSheet`.
+   - `DatingMatchSheet` (Look, Smarts, Drama/Crazy, Salary tier) + Matchmaker filters + Wedding Venue & Prenup flows + Throw Party.
+   - Social Ecosystem panel: Community Standing tier, Family Heritage tag, active `FamilyFeud` & `FamilyAlliance` management.
+   - **Incarcerated:** Shows "Dating and hosting parties are unavailable while incarcerated." and hides "Find a Date".
+5. **`ACTIONS` (`ActionsScreen`):**
+   - Category filter chips (`ALL`, `CARE`, `EARN`, `GROW`, `LIVE`, `RISK`) over `ActivityGridCard` 2-column arcade tiles & drill-down sheets:
+     - `Childhood` (0–15 play/aptitudes), `HealthWellnessHub` (doctor 4-tier care + lifestyle subscriptions + singular/plural condition badge), `LeisureLifestyleBoard` (4 experience categories), `SkillsMastery` (5 skills + masterclass + showcase), `SideHustles` (14+, non-retired), `CrimeHeistBoard` (16+ / Armed Heists 18+) or `PrisonYardBoard` (when incarcerated), `DoubleLifeSheet`, `RelocationBoard` (visas, 5-yr naturalization, driving test, 14-destination PPP emigration), `Philanthropy & Bucket Goals` (volunteer, charity tiers, bucket list).
+
+---
+
+## 6. Visual Design System & UI Conventions
+
+### CRITICAL: `Color.kt` Light-Theme Palette Trap
+In commit `ec5c51e`, Maisha switched from dark mode to an **Another-Life-inspired Daylight / Light Theme**, **while preserving legacy variable names in `Color.kt`**. Do **NOT** assume `ObsidianBg` or `OffWhitePrimary` are dark/light from their names! Actual values in `app/src/main/java/com/maisha/game/ui/theme/Color.kt`:
+- **Canvases & Surfaces:**
+  - `ObsidianBg` / `CanvasBg` / `CreamBg` / `NavyDeep` = `#F6F8FB` (crisp porcelain alabaster background)
+  - `SlateNavyCard` / `PaperWhite` / `DeepSlate` / `NavySurface` = `#FFFFFF` (pure white card surface)
+  - `SlateNavyElevated` / `DeepSlateCard` / `NavyElevated` = `#EDF1F7`
+  - `SlateNavyMuted` / `SurfaceMuted` / `CreamMuted` = `#E9EEF5`
+  - `HairlineBorder` / `BorderCardSlate` / `OutlineInk` = `#DCE4EE`
+- **Ink & Typography:**
+  - `OffWhitePrimary` / `InkPrimary` / `TextPrimary` = `#0F172A` (dark slate-navy ink!)
+  - `SteelSecondary` / `InkSecondary` = `#475569`
+  - `SteelTertiary` / `InkTertiary` = `#64748B`
+- **Brand & Semantic Accents:**
+  - `RoyalIndigo` = `#2563EB` (MaterialKolor seed, `isDark = false`, primary headers/school/nav)
+  - `EmeraldCash` / `LifeGreen` / `SuccessGreen` / `StatMoney` = `#059669` (`Age Up`, cash, positive deltas)
+  - `HeroForestStart` = `#1E3A8A` -> `HeroForestEnd` = `#2563EB` (blue hero banner gradient), `HeroGoldBadge` = `#FCD34D`
+  - `AmberWarning` / `GoldAccent` / `StatHappiness` = `#D97706`
+  - `CrimsonDanger` / `CoralNegative` = `#DC2626`
+  - `StatHealth` = `#EF4444`, `StatSmarts` = `#2563EB`, `StatLooks` = `#DB2777`, `StatKarma` = `#7C3AED`, `StatRelationship` = `#E11D48`, `StatCondition` = `#0D9488`
+  - Pastel card containers: `CardMintBg` (`#ECFDF5`), `CardHoneyBg` (`#FFFBEB`), `CardAzureBg` (`#EFF6FF`), `CardRoseBg` (`#FFF1F2`), `CardLavenderBg` (`#F5F3FF`), `CardCoralBg` (`#FEF2F2`), `CardTealBg` (`#F0F9FF`)
+- **Typography (`Type.kt`):** Uses `Fredoka` (`res/font/fredoka.ttf`) with `fontFeatureSettings = "tnum"` everywhere; `TabularFigures` uses `FontFamily.Monospace` + `"tnum"` for jitter-free numbers.
+- **Spacing & Radii (`Theme.kt`):** `MaishaSpacing` (`xs=4.dp, sm=8.dp, md=12.dp, lg=16.dp, xl=24.dp`), `MaishaRadius` (`card=16.dp, button=14.dp, ageUp=22.dp, sheet=24.dp, avatar=20.dp`).
+
+### Procedural 2D Avatar Engine (`ui/avatar/`)
+- **`ProceduralAvatarPortrait.kt` (1,202 lines):** 100% offline Compose `Canvas` renderer scaled in a `100x100` coordinate space:
+  - Draws background gradient, back hair (omitted for `BABY`), sloped shoulders & outfit collar, neck + chin shadow, ears, stage-shaped head silhouette (`BABY`..`SENIOR`), skin shading & facial features (freckles/blush/etc.), nose, glossy eyes with catchlights, eyebrows, bezier mouth, contoured facial hair, front hair, eyewear, aging wrinkles/senior graying (`age >= 60` or `AgingDetails.GRAYING` blends hair 75% toward `#94A3B8`), and accessories.
+  - **Hard Age Protection:** Facial hair requires `age >= 14 && stage != BABY && stage != CHILD`; `GAME_ENGINE` grows male facial hair only at `age >= 16`; `READING_GLASSES` blocked below age 14; babies hide all eyewear and hair.
+- **`ExpressionResolver.kt`:** Resolves `Expression` (`HAPPY`, `SAD`, `ANGRY`, `SURPRISED`, `NEUTRAL`) from recent event outcomes, character stats (`happiness <= 30` -> `SAD`, `>= 70` -> `HAPPY`), NPC bond (`>= 65` -> `HAPPY`, `<= 35` -> `SAD`), event prompt tone, or interaction type.
+- **`EventNpcResolver.kt`:** Maps `LifeEvent` tags/effect fields to a matching family NPC so `EventDialogStyled` renders the right speaker's portrait and relation badge.
+
+---
+
+## 7. Data Models & Persistence Layer
+
+### Key Models (`data/model/`)
+- **`Character` (`Character.kt`):** Immutable root state for one playable life:
+  - Core identity: `name`, `age`, `gender` (`MALE`, `FEMALE`, `NON_BINARY`), `stats: Stats`, `birthYear`, `alive`, `avatarConfig`
+  - Citizenship & location: `countryCode`, `birthCountryCode`, `secondaryCountryCode`, `citizenships`, `currentVisa: VisaType?`, `visaYearsRemaining`, `hasDrivingLicense`, `relocationCount`, `yearsInCurrentCountry`, `lastRelocationAge`, `lastHolidayAge`, `relocationHistory`
+  - Lineage: `will: Map<String, Int>?`, `generationNumber`, `ancestryHistory: List<AncestryEntry>`
+  - Logs & lists: `eventLog: List<String>` (newest-first, capped by `EventLogCap`), `family: List<Person>`, `assets: List<Asset>`, `pets: List<Pet>`, `activeConditions: List<HealthCondition>`, `skills: List<SkillProgress>`, `businesses: List<Business>`, `activeYearQuests: List<YearQuest>`, `unlockedMilestoneIds`, `bucketList: List<BucketGoal>`
+  - Sub-states: `education: EducationState`, `career: CareerState`, `criminalRecord: CriminalRecord`, `economicState: EconomicState`, `investmentPortfolioValue`, `lastPortfolioReturnPercent`, `savingsBalance`, `lastSavingsInterestPercent`, `lifestyle: LifestyleState`, `socialMedia: SocialMediaState`, `politics: PoliticalState`, `doubleLife: DoubleLifeState`, `socialEcosystem: SocialEcosystemState`, `finance: PersonalFinanceState`
+- **`Stats` (`Stats.kt`):** `health`, `happiness`, `smarts`, `looks`, `karma` (hidden moral luck, default 50) all clamped `0..100`; `money` floored at `>= 0`.
+
+### Room Database (`MaishaDatabase` v28) & DataStore
+- **Entities:** `CharacterEntity` (`character_save` table, `slotId` 0..2), `AchievementEntity`, `ProceduralCacheEntity`.
+- **Save Resilience:** `SerializationUtils.json` configures `ignoreUnknownKeys = true`, `coerceInputValues = true`, `encodeDefaults = true`. `CharacterSaveMapper.safeDeserialize` falls back per-column to defaults on schema drift rather than failing the whole slot.
+- **Trimming Caps on Save:** `CharacterRepository` trims `ancestryHistory` (`AncestryHistoryCap`), `eventLog` (`EventLogCap`), and family milestones (`RelationshipMilestoneCap`) during `toEntity(...)`.
+- **Global Preferences (`SettingsRepository`):** `sound_enabled`, `haptics_enabled`, `language` (`en/sw/fr/pt/es/hi`), `has_completed_onboarding`, `seen_tip_ids`, `notifications_enabled`, `last_opened_timestamp`, `first_age_up_recorded`, `flag_emoji_fallback`, `earned_ribbon_ids`, `claimed_challenge_ids`, `dynasty_ad_free`, `dynasty_creator_pass`.
+- **Meta Retention (`MetaBonusRepository`):** `age_up_count` (triggers interstitial every 5 age-ups), `second_wind_stat` (+8 stat bonus on next new life after watching rewarded ad on death).
+
+> **CRITICAL PERSISTENCE BOUNDARY GOTCHA (Verified in `CharacterEntity.kt` & `CharacterSaveMapper.kt`):**
+> Currently, `CharacterEntity` **does NOT have columns** for `economicState`, `doubleLife`, `socialEcosystem`, or `finance` (`PersonalFinanceState`)! `CharacterSaveMapper.toSavedGame()` leaves those 4 fields at their Kotlin default values when loading from Room, even though they exist on `Character` and are mutated during live gameplay in `LifeViewModel`. If a task asks to persist credit scores, bankruptcy timers, double-life secrets, feuds/alliances, or country-instrument balances across app restarts, you MUST add JSON columns to `CharacterEntity`, a Room `Migration(28, 29)` in `DatabaseMigrations`, and wire them in `CharacterRepository.toEntity()` + `CharacterSaveMapper.toSavedGame()`.
+
+---
+
+## 8. The Master Simulation Loop (`GameEngine.kt`)
+
+### `GameEngine.ageUp(character, triggeredEventIds, achievementProgress, slotId)` Sequence
+1. **Guard:** If `!character.alive`, returns `AgeUpResult.NoEvent`.
+2. **Pre-Tick Setup:**
+   - Increments `age` (`previousAge -> nextAge`), `yearsInCurrentCountry`, cools down crime (`crimeEngine.coolDownYear`: `-20` heat, resets yearly crime/prison flags, `-15` inmate rivalry), resets career annual flags (`sideHustleDoneThisYear`, `workEffortThisYear`, `partTimeWorkedThisYear`, `energyRestedThisYear`), inserts `"── Age $nextAge"` header in `eventLog`.
+   - `applyAvatarVisualEvolution`: Graying + wrinkles at `60+`, 35% teen hairstyle change at child->teen, 12% male facial hair at `age >= 16`.
+   - `socialMediaEngine.resetYearlyFlags` + resets `lifestyle.socializedThisYear`.
+   - `relocationEngine.tickImmigrationYear` (ticks visa expiry / deportation risk).
+3. **Education & Career (SKIPPED if `incarceratedAtYearStart`):**
+   - `educationEngine.tickSchoolYear` (ages school roster, decays unmaintained classmate bonds, **cleans up stale roster/clubs/stress/hearings once out of school**).
+   - `educationEngine.enrollIfEligible` (auto-enrolls Primary age 6–12, Secondary age 14 if `kcpePassed == true`, skips if `expelled` or `droppedOutFrom != null`).
+   - `processEducationProgression`: `advanceGrade` (Primary/Secondary) or `advanceUniversityYear`.
+   - `careerEngine.finishStudentWorkYear` (residual part-time payout, clears role, recovers student energy).
+   - `processCareerProgression`: `careerEngine.workYear` + `tickCareerTrackYear`.
+   - `careerEngine.tickFameAndTalentYear`.
+   - If `previousAge == 17 && nextAge == 18`: `educationEngine.evaluateAge18Crossroads` (sets `reached_adulthood_crossroads` & `completedYouthChapter`, lifts curfew to `24`).
+4. **Finance (`processFinanceProgression` — exact sub-step order):**
+   - `applyEconomicShift` -> `applyPortfolioMarketTick` -> `applySavingsInterest` -> `tickCountryInstrument` -> `unlockJuniorTrustAtAge18` -> `applyPension` -> `applyPetUpkeep` -> (if `assets.isNotEmpty()`: `applyUpkeep` -> `collectRent` -> `payMortgages` -> `degradeAssets`) -> `applyCostOfLiving` -> `tickStudentLoan` -> `tickCreditScoreAndCashFlow`.
+5. **Business, Politics & Culture Shock:**
+   - `businessEngine.processBusinessYear`
+   - `politicsEngine.tickGovernance` (returns optional `impeachmentEvent`)
+   - `applyCultureShockPenalty` (`-10` happiness during first 3 years after relocating abroad)
+6. **Relationships, Pets, Health & Prison:**
+   - `relationshipEngine.tickFamilyYear` (ages family, autonomous events like young-adult child starting career, decay notices) -> `tickPetsYear` -> `applySpouseRelationshipEffect(netWorth)`
+   - `healthEngine.processHealthProgression` (drains untreated conditions + increments `yearsUntreated`, rolls new illnesses) -> `applyAvatarHealthVisuals` (auto-equips glasses if untreated Poor Eyesight)
+   - If not incarcerated: `relationshipEngine.generateFriendshipOpportunity`
+   - If incarcerated: `crimeEngine.serveYear`
+7. **Event Resolution Priority Gate (first match wins):**
+   - If `governanceTick.impeachmentEvent != null` -> impeachment event
+   - Else if incarcerated -> `rollEvents` (only `requires_incarcerated` events pass `EventRepository`)
+   - Else priority cascade:
+     1. `resolveStatPressureEvent` (`health < 30`, `happiness < 30`, `smarts >= 85` in Secondary, `looks >= 85` at `age >= 16`)
+     2. `resolveCareerEvent` (Downsizing -> Firing -> Promotion -> Job Flavor -> Office Politics)
+     3. `resolveNewsEvent` (Space/Wanted news headlines)
+     4. `resolveFameEvent` (Paparazzi / Endorsements)
+     5. `resolveExpulsionHearingEvent` (when `detentionCountThisYear` hits threshold)
+     6. `resolveGraduationCareerEvent` (University grad track offer)
+     7. `resolveUniversityEnrollmentEvent`
+     8. `resolveExamEvent` (refreshes schedule + builds exam prompt)
+     9. Fallback `rollEvents`: `50%` = 0 events, `35%` = 1 event, `15%` = 2 events (may include `relocationEngine` offer + weighted random JSON events from `EventRepository`).
+8. **Depth Systems (`applyGamifyDepthSystems`):**
+   - Resets `skillShowcaseDoneThisYear`, calls `socialMediaEngine.syncFameTier`, `bucketListEngine.evaluate`, `milestoneEngine.checkNewUnlocks` & `applyUnlocks`, `doubleLifeEngine.ageUpDoubleLife`, `socialEcosystemEngine.ageUpSocialEcosystem`.
+9. **Mortality & Achievements (`finalizeYear`):**
+   - Runs `mortalityEngine.checkDeath` **last**. If `Died`, marks dead with `::DEATH:<CAUSE>::<flavor>` in `eventLog` and drops pending age-up event to `NoEvent`.
+   - If still `alive`, runs `achievementEngine.checkAchievements`.
+10. **Retention Nudges (`scheduleNotificationNudges`):** Schedules WorkManager `ContextualNudgeWorker` (4h delay for `yearsUntreated >= 2`, 6h delay for unresolved `LifeEvent`).
+
+---
+
+## 9. Detailed Gameplay Systems & Domain Engines
+
+### A. Character Creation & Scenarios (`CharacterCreationViewModel`, `LifeArchetypeEngine`)
+- **5 `StartingStatArchetype`s:** `BALANCED` (75/75/75/75), `PRODIGY` (70/70/95/65), `ATHLETE` (95/80/60/80), `CHARMER` (70/85/65/95), `HUSTLER` (75/75/85/80), or Custom slider allocation. (`money=0, karma=50` fixed unless scenario modifies).
+- **5 `ScenarioPreset`s (`LifeArchetypeEngine.applyScenarioPreset`):** `CLASSIC_BALANCED`, `ORPHAN_FROM_SCRATCH` (empty family + modest starting cash), `POLITICAL_DYNASTY` (`PROSPEROUS_DYNASTY` heritage + Junior Trust balance), `HARDCORE_ECONOMY` (starts in `EconomicClimate.RECESSION`), `UNDERWORLD_HUSTLE`.
+- **Second Wind Bonus:** If watched rewarded ad after prior death, next created character receives `+8` to a random stat (`health`, `happiness`, `smarts`, or `looks`).
+
+### B. Youth, Education, Clubs, University & Night School (`EducationEngine`)
+- **Childhood Aptitudes (ages 4–10):** 5 tracks (`ATHLETICS`, `ARTS_MUSIC`, `TECH_TINKERING`, `ACADEMICS`, `STREET_HUSTLE`) with `aptitudeScore` (`0..100`) boosting club ranks, scholarships, and career alignment.
+- **Middle/High School Cliques (ages 11–17):** `NERDS`, `JOCKS`, `REBELS`, `POPULARS`, `OUTCASTS` with `cliqueStanding` (`0..100`), mingling, secret notes, and clique-gated events (`requires_clique_<name>`).
+- **Parental Trust & Curfews (ages 12–17):** Default curfew `21` (9 PM), trust `80`. Trust `>= 70` can extend curfew up to `23` (11 PM). Sneaking out risks `caughtSneakingOut` (-25 trust, curfew cut to 20 / 8 PM).
+- **School Life & Roster:** `schoolPeople` (`CLASSMATE`, `BEST_CLASSMATE`, `BULLY`, `TEACHER`, `CRUSH`) lives on `EducationState`, **never** in `Character.family`. Limit: 1 academic + 1 social `SchoolActivity` per year. Misbehavior adds detentions -> expulsion hearing at 3 strikes (2 on probation) with `MERCY` / `DEFIANT` / `TRANSFER`.
+- **School Clubs (ages 12–17):** `DEBATE`, `FOOTBALL`, `DRAMA`, `CODING`, `MUSIC`. Ranks `MEMBER` -> `OFFICER` (skill 40) -> `CAPTAIN` (skill 70). Letter jacket at skill 55; leadership actions (`leadClubStrategy`, `mentorClubJunior`), fundraisers, rivalry challenges.
+- **Exams:** Primary exit exam at age 13 (`kcpePassed` gates Secondary enrollment at 14) and Secondary exit exam at age 17 (`kcseGrade` gates University via points threshold `>= 7` / C+). Supports `STUDY_HARD`, `STUDY_NORMAL`, `CRAM`, `CHEAT` (catch risks & expulsion).
+- **University (7 `UniversityMajor`s):** `COMPUTER_SCIENCE` (4y->SOFTWARE), `LAW` (4y->LEGAL), `MEDICINE` (5y->MEDICAL), `BUSINESS` (3y->CORPORATE), `COMMUNICATIONS` (3y->ENTERTAINMENT), `ENGINEERING` (4y->SOFTWARE), `NURSING` (4y->MEDICAL). Funding: `CASH`, `LOAN`, `SCHOLARSHIP`. International students pay `3.5x` tuition. Campus work-study, internships, mixers, professor office hours, all-nighters, rivalry pranks. Honors (`CUM_LAUDE`..`FIRST_CLASS`) trigger post-grad `CareerTrack` offers.
+- **Adult Night School & Trade Academy:**
+  - `earnAdultSecondaryDiploma` (age `19+`, Kenya base fee `18,000`): Clears `droppedOutFrom` and grants secondary diploma (`kcseGrade = "B"`).
+  - `earnTradeCertificate` (age `18+`): 5 accredited `TradeCertificate`s (`AUTOMOTIVE_TECH`, `ELECTRICAL_SYSTEMS`, `CULINARY_ARTS`, `IT_CLOUD_BOOTCAMP`, `CONSTRUCTION_FOREMAN`) unlocking specialist jobs (`+8%` pay), max 1 adult program per year (`nightSchoolAttendedThisYear`).
+
+### C. Careers, Workplace Politics, Licenses & Talent (`CareerEngine`, `SocialMediaEngine`)
+- **Job Eligibility & Market (`JobPool`):** Local + universal jobs + sponsored foreign work-visa jobs (`id@CC` for degree roles). Requires `age >= 18` (or `MIN_MILITARY_AGE = 18` for military, bypassing school), optional `hasDrivingLicense`, `minFollowers`, `skillBypass`, `CareerLicense`, or `TradeCertificate`.
+- **Job Interview & Ladders:** Applying opens a 2-question `JobInterviewSession` (`CareerEngine.INTERVIEW_*` questions + smarts/happiness/criminal record bonus; score >= 35 hires). Jobs climb 5-rung `JobLadder` titles across families (`SOFTWARE`, `MEDICAL`, `LEGAL`, `CORPORATE`, `EDUCATION`, `MEDIA`, `SERVICE`, `MILITARY`, `GENERAL`).
+- **Workplace Roster & PIPs:** `workplaceRoster` has Supervisor (`strictness`, `competence`) + Coworkers (`interactedThisYear` anti-farming). Actions: `SCHMOOZE`, `ASK_RAISE`, `ASK_PROMOTION`, `COLLABORATE`, `PRANK` (35% backfire), `REPORT_HR`, `OFFICE_ROMANCE`, `MENTOR_REQUEST`, `PITCH_PROJECT`. Low performance triggers PIPs (`onPip`), recoverable via `workPipDeliverable` or `rebutPipWithHR`.
+- **Professional Licenses (age `21+`):** 5 `CareerLicense`s (`MEDICAL_BOARD`, `BAR_EXAM`, `ENGINEERING_CHARTER`, `FLIGHT_COMMERCIAL`, `EXECUTIVE_MBA`) unlocking premier 1.85M–2.4M base salary jobs.
+- **Student Part-Time & Side Hustles:** 6 `PartTimeJob`s (age `16+`) consume `energyLevel` (`0..100`, recovers `+40/yr` or `+28` via `restToRecoverEnergy`). Side hustles unlock at age `14+`.
+- **Creator Economy (`SocialMediaEngine`):** Age-gated account creation; 5 `FameTier`s (`UNKNOWN`, `LOCAL` 1k, `REGIONAL` 10k, `NATIONAL` 100k, `GLOBAL` 1M); Verified at threshold; `reputation` >= 85 + 1k followers grants Organic Momentum (`+5%/yr`); `creatorBurnout` >= 80 penalizes growth/happiness. Actions: Post, Brand Sponsorship, Collaborations, Digital Detox (`-35` burnout), Monetize Ads (`100k+`), Drama PR.
+- **Career Tracks & Talent (`CareerTrack`):** `ENTERTAINMENT`, `PRO_SPORTS`, `MEDICAL`, `LEGAL`, `SOFTWARE`, `CORPORATE` (`trackLevel 0..3`, `athleticism`, `musicalTalent`, `fame`, endorsements, paparazzi).
+
+### D. Entrepreneurship & Politics (`BusinessEngine`, `PoliticsEngine`)
+- **Startups (`BusinessEngine`):** Max 3 active businesses; 5 `CompanyStage`s (`BOOTSTRAP`, `SEED`, `GROWTH`, `EXPANSION`, `ENTERPRISE`). Climate-aware `calculateAnnualBurn` (higher during `INFLATION_SURGE`). Founder actions (1/yr per company): `launchProductService`, `scaleExpand`, `pivotBusiness`, `raiseCapital` (-15% equity dilution if >= 25%), `sellBusiness`, `liquidateBusiness`, and **`hireFamilyMember`** (boosts morale, quality, headcount, and family bond!).
+- **Politics (`PoliticsEngine`):** Citizens with clean record meeting smarts/net-worth thresholds run for `MAYOR`, `GOVERNOR`, or `PRESIDENT` with a `CampaignAgenda` (`INFRASTRUCTURE`, `EDUCATION`, `HEALTHCARE`, `TAX_RELIEF`, `ANTI_CORRUPTION`). Campaign loop: Rally, Fundraise, Election Day (`>= 50%` vote share wins 4-year term). In office: State Addresses, Signature Reforms, `TaxPolicyType` (`TAX_CUTS` / `WEALTH_TAX`), Scandal response (conflict-of-interest heat spikes if holding business + `TAX_CUTS` or active `DoubleLife` secret!), and Impeachment risk if approval `< 35%` or high scandal.
+
+### E. Personal Finance, Credit, Mortgages, Country Vehicles & Store (`FinanceEngine`, `BillingManager`)
+- **Credit Score (`300..850`, default `650`):** Drives `CreditRatingTier` (`EXCELLENT` 750+, `GOOD` 670+, `FAIR` 580+, `POOR` < 580), mortgage eligibility (`>= 500`), down-payment floor (10%/20%/25%/40%), APR (5.5%–12.0%, discounted up to `-0.5%` for `PILLAR_OF_SOCIETY`), and revolving credit line limit.
+- **Revolving Credit Line & Bankruptcy:** Adults can `drawCreditLine` and `repayCreditLine`; unpaid balances compound APR annually and auto-draft 15% minimum service (`-20` credit on shortfall). `declareBankruptcy` clears unsecured credit line & mobile overdraft, liquidates vehicles (keeps primary home!), resets credit score to `340`, and sets `yearsSinceBankruptcy = 0` (clears after 5 years).
+- **4-State Macro Cycle (`EconomicClimate`):** `BOOM`, `STEADY`, `INFLATION_SURGE`, `RECESSION` (custom `EconomicClimateSerializer` maps legacy `NEUTRAL` -> `STEADY`, `BUST` -> `RECESSION`). Modifies asset values, upkeep (`1.35x` in inflation), rental yields, savings interest, and layoff rates.
+- **Multi-Asset Portfolio & Savings:** `PortfolioAllocation` (`indexEtfPercent`, `equitiesPercent`, `bondsPercent`, `venturePercent`, must sum to 100%) + `PortfolioStrategy` (`CONSERVATIVE`, `BALANCED`, `AGGRESSIVE`) + 8-year `portfolioReturnHistory` + 4% bond coupon yield in `AnnualCashFlow`. Minors (0–17) use `juniorTrustBalance`, unlocking automatically at age 18.
+- **Real Estate, Rentals & Servicing:** 30-year fixed mortgages (`prepayMortgagePrincipal` adds `+15` credit, `+25` full payoff), rental leasing (`rentOutProperty`/`evictTenant`), home renovations (0–3 levels), preventative `serviceAsset` (grants annual immunity to wear & critical failures). Net worth deducts mortgage balances!
+- **15 Country Financial Instruments & Overdrafts:** `CountryCatalog.financeProfileFor(code)` defines each country's local savings/investment vehicle (e.g., KE `SACCO / Chama` + mobile overdraft limit, NG `T-Bills`, ZA `Stokvel`, EG `Shahadat El-Estesmar`, US `401(k)/Roth IRA`, CA `TFSA/RRSP`, GB `ISA`, FR `Livret A`, DE `Festgeld`, IN `PPF`, JP `NISA`, PH `Pag-IBIG MP2`, ID `Deposito & Arisan`, BR `Tesouro Selic`, MX `Cetes Directo`).
+- **Remittances & Relocation FX:** `EconomyScaler.convertCurrency` translates wealth across moves; expats can `remitMoneyHome` to strengthen family bond, happiness, and karma.
+- **Play Billing Store (`BillingManager`):** Consumables (`dynasty_cash_starter` 100k KE base, `dynasty_cash_fortune` 500k, `dynasty_cash_tycoon` 2.5M — scaled by `EconomyScaler` at redemption) and non-consumable unlocks (`unlock_ad_free`, `unlock_creator_pass`).
+
+### F. Relationships, Social Ecosystem & Double Life
+- **`RelationshipEngine`:** Generates parents/siblings (`FamilyGenerator`), mixed-heritage children when parent/partner countries differ, dating candidates (`DatingPool` + `DatingMatchSheet`), progression (`CASUAL` -> `EXCLUSIVE` -> `ENGAGED` -> `MARRIED`), 3 wedding venue tiers, prenups (acceptance driven by partner `crazy` & `karma`), adoption, autonomous NPC career/life ticks, pet care/mortality, and **`interactedTypesThisYear` anti-farming guard**.
+- **`SocialEcosystemEngine`:** 5 `CommunityStandingTier`s (`PILLAR_OF_SOCIETY` 80+..`NOTORIOUS_PARIAH` <25) granting up to `+15%` hiring bonus & `-0.5%` mortgage APR; `FamilyHeritageTag`s; `FamilyFeud` (`OFFER_OLIVE_BRANCH`, `ESCALATE_FEUD`, `LEGAL_INJUNCTION`; intensity >= 30 inherited by heirs); `FamilyAlliance` benefactor favors (`CAREER_RECOMMENDATION`, `FINANCIAL_BACKING`, `COMMUNITY_DEFENSE`); rival reconciliation.
+- **`DoubleLifeEngine`:** 5 `SecretIdentityType`s (`UNDERCOVER_SYNDICATE`, `SECRET_ROMANCE`, `HIDDEN_CREATOR`, `SHADOW_OPERATOR`, `BLACKMAIL_VAULT`). Manage `exposureRisk`, `suspicionLevel`, `alibiStrength` via `plantAlibi`, `scrubTracks`, `exploitSecret`, `comeClean`; handle `SecretConfrontation` (`DOUBLE_DOWN`, `BRIBE_SILENCE`, `CUT_TIES_VANISH`, `CONFESS_FALLOUT`).
+
+### G. Crime, Courtroom, Prison & Interactive Mini-Challenges (`CrimeEngine`, `MiniChallengeEngine`)
+- **Police Heat & Heists:** `heatLevel` (`0..100`) decays `-20/yr` or via `layLow` (`-35`) / `bribeInformant` (`-60`). Street crimes (`PICKPOCKET`, `SHOPLIFT`, `FRAUD`, min age 14 in engine / 16 in UI) and 9 `CrimeTarget`s (`BURGLARY_*`, `GTA_*`, `HEIST_*` 18+) support advance `caseTarget` (`+20%` odds, `+5` heat).
+- **Bail & Trial (`ArrestTrialDialog`):** When `awaitingTrial`, `postBail` lowers heat (`-20`) & adds `+8%` acquittal odds (blocked at `heatLevel >= 95`). Pick 3 `LawyerTier`s (`PUBLIC_DEFENDER`, `AVERAGE`, `EXPENSIVE`) x 4 `TrialDefenseStrategy` options (`PLEAD_NOT_GUILTY`, `CHALLENGE_EVIDENCE`, `PLEA_BARGAIN` halving sentence exposure, `CHARACTER_APPEAL`).
+- **Prison Yard:** `PrisonActivity`: `WORK_DETAIL`, `LIBRARY`, `EXERCISE`, `GOOD_BEHAVIOR`, `PRISON_YARD_GANG` (`YARD_SYNDICATE`, `LIFER_CREW`, `BLOCK_BROTHERHOOD`), `PAROLE_HEARING_APPEAL` (>= 33% served, 0 infractions), `PRISON_ESCAPE_ATTEMPT`.
+- **4 Interactive Mini-Challenges (`MiniChallengeEngine`):**
+  1. `ExamFocusChallenge`: Timed 4-option age-appropriate trivia/logic question + tactic (`ANALYTICAL_PRECISION`, `INSTINCTIVE_SPEED`, `HIGH_STAKES_SHORTCUT`).
+  2. `CrimePushLuckSession`: Up to 3 escalating rounds choosing `CASH_OUT` vs `PUSH_LUCK`.
+  3. `NegotiationChallenge`: Salary raise/promotion/prenup/bully/expulsion pitch tactic + ask % slider.
+  4. `PrisonBreakSession`: Turn-based **4x4 tactical grid** (`(3,0)` start to `(0,3)` exit) dodging patrolling `PrisonBreakGuard`s and walls; escaping clears incarceration and sets `heatLevel = 90`.
+
+### H. Routine Dilemmas, Health, Leisure, Relocation, Mortality & Legacy
+- **`RoutineDilemmaEngine`:** Bite-sized snap decisions in 4 `RoutineCategory` types (`COMMUTE`, `WORK_STUDY`, `WEEKEND_SPLURGE`, `FAMILY_DINNER`) interpolated with `{transportMode}` / `{moneyApp}` and country-scaled stakes.
+- **`HealthEngine`:** Strictly shields infants **age 0–2** (`0` cost, `95%` cure rate, zero illness onset `< 3`). Acute + chronic conditions (`Type 2 diabetes`, `Hypertension`, `Asthma`, `Arthritis`) drain health yearly and increment `yearsUntreated`. 4 `CareTier`s: `PUBLIC_CLINIC`, `PRIVATE_HOSPITAL` (`{privateHospital}`), `ALTERNATIVE_MEDICINE` (+Happiness/+Karma), `MENTAL_WELLNESS`. 4 annual subscriptions: `GYM`, `DIET`, `THERAPIST`, `HEALTH_INSURANCE`.
+- **`LeisureEngine` & `RelocationEngine`:** 4 leisure boards (including asset-gated `YACHT_DAY` & `PRIVATE_JET_TRIP`). `RelocationEngine` handles driving tests (age 18+), visa renewals, 5-year naturalization for dual citizenship, and PPP emigration across 15 countries.
+- **`MortalityEngine`, `LifeArchetypeEngine` & `LegacyEngine`:**
+  - Death rolls in order: `ACCIDENT` -> `HEALTH_FAILURE` (< critical health) -> `ILLNESS` (< low health) -> `CHRONIC` (untreated severity >= 2 & `yearsUntreated >= 3`) -> `OLD_AGE`. High karma (`> 80`) grants a Karma Miracle survival chance.
+  - Evaluates 9 `LifeRibbon`s (`LOADED`, `FAME_ICON`, `CUNNING`, `SCANDALOUS`, `SAINT`, `ACADEMIC`, `FAMILY_ANCHOR`, `WORKAHOLIC`, `MEDIOCRE`), 9-era Dynamic Chapter Titles (`0..2` through `66+`), Evocative Epitaphs, Legacy Stamps, and Monument Highlights.
+  - `LegacyEngine` validates custom 100% wills (with disinherited adult heir `-12` bond + `GRUDGE` milestone above net worth threshold), previews `HeirCandidatePreview` shares, and carries forward heirlooms, **family businesses**, `ancestryHistory`, heritage/feuds/alliances, and a `90%`-scaled credit baseline (min `620`, clamped `580..780`).
+- **Progression (`YearQuestEngine`, `WeeklyChallengeEngine`, `BucketListEngine`, `AchievementEngine`):**
+  - 30 `YearQuestKind` annual goals, 8 rotating 7-day `WeeklyChallenge`s (claim persisted in `SettingsRepository`), 3-slot `BucketGoal` commitments, and 43 global `Achievement`s.
+
+---
+
+## 10. Narrative Events & Localization Pipeline
+
+### Event Engine (`EventRepository.kt`, 19 Packs, 613 Events)
+All packs live in `app/src/main/assets/data/events/` and are explicitly loaded in `EventRepository.loadAllFromAssets`:
+`starter_events.json` (28), `education_events.json` (35), `school_life_events.json` (24), `career_events.json` (45), `wave4_workplace_events.json` (8), `wave4_side_hustle_events.json` (7), `wave4_hobbies_events.json` (7), `relationship_events.json` (47), `wave4_love_sex_events.json` (7), `wave4_children_events.json` (8), `finance_events.json` (51), `crime_events.json` (22), `wave4_crime_events.json` (7), `midlife_events.json` (25), `general_events.json` (146), `holiday_events.json` (19), `wave3_events.json` (15), `narrative_arcs_events.json` (67), `wildcard_twists_events.json` (45).
+
+- **Age Index:** Pre-indexed `Array<List<LifeEvent>>` up to `maxOf(maxAge, 120)`.
+- **Karma Weighting:** `karma > 80` multiplies `positive` weight by `1.5x` (`negative` `0.65x`); `karma < 20` flips it.
+- **Supported Gate Tags:**
+  - Lifecycle/System exclusions: `one_time`, `exam_system`, `career_system`, `relocation_system`, `politics_system`
+  - Storyline chaining: `requires_event_<id>`, `conflicts_with_event_<id>`, `requires_flag_<flag>`, `conflicts_with_flag_<flag>`, `requires_aptitude_<apt>`, `requires_clique_<clique>`
+  - State gates: `education`, `requires_job`, `requires_military`, `requires_vehicle`, `requires_business`, `requires_office`, `requires_social_media`, `requires_skill_<TYPE>_<LEVEL>`, `requires_incarcerated`, `holiday` (3-yr cooldown)
+  - Finance gates: `finance` (net assets or >= 50k threshold), `requires_rental`, `requires_portfolio`
+  - Relationship gates: `relationship`, `requires_spouse`, `requires_married`, `requires_child`, `requires_parent`, `requires_child_school_age` (5–7), `requires_child_toddler`, `requires_child_primary`, `requires_child_teen`, `requires_single`, `requires_friend`, `requires_best_friend`, `requires_enemy`, `requires_pet`, `requires_mixed_heritage`, `requires_mixed_heritage_child`
+  - Relocation gates: `requires_relocation`, `requires_expat`, `requires_non_citizen`, plus `restrictedToCountry`
+  - Effort & Tone tags: `study_effort`, `work_effort`, `positive`, `negative`
+
+### Country Flavor Placeholders (`FlavorInterpolator.kt`)
+Always use placeholders instead of hardcoding national terms in universal events:
+`{transportMode}`, `{moneyApp}`, `{primaryExam}`, `{secondaryExam}`, `{greeting}`, `{holidayName}`, `{holidayDescription}`.
+
+### UI Localization (6 Languages)
+`LocaleManager` supports `en` (`values`), `sw` (`values-sw`), `fr` (`values-fr`), `pt` (`values-pt`), `es` (`values-es`), `hi` (`values-hi`). All user-visible UI strings must go into `app/src/main/res/values/strings.xml` first.
+
+---
+
+## 11. Platform Services, Audio/Haptics, Ads & Notifications
+
+- **Unity Ads (`ads/`):** `AdManager` wraps Unity Ads `4.21.0` (`GAME_ID = "6237472"`, placements `Interstitial_Android`, `Rewarded_Android`, `Banner_Android`). `AdFrequencyController` shows interstitials every **5 age-ups** (`INTERSTITIAL_EVERY_N_AGE_UPS = 5`). `AdaptiveBannerAd` shows banners on `LifeSummaryScreen`. Both interstitials and banners are suppressed when `SettingsRepository.isAdFree` is true; Rewarded "Second Wind" (`SessionAdTracker`, once per session) remains opt-in.
+- **Google Play Billing (`billing/`):** `BillingManager` uses `billing-ktx 8.0.0` with auto-reconnection and `onResume` purchase recovery.
+- **Google Play Games v2 (`PlayGamesService`):** Cloud saves via `SnapshotsClient` and global leaderboards (placeholder IDs in `LeaderboardIds.kt`).
+- **Audio & Haptics (`FeedbackManager`):** Uses `SoundPool` (maxStreams=6, `USAGE_GAME`) playing 8 pre-rendered WAV files in `res/raw/` (`achievement_unlock`, `age_up`, `button_tap`, `death`, `event_negative`, `event_positive`, `money_gain`, `purchase`) + 4 `HapticType`s (`LIGHT_TAP`, `SUCCESS`, `WARNING`, `ERROR`) via `VibrationEffect`.
+- **Notifications (`notifications/`):** WorkManager `DailyReminderWorker` + `ContextualNudgeWorker` (`UNTREATED_CONDITION` after 4h, `PENDING_LIFE_DECISION` after 6h), respecting Android 13+ `POST_NOTIFICATIONS`.
+
+---
+
+## 12. Maisha Standing Rules & Strict Engineering Gotchas
+
+Always apply these standing rules on every task in this repository:
+
+### Session & Architecture Rules
+- **Read First in Every Session:** `CLAUDE.md`, `docs/GEMINI.md`, `docs/GAME_OVERVIEW.md`, `docs/EVENTS_SYSTEM.md`. If docs and code disagree, **the code is the truth** — report the mismatch and update the docs.
+1. **Pure Kotlin Domain Engines:** `app/src/main/java/com/maisha/game/domain/` must stay pure Kotlin: zero `android.*`, Compose, or Room imports.
+2. **StateFlow-Only UI:** UI reads `StateFlow` from `@HiltViewModel` ViewModels only. Composables never mutate engine models directly.
+3. **Strings & Localization:** All user-facing text goes in `app/src/main/res/values/strings.xml` (no hardcoded strings). At the end of each task, list new string keys so translations can be backfilled. **Do not** run `scripts/backfill_translations.py` unless explicitly asked.
+4. **Country Neutrality:** Never default to Kenya (`"XX"` uses US-scale `0.25` neutral multiplier in `EconomyScaler` and generic flavor in `CountryCatalog`). Use `CountryCatalog`, `EconomyScaler`, and `{placeholders}`. Use `restrictedToCountry` only for genuinely local content, always with a `_world` fallback twin.
+5. **Persistence Safety:** New `Character` fields need serialization-safe defaults and a Room `Migration` in `DatabaseMigrations` if they require columns. Never break existing saves.
+   - *Current Persistence Caveat (verified in `CharacterEntity` / `CharacterSaveMapper`):* `economicState`, `doubleLife`, `socialEcosystem`, and `finance` (`PersonalFinanceState`) currently have no columns in `CharacterEntity` and reload with Kotlin defaults across app restarts.
+6. **Event Registration Gate:** New event JSON files must be registered in both `EventRepository.loadAllFromAssets` AND `GlobalContentCoverageTest.eventAssetPaths`.
+
+### UI & Performance Rules
+7. **Color.kt Naming Trap (until Prompt 2):** Do not trust variable names in `Color.kt` (`ObsidianBg` = `#F6F8FB` light alabaster, `SlateNavyCard` = `#FFFFFF`, `OffWhitePrimary` = `#0F172A` dark ink). Always read the hex values.
+8. **No `LazyColumn` Inside `ModalBottomSheet`:** Without a bounded height, `LazyColumn` triggers fatal infinite height constraint crashes inside bottom sheets (`ActionCategorySheet`). Use `Column` + `verticalScroll(rememberScrollState())`.
+9. **No Emoji in UI Chrome:** Use `AppIcons`, `MaishaIcon`, or `CountryFlag` instead of raw Unicode emoji strings.
+10. **Stage & Incarceration Gating:** Respect life-stage and prison visibility rules (`SchoolPerson` lives on `education.schoolPeople`, never `Character.family`). Run `StageGatingUiTest` before and after touching tab or card visibility.
+11. **Accessibility & Responsive Constraints:** Every screen must work at `360dp` width, font scale `1.3`, in light and dark theme, and with text `40%` longer than English, with minimum `48dp` touch targets.
+    - *Current Codebase Note:* `Theme.kt` currently passes `isDark = false` to `rememberDynamicColorScheme` and light system bars; dark-theme parity requires explicit `isSystemInDarkTheme()` / dark scheme support.
+12. **Entry-Level Android 13 Performance Target (e.g. itel A665L):** Zero object allocations inside `DrawScope` hot paths, no unbounded blur, and prefer animating `transform` (`graphicsLayer`) and `alpha`.
+    - *Current Codebase Note:* `LifeScreen.kt` currently applies `Modifier.blur(16.dp)` on the `Scaffold` when `eventActive == true`; treat this as legacy tech debt to avoid repeating or replace when refactoring.
+
+### Process & Delivery Rules
+13. **Extend Before Creating:** Read existing code first. Extend existing engines and components rather than building parallel systems. Keep diffs focused; do not touch unrelated files.
+14. **Zero Stubs or Dead Controls:** No `TODO`s, stubs, lorem ipsum, or unwired buttons. Every control connects to real behavior.
+15. **Mandatory Verification:** Verify every change with `.\gradlew.bat assembleDebug` and `.\gradlew.bat testDebugUnitTest`. Fix failures. Never delete or weaken a test; if behavior changed intentionally, update the test and explain why.
+16. **Visual Self-Review:** For UI work, render and inspect the result (using the screenshot harness once added in Prompt 3) and fix visible flaws before finishing.
+17. **Git Workflow:** After every prompt, commit and push to `https://github.com/Dr-Rank1/Life-simulator`.
+18. **Privacy & Play Data Safety:** Anything adding an SDK, permission, network call, or data collection must also update `docs/PRIVACY_POLICY.md` and flag the Google Play Data Safety impact.
+19. **Ambiguity Handling:** If something is ambiguous, make the smallest reasonable assumption, state it, and continue. Stop and ask only before irreversible actions (deleting features or data).
+20. **Task Closeout Checklist:** Finish every task with: **files changed**, **how to verify by hand**, **new string keys**, and **known gaps**. Update `CLAUDE.md`, `docs/GEMINI.md`, and `docs/` wherever behavior changed.
+
+---
+
+## 13. Test Suite Overview (`app/src/test/java/com/maisha/game/`)
+
+82 test files protect domain invariants, serialization backwards-compatibility, content integrity, performance, and UI stage gating:
+- **Core Fixtures:** `domain/TestFixtures.kt` provides `character(...)`, `person(...)`, and `gameEngine(...)` builders.
+- **Content & Localization Gates:** `data/GlobalContentCoverageTest.kt` (checks >= 40 names/gender per country, flavor coverage, unique event IDs, age bounds, placeholder resolution for all 15 nations, `"XX"` neutrality), `data/FlavorInterpolatorTest.kt`, `data/CountryCatalogContentTest.kt`, `data/JobPoolTest.kt`, `data/NamePoolTest.kt`.
+- **Expansion & Regression Suites:** `domain/GameExpansionFeaturesTest.kt`, `domain/EngineEdgeCaseAndSerializationTest.kt`, `data/local/CharacterRepositoryCorruptionTest.kt`, `domain/MemorySoakTest.kt`, `domain/PerformanceBenchmarkTest.kt`.
+- **UI & Robolectric Tests:** `ui/StageGatingUiTest.kt` (Compose UI assertions across toddler, student, adult dropout, retired, and incarcerated states), `ui/avatar/*Test.kt`, `ui/components/*Test.kt`, `ads/UnityAdsConfigTest.kt`, `feedback/FeedbackManagerTest.kt`.

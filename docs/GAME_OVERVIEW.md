@@ -1,8 +1,8 @@
 # Maisha — Master Game Overview & Design Specification
 
-> **Document Type:** Master Game Design & Technical Systems Overview  
+> **Document Type:** Master Game Design & Technical Systems Overview (See [`CLAUDE.md`](../CLAUDE.md) for full developer/AI implementation details)  
 > **Package:** `com.maisha.game`  
-> **Platform:** Android (minSdk 26, targetSdk 35)  
+> **Platform:** Android (`minSdk 26`, `targetSdk 36`, `compileSdk 36`)  
 > **Primary Audience:** Game designers, developers, AI agents, and contributors.
 
 ---
@@ -169,7 +169,8 @@ com.maisha.game.domain/
   - **Student Loans & Estate Planning:** Progressive repayments tied to wages, and full will customization across spouse, equal child split, or charities.
   - **15 Country-Authentic Financial Instruments:** Deep localized financial products across all 15 countries with authentic names, yield rates, risk ratings, and minimum deposits: Kenya (SACCO Dividends & Safaricom mobile overdraft buffer protecting health/happiness from living cost shortfalls), Nigeria (FGN Treasury Bills), South Africa (Stokvel Mutual Society), Egypt (High-Yield CD), USA (401(k) / Roth IRA), Canada (TFSA / RRSP), UK (Stocks & Shares ISA), France (Livret A Regulated Savings), Germany (Festgeld Term Deposit), India (Public Provident Fund PPF), Japan (NISA Tax-Free Account), Philippines (Pag-IBIG MP2), Indonesia (Deposito Berjangka / Arisan), Brazil (Tesouro Direto / Selic), and Mexico (Cetes Directo).
   - **Relocation FX & International Remittances:** Cross-border relocation through `RelocationEngine` converts liquid, savings, and trust funds via `EconomyScaler.convertCurrency` PPP ratios, liquidates local instruments, and initializes a clean 600 credit baseline. Expatriate characters can send remittances back home via `RemittanceSheet` with real-time currency conversion, strengthening family relationships (+5 to +18), character Happiness, and Karma.
-  - **Google Play Billing Store (`DynastyVaultStoreSheet`):** Injected `@Singleton BillingManager` with `billing-ktx` 8.0.0, auto-reconnection, `onResume` purchase recovery, and full offline fallback. Sells country-scaled Dynasty Cash Vouchers (`dynasty_cash_starter`, `dynasty_cash_fortune`, `dynasty_cash_tycoon`) scaled at redemption via `EconomyScaler.scaleAmount`, and permanent unlocks (`unlock_ad_free` disabling Unity Ads interstitials and banners, `unlock_creator_pass` granting custom starting stats and perks).
+  - **Google Play Billing Store (`DynastyVaultStoreSheet`):** Injected `@Singleton BillingManager` with `billing-ktx` `8.0.0`, auto-reconnection, `onResume` purchase recovery, and full offline fallback. Sells country-scaled Dynasty Cash Vouchers (`dynasty_cash_starter`, `dynasty_cash_fortune`, `dynasty_cash_tycoon`) scaled at redemption via `EconomyScaler.scaleAmount`, and permanent unlocks (`unlock_ad_free` disabling Unity Ads interstitials and banners, `unlock_creator_pass` granting custom starting stats and perks).
+  - **Revolving Credit Line, Bankruptcy & Multi-Asset Portfolio:** Adults can draw/repay revolving personal credit (`drawCreditLine`/`repayCreditLine` with APR interest compounding and 15% auto-draft) or declare bankruptcy (`declareBankruptcy`, wiping unsecured credit & overdrafts, resetting credit to 340 for 5 years while preserving primary home). Portfolios support custom 4-sleeve `PortfolioAllocation` mixes (Index ETF, Equities, Bonds, Venture summing to 100%) with 8-year return history.
   - **Tactile Financial Dashboard (`AssetsScreen`):** `FinanceSummaryCard` at the top of the assets tab displaying Net Worth, Liquid Cash, Net Cash Flow (+/-), Credit Rating meter, and Economic Climate chip, backed by tactile bottom sheets: `CashFlowLedgerSheet` (itemized cash flow), `DebtLiabilitiesSheet` (debt payoffs), `CountryFinanceSheet` (localized deposits, withdrawals, yields, and overdrafts), `RemittanceSheet` (cross-border remittances), and `DynastyVaultStoreSheet` (in-app billing store).
 
 #### 5. `RelationshipEngine` & Character Interaction Ecosystem
@@ -388,36 +389,35 @@ Characters are defined by five core attributes clamped to integer ranges `[0, 10
 | **Karma** | Helping others, charity, honesty, complimenting | Crimes, cheating, pranking, insults, betrayals | Random event outcomes, near-death survivals, prenups |
 
 ### Expression & Avatar Resolution
-The procedural 2D portrait engine dynamically resolves expressions from live stats:
-- **`HAPPY`**: Happiness $\ge 70$, Health $\ge 40$.
-- **`NEUTRAL`**: Happiness $40–69$, Health $\ge 40$.
-- **`SAD` / `DEPRESSED`**: Happiness $< 40$.
-- **`SICK` / `INJURED`**: Health $< 35$.
-- **`STRESSED` / `BURNED_OUT`**: High work/study grind + Happiness $< 50$.
+`ExpressionResolver` dynamically resolves avatar expressions from live state and recent events:
+- **With recent `EventOutcome`:** Positive -> `HAPPY`; Negative (`isConflict`) -> `ANGRY`, (`severity >= 2`) -> `SAD`, else `SURPRISED`; Surprising -> `SURPRISED`.
+- **Baseline character state (`resolveExpression`):** `happiness <= 30` -> `SAD`, `happiness >= 70` -> `HAPPY`, `else` -> `NEUTRAL`.
+- **NPC baseline (`resolvePersonExpression`):** `relationshipLevel >= 65` -> `HAPPY`, `<= 35` -> `SAD`, `else` -> `NEUTRAL`.
+- **Age & Health Visuals:** `ProceduralAvatarPortrait` grays hair (`age >= 60`) and blocks facial hair / reading glasses for minors `< 14` (`GameEngine` grows male facial hair starting at age `16`); untreated Poor Eyesight auto-equips glasses.
 
 ---
 
 ## 5. 15-Country Matrix & Economy Scaling
 
-Maisha avoids the generic "one-size-fits-all" trap by grounding every country in authentic local data:
+Maisha avoids the generic "one-size-fits-all" trap by grounding every country in authentic local data (`CountryCatalog.kt` & `EconomyScaler.kt`, where `KE = 1.0` is the currency reference baseline and unknown `"XX"` falls back to `0.25` US-scale):
 
-| Country | Code | Currency | Transport Mode | Exam System | Banking / Money App | Holiday Flavor | Economy Factor |
+| Country | Code | Currency | Transport Mode | Exam System (Primary / Secondary) | Money App / Bank | Holiday Flavor | Economy Factor |
 |:---|:---:|:---:|:---|:---|:---|:---|:---:|
-| **Kenya** | `KE` | KSh | Matatu | KCPE / KCSE | M-Pesa | Jamhuri Day, Madaraka | 0.85 |
-| **Nigeria** | `NG` | ₦ | Danfo | WAEC / NECO | OPay / PalmPay | Independence Day | 0.80 |
-| **South Africa** | `ZA` | R | Minibus Taxi | Matric (NSC) | Capitec Bank App | Freedom Day, Heritage Day | 0.90 |
-| **Egypt** | `EG` | E£ | Microbus | Thanaweya Amma | InstaPay / Vodafone Cash | Revolution Day, Sham Ennessim | 0.80 |
-| **United States** | `US` | $ | Subway / Yellow Cab | SAT / ACT | Venmo / Cash App | Thanksgiving, 4th of July | 1.30 |
-| **Canada** | `CA` | CA$ | Streetcar / Transit Bus | Provincial Diplomas | Interac e-Transfer | Canada Day, Victoria Day | 1.25 |
-| **United Kingdom** | `GB` | £ | Double-decker Bus / Tube | GCSE / A-Levels | Monzo / Revolut | Guy Fawkes, Bank Holidays | 1.25 |
-| **France** | `FR` | € | Métro | Baccalauréat | Lydia | Bastille Day, Fête de la Musique | 1.20 |
-| **Germany** | `DE` | € | U-Bahn / S-Bahn | Abitur | N26 / Sparkasse App | Tag der Deutschen Einheit | 1.20 |
-| **India** | `IN` | ₹ | Auto Rickshaw | CBSE / ICSE Boards | UPI (PhonePe / GPay) | Diwali, Holi, Republic Day | 0.75 |
-| **Japan** | `JP` | ¥ | Shinkansen / Commuter Train | Kyotsu Test (Common Test) | PayPay | Golden Week, Obon | 1.25 |
-| **Philippines** | `PH` | ₱ | Jeepney / Tricycle | DepEd NAT | GCash / Maya | Independence Day, Rizal Day | 0.75 |
-| **Indonesia** | `ID` | Rp | Angkot / Ojek | UTBK / SNBT | GoPay / OVO | Hari Kemerdekaan | 0.75 |
-| **Brazil** | `BR` | R$ | Ônibus / Metrô | ENEM (Exame Nacional) | Pix (Nubank) | Carnaval, Dia da Independência | 0.85 |
-| **Mexico** | `MX` | MX$ | Colectivo / Metrobus | EXANI / CENEVAL | Coppel / BBVA México | Día de los Muertos, Grito | 0.85 |
+| **Kenya** | `KE` | KSh | matatu | KCPE / KCSE | M-Pesa | Jamhuri Day, Madaraka Day | `1.00` |
+| **Nigeria** | `NG` | ₦ | danfo | BECE / WAEC | OPay | Independence Day, Democracy Day | `0.95` |
+| **South Africa** | `ZA` | R | minibus taxi | Systemic Evaluation / NSC Matric | SnapScan | Heritage Day, Freedom Day | `0.18` |
+| **Egypt** | `EG` | E£ | metro | Thanaweya Amma Prep / Thanaweya Amma | Fawry | Revolution Day, Sinai Liberation Day | `0.35` |
+| **United States** | `US` | $ | school bus | State Assessment / SAT | Venmo | Thanksgiving, Independence Day | `0.25` |
+| **Canada** | `CA` | CA$ | school bus | Provincial Assessment / Diploma Exam | Interac | Canada Day, Thanksgiving | `0.28` |
+| **United Kingdom** | `GB` | £ | bus | GCSE / A-Levels | Monzo | Guy Fawkes Night, Remembrance Day | `0.22` |
+| **France** | `FR` | € | métro | Brevet / Baccalauréat | Lydia | Bastille Day, Labour Day | `0.21` |
+| **Germany** | `DE` | € | U-Bahn | Hauptschulabschluss / Abitur | Giropay | Unity Day, Labour Day | `0.23` |
+| **India** | `IN` | ₹ | auto-rickshaw | CBSE Class 10 / Class 12 Board | UPI | Diwali, Holi | `0.55` |
+| **Japan** | `JP` | ¥ | train | Junior High Entrance / Common Test | PayPay | Obon, New Year's Day | `0.85` |
+| **Philippines** | `PH` | ₱ | jeepney | NAT / NAT Grade 12 | GCash | Independence Day, Rizal Day | `0.45` |
+| **Indonesia** | `ID` | Rp | angkot | UN SMP / UN SMA | GoPay | Independence Day, Kartini Day | `1.10` |
+| **Brazil** | `BR` | R$ | ônibus | SAEB / ENEM | Pix | Carnival, Independence Day | `0.28` |
+| **Mexico** | `MX` | MX$ | metro | PLANEA / UNAM Entrance Exam | SPEI | Independence Day, Día de los Muertos | `0.22` |
 
 ---
 
@@ -450,33 +450,25 @@ To ensure continuous engagement between age-ups, Maisha provides layered short-t
 - Player-selected long-term life aspirations (e.g., climb Mt. Kilimanjaro, buy a private jet, visit every continent, marry a millionaire).
 
 ### 4. Achievements System (`AchievementEngine`)
-- 50+ tiered accomplishments with Google Play Games Services sync and local badge gallery.
+- **43+ Accomplishments & Badges:** Tiered accomplishments across Career, Education, Mischief, Family, Wealth, and Worldly categories with Google Play Games Services sync and local badge gallery (`AchievementCatalog`).
 
 ---
 
 ## 7. UI Architecture & Design Language
 
-Maisha has undergone a complete **Material 3 modernization**:
+Maisha features an **Another-Life-inspired Material 3 Daylight Simulator Aesthetic** (note: `Color.kt` maps legacy dark-mode variable names like `ObsidianBg = #F6F8FB`, `SlateNavyCard = #FFFFFF`, `OffWhitePrimary = #0F172A` to the light palette alongside `RoyalIndigo = #2563EB` and `EmeraldCash = #059669`):
 
-```
+```text
 ┌────────────────────────────────────────────────────────┐
-│                   Top App Status Bar                   │
+│ CompactTopHud (Avatar, Age, Chapter, Flag, Cash, Quests)│
 ├────────────────────────────────────────────────────────┤
-│ Hero Header:                                           │
-│  [76dp Procedural Avatar]  [Flag + Age Pill]           │
-│  [Cash: $15,400]           [Net Worth: $120,500]       │
-│  [Happiness: 85%] [Health: 92%] [Smarts: 78%] [Looks]  │
+│ AgeUpHudPillsRow (Pips, Net Cash Flow, Macro Climate)  │
+│ UnifiedYearAgendaStrip (Weekly / Quests / Bucket List) │
+│ Categorized Story Timeline (Age Headers + Badges)      │
 ├────────────────────────────────────────────────────────┤
-│ Connected Year Journal Timeline                        │
-│  • Age 18: Graduated High School with Honors           │
-│  • Age 18: Enrolled in CS at National University       │
-│  • Age 19: Started Corporate Internship                │
-│  • Age 20: Promoted to Junior Developer                │
-├────────────────────────────────────────────────────────┤
-│ [ 3D Tactile Age Up Button (Spring Physics & Haptic) ] │
-├────────────────────────────────────────────────────────┤
-│ Bottom Navigation / LeftNavRail (Responsive Layout)    │
-│  [ Life ] [ Actions ] [ Family ] [ Career ] [ Assets ] │
+│ Haze Glass Dock: DockedStatStrip + ActionDockWithCenterAge │
+│ [Career] [Assets]   [ + Age ]   [People] [Actions]     │
+│ (Switches to 5-tab LeftNavRail on screens >= 600dp)    │
 └────────────────────────────────────────────────────────┘
 ```
 
@@ -512,7 +504,9 @@ Maisha has undergone a complete **Material 3 modernization**:
 - **DataStore Preferences:** Stores app-level configuration (audio toggle, haptics intensity, language preference, onboarding status, contextual tooltips, weekly challenge claimed IDs).
 - **Google Play Games Services v2:** Cloud save snapshots (`SnapshotsClient`) and global leaderboards (Net Worth, Longest Life, Generations, Happiness).
 - **Unity Ads Wrappers:** Banners on life summary, interstitials on periodic age-ups, and rewarded videos for the "Second Wind" revive mechanic upon premature death. Interstitials and banners are bypassed when `isAdFree` is purchased.
-- **Google Play Billing v7 (`billing-ktx`):** Hilt `@Singleton BillingManager` with lifecycle-aware reconnection, pending purchases support, `onResume` verification in `MainActivity`, consumable country-scaled Dynasty Cash Vouchers (`dynasty_cash_starter`, `dynasty_cash_fortune`, `dynasty_cash_tycoon`), and permanent unlocks (`unlock_ad_free`, `unlock_creator_pass`).
+- **Google Play Billing (`billing-ktx` 8.0.0):** Hilt `@Singleton BillingManager` with lifecycle-aware reconnection, pending purchases support, `onResume` verification in `MainActivity`, consumable country-scaled Dynasty Cash Vouchers (`dynasty_cash_starter`, `dynasty_cash_fortune`, `dynasty_cash_tycoon`), and permanent unlocks (`unlock_ad_free`, `unlock_creator_pass`).
+- **6 UI Localizations:** Translated `strings.xml` across English (`en`), Swahili (`sw`), French (`fr`), Portuguese (`pt`), Spanish (`es`), and Hindi (`hi`), maintainable via `scripts/backfill_translations.py`.
+- **Adult Night School, Licenses & Courtroom/Prison Depth:** Includes Night School GED recovery, 5 `TradeCertificate`s, 5 `CareerLicense` exams, Pretrial Bail + 4 `TrialDefenseStrategy` options, 4x4 Tactical Prison Break Grid, 5 `ScenarioPreset`s on creation, and Business Family Hiring synergies.
 
 ---
 

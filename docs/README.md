@@ -4,7 +4,7 @@
 
 Maisha (Swahili for *life*) is an offline-first, single-player life simulation mobile game for Android in the BitLife / Age Sim genre. Players create a custom character and guide them year-by-year from birth through childhood, education, adult careers, love, finances, crime, fame, and mortality — continuing the family dynasty across generations as their surviving children.
 
-Built specifically for modern Android with **Jetpack Compose and Material 3**, Maisha is optimized for mid-range and budget smartphones (~360dp width, Android 8.0+ / API 26 through API 35) while offering rich, adaptive layouts including navigation rails for tablets and foldables.
+Built specifically for modern Android with **Jetpack Compose and Material 3**, Maisha is optimized for mid-range and budget smartphones (~360dp width, Android 8.0+ / API 26 through API 36) while offering rich, adaptive layouts including navigation rails (`LeftNavRail` >= 600dp) for tablets and foldables and 6 UI languages (English, Swahili, French, Portuguese, Spanish, Hindi).
 
 <p align="center">
   <img alt="Kotlin" src="https://img.shields.io/badge/Kotlin-2.0-7F52FF?logo=kotlin&logoColor=white">
@@ -199,7 +199,7 @@ flowchart TD
   - *Brazil (BR):* Tesouro Direto / Selic (9–14% APY, Zero Risk).
   - *Mexico (MX):* Cetes Directo Government Treasury (8–12% APY, Zero Risk).
 - **Relocation FX & International Remittances (`RemittanceSheet.kt`):** Cross-border relocation through `RelocationEngine` converts liquid, savings, and trust funds via `EconomyScaler.convertCurrency` PPP ratios, liquidates local instruments, and initializes a clean 600 credit baseline. Expatriate characters can send remittances back home via `RemittanceSheet` with real-time currency conversion, strengthening family relationships (+5 to +18), character Happiness, and Karma.
-- **Google Play Billing Store (`DynastyVaultStoreSheet.kt`):** Injected `@Singleton BillingManager` with `billing-ktx` 7.1.1, auto-reconnection, `onResume` purchase recovery, and full offline fallback:
+- **Google Play Billing Store (`DynastyVaultStoreSheet.kt`):** Injected `@Singleton BillingManager` with `billing-ktx` 8.0.0, auto-reconnection, `onResume` purchase recovery, and full offline fallback:
   - *Dynasty Cash Vouchers:* Consumables (`dynasty_cash_starter`, `dynasty_cash_fortune`, `dynasty_cash_tycoon`) scaled dynamically at redemption via `EconomyScaler.scaleAmount` per active character country.
   - *Permanent Unlocks:* Ad-Free Experience (`unlock_ad_free` disabling Unity Ads interstitials and banners) and Creator Pass (`unlock_creator_pass` granting custom starting stats, unlimited re-rolls, and golden dynasty badge).
 - **Tactile Financial Dashboard (`AssetsScreen.kt`):** `FinanceSummaryCard` at the top of the assets tab displaying Net Worth, Liquid Cash, Net Cash Flow (+/-), Credit Rating meter, and Economic Climate chip, backed by tactile bottom sheets: `CashFlowLedgerSheet`, `DebtLiabilitiesSheet`, `CountryFinanceSheet`, `RemittanceSheet`, and `DynastyVaultStoreSheet`.
@@ -276,25 +276,25 @@ flowchart TD
 
 Maisha provides deep localization across **15 natively supported nations**:
 
-| Country | Code | Currency | Common Transport | Exam System | Banking / Money App | Financial Instrument |
+| Country | Code | Currency | Common Transport | Exam System (Primary / Secondary) | Money App / Bank | Financial Instrument |
 |:---|:---:|:---:|:---|:---|:---|:---|
-| **Kenya** | `KE` | KSh | Matatu | KCPE / KCSE | M-Pesa | SACCO Dividends & Fuliza Overdraft |
-| **Nigeria** | `NG` | ₦ | Danfo | WAEC / NECO | OPay / PalmPay | FGN Treasury Bills |
-| **South Africa** | `ZA` | R | Minibus Taxi | National Senior Certificate (Matric) | Capitec Bank App | Stokvel Mutual Society |
-| **Egypt** | `EG` | E£ | Microbus | Thanaweya Amma | InstaPay / Vodafone Cash | High-Yield Certificate of Deposit |
-| **United States** | `US` | $ | Subway / Yellow Cab | SAT / ACT | Venmo / Cash App | 401(k) / Roth IRA Index Fund |
-| **Canada** | `CA` | CA$ | Streetcar / Transit Bus | Provincial Diplomas | Interac e-Transfer | TFSA / RRSP Mutual Funds |
-| **United Kingdom** | `GB` | £ | Double-decker Bus / Tube | GCSE / A-Levels | Monzo / Revolut | Stocks & Shares ISA |
-| **France** | `FR` | € | Métro | Diplôme National / Baccalauréat | Lydia | Livret A Regulated Savings |
-| **Germany** | `DE` | € | U-Bahn / S-Bahn | Abitur | N26 / Sparkasse App | Festgeld Term Deposit |
-| **India** | `IN` | ₹ | Auto Rickshaw | CBSE / ICSE Boards | UPI (PhonePe / GPay) | Public Provident Fund (PPF) |
-| **Japan** | `JP` | ¥ | Shinkansen / Commuter Train | Kyotsu Test (Common Test) | PayPay | NISA Tax-Free Account |
-| **Philippines** | `PH` | ₱ | Jeepney / Tricycle | DepEd NAT | GCash / Maya | Pag-IBIG MP2 Government Savings |
-| **Indonesia** | `ID` | Rp | Angkot / Ojek | UTBK | GoPay / OVO | Deposito Berjangka / Arisan |
-| **Brazil** | `BR` | R$ | Ônibus / Metrô | ENEM (Exame Nacional) | Pix (Nubank) | Tesouro Direto / Selic |
-| **Mexico** | `MX` | MX$ | Colectivo / Metrobus | EXANI / CENEVAL | Coppel / BBVA México | Cetes Directo Government Treasury |
+| **Kenya** | `KE` | KSh | matatu | KCPE / KCSE | M-Pesa | SACCO Share Capital & Chama + Mobile Overdraft |
+| **Nigeria** | `NG` | ₦ | danfo | BECE / WAEC | OPay | Treasury Bills & High-Yield Fixed Deposit |
+| **South Africa** | `ZA` | R | minibus taxi | Systemic Evaluation / NSC Matric | SnapScan | Stokvel Community Investment Club |
+| **Egypt** | `EG` | E£ | metro | Thanaweya Amma Prep / Thanaweya Amma | Fawry | National High-Yield Certificate of Deposit |
+| **United States** | `US` | $ | school bus | State Assessment / SAT | Venmo | 401(k) & Roth IRA Retirement Index |
+| **Canada** | `CA` | CA$ | school bus | Provincial Assessment / Diploma Exam | Interac | TFSA & RRSP Index Portfolio |
+| **United Kingdom** | `GB` | £ | bus | GCSE / A-Levels | Monzo | Stocks & Shares ISA |
+| **France** | `FR` | € | métro | Brevet / Baccalauréat | Lydia | Livret A & Assurance-Vie |
+| **Germany** | `DE` | € | U-Bahn | Hauptschulabschluss / Abitur | Giropay | Festgeld & Bausparvertrag |
+| **India** | `IN` | ₹ | auto-rickshaw | CBSE Class 10 / Class 12 Board | UPI | Public Provident Fund & Bank FD |
+| **Japan** | `JP` | ¥ | train | Junior High Entrance / Common Test | PayPay | NISA & Postal Savings |
+| **Philippines** | `PH` | ₱ | jeepney | NAT / NAT Grade 12 | GCash | Pag-IBIG Modified MP2 Fund |
+| **Indonesia** | `ID` | Rp | angkot | UN SMP / UN SMA | GoPay | Deposito Berjangka & Arisan |
+| **Brazil** | `BR` | R$ | ônibus | SAEB / ENEM | Pix | Tesouro Direto & CDB |
+| **Mexico** | `MX` | MX$ | metro | PLANEA / UNAM Entrance Exam | SPEI | Cetes Directo Treasury |
 
-Event texts use dynamic tokens like `{transportMode}`, `{secondaryExam}`, `{moneyApp}`, `{greeting}`, and `{holidayName}` so that stories read authentically anywhere in the world.
+Event texts use dynamic tokens like `{transportMode}`, `{primaryExam}`, `{secondaryExam}`, `{moneyApp}`, `{greeting}`, `{holidayName}`, and `{holidayDescription}` so that stories read authentically anywhere in the world.
 
 ---
 
@@ -331,16 +331,16 @@ Event texts use dynamic tokens like `{transportMode}`, `{secondaryExam}`, `{mone
 │  • Room Database (3 Character Save Slots + Entities)   │
 │  • DataStore Preferences (Audio, Haptics, Settings)    │
 │  • EventRepository (19 Narrative JSON Asset Packs)     │
-│  • Google Play Billing v7 (billing-ktx)                │
+│  • Google Play Billing v8 (billing-ktx)                │
 │  • Google Play Games Services v2 (Cloud & Boards)      │
 └────────────────────────────────────────────────────────┘
 ```
 
 - **100% Kotlin 2.0+:** Targeting Java 17 bytecode.
-- **UI Framework:** Jetpack Compose + Material 3 with adaptive layouts (`LeftNavRail` and `BottomNav`).
+- **UI Framework:** Jetpack Compose + Material 3 daylight palette (`Color.kt` + `MaterialKolor`) with `Fredoka` typography (`tnum`), Haze glass dock (`ActionDockWithCenterAge`), and `LeftNavRail` on `>= 600dp`.
 - **Domain Purity:** Domain engines accept immutable data models and return updated copies without touching Android `Context` or Compose.
-- **Persistence:** Multi-slot Room database storing deep game state as versioned JSON blobs for seamless migration resilience.
-- **Billing & Monetization:** Google Play Billing v8 (`BillingManager.kt`) for consumable country-scaled vouchers and permanent unlocks; Unity Ads SDK 4.21 with automatic ad suppression when `isAdFree` is purchased.
+- **Persistence:** Multi-slot Room database (v28, 3 slots) storing deep game state as versioned JSON blobs for seamless migration resilience.
+- **Billing & Monetization:** Google Play Billing `8.0.0` (`BillingManager.kt`) for consumable country-scaled vouchers and permanent unlocks; Unity Ads SDK `4.21.0` with automatic interstitial/banner suppression when `isAdFree` is purchased.
 - **Background Tasks:** AndroidX WorkManager for contextual daily retention reminders.
 - **Cloud & Social:** Google Play Games Services v2 cloud save snapshots (`SnapshotsClient`) and global leaderboards (Net Worth, Longest Life, Generations, Happiness).
 
@@ -359,7 +359,7 @@ Maisha features a custom tactile audio and vibration system configured in `Feedb
 ### Prerequisites
 - Android Studio (Ladybug 2024.2.1+ or newer)
 - JDK 17
-- Android SDK 35 (`minSdk 26`, `targetSdk 35`)
+- Android SDK 36 (`minSdk 26`, `targetSdk 36`)
 
 ### Common Gradle Commands
 
@@ -381,8 +381,9 @@ Maisha features a custom tactile audio and vibration system configured in `Feedb
 
 ## Documentation Index
 
-All project documentation is consolidated within the [`docs/`](./) directory:
+All project documentation is led by root [`CLAUDE.md`](../CLAUDE.md) and [`docs/`](./):
 
+- [**CLAUDE.md**](../CLAUDE.md) — Exhaustive AI technical, UI, architecture, persistence, and gameplay specification.
 - [**GAME_OVERVIEW.md**](GAME_OVERVIEW.md) — Master game design reference, formulas, and deep mechanics breakdown.
 - [**GEMINI.md**](GEMINI.md) — Technical context, domain engine responsibilities, and AI assistant guidelines.
 - [**AI_CONTINUITY_PROMPT.md**](AI_CONTINUITY_PROMPT.md) — Maintainer continuity prompt, commit timeline, and system inventory.
