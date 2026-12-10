@@ -21,6 +21,7 @@ import com.maisha.game.data.local.MAX_SLOTS
 import com.maisha.game.data.local.OnboardingTips
 import com.maisha.game.data.local.SavedGameLoadResult
 import com.maisha.game.data.local.SettingsRepository
+import com.maisha.game.data.local.SlotAutosaveCoordinator
 import com.maisha.game.data.model.Achievement
 import com.maisha.game.data.model.Character
 import com.maisha.game.data.model.CrimeType
@@ -219,6 +220,7 @@ class LifeViewModel @Inject constructor(
     @ApplicationContext private val context: Context,
     savedStateHandle: SavedStateHandle,
     private val characterRepository: CharacterRepository,
+    private val autosaveCoordinator: SlotAutosaveCoordinator,
     private val settingsRepository: SettingsRepository,
     private val achievementRepository: AchievementRepository,
     private val gameEngine: GameEngine,
@@ -327,7 +329,7 @@ class LifeViewModel @Inject constructor(
                     if (character.activeYearQuests.isEmpty() && loadedQuests.isNotEmpty()) {
                         character = character.copy(activeYearQuests = loadedQuests)
                         suppressQuestRefresh = true
-                        persist(character)
+                        persistImmediate(character)
                         suppressQuestRefresh = false
                     }
                     yearStartSnapshot = character
@@ -605,7 +607,7 @@ class LifeViewModel @Inject constructor(
             val moneyDelta = choice.statEffects["money"] ?: 0
             val choiceOutcome = ExpressionResolver.outcomeFromChoiceEffects(happinessDelta, moneyDelta)
 
-            persist(updatedCharacter)
+            persistImmediate(updatedCharacter)
             processMidLifeAchievements(updatedCharacter)
             val statDeltas = buildStatDeltas(statsBefore, updatedCharacter.stats)
             _uiState.update {
@@ -1258,7 +1260,7 @@ class LifeViewModel @Inject constructor(
                     eventLog = com.maisha.game.domain.EventLogCap.prepend(current.eventLog, log)
                 )
                 viewModelScope.launch {
-                    persist(updatedCharacter)
+                    persistImmediate(updatedCharacter)
                     _uiState.update {
                         it.copy(
                             character = updatedCharacter,
@@ -1971,7 +1973,7 @@ class LifeViewModel @Inject constructor(
         if (!character.alive) return
         viewModelScope.launch {
             val updated = gameEngine.resolveExpulsionHearing(character, choice)
-            persist(updated)
+            persistImmediate(updated)
             processMidLifeAchievements(updated)
             _uiState.update {
                 it.copy(
@@ -3542,7 +3544,7 @@ class LifeViewModel @Inject constructor(
         viewModelScope.launch {
             when (val result = gameEngine.resolvePushLuckStep(character, session, action)) {
                 is PushLuckStepResult.CashedOut -> {
-                    persist(result.character)
+                    persistImmediate(result.character)
                     processMidLifeAchievements(result.character)
                     appendStatDeltas(buildStatDeltas(statsBefore, result.character.stats, character.countryCode))
                     enqueueFeedback(FeedbackCue(sound = SoundEffect.MONEY_GAIN, haptic = HapticType.SUCCESS))
@@ -3565,7 +3567,7 @@ class LifeViewModel @Inject constructor(
                     }
                 }
                 is PushLuckStepResult.Busted -> {
-                    persist(result.character)
+                    persistImmediate(result.character)
                     processMidLifeAchievements(result.character)
                     appendStatDeltas(buildStatDeltas(statsBefore, result.character.stats, character.countryCode))
                     enqueueFeedback(FeedbackCue(sound = SoundEffect.EVENT_NEGATIVE, haptic = HapticType.ERROR))
@@ -3604,7 +3606,7 @@ class LifeViewModel @Inject constructor(
                     _uiState.update { it.copy(activePrisonBreak = result.session) }
                 }
                 is com.maisha.game.domain.PrisonBreakStepResult.Escaped -> {
-                    persist(result.character)
+                    persistImmediate(result.character)
                     processMidLifeAchievements(result.character)
                     appendStatDeltas(buildStatDeltas(statsBefore, result.character.stats, character.countryCode))
                     enqueueFeedback(FeedbackCue(sound = SoundEffect.EVENT_POSITIVE, haptic = HapticType.SUCCESS))
@@ -3619,7 +3621,7 @@ class LifeViewModel @Inject constructor(
                     }
                 }
                 is com.maisha.game.domain.PrisonBreakStepResult.Caught -> {
-                    persist(result.character)
+                    persistImmediate(result.character)
                     processMidLifeAchievements(result.character)
                     appendStatDeltas(buildStatDeltas(statsBefore, result.character.stats, character.countryCode))
                     enqueueFeedback(FeedbackCue(sound = SoundEffect.EVENT_NEGATIVE, haptic = HapticType.ERROR))
@@ -3682,7 +3684,7 @@ class LifeViewModel @Inject constructor(
                 )
             }
 
-            persist(updatedCharacter)
+            persistImmediate(updatedCharacter)
             processMidLifeAchievements(updatedCharacter)
             appendStatDeltas(buildStatDeltas(statsBefore, updatedCharacter.stats, character.countryCode))
             if (outcome.success) {
@@ -3766,7 +3768,7 @@ class LifeViewModel @Inject constructor(
                 updated = updated.addConsequenceFlag(result.consequenceFlag)
             }
 
-            persist(updated)
+            persistImmediate(updated)
             processMidLifeAchievements(updated)
             appendStatDeltas(buildStatDeltas(statsBefore, updated.stats, character.countryCode))
             if (result.panicReduced) {
@@ -3810,7 +3812,7 @@ class LifeViewModel @Inject constructor(
         val resolution = routineDilemmaEngine.resolveChoice(character, dilemma, choice)
 
         viewModelScope.launch {
-            persist(resolution.character)
+            persistImmediate(resolution.character)
             processMidLifeAchievements(resolution.character)
             val statDeltas = buildStatDeltas(statsBefore, resolution.character.stats) +
                 buildNetWorthDelta(
@@ -3977,7 +3979,7 @@ class LifeViewModel @Inject constructor(
         val statsBefore = character.stats
         viewModelScope.launch {
             val resolution = gameEngine.resolveSecretConfrontation(character, choice)
-            persist(resolution.character)
+            persistImmediate(resolution.character)
             processMidLifeAchievements(resolution.character)
             appendStatDeltas(buildStatDeltas(statsBefore, resolution.character.stats, character.countryCode))
             if (resolution.success) {
@@ -4176,7 +4178,7 @@ class LifeViewModel @Inject constructor(
         viewModelScope.launch {
             when (val result = gameEngine.goToTrial(character, lawyerTier, strategy)) {
                 is TrialResult.Acquitted -> {
-                    persist(result.character)
+                    persistImmediate(result.character)
                     enqueueFeedback(
                         FeedbackCue(sound = SoundEffect.EVENT_POSITIVE, haptic = HapticType.SUCCESS)
                     )
@@ -4190,7 +4192,7 @@ class LifeViewModel @Inject constructor(
                     }
                 }
                 is TrialResult.Sentenced -> {
-                    persist(result.character)
+                    persistImmediate(result.character)
                     val message = if (result.sentenceYears > 0) {
                         context.getString(R.string.msg_crime_caught, result.sentenceYears)
                     } else {
@@ -5081,7 +5083,7 @@ class LifeViewModel @Inject constructor(
         viewModelScope.launch {
             val destination = com.maisha.game.data.CountryCatalog.getCountry(targetCountryCode)
             val updated = gameEngine.relocateToCountry(character, targetCountryCode)
-            persist(updated)
+            persistImmediate(updated)
             _uiState.update {
                 it.copy(
                     character = updated,
@@ -5291,7 +5293,7 @@ class LifeViewModel @Inject constructor(
             if (consumedOneTimeIds.isNotEmpty()) {
                 triggeredEventIds = triggeredEventIds + consumedOneTimeIds
             }
-            persist(character)
+            persistImmediate(character, captureBackupFromPreviousAge = true)
         }
         val isDead = !character.alive
         _uiState.update {
@@ -5324,12 +5326,34 @@ class LifeViewModel @Inject constructor(
     }
 
     private suspend fun persist(character: Character) {
-        characterRepository.saveGame(slotId, character, triggeredEventIds)
+        autosaveCoordinator.scheduleActionSave(slotId, character, triggeredEventIds)
+        afterStateMutated(character)
+    }
+
+    private suspend fun persistImmediate(
+        character: Character,
+        captureBackupFromPreviousAge: Boolean = false
+    ) {
+        autosaveCoordinator.saveImmediately(
+            slotId = slotId,
+            character = character,
+            triggeredEventIds = triggeredEventIds,
+            captureBackupFromPreviousAge = captureBackupFromPreviousAge
+        )
+        afterStateMutated(character)
+    }
+
+    private suspend fun afterStateMutated(character: Character) {
         _uiState.update { it.copy(projectedCashFlow = gameEngine.previewAnnualCashFlow(character)) }
         if (!suppressQuestRefresh) {
             refreshYearQuestProgress(character)
         }
         checkWeeklyChallengeRibbons(character)
+    }
+
+    override fun onCleared() {
+        autosaveCoordinator.flushPendingAsync(slotId)
+        super.onCleared()
     }
 
     private suspend fun checkWeeklyChallengeRibbons(character: Character) {

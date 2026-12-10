@@ -2,6 +2,7 @@
 package com.maisha.game.data.model
 
 import com.maisha.game.domain.YearQuest
+import kotlinx.serialization.Serializable
 
 /**
  * Complete playable state for one life in a save slot.
@@ -21,6 +22,7 @@ import com.maisha.game.domain.YearQuest
  * @property ancestryHistory Deceased prior generations in this slot (append-only on legacy).
  * @property eventLog Newest-first text lines; capped on save via [com.maisha.game.domain.EventLogCap].
  */
+@Serializable
 data class Character(
     val name: String,
     val age: Int,

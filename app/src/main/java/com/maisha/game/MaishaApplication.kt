@@ -13,6 +13,7 @@ import com.maisha.game.data.events.EventRepository
 import com.maisha.game.data.content.ContentCacheScheduler
 import com.maisha.game.data.content.ContentPrefetcher
 import com.maisha.game.data.local.SettingsRepository
+import com.maisha.game.data.local.SlotAutosaveCoordinator
 import com.maisha.game.feedback.FeedbackManager
 import com.maisha.game.notifications.NotificationHelper
 import com.maisha.game.notifications.NotificationScheduler
@@ -51,6 +52,9 @@ class MaishaApplication : Application(), Configuration.Provider {
     @Inject
     lateinit var adManager: Lazy<AdManager>
 
+    @Inject
+    lateinit var slotAutosaveCoordinator: Lazy<SlotAutosaveCoordinator>
+
     private val applicationScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
 
     override val workManagerConfiguration: Configuration
@@ -85,6 +89,10 @@ class MaishaApplication : Application(), Configuration.Provider {
         }
 
         ProcessLifecycleOwner.get().lifecycle.addObserver(object : DefaultLifecycleObserver {
+            override fun onStop(owner: LifecycleOwner) {
+                slotAutosaveCoordinator.get().flushAllPendingAsync()
+            }
+
             override fun onDestroy(owner: LifecycleOwner) {
                 feedbackManager.get().release()
             }

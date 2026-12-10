@@ -38,7 +38,7 @@
 | **Kotlin 2.0+** | App programming language (Java 17 bytecode) |
 | **Jetpack Compose + Material 3** | Modern declarative UI, spring animations, Haze glassmorphism, MaterialKolor dynamic daylight scheme, Fredoka typography |
 | **MVVM + Dagger Hilt** | Dependency injection & ViewModel lifecycle management |
-| **Room Database** | Multi-slot character saves (v28, 3 slots, JSON state blobs — note `economicState`, `doubleLife`, `socialEcosystem`, and `finance` are currently in-memory defaults across DB reloads) |
+| **Room Database** | Multi-slot character saves (v29, `Migration(28, 29)`, `exportSchema = true`, 3 slots + rolling `character_save_backup`, debounced/`onStop` transactional autosave via `SlotAutosaveCoordinator`, full `Character` field round-trip incl. `economicState`, `doubleLife`, `socialEcosystem`, `finance`, SAF `.maisha` export/import; see [`PERSISTENCE_AUDIT.md`](PERSISTENCE_AUDIT.md)) |
 | **DataStore Preferences** | App settings (sound, haptics, language, onboarding, tips, weekly challenge claims, ad-free & creator pass) |
 | **Kotlinx Serialization** | Event JSON parsing & deep state serialization (`1.7.3`) |
 | **AndroidX WorkManager** | Contextual daily retention reminders & background flavor cache sync |

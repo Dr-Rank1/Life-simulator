@@ -97,3 +97,24 @@ data class PersonalFinanceState(
     /** Cumulative credit line interest paid across life. */
     val totalCreditInterestPaid: Int = 0
 )
+
+/**
+ * Single authoritative net-worth calculation shared by domain finance logic, slot summaries,
+ * export metadata, and cloud-conflict previews.
+ */
+fun computeCharacterNetWorth(character: Character): Int {
+    val assetValue = character.assets.sumOf { it.currentValue }
+    val businessValue = character.businesses.sumOf { it.valuation }
+    val totalMortgages = character.assets.sumOf { it.mortgageBalance.coerceAtLeast(0) }
+    return character.stats.money +
+        assetValue +
+        businessValue +
+        character.investmentPortfolioValue.coerceAtLeast(0) +
+        character.savingsBalance.coerceAtLeast(0) +
+        character.finance.juniorTrustBalance.coerceAtLeast(0) +
+        character.finance.countryInstrumentBalance.coerceAtLeast(0) -
+        character.finance.mobileOverdraftUsed.coerceAtLeast(0) -
+        character.finance.creditLineBalance.coerceAtLeast(0) -
+        character.education.studentLoanBalance.coerceAtLeast(0) -
+        totalMortgages
+}

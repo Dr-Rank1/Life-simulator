@@ -339,7 +339,7 @@ Event texts use dynamic tokens like `{transportMode}`, `{primaryExam}`, `{second
 - **100% Kotlin 2.0+:** Targeting Java 17 bytecode.
 - **UI Framework:** Jetpack Compose + Material 3 daylight palette (`Color.kt` + `MaterialKolor`) with `Fredoka` typography (`tnum`), Haze glass dock (`ActionDockWithCenterAge`), and `LeftNavRail` on `>= 600dp`.
 - **Domain Purity:** Domain engines accept immutable data models and return updated copies without touching Android `Context` or Compose.
-- **Persistence:** Multi-slot Room database (v28, 3 slots) storing deep game state as versioned JSON blobs for seamless migration resilience.
+- **Persistence & Recovery:** Multi-slot Room database (`v29`, `exportSchema = true`, 3 slots + `character_save_backup` rolling age-up snapshots) storing all `Character` state as versioned JSON blobs, debounced transactional autosave with `onStop` flush, Restore Backup recovery, interactive Play Games Cloud vs. Device conflict chooser, and single-slot `.maisha` export/import via Storage Access Framework.
 - **Billing & Monetization:** Google Play Billing `8.0.0` (`BillingManager.kt`) for consumable country-scaled vouchers and permanent unlocks; Unity Ads SDK `4.21.0` with automatic interstitial/banner suppression when `isAdFree` is purchased.
 - **Background Tasks:** AndroidX WorkManager for contextual daily retention reminders.
 - **Cloud & Social:** Google Play Games Services v2 cloud save snapshots (`SnapshotsClient`) and global leaderboards (Net Worth, Longest Life, Generations, Happiness).
@@ -388,4 +388,5 @@ All project documentation is led by root [`CLAUDE.md`](CLAUDE.md) and [`docs/`](
 - [**GEMINI.md**](docs/GEMINI.md) — Technical context, domain engine responsibilities, and AI assistant guidelines.
 - [**AI_CONTINUITY_PROMPT.md**](docs/AI_CONTINUITY_PROMPT.md) — Maintainer continuity prompt, commit timeline, and system inventory.
 - [**EVENTS_SYSTEM.md**](docs/EVENTS_SYSTEM.md) — Narrative event engine schema, tag reference, and authoring guide.
+- [**PERSISTENCE_AUDIT.md**](docs/PERSISTENCE_AUDIT.md) — Complete `Character` & nested model persistence field audit and v29 hardening architecture.
 - [**PRIVACY_POLICY.md**](docs/PRIVACY_POLICY.md) — Offline-first privacy policy, flavor APIs, Unity Ads, and Google Play Billing disclosure.

@@ -21,6 +21,7 @@ import com.maisha.game.ads.AdManager
 import com.maisha.game.data.events.EventRepository
 import com.maisha.game.data.local.CharacterRepository
 import com.maisha.game.data.local.SettingsRepository
+import com.maisha.game.data.local.SlotAutosaveCoordinator
 import com.maisha.game.feedback.FeedbackManager
 import com.maisha.game.ui.feedback.LocalFeedbackManager
 import com.maisha.game.ui.navigation.MaishaNavHost
@@ -55,6 +56,9 @@ class MainActivity : ComponentActivity() {
 
     @Inject
     lateinit var characterRepository: CharacterRepository
+
+    @Inject
+    lateinit var slotAutosaveCoordinator: SlotAutosaveCoordinator
 
     @Inject
     lateinit var billingManager: com.maisha.game.billing.BillingManager
@@ -133,6 +137,11 @@ class MainActivity : ComponentActivity() {
         super.onNewIntent(intent)
         setIntent(intent)
         deepLinkSlotId = intent.getIntExtra(EXTRA_DEEP_LINK_SLOT_ID, -1)
+    }
+
+    override fun onStop() {
+        slotAutosaveCoordinator.flushAllPendingBlocking()
+        super.onStop()
     }
 
     override fun onResume() {

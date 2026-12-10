@@ -10,6 +10,7 @@ import com.maisha.game.data.NamePool
 import com.maisha.game.data.local.CharacterRepository
 import com.maisha.game.data.local.MAX_SLOTS
 import com.maisha.game.data.local.MetaBonusRepository
+import com.maisha.game.data.local.SlotAutosaveCoordinator
 import com.maisha.game.data.model.AvatarConfig
 import com.maisha.game.data.model.Character
 import com.maisha.game.data.model.Gender
@@ -54,6 +55,7 @@ class CharacterCreationViewModel @Inject constructor(
     @ApplicationContext private val context: Context,
     savedStateHandle: SavedStateHandle,
     private val characterRepository: CharacterRepository,
+    private val autosaveCoordinator: SlotAutosaveCoordinator,
     private val familyGenerator: FamilyGenerator,
     private val metaBonusRepository: MetaBonusRepository,
     private val randomNameService: RandomNameService
@@ -286,7 +288,13 @@ class CharacterCreationViewModel @Inject constructor(
                 )
             )
             val character = LifeArchetypeEngine.applyScenarioPreset(state.selectedScenario, rawCharacter)
-            characterRepository.saveGame(slotId, character, triggeredEventIds = emptySet())
+            autosaveCoordinator.saveImmediately(
+                slotId = slotId,
+                character = character,
+                triggeredEventIds = emptySet(),
+                captureBackupFromPreviousAge = false,
+                clearExistingBackup = true
+            )
             _uiState.update {
                 it.copy(
                     isSaving = false,

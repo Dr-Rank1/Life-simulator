@@ -337,6 +337,39 @@ internal object DatabaseMigrations {
         }
     }
 
+    private val MIGRATION_28_29 = object : Migration(28, 29) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            db.execSQL(
+                "ALTER TABLE character_save ADD COLUMN economicStateJson TEXT NOT NULL DEFAULT '{}'"
+            )
+            db.execSQL(
+                "ALTER TABLE character_save ADD COLUMN doubleLifeJson TEXT NOT NULL DEFAULT '{}'"
+            )
+            db.execSQL(
+                "ALTER TABLE character_save ADD COLUMN socialEcosystemJson TEXT NOT NULL DEFAULT '{}'"
+            )
+            db.execSQL(
+                "ALTER TABLE character_save ADD COLUMN financeJson TEXT NOT NULL DEFAULT '{}'"
+            )
+            db.execSQL(
+                "ALTER TABLE character_save ADD COLUMN lastSavedAtMillis INTEGER NOT NULL DEFAULT 0"
+            )
+            db.execSQL(
+                """
+                CREATE TABLE IF NOT EXISTS character_save_backup (
+                    slotId INTEGER PRIMARY KEY NOT NULL,
+                    name TEXT NOT NULL,
+                    age INTEGER NOT NULL,
+                    countryCode TEXT NOT NULL,
+                    netWorth INTEGER NOT NULL,
+                    backedUpAtMillis INTEGER NOT NULL,
+                    payloadJson TEXT NOT NULL
+                )
+                """.trimIndent()
+            )
+        }
+    }
+
     val ALL: Array<Migration> = arrayOf(
         MIGRATION_1_2,
         MIGRATION_2_3,
@@ -364,6 +397,7 @@ internal object DatabaseMigrations {
         MIGRATION_24_25,
         MIGRATION_25_26,
         MIGRATION_26_27,
-        MIGRATION_27_28
+        MIGRATION_27_28,
+        MIGRATION_28_29
     )
 }

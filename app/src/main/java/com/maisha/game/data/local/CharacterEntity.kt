@@ -57,5 +57,10 @@ data class CharacterEntity(
     val questsCompletedThisYear: Int = 0,
     val unlockedMilestoneIdsJson: String = "[]",
     val bucketListJson: String = "[]",
-    val skillShowcaseDoneThisYear: Boolean = false
+    val skillShowcaseDoneThisYear: Boolean = false,
+    val economicStateJson: String = "{}",
+    val doubleLifeJson: String = "{}",
+    val socialEcosystemJson: String = "{}",
+    val financeJson: String = "{}",
+    val lastSavedAtMillis: Long = 0L
 )

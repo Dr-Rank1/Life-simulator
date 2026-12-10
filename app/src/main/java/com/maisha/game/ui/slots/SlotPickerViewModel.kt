@@ -1,13 +1,24 @@
-// app/src/main/java/com/maisha/game/ui/slots/SlotPickerViewModel.kt (new)
+// app/src/main/java/com/maisha/game/ui/slots/SlotPickerViewModel.kt
 package com.maisha.game.ui.slots
 
+import android.app.Activity
 import android.content.Context
+import android.text.format.DateFormat
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.maisha.game.R
 import com.maisha.game.data.local.CharacterRepository
 import com.maisha.game.data.local.MAX_SLOTS
+import com.maisha.game.data.local.MaishaSaveCodec
+import com.maisha.game.data.local.MaishaSaveDocument
+import com.maisha.game.data.local.RestoreBackupResult
+import com.maisha.game.data.local.SaveSlotMetadata
+import com.maisha.game.data.local.SavedGameLoadResult
+import com.maisha.game.data.local.SlotAutosaveCoordinator
 import com.maisha.game.data.local.SlotSummary
+import com.maisha.game.data.remote.CloudSaveGateway
+import com.maisha.game.data.remote.CloudSnapshotFetchResult
+import com.maisha.game.data.remote.CloudSnapshotPushResult
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -15,7 +26,16 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import java.util.Date
 import javax.inject.Inject
+
+data class CloudConflictState(
+    val slotId: Int,
+    val localMetadata: SaveSlotMetadata,
+    val cloudMetadata: SaveSlotMetadata,
+    val cloudDocument: MaishaSaveDocument,
+    val localIsDamaged: Boolean = false
+)
 
 data class SlotPickerUiState(
     val slots: List<SlotSummary> = emptyList(),
@@ -23,6 +43,9 @@ data class SlotPickerUiState(
     val isDatabaseUnavailable: Boolean = false,
     val pendingOverwriteSlotId: Int? = null,
     val pendingClearCorruptedSlotId: Int? = null,
+    val isCloudSyncing: Boolean = false,
+    val pendingCloudConflict: CloudConflictState? = null,
+    val statusMessage: String? = null,
     val navigateToLife: Int? = null,
     val navigateToCreation: Int? = null,
     val navigateToSummary: Int? = null
@@ -31,14 +54,20 @@ data class SlotPickerUiState(
 @HiltViewModel
 class SlotPickerViewModel @Inject constructor(
     @ApplicationContext private val context: Context,
-    private val characterRepository: CharacterRepository
+    private val characterRepository: CharacterRepository,
+    private val autosaveCoordinator: SlotAutosaveCoordinator,
+    private val cloudSaveGateway: CloudSaveGateway
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(SlotPickerUiState())
     val uiState: StateFlow<SlotPickerUiState> = _uiState.asStateFlow()
 
+    private val pendingConflictQueue = ArrayDeque<CloudConflictState>()
+    private var launchSyncChecked = false
+
     init {
         viewModelScope.launch {
+            autosaveCoordinator.flushAllPending()
             if (!characterRepository.isDatabaseAvailable) {
                 _uiState.update {
                     it.copy(isLoading = false, isDatabaseUnavailable = true)
@@ -72,6 +101,31 @@ class SlotPickerViewModel @Inject constructor(
         }
     }
 
+    fun onRestoreBackup(slotId: Int) {
+        if (slotId !in 0 until MAX_SLOTS) return
+        viewModelScope.launch {
+            autosaveCoordinator.cancelPendingSlot(slotId)
+            when (characterRepository.restoreBackup(slotId)) {
+                is RestoreBackupResult.Restored -> {
+                    _uiState.update {
+                        it.copy(
+                            statusMessage = context.getString(R.string.msg_backup_restored, slotId + 1)
+                        )
+                    }
+                }
+                RestoreBackupResult.NoBackup,
+                RestoreBackupResult.CorruptedBackup,
+                RestoreBackupResult.DatabaseUnavailable -> {
+                    _uiState.update {
+                        it.copy(
+                            statusMessage = context.getString(R.string.msg_backup_restore_failed, slotId + 1)
+                        )
+                    }
+                }
+            }
+        }
+    }
+
     fun onClearCorruptedSlot(slotId: Int) {
         if (slotId !in 0 until MAX_SLOTS) return
         _uiState.update { it.copy(pendingClearCorruptedSlotId = slotId) }
@@ -80,6 +134,7 @@ class SlotPickerViewModel @Inject constructor(
     fun onConfirmClearCorrupted() {
         val slotId = _uiState.value.pendingClearCorruptedSlotId ?: return
         viewModelScope.launch {
+            autosaveCoordinator.cancelPendingSlot(slotId)
             characterRepository.clearSlot(slotId)
             _uiState.update {
                 it.copy(
@@ -97,6 +152,7 @@ class SlotPickerViewModel @Inject constructor(
     fun onConfirmOverwrite() {
         val slotId = _uiState.value.pendingOverwriteSlotId ?: return
         viewModelScope.launch {
+            autosaveCoordinator.cancelPendingSlot(slotId)
             characterRepository.clearSlot(slotId)
             _uiState.update {
                 it.copy(
@@ -111,6 +167,202 @@ class SlotPickerViewModel @Inject constructor(
         _uiState.update { it.copy(pendingOverwriteSlotId = null) }
     }
 
+    fun checkCloudSyncOnLaunch(activity: Activity) {
+        if (launchSyncChecked) return
+        launchSyncChecked = true
+        viewModelScope.launch {
+            if (cloudSaveGateway.isSignedIn(activity)) {
+                runCloudSync(activity, userInitiated = false)
+            }
+        }
+    }
+
+    fun onSyncCloud(activity: Activity) {
+        if (_uiState.value.isCloudSyncing) return
+        viewModelScope.launch {
+            runCloudSync(activity, userInitiated = true)
+        }
+    }
+
+    private suspend fun runCloudSync(activity: Activity, userInitiated: Boolean) {
+        _uiState.update { it.copy(isCloudSyncing = true) }
+        autosaveCoordinator.flushAllPending()
+
+        if (!cloudSaveGateway.isSignedIn(activity)) {
+            _uiState.update {
+                it.copy(
+                    isCloudSyncing = false,
+                    statusMessage = if (userInitiated) {
+                        context.getString(R.string.msg_cloud_not_signed_in)
+                    } else {
+                        it.statusMessage
+                    }
+                )
+            }
+            return
+        }
+
+        val discoveredConflicts = mutableListOf<CloudConflictState>()
+        var anySyncFailure = false
+
+        for (slotId in 0 until MAX_SLOTS) {
+            val localLoad = characterRepository.loadGame(slotId)
+            when (val fetch = cloudSaveGateway.fetchSlotSnapshot(activity, slotId)) {
+                is CloudSnapshotFetchResult.NotSignedIn -> {
+                    _uiState.update {
+                        it.copy(
+                            isCloudSyncing = false,
+                            statusMessage = if (userInitiated) {
+                                context.getString(R.string.msg_cloud_not_signed_in)
+                            } else {
+                                it.statusMessage
+                            }
+                        )
+                    }
+                    return
+                }
+                is CloudSnapshotFetchResult.Found -> {
+                    val cloudDoc = fetch.document
+                    val cloudMeta = MaishaSaveCodec.metadataFor(cloudDoc.character, cloudDoc.lastSavedAtMillis)
+                    when (localLoad) {
+                        is SavedGameLoadResult.Success -> {
+                            if (MaishaSaveCodec.snapshotsDiffer(localLoad.game, cloudDoc)) {
+                                discoveredConflicts += CloudConflictState(
+                                    slotId = slotId,
+                                    localMetadata = MaishaSaveCodec.metadataFor(
+                                        localLoad.game.character,
+                                        localLoad.game.lastSavedAtMillis
+                                    ),
+                                    cloudMetadata = cloudMeta,
+                                    cloudDocument = cloudDoc,
+                                    localIsDamaged = false
+                                )
+                            }
+                        }
+                        SavedGameLoadResult.Corrupted -> {
+                            val summary = _uiState.value.slots.find { it.slotId == slotId }
+                            discoveredConflicts += CloudConflictState(
+                                slotId = slotId,
+                                localMetadata = SaveSlotMetadata(
+                                    name = summary?.name ?: context.getString(R.string.slot_save_data_issue),
+                                    age = summary?.age ?: 0,
+                                    countryCode = summary?.countryCode ?: "XX",
+                                    netWorth = 0,
+                                    lastPlayedMillis = summary?.lastSavedAtMillis ?: 0L
+                                ),
+                                cloudMetadata = cloudMeta,
+                                cloudDocument = cloudDoc,
+                                localIsDamaged = true
+                            )
+                        }
+                        SavedGameLoadResult.NotFound -> {
+                            // Local slot is empty while cloud has a snapshot: non-destructive restore.
+                            characterRepository.importDocument(slotId, cloudDoc)
+                        }
+                    }
+                }
+                CloudSnapshotFetchResult.NotFound -> {
+                    if (localLoad is SavedGameLoadResult.Success) {
+                        val payload = characterRepository.exportSlotJson(slotId)
+                        if (payload != null) {
+                            when (val push = cloudSaveGateway.pushSlotSnapshot(activity, slotId, payload, allowOverwrite = false)) {
+                                is CloudSnapshotPushResult.ConflictDetected -> {
+                                    val cloudDoc = push.serverDocument
+                                    discoveredConflicts += CloudConflictState(
+                                        slotId = slotId,
+                                        localMetadata = MaishaSaveCodec.metadataFor(
+                                            localLoad.game.character,
+                                            localLoad.game.lastSavedAtMillis
+                                        ),
+                                        cloudMetadata = MaishaSaveCodec.metadataFor(
+                                            cloudDoc.character,
+                                            cloudDoc.lastSavedAtMillis
+                                        ),
+                                        cloudDocument = cloudDoc,
+                                        localIsDamaged = false
+                                    )
+                                }
+                                is CloudSnapshotPushResult.Error -> anySyncFailure = true
+                                else -> Unit
+                            }
+                        }
+                    }
+                }
+                is CloudSnapshotFetchResult.Error -> anySyncFailure = true
+            }
+        }
+
+        if (discoveredConflicts.isNotEmpty()) {
+            pendingConflictQueue.clear()
+            pendingConflictQueue.addAll(discoveredConflicts.drop(1))
+            _uiState.update {
+                it.copy(
+                    isCloudSyncing = false,
+                    pendingCloudConflict = discoveredConflicts.first()
+                )
+            }
+        } else {
+            _uiState.update {
+                it.copy(
+                    isCloudSyncing = false,
+                    statusMessage = when {
+                        anySyncFailure && userInitiated -> context.getString(R.string.msg_cloud_sync_error)
+                        userInitiated -> context.getString(R.string.msg_cloud_sync_up_to_date)
+                        else -> it.statusMessage
+                    }
+                )
+            }
+        }
+    }
+
+    fun onResolveCloudConflictKeepDevice(activity: Activity?) {
+        val conflict = _uiState.value.pendingCloudConflict ?: return
+        viewModelScope.launch {
+            if (activity != null) {
+                val json = characterRepository.exportSlotJson(conflict.slotId)
+                if (json != null) {
+                    cloudSaveGateway.pushSlotSnapshot(
+                        activity = activity,
+                        slotId = conflict.slotId,
+                        documentJson = json,
+                        allowOverwrite = true
+                    )
+                }
+            }
+            val nextConflict = pendingConflictQueue.removeFirstOrNull()
+            _uiState.update {
+                it.copy(
+                    pendingCloudConflict = nextConflict,
+                    statusMessage = context.getString(R.string.msg_cloud_kept_device)
+                )
+            }
+        }
+    }
+
+    fun onResolveCloudConflictUseCloud() {
+        val conflict = _uiState.value.pendingCloudConflict ?: return
+        viewModelScope.launch {
+            autosaveCoordinator.cancelPendingSlot(conflict.slotId)
+            characterRepository.importDocument(conflict.slotId, conflict.cloudDocument)
+            val nextConflict = pendingConflictQueue.removeFirstOrNull()
+            _uiState.update {
+                it.copy(
+                    pendingCloudConflict = nextConflict,
+                    statusMessage = context.getString(R.string.msg_cloud_restored_slot, conflict.slotId + 1)
+                )
+            }
+        }
+    }
+
+    fun onDismissCloudConflict() {
+        pendingConflictQueue.clear()
+        _uiState.update { it.copy(pendingCloudConflict = null) }
+    }
+
+    fun onStatusMessageDismissed() {
+        _uiState.update { it.copy(statusMessage = null) }
+    }
+
     fun onNavigationHandled() {
         _uiState.update {
             it.copy(
@@ -119,6 +371,14 @@ class SlotPickerViewModel @Inject constructor(
                 navigateToSummary = null
             )
         }
+    }
+
+    fun formatLastPlayed(timestampMillis: Long): String {
+        if (timestampMillis <= 0L) return context.getString(R.string.conflict_last_played_unknown)
+        val date = Date(timestampMillis)
+        val dateStr = DateFormat.getMediumDateFormat(context).format(date)
+        val timeStr = DateFormat.getTimeFormat(context).format(date)
+        return "$dateStr $timeStr"
     }
 
     fun formatSlotNumber(slotId: Int): String =

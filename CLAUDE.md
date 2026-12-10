@@ -1,7 +1,7 @@
 # CLAUDE.md — Maisha (Life Simulator) Master AI Guide
 
-> **Purpose:** Authoritative technical, architectural, UI, and gameplay specification for Claude AI (and any AI assistant) working in `c:\Users\Ian\Documents\Apps\Life-simulator` (`com.maisha.game`).
-> **Last Synced with Codebase:** `eca506c` (Android `compileSdk`/`targetSdk 36`, `minSdk 26`, `versionCode 3`, `versionName 1.0.2`, Kotlin `2.0.21`, Jetpack Compose BOM `2024.12.01`, Unity Ads `4.21.0`, Play Billing `8.0.0`, Room `2.6.1` v28, 280 main Kotlin files, 82 unit test files, 19 event packs / 613 authored events, 15 countries, 6 languages).
+> **Authoritative technical, architectural, UI, and gameplay specification for Claude AI (and any AI assistant) working in `c:\Users\Ian\Documents\Apps\Life-simulator` (`com.maisha.game`).**
+> **Last Synced with Codebase:** Room v29 (`exportSchema = true`, Android `compileSdk`/`targetSdk 36`, `minSdk 26`, `versionCode 3`, `versionName 1.0.2`, Kotlin `2.0.21`, Jetpack Compose BOM `2024.12.01`, Unity Ads `4.21.0`, Play Billing `8.0.0`, Room `2.6.1`, 19 event packs / 613 authored events, 15 countries, 6 languages).
 
 ---
 
@@ -24,7 +24,7 @@
 - **SDK:** `minSdk = 26`, `compileSdk = 36`, `targetSdk = 36`, `JavaVersion.VERSION_17`
 - **Core:** AGP `8.7.3`, Kotlin `2.0.21`, KSP `2.0.21-1.0.28`, `coreKtx 1.15.0`, `lifecycle 2.8.7`, `activityCompose 1.9.3`, `appcompat 1.7.0`, `core-splashscreen 1.0.1`
 - **UI:** Jetpack Compose BOM `2024.12.01`, Material 3 + `material-icons-extended`, `navigation-compose 2.8.5`, `haze 1.3.1` (`haze-materials`), `compose-shimmer 1.3.1`, `material-kolor 2.0.2`, `coil-compose 2.7.0`
-- **DI & Persistence:** Dagger Hilt `2.52`, `hilt-navigation-compose 1.2.0`, Room `2.6.1` (DB version `28`), DataStore Preferences `1.1.1`, `kotlinx-serialization-json 1.7.3`
+- **DI & Persistence:** Dagger Hilt `2.52`, `hilt-navigation-compose 1.2.0`, Room `2.6.1` (DB version `29`, schemas exported to `app/schemas/`), DataStore Preferences `1.1.1`, `kotlinx-serialization-json 1.7.3`
 - **Background & Network:** AndroidX WorkManager `2.10.0` + `hilt-work 1.2.0`, OkHttp `4.12.0`
 - **Monetization & Platform:** Unity Ads SDK `4.21.0` (`USE_TEST_ADS = true` in debug, `false` in release; `UNITY_GAME_ID = "6237472"`), Google Play Billing `8.0.0` (`billing-ktx`), Google Play Games Services v2 `20.1.2` (`play-services-games-v2`)
 - **Testing:** JUnit `4.13.2`, Robolectric `4.14.1`, `kotlinx-coroutines-test 1.9.0`, `androidx.compose.ui:ui-test-junit4`, `okhttp-mockwebserver 4.12.0`
@@ -81,7 +81,7 @@ Life-simulator/
     │       │   ├── *Catalog.kt / *Pool.kt   # CountryCatalog, EconomyScaler, NamePool, JobPool, AssetCatalog, PetCatalog, DatingPool, AchievementCatalog, ExamNames, FlavorInterpolator, IllustrationCatalog
     │       │   ├── content/                 # ContentPrefetcher, ContentCacheWorker/Scheduler + 10 cached repositories (Advice, Art, Book, CarMake, Insult, Quote, SpaceNews, Street, Trivia, Wanted)
     │       │   ├── events/                  # EventRepository (@Singleton, age-indexed filter + weighted random picker)
-    │       │   ├── local/                   # MaishaDatabase (v28), DatabaseMigrations, CharacterDao/Entity/Repository/SaveMapper, AchievementDao/Entity/Repository, ProceduralCacheDao/Entity, SettingsRepository, MetaBonusRepository, DatabaseHealth
+    │       │   ├── local/                   # MaishaDatabase (v29), DatabaseMigrations, CharacterDao/Entity/BackupEntity/Repository/SaveMapper, SlotAutosaveCoordinator, MaishaSaveCodec, AchievementDao/Entity/Repository, ProceduralCacheDao/Entity, SettingsRepository, MetaBonusRepository, DatabaseHealth
     │       │   ├── model/                   # 38 immutable @Serializable models (Character, Stats, Education, Career, Finance, PersonalFinance, Asset, Crime, Person, Pet, Health, Lifestyle, Economic, Business, Politics, SocialMedia, DoubleLife, SocialEcosystem, RoutineDilemma, Country, CountryFlavor, Avatar, LifeEvent, EventChoice, etc.)
     │       │   └── remote/                  # OkHttp clients (JsonHttpGateway, RandomUser, 10 flavor APIs) + PlayGamesService (v2 SnapshotsClient + Leaderboards)
     │       ├── di/                          # ContentModule, DatabaseModule, NetworkModule
@@ -134,11 +134,11 @@ Pure Kotlin Domain Engines (NO Android Context / Compose / Room imports!)
    │  AchievementEngine, LifeArchetypeEngine, FamilyGenerator, PersonGenerator, YearRecapBuilder
    ▼
 Data & Platform Layer
-   ├── CharacterRepository (Room DB v28, 3 slots, JSON blob columns via SerializationUtils)
+   ├── CharacterRepository & SlotAutosaveCoordinator (Room DB v29, 3 slots + rolling backups, debounced actions & onStop flush)
    ├── AchievementRepository (Room DB) & SettingsRepository / MetaBonusRepository (DataStore)
    ├── EventRepository (19 JSON packs, age-indexed cache) & 10 Content Repositories (Room cache + JSON fallback)
    ├── BillingManager (Play Billing 8.0.0) & AdManager (Unity Ads 4.21.0)
-   └── PlayGamesService (Play Games v2 cloud saves & leaderboards) & NotificationScheduler (WorkManager)
+   └── PlayGamesService / CloudSaveGateway (Play Games v2 cloud saves + conflict chooser) & NotificationScheduler (WorkManager)
 ```
 
 ---
@@ -155,7 +155,7 @@ Data & Platform Layer
 | Route | Screen & ViewModel | Purpose |
 |---|---|---|
 | `onboarding` | `OnboardingScreen` / `OnboardingViewModel` | First-launch walkthrough; Skip or Finish navigates to `character_creation/0` |
-| `slot_picker` | `SlotPickerScreen` / `SlotPickerViewModel` | Displays 3 save slots (`0..2`) with avatar, name, age, country, generation, net worth, job, alive/dead status; Continue, View Summary, Start New Life (overwrite confirm), or Clear Corrupted |
+| `slot_picker` | `SlotPickerScreen` / `SlotPickerViewModel` | Displays 3 save slots (`0..2`) with avatar, name, age, country, generation, net worth, job, alive/dead status; Continue, View Summary, Start New Life (overwrite confirm), Restore Backup (above Clear Corrupted), Clear Corrupted, and Play Games Cloud Sync + Conflict Chooser |
 | `character_creation/{slotId}` | `CharacterCreationScreen` / `CharacterCreationViewModel` | BitLife/Another-Life "NEW LIFE" setup: Shuffle dice button, Name + Randomize (RandomUser API w/ NamePool fallback), Gender (Male/Female/Non-Binary), Baby `ProceduralAvatarPortrait` (tap to cycle), Country picker sheet (15 nations w/ flags & flavor preview), `ScenarioPreset` selector, `StartingStatArchetype` pills + custom slider modal |
 | `avatar_picker/{slotId}` | `AvatarPickerScreen` | Optional detailed avatar customization (shares parent `CharacterCreationViewModel`) |
 | `stats_picker/{slotId}` | `StatsCustomizationScreen` | Optional custom stat point allocation screen (shares parent `CharacterCreationViewModel`) |
@@ -164,7 +164,7 @@ Data & Platform Layer
 | `character_stats/{slotId}` | `CharacterStatsScreen` | Detailed character stats overview (shares `LifeViewModel` backstack entry) |
 | `ancestry/{slotId}` | `AncestryScreen` | Multi-generational family dynasty tree & `ancestryHistory` timeline |
 | `achievements` | `AchievementsScreen` / `AchievementsViewModel` | Global 43-achievement trophy gallery (persists across all slots/lives) |
-| `settings` | `SettingsScreen` / `SettingsViewModel` | Sound, haptics, notifications (with Android 13+ permission effect), 6-language selector, ISO flag fallback toggle, privacy policy link, full data reset |
+| `settings` | `SettingsScreen` / `SettingsViewModel` | Sound, haptics, notifications (with Android 13+ permission effect), 6-language selector, ISO flag fallback toggle, SAF single-slot `.maisha` export/import (`Settings > Data Management`), privacy policy link, full data reset |
 
 ### Adaptive Main Gameplay Layout (`LifeScreen.kt`)
 `LifeScreen` checks `BoxWithConstraints` at **`maxWidth >= 600.dp`**:
@@ -258,15 +258,17 @@ In commit `ec5c51e`, Maisha switched from dark mode to an **Another-Life-inspire
   - Sub-states: `education: EducationState`, `career: CareerState`, `criminalRecord: CriminalRecord`, `economicState: EconomicState`, `investmentPortfolioValue`, `lastPortfolioReturnPercent`, `savingsBalance`, `lastSavingsInterestPercent`, `lifestyle: LifestyleState`, `socialMedia: SocialMediaState`, `politics: PoliticalState`, `doubleLife: DoubleLifeState`, `socialEcosystem: SocialEcosystemState`, `finance: PersonalFinanceState`
 - **`Stats` (`Stats.kt`):** `health`, `happiness`, `smarts`, `looks`, `karma` (hidden moral luck, default 50) all clamped `0..100`; `money` floored at `>= 0`.
 
-### Room Database (`MaishaDatabase` v28) & DataStore
-- **Entities:** `CharacterEntity` (`character_save` table, `slotId` 0..2), `AchievementEntity`, `ProceduralCacheEntity`.
-- **Save Resilience:** `SerializationUtils.json` configures `ignoreUnknownKeys = true`, `coerceInputValues = true`, `encodeDefaults = true`. `CharacterSaveMapper.safeDeserialize` falls back per-column to defaults on schema drift rather than failing the whole slot.
-- **Trimming Caps on Save:** `CharacterRepository` trims `ancestryHistory` (`AncestryHistoryCap`), `eventLog` (`EventLogCap`), and family milestones (`RelationshipMilestoneCap`) during `toEntity(...)`.
+### Room Database (`MaishaDatabase` v29) & DataStore
+- **Entities:**
+  - `CharacterEntity` (`character_save` table, `slotId` `0..2`): persists all 49 `Character` fields plus `triggeredEventIdsJson` and `lastSavedAtMillis`, including `economicStateJson`, `doubleLifeJson`, `socialEcosystemJson`, and `financeJson` (`PersonalFinanceState`). See [`docs/PERSISTENCE_AUDIT.md`](docs/PERSISTENCE_AUDIT.md).
+  - `CharacterBackupEntity` (`character_save_backup` table): stores the rolling last-known-good previous age-up snapshot (`MaishaSaveDocument` v1 JSON) per slot, never overwritten by corrupted saves. If a slot fails to load, `SlotPickerScreen` prioritizes **Restore Backup** above **Clear & Start Fresh**.
+  - `AchievementEntity`, `ProceduralCacheEntity`.
+- **Schema Export & Non-Destructive Migrations:** `@Database(version = 29, exportSchema = true)` exports schemas to `app/schemas/com.maisha.game.data.local.MaishaDatabase/` (`28.json`, `29.json`). `MaishaDatabaseFactory` omits `fallbackToDestructiveMigration` and applies `DatabaseMigrations.ALL` (including `MIGRATION_28_29`).
+- **Save Resilience, Debounced Autosave & `onStop` Flush:** `SerializationUtils.json` configures `ignoreUnknownKeys = true`, `coerceInputValues = true`, `encodeDefaults = true`. `CharacterSaveMapper.safeDeserialize` falls back per column to defaults on schema drift rather than losing the slot. `SlotAutosaveCoordinator` wraps writes in Room transactions (`inTransaction` / `@Transaction`), debounces rapid completed actions (`250ms`) to coalesce fast taps, and immediately commits age-ups (capturing the rolling backup), resolved events, billing redemptions, relocations, and backgrounding flushes (`MainActivity.onStop()`, `ProcessLifecycleOwner` `ON_STOP`, and `LifeViewModel.onCleared()`).
+- **Cloud Save Conflict Chooser & `.maisha` Portability:** `PlayGamesService` (`CloudSaveGateway`) checks signed-in Play Games snapshots (`maisha_slot_<slotId>`) against local Room saves and never overwrites silently when they differ — `SlotPickerScreen` shows `CloudConflictChooserDialog` (Device vs Cloud: name, age, country, net worth, last played). `MaishaSaveCodec` encodes/decodes versioned `.maisha` JSON files (`MaishaSaveDocument` v1) via permissionless Storage Access Framework under **Settings > Data Management**, prompting for confirmation before overwriting an occupied slot.
+- **Trimming Caps on Save:** `CharacterRepository` trims `ancestryHistory` (`AncestryHistoryCap`, max `25`), `eventLog` (`EventLogCap`, max `150`), and family milestones (`RelationshipMilestoneCap`, max `25`/person) during `toEntity(...)`.
 - **Global Preferences (`SettingsRepository`):** `sound_enabled`, `haptics_enabled`, `language` (`en/sw/fr/pt/es/hi`), `has_completed_onboarding`, `seen_tip_ids`, `notifications_enabled`, `last_opened_timestamp`, `first_age_up_recorded`, `flag_emoji_fallback`, `earned_ribbon_ids`, `claimed_challenge_ids`, `dynasty_ad_free`, `dynasty_creator_pass`.
 - **Meta Retention (`MetaBonusRepository`):** `age_up_count` (triggers interstitial every 5 age-ups), `second_wind_stat` (+8 stat bonus on next new life after watching rewarded ad on death).
-
-> **CRITICAL PERSISTENCE BOUNDARY GOTCHA (Verified in `CharacterEntity.kt` & `CharacterSaveMapper.kt`):**
-> Currently, `CharacterEntity` **does NOT have columns** for `economicState`, `doubleLife`, `socialEcosystem`, or `finance` (`PersonalFinanceState`)! `CharacterSaveMapper.toSavedGame()` leaves those 4 fields at their Kotlin default values when loading from Room, even though they exist on `Character` and are mutated during live gameplay in `LifeViewModel`. If a task asks to persist credit scores, bankruptcy timers, double-life secrets, feuds/alliances, or country-instrument balances across app restarts, you MUST add JSON columns to `CharacterEntity`, a Room `Migration(28, 29)` in `DatabaseMigrations`, and wire them in `CharacterRepository.toEntity()` + `CharacterSaveMapper.toSavedGame()`.
 
 ---
 
@@ -436,8 +438,7 @@ Always apply these standing rules on every task in this repository:
 2. **StateFlow-Only UI:** UI reads `StateFlow` from `@HiltViewModel` ViewModels only. Composables never mutate engine models directly.
 3. **Strings & Localization:** All user-facing text goes in `app/src/main/res/values/strings.xml` (no hardcoded strings). At the end of each task, list new string keys so translations can be backfilled. **Do not** run `scripts/backfill_translations.py` unless explicitly asked.
 4. **Country Neutrality:** Never default to Kenya (`"XX"` uses US-scale `0.25` neutral multiplier in `EconomyScaler` and generic flavor in `CountryCatalog`). Use `CountryCatalog`, `EconomyScaler`, and `{placeholders}`. Use `restrictedToCountry` only for genuinely local content, always with a `_world` fallback twin.
-5. **Persistence Safety:** New `Character` fields need serialization-safe defaults and a Room `Migration` in `DatabaseMigrations` if they require columns. Never break existing saves.
-   - *Current Persistence Caveat (verified in `CharacterEntity` / `CharacterSaveMapper`):* `economicState`, `doubleLife`, `socialEcosystem`, and `finance` (`PersonalFinanceState`) currently have no columns in `CharacterEntity` and reload with Kotlin defaults across app restarts.
+5. **Persistence Safety:** New `Character` fields need serialization-safe defaults, a Room `Migration` in `DatabaseMigrations` if they require columns, and registration in `PersistenceHardeningTest.characterFieldsGuard` and [`docs/PERSISTENCE_AUDIT.md`](docs/PERSISTENCE_AUDIT.md). Never break existing saves or omit non-destructive migrations.
 6. **Event Registration Gate:** New event JSON files must be registered in both `EventRepository.loadAllFromAssets` AND `GlobalContentCoverageTest.eventAssetPaths`.
 
 ### UI & Performance Rules
@@ -467,5 +468,5 @@ Always apply these standing rules on every task in this repository:
 82 test files protect domain invariants, serialization backwards-compatibility, content integrity, performance, and UI stage gating:
 - **Core Fixtures:** `domain/TestFixtures.kt` provides `character(...)`, `person(...)`, and `gameEngine(...)` builders.
 - **Content & Localization Gates:** `data/GlobalContentCoverageTest.kt` (checks >= 40 names/gender per country, flavor coverage, unique event IDs, age bounds, placeholder resolution for all 15 nations, `"XX"` neutrality), `data/FlavorInterpolatorTest.kt`, `data/CountryCatalogContentTest.kt`, `data/JobPoolTest.kt`, `data/NamePoolTest.kt`.
-- **Expansion & Regression Suites:** `domain/GameExpansionFeaturesTest.kt`, `domain/EngineEdgeCaseAndSerializationTest.kt`, `data/local/CharacterRepositoryCorruptionTest.kt`, `domain/MemorySoakTest.kt`, `domain/PerformanceBenchmarkTest.kt`.
-- **UI & Robolectric Tests:** `ui/StageGatingUiTest.kt` (Compose UI assertions across toddler, student, adult dropout, retired, and incarcerated states), `ui/avatar/*Test.kt`, `ui/components/*Test.kt`, `ads/UnityAdsConfigTest.kt`, `feedback/FeedbackManagerTest.kt`.
+- **Expansion & Regression Suites:** `domain/GameExpansionFeaturesTest.kt`, `domain/EngineEdgeCaseAndSerializationTest.kt`, `data/local/PersistenceHardeningTest.kt` (v28->v29 SQLite migration, full non-default round-trip, reflection field guard, debounced/`onStop` autosave, rolling backup restore, `.maisha` export/import, force-stop & reopen verification), `data/local/CharacterRepositoryCorruptionTest.kt`, `domain/MemorySoakTest.kt`, `domain/PerformanceBenchmarkTest.kt`.
+- **UI & Robolectric Tests:** `ui/StageGatingUiTest.kt` (Compose UI assertions across toddler, student, adult dropout, retired, and incarcerated states), `ui/PersistenceUiTest.kt` (Restore Backup ordering, Cloud Conflict Chooser, SAF Export/Import confirmation at `360dp` / `1.3` font scale), `ui/avatar/*Test.kt`, `ui/components/*Test.kt`, `ads/UnityAdsConfigTest.kt`, `feedback/FeedbackManagerTest.kt`.

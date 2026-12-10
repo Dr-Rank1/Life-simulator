@@ -16,6 +16,7 @@ import com.maisha.game.data.local.MAX_SLOTS
 import com.maisha.game.data.local.MetaBonusRepository
 import com.maisha.game.data.local.OnboardingTips
 import com.maisha.game.data.local.SettingsRepository
+import com.maisha.game.data.local.SlotAutosaveCoordinator
 import com.maisha.game.data.model.Character
 import com.maisha.game.data.model.RelationType
 import com.maisha.game.data.model.relationshipTierFor
@@ -84,6 +85,7 @@ class LifeSummaryViewModel @Inject constructor(
     @ApplicationContext private val context: Context,
     savedStateHandle: SavedStateHandle,
     private val characterRepository: CharacterRepository,
+    private val autosaveCoordinator: SlotAutosaveCoordinator,
     private val financeEngine: FinanceEngine,
     private val mortalityEngine: MortalityEngine,
     private val sessionAdTracker: SessionAdTracker,
@@ -301,7 +303,13 @@ class LifeSummaryViewModel @Inject constructor(
             if (newlyUnlocked.isNotEmpty()) {
                 achievementRepository.unlockAchievements(newlyUnlocked)
             }
-            characterRepository.saveGame(slotId, legacyCharacter, triggeredEventIds = emptySet())
+            autosaveCoordinator.saveImmediately(
+                slotId = slotId,
+                character = legacyCharacter,
+                triggeredEventIds = emptySet(),
+                captureBackupFromPreviousAge = false,
+                clearExistingBackup = true
+            )
             _uiState.update {
                 it.copy(
                     showHeirSelection = false,

@@ -5,9 +5,14 @@ import androidx.room.Database
 import androidx.room.RoomDatabase
 
 @Database(
-    entities = [CharacterEntity::class, AchievementEntity::class, ProceduralCacheEntity::class],
-    version = 28,
-    exportSchema = false
+    entities = [
+        CharacterEntity::class,
+        CharacterBackupEntity::class,
+        AchievementEntity::class,
+        ProceduralCacheEntity::class
+    ],
+    version = 29,
+    exportSchema = true
 )
 abstract class MaishaDatabase : RoomDatabase() {
     abstract fun characterDao(): CharacterDao

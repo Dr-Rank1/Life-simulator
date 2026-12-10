@@ -2,6 +2,8 @@ package com.maisha.game.data.local
 
 import android.content.Context
 import android.util.Log
+import androidx.annotation.VisibleForTesting
+import androidx.room.withTransaction
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -59,6 +61,21 @@ class DatabaseHealth @Inject constructor(
 
     override val proceduralCacheDao: ProceduralCacheDao?
         get() = ensureOpened()?.proceduralCacheDao()
+
+    override suspend fun <R> inTransaction(block: suspend () -> R): R {
+        val db = ensureOpened() ?: return block()
+        return db.withTransaction(block)
+    }
+
+    @VisibleForTesting
+    internal fun closeForTesting() {
+        synchronized(lock) {
+            database?.close()
+            database = null
+            openAttempted = false
+            available = false
+        }
+    }
 
     companion object {
         private const val TAG = "DatabaseHealth"

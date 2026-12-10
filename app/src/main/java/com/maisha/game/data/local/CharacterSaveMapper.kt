@@ -7,19 +7,24 @@ import com.maisha.game.data.model.AvatarConfig
 import com.maisha.game.data.model.CareerState
 import com.maisha.game.data.model.Character
 import com.maisha.game.data.model.CriminalRecord
+import com.maisha.game.data.model.DoubleLifeState
+import com.maisha.game.data.model.EconomicState
 import com.maisha.game.data.model.EducationState
 import com.maisha.game.data.model.Gender
 import com.maisha.game.data.model.HealthCondition
 import com.maisha.game.data.model.LifestyleState
 import com.maisha.game.data.model.Person
+import com.maisha.game.data.model.PersonalFinanceState
 import com.maisha.game.data.model.Pet
 import com.maisha.game.data.model.BucketGoal
 import com.maisha.game.data.model.Business
 import com.maisha.game.data.model.SkillProgress
+import com.maisha.game.data.model.SocialEcosystemState
 import com.maisha.game.data.model.SocialMediaState
 import com.maisha.game.data.model.Stats
 import com.maisha.game.data.model.PoliticalState
 import com.maisha.game.data.model.VisaType
+import com.maisha.game.data.model.computeCharacterNetWorth
 import com.maisha.game.domain.YearQuest
 import com.maisha.game.util.SerializationUtils
 
@@ -157,6 +162,30 @@ internal object CharacterSaveMapper {
                 default = emptyList<BucketGoal>(),
                 slotId = slotId
             )
+            val economicState = SerializationUtils.safeDeserialize(
+                entity.economicStateJson,
+                fieldName = "economicState",
+                default = EconomicState(),
+                slotId = slotId
+            )
+            val doubleLife = SerializationUtils.safeDeserialize(
+                entity.doubleLifeJson,
+                fieldName = "doubleLife",
+                default = DoubleLifeState(),
+                slotId = slotId
+            )
+            val socialEcosystem = SerializationUtils.safeDeserialize(
+                entity.socialEcosystemJson,
+                fieldName = "socialEcosystem",
+                default = SocialEcosystemState(),
+                slotId = slotId
+            )
+            val finance = SerializationUtils.safeDeserialize(
+                entity.financeJson,
+                fieldName = "finance",
+                default = PersonalFinanceState(),
+                slotId = slotId
+            )
             val will = entity.willJson?.let { json ->
                 SerializationUtils.safeDeserialize(
                     json,
@@ -218,6 +247,7 @@ internal object CharacterSaveMapper {
                         criminalRecord = criminalRecord,
                         activeConditions = healthConditions,
                         generationNumber = entity.generationNumber,
+                        economicState = economicState,
                         lifestyle = lifestyle,
                         socialMedia = socialMedia,
                         skills = skills,
@@ -228,9 +258,13 @@ internal object CharacterSaveMapper {
                         questsCompletedThisYear = entity.questsCompletedThisYear.coerceAtLeast(0),
                         unlockedMilestoneIds = unlockedMilestoneIds,
                         bucketList = bucketList,
-                        skillShowcaseDoneThisYear = entity.skillShowcaseDoneThisYear
+                        skillShowcaseDoneThisYear = entity.skillShowcaseDoneThisYear,
+                        doubleLife = doubleLife,
+                        socialEcosystem = socialEcosystem,
+                        finance = finance
                     ),
-                    triggeredEventIds = triggeredIds.toSet()
+                    triggeredEventIds = triggeredIds.toSet(),
+                    lastSavedAtMillis = entity.lastSavedAtMillis
                 )
             )
         } catch (e: Exception) {
@@ -239,7 +273,33 @@ internal object CharacterSaveMapper {
         }
     }
 
-    fun toSlotSummary(entity: CharacterEntity): SlotSummary {
+    fun decodeBackup(backup: CharacterBackupEntity): MaishaSaveDocument? =
+        when (val decoded = MaishaSaveCodec.decode(backup.payloadJson)) {
+            is MaishaSaveDecodeResult.Success -> decoded.document
+            else -> null
+        }
+
+    fun emptySlotSummary(slotId: Int, backup: CharacterBackupEntity? = null): SlotSummary {
+        val validBackup = backup?.takeIf { decodeBackup(it) != null }
+        return SlotSummary(
+            slotId = slotId,
+            name = null,
+            age = null,
+            alive = null,
+            isEmpty = true,
+            isCorrupted = false,
+            hasBackup = validBackup != null,
+            backupName = validBackup?.name,
+            backupAge = validBackup?.age,
+            backedUpAtMillis = validBackup?.backedUpAtMillis
+        )
+    }
+
+    fun toSlotSummary(
+        entity: CharacterEntity,
+        backup: CharacterBackupEntity? = null
+    ): SlotSummary {
+        val validBackup = backup?.takeIf { decodeBackup(it) != null }
         return when (val result = toSavedGame(entity)) {
             is SavedGameLoadResult.Success -> {
                 val character = result.game.character
@@ -253,14 +313,15 @@ internal object CharacterSaveMapper {
                     countryCode = character.countryCode,
                     avatarConfig = character.avatarConfig,
                     generationNumber = character.generationNumber,
-                    netWorth = character.stats.money +
-                        character.assets.sumOf { it.currentValue } +
-                        character.businesses.sumOf { it.valuation } +
-                        character.investmentPortfolioValue.coerceAtLeast(0) +
-                        character.savingsBalance.coerceAtLeast(0),
+                    netWorth = computeCharacterNetWorth(character),
                     jobTitle = character.career.currentJob?.title
                         ?: character.career.jobHistory.lastOrNull(),
-                    isRetired = character.career.isRetired
+                    isRetired = character.career.isRetired,
+                    lastSavedAtMillis = entity.lastSavedAtMillis,
+                    hasBackup = validBackup != null,
+                    backupName = validBackup?.name,
+                    backupAge = validBackup?.age,
+                    backedUpAtMillis = validBackup?.backedUpAtMillis
                 )
             }
             is SavedGameLoadResult.Corrupted -> SlotSummary(
@@ -277,16 +338,14 @@ internal object CharacterSaveMapper {
                     default = AvatarConfig.DEFAULT,
                     slotId = entity.slotId
                 ),
-                generationNumber = entity.generationNumber
+                generationNumber = entity.generationNumber,
+                lastSavedAtMillis = entity.lastSavedAtMillis,
+                hasBackup = validBackup != null,
+                backupName = validBackup?.name,
+                backupAge = validBackup?.age,
+                backedUpAtMillis = validBackup?.backedUpAtMillis
             )
-            SavedGameLoadResult.NotFound -> SlotSummary(
-                slotId = entity.slotId,
-                name = null,
-                age = null,
-                alive = null,
-                isEmpty = true,
-                isCorrupted = false
-            )
+            SavedGameLoadResult.NotFound -> emptySlotSummary(entity.slotId, validBackup)
         }
     }
 }

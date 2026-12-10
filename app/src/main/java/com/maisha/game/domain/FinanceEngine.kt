@@ -714,20 +714,8 @@ class FinanceEngine @Inject constructor(
     }
 
     /** Cash, assets, businesses, savings, junior trust, and investment portfolio, minus student loans and mortgages. */
-    fun calculateNetWorth(character: Character): Int {
-        val assetValue = character.assets.sumOf { it.currentValue }
-        val businessValue = character.businesses.sumOf { it.valuation }
-        val totalMortgages = character.assets.sumOf { it.mortgageBalance.coerceAtLeast(0) }
-        return character.stats.money + assetValue + businessValue +
-            character.investmentPortfolioValue.coerceAtLeast(0) +
-            character.savingsBalance.coerceAtLeast(0) +
-            character.finance.juniorTrustBalance.coerceAtLeast(0) +
-            character.finance.countryInstrumentBalance.coerceAtLeast(0) -
-            character.finance.mobileOverdraftUsed.coerceAtLeast(0) -
-            character.finance.creditLineBalance.coerceAtLeast(0) -
-            character.education.studentLoanBalance.coerceAtLeast(0) -
-            totalMortgages
-    }
+    fun calculateNetWorth(character: Character): Int =
+        com.maisha.game.data.model.computeCharacterNetWorth(character)
 
     sealed class CreditActionResult {
         data class Success(val character: Character, val message: String) : CreditActionResult()

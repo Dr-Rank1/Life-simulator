@@ -1,14 +1,28 @@
-// app/src/main/java/com/maisha/game/ui/settings/SettingsViewModel.kt (modified — notifications toggle)
+// app/src/main/java/com/maisha/game/ui/settings/SettingsViewModel.kt
 package com.maisha.game.ui.settings
 
+import android.content.Context
+import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.maisha.game.R
 import com.maisha.game.data.AchievementRepository
 import com.maisha.game.data.local.CharacterRepository
+import com.maisha.game.data.local.ImportSaveResult
+import com.maisha.game.data.local.MAX_SLOTS
+import com.maisha.game.data.local.MaishaSaveCodec
+import com.maisha.game.data.local.MaishaSaveDecodeResult
+import com.maisha.game.data.local.MaishaSaveDocument
+import com.maisha.game.data.local.SaveSlotMetadata
+import com.maisha.game.data.local.SavedGameLoadResult
 import com.maisha.game.data.local.SettingsRepository
+import com.maisha.game.data.local.SlotAutosaveCoordinator
+import com.maisha.game.data.local.SlotSummary
 import com.maisha.game.notifications.NotificationScheduler
 import com.maisha.game.util.LocaleManager
 import dagger.hilt.android.lifecycle.HiltViewModel
+import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -16,7 +30,15 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import java.io.ByteArrayOutputStream
 import javax.inject.Inject
+
+data class PendingImportPreview(
+    val targetSlotId: Int,
+    val document: MaishaSaveDocument,
+    val metadata: SaveSlotMetadata
+)
 
 data class SettingsUiState(
     val soundEnabled: Boolean = true,
@@ -26,13 +48,19 @@ data class SettingsUiState(
     val showResetConfirm: Boolean = false,
     val resetComplete: Boolean = false,
     val requestNotificationPermission: Boolean = false,
-    val preferIsoFlagFallback: Boolean = false
+    val preferIsoFlagFallback: Boolean = false,
+    val slots: List<SlotSummary> = emptyList(),
+    val selectedDataSlotId: Int = 0,
+    val dataTransferStatus: String? = null,
+    val pendingImportPreview: PendingImportPreview? = null
 )
 
 @HiltViewModel
 class SettingsViewModel @Inject constructor(
+    @ApplicationContext private val context: Context,
     private val settingsRepository: SettingsRepository,
     private val characterRepository: CharacterRepository,
+    private val autosaveCoordinator: SlotAutosaveCoordinator,
     private val achievementRepository: AchievementRepository,
     private val notificationScheduler: NotificationScheduler
 ) : ViewModel() {
@@ -77,6 +105,8 @@ class SettingsViewModel @Inject constructor(
             language = prefs.language,
             preferIsoFlagFallback = prefs.flagFallback
         )
+    }.combine(characterRepository.getAllSlots()) { state, slots ->
+        state.copy(slots = slots)
     }.stateIn(
         viewModelScope,
         SharingStarted.WhileSubscribed(5_000),
@@ -133,6 +163,165 @@ class SettingsViewModel @Inject constructor(
         viewModelScope.launch { settingsRepository.setFlagEmojiFallbackPreferred(preferred) }
     }
 
+    fun onSelectDataSlot(slotId: Int) {
+        if (slotId !in 0 until MAX_SLOTS) return
+        _uiState.update { it.copy(selectedDataSlotId = slotId) }
+    }
+
+    fun suggestedExportFileName(slotId: Int): String {
+        val rawName = uiState.value.slots.find { it.slotId == slotId }?.name.orEmpty()
+        val safeName = rawName.lowercase()
+            .replace(Regex("[^a-z0-9]+"), "_")
+            .trim('_')
+            .take(24)
+        val suffix = if (safeName.isNotEmpty()) "_$safeName" else ""
+        return "maisha_slot_${slotId + 1}$suffix.maisha"
+    }
+
+    fun onExportSlotToUri(slotId: Int, uri: Uri) {
+        if (slotId !in 0 until MAX_SLOTS) return
+        viewModelScope.launch {
+            autosaveCoordinator.flushAllPending()
+            val payload = withContext(Dispatchers.IO) {
+                characterRepository.exportSlotJson(slotId)
+            }
+            if (payload == null) {
+                _uiState.update {
+                    it.copy(dataTransferStatus = context.getString(R.string.msg_export_failed, slotId + 1))
+                }
+                return@launch
+            }
+            val written = withContext(Dispatchers.IO) {
+                runCatching {
+                    context.contentResolver.openOutputStream(uri)?.use { stream ->
+                        stream.write(payload.toByteArray(Charsets.UTF_8))
+                        stream.flush()
+                    } ?: error("Null output stream")
+                }.isSuccess
+            }
+            _uiState.update {
+                it.copy(
+                    dataTransferStatus = if (written) {
+                        context.getString(R.string.msg_export_success, slotId + 1)
+                    } else {
+                        context.getString(R.string.msg_export_failed, slotId + 1)
+                    }
+                )
+            }
+        }
+    }
+
+    fun onImportSlotFromUri(slotId: Int, uri: Uri) {
+        if (slotId !in 0 until MAX_SLOTS) return
+        viewModelScope.launch {
+            val rawJson = withContext(Dispatchers.IO) {
+                runCatching { readUtf8Bounded(uri, MAX_IMPORT_BYTES) }.getOrNull()
+            }
+            if (rawJson == null) {
+                _uiState.update {
+                    it.copy(dataTransferStatus = context.getString(R.string.msg_import_failed))
+                }
+                return@launch
+            }
+            handleImportRawJson(slotId, rawJson)
+        }
+    }
+
+    suspend fun handleImportRawJson(slotId: Int, rawJson: String) {
+        when (val decoded = MaishaSaveCodec.decode(rawJson)) {
+            is MaishaSaveDecodeResult.InvalidFormat -> {
+                _uiState.update {
+                    it.copy(dataTransferStatus = context.getString(R.string.msg_import_invalid))
+                }
+            }
+            is MaishaSaveDecodeResult.UnsupportedVersion -> {
+                _uiState.update {
+                    it.copy(
+                        dataTransferStatus = context.getString(
+                            R.string.msg_import_unsupported_version,
+                            decoded.version
+                        )
+                    )
+                }
+            }
+            is MaishaSaveDecodeResult.Success -> {
+                val existing = withContext(Dispatchers.IO) { characterRepository.loadGame(slotId) }
+                if (existing is SavedGameLoadResult.NotFound) {
+                    applyImport(slotId, decoded.document)
+                } else {
+                    _uiState.update {
+                        it.copy(
+                            pendingImportPreview = PendingImportPreview(
+                                targetSlotId = slotId,
+                                document = decoded.document,
+                                metadata = MaishaSaveCodec.metadataFor(
+                                    decoded.document.character,
+                                    decoded.document.lastSavedAtMillis
+                                )
+                            )
+                        )
+                    }
+                }
+            }
+        }
+    }
+
+    fun onConfirmImport() {
+        val preview = _uiState.value.pendingImportPreview ?: return
+        viewModelScope.launch {
+            _uiState.update { it.copy(pendingImportPreview = null) }
+            applyImport(preview.targetSlotId, preview.document)
+        }
+    }
+
+    fun onDismissImportConfirm() {
+        _uiState.update { it.copy(pendingImportPreview = null) }
+    }
+
+    fun onDataTransferStatusDismissed() {
+        _uiState.update { it.copy(dataTransferStatus = null) }
+    }
+
+    private suspend fun applyImport(slotId: Int, document: MaishaSaveDocument) {
+        autosaveCoordinator.cancelPendingSlot(slotId)
+        when (characterRepository.importDocument(slotId, document)) {
+            is ImportSaveResult.Imported -> {
+                _uiState.update {
+                    it.copy(
+                        dataTransferStatus = context.getString(
+                            R.string.msg_import_success,
+                            document.character.name,
+                            slotId + 1
+                        )
+                    )
+                }
+            }
+            is ImportSaveResult.UnsupportedVersion,
+            is ImportSaveResult.InvalidFile,
+            ImportSaveResult.DatabaseUnavailable -> {
+                _uiState.update {
+                    it.copy(dataTransferStatus = context.getString(R.string.msg_import_failed))
+                }
+            }
+        }
+    }
+
+    private fun readUtf8Bounded(uri: Uri, maxBytes: Int): String? {
+        return context.contentResolver.openInputStream(uri)?.use { input ->
+            val buffer = ByteArray(8192)
+            val output = ByteArrayOutputStream()
+            var total = 0
+            while (true) {
+                val count = input.read(buffer)
+                if (count < 0) break
+                total += count
+                if (total > maxBytes) return@use null
+                output.write(buffer, 0, count)
+            }
+            output.toString(Charsets.UTF_8.name())
+        }
+    }
+
     fun onResetAllDataRequested() {
         _uiState.update { it.copy(showResetConfirm = true) }
     }
@@ -143,6 +332,7 @@ class SettingsViewModel @Inject constructor(
 
     fun onConfirmResetAllData() {
         viewModelScope.launch {
+            autosaveCoordinator.cancelAllPending()
             characterRepository.clearAllSlots()
             achievementRepository.clearAllProgress()
             settingsRepository.resetToDefaults()
@@ -162,4 +352,8 @@ class SettingsViewModel @Inject constructor(
         val third: C,
         val fourth: D
     )
+
+    companion object {
+        private const val MAX_IMPORT_BYTES = 10 * 1024 * 1024
+    }
 }

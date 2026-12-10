@@ -73,7 +73,7 @@ Players create a custom character and guide them year-by-year from birth to deat
 | **UI Framework** | Jetpack Compose + Material 3 | Daylight light-theme redesign via MaterialKolor (`RoyalIndigo #2563EB` seed), Fredoka typography (`tnum`), Haze glass bottom dock, custom Canvas rendering. |
 | **Architecture** | MVVM + Clean Architecture | Strict separation between pure domain rules and Android UI. |
 | **Dependency Injection** | Dagger Hilt `2.52` | `@HiltAndroidApp`, `@HiltViewModel`, modular DI structure. |
-| **Persistence** | Room v28 + DataStore | Room for 3 character save slots and offline flavor cache; DataStore for preferences & meta bonuses. |
+| **Persistence** | Room v29 (`exportSchema = true`) + DataStore | Room for 3 character save slots (`character_save`), rolling age-up backups (`character_save_backup`), debounced/`onStop` transactional autosave (`SlotAutosaveCoordinator`), SAF `.maisha` export/import (`MaishaSaveCodec`), offline flavor cache; DataStore for preferences & meta bonuses. See [`PERSISTENCE_AUDIT.md`](PERSISTENCE_AUDIT.md). |
 | **Serialization** | Kotlinx Serialization `1.7.3` | JSON parser for 19 narrative event packs (613 events) and deep state serialization. |
 | **Concurrency** | Kotlin Coroutines & Flow | Asynchronous event processing and reactive `StateFlow` state streams. |
 | **Background Tasks** | AndroidX WorkManager `2.10.0` | Contextual daily notifications, retention nudges, and flavor cache sync. |

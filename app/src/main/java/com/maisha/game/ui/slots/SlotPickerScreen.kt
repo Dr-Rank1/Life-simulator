@@ -1,6 +1,7 @@
 // app/src/main/java/com/maisha/game/ui/slots/SlotPickerScreen.kt
 package com.maisha.game.ui.slots
 
+import android.text.format.DateFormat
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -18,26 +19,34 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.BrokenImage
+import androidx.compose.material.icons.filled.CloudSync
+import androidx.compose.material.icons.filled.Restore
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -51,12 +60,15 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Dialog
 import com.maisha.game.R
+import com.maisha.game.data.local.SaveSlotMetadata
 import com.maisha.game.data.local.SlotSummary
 import com.maisha.game.data.model.AvatarConfig
 import com.maisha.game.ui.avatar.AvatarImage
@@ -66,14 +78,17 @@ import com.maisha.game.ui.components.ConfirmSeverity
 import com.maisha.game.ui.components.CountryFlag
 import com.maisha.game.ui.components.FadingCardArtwork
 import com.maisha.game.ui.components.countryDisplayName
+import com.maisha.game.ui.theme.CardCoralBg
 import com.maisha.game.ui.theme.CardLavenderBg
 import com.maisha.game.ui.theme.CardLavenderBorder
 import com.maisha.game.ui.theme.CardMintBg
 import com.maisha.game.ui.theme.CardMintBorder
 import com.maisha.game.ui.theme.CardTealBg
+import com.maisha.game.ui.theme.CardTealBorder
 import com.maisha.game.ui.theme.CoralNegative
 import com.maisha.game.ui.theme.CreamBg
 import com.maisha.game.ui.theme.CreamMuted
+import com.maisha.game.ui.theme.CrimsonDanger
 import com.maisha.game.ui.theme.EmeraldCash
 import com.maisha.game.ui.theme.EmeraldCashBright
 import com.maisha.game.ui.theme.GoldAccent
@@ -88,9 +103,12 @@ import com.maisha.game.ui.theme.MaishaTheme
 import com.maisha.game.ui.theme.ObsidianBg
 import com.maisha.game.ui.theme.OutlineInk
 import com.maisha.game.ui.theme.PaperWhite
+import com.maisha.game.ui.theme.RoyalIndigo
+import com.maisha.game.ui.theme.SteelSecondary
 import com.maisha.game.ui.theme.TealPrimary
 import com.maisha.game.util.formatMoney
 import java.util.Calendar
+import java.util.Date
 
 @Composable
 fun SlotPickerScreen(
@@ -104,6 +122,12 @@ fun SlotPickerScreen(
     onConfirmClearCorrupted: () -> Unit,
     onDismissClearCorrupted: () -> Unit,
     onOpenSettings: () -> Unit,
+    onRestoreBackup: (Int) -> Unit = {},
+    onSyncCloud: () -> Unit = {},
+    onKeepDeviceSaveConflict: () -> Unit = {},
+    onUseCloudSaveConflict: () -> Unit = {},
+    onDismissCloudConflict: () -> Unit = {},
+    onStatusMessageDismissed: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val timeOfDayBrush = remember { timeOfDayBackgroundBrush() }
@@ -171,6 +195,25 @@ fun SlotPickerScreen(
                         modifier = Modifier.padding(top = 2.dp)
                     )
                 }
+                IconButton(
+                    onClick = onSyncCloud,
+                    enabled = !uiState.isCloudSyncing
+                ) {
+                    if (uiState.isCloudSyncing) {
+                        CircularProgressIndicator(
+                            modifier = Modifier.size(20.dp),
+                            color = Color.White,
+                            strokeWidth = 2.dp
+                        )
+                    } else {
+                        Icon(
+                            imageVector = Icons.Default.CloudSync,
+                            contentDescription = stringResource(R.string.content_desc_cloud_sync),
+                            tint = Color.White.copy(alpha = 0.90f),
+                            modifier = Modifier.size(22.dp)
+                        )
+                    }
+                }
                 IconButton(onClick = onOpenSettings) {
                     Icon(
                         imageVector = Icons.Default.Settings,
@@ -178,6 +221,38 @@ fun SlotPickerScreen(
                         tint = Color.White.copy(alpha = 0.90f),
                         modifier = Modifier.size(22.dp)
                     )
+                }
+            }
+        }
+
+        uiState.statusMessage?.let { status ->
+            Surface(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(12.dp),
+                color = CardTealBg,
+                border = BorderStroke(1.dp, CardTealBorder)
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 12.dp, vertical = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Text(
+                        text = status,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = InkPrimary,
+                        modifier = Modifier.weight(1f),
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                    TextButton(
+                        onClick = onStatusMessageDismissed,
+                        modifier = Modifier.heightIn(min = 48.dp)
+                    ) {
+                        Text(text = stringResource(R.string.dismiss_notice), maxLines = 1)
+                    }
                 }
             }
         }
@@ -191,6 +266,7 @@ fun SlotPickerScreen(
                     onContinue = { onContinue(slot.slotId) },
                     onViewSummary = { onViewSummary(slot.slotId) },
                     onStartNewLife = { onStartNewLife(slot.slotId) },
+                    onRestoreBackup = { onRestoreBackup(slot.slotId) },
                     onClearCorrupted = { onClearCorruptedSlot(slot.slotId) }
                 )
             }
@@ -222,6 +298,15 @@ fun SlotPickerScreen(
             severity = ConfirmSeverity.WARNING,
             onConfirm = onConfirmClearCorrupted,
             onDismiss = onDismissClearCorrupted
+        )
+    }
+
+    uiState.pendingCloudConflict?.let { conflict ->
+        CloudConflictChooserDialog(
+            conflict = conflict,
+            onKeepDevice = onKeepDeviceSaveConflict,
+            onUseCloud = onUseCloudSaveConflict,
+            onDismiss = onDismissCloudConflict
         )
     }
 }
@@ -281,10 +366,15 @@ private fun SlotCard(
     onContinue: () -> Unit,
     onViewSummary: () -> Unit,
     onStartNewLife: () -> Unit,
+    onRestoreBackup: () -> Unit,
     onClearCorrupted: () -> Unit
 ) {
     when {
-        slot.isCorrupted -> CorruptedSlotCard(slot = slot, onClearCorrupted = onClearCorrupted)
+        slot.isCorrupted -> CorruptedSlotCard(
+            slot = slot,
+            onRestoreBackup = onRestoreBackup,
+            onClearCorrupted = onClearCorrupted
+        )
         slot.isEmpty -> EmptySlotCard(slotId = slot.slotId, onStartNewLife = onStartNewLife)
         else -> OccupiedSlotCard(
             slot = slot,
@@ -555,17 +645,15 @@ private fun EmptySlotCard(
 @Composable
 private fun CorruptedSlotCard(
     slot: SlotSummary,
+    onRestoreBackup: () -> Unit,
     onClearCorrupted: () -> Unit
 ) {
-    val errorBorder = Color(0xFF8B0000)
-    val errorSurface = Color(0xFF2A0A0A)
-
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = MaishaRadius.cardShape,
-        colors = CardDefaults.cardColors(containerColor = errorSurface),
-        border = BorderStroke(2.dp, errorBorder),
-        elevation = CardDefaults.cardElevation(defaultElevation = 6.dp)
+        colors = CardDefaults.cardColors(containerColor = CardCoralBg),
+        border = BorderStroke(1.5.dp, CrimsonDanger),
+        elevation = CardDefaults.cardElevation(defaultElevation = 3.dp)
     ) {
         Column(
             modifier = Modifier.padding(14.dp),
@@ -579,8 +667,8 @@ private fun CorruptedSlotCard(
                 Icon(
                     imageVector = Icons.Filled.BrokenImage,
                     contentDescription = null,
-                    tint = CoralNegative,
-                    modifier = Modifier.size(48.dp)
+                    tint = CrimsonDanger,
+                    modifier = Modifier.size(44.dp)
                 )
                 Column(modifier = Modifier.weight(1f)) {
                     Row(
@@ -590,48 +678,287 @@ private fun CorruptedSlotCard(
                         Icon(
                             imageVector = Icons.Filled.Warning,
                             contentDescription = null,
-                            tint = CoralNegative,
+                            tint = CrimsonDanger,
                             modifier = Modifier.size(16.dp)
                         )
                         Text(
                             text = stringResource(R.string.slot_corrupted_warning_label),
                             style = MaterialTheme.typography.labelMedium,
-                            color = CoralNegative,
+                            color = CrimsonDanger,
                             fontWeight = FontWeight.Bold
                         )
                     }
                     Text(
                         text = stringResource(R.string.format_slot_number, slot.slotId + 1),
                         style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        color = SteelSecondary
                     )
                     Text(
                         text = stringResource(R.string.slot_save_data_issue),
                         style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.SemiBold,
-                        color = CoralNegative,
-                        maxLines = 1,
+                        color = CrimsonDanger,
+                        maxLines = 2,
                         overflow = TextOverflow.Ellipsis
                     )
                     Text(
                         text = stringResource(R.string.slot_could_not_load),
                         style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        color = InkPrimary,
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis
+                    )
+                    if (slot.hasBackup && !slot.backupName.isNullOrBlank() && slot.backupAge != null) {
+                        Text(
+                            text = stringResource(
+                                R.string.format_slot_backup_available,
+                                slot.backupName,
+                                slot.backupAge
+                            ),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = EmeraldCash,
+                            fontWeight = FontWeight.SemiBold,
+                            modifier = Modifier.padding(top = 4.dp),
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
+                }
+            }
+
+            if (slot.hasBackup) {
+                Button(
+                    onClick = onRestoreBackup,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = 48.dp),
+                    shape = RoundedCornerShape(10.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = EmeraldCash,
+                        contentColor = Color.White
+                    )
+                ) {
+                    Icon(
+                        imageVector = Icons.Filled.Restore,
+                        contentDescription = null,
+                        modifier = Modifier
+                            .padding(end = 6.dp)
+                            .size(18.dp)
+                    )
+                    Text(
+                        text = stringResource(R.string.btn_restore_backup),
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                        fontWeight = FontWeight.Bold
                     )
                 }
             }
 
-            Button(
-                onClick = onClearCorrupted,
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(10.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = CoralNegative)
+            if (slot.hasBackup) {
+                OutlinedButton(
+                    onClick = onClearCorrupted,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = 48.dp),
+                    shape = RoundedCornerShape(10.dp),
+                    border = BorderStroke(1.dp, CrimsonDanger)
+                ) {
+                    Text(
+                        text = stringResource(R.string.btn_clear_and_start_fresh),
+                        color = CrimsonDanger,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
+            } else {
+                Button(
+                    onClick = onClearCorrupted,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = 48.dp),
+                    shape = RoundedCornerShape(10.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = CrimsonDanger,
+                        contentColor = Color.White
+                    )
+                ) {
+                    Text(
+                        text = stringResource(R.string.btn_clear_and_start_fresh),
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun CloudConflictChooserDialog(
+    conflict: CloudConflictState,
+    onKeepDevice: () -> Unit,
+    onUseCloud: () -> Unit,
+    onDismiss: () -> Unit
+) {
+    Dialog(onDismissRequest = onDismiss) {
+        Surface(
+            modifier = Modifier.fillMaxWidth(),
+            shape = MaishaRadius.cardShape,
+            color = PaperWhite,
+            border = BorderStroke(1.dp, CardTealBorder)
+        ) {
+            Column(
+                modifier = Modifier
+                    .padding(16.dp)
+                    .verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 Text(
-                    text = stringResource(R.string.btn_clear_and_start_fresh),
+                    text = stringResource(R.string.dialog_cloud_conflict_title, conflict.slotId + 1),
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = InkPrimary
+                )
+                Text(
+                    text = stringResource(R.string.dialog_cloud_conflict_body),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = SteelSecondary
+                )
+
+                SaveConflictOptionCard(
+                    heading = stringResource(R.string.conflict_source_device),
+                    metadata = conflict.localMetadata,
+                    isDamaged = conflict.localIsDamaged,
+                    accentColor = RoyalIndigo,
+                    actionLabel = stringResource(R.string.btn_keep_device_save),
+                    onAction = onKeepDevice
+                )
+
+                SaveConflictOptionCard(
+                    heading = stringResource(R.string.conflict_source_cloud),
+                    metadata = conflict.cloudMetadata,
+                    isDamaged = false,
+                    accentColor = EmeraldCash,
+                    actionLabel = stringResource(R.string.btn_use_cloud_save),
+                    onAction = onUseCloud
+                )
+
+                TextButton(
+                    onClick = onDismiss,
+                    modifier = Modifier
+                        .align(Alignment.End)
+                        .heightIn(min = 48.dp)
+                ) {
+                    Text(text = stringResource(R.string.btn_cancel))
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun SaveConflictOptionCard(
+    heading: String,
+    metadata: SaveSlotMetadata,
+    isDamaged: Boolean,
+    accentColor: Color,
+    actionLabel: String,
+    onAction: () -> Unit
+) {
+    val context = LocalContext.current
+    val lastPlayedText = remember(metadata.lastPlayedMillis, context) {
+        if (metadata.lastPlayedMillis <= 0L) {
+            null
+        } else {
+            val d = Date(metadata.lastPlayedMillis)
+            "${DateFormat.getMediumDateFormat(context).format(d)} ${DateFormat.getTimeFormat(context).format(d)}"
+        }
+    } ?: stringResource(R.string.conflict_last_played_unknown)
+
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(12.dp),
+        colors = CardDefaults.cardColors(containerColor = CreamBg),
+        border = BorderStroke(1.dp, accentColor.copy(alpha = 0.45f))
+    ) {
+        Column(
+            modifier = Modifier.padding(12.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            Text(
+                text = heading,
+                style = MaterialTheme.typography.labelMedium,
+                fontWeight = FontWeight.Bold,
+                color = accentColor
+            )
+            if (isDamaged) {
+                Text(
+                    text = stringResource(R.string.conflict_damaged_save_tag),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = CrimsonDanger,
+                    fontWeight = FontWeight.SemiBold
+                )
+            }
+            Text(
+                text = stringResource(R.string.conflict_field_name, metadata.name),
+                style = MaterialTheme.typography.bodySmall,
+                fontWeight = FontWeight.SemiBold,
+                color = InkPrimary,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis
+            )
+            Text(
+                text = stringResource(R.string.format_age, metadata.age),
+                style = MaterialTheme.typography.bodySmall,
+                color = SteelSecondary
+            )
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                CountryFlag(countryCode = metadata.countryCode, size = 16.dp)
+                Text(
+                    text = stringResource(
+                        R.string.conflict_field_country,
+                        countryDisplayName(metadata.countryCode)
+                    ),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = SteelSecondary,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+            Text(
+                text = stringResource(
+                    R.string.conflict_field_net_worth,
+                    formatMoney(metadata.netWorth, metadata.countryCode)
+                ),
+                style = MaterialTheme.typography.bodySmall,
+                color = InkPrimary
+            )
+            Text(
+                text = stringResource(R.string.conflict_field_last_played, lastPlayedText),
+                style = MaterialTheme.typography.labelSmall,
+                color = SteelSecondary
+            )
+            Button(
+                onClick = onAction,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 4.dp)
+                    .heightIn(min = 48.dp),
+                shape = RoundedCornerShape(10.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = accentColor,
+                    contentColor = Color.White
+                )
+            ) {
+                Text(
+                    text = actionLabel,
                     maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
                     fontWeight = FontWeight.Bold
                 )
             }

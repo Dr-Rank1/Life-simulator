@@ -5,6 +5,7 @@ import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
+import androidx.room.Transaction
 import kotlinx.coroutines.flow.Flow
 
 @Dao
@@ -27,4 +28,45 @@ interface CharacterDao {
 
     @Query("DELETE FROM character_save")
     suspend fun clearAll()
+
+    @Query("SELECT * FROM character_save_backup WHERE slotId = :slotId LIMIT 1")
+    suspend fun getBackup(slotId: Int): CharacterBackupEntity?
+
+    @Query("SELECT * FROM character_save_backup ORDER BY slotId ASC")
+    fun getAllBackupsFlow(): Flow<List<CharacterBackupEntity>>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun saveBackup(backup: CharacterBackupEntity)
+
+    @Query("DELETE FROM character_save_backup WHERE slotId = :slotId")
+    suspend fun clearBackup(slotId: Int)
+
+    @Query("DELETE FROM character_save_backup")
+    suspend fun clearAllBackups()
+
+    @Transaction
+    suspend fun saveCharacterWithBackup(
+        entity: CharacterEntity,
+        backup: CharacterBackupEntity?,
+        clearExistingBackup: Boolean = false
+    ) {
+        if (clearExistingBackup) {
+            clearBackup(entity.slotId)
+        } else if (backup != null) {
+            saveBackup(backup)
+        }
+        saveCharacter(entity)
+    }
+
+    @Transaction
+    suspend fun clearSlotAndBackup(slotId: Int) {
+        clearSlot(slotId)
+        clearBackup(slotId)
+    }
+
+    @Transaction
+    suspend fun clearAllWithBackups() {
+        clearAll()
+        clearAllBackups()
+    }
 }

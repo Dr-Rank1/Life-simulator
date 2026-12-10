@@ -3,6 +3,8 @@ package com.maisha.game.ui.settings
 
 import android.content.Intent
 import android.net.Uri
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -13,6 +15,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.ui.graphics.Color
@@ -21,9 +24,11 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.Flag
 import androidx.compose.material.icons.filled.MusicNote
 import androidx.compose.material.icons.filled.Notifications
+import androidx.compose.material.icons.filled.Upload
 import androidx.compose.material.icons.filled.Vibration
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -31,10 +36,13 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
@@ -57,6 +65,7 @@ import androidx.compose.ui.unit.dp
 import com.maisha.game.BuildConfig
 import com.maisha.game.R
 import com.maisha.game.data.CountryCatalog
+import com.maisha.game.data.local.MAX_SLOTS
 import com.maisha.game.ui.components.ConfirmActionDialog
 import com.maisha.game.ui.components.CountryFlagWithName
 import com.maisha.game.ui.components.ConfirmSeverity
@@ -65,10 +74,14 @@ import com.maisha.game.ui.theme.CardTealBg
 import com.maisha.game.ui.theme.CardTealBorder
 import com.maisha.game.ui.theme.CoralNegative
 import com.maisha.game.ui.theme.CreamBg
+import com.maisha.game.ui.theme.EmeraldCash
 import com.maisha.game.ui.theme.HeroForestStart
 import com.maisha.game.ui.theme.InkPrimary
+import com.maisha.game.ui.theme.PaperWhite
+import com.maisha.game.ui.theme.RoyalIndigo
 import com.maisha.game.ui.theme.TealPrimary
 import com.maisha.game.util.LocaleManager
+import com.maisha.game.util.formatMoney
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
@@ -84,6 +97,13 @@ fun SettingsScreen(
     onDismissResetConfirm: () -> Unit,
     onFlagFallbackChanged: (Boolean) -> Unit,
     preferIsoFlagFallback: Boolean = false,
+    onSelectDataSlot: (Int) -> Unit = {},
+    suggestedExportFileName: (Int) -> String = { "maisha_slot_${it + 1}.maisha" },
+    onExportSlotToUri: (Int, Uri) -> Unit = { _, _ -> },
+    onImportSlotFromUri: (Int, Uri) -> Unit = { _, _ -> },
+    onConfirmImport: () -> Unit = {},
+    onDismissImportConfirm: () -> Unit = {},
+    onDataTransferStatusDismissed: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     var regionsExpanded by remember { mutableStateOf(false) }
@@ -91,6 +111,22 @@ fun SettingsScreen(
     val privacyPolicyUrl = BuildConfig.PRIVACY_POLICY_URL
     val privacyPolicyAvailable = privacyPolicyUrl.isNotBlank() &&
         !privacyPolicyUrl.contains("REPLACE-WITH-HOSTED")
+
+    val exportLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.CreateDocument("application/octet-stream")
+    ) { uri ->
+        if (uri != null) {
+            onExportSlotToUri(uiState.selectedDataSlotId, uri)
+        }
+    }
+
+    val importLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.OpenDocument()
+    ) { uri ->
+        if (uri != null) {
+            onImportSlotFromUri(uiState.selectedDataSlotId, uri)
+        }
+    }
 
     if (uiState.showResetConfirm) {
         ConfirmActionDialog(
@@ -100,6 +136,23 @@ fun SettingsScreen(
             severity = ConfirmSeverity.WARNING,
             onConfirm = onConfirmResetAllData,
             onDismiss = onDismissResetConfirm
+        )
+    }
+
+    uiState.pendingImportPreview?.let { preview ->
+        ConfirmActionDialog(
+            title = stringResource(R.string.dialog_import_overwrite_title, preview.targetSlotId + 1),
+            description = stringResource(
+                R.string.dialog_import_overwrite_body,
+                preview.metadata.name,
+                preview.metadata.age,
+                formatMoney(preview.metadata.netWorth, preview.metadata.countryCode),
+                preview.targetSlotId + 1
+            ),
+            confirmLabel = stringResource(R.string.btn_import_confirm),
+            severity = ConfirmSeverity.WARNING,
+            onConfirm = onConfirmImport,
+            onDismiss = onDismissImportConfirm
         )
     }
 
@@ -224,19 +277,162 @@ fun SettingsScreen(
 
             SettingsSectionCard(title = stringResource(R.string.settings_section_data)) {
                 Text(
+                    text = stringResource(R.string.settings_export_import_title),
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.SemiBold,
+                    color = InkPrimary
+                )
+                Text(
+                    text = stringResource(R.string.settings_export_import_desc),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    for (slotId in 0 until MAX_SLOTS) {
+                        val slot = uiState.slots.find { it.slotId == slotId }
+                        val chipLabel = when {
+                            slot == null || slot.isEmpty -> stringResource(
+                                R.string.settings_slot_chip_empty,
+                                slotId + 1
+                            )
+                            slot.isCorrupted -> stringResource(
+                                R.string.settings_slot_chip_damaged,
+                                slotId + 1
+                            )
+                            else -> stringResource(
+                                R.string.settings_slot_chip_occupied,
+                                slotId + 1,
+                                slot.name.orEmpty(),
+                                slot.age ?: 0
+                            )
+                        }
+                        FilterChip(
+                            selected = uiState.selectedDataSlotId == slotId,
+                            onClick = { onSelectDataSlot(slotId) },
+                            modifier = Modifier.heightIn(min = 48.dp),
+                            label = {
+                                Text(
+                                    text = chipLabel,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                            }
+                        )
+                    }
+                }
+
+                val selectedSlot = uiState.slots.find { it.slotId == uiState.selectedDataSlotId }
+                val canExportSelected = selectedSlot != null &&
+                    !selectedSlot.isEmpty &&
+                    !selectedSlot.isCorrupted
+
+                Button(
+                    onClick = {
+                        exportLauncher.launch(suggestedExportFileName(uiState.selectedDataSlotId))
+                    },
+                    enabled = canExportSelected,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = 48.dp),
+                    shape = RoundedCornerShape(10.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = EmeraldCash,
+                        contentColor = Color.White
+                    )
+                ) {
+                    Icon(
+                        imageVector = Icons.Filled.Upload,
+                        contentDescription = null,
+                        modifier = Modifier
+                            .padding(end = 6.dp)
+                            .size(18.dp)
+                    )
+                    Text(
+                        text = stringResource(R.string.btn_export_slot),
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
+
+                OutlinedButton(
+                    onClick = { importLauncher.launch(arrayOf("*/*")) },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = 48.dp),
+                    shape = RoundedCornerShape(10.dp),
+                    border = BorderStroke(1.dp, RoyalIndigo)
+                ) {
+                    Icon(
+                        imageVector = Icons.Filled.Download,
+                        contentDescription = null,
+                        tint = RoyalIndigo,
+                        modifier = Modifier
+                            .padding(end = 6.dp)
+                            .size(18.dp)
+                    )
+                    Text(
+                        text = stringResource(R.string.btn_import_slot),
+                        color = RoyalIndigo,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
+
+                uiState.dataTransferStatus?.let { status ->
+                    Surface(
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(10.dp),
+                        color = PaperWhite,
+                        border = BorderStroke(1.dp, CardTealBorder)
+                    ) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 12.dp, vertical = 6.dp),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(
+                                text = status,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = InkPrimary,
+                                modifier = Modifier.weight(1f),
+                                maxLines = 3,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                            TextButton(
+                                onClick = onDataTransferStatusDismissed,
+                                modifier = Modifier.heightIn(min = 48.dp)
+                            ) {
+                                Text(text = stringResource(R.string.dismiss_notice), maxLines = 1)
+                            }
+                        }
+                    }
+                }
+
+                HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp))
+
+                Text(
                     text = stringResource(R.string.settings_reset_description),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 Button(
                     onClick = onResetAllDataRequested,
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = 48.dp),
                     shape = RoundedCornerShape(10.dp),
                     colors = ButtonDefaults.buttonColors(containerColor = CoralNegative)
                 ) {
                     Text(
                         text = stringResource(R.string.settings_reset_all_data),
-                        maxLines = 1,
+                        maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
                         fontWeight = FontWeight.Bold
                     )

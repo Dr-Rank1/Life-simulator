@@ -3578,4 +3578,45 @@
     <string name="badge_prenup_signed">Prenup Protected</string>
     <string name="badge_prenup_none">No Prenup</string>
     <string name="will_disinherit_warning">Excluding a living spouse or adult child cuts their bond (-12) and triggers an inheritance grudge.</string>
+
+    <!-- Save Hardening: Backups, Cloud Conflicts & Slot Export/Import -->
+    <string name="format_slot_backup_available">Last good backup: %1$s (Age %2$d)</string>
+    <string name="btn_restore_backup">Restore Backup</string>
+    <string name="msg_backup_restored">Restored last good save for Slot %1$d.</string>
+    <string name="msg_backup_restore_failed">Unable to restore backup for Slot %1$d.</string>
+    <string name="content_desc_cloud_sync">Sync Play Games cloud saves</string>
+    <string name="msg_cloud_sync_up_to_date">Cloud saves are up to date.</string>
+    <string name="msg_cloud_not_signed_in">Sign in to Google Play Games to sync cloud saves.</string>
+    <string name="msg_cloud_kept_device">Kept device save and updated cloud snapshot.</string>
+    <string name="msg_cloud_restored_slot">Loaded cloud save into Slot %1$d.</string>
+    <string name="msg_cloud_sync_error">Unable to sync cloud save right now.</string>
+    <string name="dialog_cloud_conflict_title">Cloud Save Conflict — Slot %1$d</string>
+    <string name="dialog_cloud_conflict_body">Your device save and Play Games Cloud save differ. Choose which one to keep:</string>
+    <string name="conflict_source_device">This Device</string>
+    <string name="conflict_source_cloud">Play Games Cloud</string>
+    <string name="conflict_field_name">Name: %1$s</string>
+    <string name="conflict_field_country">Country: %1$s</string>
+    <string name="conflict_field_net_worth">Net worth: %1$s</string>
+    <string name="conflict_field_last_played">Last played: %1$s</string>
+    <string name="conflict_last_played_unknown">Unknown</string>
+    <string name="conflict_damaged_save_tag">Damaged local save</string>
+    <string name="btn_keep_device_save">Keep Device Save</string>
+    <string name="btn_use_cloud_save">Use Cloud Save</string>
+    <string name="settings_export_import_title">Single-Slot Backup (.maisha)</string>
+    <string name="settings_export_import_desc">Export one life as a versioned .maisha JSON file or import a saved file into the selected slot.</string>
+    <string name="settings_slot_chip_empty">Slot %1$d: Empty</string>
+    <string name="settings_slot_chip_damaged">Slot %1$d: Damaged</string>
+    <string name="settings_slot_chip_occupied">Slot %1$d: %2$s (%3$d)</string>
+    <string name="btn_export_slot">Export Save (.maisha)</string>
+    <string name="btn_import_slot">Import Save (.maisha)</string>
+    <string name="msg_export_success">Exported Slot %1$d successfully.</string>
+    <string name="msg_export_failed">Could not export Slot %1$d.</string>
+    <string name="msg_import_success">Imported %1$s into Slot %2$d.</string>
+    <string name="msg_import_invalid">Selected file is not a valid .maisha save.</string>
+    <string name="msg_import_unsupported_version">Save file version %1$d is newer than this app supports.</string>
+    <string name="msg_import_failed">Could not read the selected file.</string>
+    <string name="dialog_import_overwrite_title">Overwrite Slot %1$d?</string>
+    <string name="dialog_import_overwrite_body">Import %1$s (Age %2$d, Net worth %3$s) into Slot %4$d? Your existing slot save will be backed up first.</string>
+    <string name="btn_import_confirm">Import &amp; Replace</string>
+    <string name="dismiss_notice">Dismiss</string>
 </resources>

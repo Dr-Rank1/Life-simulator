@@ -107,6 +107,10 @@ fun MaishaNavHost(
             val viewModel: SlotPickerViewModel = hiltViewModel()
             val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
+            LaunchedEffect(activity) {
+                activity?.let { viewModel.checkCloudSyncOnLaunch(it) }
+            }
+
             LaunchedEffect(uiState.navigateToLife) {
                 uiState.navigateToLife?.let { slotId ->
                     navController.navigate(Routes.life(slotId))
@@ -138,7 +142,13 @@ fun MaishaNavHost(
                 onClearCorruptedSlot = viewModel::onClearCorruptedSlot,
                 onConfirmClearCorrupted = viewModel::onConfirmClearCorrupted,
                 onDismissClearCorrupted = viewModel::onDismissClearCorrupted,
-                onOpenSettings = { navController.navigate(Routes.SETTINGS) }
+                onOpenSettings = { navController.navigate(Routes.SETTINGS) },
+                onRestoreBackup = viewModel::onRestoreBackup,
+                onSyncCloud = { activity?.let { viewModel.onSyncCloud(it) } },
+                onKeepDeviceSaveConflict = { viewModel.onResolveCloudConflictKeepDevice(activity) },
+                onUseCloudSaveConflict = viewModel::onResolveCloudConflictUseCloud,
+                onDismissCloudConflict = viewModel::onDismissCloudConflict,
+                onStatusMessageDismissed = viewModel::onStatusMessageDismissed
             )
         }
 
@@ -525,7 +535,14 @@ fun MaishaNavHost(
                 onConfirmResetAllData = viewModel::onConfirmResetAllData,
                 onDismissResetConfirm = viewModel::onDismissResetConfirm,
                 onFlagFallbackChanged = viewModel::onFlagFallbackChanged,
-                preferIsoFlagFallback = settingsState.preferIsoFlagFallback
+                preferIsoFlagFallback = settingsState.preferIsoFlagFallback,
+                onSelectDataSlot = viewModel::onSelectDataSlot,
+                suggestedExportFileName = viewModel::suggestedExportFileName,
+                onExportSlotToUri = viewModel::onExportSlotToUri,
+                onImportSlotFromUri = viewModel::onImportSlotFromUri,
+                onConfirmImport = viewModel::onConfirmImport,
+                onDismissImportConfirm = viewModel::onDismissImportConfirm,
+                onDataTransferStatusDismissed = viewModel::onDataTransferStatusDismissed
             )
         }
 
