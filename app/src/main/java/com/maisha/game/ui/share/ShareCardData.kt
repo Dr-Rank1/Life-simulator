@@ -1,11 +1,27 @@
-// app/src/main/java/com/maisha/game/ui/share/ShareCardData.kt (modified — illustration refs for share card)
+// app/src/main/java/com/maisha/game/ui/share/ShareCardData.kt (modified — 4 share templates, curves, highlights, dynasty)
 package com.maisha.game.ui.share
 
 import androidx.annotation.StringRes
 import androidx.compose.runtime.Immutable
-import com.maisha.game.data.model.AssetType
 import com.maisha.game.data.model.AchievementCategory
+import com.maisha.game.data.model.AncestryEntry
+import com.maisha.game.data.model.AssetType
 import com.maisha.game.data.model.AvatarConfig
+import com.maisha.game.data.model.Person
+import com.maisha.game.domain.LifeCurvePoint
+import com.maisha.game.domain.LifeHighlight
+import com.maisha.game.domain.LifeRibbon
+import com.maisha.game.domain.MilestonePin
+
+/**
+ * Available `1080x1920` story share templates rendered offscreen via [com.maisha.game.util.ComposableToImage].
+ */
+enum class ShareCardTemplate {
+    TOMBSTONE,
+    LIFE_CURVE,
+    HIGHLIGHTS,
+    DYNASTY_TREE
+}
 
 @Immutable
 data class ShareAchievementBadge(
@@ -33,7 +49,16 @@ data class ShareCardData(
     val familySummary: String,
     val closestBondSummary: String = "",
     val legacySentence: String = "",
-    val achievementBadges: List<ShareAchievementBadge>
+    val achievementBadges: List<ShareAchievementBadge>,
+    val ribbon: LifeRibbon = LifeRibbon.MEDIOCRE,
+    val epitaph: String = "",
+    val legacyStamp: String = "",
+    val generationNumber: Int = 1,
+    val curvePoints: List<LifeCurvePoint> = emptyList(),
+    val milestonePins: List<MilestonePin> = emptyList(),
+    val highlights: List<LifeHighlight> = emptyList(),
+    val ancestryHistory: List<AncestryEntry> = emptyList(),
+    val keyFamilyMembers: List<Person> = emptyList()
 )
 
 object ShareCardDimensions {

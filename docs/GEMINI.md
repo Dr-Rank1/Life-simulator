@@ -137,7 +137,7 @@ All business rules live in `app/src/main/java/com/maisha/game/domain/`.
 12. **`RelocationEngine`**:
     - Emigration, work visas, permanent residency, and expat restrictions across 15 countries.
 13. **`AchievementEngine`, `MilestoneEngine`, `YearQuestEngine`, `WeeklyChallengeEngine`, `LifeArchetypeEngine`**:
-    - Player progression, dynamic yearly goals, live era/chapter titles, evocative epitaphs, silk-sash tombstone ribbons, and heir succession.
+    - Player progression, dynamic yearly goals, live era/chapter titles, evocative epitaphs, silk-sash tombstone ribbons, pure documentary highlight scoring (`scoreLifeHighlights`), life trajectory & milestone pin synthesis (`buildLifeCurve`, `extractMilestonePins`), and heir succession.
 
 ---
 

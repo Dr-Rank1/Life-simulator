@@ -1,6 +1,7 @@
 package com.maisha.game.domain
 
 import com.maisha.game.data.EconomyScaler
+import com.maisha.game.data.model.AssetType
 import com.maisha.game.data.model.CareerTrack
 import com.maisha.game.data.model.Character
 import com.maisha.game.data.model.ChildhoodAptitude
@@ -9,12 +10,51 @@ import com.maisha.game.data.model.EconomicClimate
 import com.maisha.game.data.model.EconomicState
 import com.maisha.game.data.model.FamilyHeritageTag
 import com.maisha.game.data.model.Gender
+import com.maisha.game.data.model.MilestoneKind
 import com.maisha.game.data.model.RelationType
+import com.maisha.game.data.model.RelationshipStage
 import com.maisha.game.data.model.SchoolClique
 import com.maisha.game.data.model.SchoolStage
 import com.maisha.game.data.model.Stats
 import com.maisha.game.util.clampStat
 import kotlinx.serialization.Serializable
+
+@Serializable
+enum class HighlightCategory {
+    MARRIAGE,
+    CHILD,
+    CAREER,
+    CRIME,
+    BIG_MONEY,
+    MILESTONE
+}
+
+@Serializable
+data class LifeHighlight(
+    val id: String,
+    val age: Int,
+    val category: HighlightCategory,
+    val score: Int,
+    val titleKey: String,
+    val detailArg: String = "",
+    val secondaryArg: String = "",
+    val amount: Int = 0
+)
+
+@Serializable
+data class MilestonePin(
+    val age: Int,
+    val milestoneId: String
+)
+
+@Serializable
+data class LifeCurvePoint(
+    val age: Int,
+    val health: Int,
+    val happiness: Int,
+    val netWorth: Int,
+    val smarts: Int
+)
 
 @Serializable
 enum class ScenarioPreset(
@@ -402,5 +442,610 @@ object LifeArchetypeEngine {
             ),
             eventLog = character.eventLog + "Scenario active: Underworld Hustle — risky shortcuts await around every corner."
         )
+    }
+
+    /**
+     * Parses [Character.eventLog] chronological-or-reversed entries grouped under `"── Age N ──"`
+     * headings into chronological `(age, entry)` pairs, filtering internal death markers.
+     */
+    fun parseAgedEventLogEntries(
+        eventLog: List<String>,
+        fallbackAge: Int
+    ): List<Pair<Int, String>> {
+        if (eventLog.isEmpty()) return emptyList()
+        var currentAge = fallbackAge.coerceAtLeast(0)
+        val parsed = mutableListOf<Pair<Int, String>>()
+        for (raw in eventLog) {
+            val trimmed = raw.trim()
+            if (trimmed.isEmpty() || trimmed.startsWith("::DEATH:")) continue
+            if (trimmed.startsWith("── Age ") ||
+                (trimmed.startsWith("Age ") && trimmed.length <= 10 && trimmed.any { it.isDigit() })
+            ) {
+                currentAge = trimmed.filter { it.isDigit() }.toIntOrNull()?.coerceAtLeast(0) ?: currentAge
+            } else {
+                parsed.add(currentAge to trimmed)
+            }
+        }
+        return parsed.sortedBy { it.first }
+    }
+
+    /**
+     * Builds an ordered trajectory of [LifeCurvePoint]s over the character's lifespan from
+     * persisted [Character.yearSnapshots], falling back gracefully for short or fixture-only lives.
+     */
+    fun buildLifeCurve(
+        character: Character,
+        currentNetWorth: Int = character.stats.money
+    ): List<LifeCurvePoint> {
+        val maxAge = character.age.coerceAtLeast(0)
+        val fromSnapshots = character.yearSnapshots
+            .sortedBy { it.age }
+            .associateBy { it.age.coerceIn(0, maxAge) }
+            .toMutableMap()
+
+        if (fromSnapshots.isEmpty()) {
+            if (maxAge == 0) {
+                return listOf(
+                    LifeCurvePoint(
+                        age = 0,
+                        health = character.stats.health,
+                        happiness = character.stats.happiness,
+                        netWorth = currentNetWorth,
+                        smarts = character.stats.smarts
+                    )
+                )
+            }
+            val startHealth = ((character.stats.health + 80) / 2).coerceIn(55, 95)
+            val startHappiness = ((character.stats.happiness + 78) / 2).coerceIn(50, 95)
+            val stepCount = maxAge.coerceAtMost(6).coerceAtLeast(2)
+            return (0..stepCount).map { idx ->
+                val fraction = idx.toFloat() / stepCount.toFloat()
+                val age = kotlin.math.round(fraction * maxAge).toInt().coerceIn(0, maxAge)
+                LifeCurvePoint(
+                    age = age,
+                    health = kotlin.math.round(
+                        startHealth + (character.stats.health - startHealth) * fraction
+                    ).toInt().coerceIn(0, 100),
+                    happiness = kotlin.math.round(
+                        startHappiness + (character.stats.happiness - startHappiness) * fraction
+                    ).toInt().coerceIn(0, 100),
+                    netWorth = if (idx == stepCount) currentNetWorth else kotlin.math.round(currentNetWorth * fraction * fraction).toInt(),
+                    smarts = character.stats.smarts
+                )
+            }.distinctBy { it.age }
+        }
+
+        if (maxAge !in fromSnapshots) {
+            fromSnapshots[maxAge] = com.maisha.game.data.model.YearSnapshot(
+                age = maxAge,
+                netWorth = currentNetWorth,
+                cash = character.stats.money,
+                health = character.stats.health,
+                happiness = character.stats.happiness,
+                smarts = character.stats.smarts
+            )
+        }
+        return fromSnapshots.values
+            .sortedBy { it.age }
+            .map { snap ->
+                LifeCurvePoint(
+                    age = snap.age,
+                    health = snap.health.coerceIn(0, 100),
+                    happiness = snap.happiness.coerceIn(0, 100),
+                    netWorth = snap.netWorth,
+                    smarts = snap.smarts.coerceIn(0, 100)
+                )
+            }
+    }
+
+    /**
+     * Resolves chronological [MilestonePin] markers along the character's timeline from
+     * [Character.unlockedMilestoneIds], family ages, snapshots, and journal logs.
+     */
+    fun extractMilestonePins(character: Character): List<MilestonePin> {
+        if (character.unlockedMilestoneIds.isEmpty()) return emptyList()
+        val maxAge = character.age.coerceAtLeast(0)
+        val agedLogs = parseAgedEventLogEntries(character.eventLog, maxAge)
+        fun findLogAge(vararg keywords: String): Int? =
+            agedLogs.firstOrNull { (_, text) ->
+                val lower = text.lowercase()
+                keywords.any { it in lower }
+            }?.first
+
+        val wealthThreshold = EconomyScaler.scaleAmount(5_000_000, character.countryCode)
+        val pins = mutableListOf<MilestonePin>()
+        val seen = HashSet<String>()
+
+        for (id in character.unlockedMilestoneIds) {
+            if (!seen.add(id)) continue
+            val inferredAge = when (id) {
+                MilestoneEngine.ID_AGE_18 -> 18
+                MilestoneEngine.ID_AGE_50 -> 50
+                MilestoneEngine.ID_AGE_75 -> 75
+                MilestoneEngine.ID_AGE_100 -> 100
+                MilestoneEngine.ID_MARRIAGE -> {
+                    val spouse = character.family.firstOrNull {
+                        it.relation == RelationType.SPOUSE ||
+                            it.milestones.any { m -> m.kind == MilestoneKind.MARRIED.name }
+                    }
+                    spouse?.milestones?.firstOrNull { it.kind == MilestoneKind.MARRIED.name }?.ageAtEvent
+                        ?: spouse?.dateOfPartnership
+                        ?: findLogAge("married", "wedding")
+                        ?: (maxAge / 2).coerceIn(18.coerceAtMost(maxAge), maxAge)
+                }
+                MilestoneEngine.ID_FIRST_CHILD -> {
+                    val oldestChild = character.family
+                        .filter { it.relation == RelationType.CHILD }
+                        .maxByOrNull { it.age }
+                    if (oldestChild != null) {
+                        (character.age - oldestChild.age).coerceIn(0, maxAge)
+                    } else {
+                        findLogAge("welcomed", "baby", "child", "adopted")
+                            ?: (maxAge / 2).coerceIn(18.coerceAtMost(maxAge), maxAge)
+                    }
+                }
+                MilestoneEngine.ID_FIRST_JOB ->
+                    findLogAge("hired", "first job", "career", "started working")
+                        ?: 18.coerceAtMost(maxAge)
+                MilestoneEngine.ID_DRIVING ->
+                    findLogAge("driving license", "driving test")
+                        ?: 18.coerceAtMost(maxAge)
+                MilestoneEngine.ID_GRADUATED ->
+                    findLogAge("graduated", "graduation", "degree")
+                        ?: 22.coerceAtMost(maxAge)
+                MilestoneEngine.ID_FIRST_HOME ->
+                    findLogAge("bought a home", "house", "apartment", "villa", "estate", "cottage")
+                        ?: (maxAge / 2).coerceIn(22.coerceAtMost(maxAge), maxAge)
+                MilestoneEngine.ID_FIRST_BUSINESS ->
+                    findLogAge("business", "startup", "founded", "venture")
+                        ?: (maxAge / 2).coerceIn(24.coerceAtMost(maxAge), maxAge)
+                MilestoneEngine.ID_ELECTED ->
+                    findLogAge("elected", "mayor", "governor", "president", "campaign")
+                        ?: (maxAge / 2).coerceIn(28.coerceAtMost(maxAge), maxAge)
+                MilestoneEngine.ID_VERIFIED ->
+                    findLogAge("verified", "followers", "viral")
+                        ?: (maxAge / 2).coerceIn(18.coerceAtMost(maxAge), maxAge)
+                MilestoneEngine.ID_WEALTHY ->
+                    character.yearSnapshots
+                        .sortedBy { it.age }
+                        .firstOrNull { it.netWorth >= wealthThreshold }?.age
+                        ?: findLogAge("million", "wealth", "fortune")
+                        ?: maxAge
+                else -> findLogAge(id.replace('_', ' ')) ?: maxAge
+            }.coerceIn(0, maxAge)
+
+            pins.add(MilestonePin(age = inferredAge, milestoneId = id))
+        }
+        return pins.sortedWith(compareBy<MilestonePin> { it.age }.thenBy { it.milestoneId })
+    }
+
+    /**
+     * Scores notable moments across marriages, children, careers, crimes, big money, and early
+     * milestones, returning up to [maxCount] heavyweight highlights ordered chronologically.
+     *
+     * Picks top-scoring highlights with category diversity first so diverse lives showcase each
+     * pillar (marriage, family, work, mischief, fortune), then fills remaining slots by score,
+     * falling back gracefully for short infant/child lives.
+     */
+    fun scoreLifeHighlights(
+        character: Character,
+        netWorth: Int = character.stats.money,
+        maxCount: Int = 5
+    ): List<LifeHighlight> {
+        if (maxCount <= 0) return emptyList()
+        val maxAge = character.age.coerceAtLeast(0)
+        val agedLogs = parseAgedEventLogEntries(character.eventLog, maxAge)
+        val country = character.countryCode
+        val candidates = mutableListOf<LifeHighlight>()
+
+        fun findLogAge(vararg keywords: String): Int? =
+            agedLogs.firstOrNull { (_, text) ->
+                val lower = text.lowercase()
+                keywords.any { it in lower }
+            }?.first
+
+        // 1. MARRIAGE
+        val spouses = character.family.filter {
+            it.relation == RelationType.SPOUSE ||
+                it.stage == RelationshipStage.MARRIED ||
+                it.isMarried ||
+                it.milestones.any { m -> m.kind == MilestoneKind.MARRIED.name }
+        }
+        spouses.forEachIndexed { idx, spouse ->
+            val weddingAge = (
+                spouse.milestones.firstOrNull { it.kind == MilestoneKind.MARRIED.name }?.ageAtEvent
+                    ?: spouse.dateOfPartnership
+                    ?: findLogAge("married", "wedding", spouse.name.lowercase())
+                    ?: (maxAge - 1).coerceAtLeast(18.coerceAtMost(maxAge))
+                ).coerceIn(0, maxAge)
+            val baseScore = if (idx == 0) 90 else 74
+            candidates.add(
+                LifeHighlight(
+                    id = "marriage_${spouse.id}",
+                    age = weddingAge,
+                    category = HighlightCategory.MARRIAGE,
+                    score = (baseScore + (spouse.relationshipLevel / 20)).coerceAtMost(98),
+                    titleKey = "highlight_title_married",
+                    detailArg = spouse.name
+                )
+            )
+        }
+        if (spouses.isEmpty() && MilestoneEngine.ID_MARRIAGE in character.unlockedMilestoneIds) {
+            val inferredWeddingAge = (findLogAge("married", "wedding") ?: (maxAge / 2))
+                .coerceIn(0, maxAge)
+            candidates.add(
+                LifeHighlight(
+                    id = "marriage_milestone",
+                    age = inferredWeddingAge,
+                    category = HighlightCategory.MARRIAGE,
+                    score = 86,
+                    titleKey = "highlight_title_married_milestone"
+                )
+            )
+        }
+
+        // 2. CHILD
+        val children = character.family
+            .filter { it.relation == RelationType.CHILD }
+            .sortedByDescending { it.age }
+        val firstChild = children.firstOrNull()
+        if (firstChild != null) {
+            val firstBirthAge = (character.age - firstChild.age).coerceIn(0, maxAge)
+            candidates.add(
+                LifeHighlight(
+                    id = "child_first_${firstChild.id}",
+                    age = firstBirthAge,
+                    category = HighlightCategory.CHILD,
+                    score = if (firstChild.isAdopted) 88 else 91,
+                    titleKey = "highlight_title_child_born",
+                    detailArg = firstChild.name
+                )
+            )
+            if (children.size >= 3) {
+                val youngest = children.last()
+                candidates.add(
+                    LifeHighlight(
+                        id = "child_dynasty_${children.size}",
+                        age = (character.age - youngest.age).coerceIn(0, maxAge),
+                        category = HighlightCategory.CHILD,
+                        score = 84 + children.size.coerceAtMost(6),
+                        titleKey = "highlight_title_dynasty_parent",
+                        amount = children.size
+                    )
+                )
+            }
+        } else if (MilestoneEngine.ID_FIRST_CHILD in character.unlockedMilestoneIds) {
+            candidates.add(
+                LifeHighlight(
+                    id = "child_milestone",
+                    age = (findLogAge("child", "baby", "parent") ?: (maxAge / 2)).coerceIn(0, maxAge),
+                    category = HighlightCategory.CHILD,
+                    score = 84,
+                    titleKey = "highlight_title_became_parent"
+                )
+            )
+        }
+
+        // 3. CAREER / PUBLIC OFFICE / BUSINESS
+        character.politics.currentOffice?.let { office ->
+            val electedAge = (findLogAge("elected", office.name.lowercase(), "campaign") ?: (maxAge - 4))
+                .coerceIn(0, maxAge)
+            val officeBoost = when (office.name) {
+                "PRESIDENT" -> 96
+                "GOVERNOR" -> 92
+                else -> 88
+            }
+            candidates.add(
+                LifeHighlight(
+                    id = "career_politics_${office.name}",
+                    age = electedAge,
+                    category = HighlightCategory.CAREER,
+                    score = officeBoost,
+                    titleKey = "highlight_title_elected_office",
+                    detailArg = office.name
+                )
+            )
+        }
+        val topJob = character.career.currentJob
+        val bestHistoricalTitle = character.career.jobHistory.lastOrNull()
+        if (topJob != null) {
+            val jobStartAge = (maxAge - character.career.yearsAtCurrentJob).coerceIn(16.coerceAtMost(maxAge), maxAge)
+            candidates.add(
+                LifeHighlight(
+                    id = "career_job_${topJob.id}",
+                    age = findLogAge(topJob.title.lowercase(), "promoted", "hired") ?: jobStartAge,
+                    category = HighlightCategory.CAREER,
+                    score = (74 + topJob.level * 4 + character.career.promotionsEarned.coerceAtMost(4)).coerceAtMost(95),
+                    titleKey = "highlight_title_career_peak",
+                    detailArg = topJob.title,
+                    secondaryArg = topJob.level.toString(),
+                    amount = topJob.baseSalary
+                )
+            )
+        } else if (bestHistoricalTitle != null) {
+            candidates.add(
+                LifeHighlight(
+                    id = "career_former_${bestHistoricalTitle.hashCode()}",
+                    age = (findLogAge(bestHistoricalTitle.lowercase(), "hired", "promoted") ?: (maxAge - 8))
+                        .coerceIn(0, maxAge),
+                    category = HighlightCategory.CAREER,
+                    score = (72 + character.career.promotionsEarned * 3).coerceAtMost(88),
+                    titleKey = "highlight_title_former_career",
+                    detailArg = bestHistoricalTitle
+                )
+            )
+        }
+        val bestBusiness = character.businesses.maxByOrNull { it.valuation }
+        if (bestBusiness != null) {
+            candidates.add(
+                LifeHighlight(
+                    id = "career_business_${bestBusiness.id}",
+                    age = (findLogAge(bestBusiness.name.lowercase(), "business", "founded") ?: (maxAge / 2))
+                        .coerceIn(0, maxAge),
+                    category = HighlightCategory.CAREER,
+                    score = 83,
+                    titleKey = "highlight_title_business_owner",
+                    detailArg = bestBusiness.name,
+                    amount = bestBusiness.valuation
+                )
+            )
+        }
+        if (character.education.stage == SchoolStage.GRADUATED) {
+            candidates.add(
+                LifeHighlight(
+                    id = "career_graduated",
+                    age = (findLogAge("graduated", "graduation") ?: 22.coerceAtMost(maxAge)).coerceIn(0, maxAge),
+                    category = HighlightCategory.CAREER,
+                    score = 70,
+                    titleKey = "highlight_title_graduated"
+                )
+            )
+        }
+
+        // 4. CRIME & DOUBLE LIFE
+        val cr = character.criminalRecord
+        if (cr.timesArrested > 0 || cr.hasRecord) {
+            val arrestAge = (cr.lastArrestAge ?: findLogAge("arrest", "jailed", "prison", "convict") ?: maxAge)
+                .coerceIn(0, maxAge)
+            candidates.add(
+                LifeHighlight(
+                    id = "crime_arrest_${cr.timesArrested}",
+                    age = arrestAge,
+                    category = HighlightCategory.CRIME,
+                    score = (72 + cr.timesArrested * 5 + if (cr.totalSentenceYears >= 5) 6 else 0).coerceAtMost(95),
+                    titleKey = "highlight_title_crime_arrested",
+                    amount = cr.timesArrested.coerceAtLeast(1)
+                )
+            )
+        }
+        if (cr.escapeAttemptsCount > 0) {
+            candidates.add(
+                LifeHighlight(
+                    id = "crime_escape_${cr.escapeAttemptsCount}",
+                    age = (findLogAge("escaped", "escape", "prison break") ?: cr.lastArrestAge ?: maxAge)
+                        .coerceIn(0, maxAge),
+                    category = HighlightCategory.CRIME,
+                    score = 85,
+                    titleKey = "highlight_title_crime_escape",
+                    amount = cr.escapeAttemptsCount
+                )
+            )
+        }
+        val activeCodename = character.doubleLife.activeSecret?.codename
+            ?: character.doubleLife.exposedHistory.lastOrNull()?.codename
+        if (activeCodename != null || cr.notoriety >= 30) {
+            candidates.add(
+                LifeHighlight(
+                    id = "crime_notoriety",
+                    age = (findLogAge("secret", "codename", "heist", "syndicate", "notoriety") ?: maxAge)
+                        .coerceIn(0, maxAge),
+                    category = HighlightCategory.CRIME,
+                    score = (76 + cr.notoriety / 8).coerceAtMost(92),
+                    titleKey = if (activeCodename != null) "highlight_title_double_life" else "highlight_title_underworld",
+                    detailArg = activeCodename ?: "",
+                    amount = cr.notoriety
+                )
+            )
+        }
+
+        // 5. BIG MONEY & ASSETS
+        val highWealthBenchmark = EconomyScaler.scaleAmount(1_000_000, country)
+        val mediumWealthBenchmark = EconomyScaler.scaleAmount(250_000, country)
+        val peakSnapshot = character.yearSnapshots.maxByOrNull { it.netWorth }
+        val peakWealth = maxOf(netWorth, peakSnapshot?.netWorth ?: 0)
+        val peakWealthAge = if ((peakSnapshot?.netWorth ?: Int.MIN_VALUE) > netWorth) {
+            peakSnapshot?.age ?: maxAge
+        } else {
+            maxAge
+        }.coerceIn(0, maxAge)
+
+        if (peakWealth >= highWealthBenchmark) {
+            candidates.add(
+                LifeHighlight(
+                    id = "money_fortune_high",
+                    age = peakWealthAge,
+                    category = HighlightCategory.BIG_MONEY,
+                    score = 94,
+                    titleKey = "highlight_title_fortune_millionaire",
+                    amount = peakWealth
+                )
+            )
+        } else if (peakWealth >= mediumWealthBenchmark) {
+            candidates.add(
+                LifeHighlight(
+                    id = "money_fortune_mid",
+                    age = peakWealthAge,
+                    category = HighlightCategory.BIG_MONEY,
+                    score = 81,
+                    titleKey = "highlight_title_peak_wealth",
+                    amount = peakWealth
+                )
+            )
+        }
+        val prizeAsset = character.assets
+            .sortedByDescending { asset ->
+                val tierWeight = when (asset.type) {
+                    AssetType.PRIVATE_JET -> 4_000_000
+                    AssetType.BOAT -> 2_000_000
+                    AssetType.HOUSE -> 1_000_000
+                    AssetType.HEIRLOOM -> 500_000
+                    AssetType.CAR, AssetType.MOTORBIKE -> 0
+                }
+                asset.currentValue + tierWeight
+            }
+            .firstOrNull()
+        if (prizeAsset != null) {
+            val assetScore = when (prizeAsset.type) {
+                AssetType.PRIVATE_JET -> 90
+                AssetType.BOAT -> 86
+                AssetType.HOUSE -> 82
+                AssetType.HEIRLOOM -> 78
+                AssetType.CAR, AssetType.MOTORBIKE -> 72
+            }
+            candidates.add(
+                LifeHighlight(
+                    id = "money_asset_${prizeAsset.id}",
+                    age = (findLogAge(prizeAsset.name.lowercase(), "bought", "purchased") ?: (maxAge - 3))
+                        .coerceIn(0, maxAge),
+                    category = HighlightCategory.BIG_MONEY,
+                    score = assetScore,
+                    titleKey = "highlight_title_big_purchase",
+                    detailArg = prizeAsset.name,
+                    amount = prizeAsset.currentValue
+                )
+            )
+        }
+
+        // 6. MILESTONE & GRACEFUL SHORT-LIFE FALLBACKS
+        if (character.generationNumber >= 2) {
+            candidates.add(
+                LifeHighlight(
+                    id = "milestone_dynasty_${character.generationNumber}",
+                    age = 0,
+                    category = HighlightCategory.MILESTONE,
+                    score = 73 + character.generationNumber.coerceAtMost(10),
+                    titleKey = "highlight_title_dynasty_heir",
+                    amount = character.generationNumber
+                )
+            )
+        }
+        if (character.relocationCount > 0 && character.relocationHistory.isNotEmpty()) {
+            candidates.add(
+                LifeHighlight(
+                    id = "milestone_relocated_${character.relocationHistory.last()}",
+                    age = (findLogAge("relocated", "moved to", "immigrated", "citizenship") ?: (maxAge / 2))
+                        .coerceIn(0, maxAge),
+                    category = HighlightCategory.MILESTONE,
+                    score = 71,
+                    titleKey = "highlight_title_relocated",
+                    detailArg = character.relocationHistory.last()
+                )
+            )
+        }
+        if (maxAge >= 100 || MilestoneEngine.ID_AGE_100 in character.unlockedMilestoneIds) {
+            candidates.add(
+                LifeHighlight(
+                    id = "milestone_centenarian",
+                    age = 100.coerceAtMost(maxAge),
+                    category = HighlightCategory.MILESTONE,
+                    score = 92,
+                    titleKey = "highlight_title_centenarian"
+                )
+            )
+        }
+
+        // Log line fallbacks & childhood anchors for short lives (< 5 items so far)
+        val meaningfulLogs = agedLogs
+            .filter { (_, line) ->
+                val lower = line.lowercase()
+                !lower.startsWith("scenario active:") && line.length >= 10
+            }
+        meaningfulLogs.take(4).forEachIndexed { idx, (logAge, logLine) ->
+            candidates.add(
+                LifeHighlight(
+                    id = "log_${idx}_$logAge",
+                    age = logAge.coerceIn(0, maxAge),
+                    category = HighlightCategory.MILESTONE,
+                    score = (56 - idx * 4).coerceAtLeast(36),
+                    titleKey = "highlight_title_journal_moment",
+                    detailArg = logLine
+                )
+            )
+        }
+
+        // Guaranteed graceful fallbacks for infants / young children / minimal fixtures
+        val lovingFamily = character.family
+            .filter { it.relation == RelationType.MOTHER || it.relation == RelationType.FATHER || it.relation == RelationType.SIBLING }
+            .maxByOrNull { it.relationshipLevel }
+        if (lovingFamily != null) {
+            candidates.add(
+                LifeHighlight(
+                    id = "fallback_family_${lovingFamily.id}",
+                    age = 0,
+                    category = HighlightCategory.MILESTONE,
+                    score = 48,
+                    titleKey = "highlight_title_family_bond",
+                    detailArg = lovingFamily.name
+                )
+            )
+        }
+        candidates.add(
+            LifeHighlight(
+                id = "fallback_born_${character.birthCountryCode}",
+                age = 0,
+                category = HighlightCategory.MILESTONE,
+                score = 44,
+                titleKey = "highlight_title_born",
+                detailArg = character.birthCountryCode
+            )
+        )
+        val traitSparkKey = when {
+            character.stats.smarts >= character.stats.happiness && character.stats.smarts >= 60 ->
+                "highlight_title_bright_spark"
+            character.stats.happiness >= 60 ->
+                "highlight_title_sunny_spirit"
+            else ->
+                "highlight_title_quiet_soul"
+        }
+        candidates.add(
+            LifeHighlight(
+                id = "fallback_spark",
+                age = maxAge,
+                category = HighlightCategory.MILESTONE,
+                score = 40,
+                titleKey = traitSparkKey,
+                amount = maxOf(character.stats.smarts, character.stats.happiness)
+            )
+        )
+
+        val deduped = candidates
+            .distinctBy { it.id }
+            .sortedWith(compareByDescending<LifeHighlight> { it.score }.thenBy { it.age }.thenBy { it.id })
+
+        val selected = mutableListOf<LifeHighlight>()
+        val selectedIds = HashSet<String>()
+
+        // Pass 1: pick the single heaviest moment from each distinct category up to maxCount
+        val bestByCategory = deduped.groupBy { it.category }
+            .values
+            .map { it.first() }
+            .sortedWith(compareByDescending<LifeHighlight> { it.score }.thenBy { it.age })
+        for (item in bestByCategory) {
+            if (selected.size >= maxCount) break
+            if (selectedIds.add(item.id)) {
+                selected.add(item)
+            }
+        }
+
+        // Pass 2: fill remaining slots with next highest-scoring candidates overall
+        for (item in deduped) {
+            if (selected.size >= maxCount) break
+            if (selectedIds.add(item.id)) {
+                selected.add(item)
+            }
+        }
+
+        // Present selected heavy moments as a chronological life documentary arc
+        return selected.sortedWith(compareBy<LifeHighlight> { it.age }.thenByDescending { it.score })
     }
 }

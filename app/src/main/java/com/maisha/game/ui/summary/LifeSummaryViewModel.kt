@@ -23,16 +23,20 @@ import com.maisha.game.data.model.RelationType
 import com.maisha.game.data.model.relationshipTierFor
 import com.maisha.game.data.model.RelationshipTier
 import com.maisha.game.domain.AchievementEngine
-import com.maisha.game.domain.LifeArchetypeEngine
 import com.maisha.game.domain.DeathCause
 import com.maisha.game.domain.FinanceEngine
 import com.maisha.game.domain.GameEngine
 import com.maisha.game.domain.LegacyEngine
+import com.maisha.game.domain.LifeArchetypeEngine
+import com.maisha.game.domain.LifeCurvePoint
+import com.maisha.game.domain.LifeHighlight
+import com.maisha.game.domain.MilestonePin
 import com.maisha.game.domain.MortalityEngine
 import com.maisha.game.ui.components.LifeArchetypeStrings
 import com.maisha.game.ui.main.EducationFormatter
 import com.maisha.game.ui.share.ShareAchievementBadge
 import com.maisha.game.ui.share.ShareCardData
+import com.maisha.game.ui.share.ShareCardTemplate
 import com.maisha.game.ui.share.achievementEmoji
 import com.maisha.game.util.formatMoney
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -44,6 +48,16 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 import kotlin.random.Random
+
+@Immutable
+data class LifeSummaryNumbers(
+    val yearsLived: Int = 0,
+    val peakNetWorth: Int = 0,
+    val jobsHeld: Int = 0,
+    val childrenCount: Int = 0,
+    val milestonesCount: Int = 0,
+    val achievementsUnlocked: Int = 0
+)
 
 @Immutable
 data class LifeSummaryUiState(
@@ -61,6 +75,10 @@ data class LifeSummaryUiState(
     val closestBondRecap: String = "",
     val childrenCount: Int = 0,
     val eventHighlights: List<String> = emptyList(),
+    val highlights: List<LifeHighlight> = emptyList(),
+    val milestonePins: List<MilestonePin> = emptyList(),
+    val lifeCurve: List<LifeCurvePoint> = emptyList(),
+    val summaryNumbers: LifeSummaryNumbers = LifeSummaryNumbers(),
     val showSecondWindButton: Boolean = false,
     val secondWindMessage: String? = null,
     val lifeArchetypeLabel: String = "",
@@ -69,6 +87,8 @@ data class LifeSummaryUiState(
     val showRewardedAd: Boolean = false,
     val showAchievementsCarryOverTip: Boolean = false,
     val shareCardData: ShareCardData? = null,
+    val selectedShareTemplate: ShareCardTemplate = ShareCardTemplate.TOMBSTONE,
+    val shareDarkTheme: Boolean = true,
     val showSharePreview: Boolean = false,
     val isShareCapturing: Boolean = false,
     val shareErrorMessage: String? = null,
@@ -142,6 +162,35 @@ class LifeSummaryViewModel @Inject constructor(
                         character.generationNumber.coerceAtLeast(1)
                     )
                     val chapterTitle = context.getString(LifeArchetypeStrings.chapterStringRes(chapterKey))
+                    val ribbon = LifeArchetypeEngine.evaluateRibbon(character, netWorth)
+                    val lifeCurve = LifeArchetypeEngine.buildLifeCurve(character, netWorth)
+                    val milestonePins = LifeArchetypeEngine.extractMilestonePins(character)
+                    val scoredHighlights = LifeArchetypeEngine.scoreLifeHighlights(
+                        character = character,
+                        netWorth = netWorth,
+                        maxCount = 5
+                    )
+                    val unlockedIds = achievementProgress
+                        .filter { progress -> progress.unlocked }
+                        .map { progress -> progress.achievementId }
+                    val peakNetWorth = maxOf(
+                        netWorth,
+                        character.yearSnapshots.maxOfOrNull { it.netWorth } ?: netWorth
+                    )
+                    val distinctCareers = (
+                        character.career.jobHistory + listOfNotNull(character.career.currentJob?.title)
+                        ).distinct().size + character.businesses.size
+                    val childCount = character.family.count { person ->
+                        person.relation == RelationType.CHILD
+                    }
+                    val summaryNumbers = LifeSummaryNumbers(
+                        yearsLived = character.age,
+                        peakNetWorth = peakNetWorth,
+                        jobsHeld = distinctCareers,
+                        childrenCount = childCount,
+                        milestonesCount = character.unlockedMilestoneIds.size,
+                        achievementsUnlocked = unlockedIds.size
+                    )
 
                     _uiState.update {
                         it.copy(
@@ -161,25 +210,31 @@ class LifeSummaryViewModel @Inject constructor(
                             ),
                             spouseRecap = buildSpouseRecap(character),
                             closestBondRecap = buildClosestBondRecap(character),
-                            childrenCount = character.family.count { person ->
-                                person.relation == RelationType.CHILD
-                            },
+                            childrenCount = childCount,
                             eventHighlights = highlights,
+                            highlights = scoredHighlights,
+                            milestonePins = milestonePins,
+                            lifeCurve = lifeCurve,
+                            summaryNumbers = summaryNumbers,
                             lifeArchetypeLabel = context.getString(
                                 stringResForArchetype(
                                     LifeArchetypeEngine.resolveTitleKey(character, netWorth)
                                 )
                             ),
-                            ribbon = LifeArchetypeEngine.evaluateRibbon(character, netWorth),
+                            ribbon = ribbon,
                             showSecondWindButton = sessionAdTracker.canShowSecondWindOffer(),
                             showAchievementsCarryOverTip = showAchievementsTip,
                             shareCardData = buildShareCardData(
                                 character = character,
                                 deathCauseLabel = deathLabel,
                                 netWorth = netWorth,
-                                unlockedAchievementIds = achievementProgress
-                                    .filter { progress -> progress.unlocked }
-                                    .map { progress -> progress.achievementId }
+                                unlockedAchievementIds = unlockedIds,
+                                ribbon = ribbon,
+                                epitaph = epitaphText,
+                                legacyStamp = legacyStamp,
+                                curvePoints = lifeCurve,
+                                milestonePins = milestonePins,
+                                highlights = scoredHighlights
                             ),
                             eligibleHeirs = legacyEngine.eligibleHeirs(character),
                             heirPreviews = legacyEngine.previewHeirCandidates(character)
@@ -198,6 +253,18 @@ class LifeSummaryViewModel @Inject constructor(
     fun onShareMyLifeClicked() {
         _uiState.update {
             it.copy(showSharePreview = true, shareErrorMessage = null)
+        }
+    }
+
+    fun onSelectShareTemplate(template: ShareCardTemplate) {
+        _uiState.update {
+            it.copy(selectedShareTemplate = template)
+        }
+    }
+
+    fun onToggleShareDarkTheme(darkTheme: Boolean) {
+        _uiState.update {
+            it.copy(shareDarkTheme = darkTheme)
         }
     }
 
@@ -335,7 +402,13 @@ class LifeSummaryViewModel @Inject constructor(
         character: Character,
         deathCauseLabel: String,
         netWorth: Int,
-        unlockedAchievementIds: List<String>
+        unlockedAchievementIds: List<String>,
+        ribbon: com.maisha.game.domain.LifeRibbon,
+        epitaph: String,
+        legacyStamp: String,
+        curvePoints: List<LifeCurvePoint>,
+        milestonePins: List<MilestonePin>,
+        highlights: List<LifeHighlight>
     ): ShareCardData {
         val (topStatLabel, topStatValue) = topStatForShare(character)
         val badges = unlockedAchievementIds
@@ -353,6 +426,7 @@ class LifeSummaryViewModel @Inject constructor(
         val topAssetType = topAsset?.type
         val topAssetSummary = topAsset?.name
         val careerHeadline = buildShareCareerHeadline(character)
+        val keyFamily = selectKeyFamilyForMontage(character)
         return ShareCardData(
             characterName = character.name,
             avatarConfig = character.avatarConfig,
@@ -375,8 +449,39 @@ class LifeSummaryViewModel @Inject constructor(
                 netWorthFormatted = formatMoney(netWorth, character.countryCode),
                 careerHeadline = careerHeadline
             ),
-            achievementBadges = badges
+            achievementBadges = badges,
+            ribbon = ribbon,
+            epitaph = epitaph,
+            legacyStamp = legacyStamp,
+            generationNumber = character.generationNumber.coerceAtLeast(1),
+            curvePoints = curvePoints,
+            milestonePins = milestonePins,
+            highlights = highlights,
+            ancestryHistory = character.ancestryHistory,
+            keyFamilyMembers = keyFamily
         )
+    }
+
+    private fun selectKeyFamilyForMontage(character: Character): List<com.maisha.game.data.model.Person> {
+        val priority = listOf(
+            RelationType.SPOUSE,
+            RelationType.CHILD,
+            RelationType.GRANDCHILD,
+            RelationType.MOTHER,
+            RelationType.FATHER,
+            RelationType.SIBLING,
+            RelationType.BEST_FRIEND,
+            RelationType.FRIEND
+        )
+        return character.family
+            .filter { it.relation != RelationType.ENEMY }
+            .sortedWith(
+                compareBy<com.maisha.game.data.model.Person> { person ->
+                    val idx = priority.indexOf(person.relation)
+                    if (idx >= 0) idx else priority.size
+                }.thenByDescending { it.relationshipLevel }
+            )
+            .take(8)
     }
 
     private fun buildLegacySentence(

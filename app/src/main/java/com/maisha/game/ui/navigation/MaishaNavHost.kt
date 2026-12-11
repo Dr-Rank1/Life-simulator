@@ -698,7 +698,9 @@ fun MaishaNavHost(
                 onShareCapturingStarted = viewModel::onShareCapturingStarted,
                 onShareCompleted = viewModel::onShareCompleted,
                 onShareFailed = viewModel::onShareFailed,
-                onDismissShareError = viewModel::onDismissShareError
+                onDismissShareError = viewModel::onDismissShareError,
+                onSelectShareTemplate = viewModel::onSelectShareTemplate,
+                onToggleShareDarkTheme = viewModel::onToggleShareDarkTheme
             )
         }
     }

@@ -102,10 +102,10 @@ Life-simulator/
     │       │   ├── navigation/              # MaishaNavHost, NavAnimations
     │       │   ├── onboarding/              # OnboardingScreen & ViewModel
     │       │   ├── settings/                # SettingsScreen & ViewModel
-    │       │   ├── share/                   # ShareCardComposable, ShareCardData
+    │       │   ├── share/                   # ShareCardComposable (4 templates), ShareCardData
     │       │   ├── slots/                   # SlotPickerScreen & ViewModel
     │       │   ├── splash/                  # SplashScreen (MaishaSplash + animated Canvas MaishaSunriseMark / MaishaSunriseSplashOverlay)
-    │       │   ├── summary/                 # LifeSummaryScreen & ViewModel, HeirSelectionScreen, CharacterStatsScreen
+    │       │   ├── summary/                 # LifeSummaryScreen & ViewModel (7-beat documentary), LifeSummaryDocumentaryComponents, LifeSummaryFormatters, HeirSelectionScreen, CharacterStatsScreen
     │       │   └── theme/                   # Theme.kt, MaishaTokens.kt (Light/Dark Tone tokens), Color.kt, Type.kt (Fredoka), AppIcons.kt, icons/
     │       └── util/                        # SerializationUtils, LocaleManager, FormatUtils, ClampUtils, EnglishOrdinals, HtmlEntities, ComposableToImage, ShareIntentHelper
     └── test/java/com/maisha/game/           # 90 unit, serialization, content-coverage, benchmark, soak, and Robolectric Compose UI test files
@@ -162,7 +162,7 @@ Data & Platform Layer
 | `avatar_picker/{slotId}` | `AvatarPickerScreen` | Optional detailed avatar customization (shares parent `CharacterCreationViewModel`) |
 | `stats_picker/{slotId}` | `StatsCustomizationScreen` | Optional custom stat point allocation screen (shares parent `CharacterCreationViewModel`) |
 | `life/{slotId}` | `LifeScreen` / `LifeViewModel` | Primary 5-tab gameplay hub + overlays, sheets, and event modals |
-| `life_summary/{slotId}` | `LifeSummaryScreen` / `LifeSummaryViewModel` | Arched commemorative tombstone monument, silk-sash ribbon, epitaph, legacy stamp, standout highlights, share-card bitmap export, Unity Ads Rewarded "Second Wind" offer, and `HeirSelectionScreen` / dialog for dynasty succession |
+| `life_summary/{slotId}` | `LifeSummaryScreen` / `LifeSummaryViewModel` | 7-beat animated life documentary (Tombstone + Beat-1-only Second Wind, Count-up Numbers, pure-Canvas Life Curve + `MilestoneEngine` pins, top-5 Highlights carousel, Family Portrait Montage, Legacy Ribbon & Epitaph, Inline Heir Selection) with always-visible `Skip all` + complete dossier mode, and 4-template `1080x1920` Light/Dark share card suite (`Made with Maisha` footer) |
 | `character_stats/{slotId}` | `CharacterStatsScreen` | Detailed character stats overview (shares `LifeViewModel` backstack entry) |
 | `ancestry/{slotId}` | `AncestryScreen` | Multi-generational family dynasty tree & `ancestryHistory` timeline |
 | `achievements` | `AchievementsScreen` / `AchievementsViewModel` | Global 43-achievement trophy gallery (persists across all slots/lives) |
@@ -400,7 +400,7 @@ In commit `ec5c51e`, Maisha switched from dark mode to an **Another-Life-inspire
 - **`LeisureEngine` & `RelocationEngine`:** 4 leisure boards (including asset-gated `YACHT_DAY` & `PRIVATE_JET_TRIP`). `RelocationEngine` handles driving tests (age 18+), visa renewals, 5-year naturalization for dual citizenship, and PPP emigration across 15 countries.
 - **`MortalityEngine`, `LifeArchetypeEngine` & `LegacyEngine`:**
   - Death rolls in order: `ACCIDENT` -> `HEALTH_FAILURE` (< critical health) -> `ILLNESS` (< low health) -> `CHRONIC` (untreated severity >= 2 & `yearsUntreated >= 3`) -> `OLD_AGE`. High karma (`> 80`) grants a Karma Miracle survival chance.
-  - Evaluates 9 `LifeRibbon`s (`LOADED`, `FAME_ICON`, `CUNNING`, `SCANDALOUS`, `SAINT`, `ACADEMIC`, `FAMILY_ANCHOR`, `WORKAHOLIC`, `MEDIOCRE`), 9-era Dynamic Chapter Titles (`0..2` through `66+`), Evocative Epitaphs, Legacy Stamps, and Monument Highlights.
+  - Evaluates 9 `LifeRibbon`s (`LOADED`, `FAME_ICON`, `CUNNING`, `SCANDALOUS`, `SAINT`, `ACADEMIC`, `FAMILY_ANCHOR`, `WORKAHOLIC`, `MEDIOCRE`), 9-era Dynamic Chapter Titles (`0..2` through `66+`), Evocative Epitaphs, Legacy Stamps, Monument Highlights, and pure documentary helpers (`scoreLifeHighlights`, `buildLifeCurve`, `extractMilestonePins`) for short infant lives and multi-decade careers.
   - `LegacyEngine` validates custom 100% wills (with disinherited adult heir `-12` bond + `GRUDGE` milestone above net worth threshold), previews `HeirCandidatePreview` shares, and carries forward heirlooms, **family businesses**, `ancestryHistory`, heritage/feuds/alliances, and a `90%`-scaled credit baseline (min `620`, clamped `580..780`).
 - **Progression (`YearQuestEngine`, `WeeklyChallengeEngine`, `BucketListEngine`, `AchievementEngine`):**
   - 30 `YearQuestKind` annual goals, 8 rotating 7-day `WeeklyChallenge`s (claim persisted in `SettingsRepository`), 3-slot `BucketGoal` commitments, and 43 global `Achievement`s.
@@ -435,7 +435,7 @@ Always use placeholders instead of hardcoding national terms in universal events
 
 ## 11. Platform Services, Audio/Haptics, Ads & Notifications
 
-- **Unity Ads (`ads/`):** `AdManager` wraps Unity Ads `4.21.0` (`GAME_ID = "6237472"`, placements `Interstitial_Android`, `Rewarded_Android`, `Banner_Android`). `AdFrequencyController` shows interstitials every **5 age-ups** (`INTERSTITIAL_EVERY_N_AGE_UPS = 5`). `AdaptiveBannerAd` shows banners on `LifeSummaryScreen`. Both interstitials and banners are suppressed when `SettingsRepository.isAdFree` is true; Rewarded "Second Wind" (`SessionAdTracker`, once per session) remains opt-in.
+- **Unity Ads (`ads/`):** `AdManager` wraps Unity Ads `4.21.0` (`GAME_ID = "6237472"`, placements `Interstitial_Android`, `Rewarded_Android`, `Banner_Android`). `AdFrequencyController` shows interstitials every **5 age-ups** (`INTERSTITIAL_EVERY_N_AGE_UPS = 5`). `AdaptiveBannerAd` sits strictly beneath the docked bottom action bar on `LifeSummaryScreen` (never overlaying documentary beats); Rewarded "Second Wind" (`SessionAdTracker`, once per session) is offered on the Tombstone beat (Beat 1) only. Both interstitials and banners are suppressed when `SettingsRepository.isAdFree` is true.
 - **Google Play Billing (`billing/`):** `BillingManager` uses `billing-ktx 8.0.0` with auto-reconnection and `onResume` purchase recovery.
 - **Google Play Games v2 (`PlayGamesService`):** Cloud saves via `SnapshotsClient` and global leaderboards (placeholder IDs in `LeaderboardIds.kt`).
 - **Audio & Haptics (`FeedbackManager`):** Uses `SoundPool` (maxStreams=6, `USAGE_GAME`) playing 8 pre-rendered OGG Vorbis files in `res/raw/` (`achievement_unlock`, `age_up`, `button_tap`, `death`, `event_negative`, `event_positive`, `money_gain`, `purchase`) + 4 `HapticType`s (`LIGHT_TAP`, `SUCCESS`, `WARNING`, `ERROR`) via `VibrationEffect`.
