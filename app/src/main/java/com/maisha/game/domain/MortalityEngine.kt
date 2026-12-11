@@ -4,7 +4,6 @@ package com.maisha.game.domain
 import com.maisha.game.data.model.Character
 import javax.inject.Inject
 import javax.inject.Singleton
-import kotlin.random.Random
 
 enum class DeathCause {
     OLD_AGE,
@@ -27,27 +26,31 @@ class MortalityEngine @Inject constructor() {
      *
      * Called last in [GameEngine.finalizeYear] so other yearly hooks run before death.
      */
-    fun checkDeath(character: Character): DeathResult {
+    fun checkDeath(
+        character: Character,
+        rng: GameRandom = GameRandom.unseeded()
+    ): DeathResult {
         if (!character.alive) return DeathResult.Alive
 
         val age = character.age
         val health = character.stats.health
         val deployed = character.career.isDeployed
+        val traitScale = TraitEngine.modifiersFor(character).mortalityRiskMultiplier
 
-        if (Random.nextFloat() < accidentChance(character)) {
+        if (rng.nextFloat() < accidentChance(character, traitScale)) {
             return DeathResult.Died(DeathCause.ACCIDENT, age)
         }
 
         if (health < CRITICAL_HEALTH_THRESHOLD) {
-            val healthDeathChance = healthFailureChance(health, deployed)
-            if (Random.nextFloat() < healthDeathChance && !tryKarmaMiracle(character)) {
+            val healthDeathChance = (healthFailureChance(health, deployed) * traitScale).coerceIn(0f, 0.99f)
+            if (rng.nextFloat() < healthDeathChance && !tryKarmaMiracle(character, rng)) {
                 return DeathResult.Died(DeathCause.HEALTH_FAILURE, age)
             }
         }
 
         if (health < LOW_HEALTH_THRESHOLD &&
-            Random.nextFloat() < illnessChance(character) &&
-            !tryKarmaMiracle(character)
+            rng.nextFloat() < illnessChance(character, traitScale) &&
+            !tryKarmaMiracle(character, rng)
         ) {
             return DeathResult.Died(DeathCause.ILLNESS, age)
         }
@@ -56,14 +59,14 @@ class MortalityEngine @Inject constructor() {
             !it.treated && it.severity >= 2 && it.yearsUntreated >= 3
         }
         if (chronicUntreated &&
-            Random.nextFloat() < chronicIllnessChance(character) &&
-            !tryKarmaMiracle(character)
+            rng.nextFloat() < chronicIllnessChance(character, traitScale) &&
+            !tryKarmaMiracle(character, rng)
         ) {
             return DeathResult.Died(DeathCause.ILLNESS, age)
         }
 
-        val ageChance = ageDeathProbability(age, deployed)
-        if (Random.nextFloat() < ageChance && !tryKarmaMiracle(character)) {
+        val ageChance = (ageDeathProbability(age, deployed) * traitScale).coerceIn(0f, 0.99f)
+        if (rng.nextFloat() < ageChance && !tryKarmaMiracle(character, rng)) {
             return DeathResult.Died(DeathCause.OLD_AGE, age)
         }
 
@@ -74,10 +77,13 @@ class MortalityEngine @Inject constructor() {
      * High-karma characters get a small chance to survive an otherwise fatal roll.
      * Exposed for tests via [karmaMiracleChance].
      */
-    fun tryKarmaMiracle(character: Character): Boolean {
+    fun tryKarmaMiracle(
+        character: Character,
+        rng: GameRandom = GameRandom.unseeded()
+    ): Boolean {
         val chance = karmaMiracleChance(character)
         if (chance <= 0f) return false
-        return Random.nextFloat() < chance
+        return rng.nextFloat() < chance
     }
 
     fun karmaMiracleChance(character: Character): Float {
@@ -87,27 +93,33 @@ class MortalityEngine @Inject constructor() {
             .coerceIn(0f, MAX_KARMA_MIRACLE_CHANCE)
     }
 
-    /** Baseline accident probability; elevated during active military deployment. */
-    fun accidentChance(character: Character): Float =
-        if (character.career.isDeployed) {
+    /** Baseline accident probability; elevated during active military deployment and scaled once by traits. */
+    fun accidentChance(character: Character, traitScale: Float = TraitEngine.modifiersFor(character).mortalityRiskMultiplier): Float {
+        val base = if (character.career.isDeployed) {
             ACCIDENT_CHANCE * DEPLOYMENT_MORTALITY_MULTIPLIER
         } else {
             ACCIDENT_CHANCE
         }
+        return (base * traitScale).coerceIn(0f, 0.99f)
+    }
 
-    fun illnessChance(character: Character): Float =
-        if (character.career.isDeployed) {
+    fun illnessChance(character: Character, traitScale: Float = TraitEngine.modifiersFor(character).mortalityRiskMultiplier): Float {
+        val base = if (character.career.isDeployed) {
             ILLNESS_CHANCE * DEPLOYMENT_MORTALITY_MULTIPLIER
         } else {
             ILLNESS_CHANCE
         }
+        return (base * traitScale).coerceIn(0f, 0.99f)
+    }
 
-    fun chronicIllnessChance(character: Character): Float =
-        if (character.career.isDeployed) {
+    fun chronicIllnessChance(character: Character, traitScale: Float = TraitEngine.modifiersFor(character).mortalityRiskMultiplier): Float {
+        val base = if (character.career.isDeployed) {
             CHRONIC_ILLNESS_DEATH_CHANCE * DEPLOYMENT_MORTALITY_MULTIPLIER
         } else {
             CHRONIC_ILLNESS_DEATH_CHANCE
         }
+        return (base * traitScale).coerceIn(0f, 0.99f)
+    }
 
     fun healthFailureChance(health: Int, deployed: Boolean): Float {
         val base = ((CRITICAL_HEALTH_THRESHOLD - health) / CRITICAL_HEALTH_THRESHOLD.toFloat())
@@ -122,20 +134,21 @@ class MortalityEngine @Inject constructor() {
     /** Combined one-year death probability estimate for tests (independent rolls approximated). */
     fun estimatedDeathProbability(character: Character): Float {
         if (!character.alive) return 0f
-        val accident = accidentChance(character)
+        val traitScale = TraitEngine.modifiersFor(character).mortalityRiskMultiplier
+        val accident = accidentChance(character, traitScale)
         val health = character.stats.health
         val healthFail = if (health < CRITICAL_HEALTH_THRESHOLD) {
-            healthFailureChance(health, character.career.isDeployed)
+            (healthFailureChance(health, character.career.isDeployed) * traitScale).coerceIn(0f, 0.99f)
         } else {
             0f
         }
-        val illness = if (health < LOW_HEALTH_THRESHOLD) illnessChance(character) else 0f
+        val illness = if (health < LOW_HEALTH_THRESHOLD) illnessChance(character, traitScale) else 0f
         val chronic = if (character.activeConditions.any { !it.treated && it.severity >= 2 && it.yearsUntreated >= 3 }) {
-            chronicIllnessChance(character)
+            chronicIllnessChance(character, traitScale)
         } else {
             0f
         }
-        val age = ageDeathProbability(character.age, character.career.isDeployed)
+        val age = (ageDeathProbability(character.age, character.career.isDeployed) * traitScale).coerceIn(0f, 0.99f)
         val miracle = karmaMiracleChance(character)
         val healthFailEff = healthFail * (1f - miracle)
         val illnessEff = illness * (1f - miracle)

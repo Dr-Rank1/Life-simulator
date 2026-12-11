@@ -20,9 +20,11 @@ import com.maisha.game.data.model.Gender
 import com.maisha.game.data.model.Stats
 import com.maisha.game.data.remote.RandomNameService
 import com.maisha.game.domain.FamilyGenerator
+import com.maisha.game.domain.GameRandom
 import com.maisha.game.domain.LifeArchetypeEngine
 import com.maisha.game.domain.ScenarioPreset
 import com.maisha.game.domain.StartingStatArchetype
+import com.maisha.game.domain.TraitEngine
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -33,7 +35,6 @@ import kotlinx.coroutines.launch
 import java.util.Calendar
 import java.util.Locale
 import javax.inject.Inject
-import kotlin.random.Random
 
 enum class FamilyCircumstance(
     val titleRes: Int,
@@ -60,12 +61,16 @@ data class CharacterCreationUiState(
     val selectedGender: Gender = Gender.MALE,
     val selectedCountryCode: String = "US",
     val countrySearchQuery: String = "",
-    val avatarConfig: AvatarConfig = AvatarConfig.random().copy(facialHair = null, eyewear = null),
+    val avatarConfig: AvatarConfig = AvatarConfig.DEFAULT.copy(facialHair = null, eyewear = null),
     val selectedArchetype: StartingStatArchetype? = StartingStatArchetype.BALANCED,
     val selectedScenario: ScenarioPreset = ScenarioPreset.CLASSIC_BALANCED,
     val selectedCircumstance: FamilyCircumstance = FamilyCircumstance.COMFORTABLE,
     val isCircumstanceRandom: Boolean = false,
     val selectedStats: Stats = StartingStatArchetype.BALANCED.buildInitialStats(),
+    val creationRngSeed: Long = 0L,
+    val creationRngDrawCount: Long = 0L,
+    val startingTraits: List<String> = emptyList(),
+    val traitRerollsRemaining: Int = 1,
     val nameError: String? = null,
     val isSaving: Boolean = false,
     val navigateToAvatarPicker: Boolean = false,
@@ -91,12 +96,16 @@ class CharacterCreationViewModel @Inject constructor(
 
     private val _uiState = MutableStateFlow(
         run {
-            val defaultCountry = resolveDefaultCountryCode()
-            val defaultGender = if (Random.nextBoolean()) Gender.MALE else Gender.FEMALE
-            val defaultName = NamePool.randomFullName(defaultGender, defaultCountry)
-            val defaultAvatar = AvatarConfig.random().copy(facialHair = null, eyewear = null)
+            val seed = GameRandom.randomNonZeroSeed()
+            val rng = GameRandom.seeded(seed)
+            val kRand = rng.asKotlinRandom()
+            val defaultCountry = resolveDefaultCountryCode(rng)
+            val defaultGender = if (rng.nextBoolean()) Gender.MALE else Gender.FEMALE
+            val defaultName = NamePool.randomFullName(defaultGender, defaultCountry, kRand)
+            val defaultAvatar = AvatarConfig.random(kRand).copy(facialHair = null, eyewear = null)
             val defaultArchetype = StartingStatArchetype.BALANCED
             val defaultStats = defaultArchetype.buildInitialStats()
+            val defaultTraits = TraitEngine.rollStartingTraits(rng)
             CharacterCreationUiState(
                 name = defaultName,
                 hasUserEditedName = false,
@@ -104,7 +113,11 @@ class CharacterCreationViewModel @Inject constructor(
                 selectedCountryCode = defaultCountry,
                 avatarConfig = defaultAvatar,
                 selectedArchetype = defaultArchetype,
-                selectedStats = defaultStats
+                selectedStats = defaultStats,
+                creationRngSeed = seed,
+                creationRngDrawCount = rng.drawCount,
+                startingTraits = defaultTraits,
+                traitRerollsRemaining = 1
             )
         }
     )
@@ -127,11 +140,11 @@ class CharacterCreationViewModel @Inject constructor(
      * Prefer the device locale country when it is in the 15-country roster;
      * otherwise pick a random roster country so Kenya is not always the default.
      */
-    private fun resolveDefaultCountryCode(): String {
+    private fun resolveDefaultCountryCode(rng: GameRandom): String {
         val rosterCodes = CountryCatalog.all().map { it.code }
         val deviceCountry = Locale.getDefault().country.uppercase(Locale.US)
         if (deviceCountry in rosterCodes) return deviceCountry
-        return rosterCodes.random()
+        return rosterCodes[rng.nextInt(rosterCodes.size)]
     }
 
     fun filteredCountries() = CountryCatalog.search(_uiState.value.countrySearchQuery)
@@ -143,23 +156,36 @@ class CharacterCreationViewModel @Inject constructor(
 
     fun onGenderSelected(gender: Gender) {
         _uiState.update { state ->
+            val rng = activeCreationRng(state)
             val newName = if (!state.hasUserEditedName) {
-                NamePool.randomFullName(gender, state.selectedCountryCode)
+                NamePool.randomFullName(gender, state.selectedCountryCode, rng.asKotlinRandom())
             } else {
                 state.name
             }
-            state.copy(selectedGender = gender, name = newName)
+            state.copy(
+                selectedGender = gender,
+                name = newName,
+                creationRngSeed = rng.seed,
+                creationRngDrawCount = rng.drawCount
+            )
         }
     }
 
     fun onCountrySelected(countryCode: String) {
         _uiState.update { state ->
+            val rng = activeCreationRng(state)
             val newName = if (!state.hasUserEditedName) {
-                NamePool.randomFullName(state.selectedGender, countryCode)
+                NamePool.randomFullName(state.selectedGender, countryCode, rng.asKotlinRandom())
             } else {
                 state.name
             }
-            state.copy(selectedCountryCode = countryCode, name = newName, countrySearchQuery = "")
+            state.copy(
+                selectedCountryCode = countryCode,
+                name = newName,
+                countrySearchQuery = "",
+                creationRngSeed = rng.seed,
+                creationRngDrawCount = rng.drawCount
+            )
         }
     }
 
@@ -191,8 +217,17 @@ class CharacterCreationViewModel @Inject constructor(
 
     fun onRandomName() {
         val state = _uiState.value
-        val fallbackName = NamePool.randomFullName(state.selectedGender, state.selectedCountryCode)
-        _uiState.update { it.copy(name = fallbackName, hasUserEditedName = false, nameError = null) }
+        val rng = activeCreationRng(state)
+        val fallbackName = NamePool.randomFullName(state.selectedGender, state.selectedCountryCode, rng.asKotlinRandom())
+        _uiState.update {
+            it.copy(
+                name = fallbackName,
+                hasUserEditedName = false,
+                nameError = null,
+                creationRngSeed = rng.seed,
+                creationRngDrawCount = rng.drawCount
+            )
+        }
 
         val requestId = ++randomNameGeneration
         viewModelScope.launch {
@@ -212,13 +247,20 @@ class CharacterCreationViewModel @Inject constructor(
     }
 
     fun onRandomizeLife() {
-        val country = CountryCatalog.all().random().code
-        val gender = if (Random.nextBoolean()) Gender.MALE else Gender.FEMALE
-        val name = NamePool.randomFullName(gender, country)
-        val avatar = AvatarConfig.random().copy(facialHair = null, eyewear = null)
-        val archetype = StartingStatArchetype.values().random()
-        val circumstance = FamilyCircumstance.entries.random()
+        val seed = GameRandom.randomNonZeroSeed()
+        val rng = GameRandom.seeded(seed)
+        val kRand = rng.asKotlinRandom()
+        val countries = CountryCatalog.all()
+        val country = countries[rng.nextInt(countries.size)].code
+        val gender = if (rng.nextBoolean()) Gender.MALE else Gender.FEMALE
+        val name = NamePool.randomFullName(gender, country, kRand)
+        val avatar = AvatarConfig.random(kRand).copy(facialHair = null, eyewear = null)
+        val archetypes = StartingStatArchetype.entries
+        val archetype = archetypes[rng.nextInt(archetypes.size)]
+        val circumstances = FamilyCircumstance.entries
+        val circumstance = circumstances[rng.nextInt(circumstances.size)]
         val stats = archetype.buildInitialStats()
+        val rolledTraits = TraitEngine.rollStartingTraits(rng)
         _uiState.update {
             it.copy(
                 selectedCountryCode = country,
@@ -230,8 +272,30 @@ class CharacterCreationViewModel @Inject constructor(
                 selectedCircumstance = circumstance,
                 isCircumstanceRandom = false,
                 selectedStats = stats,
+                creationRngSeed = seed,
+                creationRngDrawCount = rng.drawCount,
+                startingTraits = rolledTraits,
+                traitRerollsRemaining = 1,
                 countrySearchQuery = "",
                 nameError = null
+            )
+        }
+    }
+
+    /** Consumes the single free starting-trait reroll when available. */
+    fun onRerollTraits() {
+        _uiState.update { state ->
+            if (state.traitRerollsRemaining <= 0) return@update state
+            val rng = activeCreationRng(state)
+            val rerolled = TraitEngine.rollStartingTraits(
+                rng = rng,
+                excluded = state.startingTraits.toSet()
+            )
+            state.copy(
+                startingTraits = rerolled,
+                traitRerollsRemaining = (state.traitRerollsRemaining - 1).coerceAtLeast(0),
+                creationRngSeed = rng.seed,
+                creationRngDrawCount = rng.drawCount
             )
         }
     }
@@ -246,12 +310,21 @@ class CharacterCreationViewModel @Inject constructor(
     }
 
     fun onCircumstanceRandomSelected() {
-        _uiState.update {
-            it.copy(
-                selectedCircumstance = FamilyCircumstance.entries.random(),
-                isCircumstanceRandom = true
+        _uiState.update { state ->
+            val rng = activeCreationRng(state)
+            val entries = FamilyCircumstance.entries
+            state.copy(
+                selectedCircumstance = entries[rng.nextInt(entries.size)],
+                isCircumstanceRandom = true,
+                creationRngSeed = rng.seed,
+                creationRngDrawCount = rng.drawCount
             )
         }
+    }
+
+    private fun activeCreationRng(state: CharacterCreationUiState): GameRandom {
+        val seed = if (state.creationRngSeed != 0L) state.creationRngSeed else GameRandom.randomNonZeroSeed()
+        return GameRandom.seeded(seed, state.creationRngDrawCount)
     }
 
     fun onArchetypeSelected(archetype: StartingStatArchetype) {
@@ -315,6 +388,16 @@ class CharacterCreationViewModel @Inject constructor(
             val stats = applySecondWindBonus(baseStats, bonusStat)
             val countryName = CountryCatalog.getCountry(state.selectedCountryCode).displayName
             val birthLog = context.getString(R.string.log_character_born, countryName)
+            val birthRng = activeCreationRng(state)
+            val initialTraits = state.startingTraits.ifEmpty {
+                TraitEngine.rollStartingTraits(birthRng)
+            }
+            val resolvedCircumstance = if (state.isCircumstanceRandom) {
+                val entries = FamilyCircumstance.entries
+                entries[birthRng.nextInt(entries.size)]
+            } else {
+                state.selectedCircumstance
+            }
             val rawCharacter = Character(
                 name = trimmedName,
                 age = 0,
@@ -329,14 +412,13 @@ class CharacterCreationViewModel @Inject constructor(
                 eventLog = listOf("── Age 0 ──", birthLog),
                 family = familyGenerator.generateFamily(
                     characterAge = 0,
-                    countryCode = state.selectedCountryCode
-                )
+                    countryCode = state.selectedCountryCode,
+                    rng = birthRng
+                ),
+                traits = initialTraits,
+                rngSeed = birthRng.seed,
+                rngDrawCount = birthRng.drawCount
             )
-            val resolvedCircumstance = if (state.isCircumstanceRandom) {
-                FamilyCircumstance.entries.random()
-            } else {
-                state.selectedCircumstance
-            }
             val withCircumstance = applyFamilyCircumstance(resolvedCircumstance, rawCharacter)
             val character = LifeArchetypeEngine.applyScenarioPreset(state.selectedScenario, withCircumstance)
             autosaveCoordinator.saveImmediately(

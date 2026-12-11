@@ -47,7 +47,8 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
-import kotlin.random.Random
+import com.maisha.game.domain.GameRandom
+import com.maisha.game.domain.pickRandom
 
 @Immutable
 data class LifeSummaryNumbers(
@@ -554,7 +555,7 @@ class LifeSummaryViewModel @Inject constructor(
             MetaBonusRepository.STAT_SMARTS,
             MetaBonusRepository.STAT_LOOKS
         )
-        return stats.random(Random.Default)
+        return stats.pickRandom(GameRandom.unseeded())
     }
 
     private fun buildCareerRecap(character: Character): String {

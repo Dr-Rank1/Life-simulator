@@ -14,10 +14,8 @@ import com.maisha.game.data.model.SocialBondType
 import com.maisha.game.data.model.SocialEcosystemState
 import com.maisha.game.util.clampStat
 import com.maisha.game.util.formatMoney
-import java.util.UUID
 import javax.inject.Inject
 import javax.inject.Singleton
-import kotlin.random.Random
 
 sealed class FeudActionResult {
     data class Success(val character: Character, val message: String) : FeudActionResult()
@@ -53,10 +51,14 @@ class SocialEcosystemEngine @Inject constructor(
     /**
      * Resolves annual shifts in community reputation, decays or escalates feuds, and refreshes favors.
      */
-    fun ageUpSocialEcosystem(character: Character): SocialEcosystemAgeUpResult {
+    fun ageUpSocialEcosystem(
+        character: Character,
+        rng: GameRandom? = null
+    ): SocialEcosystemAgeUpResult {
         if (!character.alive) {
             return SocialEcosystemAgeUpResult(character)
         }
+        val activeRng = rng ?: GameRandom.forCharacter(character)
 
         val state = character.socialEcosystem
         var standingScore = state.communityStandingScore
@@ -97,29 +99,30 @@ class SocialEcosystemEngine @Inject constructor(
 
         // 4. Random dynamic spark (feud flare-up or benefactor dividend)
         var incidentText: String? = null
-        if (updatedFeuds.isNotEmpty() && Random.nextFloat() < 0.25f) {
-            val feud = updatedFeuds.random()
+        if (updatedFeuds.isNotEmpty() && activeRng.nextFloat() < 0.25f) {
+            val feud = updatedFeuds.pickRandom(activeRng)
             incidentText = "The ${feud.rivalFamilyName} family circulated rumors challenging your household's standing."
             standingScore = (standingScore - 3).coerceAtLeast(0)
             logLines.add(incidentText)
-        } else if (updatedAlliances.isNotEmpty() && Random.nextFloat() < 0.20f) {
-            val ally = updatedAlliances.random()
+        } else if (updatedAlliances.isNotEmpty() && activeRng.nextFloat() < 0.20f) {
+            val ally = updatedAlliances.pickRandom(activeRng)
             incidentText = "Patrons from the ${ally.allyFamilyName} family sent a generous seasonal tribute to your household."
             val giftAmount = EconomyScaler.scaleAmount(2_500, character.countryCode)
             val updatedMoney = character.stats.money + giftAmount
             logLines.add("$incidentText (+${formatMoney(giftAmount, character.countryCode)})")
-            return SocialEcosystemAgeUpResult(
-                character = character.copy(
-                    stats = character.stats.copy(money = updatedMoney),
-                    socialEcosystem = state.copy(
-                        communityStandingScore = standingScore,
-                        activeFeuds = updatedFeuds,
-                        activeAlliances = updatedAlliances,
-                        socialActionDoneThisYear = false,
-                        neighborhoodFavorsRemaining = 1
-                    ),
-                    eventLog = EventLogCap.trim(logLines + character.eventLog)
+            val gifted = character.copy(
+                stats = character.stats.copy(money = updatedMoney),
+                socialEcosystem = state.copy(
+                    communityStandingScore = standingScore,
+                    activeFeuds = updatedFeuds,
+                    activeAlliances = updatedAlliances,
+                    socialActionDoneThisYear = false,
+                    neighborhoodFavorsRemaining = 1
                 ),
+                eventLog = EventLogCap.trim(logLines + character.eventLog)
+            )
+            return SocialEcosystemAgeUpResult(
+                character = if (rng == null) GameRandom.stamp(gifted, activeRng) else gifted,
                 notableIncident = incidentText
             )
         }
@@ -137,13 +140,19 @@ class SocialEcosystemEngine @Inject constructor(
             eventLog = if (logLines.isNotEmpty()) EventLogCap.trim(logLines + character.eventLog) else character.eventLog
         )
 
-        return SocialEcosystemAgeUpResult(updatedChar, incidentText)
+        val finalChar = if (rng == null) GameRandom.stamp(updatedChar, activeRng) else updatedChar
+        return SocialEcosystemAgeUpResult(finalChar, incidentText)
     }
 
     /**
      * Resolves player actions toward an active family feud.
      */
-    fun resolveFeudAction(character: Character, feudId: String, action: FeudAction): FeudActionResult {
+    fun resolveFeudAction(
+        character: Character,
+        feudId: String,
+        action: FeudAction,
+        rng: GameRandom? = null
+    ): FeudActionResult {
         val state = character.socialEcosystem
         val feud = state.activeFeuds.find { it.id == feudId }
             ?: return FeudActionResult.Failed(character, "Feud not found.")
@@ -152,13 +161,14 @@ class SocialEcosystemEngine @Inject constructor(
             return FeudActionResult.Failed(character, "Social action already used this year.")
         }
 
+        val activeRng = rng ?: GameRandom.forCharacter(character)
         return when (action) {
             FeudAction.OFFER_OLIVE_BRANCH -> {
                 val giftCost = EconomyScaler.scaleAmount(1_500, character.countryCode)
                 if (character.stats.money < giftCost) {
                     return FeudActionResult.Failed(character, "Need ${formatMoney(giftCost, character.countryCode)} to host a reconciliation parley.")
                 }
-                val success = character.stats.karma >= 45 || Random.nextFloat() < 0.65f
+                val success = character.stats.karma >= 45 || activeRng.nextFloat() < 0.65f
                 if (success) {
                     val remainingIntensity = feud.intensity - 35
                     val updatedFeuds = if (remainingIntensity <= 15) {

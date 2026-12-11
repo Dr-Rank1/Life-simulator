@@ -284,7 +284,9 @@ internal object CharacterSaveMapper {
                         finance = finance,
                         yearSnapshots = yearSnapshots,
                         pendingEvents = pendingEvents,
-                        traits = traits
+                        traits = traits,
+                        rngSeed = entity.rngSeed,
+                        rngDrawCount = entity.rngDrawCount.coerceAtLeast(0L)
                     ),
                     triggeredEventIds = triggeredIds.toSet(),
                     lastSavedAtMillis = entity.lastSavedAtMillis

@@ -15,7 +15,6 @@ import com.maisha.game.util.formatMoney
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlin.math.roundToInt
-import kotlin.random.Random
 
 sealed class CampaignResult {
     data class Won(val character: Character, val message: String? = null) : CampaignResult()
@@ -140,17 +139,18 @@ class PoliticsEngine @Inject constructor(
     /**
      * Holds a high-energy campaign rally to mobilize voters and lift polling numbers.
      */
-    fun holdCampaignRally(character: Character): CampaignResult {
+    fun holdCampaignRally(character: Character, rng: GameRandom? = null): CampaignResult {
         val office = character.politics.campaignActiveFor
             ?: return CampaignResult.Failed(CampaignFailure.NO_ACTIVE_CAMPAIGN)
         if (character.politics.politicalActionDoneThisYear) {
             return CampaignResult.Failed(CampaignFailure.ACTION_ALREADY_DONE)
         }
 
+        val activeRng = rng ?: GameRandom.forCharacter(character)
         val charisma = (character.stats.looks * 0.5f + character.stats.smarts * 0.5f) / 100f
-        val boost = Random.nextInt(8, 16) + (charisma * 6).toInt()
+        val boost = activeRng.nextInt(8, 16) + (charisma * 6).toInt()
         val newPolling = (character.politics.voterSupport + boost).coerceAtMost(98)
-        val hecklerRisk = Random.nextFloat() < 0.20f
+        val hecklerRisk = activeRng.nextFloat() < 0.20f
         val newScandal = if (hecklerRisk) (character.politics.scandalHeat + 12).coerceAtMost(100) else character.politics.scandalHeat
 
         val logText = if (hecklerRisk) {
@@ -168,22 +168,26 @@ class PoliticsEngine @Inject constructor(
             stats = character.stats.copy(happiness = clampStat(character.stats.happiness + 4)),
             eventLog = EventLogCap.prepend(character.eventLog, logText)
         )
-        return CampaignResult.InProgress(character = updated, message = logText)
+        return CampaignResult.InProgress(
+            character = if (rng == null) GameRandom.stamp(updated, activeRng) else updated,
+            message = logText
+        )
     }
 
     /**
      * Fundraises from political donors and PACs, swelling the campaign war chest.
      */
-    fun fundraiseCampaign(character: Character): CampaignResult {
+    fun fundraiseCampaign(character: Character, rng: GameRandom? = null): CampaignResult {
         val office = character.politics.campaignActiveFor
             ?: return CampaignResult.Failed(CampaignFailure.NO_ACTIVE_CAMPAIGN)
         if (character.politics.politicalActionDoneThisYear) {
             return CampaignResult.Failed(CampaignFailure.ACTION_ALREADY_DONE)
         }
 
+        val activeRng = rng ?: GameRandom.forCharacter(character)
         val baseDonation = minCampaignInvestment(office, character.countryCode) / 3
         val supportFactor = (character.politics.voterSupport / 50f).coerceIn(0.5f, 2.0f)
-        val fundsRaised = (baseDonation * supportFactor * (0.8f + Random.nextFloat() * 0.5f)).roundToInt()
+        val fundsRaised = (baseDonation * supportFactor * (0.8f + activeRng.nextFloat() * 0.5f)).roundToInt()
 
         val logText = "Hosted a campaign donor dinner. Raised ${formatMoney(fundsRaised, character.countryCode)} for the ${officeLabel(office)} campaign."
         val updated = character.copy(
@@ -193,21 +197,25 @@ class PoliticsEngine @Inject constructor(
             ),
             eventLog = EventLogCap.prepend(character.eventLog, logText)
         )
-        return CampaignResult.InProgress(character = updated, message = logText)
+        return CampaignResult.InProgress(
+            character = if (rng == null) GameRandom.stamp(updated, activeRng) else updated,
+            message = logText
+        )
     }
 
     /**
      * Election Day: tallies votes from voter support, war chest, and candidate stature.
      */
-    fun resolveElection(character: Character): CampaignResult {
+    fun resolveElection(character: Character, rng: GameRandom? = null): CampaignResult {
         val office = character.politics.campaignActiveFor
             ?: return CampaignResult.Failed(CampaignFailure.NO_ACTIVE_CAMPAIGN)
 
+        val activeRng = rng ?: GameRandom.forCharacter(character)
         val polling = character.politics.voterSupport
         val funds = character.politics.campaignFunds
         val minInvest = minCampaignInvestment(office, character.countryCode).coerceAtLeast(1)
         val fundBonus = (funds.toFloat() / minInvest).coerceIn(0.2f, 2.5f) * 10f
-        val finalVoteShare = (polling * 0.70f + fundBonus + (character.stats.smarts / 10f) + Random.nextInt(-6, 7))
+        val finalVoteShare = (polling * 0.70f + fundBonus + (character.stats.smarts / 10f) + activeRng.nextInt(-6, 7))
             .roundToInt()
             .coerceIn(10, 95)
 
@@ -268,15 +276,16 @@ class PoliticsEngine @Inject constructor(
     /**
      * Delivers an address to constituents or press, boosting public approval.
      */
-    fun deliverStateAddress(character: Character): CampaignResult {
+    fun deliverStateAddress(character: Character, rng: GameRandom? = null): CampaignResult {
         val office = character.politics.currentOffice
             ?: return CampaignResult.Failed(CampaignFailure.NOT_IN_OFFICE)
         if (character.politics.politicalActionDoneThisYear) {
             return CampaignResult.Failed(CampaignFailure.ACTION_ALREADY_DONE)
         }
 
+        val activeRng = rng ?: GameRandom.forCharacter(character)
         val speechQuality = (character.stats.smarts * 0.6f + character.stats.looks * 0.4f) / 100f
-        val approvalDelta = Random.nextInt(5, 12) + (speechQuality * 4).roundToInt()
+        val approvalDelta = activeRng.nextInt(5, 12) + (speechQuality * 4).roundToInt()
         val newApproval = (character.politics.approvalRating + approvalDelta).coerceAtMost(100)
         val label = officeLabel(office)
 
@@ -289,22 +298,26 @@ class PoliticsEngine @Inject constructor(
             stats = character.stats.copy(happiness = clampStat(character.stats.happiness + 3)),
             eventLog = EventLogCap.prepend(character.eventLog, logText)
         )
-        return CampaignResult.InProgress(character = updated, message = logText)
+        return CampaignResult.InProgress(
+            character = if (rng == null) GameRandom.stamp(updated, activeRng) else updated,
+            message = logText
+        )
     }
 
     /**
      * Enacts a signature policy reform in office.
      */
-    fun enactSignatureReform(character: Character, agenda: CampaignAgenda): CampaignResult {
+    fun enactSignatureReform(character: Character, agenda: CampaignAgenda, rng: GameRandom? = null): CampaignResult {
         val office = character.politics.currentOffice
             ?: return CampaignResult.Failed(CampaignFailure.NOT_IN_OFFICE)
         if (character.politics.politicalActionDoneThisYear) {
             return CampaignResult.Failed(CampaignFailure.ACTION_ALREADY_DONE)
         }
 
+        val activeRng = rng ?: GameRandom.forCharacter(character)
         val label = officeLabel(office)
         val agendaText = agendaLabel(agenda)
-        val approvalBoost = Random.nextInt(8, 16)
+        val approvalBoost = activeRng.nextInt(8, 16)
         val newApproval = (character.politics.approvalRating + approvalBoost).coerceAtMost(100)
         val newScandal = (character.politics.scandalHeat - 15).coerceAtLeast(0)
 
@@ -322,19 +335,23 @@ class PoliticsEngine @Inject constructor(
             ),
             eventLog = EventLogCap.prepend(character.eventLog, logText)
         )
-        return CampaignResult.InProgress(character = updated, message = logText)
+        return CampaignResult.InProgress(
+            character = if (rng == null) GameRandom.stamp(updated, activeRng) else updated,
+            message = logText
+        )
     }
 
     /**
      * Handle political controversy: transparent inquiry vs aggressive cover-up.
      */
-    fun handlePoliticalScandal(character: Character, coverUp: Boolean): CampaignResult {
+    fun handlePoliticalScandal(character: Character, coverUp: Boolean, rng: GameRandom? = null): CampaignResult {
         val office = character.politics.currentOffice
             ?: return CampaignResult.Failed(CampaignFailure.NOT_IN_OFFICE)
         val label = officeLabel(office)
+        val activeRng = rng ?: GameRandom.forCharacter(character)
 
         return if (coverUp) {
-            val leaked = Random.nextFloat() < 0.60f
+            val leaked = activeRng.nextFloat() < 0.60f
             if (leaked) {
                 val newApproval = (character.politics.approvalRating - 24).coerceAtLeast(5)
                 val newScandal = (character.politics.scandalHeat + 35).coerceAtMost(100)
@@ -350,14 +367,20 @@ class PoliticsEngine @Inject constructor(
                     ),
                     eventLog = EventLogCap.prepend(character.eventLog, logText)
                 )
-                CampaignResult.InProgress(character = updated, message = logText)
+                CampaignResult.InProgress(
+                    character = if (rng == null) GameRandom.stamp(updated, activeRng) else updated,
+                    message = logText
+                )
             } else {
                 val logText = "Managed political fallout behind closed doors. The news cycle moved on without public leaks."
                 val updated = character.copy(
                     politics = character.politics.copy(scandalHeat = 0),
                     eventLog = EventLogCap.prepend(character.eventLog, logText)
                 )
-                CampaignResult.InProgress(character = updated, message = logText)
+                CampaignResult.InProgress(
+                    character = if (rng == null) GameRandom.stamp(updated, activeRng) else updated,
+                    message = logText
+                )
             }
         } else {
             val newApproval = (character.politics.approvalRating - 8).coerceAtLeast(10)
@@ -377,7 +400,7 @@ class PoliticsEngine @Inject constructor(
     /**
      * Yearly governance tick: handles term countdown, approval drift, and impeachment.
      */
-    fun tickGovernance(character: Character): GovernanceTickResult {
+    fun tickGovernance(character: Character, rng: GameRandom? = null): GovernanceTickResult {
         val office = character.politics.currentOffice
             ?: return GovernanceTickResult(
                 character.copy(
@@ -388,7 +411,8 @@ class PoliticsEngine @Inject constructor(
                 )
             )
 
-        val drift = Random.nextInt(APPROVAL_DRIFT_MIN, APPROVAL_DRIFT_MAX + 1)
+        val activeRng = rng ?: GameRandom.forCharacter(character)
+        val drift = activeRng.nextInt(APPROVAL_DRIFT_MIN, APPROVAL_DRIFT_MAX + 1)
         val economicShift = when (character.economicState.climate) {
             EconomicClimate.BOOM -> 4
             EconomicClimate.STEADY -> 0

@@ -25,13 +25,11 @@ import com.maisha.game.data.model.StudentFinance
 import com.maisha.game.data.model.StudentLiabilitySnapshot
 import com.maisha.game.data.model.TaxPolicyType
 import com.maisha.game.util.formatMoney
-import java.util.UUID
 import com.maisha.game.util.clampCondition
 import com.maisha.game.util.clampStat
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlin.math.roundToInt
-import kotlin.random.Random
 
 sealed class PurchaseResult {
     data class Success(val character: Character) : PurchaseResult()
@@ -69,7 +67,11 @@ class FinanceEngine @Inject constructor(
      *
      * @return [PurchaseResult.InsufficientFunds] if unknown id or not enough cash.
      */
-    fun purchaseAsset(character: Character, assetCatalogId: String): PurchaseResult {
+    fun purchaseAsset(
+        character: Character,
+        assetCatalogId: String,
+        rng: GameRandom? = null
+    ): PurchaseResult {
         val catalogItem = AssetCatalog.findById(assetCatalogId)
             ?: return PurchaseResult.InsufficientFunds
         if (!catalogItem.isPurchasable || catalogItem.isHeirloom) {
@@ -83,13 +85,14 @@ class FinanceEngine @Inject constructor(
             return PurchaseResult.InsufficientFunds
         }
 
+        val activeRng = rng ?: GameRandom.forCharacter(character)
         val displayName = AssetCatalog.withPropertyListings(
             character.countryCode,
             carMakeCatalog,
             streetCatalog
         ).find { it.id == catalogItem.id }?.name ?: catalogItem.name
         val asset = Asset(
-            id = UUID.randomUUID().toString(),
+            id = activeRng.nextUuid(),
             catalogId = catalogItem.id,
             type = catalogItem.type,
             name = displayName,
@@ -105,7 +108,9 @@ class FinanceEngine @Inject constructor(
             ),
             assets = character.assets + asset
         )
-        return PurchaseResult.Success(updatedCharacter)
+        return PurchaseResult.Success(
+            if (rng == null) GameRandom.stamp(updatedCharacter, activeRng) else updatedCharacter
+        )
     }
 
     /** Sells [assetId] at [Asset.currentValue] and removes it from [Character.assets]. Heirlooms cannot be sold. */
@@ -241,7 +246,8 @@ class FinanceEngine @Inject constructor(
         character: Character,
         assetCatalogId: String,
         downPaymentPercent: Int = 20,
-        termYears: Int = 30
+        termYears: Int = 30,
+        rng: GameRandom? = null
     ): MortgagePurchaseResult {
         val catalogItem = AssetCatalog.findById(assetCatalogId)
             ?: return MortgagePurchaseResult.NotEligible
@@ -263,6 +269,7 @@ class FinanceEngine @Inject constructor(
 
         if (character.stats.money < downPayment) return MortgagePurchaseResult.InsufficientFunds
 
+        val activeRng = rng ?: GameRandom.forCharacter(character)
         val principal = quote.principalAmount
         val effectiveRate = quote.effectiveApr
         val annualPayment = quote.annualPayment
@@ -272,7 +279,7 @@ class FinanceEngine @Inject constructor(
         ).find { it.id == catalogItem.id }?.name ?: catalogItem.name
 
         val asset = Asset(
-            id = UUID.randomUUID().toString(),
+            id = activeRng.nextUuid(),
             catalogId = catalogItem.id,
             type = catalogItem.type,
             name = displayName,
@@ -565,13 +572,18 @@ class FinanceEngine @Inject constructor(
      * Grants a rare heirloom from [AssetCatalog] heirdom entries.
      * Skips if the character already owns that catalog item by name.
      */
-    fun grantHeirloom(character: Character, catalogId: String): Character {
+    fun grantHeirloom(
+        character: Character,
+        catalogId: String,
+        rng: GameRandom? = null
+    ): Character {
         val catalogItem = AssetCatalog.findHeirloomById(catalogId) ?: return character
         if (character.assets.any { it.isHeirloom && it.name == catalogItem.name }) return character
 
+        val activeRng = rng ?: GameRandom.forCharacter(character)
         val baseValue = EconomyScaler.scaleAmount(catalogItem.purchasePrice, character.countryCode)
         val heirloom = Asset(
-            id = UUID.randomUUID().toString(),
+            id = activeRng.nextUuid(),
             catalogId = catalogItem.id,
             type = AssetType.HEIRLOOM,
             name = catalogItem.name,
@@ -583,13 +595,14 @@ class FinanceEngine @Inject constructor(
             generationAcquired = character.generationNumber
         )
 
-        return character.copy(
+        val updated = character.copy(
             assets = character.assets + heirloom,
             eventLog = EventLogCap.prepend(
                 character.eventLog,
                 "A family heirloom joined your estate: ${catalogItem.name}."
             )
         )
+        return if (rng == null) GameRandom.stamp(updated, activeRng) else updated
     }
 
     private fun appreciateHeirlooms(character: Character): Character {
@@ -605,22 +618,24 @@ class FinanceEngine @Inject constructor(
     }
 
     /** Random yearly wear; rented properties degrade faster. May trigger critical failure below 40%. */
-    fun degradeAssets(character: Character): Character {
+    fun degradeAssets(character: Character, rng: GameRandom? = null): Character {
         if (character.assets.isEmpty()) return character
 
+        val activeRng = rng ?: GameRandom.forCharacter(character)
         val modifier = character.economicState.marketModifier
         var updatedLog = character.eventLog
         val degraded = character.assets.map { asset ->
             if (asset.isHeirloom) asset else {
-                val worn = applyConditionDegradation(asset, modifier)
-                val afterFailure = rollCriticalFailure(worn, modifier)
+                val worn = applyConditionDegradation(asset, modifier, activeRng)
+                val afterFailure = rollCriticalFailure(worn, modifier, activeRng)
                 if (afterFailure.condition == 0 && worn.condition > 0) {
                     updatedLog = EventLogCap.prepend(updatedLog, criticalFailureLog(afterFailure))
                 }
                 afterFailure
             }
         }
-        return character.copy(assets = degraded, eventLog = updatedLog)
+        val updated = character.copy(assets = degraded, eventLog = updatedLog)
+        return if (rng == null) GameRandom.stamp(updated, activeRng) else updated
     }
 
     /** Houses that can be leased (non-heirloom real estate). */
@@ -628,9 +643,9 @@ class FinanceEngine @Inject constructor(
         asset.type == AssetType.HOUSE && !asset.isHeirloom
 
     /** Yearly rent for a leased property (5–8% of current valuation). */
-    fun calculateYearlyRent(asset: Asset): Int {
+    fun calculateYearlyRent(asset: Asset, rng: GameRandom = GameRandom.unseeded()): Int {
         if (!asset.isRentedOut || !isRentable(asset)) return 0
-        val rate = RENT_YIELD_MIN + Random.nextFloat() * (RENT_YIELD_MAX - RENT_YIELD_MIN)
+        val rate = RENT_YIELD_MIN + rng.nextFloat() * (RENT_YIELD_MAX - RENT_YIELD_MIN)
         return (asset.currentValue * rate).toInt().coerceAtLeast(1)
     }
 
@@ -646,16 +661,17 @@ class FinanceEngine @Inject constructor(
     /**
      * Collects rent from all leased properties and drifts tenant happiness.
      */
-    fun collectRent(character: Character): Character {
+    fun collectRent(character: Character, rng: GameRandom? = null): Character {
         val rented = character.assets.filter { it.isRentedOut && isRentable(it) }
         if (rented.isEmpty()) return character
 
+        val activeRng = rng ?: GameRandom.forCharacter(character)
         var totalRent = 0
         val updatedAssets = character.assets.map { asset ->
             if (!asset.isRentedOut || !isRentable(asset)) {
                 asset
             } else {
-                val baseRent = calculateYearlyRent(asset)
+                val baseRent = calculateYearlyRent(asset, activeRng)
                 val climateFactor = when (character.economicState.climate) {
                     EconomicClimate.BOOM -> 1.10f
                     EconomicClimate.INFLATION_SURGE -> 1.05f
@@ -665,13 +681,16 @@ class FinanceEngine @Inject constructor(
                 val rent = (baseRent * climateFactor).roundToInt().coerceAtLeast(100)
                 totalRent += rent
                 val happiness = (asset.tenantHappiness ?: STARTING_TENANT_HAPPINESS) +
-                    Random.nextInt(TENANT_HAPPINESS_DRIFT_MIN, TENANT_HAPPINESS_DRIFT_MAX + 1)
+                    activeRng.nextInt(TENANT_HAPPINESS_DRIFT_MIN, TENANT_HAPPINESS_DRIFT_MAX + 1)
                 asset.copy(tenantHappiness = happiness.coerceIn(0, 100))
             }
         }
-        if (totalRent <= 0) return character.copy(assets = updatedAssets)
+        if (totalRent <= 0) {
+            val res = character.copy(assets = updatedAssets)
+            return if (rng == null) GameRandom.stamp(res, activeRng) else res
+        }
 
-        return character.copy(
+        val updated = character.copy(
             stats = character.stats.copy(money = character.stats.money + totalRent),
             assets = updatedAssets,
             eventLog = EventLogCap.prepend(
@@ -679,6 +698,7 @@ class FinanceEngine @Inject constructor(
                 "Collected ${formatMoney(totalRent, character.countryCode)} in rental income."
             )
         )
+        return if (rng == null) GameRandom.stamp(updated, activeRng) else updated
     }
 
     sealed class RentalResult {
@@ -927,11 +947,12 @@ class FinanceEngine @Inject constructor(
     /**
      * Accrues interest on student loans and auto-repays a slice of salary once employed.
      */
-    fun tickStudentLoan(character: Character): Character {
+    fun tickStudentLoan(character: Character, rng: GameRandom? = null): Character {
         var balance = character.education.studentLoanBalance
         if (balance <= 0) return character
 
-        val interestPercent = Random.nextInt(
+        val activeRng = rng ?: GameRandom.forCharacter(character)
+        val interestPercent = activeRng.nextInt(
             StudentFinance.LOAN_INTEREST_PERCENT_MIN,
             StudentFinance.LOAN_INTEREST_PERCENT_MAX + 1
         )
@@ -954,11 +975,12 @@ class FinanceEngine @Inject constructor(
             }
         }
 
-        return character.copy(
+        val updated = character.copy(
             stats = character.stats.copy(money = money),
             education = character.education.copy(studentLoanBalance = balance.coerceAtLeast(0)),
             eventLog = EventLogCap.prepend(character.eventLog, log)
         )
+        return if (rng == null) GameRandom.stamp(updated, activeRng) else updated
     }
 
     sealed class StudentLoanRepayResult {
@@ -1025,21 +1047,23 @@ class FinanceEngine @Inject constructor(
     /**
      * Credits modest interest on [Character.savingsBalance] (climate-aware, far safer than the portfolio).
      */
-    fun applySavingsInterest(character: Character): Character {
+    fun applySavingsInterest(character: Character, rng: GameRandom? = null): Character {
         if (character.savingsBalance <= 0) {
             return character.copy(lastSavingsInterestPercent = 0)
         }
+        val activeRng = rng ?: GameRandom.forCharacter(character)
         val ratePercent = when (character.economicState.climate) {
-            EconomicClimate.BOOM -> Random.nextInt(SAVINGS_INTEREST_BOOM_MIN, SAVINGS_INTEREST_BOOM_MAX + 1)
-            EconomicClimate.RECESSION -> Random.nextInt(SAVINGS_INTEREST_BUST_MIN, SAVINGS_INTEREST_BUST_MAX + 1)
-            EconomicClimate.INFLATION_SURGE -> Random.nextInt(6, 11)
-            EconomicClimate.STEADY -> Random.nextInt(SAVINGS_INTEREST_MIN, SAVINGS_INTEREST_MAX + 1)
+            EconomicClimate.BOOM -> activeRng.nextInt(SAVINGS_INTEREST_BOOM_MIN, SAVINGS_INTEREST_BOOM_MAX + 1)
+            EconomicClimate.RECESSION -> activeRng.nextInt(SAVINGS_INTEREST_BUST_MIN, SAVINGS_INTEREST_BUST_MAX + 1)
+            EconomicClimate.INFLATION_SURGE -> activeRng.nextInt(6, 11)
+            EconomicClimate.STEADY -> activeRng.nextInt(SAVINGS_INTEREST_MIN, SAVINGS_INTEREST_MAX + 1)
         }
         val interest = ((character.savingsBalance * ratePercent) / 100.0).toInt().coerceAtLeast(0)
         if (interest <= 0) {
-            return character.copy(lastSavingsInterestPercent = ratePercent)
+            val updated = character.copy(lastSavingsInterestPercent = ratePercent)
+            return if (rng == null) GameRandom.stamp(updated, activeRng) else updated
         }
-        return character.copy(
+        val updated = character.copy(
             savingsBalance = character.savingsBalance + interest,
             lastSavingsInterestPercent = ratePercent,
             eventLog = EventLogCap.prepend(
@@ -1048,6 +1072,7 @@ class FinanceEngine @Inject constructor(
                     "(${formatMoney(interest, character.countryCode)})."
             )
         )
+        return if (rng == null) GameRandom.stamp(updated, activeRng) else updated
     }
 
     /** Saves gift money into childhood trust piggy bank (ages 0-17). */
@@ -1133,8 +1158,9 @@ class FinanceEngine @Inject constructor(
             EconomicClimate.INFLATION_SURGE -> 1.30
             EconomicClimate.RECESSION -> 0.95
         }
-        val raw = ((ageBase * standardMult * housingMult * climateCostMult) + dependentCost).toInt()
-        return EconomyScaler.scaleAmount(raw.coerceAtLeast(1), character.countryCode)
+        val traitMult = TraitEngine.modifiersFor(character).livingExpenseMultiplier
+        val raw = ((ageBase * standardMult * housingMult * climateCostMult) + dependentCost) * traitMult
+        return EconomyScaler.scaleAmount(raw.toInt().coerceAtLeast(1), character.countryCode)
     }
 
     private fun isDependentOnParents(character: Character): Boolean =
@@ -1411,10 +1437,11 @@ class FinanceEngine @Inject constructor(
      * Yearly portfolio tick: random return from [PORTFOLIO_RETURN_MIN_PERCENT] to
      * [PORTFOLIO_RETURN_MAX_PERCENT] when portfolio value is positive, shifted by macroeconomic climate.
      */
-    fun applyPortfolioMarketTick(character: Character): Character {
+    fun applyPortfolioMarketTick(character: Character, rng: GameRandom? = null): Character {
         if (character.investmentPortfolioValue <= 0) {
             return character.copy(lastPortfolioReturnPercent = 0)
         }
+        val activeRng = rng ?: GameRandom.forCharacter(character)
         val allocation = character.finance.portfolioAllocation.takeIf { it.isValid() }
             ?: defaultAllocationFor(character.lifestyle.portfolioStrategy)
         val (baseMin, baseMax) = weightedPortfolioReturnRange(allocation, character.lifestyle.portfolioStrategy)
@@ -1426,8 +1453,9 @@ class FinanceEngine @Inject constructor(
         }
         val minBound = (baseMin + climateShift).coerceAtLeast(-55)
         val maxBound = (baseMax + climateShift).coerceAtLeast(minBound)
-        val returnPercent = Random.nextInt(minBound, maxBound + 1)
-        return applyPortfolioReturn(character, returnPercent, logMarketMove = true)
+        val returnPercent = activeRng.nextInt(minBound, maxBound + 1)
+        val updated = applyPortfolioReturn(character, returnPercent, logMarketMove = true)
+        return if (rng == null) GameRandom.stamp(updated, activeRng) else updated
     }
 
     fun setPortfolioStrategy(character: Character, strategy: PortfolioStrategy): Character {
@@ -1596,11 +1624,16 @@ class FinanceEngine @Inject constructor(
      *
      * @param forced `boom`, `bust`, or `random` from event choices; null rolls naturally.
      */
-    fun applyEconomicShift(character: Character, forced: String? = null): EconomicShiftResult {
-        val climate = resolveClimate(forced)
+    fun applyEconomicShift(
+        character: Character,
+        forced: String? = null,
+        rng: GameRandom? = null
+    ): EconomicShiftResult {
+        val activeRng = rng ?: GameRandom.forCharacter(character)
+        val climate = resolveClimate(forced, activeRng)
         val modifier = marketModifierFor(climate)
         val logEntry = economicLogFor(climate)
-        val updatedAssets = character.assets.map { recalculateValue(it, modifier) }
+        val updatedAssets = character.assets.map { recalculateValue(it, modifier, activeRng) }
         val updated = character.copy(
             economicState = EconomicState(climate = climate, marketModifier = modifier),
             assets = updatedAssets,
@@ -1610,7 +1643,10 @@ class FinanceEngine @Inject constructor(
                 EventLogCap.prepend(character.eventLog, logEntry)
             }
         )
-        return EconomicShiftResult(updated, climate)
+        return EconomicShiftResult(
+            character = if (rng == null) GameRandom.stamp(updated, activeRng) else updated,
+            climate = climate
+        )
     }
 
     /** Adjusts condition on a specific owned asset by id. */
@@ -1693,14 +1729,18 @@ class FinanceEngine @Inject constructor(
      * Real estate may appreciate; vehicles only depreciate via condition.
      * Boats and jets depreciate slowly (70% of vehicle rate).
      */
-    fun recalculateValue(asset: Asset, marketModifier: Float = 1.0f): Asset {
+    fun recalculateValue(
+        asset: Asset,
+        marketModifier: Float = 1.0f,
+        rng: GameRandom = GameRandom.unseeded()
+    ): Asset {
         val conditionFactor = asset.condition / 100f
         val value = when (asset.type) {
             AssetType.HOUSE -> {
                 val renovationBonus = 1f + asset.renovationLevel * RENOVATION_VALUE_MULTIPLIER_PER_LEVEL
                 val marketAdjusted = asset.purchasePrice * conditionFactor * marketModifier * renovationBonus
-                val appreciation = if (Random.nextFloat() < REAL_ESTATE_APPRECIATION_CHANCE) {
-                    asset.purchasePrice * Random.nextFloat() * MAX_ANNUAL_APPRECIATION_RATE
+                val appreciation = if (rng.nextFloat() < REAL_ESTATE_APPRECIATION_CHANCE) {
+                    asset.purchasePrice * rng.nextFloat() * MAX_ANNUAL_APPRECIATION_RATE
                 } else {
                     0f
                 }
@@ -1721,20 +1761,20 @@ class FinanceEngine @Inject constructor(
         return asset.copy(currentValue = value.coerceAtLeast(0))
     }
 
-    private fun resolveClimate(forced: String?): EconomicClimate {
+    private fun resolveClimate(forced: String?, rng: GameRandom): EconomicClimate {
         return when (forced?.lowercase()) {
             "boom" -> EconomicClimate.BOOM
             "bust", "recession" -> EconomicClimate.RECESSION
             "inflation", "inflation_surge", "inflationsurge" -> EconomicClimate.INFLATION_SURGE
             "steady", "neutral" -> EconomicClimate.STEADY
-            "random" -> rollClimate()
-            null -> rollClimate()
-            else -> rollClimate()
+            "random" -> rollClimate(rng)
+            null -> rollClimate(rng)
+            else -> rollClimate(rng)
         }
     }
 
-    private fun rollClimate(): EconomicClimate {
-        val roll = Random.nextFloat()
+    private fun rollClimate(rng: GameRandom): EconomicClimate {
+        val roll = rng.nextFloat()
         return when {
             roll < BOOM_CHANCE -> EconomicClimate.BOOM
             roll < BOOM_CHANCE + RECESSION_CHANCE -> EconomicClimate.RECESSION
@@ -1757,22 +1797,30 @@ class FinanceEngine @Inject constructor(
         EconomicClimate.STEADY -> 1.0
     }
 
-    private fun applyConditionDegradation(asset: Asset, marketModifier: Float): Asset {
+    private fun applyConditionDegradation(
+        asset: Asset,
+        marketModifier: Float,
+        rng: GameRandom
+    ): Asset {
         val base = if (asset.servicedThisYear) {
-            Random.nextInt(1, 4)
+            rng.nextInt(1, 4)
         } else {
-            Random.nextInt(MIN_DEGRADATION, MAX_DEGRADATION + 1)
+            rng.nextInt(MIN_DEGRADATION, MAX_DEGRADATION + 1)
         }
         val rentalWear = if (asset.isRentedOut) RENTED_EXTRA_DEGRADATION else 0
         val newCondition = clampCondition(asset.condition - base - rentalWear)
-        return recalculateValue(asset.copy(condition = newCondition, servicedThisYear = false), marketModifier)
+        return recalculateValue(asset.copy(condition = newCondition, servicedThisYear = false), marketModifier, rng)
     }
 
-    private fun rollCriticalFailure(asset: Asset, marketModifier: Float): Asset {
+    private fun rollCriticalFailure(
+        asset: Asset,
+        marketModifier: Float,
+        rng: GameRandom
+    ): Asset {
         if (asset.isHeirloom || asset.servicedThisYear) return asset
         if (asset.condition >= CRITICAL_CONDITION_THRESHOLD) return asset
-        if (Random.nextFloat() >= CRITICAL_FAILURE_CHANCE) return asset
-        return recalculateValue(asset.copy(condition = 0), marketModifier)
+        if (rng.nextFloat() >= CRITICAL_FAILURE_CHANCE) return asset
+        return recalculateValue(asset.copy(condition = 0), marketModifier, rng)
     }
 
     private fun criticalFailureLog(asset: Asset): String = when (asset.type) {

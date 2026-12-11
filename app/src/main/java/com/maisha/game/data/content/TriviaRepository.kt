@@ -8,6 +8,7 @@ import com.maisha.game.data.remote.TriviaApi
 import java.util.concurrent.atomic.AtomicInteger
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlin.random.Random
 
 /**
  * Offline-first trivia. [nextQuestion] is lock-step and never hits the network.
@@ -28,6 +29,12 @@ class TriviaRepository @Inject constructor(
         if (items.isEmpty()) return FallbackTriviaCatalog.nextQuestion()
         val index = cursor.getAndIncrement().floorMod(items.size)
         return items[index]
+    }
+
+    override fun nextQuestion(random: Random): TriviaQuestion {
+        val items = cache
+        if (items.isEmpty()) return FallbackTriviaCatalog.nextQuestion(random)
+        return items.random(random)
     }
 
     suspend fun hydrateFromDisk() {

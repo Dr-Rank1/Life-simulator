@@ -87,6 +87,7 @@ import com.maisha.game.domain.StartingStatArchetype
 import com.maisha.game.feedback.HapticType
 import com.maisha.game.ui.avatar.ProceduralAvatarPortrait
 import com.maisha.game.ui.components.CountryFlag
+import com.maisha.game.ui.components.TraitUiHelper
 import com.maisha.game.ui.feedback.LocalFeedbackManager
 import com.maisha.game.ui.kit.LedgeButton
 import com.maisha.game.ui.kit.LedgeButtonSize
@@ -129,6 +130,7 @@ fun CharacterCreationScreen(
     onRandomName: () -> Unit,
     onCycleAvatar: () -> Unit = {},
     onRandomizeLife: () -> Unit = {},
+    onRerollTraits: () -> Unit = {},
     onArchetypeSelected: (StartingStatArchetype) -> Unit = {},
     onScenarioSelected: (ScenarioPreset) -> Unit = {},
     onCircumstanceSelected: (FamilyCircumstance) -> Unit = {},
@@ -594,6 +596,86 @@ fun CharacterCreationScreen(
                 }
             }
 
+            // -- 'Born under...' Starting Traits Reveal + 1 Free Reroll -----
+            val displayedTraits = uiState.startingTraits.distinctBy { it.uppercase() }
+            if (displayedTraits.isNotEmpty()) {
+                LedgeCard(
+                    variant = LedgeCardVariant.FLAT,
+                    tone = Tone.NEUTRAL,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = stringResource(R.string.label_born_under_traits),
+                                style = MaterialTheme.typography.titleSmall,
+                                fontFamily = MaishaFontFamily,
+                                fontWeight = FontWeight.Bold,
+                                color = tokens.inkPrimary
+                            )
+                            Text(
+                                text = stringResource(R.string.label_born_under_subtitle),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = tokens.inkSecondary
+                            )
+                        }
+                        StatusPill(
+                            label = if (uiState.traitRerollsRemaining > 0) {
+                                stringResource(R.string.badge_reroll_one_left)
+                            } else {
+                                stringResource(R.string.badge_reroll_used)
+                            },
+                            tone = if (uiState.traitRerollsRemaining > 0) Tone.WARM else Tone.NEUTRAL
+                        )
+                    }
+                    Spacer(modifier = Modifier.height(10.dp))
+                    FlowRow(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        displayedTraits.forEach { traitId ->
+                            TagChip(
+                                label = TraitUiHelper.traitDisplayName(traitId),
+                                tone = TraitUiHelper.traitTone(traitId),
+                                leadingIcon = TraitUiHelper.traitIcon(traitId)
+                            )
+                        }
+                    }
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        displayedTraits.forEach { traitId ->
+                            val desc = TraitUiHelper.traitDescription(traitId)
+                            if (desc.isNotBlank()) {
+                                Text(
+                                    text = "${TraitUiHelper.traitDisplayName(traitId)}: $desc",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = tokens.inkSecondary
+                                )
+                            }
+                        }
+                    }
+                    Spacer(modifier = Modifier.height(10.dp))
+                    LedgeButton(
+                        text = stringResource(R.string.btn_reroll_traits),
+                        onClick = {
+                            feedbackManager?.triggerHaptic(view, HapticType.LIGHT_TAP)
+                            onRerollTraits()
+                        },
+                        variant = LedgeButtonVariant.SECONDARY,
+                        size = LedgeButtonSize.SMALL,
+                        tone = Tone.WARM,
+                        leadingIcon = AppIcons.Dice,
+                        enabled = uiState.traitRerollsRemaining > 0,
+                        fillMaxWidth = true
+                    )
+                }
+            }
+
             // -- Starting Archetype Pills + Live Newborn Stat Orbs -----------
             LedgeCard(
                 variant = LedgeCardVariant.FLAT,
@@ -1027,7 +1109,8 @@ private fun CharacterCreationLightPreview() {
                 selectedCountryCode = "MX",
                 selectedCircumstance = FamilyCircumstance.COMFORTABLE,
                 selectedArchetype = StartingStatArchetype.BALANCED,
-                selectedStats = Stats(health = 75, happiness = 80, smarts = 65, looks = 70)
+                selectedStats = Stats(health = 75, happiness = 80, smarts = 65, looks = 70),
+                startingTraits = listOf("QUICK_LEARNER", "LUCKY")
             ),
             filteredCountries = CountryCatalog.all(),
             onNameChange = {},

@@ -27,6 +27,7 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import androidx.test.core.app.ApplicationProvider
@@ -693,9 +694,15 @@ class StorySceneUiAndScreenshotTest {
         // Capture CharacterDossierSheet Loose Threads Light + Dark (spoiler-free!)
         composeRule.runOnUiThread { mode = 2 }
         composeRule.waitForIdle()
-        composeRule.onNodeWithText(context.getString(R.string.dossier_loose_threads_title)).assertIsDisplayed()
-        composeRule.onNodeWithText("Director Kamau still remembers how you handled", substring = true).assertIsDisplayed()
-        composeRule.onNodeWithText("~2 yr").assertIsDisplayed()
+        composeRule.onNodeWithText(context.getString(R.string.dossier_loose_threads_title))
+            .performScrollTo()
+            .assertIsDisplayed()
+        composeRule.onNodeWithText("Director Kamau still remembers how you handled", substring = true)
+            .performScrollTo()
+            .assertIsDisplayed()
+        composeRule.onNodeWithText("~2 yr")
+            .performScrollTo()
+            .assertIsDisplayed()
         captureAllWindowsToPng("schema20_dossier_loose_threads_light.png")
 
         composeRule.runOnUiThread { mode = 3 }

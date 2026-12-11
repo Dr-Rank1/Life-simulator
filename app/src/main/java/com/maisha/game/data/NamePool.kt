@@ -442,23 +442,26 @@ object NamePool {
 
     fun hasPool(countryCode: String): Boolean = countryCode in pools
 
-    fun randomSurname(countryCode: String = "US"): String =
-        getNamePool(countryCode).randomSurname()
+    fun randomSurname(countryCode: String = "US", random: Random = Random.Default): String =
+        getNamePool(countryCode).randomSurname(random)
 
-    fun randomMaleFirstName(countryCode: String = "US"): String =
-        getNamePool(countryCode).randomMaleFirstName()
+    fun randomMaleFirstName(countryCode: String = "US", random: Random = Random.Default): String =
+        getNamePool(countryCode).randomMaleFirstName(random)
 
-    fun randomFemaleFirstName(countryCode: String = "US"): String =
-        getNamePool(countryCode).randomFemaleFirstName()
+    fun randomFemaleFirstName(countryCode: String = "US", random: Random = Random.Default): String =
+        getNamePool(countryCode).randomFemaleFirstName(random)
 
-    fun randomGivenName(countryCode: String = "US"): String =
-        getNamePool(countryCode).randomGivenName()
+    fun randomGivenName(countryCode: String = "US", random: Random = Random.Default): String =
+        getNamePool(countryCode).randomGivenName(random)
 
-    fun randomFullName(gender: Gender, countryCode: String = "US"): String =
-        getNamePool(countryCode).randomFullName(gender)
+    fun randomFullName(
+        gender: Gender,
+        countryCode: String = "US",
+        random: Random = Random.Default
+    ): String = getNamePool(countryCode).randomFullName(gender, random)
 
-    fun randomSiblingName(countryCode: String = "US"): String =
-        getNamePool(countryCode).randomSiblingName()
+    fun randomSiblingName(countryCode: String = "US", random: Random = Random.Default): String =
+        getNamePool(countryCode).randomSiblingName(random)
 
     private fun pool(male: String, female: String, surnames: String) = CountryNamePool(
         maleFirstNames = names(male),

@@ -53,9 +53,10 @@ class CareerEngineTest {
         )
         var cleanHires = 0
         var recordHires = 0
-        repeat(400) {
-            if (engine.applyForJob(clean, "teacher").second is CareerResult.Hired) cleanHires++
-            if (engine.applyForJob(record, "teacher").second is CareerResult.Hired) recordHires++
+        repeat(400) { trial ->
+            val seed = trial.toLong() + 1L
+            if (engine.applyForJob(clean, "teacher", rng = GameRandom.seeded(seed)).second is CareerResult.Hired) cleanHires++
+            if (engine.applyForJob(record, "teacher", rng = GameRandom.seeded(seed)).second is CareerResult.Hired) recordHires++
         }
         assertTrue("Criminal record should reduce hires", cleanHires > recordHires)
     }

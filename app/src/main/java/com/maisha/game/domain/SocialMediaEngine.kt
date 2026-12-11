@@ -10,7 +10,6 @@ import com.maisha.game.util.formatMoney
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlin.math.roundToInt
-import kotlin.random.Random
 
 sealed class SocialMediaResult {
     data class Success(
@@ -80,7 +79,7 @@ class SocialMediaEngine @Inject constructor(
     /**
      * Posts content and grows followers from looks/smarts, with viral chance and burnout tracking.
      */
-    fun postContent(character: Character): SocialMediaResult {
+    fun postContent(character: Character, rng: GameRandom? = null): SocialMediaResult {
         if (!canUseSocialMedia(character)) {
             return SocialMediaResult.Failed(SocialMediaFailure.INELIGIBLE)
         }
@@ -88,11 +87,12 @@ class SocialMediaEngine @Inject constructor(
             return SocialMediaResult.Failed(SocialMediaFailure.NO_ACCOUNT)
         }
 
-        val wentViral = Random.nextFloat() < VIRAL_CHANCE
-        val growth = calculateFollowerGrowth(character, wentViral)
+        val activeRng = rng ?: GameRandom.forCharacter(character)
+        val wentViral = activeRng.nextFloat() < VIRAL_CHANCE
+        val growth = calculateFollowerGrowth(character, wentViral, activeRng)
         val newFollowers = (character.socialMedia.followers + growth).coerceAtLeast(0)
         val isVerified = character.socialMedia.isVerified || newFollowers >= VERIFIED_FOLLOWER_THRESHOLD
-        val caption = quoteCatalog.nextQuote()
+        val caption = quoteCatalog.nextQuote(activeRng.asKotlinRandom())
         val newBurnout = (character.socialMedia.creatorBurnout + if (wentViral) 12 else 6).coerceAtMost(100)
 
         val logLine = if (wentViral) {
@@ -110,8 +110,9 @@ class SocialMediaEngine @Inject constructor(
             eventLog = EventLogCap.prepend(character.eventLog, logLine)
         )
         val updated = syncFameTier(withFollowers)
+        val stamped = if (rng == null) GameRandom.stamp(updated, activeRng) else updated
         return SocialMediaResult.Success(
-            character = updated,
+            character = stamped,
             followersGained = growth,
             wentViral = wentViral,
             message = logLine
@@ -391,14 +392,18 @@ class SocialMediaEngine @Inject constructor(
         FameTier.GLOBAL -> "Global Icon"
     }
 
-    fun calculateFollowerGrowth(character: Character, wentViral: Boolean = false): Int {
+    fun calculateFollowerGrowth(
+        character: Character,
+        wentViral: Boolean = false,
+        rng: GameRandom = GameRandom.unseeded()
+    ): Int {
         val looks = character.stats.looks.coerceIn(0, 100)
         val smarts = character.stats.smarts.coerceIn(0, 100)
         val statFactor = (looks * LOOKS_WEIGHT + smarts * SMARTS_WEIGHT) / 100f
-        val baseRoll = Random.nextInt(BASE_GROWTH_MIN, BASE_GROWTH_MAX + 1)
+        val baseRoll = rng.nextInt(BASE_GROWTH_MIN, BASE_GROWTH_MAX + 1)
         var growth = (baseRoll * (0.35f + statFactor * 0.9f)).roundToInt().coerceAtLeast(1)
         if (wentViral) {
-            growth = (growth * Random.nextInt(VIRAL_MULTIPLIER_MIN, VIRAL_MULTIPLIER_MAX + 1))
+            growth = (growth * rng.nextInt(VIRAL_MULTIPLIER_MIN, VIRAL_MULTIPLIER_MAX + 1))
                 .coerceAtMost(MAX_VIRAL_GROWTH)
         }
         return growth

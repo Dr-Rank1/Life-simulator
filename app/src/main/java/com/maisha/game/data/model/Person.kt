@@ -75,7 +75,9 @@ data class Person(
     /** Dynamic bond connecting this person to family alliances, rivalries, or feuds. */
     val socialBond: SocialBondType = SocialBondType.NONE,
     /** Name of the rival or allied household associated with this person if part of a feud/alliance. */
-    val feudFamilyName: String? = null
+    val feudFamilyName: String? = null,
+    /** Personality / life traits carried by this NPC (rendered as TagChips in PersonDetailSheet). */
+    val traits: List<String> = emptyList()
 ) {
     fun coerceRelationship(): Person = copy(
         relationshipLevel = clampRelationshipLevel(relationshipLevel)

@@ -4,6 +4,7 @@ import com.maisha.game.data.local.GameDatabaseAccess
 import com.maisha.game.data.remote.InsultApi
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlin.random.Random
 
 @Singleton
 class InsultRepository(
@@ -26,6 +27,9 @@ class InsultRepository(
     private val cache = StringListCache(KIND, database, fallback)
 
     override fun nextInsult(): String = cache.next().ifBlank { FallbackInsults.lines.random() }
+
+    override fun nextInsult(random: Random): String =
+        cache.pickRandom(random).ifBlank { FallbackInsults.lines.random(random) }
 
     suspend fun hydrateFromDisk() = cache.hydrateFromDisk()
 

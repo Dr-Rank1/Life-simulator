@@ -3,7 +3,6 @@ package com.maisha.game.domain
 import com.maisha.game.data.model.Character
 import com.maisha.game.data.model.EventChoice
 import com.maisha.game.data.model.EventOutcome
-import kotlin.random.Random
 
 /** Qualitative probability bracket displayed when [EventChoice.visibleOdds] is enabled. */
 enum class OddsTier {
@@ -37,6 +36,12 @@ object EventOutcomeResolver {
         return total.coerceAtLeast(0)
     }
 
+    fun selectOutcome(
+        choice: EventChoice,
+        character: Character,
+        rng: GameRandom = GameRandom.forCharacter(character)
+    ): EventOutcome? = selectOutcome(choice, character, rng.nextFloat())
+
     /**
      * Picks one [EventOutcome] according to character-adjusted weights using [randomRoll] (`0f..1f`).
      * Returns `null` when [choice.outcomes] is empty.
@@ -44,7 +49,7 @@ object EventOutcomeResolver {
     fun selectOutcome(
         choice: EventChoice,
         character: Character,
-        randomRoll: Float = Random.nextFloat()
+        randomRoll: Float
     ): EventOutcome? {
         if (choice.outcomes.isEmpty()) return null
         val rawWeights = choice.outcomes.map { effectiveWeight(it, character) }
@@ -62,6 +67,12 @@ object EventOutcomeResolver {
         return choice.outcomes.last()
     }
 
+    fun materializeChoice(
+        choice: EventChoice,
+        character: Character,
+        rng: GameRandom = GameRandom.forCharacter(character)
+    ): EventChoice = materializeChoice(choice, character, rng.nextFloat())
+
     /**
      * Materializes a selected [EventOutcome] into a flat [EventChoice] with `outcomes = emptyList()`
      * so UI Result previews and `GameEngine.applyChoice` share the exact same rolled result.
@@ -69,7 +80,7 @@ object EventOutcomeResolver {
     fun materializeChoice(
         choice: EventChoice,
         character: Character,
-        randomRoll: Float = Random.nextFloat()
+        randomRoll: Float
     ): EventChoice {
         val outcome = selectOutcome(choice, character, randomRoll) ?: return choice
         val mergedStats = LinkedHashMap(choice.statEffects)

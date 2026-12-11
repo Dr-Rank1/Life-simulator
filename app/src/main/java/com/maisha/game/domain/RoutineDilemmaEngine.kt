@@ -512,6 +512,18 @@ class RoutineDilemmaEngine @Inject constructor() {
 
     fun getAllDilemmas(): List<RoutineDilemma> = catalog
 
+    fun findEligibleDilemma(
+        character: Character,
+        preferredCategory: RoutineCategory? = null,
+        excludedIds: Set<String> = emptySet(),
+        rng: GameRandom = GameRandom.unseeded()
+    ): RoutineDilemma? = findEligibleDilemma(
+        character = character,
+        preferredCategory = preferredCategory,
+        excludedIds = excludedIds,
+        random = rng.asKotlinRandom()
+    )
+
     /**
      * Finds an eligible routine dilemma matching the character's life state and preferred category.
      */
@@ -519,7 +531,7 @@ class RoutineDilemmaEngine @Inject constructor() {
         character: Character,
         preferredCategory: RoutineCategory? = null,
         excludedIds: Set<String> = emptySet(),
-        random: Random = Random.Default
+        random: Random
     ): RoutineDilemma? {
         val eligible = catalog.filter { dilemma ->
             dilemma.id !in excludedIds &&
@@ -548,6 +560,13 @@ class RoutineDilemmaEngine @Inject constructor() {
         return FlavorInterpolator.interpolate(promptTemplate, flavor)
     }
 
+    fun resolveChoice(
+        character: Character,
+        dilemma: RoutineDilemma,
+        choice: DilemmaChoice,
+        rng: GameRandom = GameRandom.unseeded()
+    ): DilemmaResolution = resolveChoice(character, dilemma, choice, rng.asKotlinRandom())
+
     /**
      * Resolves a chosen dilemma option, applying stat, cash, relationship, and heat deltas.
      */
@@ -555,7 +574,7 @@ class RoutineDilemmaEngine @Inject constructor() {
         character: Character,
         dilemma: RoutineDilemma,
         choice: DilemmaChoice,
-        random: Random = Random.Default
+        random: Random
     ): DilemmaResolution {
         val success = if (choice.successProbability < 1.0f) {
             random.nextFloat() <= choice.successProbability

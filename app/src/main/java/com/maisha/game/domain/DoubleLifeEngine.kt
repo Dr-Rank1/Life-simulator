@@ -17,7 +17,6 @@ import com.maisha.game.util.formatMoney
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlin.math.roundToInt
-import kotlin.random.Random
 
 sealed class DoubleLifeActionResult {
     data class Success(val character: Character, val message: String) : DoubleLifeActionResult()
@@ -302,8 +301,12 @@ class DoubleLifeEngine @Inject constructor(
      * Advances the double life on annual age-up: checks scrutiny, decays alibis, collects passive proceeds,
      * and triggers confrontation when exposure cracks.
      */
-    fun ageUpDoubleLife(character: Character): Pair<Character, SecretConfrontation?> {
+    fun ageUpDoubleLife(
+        character: Character,
+        rng: GameRandom? = null
+    ): Pair<Character, SecretConfrontation?> {
         val secret = character.doubleLife.activeSecret ?: return character to null
+        val activeRng = rng ?: GameRandom.forCharacter(character)
 
         var working = character
         val isRomance = secret.type == SecretIdentityType.SECRET_ROMANCE
@@ -370,7 +373,7 @@ class DoubleLifeEngine @Inject constructor(
         )
 
         // 3. Crack & Confrontation Check
-        val cracks = newExposure >= 82 || (newSuspicion >= 65 && Random.nextFloat() < 0.38f)
+        val cracks = newExposure >= 82 || (newSuspicion >= 65 && activeRng.nextFloat() < 0.38f)
         if (cracks) {
             val (confrontedBy, reason) = when (secret.type) {
                 SecretIdentityType.UNDERCOVER_SYNDICATE -> "Undercover Taskforce" to "Financial paper trail linked back to your accounts."
@@ -397,10 +400,12 @@ class DoubleLifeEngine @Inject constructor(
                     "CONFRONTATION: $confrontedBy confronted you regarding '${secret.codename}' ($reason)!"
                 )
             )
-            return charWithPending to confrontation
+            val stampedPending = if (rng == null) GameRandom.stamp(charWithPending, activeRng) else charWithPending
+            return stampedPending to confrontation
         }
 
-        return working to null
+        val finalChar = if (rng == null) GameRandom.stamp(working, activeRng) else working
+        return finalChar to null
     }
 
     /**
@@ -408,18 +413,20 @@ class DoubleLifeEngine @Inject constructor(
      */
     fun resolveConfrontation(
         character: Character,
-        choice: ConfrontationChoice
+        choice: ConfrontationChoice,
+        rng: GameRandom? = null
     ): ConfrontationResolution {
         val secret = character.doubleLife.activeSecret
             ?: return ConfrontationResolution(character, false, "No Active Secret", "No active secret identity found.")
         val confrontation = secret.pendingConfrontation
             ?: return ConfrontationResolution(character, false, "No Confrontation", "No pending confrontation to resolve.")
+        val activeRng = rng ?: GameRandom.forCharacter(character)
 
-        return when (choice) {
+        val resolution = when (choice) {
             ConfrontationChoice.DOUBLE_DOWN -> {
                 val smartsScore = character.stats.smarts * 0.65f + character.stats.karma * 0.35f
                 val difficulty = confrontation.severity * 0.55f + 25f
-                val win = smartsScore >= difficulty || Random.nextFloat() < 0.30f
+                val win = smartsScore >= difficulty || activeRng.nextFloat() < 0.30f
 
                 if (win) {
                     val updatedSecret = secret.copy(
@@ -528,6 +535,11 @@ class DoubleLifeEngine @Inject constructor(
                     narrativeOutcome = "You laid all facts bare. You face the consequences honestly without evasion."
                 )
             }
+        }
+        return if (rng == null) {
+            resolution.copy(character = GameRandom.stamp(resolution.character, activeRng))
+        } else {
+            resolution
         }
     }
 

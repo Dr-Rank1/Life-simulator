@@ -4,6 +4,7 @@ import com.maisha.game.data.local.GameDatabaseAccess
 import com.maisha.game.data.remote.WantedApi
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlin.random.Random
 
 @Singleton
 class WantedRepository(
@@ -26,6 +27,9 @@ class WantedRepository(
     private val cache = StringListCache(KIND, database, fallback)
 
     override fun nextBulletin(): String = cache.next().ifBlank { FallbackWanted.lines.random() }
+
+    override fun nextBulletin(random: Random): String =
+        cache.pickRandom(random).ifBlank { FallbackWanted.lines.random(random) }
 
     suspend fun hydrateFromDisk() = cache.hydrateFromDisk()
 

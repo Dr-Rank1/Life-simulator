@@ -9,7 +9,6 @@ import com.maisha.game.util.clampStat
 import com.maisha.game.util.formatMoney
 import javax.inject.Inject
 import javax.inject.Singleton
-import kotlin.random.Random
 
 sealed class SkillResult {
     data class Success(
@@ -41,7 +40,7 @@ enum class SkillMasteryTier {
 @Singleton
 class SkillEngine @Inject constructor() {
 
-    fun practiceSkill(character: Character, skillType: SkillType): SkillResult {
+    fun practiceSkill(character: Character, skillType: SkillType, rng: GameRandom? = null): SkillResult {
         if (!canPractice(character)) {
             return SkillResult.Failed(SkillFailure.INELIGIBLE)
         }
@@ -50,7 +49,8 @@ class SkillEngine @Inject constructor() {
             return SkillResult.Failed(SkillFailure.ALREADY_MASTERED)
         }
 
-        val gain = Random.nextInt(PRACTICE_GAIN_MIN, PRACTICE_GAIN_MAX + 1)
+        val activeRng = rng ?: GameRandom.forCharacter(character)
+        val gain = activeRng.nextInt(PRACTICE_GAIN_MIN, PRACTICE_GAIN_MAX + 1)
         val newLevel = (current + gain).coerceAtMost(MAX_SKILL_LEVEL)
         val actualGain = newLevel - current
         var updated = withSkillLevel(character, skillType, newLevel).copy(
@@ -65,7 +65,8 @@ class SkillEngine @Inject constructor() {
         )
         val tierUp = applyTierCrossing(updated, skillType, current, newLevel)
         updated = tierUp.first
-        return SkillResult.Success(updated, skillType, actualGain, tierUp = tierUp.second)
+        val stamped = if (rng == null) GameRandom.stamp(updated, activeRng) else updated
+        return SkillResult.Success(stamped, skillType, actualGain, tierUp = tierUp.second)
     }
 
     /**
@@ -111,7 +112,7 @@ class SkillEngine @Inject constructor() {
         return current
     }
 
-    fun takeMasterclass(character: Character, skillType: SkillType): SkillResult {
+    fun takeMasterclass(character: Character, skillType: SkillType, rng: GameRandom? = null): SkillResult {
         if (!canPractice(character)) {
             return SkillResult.Failed(SkillFailure.INELIGIBLE)
         }
@@ -125,7 +126,8 @@ class SkillEngine @Inject constructor() {
             return SkillResult.Failed(SkillFailure.INSUFFICIENT_FUNDS)
         }
 
-        val gain = Random.nextInt(MASTERCLASS_GAIN_MIN, MASTERCLASS_GAIN_MAX + 1)
+        val activeRng = rng ?: GameRandom.forCharacter(character)
+        val gain = activeRng.nextInt(MASTERCLASS_GAIN_MIN, MASTERCLASS_GAIN_MAX + 1)
         val newLevel = (current + gain).coerceAtMost(MAX_SKILL_LEVEL)
         val actualGain = newLevel - current
         var updated = withSkillLevel(character, skillType, newLevel).copy(
@@ -137,7 +139,8 @@ class SkillEngine @Inject constructor() {
         )
         val tierUp = applyTierCrossing(updated, skillType, current, newLevel)
         updated = tierUp.first
-        return SkillResult.Success(updated, skillType, actualGain, cost, tierUp.second)
+        val stamped = if (rng == null) GameRandom.stamp(updated, activeRng) else updated
+        return SkillResult.Success(stamped, skillType, actualGain, cost, tierUp.second)
     }
 
     /** Master-tier performers can showcase once per year for scaled cash. */

@@ -16,7 +16,6 @@ import javax.inject.Inject
 import javax.inject.Singleton
 import kotlin.math.pow
 import kotlin.math.roundToInt
-import kotlin.random.Random
 
 sealed class CrimeResult {
     data class Success(val character: Character, val moneyGained: Int) : CrimeResult()
@@ -49,7 +48,7 @@ class CrimeEngine @Inject constructor() {
      *
      * Success chance scales with smarts; failure routes through [processArrest].
      */
-    fun attemptCrime(character: Character, crimeType: CrimeType): CrimeResult {
+    fun attemptCrime(character: Character, crimeType: CrimeType, rng: GameRandom? = null): CrimeResult {
         val record = character.criminalRecord
         if (record.currentlyIncarcerated || record.awaitingTrial) {
             return CrimeResult.Caught(character)
@@ -58,10 +57,11 @@ class CrimeEngine @Inject constructor() {
             return CrimeResult.Caught(character)
         }
 
+        val activeRng = rng ?: GameRandom.forCharacter(character)
         val attemptsSoFar = record.crimeAttemptsThisYear
         val chance = successChance(character, crimeType, attemptsSoFar)
-        val result = if (Random.nextFloat() < chance) {
-            val moneyGained = moneyReward(crimeType, character.countryCode)
+        val result = if (activeRng.nextFloat() < chance) {
+            val moneyGained = moneyReward(crimeType, character.countryCode, activeRng)
             val updatedHeat = (record.heatLevel + 8).coerceIn(0, 100)
             val updated = character.copy(
                 stats = character.stats.copy(
@@ -75,14 +75,26 @@ class CrimeEngine @Inject constructor() {
             val updatedHeat = (arrested.criminalRecord.heatLevel + 30).coerceIn(0, 100)
             CrimeResult.Caught(arrested.copy(criminalRecord = arrested.criminalRecord.copy(heatLevel = updatedHeat)))
         }
-        return recordCrimeAttempt(result)
+        val recorded = recordCrimeAttempt(result)
+        return if (rng == null) {
+            when (recorded) {
+                is CrimeResult.Success -> recorded.copy(character = GameRandom.stamp(recorded.character, activeRng))
+                is CrimeResult.Caught -> recorded.copy(character = GameRandom.stamp(recorded.character, activeRng))
+            }
+        } else {
+            recorded
+        }
     }
 
     /**
      * Executes a specialized crime target (Burglary, GTA, Heist).
-     * Success scales with smarts, notoriety, and prior casing reconnaissance.
+     * Success scales with smarts, notoriety, traits, and prior casing reconnaissance.
      */
-    fun attemptTargetedCrime(character: Character, target: CrimeTarget): CrimeResult {
+    fun attemptTargetedCrime(
+        character: Character,
+        target: CrimeTarget,
+        rng: GameRandom? = null
+    ): CrimeResult {
         val record = character.criminalRecord
         val minAge = when (target.category) {
             "Armed Heist" -> 18
@@ -92,19 +104,22 @@ class CrimeEngine @Inject constructor() {
             return CrimeResult.Caught(character)
         }
 
+        val activeRng = rng ?: GameRandom.forCharacter(character)
         val smartsFactor = character.stats.smarts / 100f * 0.35f
         val notorietyFactor = (record.notoriety / 100f) * 0.15f
         val attemptPenalty = (record.crimeAttemptsThisYear * 0.15f)
         val heatPenalty = (record.heatLevel / 100f * 0.25f)
         val casedBonus = if (record.casedTarget == target) 0.20f else 0.0f
-        val chance = (1.0f - target.difficulty + smartsFactor + notorietyFactor + casedBonus - attemptPenalty - heatPenalty).coerceIn(0.08f, 0.90f)
+        val traitDelta = TraitEngine.modifiersFor(character).crimeSuccessDelta
+        val chance = (1.0f - target.difficulty + smartsFactor + notorietyFactor + casedBonus - attemptPenalty - heatPenalty + traitDelta)
+            .coerceIn(0.08f, 0.90f)
 
         val heatGain = when (target.category) {
             "Armed Heist" -> 30
             else -> 15
         }
 
-        val result = if (Random.nextFloat() < chance) {
+        val result = if (activeRng.nextFloat() < chance) {
             val reward = EconomyScaler.scaleAmount(target.baseReward, character.countryCode)
             val updatedNotoriety = (record.notoriety + target.notorietyGain).coerceIn(0, 100)
             val updatedHeat = (record.heatLevel + heatGain).coerceIn(0, 100)
@@ -140,7 +155,15 @@ class CrimeEngine @Inject constructor() {
                 )
             )
         }
-        return recordCrimeAttempt(result)
+        val recorded = recordCrimeAttempt(result)
+        return if (rng == null) {
+            when (recorded) {
+                is CrimeResult.Success -> recorded.copy(character = GameRandom.stamp(recorded.character, activeRng))
+                is CrimeResult.Caught -> recorded.copy(character = GameRandom.stamp(recorded.character, activeRng))
+            }
+        } else {
+            recorded
+        }
     }
 
     /**
@@ -348,7 +371,8 @@ class CrimeEngine @Inject constructor() {
         character: Character,
         lawyerTier: LawyerTier,
         netWorth: Int,
-        strategy: TrialDefenseStrategy = TrialDefenseStrategy.PLEAD_NOT_GUILTY
+        strategy: TrialDefenseStrategy = TrialDefenseStrategy.PLEAD_NOT_GUILTY,
+        rng: GameRandom? = null
     ): TrialResult {
         val record = character.criminalRecord
         if (!record.awaitingTrial || record.pendingCrimeType == null) return TrialResult.Ineligible
@@ -360,16 +384,17 @@ class CrimeEngine @Inject constructor() {
         val fee = lawyerFee(lawyerTier, netWorth)
         if (fee > character.stats.money) return TrialResult.Ineligible
 
-        val maxSentence = maxSentenceYears(crimeType, record.timesArrested)
+        val activeRng = rng ?: GameRandom.forCharacter(character)
+        val maxSentence = maxSentenceYears(crimeType, record.timesArrested, activeRng)
         val acquittalChance = calculateAcquittalChance(character, lawyerTier, strategy)
-        val roll = Random.nextFloat()
+        val roll = activeRng.nextFloat()
         val outcome = resolveTrialOutcome(lawyerTier, strategy, acquittalChance, roll, maxSentence)
 
         val afterFee = character.copy(
             stats = character.stats.copy(money = character.stats.money - fee)
         )
 
-        return when (outcome) {
+        val trialResult = when (outcome) {
             TrialOutcome.Acquitted -> TrialResult.Acquitted(
                 afterFee.copy(
                     criminalRecord = clearedTrialState(record),
@@ -410,6 +435,15 @@ class CrimeEngine @Inject constructor() {
                 )
             }
         }
+        return if (rng == null) {
+            when (trialResult) {
+                is TrialResult.Acquitted -> trialResult.copy(character = GameRandom.stamp(trialResult.character, activeRng))
+                is TrialResult.Sentenced -> trialResult.copy(character = GameRandom.stamp(trialResult.character, activeRng))
+                TrialResult.Ineligible -> trialResult
+            }
+        } else {
+            trialResult
+        }
     }
 
     /** Applies prison-event choice effects to parole eligibility and roll bonus. */
@@ -431,10 +465,11 @@ class CrimeEngine @Inject constructor() {
     /**
      * Advances incarceration by one year: parole roll, sentence decrement, happiness penalty, release log.
      */
-    fun serveYear(character: Character): Character {
+    fun serveYear(character: Character, rng: GameRandom? = null): Character {
         val record = character.criminalRecord
         if (!record.currentlyIncarcerated) return character
 
+        val activeRng = rng ?: GameRandom.forCharacter(character)
         val yearsServed = record.yearsServed + 1
         val minServedForParole = (record.totalSentenceYears * PAROLE_MIN_SERVED_FRACTION)
             .roundToInt()
@@ -443,13 +478,14 @@ class CrimeEngine @Inject constructor() {
             record.negativePrisonEvents == 0 &&
             record.totalSentenceYears > 0
 
-        if (paroleEligible && Random.nextFloat() < paroleChance(record)) {
-            return releaseFromPrison(
+        if (paroleEligible && activeRng.nextFloat() < paroleChance(record)) {
+            val released = releaseFromPrison(
                 character = character.copy(
                     criminalRecord = record.copy(yearsServed = yearsServed)
                 ),
                 logMessage = "Released on parole after $yearsServed year(s) served."
             )
+            return if (rng == null) GameRandom.stamp(released, activeRng) else released
         }
 
         val remaining = (record.yearsRemaining - 1).coerceAtLeast(0)
@@ -463,18 +499,20 @@ class CrimeEngine @Inject constructor() {
         )
 
         if (!stillInside) {
-            return releaseFromPrison(
+            val released = releaseFromPrison(
                 character.copy(criminalRecord = updatedRecord),
                 logMessage = "Released from prison."
             )
+            return if (rng == null) GameRandom.stamp(released, activeRng) else released
         }
 
-        return character.copy(
+        val served = character.copy(
             criminalRecord = updatedRecord,
             stats = character.stats.copy(
                 happiness = clampStat(character.stats.happiness - INCARCERATION_HAPPINESS_PENALTY)
             )
         )
+        return if (rng == null) GameRandom.stamp(served, activeRng) else served
     }
 
     fun paroleEligible(record: CriminalRecord): Boolean {
@@ -558,10 +596,15 @@ class CrimeEngine @Inject constructor() {
         PrisonGang.BLOCK_BROTHERHOOD -> "Block Brotherhood"
     }
 
-    fun performPrisonActivity(character: Character, activity: PrisonActivity): PrisonActivityResult {
+    fun performPrisonActivity(
+        character: Character,
+        activity: PrisonActivity,
+        rng: GameRandom? = null
+    ): PrisonActivityResult {
         if (!character.alive || !character.criminalRecord.currentlyIncarcerated) {
             return PrisonActivityResult.Ineligible
         }
+        val activeRng = rng ?: GameRandom.forCharacter(character)
         val record = character.criminalRecord
         val updated = when (activity) {
             PrisonActivity.WORK_DETAIL -> {
@@ -656,12 +699,12 @@ class CrimeEngine @Inject constructor() {
             }
             PrisonActivity.PRISON_ESCAPE_ATTEMPT -> {
                 val escapeChance = calculateEscapeChance(character)
-                resolvePrisonEscapeOutcome(character, escaped = Random.nextFloat() < escapeChance)
+                resolvePrisonEscapeOutcome(character, escaped = activeRng.nextFloat() < escapeChance)
             }
             PrisonActivity.PAROLE_HEARING_APPEAL -> {
                 if (paroleEligible(record)) {
                     val chance = paroleChance(record)
-                    if (Random.nextFloat() < chance) {
+                    if (activeRng.nextFloat() < chance) {
                         releaseFromPrison(character, "Granted early parole by the board! You walked free.")
                     } else {
                         character.copy(
@@ -682,7 +725,8 @@ class CrimeEngine @Inject constructor() {
                 }
             }
         }
-        return PrisonActivityResult.Success(updated)
+        val stamped = if (rng == null) GameRandom.stamp(updated, activeRng) else updated
+        return PrisonActivityResult.Success(stamped)
     }
 
     /** Applies the result of a prison breakout (either direct or via the tactical yard grid). */
@@ -726,7 +770,8 @@ class CrimeEngine @Inject constructor() {
 
     private fun releaseFromPrison(character: Character, logMessage: String): Character {
         val record = character.criminalRecord
-        return character.copy(
+        val survivedPrison = record.yearsServed >= 1 || record.totalSentenceYears >= 1
+        var released = character.copy(
             criminalRecord = record.copy(
                 currentlyIncarcerated = false,
                 yearsRemaining = 0,
@@ -735,10 +780,19 @@ class CrimeEngine @Inject constructor() {
                 negativePrisonEvents = 0,
                 paroleBonus = 0
             ),
-            eventLog = EventLogCap.prepend(character.eventLog, logMessage),
             stats = character.stats.copy(
                 happiness = clampStat(character.stats.happiness + 4)
             )
+        )
+        if (survivedPrison && !released.hasTrait("HARDENED")) {
+            released = TraitEngine.grantTrait(
+                released,
+                "HARDENED",
+                "Surviving incarceration left you Hardened by experience."
+            )
+        }
+        return released.copy(
+            eventLog = EventLogCap.prepend(released.eventLog, logMessage)
         )
     }
 
@@ -828,24 +882,34 @@ class CrimeEngine @Inject constructor() {
         }
         val repeatRisk = REPEAT_ATTEMPT_RISK_BASE.pow(priorAttemptsThisYear)
         val heatPenalty = (character.criminalRecord.heatLevel / 100f * 0.20f)
-        return (base / repeatRisk - karmaPenalty - heatPenalty).coerceIn(MIN_SUCCESS_CHANCE, MAX_SUCCESS_CHANCE)
+        val traitDelta = TraitEngine.modifiersFor(character).crimeSuccessDelta
+        return (base / repeatRisk - karmaPenalty - heatPenalty + traitDelta)
+            .coerceIn(MIN_SUCCESS_CHANCE, MAX_SUCCESS_CHANCE)
     }
 
-    internal fun moneyReward(crimeType: CrimeType, countryCode: String): Int {
+    internal fun moneyReward(
+        crimeType: CrimeType,
+        countryCode: String,
+        rng: GameRandom = GameRandom.unseeded()
+    ): Int {
         val base = when (crimeType) {
-            CrimeType.PICKPOCKET -> Random.nextInt(500, 2_501)
-            CrimeType.SHOPLIFT -> Random.nextInt(2_000, 8_001)
-            CrimeType.FRAUD -> Random.nextInt(15_000, 45_001)
+            CrimeType.PICKPOCKET -> rng.nextInt(500, 2_501)
+            CrimeType.SHOPLIFT -> rng.nextInt(2_000, 8_001)
+            CrimeType.FRAUD -> rng.nextInt(15_000, 45_001)
         }
         return com.maisha.game.data.EconomyScaler.scaleAmount(base, countryCode)
     }
 
     /** Maximum sentence before lawyer mitigation (used at trial). */
-    fun maxSentenceYears(crimeType: CrimeType, timesArrested: Int): Int {
+    fun maxSentenceYears(
+        crimeType: CrimeType,
+        timesArrested: Int,
+        rng: GameRandom = GameRandom.unseeded()
+    ): Int {
         val base = when (crimeType) {
-            CrimeType.PICKPOCKET -> Random.nextInt(0, 2)
-            CrimeType.SHOPLIFT -> Random.nextInt(1, 4)
-            CrimeType.FRAUD -> Random.nextInt(3, 7)
+            CrimeType.PICKPOCKET -> rng.nextInt(0, 2)
+            CrimeType.SHOPLIFT -> rng.nextInt(1, 4)
+            CrimeType.FRAUD -> rng.nextInt(3, 7)
         }
         val repeatBonus = (timesArrested - 1).coerceAtLeast(0)
         return (base + repeatBonus).coerceAtMost(MAX_SENTENCE_YEARS)
@@ -863,38 +927,41 @@ class CrimeEngine @Inject constructor() {
         com.maisha.game.data.EconomyScaler.scaleAmount(EXPUNGEMENT_FEE_KENYA, character.countryCode)
 
     /** Clears criminal record for hiring after years clean and legal fees. */
-    fun requestExpungement(character: Character): ExpungementResult {
+    fun requestExpungement(character: Character, rng: GameRandom? = null): ExpungementResult {
         if (!canRequestExpungement(character)) return ExpungementResult.Ineligible
         val fee = expungementFee(character)
         if (character.stats.money < fee) return ExpungementResult.InsufficientFunds
 
+        val activeRng = rng ?: GameRandom.forCharacter(character)
         val approved = character.stats.karma >= EXPUNGEMENT_MIN_KARMA &&
-            Random.nextFloat() < expungementApprovalChance(character)
+            activeRng.nextFloat() < expungementApprovalChance(character)
         if (!approved) {
-            return ExpungementResult.Denied(
-                character.copy(
-                    stats = character.stats.copy(money = character.stats.money - fee),
-                    eventLog = EventLogCap.prepend(
-                        character.eventLog,
-                        "Your expungement petition was denied " +
-                            "(${com.maisha.game.util.formatMoney(fee, character.countryCode)} in legal fees)."
-                    )
+            val deniedChar = character.copy(
+                stats = character.stats.copy(money = character.stats.money - fee),
+                eventLog = EventLogCap.prepend(
+                    character.eventLog,
+                    "Your expungement petition was denied " +
+                        "(${com.maisha.game.util.formatMoney(fee, character.countryCode)} in legal fees)."
                 )
+            )
+            return ExpungementResult.Denied(
+                if (rng == null) GameRandom.stamp(deniedChar, activeRng) else deniedChar
             )
         }
 
-        return ExpungementResult.Success(
-            character.copy(
-                stats = character.stats.copy(money = character.stats.money - fee),
-                criminalRecord = character.criminalRecord.copy(
-                    hasRecord = false,
-                    recordExpunged = true
-                ),
-                eventLog = EventLogCap.prepend(
-                    character.eventLog,
-                    "Your criminal record was expunged. A fresh start at last."
-                )
+        val approvedChar = character.copy(
+            stats = character.stats.copy(money = character.stats.money - fee),
+            criminalRecord = character.criminalRecord.copy(
+                hasRecord = false,
+                recordExpunged = true
+            ),
+            eventLog = EventLogCap.prepend(
+                character.eventLog,
+                "Your criminal record was expunged. A fresh start at last."
             )
+        )
+        return ExpungementResult.Success(
+            if (rng == null) GameRandom.stamp(approvedChar, activeRng) else approvedChar
         )
     }
 

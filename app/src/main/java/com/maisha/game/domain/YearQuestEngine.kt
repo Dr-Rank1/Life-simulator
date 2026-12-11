@@ -50,7 +50,10 @@ data class YearQuestProgress(
 @Singleton
 class YearQuestEngine @Inject constructor() {
 
-    fun generate(character: Character, random: Random = Random.Default): List<YearQuest> {
+    fun generate(character: Character, rng: GameRandom = GameRandom.unseeded()): List<YearQuest> =
+        generate(character, rng.asKotlinRandom())
+
+    fun generate(character: Character, random: Random): List<YearQuest> {
         if (!character.alive || character.age < MIN_SOFT_QUEST_AGE) return emptyList()
         val softOnly = character.age < MIN_QUEST_AGE
         val pool = mutableListOf<YearQuest>()

@@ -1,12 +1,14 @@
 package com.maisha.game.data.content
 
 import com.maisha.game.data.model.TriviaQuestion
+import kotlin.random.Random
 
 /**
  * Sync reader for exam-paper flavor. Age-up only reads this cache.
  */
 interface TriviaCatalog {
     fun nextQuestion(): TriviaQuestion?
+    fun nextQuestion(random: Random): TriviaQuestion? = nextQuestion()
 }
 
 object FallbackTriviaCatalog : TriviaCatalog {
@@ -70,4 +72,6 @@ object FallbackTriviaCatalog : TriviaCatalog {
     )
 
     override fun nextQuestion(): TriviaQuestion = questions.random()
+
+    override fun nextQuestion(random: Random): TriviaQuestion = questions.random(random)
 }

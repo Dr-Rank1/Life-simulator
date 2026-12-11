@@ -10,12 +10,10 @@ import com.maisha.game.data.model.LifestyleOption
 import com.maisha.game.data.model.LifestyleState
 import com.maisha.game.data.model.WorkEffort
 import com.maisha.game.data.CountryCatalog
-import java.util.UUID
 import com.maisha.game.util.clampStat
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlin.math.roundToInt
-import kotlin.random.Random
 
 sealed class DoctorResult {
     data class Treated(val character: Character) : DoctorResult()
@@ -30,27 +28,27 @@ class HealthEngine @Inject constructor() {
      *
      * @return A new [HealthCondition] or null if roll fails or character already has untreated illness.
      */
-    fun rollForIllness(character: Character): HealthCondition? {
+    fun rollForIllness(character: Character, rng: GameRandom = GameRandom.unseeded()): HealthCondition? {
         if (character.age < 3) return null
         if (character.activeConditions.any { !it.treated && !it.isChronic }) {
             return null
         }
-        rollForChronicIllness(character)?.let { return it }
+        rollForChronicIllness(character, rng)?.let { return it }
         if (character.activeConditions.any { !it.treated }) {
             return null
         }
         val chance = illnessChance(character.stats.health, character.stats.happiness)
-        if (Random.nextFloat() >= chance) return null
+        if (rng.nextFloat() >= chance) return null
 
         val severity = when {
-            character.stats.health < 30 -> if (Random.nextFloat() < 0.35f) 2 else 3
-            character.stats.health < 55 -> if (Random.nextFloat() < 0.70f) 1 else 2
-            else -> if (Random.nextFloat() < 0.82f) 1 else 2
+            character.stats.health < 30 -> if (rng.nextFloat() < 0.35f) 2 else 3
+            character.stats.health < 55 -> if (rng.nextFloat() < 0.70f) 1 else 2
+            else -> if (rng.nextFloat() < 0.82f) 1 else 2
         }.coerceIn(1, 3)
 
         return HealthCondition(
-            id = UUID.randomUUID().toString(),
-            name = illnessName(severity),
+            id = rng.nextUuid(),
+            name = illnessName(severity, rng),
             severity = severity
         )
     }
@@ -67,7 +65,10 @@ class HealthEngine @Inject constructor() {
     /**
      * Yearly drain from untreated conditions: reduces health and increments [HealthCondition.yearsUntreated].
      */
-    fun applyUntreatedConditions(character: Character): Character {
+    fun applyUntreatedConditions(
+        character: Character,
+        rng: GameRandom = GameRandom.unseeded()
+    ): Character {
         val draining = character.activeConditions.filter { condition ->
             !condition.treated || (condition.isChronic && condition.treated)
         }
@@ -77,7 +78,7 @@ class HealthEngine @Inject constructor() {
             if (condition.isChronic && condition.treated) {
                 CHRONIC_MANAGED_DRAIN
             } else {
-                severityDrain(condition.severity)
+                severityDrain(condition.severity, rng)
             }
         }
         val updatedHealth = clampStat(character.stats.health - totalDrain)
@@ -98,7 +99,10 @@ class HealthEngine @Inject constructor() {
      * Late-life chronic illness roll (diabetes, hypertension, asthma).
      * Chronic conditions remain after treatment but with reduced yearly drain.
      */
-    fun rollForChronicIllness(character: Character): HealthCondition? {
+    fun rollForChronicIllness(
+        character: Character,
+        rng: GameRandom = GameRandom.unseeded()
+    ): HealthCondition? {
         if (character.age < CHRONIC_MIN_AGE) return null
         if (character.activeConditions.any { it.isChronic }) return null
         val chance = when {
@@ -107,22 +111,22 @@ class HealthEngine @Inject constructor() {
             character.age >= 35 -> 0.04f
             else -> 0f
         }
-        if (Random.nextFloat() >= chance) return null
+        if (rng.nextFloat() >= chance) return null
 
         return HealthCondition(
-            id = UUID.randomUUID().toString(),
-            name = chronicIllnessName(),
+            id = rng.nextUuid(),
+            name = chronicIllnessName(rng),
             severity = 2,
             isChronic = true
         )
     }
 
-    private fun chronicIllnessName(): String = listOf(
+    private fun chronicIllnessName(rng: GameRandom): String = listOf(
         "Type 2 diabetes",
         "Hypertension",
         "Asthma",
         "Arthritis"
-    ).random()
+    ).pickRandom(rng)
 
     /**
      * Estimates recovery probability percentage (1-99%) for a given condition and care tier.
@@ -152,7 +156,8 @@ class HealthEngine @Inject constructor() {
     fun visitDoctor(
         character: Character,
         conditionId: String,
-        careTier: CareTier = CareTier.PUBLIC_CLINIC
+        careTier: CareTier = CareTier.PUBLIC_CLINIC,
+        rng: GameRandom? = null
     ): DoctorResult {
         val index = character.activeConditions.indexOfFirst { it.id == conditionId }
         if (index == -1) return DoctorResult.Failed(character)
@@ -165,6 +170,7 @@ class HealthEngine @Inject constructor() {
             return DoctorResult.Failed(character)
         }
 
+        val activeRng = rng ?: GameRandom.forCharacter(character)
         val successChance = treatmentSuccessChance(
             condition.name,
             condition.severity,
@@ -178,7 +184,7 @@ class HealthEngine @Inject constructor() {
             stats = character.stats.copy(money = character.stats.money - cost)
         )
 
-        return if (Random.nextFloat() < successChance) {
+        return if (activeRng.nextFloat() < successChance) {
             val treatedCondition = condition.copy(treated = true)
             val updatedConditions = afterPayment.activeConditions.toMutableList().apply {
                 this[index] = treatedCondition
@@ -219,7 +225,7 @@ class HealthEngine @Inject constructor() {
                 }
                 CareTier.PUBLIC_CLINIC, CareTier.PRIVATE_HOSPITAL -> {}
             }
-            DoctorResult.Treated(treatedChar)
+            DoctorResult.Treated(if (rng == null) GameRandom.stamp(treatedChar, activeRng) else treatedChar)
         } else {
             val failFacility = when (careTier) {
                 CareTier.PRIVATE_HOSPITAL -> "hospital"
@@ -251,7 +257,7 @@ class HealthEngine @Inject constructor() {
                 }
                 CareTier.PUBLIC_CLINIC, CareTier.PRIVATE_HOSPITAL -> {}
             }
-            DoctorResult.Failed(failChar)
+            DoctorResult.Failed(if (rng == null) GameRandom.stamp(failChar, activeRng) else failChar)
         }
     }
 
@@ -261,62 +267,75 @@ class HealthEngine @Inject constructor() {
     fun visitDoctor(
         character: Character,
         conditionId: String,
-        usePrivateCare: Boolean
+        usePrivateCare: Boolean,
+        rng: GameRandom? = null
     ): DoctorResult = visitDoctor(
         character,
         conditionId,
-        if (usePrivateCare) CareTier.PRIVATE_HOSPITAL else CareTier.PUBLIC_CLINIC
+        if (usePrivateCare) CareTier.PRIVATE_HOSPITAL else CareTier.PUBLIC_CLINIC,
+        rng
     )
 
     /** Convenience wrapper: treats the first untreated condition, if any. */
     fun visitFirstUntreatedCondition(
         character: Character,
-        careTier: CareTier = CareTier.PUBLIC_CLINIC
+        careTier: CareTier = CareTier.PUBLIC_CLINIC,
+        rng: GameRandom? = null
     ): DoctorResult {
         val condition = character.activeConditions.firstOrNull { !it.treated }
             ?: return DoctorResult.Failed(character)
-        return visitDoctor(character, condition.id, careTier)
+        return visitDoctor(character, condition.id, careTier, rng)
     }
 
     /** Backward-compatible wrapper for first untreated condition with boolean private care. */
     fun visitFirstUntreatedCondition(
         character: Character,
-        usePrivateCare: Boolean
+        usePrivateCare: Boolean,
+        rng: GameRandom? = null
     ): DoctorResult = visitFirstUntreatedCondition(
         character,
-        if (usePrivateCare) CareTier.PRIVATE_HOSPITAL else CareTier.PUBLIC_CLINIC
+        if (usePrivateCare) CareTier.PRIVATE_HOSPITAL else CareTier.PUBLIC_CLINIC,
+        rng
     )
 
     /**
      * Yearly health loop: illness roll, untreated drain, lifestyle billing/benefits, chronic stress.
      * Active military deployments may add combat injuries or PTSD.
      */
-    fun processHealthProgression(character: Character): Character {
+    fun processHealthProgression(
+        character: Character,
+        rng: GameRandom? = null
+    ): Character {
+        val activeRng = rng ?: GameRandom.forCharacter(character)
         var updated = character
-        rollForIllness(updated)?.let { condition ->
+        rollForIllness(updated, activeRng)?.let { condition ->
             updated = addCondition(updated, condition)
         }
         if (updated.career.isDeployed) {
-            updated = applyDeploymentHazards(updated)
+            updated = applyDeploymentHazards(updated, activeRng)
         }
-        updated = applyUntreatedConditions(updated)
+        updated = applyUntreatedConditions(updated, activeRng)
         updated = applyLifestyleCosts(updated)
         updated = applyLifestyleBenefits(updated)
         updated = applyChronicStress(updated)
-        return updated
+        return if (rng == null) GameRandom.stamp(updated, activeRng) else updated
     }
 
     /**
      * Combat-year injuries: physical trauma and PTSD rolls while [CareerState.isDeployed].
      */
-    fun applyDeploymentHazards(character: Character): Character {
+    fun applyDeploymentHazards(
+        character: Character,
+        rng: GameRandom? = null
+    ): Character {
         if (!character.career.isDeployed) return character
+        val activeRng = rng ?: GameRandom.forCharacter(character)
         var updated = character
-        if (Random.nextFloat() < DEPLOYMENT_INJURY_CHANCE) {
+        if (activeRng.nextFloat() < DEPLOYMENT_INJURY_CHANCE) {
             val injury = HealthCondition(
-                id = UUID.randomUUID().toString(),
-                name = deploymentInjuryName(),
-                severity = if (Random.nextFloat() < 0.4f) 3 else 2
+                id = activeRng.nextUuid(),
+                name = deploymentInjuryName(activeRng),
+                severity = if (activeRng.nextFloat() < 0.4f) 3 else 2
             )
             updated = addCondition(updated, injury)
             updated = updated.copy(
@@ -325,11 +344,11 @@ class HealthEngine @Inject constructor() {
                 )
             )
         }
-        if (Random.nextFloat() < DEPLOYMENT_PTSD_CHANCE &&
+        if (activeRng.nextFloat() < DEPLOYMENT_PTSD_CHANCE &&
             updated.activeConditions.none { it.name.equals(PTSD_CONDITION_NAME, ignoreCase = true) }
         ) {
             val ptsd = HealthCondition(
-                id = UUID.randomUUID().toString(),
+                id = activeRng.nextUuid(),
                 name = PTSD_CONDITION_NAME,
                 severity = 2
             )
@@ -340,15 +359,15 @@ class HealthEngine @Inject constructor() {
                 )
             )
         }
-        return updated
+        return if (rng == null) GameRandom.stamp(updated, activeRng) else updated
     }
 
-    private fun deploymentInjuryName(): String = listOf(
+    private fun deploymentInjuryName(rng: GameRandom): String = listOf(
         "Combat injury",
         "Shrapnel wounds",
         "Blast trauma",
         "Field injury"
-    ).random()
+    ).pickRandom(rng)
 
     /**
      * Work-effort stress from [CareerEngine.workYear] or [CareerEngine.applyWorkEffort].
@@ -577,10 +596,10 @@ class HealthEngine @Inject constructor() {
         return (BASE_ILLNESS_CHANCE + normalized * 0.22f + moodPenalty).coerceIn(0.02f, 0.34f)
     }
 
-    private fun severityDrain(severity: Int): Int = when (severity) {
-        1 -> Random.nextInt(2, 5)
-        2 -> Random.nextInt(4, 8)
-        else -> Random.nextInt(6, 12)
+    private fun severityDrain(severity: Int, rng: GameRandom): Int = when (severity) {
+        1 -> rng.nextInt(2, 5)
+        2 -> rng.nextInt(4, 8)
+        else -> rng.nextInt(6, 12)
     }
 
     private fun treatmentCost(
@@ -710,14 +729,14 @@ class HealthEngine @Inject constructor() {
         18
     )
 
-    private fun illnessName(severity: Int): String {
+    private fun illnessName(severity: Int, rng: GameRandom): String {
         val minor = listOf("Common cold", "Mild flu", "Stomach bug", POOR_EYESIGHT_CONDITION)
         val moderate = listOf("Typhoid", "Malaria", "Persistent infection")
         val serious = listOf("Severe pneumonia", "Complicated malaria", "Major infection")
         return when (severity) {
-            1 -> minor.random()
-            2 -> moderate.random()
-            else -> serious.random()
+            1 -> minor.pickRandom(rng)
+            2 -> moderate.pickRandom(rng)
+            else -> serious.pickRandom(rng)
         }
     }
 

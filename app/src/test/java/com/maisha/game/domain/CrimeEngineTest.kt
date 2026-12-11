@@ -113,8 +113,8 @@ class CrimeEngineTest {
             )
         )
         var paroles = 0
-        repeat(400) {
-            val after = engine.serveYear(imprisoned)
+        repeat(400) { trial ->
+            val after = engine.serveYear(imprisoned, rng = GameRandom.seeded(trial.toLong() + 1L))
             if (!after.criminalRecord.currentlyIncarcerated &&
                 after.eventLog.first().contains("parole", ignoreCase = true)
             ) {
@@ -137,9 +137,10 @@ class CrimeEngineTest {
         val afterThreshold = fresh.copy(age = 30)
         var hiresBefore = 0
         var hiresAfter = 0
-        repeat(1_200) {
-            if (careerEngine.applyForJob(beforeThreshold, "teacher").second is CareerResult.Hired) hiresBefore++
-            if (careerEngine.applyForJob(afterThreshold, "teacher").second is CareerResult.Hired) hiresAfter++
+        repeat(1_200) { trial ->
+            val seed = trial.toLong() + 1L
+            if (careerEngine.applyForJob(beforeThreshold, "teacher", rng = GameRandom.seeded(seed)).second is CareerResult.Hired) hiresBefore++
+            if (careerEngine.applyForJob(afterThreshold, "teacher", rng = GameRandom.seeded(seed)).second is CareerResult.Hired) hiresAfter++
         }
         assertTrue("Clean streak should improve hiring after 5+ years", hiresAfter > hiresBefore)
     }

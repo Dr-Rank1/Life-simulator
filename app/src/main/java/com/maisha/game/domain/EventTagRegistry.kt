@@ -141,8 +141,14 @@ object EventTagRegistry {
                     SkillType.entries.any { lower.startsWith("requires_skill_${it.name.lowercase()}_") }
             lower.startsWith("requires_aptitude_") ->
                 lower.removePrefix("requires_aptitude_") in VALID_APTITUDE_SLUGS
+            lower.startsWith("requires_passion_") ->
+                lower.removePrefix("requires_passion_") in VALID_APTITUDE_SLUGS
             lower.startsWith("requires_clique_") ->
                 lower.removePrefix("requires_clique_") in VALID_CLIQUE_SLUGS
+            lower.startsWith("add_trait_") ->
+                raw.removePrefix("add_trait_").uppercase() in KNOWN_TRAIT_IDS
+            lower.startsWith("remove_trait_") ->
+                raw.removePrefix("remove_trait_").uppercase() in KNOWN_TRAIT_IDS
             else -> false
         }
     }

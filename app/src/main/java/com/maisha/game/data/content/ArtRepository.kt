@@ -4,6 +4,7 @@ import com.maisha.game.data.local.GameDatabaseAccess
 import com.maisha.game.data.remote.ArtApi
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlin.random.Random
 
 @Singleton
 class ArtRepository(
@@ -26,6 +27,9 @@ class ArtRepository(
     private val cache = StringListCache(KIND, database, fallback)
 
     override fun nextArtwork(): String = cache.next().ifBlank { FallbackArtworks.titles.random() }
+
+    override fun nextArtwork(random: Random): String =
+        cache.pickRandom(random).ifBlank { FallbackArtworks.titles.random(random) }
 
     suspend fun hydrateFromDisk() = cache.hydrateFromDisk()
 

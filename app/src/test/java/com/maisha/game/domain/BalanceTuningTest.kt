@@ -63,9 +63,10 @@ class BalanceTuningTest {
         )
         var freshHires = 0
         var redeemedHires = 0
-        repeat(500) {
-            if (careerEngine.applyForJob(freshRecord, "teacher").second is CareerResult.Hired) freshHires++
-            if (careerEngine.applyForJob(redeemed, "teacher").second is CareerResult.Hired) redeemedHires++
+        repeat(500) { trial ->
+            val trialRng = GameRandom.seeded(trial.toLong() + 1L)
+            if (careerEngine.applyForJob(freshRecord, "teacher", rng = trialRng).second is CareerResult.Hired) freshHires++
+            if (careerEngine.applyForJob(redeemed, "teacher", rng = GameRandom.seeded(trial.toLong() + 1L)).second is CareerResult.Hired) redeemedHires++
         }
         assertTrue("Clean streak should improve hire rate", redeemedHires > freshHires)
     }

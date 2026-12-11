@@ -9,7 +9,6 @@ import com.maisha.game.data.model.FameTier
 import com.maisha.game.data.model.RelationType
 import com.maisha.game.util.clampStat
 import com.maisha.game.util.formatMoney
-import java.util.UUID
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -43,7 +42,8 @@ class BucketListEngine @Inject constructor() {
 
     fun adopt(
         character: Character,
-        templateId: String
+        templateId: String,
+        rng: GameRandom? = null
     ): BucketAdoptResult {
         if (!character.alive) return BucketAdoptResult.Ineligible
         val active = character.bucketList.count { !it.completed }
@@ -55,6 +55,7 @@ class BucketListEngine @Inject constructor() {
         }
         if (!isEligible(character, template)) return BucketAdoptResult.Ineligible
 
+        val activeRng = rng ?: GameRandom.forCharacter(character)
         val cost = EconomyScaler.scaleAmount(template.commitmentKenya, character.countryCode)
         if (character.stats.money < cost) return BucketAdoptResult.InsufficientFunds
 
@@ -66,25 +67,26 @@ class BucketListEngine @Inject constructor() {
             else -> template.defaultTarget
         }
         val goal = BucketGoal(
-            id = UUID.randomUUID().toString(),
+            id = activeRng.nextUuid(),
             kind = template.kind,
             templateId = template.id,
             targetValue = target,
             commitmentPaid = cost
         )
-        return BucketAdoptResult.Success(
-            character.copy(
-                stats = character.stats.copy(money = character.stats.money - cost),
-                bucketList = character.bucketList + goal,
-                eventLog = EventLogCap.prepend(
-                    character.eventLog,
-                    if (cost > 0) {
-                        "Committed to a bucket-list goal (${formatMoney(cost, character.countryCode)} deposit)."
-                    } else {
-                        "Added a bucket-list goal."
-                    }
-                )
+        val updated = character.copy(
+            stats = character.stats.copy(money = character.stats.money - cost),
+            bucketList = character.bucketList + goal,
+            eventLog = EventLogCap.prepend(
+                character.eventLog,
+                if (cost > 0) {
+                    "Committed to a bucket-list goal (${formatMoney(cost, character.countryCode)} deposit)."
+                } else {
+                    "Added a bucket-list goal."
+                }
             )
+        )
+        return BucketAdoptResult.Success(
+            if (rng == null) GameRandom.stamp(updated, activeRng) else updated
         )
     }
 

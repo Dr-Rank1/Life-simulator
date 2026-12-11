@@ -88,7 +88,11 @@ data class Character(
     /** Delayed consequences scheduled by Schema 2.0 choices (`choice.schedules`). */
     val pendingEvents: List<PendingScheduledEvent> = emptyList(),
     /** Personality / life traits active on this character (used by `trait:` conditions & TraitEngine). */
-    val traits: List<String> = emptyList()
+    val traits: List<String> = emptyList(),
+    /** Deterministic per-life PRNG seed used by [com.maisha.game.domain.GameRandom]. */
+    val rngSeed: Long = 0L,
+    /** Number of PRNG draws already consumed in this life so reloads resume identically. */
+    val rngDrawCount: Long = 0L
 ) {
     /** Passports held; falls back to birth country for pre-immigration saves. */
     fun passportsHeld(): List<String> =

@@ -249,6 +249,32 @@ class PersistenceHardeningTest {
     }
 
     @Test
+    fun migration31To32_opensRealV31DatabaseAndLoadsWithSafeRngDefaults() = runBlocking {
+        val dbFile = createTempDbFile("v31_migration")
+        createAndPopulateRealV31Database(dbFile)
+
+        val migratedDb = Room.databaseBuilder(
+            context,
+            MaishaDatabase::class.java,
+            dbFile.absolutePath
+        )
+            .addMigrations(*DatabaseMigrations.ALL)
+            .allowMainThreadQueries()
+            .build()
+        openDatabases += migratedDb
+
+        val repo = CharacterRepository(DirectDatabaseAccess(migratedDb))
+        val loadResult = repo.loadGame(0)
+        assertTrue(loadResult is SavedGameLoadResult.Success)
+        val saved = (loadResult as SavedGameLoadResult.Success).game
+
+        assertEquals("Kwame Mensah", saved.character.name)
+        assertEquals(listOf("QUICK_LEARNER"), saved.character.traits)
+        assertEquals(0L, saved.character.rngSeed)
+        assertEquals(0L, saved.character.rngDrawCount)
+    }
+
+    @Test
     fun yearSnapshotCap_keeps120MostRecentUniqueYearsAndPersistsRoundTrip() = runBlocking {
         val db = buildInMemoryV29Db()
         val repo = CharacterRepository(DirectDatabaseAccess(db))
@@ -353,7 +379,9 @@ class PersistenceHardeningTest {
             "finance",
             "yearSnapshots",
             "pendingEvents",
-            "traits"
+            "traits",
+            "rngSeed",
+            "rngDrawCount"
         )
 
         val actualCharacterFields = Character::class.java.declaredFields
@@ -1043,6 +1071,33 @@ class PersistenceHardeningTest {
         helper.close()
     }
 
+    private fun createAndPopulateRealV31Database(dbFile: File) {
+        createAndPopulateRealV30Database(dbFile)
+        val upgradeCallback = object : SupportSQLiteOpenHelper.Callback(31) {
+            override fun onCreate(db: SupportSQLiteDatabase) = Unit
+            override fun onUpgrade(db: SupportSQLiteDatabase, oldVersion: Int, newVersion: Int) {
+                if (oldVersion < 31) {
+                    db.execSQL("ALTER TABLE character_save ADD COLUMN pendingEventsJson TEXT NOT NULL DEFAULT '[]'")
+                    db.execSQL("ALTER TABLE character_save ADD COLUMN traitsJson TEXT NOT NULL DEFAULT '[]'")
+                    db.execSQL(
+                        """
+                        UPDATE character_save SET traitsJson = '["QUICK_LEARNER"]'
+                        WHERE slotId = 0
+                        """.trimIndent()
+                    )
+                }
+            }
+        }
+        val helper = FrameworkSQLiteOpenHelperFactory().create(
+            SupportSQLiteOpenHelper.Configuration.builder(context)
+                .name(dbFile.absolutePath)
+                .callback(upgradeCallback)
+                .build()
+        )
+        helper.writableDatabase.close()
+        helper.close()
+    }
+
     private fun buildInMemoryV29Db(): MaishaDatabase {
         val db = Room.inMemoryDatabaseBuilder(context, MaishaDatabase::class.java)
             .allowMainThreadQueries()
@@ -1125,7 +1180,8 @@ class PersistenceHardeningTest {
                 stage = RelationshipStage.MARRIED,
                 interactedTypesThisYear = listOf("TALK", "GIFT"),
                 socialBond = SocialBondType.FAMILY_ALLY,
-                feudFamilyName = "Eze House"
+                feudFamilyName = "Eze House",
+                traits = listOf("PEACEMAKER", "CHARISMATIC")
             )
         ),
         education = EducationState(
@@ -1207,7 +1263,8 @@ class PersistenceHardeningTest {
             curfewHour = 23,
             consequenceFlags = setOf("stoodUpToBully", "published_student_leak"),
             tradeCertificates = setOf(TradeCertificate.IT_CLOUD_BOOTCAMP),
-            nightSchoolAttendedThisYear = true
+            nightSchoolAttendedThisYear = true,
+            passionPracticedThisYear = true
         ),
         career = CareerState(
             currentJob = Job(
@@ -1547,7 +1604,9 @@ class PersistenceHardeningTest {
                 hint = "Your supervisor remembers last quarter's review."
             )
         ),
-        traits = listOf("SMOOTH_TALKER", "QUICK_LEARNER")
+        traits = listOf("SMOOTH_TALKER", "QUICK_LEARNER"),
+        rngSeed = 987_654_321L,
+        rngDrawCount = 142L
     )
 
     private class DirectDatabaseAccess(private val db: MaishaDatabase) : GameDatabaseAccess {

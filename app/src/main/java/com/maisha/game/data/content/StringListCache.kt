@@ -6,6 +6,7 @@ import com.maisha.game.data.remote.JsonHttpGateway
 import kotlinx.serialization.builtins.serializer
 import java.util.concurrent.atomic.AtomicInteger
 import kotlin.math.abs
+import kotlin.random.Random
 
 /**
  * In-memory + Room string list. Gameplay calls [next] / [forKey]; network never runs here.
@@ -26,6 +27,12 @@ class StringListCache(
         if (items.isEmpty()) return ""
         val index = cursor.getAndIncrement().floorMod(items.size)
         return items[index]
+    }
+
+    fun pickRandom(random: Random): String {
+        val items = cache
+        if (items.isEmpty()) return ""
+        return items.random(random)
     }
 
     fun forKey(key: String): String {

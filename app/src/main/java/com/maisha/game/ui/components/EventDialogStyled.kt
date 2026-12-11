@@ -1346,24 +1346,6 @@ private fun skillDisplayName(rawKey: String): String = when (
 }
 
 @Composable
-private fun traitDisplayName(traitId: String): String = when (traitId.uppercase()) {
-    "SMOOTH_TALKER" -> stringResource(R.string.trait_smooth_talker_name)
-    "QUICK_LEARNER" -> stringResource(R.string.trait_quick_learner_name)
-    "HUSTLER" -> stringResource(R.string.trait_hustler_name)
-    "PEACEMAKER" -> stringResource(R.string.trait_peacemaker_name)
-    "SHORT_FUSE" -> stringResource(R.string.trait_short_fuse_name)
-    "LUCKY" -> stringResource(R.string.trait_lucky_name)
-    "PERFECTIONIST" -> stringResource(R.string.trait_perfectionist_name)
-    "WANDERER" -> stringResource(R.string.trait_wanderer_name)
-    "FRUGAL" -> stringResource(R.string.trait_frugal_name)
-    "NIGHT_OWL" -> stringResource(R.string.trait_night_owl_name)
-    "HARDENED" -> stringResource(R.string.trait_hardened_name)
-    else -> traitId.lowercase().split('_').joinToString(" ") { w ->
-        w.replaceFirstChar { it.uppercase() }
-    }
-}
-
-@Composable
 private fun assetDisplayName(assetType: AssetType): String = when (assetType) {
     AssetType.HOUSE -> stringResource(R.string.asset_short_house)
     AssetType.CAR -> stringResource(R.string.asset_short_car)
@@ -1407,7 +1389,7 @@ private fun formatChoiceRequirementLock(
             }
         }
         is ParsedCondition.Trait -> {
-            val label = traitDisplayName(cond.traitId)
+            val label = TraitUiHelper.traitDisplayName(cond.traitId)
             if (cond.negated) {
                 stringResource(R.string.event_req_must_not_have_fmt, label)
             } else {

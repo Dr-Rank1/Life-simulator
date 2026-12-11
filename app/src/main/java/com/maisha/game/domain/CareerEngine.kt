@@ -40,11 +40,9 @@ import com.maisha.game.data.model.WorkplacePerson
 import com.maisha.game.util.clampPerformanceScore
 import com.maisha.game.util.clampStat
 import com.maisha.game.util.formatMoney
-import java.util.UUID
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlin.math.roundToInt
-import kotlin.random.Random
 
 sealed class CareerResult {
     data class Hired(val job: Job) : CareerResult()
@@ -268,7 +266,11 @@ class CareerEngine @Inject constructor(
      *
      * @return [CareerResult.Hired] with salary scaled to country, or [CareerResult.Rejected].
      */
-    fun applyForJob(character: Character, jobId: String): Pair<Character, CareerResult> {
+    fun applyForJob(
+        character: Character,
+        jobId: String,
+        rng: GameRandom? = null
+    ): Pair<Character, CareerResult> {
         if (character.criminalRecord.awaitingTrial ||
             character.career.isRetired ||
             character.career.currentJob != null
@@ -290,9 +292,10 @@ class CareerEngine @Inject constructor(
             }
         }
 
+        val activeRng = rng ?: GameRandom.forCharacter(character)
         val successChance = calculateHireChance(character)
-        if (Random.nextFloat() > successChance) {
-            return character to CareerResult.Rejected
+        if (activeRng.nextFloat() > successChance) {
+            return (if (rng == null) GameRandom.stamp(character, activeRng) else character) to CareerResult.Rejected
         }
 
         var hiredCharacter = character
@@ -327,9 +330,9 @@ class CareerEngine @Inject constructor(
             isMilitary = jobTemplate.isMilitary,
             requiresDrivingLicense = jobTemplate.requiresDrivingLicense
         )
-        val pendingDeployment = hiredJob.isMilitary && Random.nextFloat() < DEPLOYMENT_CHANCE
+        val pendingDeployment = hiredJob.isMilitary && activeRng.nextFloat() < DEPLOYMENT_CHANCE
         val seed = hiredCharacter.name.hashCode() xor hiredJob.id.hashCode()
-        val roster = generateWorkplaceRoster(workCountry, seed)
+        val roster = generateWorkplaceRoster(workCountry, seed, activeRng)
         val updatedCareer = hiredCharacter.career.copy(
             currentJob = hiredJob,
             yearsAtCurrentJob = 0,
@@ -338,14 +341,15 @@ class CareerEngine @Inject constructor(
             companyName = JobLadder.randomCompanyName(seed),
             performance = 50f,
             stress = 28f,
-            bossRelationship = Random.nextInt(0, 25),
+            bossRelationship = activeRng.nextInt(0, 25),
             colleagueRelationships = JobLadder.defaultColleagues(seed),
             workplaceRoster = roster,
             officeWorkActionDoneThisYear = false,
             kissUpDoneThisYear = false,
             askPromotionDoneThisYear = false
         )
-        return hiredCharacter.copy(career = updatedCareer) to CareerResult.Hired(hiredJob)
+        val updatedChar = hiredCharacter.copy(career = updatedCareer)
+        return (if (rng == null) GameRandom.stamp(updatedChar, activeRng) else updatedChar) to CareerResult.Hired(hiredJob)
     }
 
     /**
@@ -423,10 +427,15 @@ class CareerEngine @Inject constructor(
     /**
      * Concludes the interview and hires the candidate if successful.
      */
-    fun hireFromInterview(character: Character, session: JobInterviewSession): Pair<Character, CareerResult> {
+    fun hireFromInterview(
+        character: Character,
+        session: JobInterviewSession,
+        rng: GameRandom? = null
+    ): Pair<Character, CareerResult> {
         if (!session.isHired) {
             return character to CareerResult.Rejected
         }
+        val activeRng = rng ?: GameRandom.forCharacter(character)
         val (baseJobId, sponsorCountry) = parseSponsoredJobId(session.jobId)
         val jobTemplate = JobPool.findById(baseJobId) ?: return character to CareerResult.Rejected
 
@@ -453,9 +462,9 @@ class CareerEngine @Inject constructor(
             isMilitary = jobTemplate.isMilitary,
             requiresDrivingLicense = jobTemplate.requiresDrivingLicense
         )
-        val pendingDeployment = hiredJob.isMilitary && Random.nextFloat() < DEPLOYMENT_CHANCE
+        val pendingDeployment = hiredJob.isMilitary && activeRng.nextFloat() < DEPLOYMENT_CHANCE
         val seed = hiredCharacter.name.hashCode() xor hiredJob.id.hashCode()
-        val roster = generateWorkplaceRoster(workCountry, seed)
+        val roster = generateWorkplaceRoster(workCountry, seed, activeRng)
         val updatedCareer = hiredCharacter.career.copy(
             currentJob = hiredJob,
             yearsAtCurrentJob = 0,
@@ -464,14 +473,15 @@ class CareerEngine @Inject constructor(
             companyName = session.companyName,
             performance = 55f,
             stress = 25f,
-            bossRelationship = Random.nextInt(5, 30),
+            bossRelationship = activeRng.nextInt(5, 30),
             colleagueRelationships = JobLadder.defaultColleagues(seed),
             workplaceRoster = roster,
             officeWorkActionDoneThisYear = false,
             kissUpDoneThisYear = false,
             askPromotionDoneThisYear = false
         )
-        return hiredCharacter.copy(career = updatedCareer) to CareerResult.Hired(hiredJob)
+        val updatedChar = hiredCharacter.copy(career = updatedCareer)
+        return (if (rng == null) GameRandom.stamp(updatedChar, activeRng) else updatedChar) to CareerResult.Hired(hiredJob)
     }
 
     fun sponsoredJobId(jobId: String, countryCode: String): String = "$jobId@$countryCode"
@@ -490,12 +500,17 @@ class CareerEngine @Inject constructor(
      * Military jobs may deploy ([DEPLOYMENT_CHANCE]): double hazard pay and set [CareerState.isDeployed].
      * [CareerState.pendingDeployment] schedules the next year's deployment for UI warning before Age Up.
      */
-    fun workYear(character: Character, effort: WorkEffort): Character {
+    fun workYear(
+        character: Character,
+        effort: WorkEffort,
+        rng: GameRandom? = null
+    ): Character {
+        val activeRng = rng ?: GameRandom.forCharacter(character)
         var working = ensureWorkplaceInitialized(character)
         val job = working.career.currentJob ?: return working
 
-        val performanceDelta = EffortResolver.workYearPerformanceDelta(effort) + workPerformanceModifier(working)
-        val happinessDelta = EffortResolver.workYearHappinessDelta(effort)
+        val performanceDelta = EffortResolver.workYearPerformanceDelta(effort, activeRng) + workPerformanceModifier(working)
+        val happinessDelta = EffortResolver.workYearHappinessDelta(effort, activeRng)
 
         val deployed = job.isMilitary && working.career.pendingDeployment
         val annualPay = calculateAnnualSalary(job)
@@ -516,7 +531,7 @@ class CareerEngine @Inject constructor(
             WorkEffort.GRIND -> 10f
         }
         val updatedJob = job.copy(performanceScore = newPerformance.roundToInt())
-        val pendingNext = job.isMilitary && Random.nextFloat() < DEPLOYMENT_CHANCE
+        val pendingNext = job.isMilitary && activeRng.nextFloat() < DEPLOYMENT_CHANCE
         var happinessDeltaTotal = happinessDelta
         val transitStress = needsPublicTransitCommute(working, job)
         if (transitStress) {
@@ -620,7 +635,7 @@ class CareerEngine @Inject constructor(
                 )
             )
         }
-        return updated
+        return if (rng == null) GameRandom.stamp(updated, activeRng) else updated
     }
 
     fun setPlannedWorkEffort(character: Character, effort: WorkEffort): Character {
@@ -662,7 +677,11 @@ class CareerEngine @Inject constructor(
      * Earns extra cash from a side gig; applies happiness/health burnout.
      * One hustle per in-game year; blocked when incarcerated, retired, or awaiting trial.
      */
-    fun executeSideHustle(character: Character, hustleType: HustleType): SideHustleResult {
+    fun executeSideHustle(
+        character: Character,
+        hustleType: HustleType,
+        rng: GameRandom? = null
+    ): SideHustleResult {
         if (!canAttemptSideHustle(character)) {
             return SideHustleResult.Failed(SideHustleFailure.INELIGIBLE)
         }
@@ -676,8 +695,9 @@ class CareerEngine @Inject constructor(
         val spec = JobPool.getSideHustleSpec(hustleType) ?: return SideHustleResult.Failed(
             SideHustleFailure.PREREQUISITES_NOT_MET
         )
-        val payout = calculateSideHustlePayout(character, spec)
-        val (happinessPenalty, healthPenalty) = calculateSideHustleBurnout(character)
+        val activeRng = rng ?: GameRandom.forCharacter(character)
+        val payout = calculateSideHustlePayout(character, spec, activeRng)
+        val (happinessPenalty, healthPenalty) = calculateSideHustleBurnout(character, activeRng)
         val energyCost = sideHustleEnergyCost(hustleType)
         val newEnergy = (character.career.energyLevel - energyCost).coerceIn(0, 100)
         val lowEnergyExtra = if (newEnergy < 40) 2 else 0
@@ -697,7 +717,10 @@ class CareerEngine @Inject constructor(
                 "Side hustle (${hustleLabel(hustleType)}): earned ${formatMoney(payout, character.countryCode)}."
             )
         )
-        return SideHustleResult.Success(updated, payout)
+        return SideHustleResult.Success(
+            if (rng == null) GameRandom.stamp(updated, activeRng) else updated,
+            payout
+        )
     }
 
     fun canAttemptSideHustle(character: Character): Boolean =
@@ -713,37 +736,46 @@ class CareerEngine @Inject constructor(
             JobPool.meetsSideHustlePrerequisites(character, hustleType)
 
     /** Event-choice variant of work effort — performance/happiness only, no salary or tenure tick. */
-    fun applyWorkEffort(character: Character, effort: WorkEffort): Character {
+    fun applyWorkEffort(
+        character: Character,
+        effort: WorkEffort,
+        rng: GameRandom? = null
+    ): Character {
         val job = character.career.currentJob ?: return character
+        val activeRng = rng ?: GameRandom.forCharacter(character)
 
-        val performanceDelta = EffortResolver.workEventPerformanceDelta(effort) + workPerformanceModifier(character)
-        val happinessDelta = EffortResolver.workEventHappinessDelta(effort)
+        val performanceDelta = EffortResolver.workEventPerformanceDelta(effort, activeRng) + workPerformanceModifier(character)
+        val happinessDelta = EffortResolver.workEventHappinessDelta(effort, activeRng)
         val withPerf = withPerformance(character, character.career.performance + performanceDelta)
         val updatedStats = withPerf.stats.copy(
             happiness = clampStat(withPerf.stats.happiness + happinessDelta)
         )
 
-        return applyWorkStress(
+        val updated = applyWorkStress(
             withPerf.copy(
                 stats = updatedStats,
                 career = withPerf.career.copy(workEffortThisYear = effort)
             ),
             effort
         )
+        return if (rng == null) GameRandom.stamp(updated, activeRng) else updated
     }
 
     /**
      * Promotion when performance ≥ 90 and boss standing is positive (or legacy interval path).
      * Bumps ladder title, level, and salary.
      */
-    fun evaluatePromotion(character: Character): Pair<Character, Boolean> {
+    fun evaluatePromotion(
+        character: Character,
+        rng: GameRandom? = null
+    ): Pair<Character, Boolean> {
         val job = character.career.currentJob ?: return character to false
         val maxLevel = JobLadder.maxLevel(job.id)
         if (job.level >= maxLevel) return character to false
 
         val perf = maxOf(character.career.performance, job.performanceScore.toFloat())
         val hasMentorAdvocate = character.career.workplaceRoster.any { it.isMentor && it.relationshipLevel >= 60 }
-        val effectivePromoThreshold = if (hasMentorAdvocate) 80f else PROMOTION_OPPORTUNITY_PERFORMANCE
+        val effectivePromoThreshold = effectivePromotionThreshold(character, hasMentorAdvocate)
         val strongCase = perf >= effectivePromoThreshold &&
             character.career.bossRelationship > 0 &&
             character.career.yearsAtCurrentJob >= 1
@@ -752,7 +784,18 @@ class CareerEngine @Inject constructor(
             perf >= PROMOTION_THRESHOLD.toFloat()
         if (!strongCase && !legacyInterval) return character to false
 
-        return promoteJob(character, resetPerformance = strongCase) to true
+        val activeRng = rng ?: GameRandom.forCharacter(character)
+        val promoted = promoteJob(character, resetPerformance = strongCase, rng = activeRng)
+        return (if (rng == null) GameRandom.stamp(promoted, activeRng) else promoted) to true
+    }
+
+    private fun effectivePromotionThreshold(
+        character: Character,
+        hasMentorAdvocate: Boolean
+    ): Float {
+        val base = if (hasMentorAdvocate) 80f else PROMOTION_OPPORTUNITY_PERFORMANCE
+        val traitShiftPts = TraitEngine.modifiersFor(character).promotionOddsDelta * 100f
+        return (base - traitShiftPts).coerceIn(65f, 95f)
     }
 
     /**
@@ -780,7 +823,7 @@ class CareerEngine @Inject constructor(
         val maxLevel = JobLadder.maxLevel(job.id)
         val isAtTop = job.level >= maxLevel
         val hasMentor = character.career.workplaceRoster.any { it.isMentor && it.relationshipLevel >= 60 }
-        val threshold = if (hasMentor) 80 else PROMOTION_OPPORTUNITY_PERFORMANCE.toInt()
+        val threshold = effectivePromotionThreshold(character, hasMentor).roundToInt()
         val perfNow = maxOf(character.career.performance, job.performanceScore.toFloat()).roundToInt().coerceIn(0, 100)
         val bossNow = character.career.bossRelationship
         val yearsNow = character.career.yearsAtCurrentJob
@@ -943,7 +986,7 @@ class CareerEngine @Inject constructor(
         val nextBoss = clampBoss(candidate.career.bossRelationship + bossDelta)
         val nextYears = candidate.career.yearsAtCurrentJob + 1
         val hasMentor = candidate.career.workplaceRoster.any { it.isMentor && it.relationshipLevel >= 60 }
-        val promoThreshold = if (hasMentor) 80f else PROMOTION_OPPORTUNITY_PERFORMANCE
+        val promoThreshold = effectivePromotionThreshold(candidate, hasMentor)
 
         val rollCount = deltaRange.count().coerceAtLeast(1)
         val wins = deltaRange.count { d ->
@@ -1011,44 +1054,49 @@ class CareerEngine @Inject constructor(
      * Retires a character age 60+ with an active job: clears employment and sets yearly pension
      * to 40–60% of final salary (economy-scaled at retirement).
      */
-    fun retire(character: Character): RetirementResult {
+    fun retire(
+        character: Character,
+        rng: GameRandom? = null
+    ): RetirementResult {
         if (!canRetire(character)) return RetirementResult.Ineligible
 
+        val activeRng = rng ?: GameRandom.forCharacter(character)
         val job = character.career.currentJob!!
-        val pensionRate = Random.nextDouble(PENSION_RATE_MIN, PENSION_RATE_MAX)
+        val pensionRate = activeRng.nextDouble(PENSION_RATE_MIN, PENSION_RATE_MAX)
         val pension = calculatePensionAmount(
             annualSalary = calculateAnnualSalary(job),
             pensionRate = pensionRate
         )
 
-        return RetirementResult.Success(
-            character.copy(
-                career = character.career.copy(
-                    isRetired = true,
-                    pensionAmount = pension,
-                    currentJob = null,
-                    yearsAtCurrentJob = 0,
-                    jobHistory = character.career.jobHistory + job.title,
-                    isDeployed = false,
-                    pendingDeployment = false,
-                    companyName = null,
-                    performance = 50f,
-                    stress = 15f,
-                    bossRelationship = 0,
-                    colleagueRelationships = emptyMap(),
-                    officeWorkActionDoneThisYear = false,
-                    kissUpDoneThisYear = false,
-                    askPromotionDoneThisYear = false,
-                    networkColleagueDoneThisYear = false
-                ),
-                stats = character.stats.copy(
-                    happiness = clampStat(character.stats.happiness + RETIREMENT_HAPPINESS_BONUS)
-                ),
-                eventLog = EventLogCap.prepend(
-                    character.eventLog,
-                    "Retired from ${job.title} with a pension of ${formatMoney(pension, character.countryCode)} per year."
-                )
+        val retired = character.copy(
+            career = character.career.copy(
+                isRetired = true,
+                pensionAmount = pension,
+                currentJob = null,
+                yearsAtCurrentJob = 0,
+                jobHistory = character.career.jobHistory + job.title,
+                isDeployed = false,
+                pendingDeployment = false,
+                companyName = null,
+                performance = 50f,
+                stress = 15f,
+                bossRelationship = 0,
+                colleagueRelationships = emptyMap(),
+                officeWorkActionDoneThisYear = false,
+                kissUpDoneThisYear = false,
+                askPromotionDoneThisYear = false,
+                networkColleagueDoneThisYear = false
+            ),
+            stats = character.stats.copy(
+                happiness = clampStat(character.stats.happiness + RETIREMENT_HAPPINESS_BONUS)
+            ),
+            eventLog = EventLogCap.prepend(
+                character.eventLog,
+                "Retired from ${job.title} with a pension of ${formatMoney(pension, character.countryCode)} per year."
             )
+        )
+        return RetirementResult.Success(
+            if (rng == null) GameRandom.stamp(retired, activeRng) else retired
         )
     }
 
@@ -1086,13 +1134,17 @@ class CareerEngine @Inject constructor(
     }
 
     /** One-time system event after [evaluateFiring]. */
-    fun buildFiringEvent(character: Character, formerTitle: String): LifeEvent {
+    fun buildFiringEvent(
+        character: Character,
+        formerTitle: String,
+        rng: GameRandom = GameRandom.unseeded()
+    ): LifeEvent {
         return LifeEvent(
             id = FIRING_EVENT_ID,
             minAge = character.age,
             maxAge = character.age,
             text = "Your employer lets you go from your role as $formerTitle due to poor performance. " +
-                "On the way out they muttered: \"${insultCatalog.nextInsult()}\" " +
+                "On the way out they muttered: \"${insultCatalog.nextInsult(rng.asKotlinRandom())}\" " +
                 "It is a tough day, but you can look for something new.",
             choices = listOf(
                 EventChoice(
@@ -1113,20 +1165,26 @@ class CareerEngine @Inject constructor(
     /**
      * Police bulletin or STEM briefing while employed. Independent of office politics.
      */
-    fun buildJobFlavorEvent(character: Character): LifeEvent? {
+    fun buildJobFlavorEvent(
+        character: Character,
+        rng: GameRandom = GameRandom.unseeded()
+    ): LifeEvent? {
         val jobId = character.career.currentJob?.id ?: return null
         if (character.career.isRetired) return null
         return when {
-            isPoliceJob(jobId) && Random.nextFloat() < POLICE_FLAVOR_CHANCE ->
-                buildPoliceBulletinEvent(character)
-            isStemJob(jobId) && Random.nextFloat() < STEM_FLAVOR_CHANCE ->
-                buildStemBriefingEvent(character)
+            isPoliceJob(jobId) && rng.nextFloat() < POLICE_FLAVOR_CHANCE ->
+                buildPoliceBulletinEvent(character, rng)
+            isStemJob(jobId) && rng.nextFloat() < STEM_FLAVOR_CHANCE ->
+                buildStemBriefingEvent(character, rng)
             else -> null
         }
     }
 
-    fun buildPoliceBulletinEvent(character: Character): LifeEvent {
-        val bulletin = wantedCatalog.nextBulletin()
+    fun buildPoliceBulletinEvent(
+        character: Character,
+        rng: GameRandom = GameRandom.unseeded()
+    ): LifeEvent {
+        val bulletin = wantedCatalog.nextBulletin(rng.asKotlinRandom())
         return LifeEvent(
             id = "police_bulletin_${character.age}",
             minAge = character.age,
@@ -1150,8 +1208,11 @@ class CareerEngine @Inject constructor(
         )
     }
 
-    fun buildStemBriefingEvent(character: Character): LifeEvent {
-        val headline = spaceNewsCatalog.nextHeadline()
+    fun buildStemBriefingEvent(
+        character: Character,
+        rng: GameRandom = GameRandom.unseeded()
+    ): LifeEvent {
+        val headline = spaceNewsCatalog.nextHeadline(rng.asKotlinRandom())
         return LifeEvent(
             id = "stem_briefing_${character.age}",
             minAge = character.age,
@@ -1173,11 +1234,14 @@ class CareerEngine @Inject constructor(
         )
     }
 
-    fun buildNewsEvent(character: Character): LifeEvent? {
+    fun buildNewsEvent(
+        character: Character,
+        rng: GameRandom = GameRandom.unseeded()
+    ): LifeEvent? {
         if (character.age < NEWS_MIN_AGE) return null
         if (isPoliceJob(character.career.currentJob?.id)) return null
-        if (Random.nextFloat() > NEWS_CHANCE) return null
-        val bulletin = wantedCatalog.nextBulletin()
+        if (rng.nextFloat() > NEWS_CHANCE) return null
+        val bulletin = wantedCatalog.nextBulletin(rng.asKotlinRandom())
         return LifeEvent(
             id = "wanted_news_${character.age}",
             minAge = character.age,
@@ -1228,7 +1292,10 @@ class CareerEngine @Inject constructor(
     }
 
     /** Random layoff roll while employed and past minimum job age, scaled by macroeconomic climate. */
-    fun shouldTriggerDownsizing(character: Character): Boolean {
+    fun shouldTriggerDownsizing(
+        character: Character,
+        rng: GameRandom = GameRandom.unseeded()
+    ): Boolean {
         if (character.career.currentJob == null) return false
         val climateMultiplier = when (character.economicState.climate) {
             com.maisha.game.data.model.EconomicClimate.BOOM -> 0.4f
@@ -1236,7 +1303,7 @@ class CareerEngine @Inject constructor(
             com.maisha.game.data.model.EconomicClimate.INFLATION_SURGE -> 1.5f
             com.maisha.game.data.model.EconomicClimate.RECESSION -> 2.5f
         }
-        return character.age >= MIN_JOB_AGE && Random.nextFloat() < (DOWNSIZING_CHANCE * climateMultiplier)
+        return character.age >= MIN_JOB_AGE && rng.nextFloat() < (DOWNSIZING_CHANCE * climateMultiplier)
     }
 
     /** Clears job without performance check; applies happiness penalty and logs layoff. */
@@ -1267,10 +1334,15 @@ class CareerEngine @Inject constructor(
     fun requestRaise(character: Character): OfficeActionResult =
         performOfficeAction(character, OfficeAction.REQUEST_RAISE)
 
-    fun performOfficeAction(character: Character, action: OfficeAction): OfficeActionResult {
+    fun performOfficeAction(
+        character: Character,
+        action: OfficeAction,
+        rng: GameRandom? = null
+    ): OfficeActionResult {
         if (!character.alive || character.career.currentJob == null || character.career.isRetired) {
             return OfficeActionResult.Ineligible
         }
+        val activeRng = rng ?: GameRandom.forCharacter(character)
         return when (action) {
             OfficeAction.WORK_HARDER, OfficeAction.SLACK_OFF -> {
                 if (character.career.officeWorkActionDoneThisYear) {
@@ -1362,12 +1434,14 @@ class CareerEngine @Inject constructor(
                         character.copy(
                             career = character.career.copy(askPromotionDoneThisYear = true)
                         ),
-                        resetPerformance = true
+                        resetPerformance = true,
+                        rng = activeRng
                     )
+                    val stamped = if (rng == null) GameRandom.stamp(once, activeRng) else once
                     val message =
-                        "Promotion approved — you're now ${once.career.currentJob?.title}."
+                        "Promotion approved — you're now ${stamped.career.currentJob?.title}."
                     OfficeActionResult.Success(
-                        once.copy(eventLog = EventLogCap.prepend(once.eventLog, message)),
+                        stamped.copy(eventLog = EventLogCap.prepend(stamped.eventLog, message)),
                         message
                     )
                 } else {
@@ -1395,7 +1469,7 @@ class CareerEngine @Inject constructor(
                 val ok = character.career.performance >= 75f &&
                     character.career.bossRelationship >= 15
                 return if (ok) {
-                    val bump = (job.baseSalary * (0.06 + Random.nextDouble(0.0, 0.04)))
+                    val bump = (job.baseSalary * (0.06 + activeRng.nextDouble(0.0, 0.04)))
                         .roundToInt()
                     val updatedJob = job.copy(baseSalary = job.baseSalary + bump)
                     val updated = character.copy(
@@ -1408,10 +1482,11 @@ class CareerEngine @Inject constructor(
                             happiness = clampStat(character.stats.happiness + 6)
                         )
                     )
+                    val stamped = if (rng == null) GameRandom.stamp(updated, activeRng) else updated
                     val message =
                         "Raise approved — +${formatMoney(bump, character.countryCode)} / year."
                     OfficeActionResult.Success(
-                        updated.copy(eventLog = EventLogCap.prepend(updated.eventLog, message)),
+                        stamped.copy(eventLog = EventLogCap.prepend(stamped.eventLog, message)),
                         message
                     )
                 } else {
@@ -1447,7 +1522,7 @@ class CareerEngine @Inject constructor(
                 val colleagues = character.career.colleagueRelationships
                 if (colleagues.isEmpty()) return OfficeActionResult.Ineligible
                 val target = colleagues.minByOrNull { it.value }?.key
-                    ?: colleagues.keys.random()
+                    ?: colleagues.keys.toList().pickRandom(activeRng)
                 val updatedMap = colleagues.toMutableMap()
                 updatedMap[target] = ((updatedMap[target] ?: 30) + 14).coerceIn(-100, 100)
                 val updated = character.copy(
@@ -1461,44 +1536,50 @@ class CareerEngine @Inject constructor(
                         happiness = clampStat(character.stats.happiness + 3)
                     )
                 )
+                val stamped = if (rng == null) GameRandom.stamp(updated, activeRng) else updated
                 val message = "Coffee with $target — your standing with them improved."
                 OfficeActionResult.Success(
-                    updated.copy(eventLog = EventLogCap.prepend(updated.eventLog, message)),
+                    stamped.copy(eventLog = EventLogCap.prepend(stamped.eventLog, message)),
                     message
                 )
             }
         }
     }
 
-    fun generateWorkplaceRoster(countryCode: String, seed: Int = Random.nextInt()): List<WorkplacePerson> {
-        val supervisorGender = if (Random.nextBoolean()) Gender.MALE else Gender.FEMALE
-        val supervisorName = NamePool.randomFullName(supervisorGender, countryCode)
+    fun generateWorkplaceRoster(
+        countryCode: String,
+        seed: Int = 0,
+        rng: GameRandom = GameRandom.unseeded()
+    ): List<WorkplacePerson> {
+        val kotlinRandom = rng.asKotlinRandom()
+        val supervisorGender = if (rng.nextBoolean()) Gender.MALE else Gender.FEMALE
+        val supervisorName = NamePool.randomFullName(supervisorGender, countryCode, kotlinRandom)
         val supervisor = WorkplacePerson(
-            id = UUID.randomUUID().toString(),
+            id = rng.nextUuid(),
             name = supervisorName,
             role = "Supervisor / Manager",
-            relationshipLevel = Random.nextInt(35, 65),
-            competence = Random.nextInt(45, 85),
-            strictness = Random.nextInt(30, 80),
+            relationshipLevel = rng.nextInt(35, 65),
+            competence = rng.nextInt(45, 85),
+            strictness = rng.nextInt(30, 80),
             isSupervisor = true,
-            avatarConfig = AvatarConfig.random()
+            avatarConfig = AvatarConfig.random(kotlinRandom)
         )
 
         val coworkerRoles = listOf("Senior Associate", "Colleague", "Junior Associate", "Operations Specialist")
         val coworkers = coworkerRoles.mapIndexed { index, role ->
-            val gender = if (Random.nextBoolean()) Gender.MALE else Gender.FEMALE
-            val name = NamePool.randomFullName(gender, countryCode)
+            val gender = if (rng.nextBoolean()) Gender.MALE else Gender.FEMALE
+            val name = NamePool.randomFullName(gender, countryCode, kotlinRandom)
             val isRival = index == 0
             val isMentor = index == 1
             WorkplacePerson(
-                id = UUID.randomUUID().toString(),
+                id = rng.nextUuid(),
                 name = name,
                 role = role,
-                relationshipLevel = if (isRival) Random.nextInt(25, 45) else Random.nextInt(40, 70),
-                competence = if (isMentor) Random.nextInt(75, 95) else Random.nextInt(35, 80),
-                strictness = Random.nextInt(20, 60),
+                relationshipLevel = if (isRival) rng.nextInt(25, 45) else rng.nextInt(40, 70),
+                competence = if (isMentor) rng.nextInt(75, 95) else rng.nextInt(35, 80),
+                strictness = rng.nextInt(20, 60),
                 isSupervisor = false,
-                avatarConfig = AvatarConfig.random(),
+                avatarConfig = AvatarConfig.random(kotlinRandom),
                 isRival = isRival,
                 isMentor = isMentor
             )
@@ -1506,19 +1587,25 @@ class CareerEngine @Inject constructor(
         return listOf(supervisor) + coworkers
     }
 
-    fun ensureWorkplaceRoster(character: Character): Character {
+    fun ensureWorkplaceRoster(
+        character: Character,
+        rng: GameRandom? = null
+    ): Character {
         if (character.career.currentJob == null) return character
         if (character.career.workplaceRoster.isNotEmpty()) return character
-        val roster = generateWorkplaceRoster(character.countryCode)
-        return character.copy(
+        val activeRng = rng ?: GameRandom.forCharacter(character)
+        val roster = generateWorkplaceRoster(character.countryCode, rng = activeRng)
+        val updated = character.copy(
             career = character.career.copy(workplaceRoster = roster)
         )
+        return if (rng == null) GameRandom.stamp(updated, activeRng) else updated
     }
 
     fun handleWorkplaceAction(
         character: Character,
         personId: String,
-        action: WorkplaceAction
+        action: WorkplaceAction,
+        rng: GameRandom? = null
     ): Pair<Character, WorkplaceActionResult> {
         val roster = character.career.workplaceRoster
         val personIndex = roster.indexOfFirst { it.id == personId }
@@ -1530,10 +1617,11 @@ class CareerEngine @Inject constructor(
             return character to WorkplaceActionResult.Denied(character, "You already interacted with ${target.name} this year.")
         }
 
+        val activeRng = rng ?: GameRandom.forCharacter(character)
         return when (action) {
             WorkplaceAction.SCHMOOZE -> {
-                val praiseBonus = Random.nextInt(8, 16)
-                val backfire = target.strictness > 75 && Random.nextFloat() < 0.25f
+                val praiseBonus = activeRng.nextInt(8, 16)
+                val backfire = target.strictness > 75 && activeRng.nextFloat() < 0.25f
                 if (backfire) {
                     val updatedTarget = target.copy(
                         relationshipLevel = (target.relationshipLevel - 5).coerceIn(0, 100),
@@ -1547,7 +1635,8 @@ class CareerEngine @Inject constructor(
                             "${target.name} saw through your flattery and seemed annoyed."
                         )
                     )
-                    updated to WorkplaceActionResult.Denied(updated, "${target.name} rolled their eyes at your flattery.")
+                    val stamped = if (rng == null) GameRandom.stamp(updated, activeRng) else updated
+                    stamped to WorkplaceActionResult.Denied(stamped, "${target.name} rolled their eyes at your flattery.")
                 } else {
                     val updatedTarget = target.copy(
                         relationshipLevel = (target.relationshipLevel + praiseBonus).coerceIn(0, 100),
@@ -1564,7 +1653,8 @@ class CareerEngine @Inject constructor(
                             "Complimented ${target.name}'s work and earned their appreciation."
                         )
                     )
-                    updated to WorkplaceActionResult.Success(updated, "You schmoozed with ${target.name} (+${praiseBonus}% bond).")
+                    val stamped = if (rng == null) GameRandom.stamp(updated, activeRng) else updated
+                    stamped to WorkplaceActionResult.Success(stamped, "You schmoozed with ${target.name} (+${praiseBonus}% bond).")
                 }
             }
 
@@ -1575,8 +1665,8 @@ class CareerEngine @Inject constructor(
                 val updatedTarget = target.copy(interactedThisYear = true)
                 val updatedRoster = roster.toMutableList().apply { set(personIndex, updatedTarget) }
                 val chance = ((character.career.performance - 40) / 100f * 0.6f + target.relationshipLevel / 100f * 0.4f).coerceIn(0.1f, 0.85f)
-                if (Random.nextFloat() < chance) {
-                    val raisePct = Random.nextInt(8, 16)
+                if (activeRng.nextFloat() < chance) {
+                    val raisePct = activeRng.nextInt(8, 16)
                     val oldJob = character.career.currentJob!!
                     val newSalary = (oldJob.baseSalary * (1f + raisePct / 100f)).roundToInt()
                     val updatedJob = oldJob.copy(baseSalary = newSalary)
@@ -1588,7 +1678,8 @@ class CareerEngine @Inject constructor(
                             "${target.name} approved a $raisePct% salary raise to ${formatMoney(newSalary, character.countryCode)}!"
                         )
                     )
-                    updated to WorkplaceActionResult.Success(updated, "Raise approved! Salary is now ${formatMoney(newSalary, character.countryCode)}.")
+                    val stamped = if (rng == null) GameRandom.stamp(updated, activeRng) else updated
+                    stamped to WorkplaceActionResult.Success(stamped, "Raise approved! Salary is now ${formatMoney(newSalary, character.countryCode)}.")
                 } else {
                     val updated = character.copy(
                         career = character.career.copy(
@@ -1600,7 +1691,8 @@ class CareerEngine @Inject constructor(
                             "${target.name} denied your request for a raise, citing company budget."
                         )
                     )
-                    updated to WorkplaceActionResult.Denied(updated, "${target.name} denied your raise request.")
+                    val stamped = if (rng == null) GameRandom.stamp(updated, activeRng) else updated
+                    stamped to WorkplaceActionResult.Denied(stamped, "${target.name} denied your raise request.")
                 }
             }
 
@@ -1647,8 +1739,8 @@ class CareerEngine @Inject constructor(
             }
 
             WorkplaceAction.COLLABORATE -> {
-                val relBonus = Random.nextInt(10, 18)
-                val perfBonus = Random.nextInt(6, 12).toFloat()
+                val relBonus = activeRng.nextInt(10, 18)
+                val perfBonus = activeRng.nextInt(6, 12).toFloat()
                 val updatedTarget = target.copy(
                     relationshipLevel = (target.relationshipLevel + relBonus).coerceIn(0, 100),
                     interactedThisYear = true
@@ -1666,11 +1758,12 @@ class CareerEngine @Inject constructor(
                         "Collaborated on a project with ${target.name} with great teamwork."
                     )
                 )
-                updated to WorkplaceActionResult.Success(updated, "Great collaboration with ${target.name} (+Performance, +Bond).")
+                val stamped = if (rng == null) GameRandom.stamp(updated, activeRng) else updated
+                stamped to WorkplaceActionResult.Success(stamped, "Great collaboration with ${target.name} (+Performance, +Bond).")
             }
 
             WorkplaceAction.PRANK -> {
-                val prankSucceeded = target.strictness < 60 && Random.nextFloat() < 0.70f
+                val prankSucceeded = target.strictness < 60 && activeRng.nextFloat() < 0.70f
                 if (prankSucceeded) {
                     val updatedTarget = target.copy(interactedThisYear = true)
                     val updatedRoster = roster.toMutableList().apply { set(personIndex, updatedTarget) }
@@ -1682,7 +1775,8 @@ class CareerEngine @Inject constructor(
                             "Pulled a hilarious office prank on ${target.name} and the whole team cracked up."
                         )
                     )
-                    updated to WorkplaceActionResult.Success(updated, "The prank on ${target.name} was a hilarious hit!")
+                    val stamped = if (rng == null) GameRandom.stamp(updated, activeRng) else updated
+                    stamped to WorkplaceActionResult.Success(stamped, "The prank on ${target.name} was a hilarious hit!")
                 } else {
                     val updatedTarget = target.copy(
                         relationshipLevel = (target.relationshipLevel - 20).coerceIn(0, 100),
@@ -1700,7 +1794,8 @@ class CareerEngine @Inject constructor(
                             "${target.name} was deeply offended by your prank and filed a complaint!"
                         )
                     )
-                    updated to WorkplaceActionResult.Denied(updated, "${target.name} took offense and reported you.")
+                    val stamped = if (rng == null) GameRandom.stamp(updated, activeRng) else updated
+                    stamped to WorkplaceActionResult.Denied(stamped, "${target.name} took offense and reported you.")
                 }
             }
 
@@ -1750,7 +1845,7 @@ class CareerEngine @Inject constructor(
                 if (character.hasSpouse()) {
                     return character to WorkplaceActionResult.Denied(character, "You are already in a relationship!")
                 }
-                val accepted = target.relationshipLevel >= 50 && character.stats.looks >= 35 && Random.nextFloat() < 0.75f
+                val accepted = target.relationshipLevel >= 50 && character.stats.looks >= 35 && activeRng.nextFloat() < 0.75f
                 val updatedTarget = target.copy(
                     relationshipLevel = if (accepted) (target.relationshipLevel + 15).coerceIn(0, 100) else (target.relationshipLevel - 10).coerceIn(0, 100),
                     interactedThisYear = true
@@ -1758,17 +1853,18 @@ class CareerEngine @Inject constructor(
                 val updatedRoster = roster.toMutableList().apply { set(personIndex, updatedTarget) }
                 if (accepted) {
                     val partner = Person(
-                        id = UUID.randomUUID().toString(),
+                        id = activeRng.nextUuid(),
                         name = target.name,
                         relation = RelationType.SPOUSE,
-                        gender = if (Random.nextBoolean()) Gender.MALE else Gender.FEMALE,
-                        age = (character.age + Random.nextInt(-3, 4)).coerceAtLeast(18),
+                        gender = if (activeRng.nextBoolean()) Gender.MALE else Gender.FEMALE,
+                        age = (character.age + activeRng.nextInt(-3, 4)).coerceAtLeast(18),
                         relationshipLevel = updatedTarget.relationshipLevel,
                         occupation = target.role,
                         avatarConfig = target.avatarConfig,
                         countryCode = character.countryCode,
                         isMarried = false,
-                        stage = RelationshipStage.CASUAL
+                        stage = RelationshipStage.CASUAL,
+                        traits = TraitEngine.rollNpcTraits(activeRng)
                     )
                     val updated = character.copy(
                         family = character.family + partner,
@@ -1779,7 +1875,8 @@ class CareerEngine @Inject constructor(
                             "Sparked an office romance with coworker ${target.name}!"
                         )
                     )
-                    updated to WorkplaceActionResult.Success(updated, "${target.name} said YES! You are now dating.")
+                    val stamped = if (rng == null) GameRandom.stamp(updated, activeRng) else updated
+                    stamped to WorkplaceActionResult.Success(stamped, "${target.name} said YES! You are now dating.")
                 } else {
                     val updated = character.copy(
                         career = character.career.copy(
@@ -1791,7 +1888,8 @@ class CareerEngine @Inject constructor(
                             "${target.name} gently declined your advances to keep things professional."
                         )
                     )
-                    updated to WorkplaceActionResult.Denied(updated, "${target.name} prefers to stay professional.")
+                    val stamped = if (rng == null) GameRandom.stamp(updated, activeRng) else updated
+                    stamped to WorkplaceActionResult.Denied(stamped, "${target.name} prefers to stay professional.")
                 }
             }
 
@@ -1848,7 +1946,7 @@ class CareerEngine @Inject constructor(
 
             WorkplaceAction.PITCH_PROJECT -> {
                 val pitchChance = ((character.stats.smarts * 0.4f + character.career.performance * 0.4f + target.relationshipLevel * 0.2f) / 100f).coerceIn(0.15f, 0.85f)
-                val pitchSucceeded = Random.nextFloat() < pitchChance
+                val pitchSucceeded = activeRng.nextFloat() < pitchChance
                 if (pitchSucceeded) {
                     val updatedTarget = target.copy(
                         relationshipLevel = (target.relationshipLevel + 15).coerceIn(0, 100),
@@ -1867,7 +1965,8 @@ class CareerEngine @Inject constructor(
                             "Your project pitch to ${target.name} was approved! Leadership took notice of your initiative."
                         )
                     )
-                    updated to WorkplaceActionResult.Success(updated, "Project pitch greenlit by ${target.name}! (+Performance, +Standing).")
+                    val stamped = if (rng == null) GameRandom.stamp(updated, activeRng) else updated
+                    stamped to WorkplaceActionResult.Success(stamped, "Project pitch greenlit by ${target.name}! (+Performance, +Standing).")
                 } else {
                     val updatedTarget = target.copy(
                         relationshipLevel = (target.relationshipLevel - 5).coerceIn(0, 100),
@@ -1884,20 +1983,25 @@ class CareerEngine @Inject constructor(
                             "${target.name} critiqued your project proposal and turned it down."
                         )
                     )
-                    updated to WorkplaceActionResult.Denied(updated, "${target.name} rejected your project pitch.")
+                    val stamped = if (rng == null) GameRandom.stamp(updated, activeRng) else updated
+                    stamped to WorkplaceActionResult.Denied(stamped, "${target.name} rejected your project pitch.")
                 }
             }
         }
     }
 
     /** Completes a critical work milestone to help lift a Performance Improvement Plan (PIP). */
-    fun workPipDeliverable(character: Character): Pair<Character, WorkplaceActionResult> {
+    fun workPipDeliverable(
+        character: Character,
+        rng: GameRandom? = null
+    ): Pair<Character, WorkplaceActionResult> {
         val job = character.career.currentJob ?: return character to WorkplaceActionResult.Ineligible
         if (!character.career.onPip) return character to WorkplaceActionResult.Ineligible
         if (character.career.pipDeliverableCompletedThisYear) {
             return character to WorkplaceActionResult.Denied(character, "You already submitted your PIP milestone this year.")
         }
-        val perfGain = Random.nextInt(14, 20).toFloat()
+        val activeRng = rng ?: GameRandom.forCharacter(character)
+        val perfGain = activeRng.nextInt(14, 20).toFloat()
         val stressGain = 12f
         val updated = character.copy(
             career = character.career.copy(
@@ -1913,18 +2017,23 @@ class CareerEngine @Inject constructor(
                 "Worked late nights to finish your critical PIP deliverable on time (+${perfGain.roundToInt()}% performance)."
             )
         )
-        return updated to WorkplaceActionResult.Success(updated, "PIP milestone submitted! Your job is much safer.")
+        val stamped = if (rng == null) GameRandom.stamp(updated, activeRng) else updated
+        return stamped to WorkplaceActionResult.Success(stamped, "PIP milestone submitted! Your job is much safer.")
     }
 
     /** Appeals an unfair PIP evaluation to Human Resources. */
-    fun rebutPipWithHR(character: Character): Pair<Character, WorkplaceActionResult> {
+    fun rebutPipWithHR(
+        character: Character,
+        rng: GameRandom? = null
+    ): Pair<Character, WorkplaceActionResult> {
         val job = character.career.currentJob ?: return character to WorkplaceActionResult.Ineligible
         if (!character.career.onPip) return character to WorkplaceActionResult.Ineligible
         if (character.career.pipAppealedThisYear) {
             return character to WorkplaceActionResult.Denied(character, "You have already appealed to HR this year.")
         }
+        val activeRng = rng ?: GameRandom.forCharacter(character)
         val appealChance = ((character.stats.smarts * 0.6f + (character.career.bossRelationship + 100) * 0.2f) / 100f).coerceIn(0.15f, 0.75f)
-        val appealWon = Random.nextFloat() < appealChance
+        val appealWon = activeRng.nextFloat() < appealChance
         return if (appealWon) {
             val updated = character.copy(
                 career = character.career.copy(
@@ -1940,7 +2049,8 @@ class CareerEngine @Inject constructor(
                     "HR reviewed your evidence, found the evaluation unwarranted, and cancelled your PIP!"
                 )
             )
-            updated to WorkplaceActionResult.Success(updated, "HR appeal upheld! Your PIP was overturned.")
+            val stamped = if (rng == null) GameRandom.stamp(updated, activeRng) else updated
+            stamped to WorkplaceActionResult.Success(stamped, "HR appeal upheld! Your PIP was overturned.")
         } else {
             val updated = character.copy(
                 career = character.career.copy(
@@ -1956,7 +2066,8 @@ class CareerEngine @Inject constructor(
                     "HR backed your manager's assessment. Your appeal was dismissed."
                 )
             )
-            updated to WorkplaceActionResult.Denied(updated, "HR dismissed your appeal. Tension with management worsened.")
+            val stamped = if (rng == null) GameRandom.stamp(updated, activeRng) else updated
+            stamped to WorkplaceActionResult.Denied(stamped, "HR dismissed your appeal. Tension with management worsened.")
         }
     }
 
@@ -1981,23 +2092,26 @@ class CareerEngine @Inject constructor(
     /**
      * Random office-politics dilemma while employed (~18% / year after firing/promotion checks).
      */
-    fun buildOfficePoliticsEvent(character: Character): LifeEvent? {
+    fun buildOfficePoliticsEvent(
+        character: Character,
+        rng: GameRandom = GameRandom.unseeded()
+    ): LifeEvent? {
         if (character.career.currentJob == null || character.career.isRetired) return null
         val perf = maxOf(
             character.career.performance,
             character.career.currentJob!!.performanceScore.toFloat()
         )
         // Low performance + cold boss → PIP is more likely than random drama.
-        if (perf < 45f && character.career.bossRelationship < 5 && Random.nextFloat() < 0.55f) {
+        if (perf < 45f && character.career.bossRelationship < 5 && rng.nextFloat() < 0.55f) {
             return buildPipEvent(character)
         }
-        if (Random.nextFloat() > OFFICE_POLITICS_CHANCE) return null
-        val roll = Random.nextFloat()
+        if (rng.nextFloat() > OFFICE_POLITICS_CHANCE) return null
+        val roll = rng.nextFloat()
         return when {
             roll < 0.25f -> buildPassedOverEvent(character)
-            roll < 0.50f -> buildOfficeRomanceEvent(character)
+            roll < 0.50f -> buildOfficeRomanceEvent(character, rng)
             roll < 0.72f -> buildCorporateCrimeEvent(character)
-            roll < 0.88f -> buildCreditStealEvent(character)
+            roll < 0.88f -> buildCreditStealEvent(character, rng)
             else -> buildPipEvent(character)
         }
     }
@@ -2167,8 +2281,11 @@ class CareerEngine @Inject constructor(
         )
     }
 
-    private fun buildOfficeRomanceEvent(character: Character): LifeEvent {
-        val crush = character.career.colleagueRelationships.keys.randomOrNull() ?: "a coworker"
+    private fun buildOfficeRomanceEvent(
+        character: Character,
+        rng: GameRandom
+    ): LifeEvent {
+        val crush = character.career.colleagueRelationships.keys.pickRandomOrNull(rng) ?: "a coworker"
         return LifeEvent(
             id = "office_romance_${character.age}",
             minAge = character.age,
@@ -2247,10 +2364,13 @@ class CareerEngine @Inject constructor(
         )
     }
 
-    private fun buildCreditStealEvent(character: Character): LifeEvent {
+    private fun buildCreditStealEvent(
+        character: Character,
+        rng: GameRandom
+    ): LifeEvent {
         val rival = character.career.colleagueRelationships
             .minByOrNull { it.value }?.key
-            ?: character.career.colleagueRelationships.keys.randomOrNull()
+            ?: character.career.colleagueRelationships.keys.pickRandomOrNull(rng)
             ?: "a coworker"
         return LifeEvent(
             id = "office_credit_steal_${character.age}",
@@ -2276,10 +2396,14 @@ class CareerEngine @Inject constructor(
         )
     }
 
-    private fun promoteJob(character: Character, resetPerformance: Boolean): Character {
+    private fun promoteJob(
+        character: Character,
+        resetPerformance: Boolean,
+        rng: GameRandom = GameRandom.unseeded()
+    ): Character {
         val job = character.career.currentJob ?: return character
         val newLevel = (job.level + 1).coerceAtMost(JobLadder.maxLevel(job.id))
-        val salaryBump = 1.15 + Random.nextDouble(0.0, 0.08)
+        val salaryBump = 1.15 + rng.nextDouble(0.0, 0.08)
         val newTitle = JobLadder.titleFor(job.id, newLevel, job.title)
         val perf = if (resetPerformance) 58f else character.career.performance
         val promotedJob = job.copy(
@@ -2413,8 +2537,10 @@ class CareerEngine @Inject constructor(
             com.maisha.game.data.model.CommunityStandingTier.NOTORIOUS_PARIAH -> -0.15f
             com.maisha.game.data.model.CommunityStandingTier.RESPECTABLE -> 0f
         }
+        val traitHireDelta = TraitEngine.modifiersFor(character).hireChanceDelta
+        val passionHireBonus = character.education.passion().careerHireBonus()
         val base = 0.35f
-        return (base + smartsFactor + gpaFactor + looksFactor + healthFactor - recordPenalty - cultureShockPenalty + standingModifier)
+        return (base + smartsFactor + gpaFactor + looksFactor + healthFactor - recordPenalty - cultureShockPenalty + standingModifier + traitHireDelta + passionHireBonus)
             .coerceIn(0.1f, 0.95f)
     }
 
@@ -2486,16 +2612,17 @@ class CareerEngine @Inject constructor(
 
     private fun calculateSideHustlePayout(
         character: Character,
-        spec: JobPool.SideHustleSpec
+        spec: JobPool.SideHustleSpec,
+        rng: GameRandom
     ): Int {
         val smartsFactor = 0.75f + (character.stats.smarts / 100f) * 0.5f
-        val raw = Random.nextInt(spec.basePayoutMin, spec.basePayoutMax + 1)
+        val raw = rng.nextInt(spec.basePayoutMin, spec.basePayoutMax + 1)
         return EconomyScaler.scaleAmount((raw * smartsFactor).roundToInt(), character.countryCode)
     }
 
-    private fun calculateSideHustleBurnout(character: Character): Pair<Int, Int> {
-        var happinessPenalty = Random.nextInt(SIDE_HUSTLE_HAPPINESS_MIN, SIDE_HUSTLE_HAPPINESS_MAX + 1)
-        var healthPenalty = Random.nextInt(SIDE_HUSTLE_HEALTH_MIN, SIDE_HUSTLE_HEALTH_MAX + 1)
+    private fun calculateSideHustleBurnout(character: Character, rng: GameRandom): Pair<Int, Int> {
+        var happinessPenalty = rng.nextInt(SIDE_HUSTLE_HAPPINESS_MIN, SIDE_HUSTLE_HAPPINESS_MAX + 1)
+        var healthPenalty = rng.nextInt(SIDE_HUSTLE_HEALTH_MIN, SIDE_HUSTLE_HEALTH_MAX + 1)
         if (character.career.workEffortThisYear == WorkEffort.GRIND) {
             happinessPenalty = (happinessPenalty * SIDE_HUSTLE_BURNOUT_MULTIPLIER).roundToInt()
             healthPenalty = (healthPenalty * SIDE_HUSTLE_BURNOUT_MULTIPLIER).roundToInt()
@@ -2602,7 +2729,10 @@ class CareerEngine @Inject constructor(
         )
     }
 
-    fun practiceCareerTrack(character: Character): CareerTrackPracticeResult {
+    fun practiceCareerTrack(
+        character: Character,
+        rng: GameRandom? = null
+    ): CareerTrackPracticeResult {
         val track = character.career.careerTrack
         if (track == CareerTrack.NONE || !character.alive) {
             return CareerTrackPracticeResult.Ineligible
@@ -2610,12 +2740,13 @@ class CareerEngine @Inject constructor(
         if (character.career.trackLevel >= MAX_TRACK_LEVEL) {
             return CareerTrackPracticeResult.MaxLevel
         }
+        val activeRng = rng ?: GameRandom.forCharacter(character)
         val talentBoost = when (track) {
             CareerTrack.PRO_SPORTS -> character.career.athleticism / 18
             CareerTrack.ENTERTAINMENT -> character.career.musicalTalent / 18
             else -> 0
         }
-        val progressGain = TRACK_PRACTICE_GAIN + talentBoost + Random.nextInt(0, 6)
+        val progressGain = TRACK_PRACTICE_GAIN + talentBoost + activeRng.nextInt(0, 6)
         val happinessDelta = when (track) {
             CareerTrack.PRO_SPORTS -> -2
             CareerTrack.MEDICAL, CareerTrack.LEGAL, CareerTrack.SOFTWARE -> -2
@@ -2663,7 +2794,9 @@ class CareerEngine @Inject constructor(
                 fameIdleYears = 0
             )
         )
-        return CareerTrackPracticeResult.Success(updated)
+        return CareerTrackPracticeResult.Success(
+            if (rng == null) GameRandom.stamp(updated, activeRng) else updated
+        )
     }
 
     fun tickCareerTrackYear(character: Character): Character {
@@ -2734,7 +2867,11 @@ class CareerEngine @Inject constructor(
         }
     }
 
-    fun takeLicenseExam(character: Character, license: CareerLicense): LicenseExamResult {
+    fun takeLicenseExam(
+        character: Character,
+        license: CareerLicense,
+        rng: GameRandom? = null
+    ): LicenseExamResult {
         if (license in character.career.acquiredLicenses) return LicenseExamResult.AlreadyLicensed
         if (character.career.licenseExamAttemptedThisYear) return LicenseExamResult.AlreadyAttempted
         if (!canSitLicenseExam(character, license)) return LicenseExamResult.Ineligible
@@ -2742,10 +2879,11 @@ class CareerEngine @Inject constructor(
         val fee = licenseExamFee(character, license)
         if (character.stats.money < fee) return LicenseExamResult.InsufficientFunds
 
+        val activeRng = rng ?: GameRandom.forCharacter(character)
         val title = licenseLabel(license)
         val passOdds = (0.40f + (character.stats.smarts / 100f) * 0.45f + (character.career.performance / 100f) * 0.10f)
             .coerceIn(0.35f, 0.94f)
-        val passed = Random.nextFloat() < passOdds
+        val passed = activeRng.nextFloat() < passOdds
 
         return if (passed) {
             val newLicenses = character.career.acquiredLicenses + license
@@ -2767,7 +2905,11 @@ class CareerEngine @Inject constructor(
                 ),
                 eventLog = EventLogCap.prepend(character.eventLog, msg)
             )
-            LicenseExamResult.Passed(updated, license, msg)
+            LicenseExamResult.Passed(
+                if (rng == null) GameRandom.stamp(updated, activeRng) else updated,
+                license,
+                msg
+            )
         } else {
             val msg = "Did not pass the $title board this attempt. Review materials and re-sit next year."
             val updated = character.copy(
@@ -2781,7 +2923,11 @@ class CareerEngine @Inject constructor(
                 ),
                 eventLog = EventLogCap.prepend(character.eventLog, msg)
             )
-            LicenseExamResult.Failed(updated, license, msg)
+            LicenseExamResult.Failed(
+                if (rng == null) GameRandom.stamp(updated, activeRng) else updated,
+                license,
+                msg
+            )
         }
     }
 
@@ -2794,7 +2940,11 @@ class CareerEngine @Inject constructor(
     }
 
     /** Yearly fame income, passive talent from lifestyle/clubs, idle decay, and social spikes. */
-    fun tickFameAndTalentYear(character: Character): Character {
+    fun tickFameAndTalentYear(
+        character: Character,
+        rng: GameRandom? = null
+    ): Character {
+        val activeRng = rng ?: GameRandom.forCharacter(character)
         var updated = character
         var athleticism = updated.career.athleticism
         var musical = updated.career.musicalTalent
@@ -2864,7 +3014,7 @@ class CareerEngine @Inject constructor(
         }
 
         val followerSpike = if (fame >= 40 && updated.socialMedia.hasAccount) {
-            (fame * 40 + Random.nextInt(0, 800)).coerceAtLeast(100)
+            (fame * 40 + activeRng.nextInt(0, 800)).coerceAtLeast(100)
         } else {
             0
         }
@@ -2879,7 +3029,7 @@ class CareerEngine @Inject constructor(
             log = EventLogCap.prepend(log, "Fame buzz added $followerSpike social followers.")
         }
 
-        return updated.copy(
+        val resultChar = updated.copy(
             stats = updated.stats.copy(money = money),
             career = updated.career.copy(
                 athleticism = athleticism,
@@ -2894,13 +3044,19 @@ class CareerEngine @Inject constructor(
             socialMedia = social,
             eventLog = log
         )
+        return if (rng == null) GameRandom.stamp(resultChar, activeRng) else resultChar
     }
 
-    fun trainTalent(character: Character, training: TalentTraining): TalentTrainingResult {
+    fun trainTalent(
+        character: Character,
+        training: TalentTraining,
+        rng: GameRandom? = null
+    ): TalentTrainingResult {
         if (!character.alive || character.criminalRecord.currentlyIncarcerated) {
             return TalentTrainingResult.Ineligible
         }
         if (character.age < MIN_TALENT_TRAINING_AGE) return TalentTrainingResult.Ineligible
+        val activeRng = rng ?: GameRandom.forCharacter(character)
         return when (training) {
             TalentTraining.GYM_SESSION, TalentTraining.SPORTS_DRILL -> {
                 if (character.career.gymTrainedThisYear) return TalentTrainingResult.AlreadyDone
@@ -2914,7 +3070,7 @@ class CareerEngine @Inject constructor(
                     0
                 }
                 val injury = training == TalentTraining.SPORTS_DRILL &&
-                    (character.stats.health < 40 || Random.nextFloat() < 0.12f)
+                    (character.stats.health < 40 || activeRng.nextFloat() < 0.12f)
                 val healthDelta = when {
                     injury -> -6
                     training == TalentTraining.SPORTS_DRILL -> 1
@@ -2948,7 +3104,7 @@ class CareerEngine @Inject constructor(
                     )
                 )
                 TalentTrainingResult.Success(
-                    updated,
+                    if (rng == null) GameRandom.stamp(updated, activeRng) else updated,
                     when {
                         injury -> "Injured during drills — take care of your health."
                         training == TalentTraining.SPORTS_DRILL -> "Athleticism up from drills."
@@ -3001,12 +3157,16 @@ class CareerEngine @Inject constructor(
                     else "Musical talent up from lessons."
                 )
             }
-            TalentTraining.STREET_BUSK -> performStreetBusk(character)
-            TalentTraining.EXHIBITION_MATCH -> performExhibitionMatch(character)
+            TalentTraining.STREET_BUSK -> performStreetBusk(character, activeRng, stamp = rng == null)
+            TalentTraining.EXHIBITION_MATCH -> performExhibitionMatch(character, activeRng, stamp = rng == null)
         }
     }
 
-    private fun performStreetBusk(character: Character): TalentTrainingResult {
+    private fun performStreetBusk(
+        character: Character,
+        rng: GameRandom,
+        stamp: Boolean
+    ): TalentTrainingResult {
         if (character.career.talentGigDoneThisYear) return TalentTrainingResult.AlreadyDone
         if (character.career.musicalTalent < 25 &&
             character.career.careerTrack != CareerTrack.ENTERTAINMENT
@@ -3014,7 +3174,7 @@ class CareerEngine @Inject constructor(
             return TalentTrainingResult.Ineligible
         }
         val tip = EconomyScaler.scaleAmount(
-            Random.nextInt(800, 2_500 + character.career.musicalTalent * 40),
+            rng.nextInt(800, 2_500 + character.career.musicalTalent * 40),
             character.countryCode
         )
         val fameGain = 2 + character.career.musicalTalent / 25
@@ -3047,12 +3207,16 @@ class CareerEngine @Inject constructor(
             )
         )
         return TalentTrainingResult.Success(
-            updated,
+            if (stamp) GameRandom.stamp(updated, rng) else updated,
             "Busked for ${formatMoney(tip, character.countryCode)}."
         )
     }
 
-    private fun performExhibitionMatch(character: Character): TalentTrainingResult {
+    private fun performExhibitionMatch(
+        character: Character,
+        rng: GameRandom,
+        stamp: Boolean
+    ): TalentTrainingResult {
         if (character.career.talentGigDoneThisYear) return TalentTrainingResult.AlreadyDone
         if (character.career.athleticism < 30 &&
             character.career.careerTrack != CareerTrack.PRO_SPORTS
@@ -3060,10 +3224,10 @@ class CareerEngine @Inject constructor(
             return TalentTrainingResult.Ineligible
         }
         val purse = EconomyScaler.scaleAmount(
-            Random.nextInt(1_200, 3_500 + character.career.athleticism * 45),
+            rng.nextInt(1_200, 3_500 + character.career.athleticism * 45),
             character.countryCode
         )
-        val won = Random.nextFloat() < (0.45f + character.career.athleticism / 200f)
+        val won = rng.nextFloat() < (0.45f + character.career.athleticism / 200f)
         val fameGain = if (won) 4 + character.career.athleticism / 20 else 1
         val updated = character.copy(
             stats = character.stats.copy(
@@ -3093,7 +3257,7 @@ class CareerEngine @Inject constructor(
             )
         )
         return TalentTrainingResult.Success(
-            updated,
+            if (stamp) GameRandom.stamp(updated, rng) else updated,
             if (won) "Won the exhibition for ${formatMoney(purse, character.countryCode)}."
             else "Exhibition purse: ${formatMoney(purse, character.countryCode)}."
         )
@@ -3179,9 +3343,12 @@ class CareerEngine @Inject constructor(
         )
     }
 
-    fun buildFameEvent(character: Character): LifeEvent? {
+    fun buildFameEvent(
+        character: Character,
+        rng: GameRandom = GameRandom.unseeded()
+    ): LifeEvent? {
         if (character.career.fame < MIN_PAPARAZZI_FAME) return null
-        if (Random.nextFloat() > FAME_EVENT_CHANCE) return null
+        if (rng.nextFloat() > FAME_EVENT_CHANCE) return null
         val canOfferEndorsement = canSignEndorsement(character)
         val choices = mutableListOf(
             EventChoice(
@@ -3403,7 +3570,11 @@ class CareerEngine @Inject constructor(
      * Student / teen part-time role (once per year while in secondary or university, age 16+).
      * Sets [CareerState.activePartTimeJob] for study/work balance on Age Up.
      */
-    fun workPartTime(character: Character, job: PartTimeJob): PartTimeJobResult {
+    fun workPartTime(
+        character: Character,
+        job: PartTimeJob,
+        rng: GameRandom? = null
+    ): PartTimeJobResult {
         if (!canWorkPartTime(character)) return PartTimeJobResult.Ineligible
         if (character.career.partTimeWorkedThisYear) return PartTimeJobResult.AlreadyWorked
         if (job == PartTimeJob.FREELANCE_CODER && character.stats.smarts < FREELANCE_CODER_MIN_SMARTS) {
@@ -3411,6 +3582,7 @@ class CareerEngine @Inject constructor(
         }
         if (character.career.energyLevel < MIN_ENERGY_TO_WORK) return PartTimeJobResult.Ineligible
 
+        val activeRng = rng ?: GameRandom.forCharacter(character)
         val spec = partTimeSpec(job)
         val smartsBonus = when (job) {
             PartTimeJob.TUTORING, PartTimeJob.FREELANCE_CODER ->
@@ -3418,7 +3590,7 @@ class CareerEngine @Inject constructor(
             else -> 1f
         }
         val payout = EconomyScaler.scaleAmount(
-            (Random.nextInt(spec.minPayout, spec.maxPayout + 1) * smartsBonus).roundToInt(),
+            (activeRng.nextInt(spec.minPayout, spec.maxPayout + 1) * smartsBonus).roundToInt(),
             character.countryCode
         )
         val happinessDelta = when (job) {
@@ -3461,7 +3633,10 @@ class CareerEngine @Inject constructor(
                 "You took a ${job.displayLabel} role and earned ${formatMoney(payout, character.countryCode)}."
             )
         )
-        return PartTimeJobResult.Success(updated, payout)
+        return PartTimeJobResult.Success(
+            if (rng == null) GameRandom.stamp(updated, activeRng) else updated,
+            payout
+        )
     }
 
     /** Secondary / university students aged 16+ without a full-time job. */
@@ -3546,7 +3721,11 @@ class CareerEngine @Inject constructor(
     /**
      * Year-end residual paycheck for an active student job, then clear the role and recover energy.
      */
-    fun finishStudentWorkYear(character: Character): Character {
+    fun finishStudentWorkYear(
+        character: Character,
+        rng: GameRandom? = null
+    ): Character {
+        val activeRng = rng ?: GameRandom.forCharacter(character)
         var updated = character
         val job = character.career.activePartTimeJob
         if (job != null) {
@@ -3554,7 +3733,7 @@ class CareerEngine @Inject constructor(
             val lo = (spec.minPayout * 0.45f).roundToInt().coerceAtLeast(1)
             val hi = (spec.maxPayout * 0.55f).roundToInt().coerceAtLeast(lo)
             val residual = EconomyScaler.scaleAmount(
-                Random.nextInt(lo, hi + 1),
+                activeRng.nextInt(lo, hi + 1),
                 character.countryCode
             )
             updated = updated.copy(
@@ -3572,7 +3751,7 @@ class CareerEngine @Inject constructor(
         if (job == null && updated.career.energyLevel == recovered) {
             return updated
         }
-        return updated.copy(
+        val result = updated.copy(
             career = updated.career.copy(
                 activePartTimeJob = null,
                 partTimeEarningsCollected = 0,
@@ -3580,6 +3759,7 @@ class CareerEngine @Inject constructor(
                 energyLevel = recovered
             )
         )
+        return if (rng == null) GameRandom.stamp(result, activeRng) else result
     }
 
     /** Energy drained when accepting [job] (for marketplace badges). */

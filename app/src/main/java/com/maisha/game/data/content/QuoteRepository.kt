@@ -4,6 +4,7 @@ import com.maisha.game.data.local.GameDatabaseAccess
 import com.maisha.game.data.remote.QuoteApi
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlin.random.Random
 
 @Singleton
 class QuoteRepository(
@@ -26,6 +27,9 @@ class QuoteRepository(
     private val cache = StringListCache(KIND, database, fallback)
 
     override fun nextQuote(): String = cache.next().ifBlank { FallbackQuotes.lines.random() }
+
+    override fun nextQuote(random: Random): String =
+        cache.pickRandom(random).ifBlank { FallbackQuotes.lines.random(random) }
 
     suspend fun hydrateFromDisk() = cache.hydrateFromDisk()
 

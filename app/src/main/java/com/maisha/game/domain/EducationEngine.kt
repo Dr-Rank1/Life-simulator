@@ -43,11 +43,9 @@ import com.maisha.game.util.clampGpa
 import com.maisha.game.util.clampRelationshipLevel
 import com.maisha.game.util.clampStat
 import com.maisha.game.util.formatMoney
-import java.util.UUID
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlin.math.roundToInt
-import kotlin.random.Random
 
 sealed class DrivingTestResult {
     data class Passed(val character: Character) : DrivingTestResult()
@@ -120,9 +118,13 @@ class EducationEngine @Inject constructor(
     /**
      * Auto-enrolls at primary (age 6) or secondary (age 14 after KCPE pass). Skips if [EducationState.expelled].
      */
-    fun enrollIfEligible(character: Character): Character {
+    fun enrollIfEligible(
+        character: Character,
+        rng: GameRandom? = null
+    ): Character {
         val education = character.education
         if (education.expelled || education.droppedOutFrom != null) return character
+        val activeRng = rng ?: GameRandom.forCharacter(character)
 
         return when {
             character.age in PRIMARY_ENROLL_AGE..PRIMARY_MAX_AUTO_ENROLL_AGE &&
@@ -132,13 +134,14 @@ class EducationEngine @Inject constructor(
                         stage = SchoolStage.PRIMARY,
                         currentGrade = 1,
                         gpa = 2.0f,
-                        schoolName = randomPrimarySchool(character.countryCode),
+                        schoolName = randomPrimarySchool(character.countryCode, activeRng),
                         schoolReputation = 50,
                         academicActionDoneThisYear = false,
                         socialActionDoneThisYear = false
                     )
                 )
-                ensureSchoolRoster(enrolled)
+                val rostered = ensureSchoolRoster(enrolled, rng = activeRng)
+                if (rng == null) GameRandom.stamp(rostered, activeRng) else rostered
             }
 
             character.age in SECONDARY_ENROLL_AGE..MAX_SECONDARY_ACTIVE_AGE &&
@@ -148,18 +151,19 @@ class EducationEngine @Inject constructor(
                     education = education.copy(
                         stage = SchoolStage.SECONDARY,
                         currentGrade = 1,
-                        schoolName = randomSecondarySchool(character.countryCode),
+                        schoolName = randomSecondarySchool(character.countryCode, activeRng),
                         schoolReputation = (education.schoolReputation + 5).coerceIn(0, 100),
                         academicActionDoneThisYear = false,
                         socialActionDoneThisYear = false
                     )
                 )
-                ensureSchoolRoster(enrolled, forceRefresh = true)
+                val rostered = ensureSchoolRoster(enrolled, forceRefresh = true, rng = activeRng)
+                if (rng == null) GameRandom.stamp(rostered, activeRng) else rostered
             }
 
             else -> {
                 if (isEnrolled(character) && education.schoolPeople.isEmpty()) {
-                    ensureSchoolRoster(character)
+                    ensureSchoolRoster(character, rng = rng)
                 } else {
                     character
                 }
@@ -171,7 +175,11 @@ class EducationEngine @Inject constructor(
      * Increments grade in primary/secondary and applies [studyChoice] GPA/smarts effects.
      * No-op if not in primary/secondary or already at max grade for stage.
      */
-    fun advanceGrade(character: Character, studyChoice: StudyEffort): Character {
+    fun advanceGrade(
+        character: Character,
+        studyChoice: StudyEffort,
+        rng: GameRandom? = null
+    ): Character {
         val education = character.education
         if (education.expelled || education.droppedOutFrom != null) return character
         if (education.stage != SchoolStage.PRIMARY && education.stage != SchoolStage.SECONDARY) {
@@ -188,13 +196,18 @@ class EducationEngine @Inject constructor(
         return applyStudyEffort(
             character = character,
             studyChoice = studyChoice,
-            incrementGrade = true
+            incrementGrade = true,
+            rng = rng
         )
     }
 
     /** Applies study effort without advancing grade — used by study-tagged event choices. */
-    fun applyStudyEffort(character: Character, studyChoice: StudyEffort): Character {
-        return applyStudyEffort(character, studyChoice, incrementGrade = false)
+    fun applyStudyEffort(
+        character: Character,
+        studyChoice: StudyEffort,
+        rng: GameRandom? = null
+    ): Character {
+        return applyStudyEffort(character, studyChoice, incrementGrade = false, rng = rng)
     }
 
     /** Sets the effort applied on the next grade advance during Age Up. */
@@ -217,7 +230,8 @@ class EducationEngine @Inject constructor(
     private fun applyStudyEffort(
         character: Character,
         studyChoice: StudyEffort,
-        incrementGrade: Boolean
+        incrementGrade: Boolean,
+        rng: GameRandom? = null
     ): Character {
         val education = character.education
         if (education.expelled || education.droppedOutFrom != null) return character
@@ -232,20 +246,25 @@ class EducationEngine @Inject constructor(
         }
         if (incrementGrade && education.currentGrade >= maxGrade) return character
 
-        val gpaDelta = EffortResolver.studyGpaDelta(studyChoice)
+        val activeRng = rng ?: GameRandom.forCharacter(character)
+        val gpaDelta = EffortResolver.studyGpaDelta(studyChoice, activeRng)
         val smartsDelta = EffortResolver.studySmartsDelta(studyChoice)
         val happinessDelta = EffortResolver.studyHappinessDelta(studyChoice)
+        val traitMod = TraitEngine.modifiersFor(character)
         val healthStudyPenalty = when (studyChoice) {
             StudyEffort.HARD -> if (character.stats.health < 45) -2 else -1
             StudyEffort.NORMAL -> 0
             StudyEffort.SLACK -> 0
         }
-        val effectiveSmartsDelta = if (character.stats.happiness < 35) {
+        val baseSmartsDelta = if (character.stats.happiness < 35) {
             (smartsDelta - 1).coerceAtLeast(0)
         } else {
             smartsDelta
         }
-        val effectiveGpaDelta = if (character.stats.health < 35) gpaDelta - 0.08f else gpaDelta
+        val effectiveSmartsDelta = baseSmartsDelta +
+            if (studyChoice != StudyEffort.SLACK) traitMod.studySmartsDelta else 0
+        val effectiveGpaDelta = gpaDelta + traitMod.studyGpaDelta +
+            if (character.stats.health < 35) -0.08f else 0f
 
         val newGpa = clampGpa(education.gpa + effectiveGpaDelta)
         val newStats = character.stats.copy(
@@ -261,7 +280,10 @@ class EducationEngine @Inject constructor(
                 gpa = newGpa
             )
         )
-        return applyStudentWorkBalance(withEffort, studyChoice).let { applySchoolClubYear(it) }
+        val progressed = applyStudentWorkBalance(withEffort, studyChoice).let {
+            applySchoolClubYear(it, activeRng)
+        }
+        return if (rng == null) GameRandom.stamp(progressed, activeRng) else progressed
     }
 
     fun isSchoolClubEligible(character: Character): Boolean {
@@ -272,7 +294,11 @@ class EducationEngine @Inject constructor(
             (education.stage == SchoolStage.PRIMARY && education.currentGrade >= 6)
     }
 
-    fun joinSchoolClub(character: Character, club: SchoolClub): Character {
+    fun joinSchoolClub(
+        character: Character,
+        club: SchoolClub,
+        rng: GameRandom? = null
+    ): Character {
         if (!isSchoolClubEligible(character)) return character
         if (club == SchoolClub.FOOTBALL && character.stats.health < FOOTBALL_MIN_HEALTH) {
             return character
@@ -280,6 +306,7 @@ class EducationEngine @Inject constructor(
         if (club == SchoolClub.DEBATE && character.education.gpa < DEBATE_MIN_GPA && character.education.gpa > 0f) {
             return character
         }
+        val activeRng = rng ?: GameRandom.forCharacter(character)
         val sameClub = character.education.schoolClub == club
         val aptitudeMatch = when (club) {
             SchoolClub.FOOTBALL -> character.education.childhoodAptitude == ChildhoodAptitude.ATHLETICS
@@ -290,16 +317,16 @@ class EducationEngine @Inject constructor(
         val startingSkill = if (sameClub) {
             character.education.clubSkill
         } else if (aptitudeMatch) {
-            Random.nextInt(26, 36)
+            activeRng.nextInt(26, 36)
         } else {
-            Random.nextInt(8, 18)
+            activeRng.nextInt(8, 18)
         }
-        return character.copy(
+        val updated = character.copy(
             education = character.education.copy(
                 schoolClub = club,
                 clubRank = if (sameClub) character.education.clubRank else ClubRank.MEMBER,
                 clubSkill = startingSkill,
-                clubPrestige = if (sameClub) character.education.clubPrestige else Random.nextInt(5, 15),
+                clubPrestige = if (sameClub) character.education.clubPrestige else activeRng.nextInt(5, 15),
                 clubActivityDoneThisYear = if (sameClub) character.education.clubActivityDoneThisYear else false,
                 clubMajorEventReady = if (sameClub) character.education.clubMajorEventReady else false,
                 clubFundraiserDoneThisYear = if (sameClub) character.education.clubFundraiserDoneThisYear else false,
@@ -315,6 +342,7 @@ class EducationEngine @Inject constructor(
                 }
             )
         )
+        return if (rng == null) GameRandom.stamp(updated, activeRng) else updated
     }
 
     fun leaveSchoolClub(character: Character, fired: Boolean = false): Character {
@@ -491,7 +519,8 @@ class EducationEngine @Inject constructor(
 
     fun resolveExpulsionHearing(
         character: Character,
-        choice: ExpulsionHearingChoice
+        choice: ExpulsionHearingChoice,
+        rng: GameRandom? = null
     ): Character {
         if (!character.education.pendingExpulsionHearing) return character
         return when (choice) {
@@ -514,7 +543,7 @@ class EducationEngine @Inject constructor(
                     )
                 )
             }
-            ExpulsionHearingChoice.TRANSFER -> transferAfterHearing(character)
+            ExpulsionHearingChoice.TRANSFER -> transferAfterHearing(character, rng)
             ExpulsionHearingChoice.DEFIANT -> {
                 val expelled = processExpulsion(
                     character.copy(
@@ -532,11 +561,15 @@ class EducationEngine @Inject constructor(
     }
 
     /** Quiet transfer: new school name, fresh roster, probation, cleared yearly detentions. */
-    private fun transferAfterHearing(character: Character): Character {
+    private fun transferAfterHearing(
+        character: Character,
+        rng: GameRandom? = null
+    ): Character {
+        val activeRng = rng ?: GameRandom.forCharacter(character)
         val newName = if (character.education.stage == SchoolStage.PRIMARY) {
-            randomPrimarySchool(character.countryCode)
+            randomPrimarySchool(character.countryCode, activeRng)
         } else {
-            randomSecondarySchool(character.countryCode)
+            randomSecondarySchool(character.countryCode, activeRng)
         }
         val reset = character.copy(
             stats = character.stats.copy(
@@ -556,7 +589,8 @@ class EducationEngine @Inject constructor(
                 "You transferred to $newName to avoid expulsion. Fresh start — still on probation."
             )
         )
-        return ensureSchoolRoster(reset, forceRefresh = true)
+        val rostered = ensureSchoolRoster(reset, forceRefresh = true, rng = activeRng)
+        return if (rng == null) GameRandom.stamp(rostered, activeRng) else rostered
     }
 
     /**
@@ -601,7 +635,10 @@ class EducationEngine @Inject constructor(
     /**
      * Apologize (or quietly bribe) the principal — can clear a strike or cool a hearing.
      */
-    fun apologizeToPrincipal(character: Character): SchoolDisciplineResult {
+    fun apologizeToPrincipal(
+        character: Character,
+        rng: GameRandom? = null
+    ): SchoolDisciplineResult {
         if (!isEnrolled(character) || character.education.expelled) {
             return SchoolDisciplineResult.Ineligible
         }
@@ -617,7 +654,8 @@ class EducationEngine @Inject constructor(
         val cost = EconomyScaler.scaleAmount(PRINCIPAL_APPEAL_COST_KENYA, character.countryCode)
         if (character.stats.money < cost) return SchoolDisciplineResult.InsufficientFunds
 
-        val bribeWorks = Random.nextFloat() < 0.55f + character.stats.looks / 400f
+        val activeRng = rng ?: GameRandom.forCharacter(character)
+        val bribeWorks = activeRng.nextFloat() < 0.55f + character.stats.looks / 400f
         val newCount = if (bribeWorks) {
             (character.education.detentionCountThisYear - 1).coerceAtLeast(0)
         } else {
@@ -646,7 +684,10 @@ class EducationEngine @Inject constructor(
             ),
             eventLog = EventLogCap.prepend(character.eventLog, message)
         )
-        return SchoolDisciplineResult.Success(updated, message)
+        return SchoolDisciplineResult.Success(
+            if (rng == null) GameRandom.stamp(updated, activeRng) else updated,
+            message
+        )
     }
 
     /** Minimum club skill required to challenge a rival school. */
@@ -673,12 +714,14 @@ class EducationEngine @Inject constructor(
      */
     fun performClubActivity(
         character: Character,
-        intensity: ClubPracticeIntensity = ClubPracticeIntensity.NORMAL
+        intensity: ClubPracticeIntensity = ClubPracticeIntensity.NORMAL,
+        rng: GameRandom? = null
     ): ClubActivityResult {
         if (!isSchoolClubEligible(character)) return ClubActivityResult.Ineligible
         val club = character.education.schoolClub ?: return ClubActivityResult.Ineligible
         if (character.education.clubActivityDoneThisYear) return ClubActivityResult.AlreadyDone
 
+        val activeRng = rng ?: GameRandom.forCharacter(character)
         val intensityDropBonus = when (intensity) {
             ClubPracticeIntensity.LIGHT -> -0.04f
             ClubPracticeIntensity.NORMAL -> 0f
@@ -691,20 +734,23 @@ class EducationEngine @Inject constructor(
                 character.education.clubSkill < 30 -> 0.18f
             else -> 0.04f
         } + intensityDropBonus
-        if (Random.nextFloat() < dropChance.coerceIn(0.01f, 0.55f)) {
+        if (activeRng.nextFloat() < dropChance.coerceIn(0.01f, 0.55f)) {
             val dropped = leaveSchoolClub(character, fired = true)
-            return ClubActivityResult.Dropped(dropped, "Dropped from the ${clubDisplayName(club)}.")
+            return ClubActivityResult.Dropped(
+                if (rng == null) GameRandom.stamp(dropped, activeRng) else dropped,
+                "Dropped from the ${clubDisplayName(club)}."
+            )
         }
 
         val skillGain = when (intensity) {
-            ClubPracticeIntensity.LIGHT -> Random.nextInt(4, 9)
-            ClubPracticeIntensity.NORMAL -> Random.nextInt(8, 16)
-            ClubPracticeIntensity.INTENSE -> Random.nextInt(14, 22)
+            ClubPracticeIntensity.LIGHT -> activeRng.nextInt(4, 9)
+            ClubPracticeIntensity.NORMAL -> activeRng.nextInt(8, 16)
+            ClubPracticeIntensity.INTENSE -> activeRng.nextInt(14, 22)
         } + if (character.education.plannedStudyEffort == StudyEffort.HARD) 2 else 0
         val prestigeGain = when (intensity) {
-            ClubPracticeIntensity.LIGHT -> Random.nextInt(1, 3)
-            ClubPracticeIntensity.NORMAL -> Random.nextInt(2, 6)
-            ClubPracticeIntensity.INTENSE -> Random.nextInt(4, 9)
+            ClubPracticeIntensity.LIGHT -> activeRng.nextInt(1, 3)
+            ClubPracticeIntensity.NORMAL -> activeRng.nextInt(2, 6)
+            ClubPracticeIntensity.INTENSE -> activeRng.nextInt(4, 9)
         }
         val newSkill = (character.education.clubSkill + skillGain).coerceIn(0, 100)
         val newPrestige = (character.education.clubPrestige + prestigeGain).coerceIn(0, 100)
@@ -728,8 +774,8 @@ class EducationEngine @Inject constructor(
             club == SchoolClub.DRAMA -> 0.06f
             else -> 0.03f
         }
-        val injured = injuryChance > 0f && Random.nextFloat() < injuryChance
-        val injuryHealth = if (injured) -Random.nextInt(8, 16) else 0
+        val injured = injuryChance > 0f && activeRng.nextFloat() < injuryChance
+        val injuryHealth = if (injured) -activeRng.nextInt(8, 16) else 0
 
         var rank = character.education.clubRank
         var promoted = false
@@ -800,19 +846,27 @@ class EducationEngine @Inject constructor(
             ),
             eventLog = EventLogCap.prepend(character.eventLog, message)
         )
-        return ClubActivityResult.Success(updated, message, promoted = promoted)
+        return ClubActivityResult.Success(
+            if (rng == null) GameRandom.stamp(updated, activeRng) else updated,
+            message,
+            promoted = promoted
+        )
     }
 
     /**
      * Captain/President showcase: championship, science fair, etc. High cash / scholarship reward.
      */
-    fun claimClubMajorEvent(character: Character): ClubActivityResult {
+    fun claimClubMajorEvent(
+        character: Character,
+        rng: GameRandom? = null
+    ): ClubActivityResult {
         if (!isSchoolClubEligible(character)) return ClubActivityResult.Ineligible
         val club = character.education.schoolClub ?: return ClubActivityResult.Ineligible
         if (character.education.clubRank != ClubRank.CAPTAIN) return ClubActivityResult.Ineligible
         if (!character.education.clubMajorEventReady) return ClubActivityResult.AlreadyDone
 
-        val won = Random.nextFloat() < clubMajorWinChance(character)
+        val activeRng = rng ?: GameRandom.forCharacter(character)
+        val won = activeRng.nextFloat() < clubMajorWinChance(character)
         val baseReward = when (club) {
             SchoolClub.FOOTBALL -> 18_000
             SchoolClub.CODING, SchoolClub.DEBATE -> 22_000
@@ -845,7 +899,7 @@ class EducationEngine @Inject constructor(
                 )
             )
             ClubActivityResult.Success(
-                updated,
+                if (rng == null) GameRandom.stamp(updated, activeRng) else updated,
                 "Won the $eventName! ${formatMoney(reward, character.countryCode)} prize."
             )
         } else {
@@ -865,7 +919,7 @@ class EducationEngine @Inject constructor(
                 )
             )
             ClubActivityResult.Success(
-                updated,
+                if (rng == null) GameRandom.stamp(updated, activeRng) else updated,
                 "Competed at $eventName. Consolation stipend awarded."
             )
         }
@@ -874,16 +928,20 @@ class EducationEngine @Inject constructor(
     /**
      * Officer / Captain fundraiser — cash for the club and a prestige bump (once per year).
      */
-    fun hostClubFundraiser(character: Character): ClubActivityResult {
+    fun hostClubFundraiser(
+        character: Character,
+        rng: GameRandom? = null
+    ): ClubActivityResult {
         if (!isSchoolClubEligible(character)) return ClubActivityResult.Ineligible
         val club = character.education.schoolClub ?: return ClubActivityResult.Ineligible
         if (character.education.clubRank == ClubRank.MEMBER) return ClubActivityResult.Ineligible
         if (character.education.clubFundraiserDoneThisYear) return ClubActivityResult.AlreadyDone
 
+        val activeRng = rng ?: GameRandom.forCharacter(character)
         val raised = EconomyScaler.scaleAmount(
             when (character.education.clubRank) {
-                ClubRank.CAPTAIN -> Random.nextInt(4_000, 9_000)
-                ClubRank.OFFICER -> Random.nextInt(2_000, 5_000)
+                ClubRank.CAPTAIN -> activeRng.nextInt(4_000, 9_000)
+                ClubRank.OFFICER -> activeRng.nextInt(2_000, 5_000)
                 ClubRank.MEMBER -> 0
             },
             character.countryCode
@@ -902,13 +960,19 @@ class EducationEngine @Inject constructor(
             ),
             eventLog = EventLogCap.prepend(character.eventLog, message)
         )
-        return ClubActivityResult.Success(updated, message)
+        return ClubActivityResult.Success(
+            if (rng == null) GameRandom.stamp(updated, activeRng) else updated,
+            message
+        )
     }
 
     /**
      * Inter-school rivalry / scrimmage — available once skill is solid enough (BitLife derby energy).
      */
-    fun challengeRivalSchool(character: Character): ClubActivityResult {
+    fun challengeRivalSchool(
+        character: Character,
+        rng: GameRandom? = null
+    ): ClubActivityResult {
         if (!canChallengeRivalSchool(character)) {
             return if (character.education.clubRivalryDoneThisYear) {
                 ClubActivityResult.AlreadyDone
@@ -917,6 +981,7 @@ class EducationEngine @Inject constructor(
             }
         }
         val club = character.education.schoolClub ?: return ClubActivityResult.Ineligible
+        val activeRng = rng ?: GameRandom.forCharacter(character)
         val eventName = clubRivalryTitle(club)
         val winChance = (
             0.22f +
@@ -925,7 +990,7 @@ class EducationEngine @Inject constructor(
                 character.education.clubFame / 100f * 0.15f +
                 if (character.education.clubLetterJacket) 0.05f else 0f
             ).coerceIn(0.12f, 0.88f)
-        val won = Random.nextFloat() < winChance
+        val won = activeRng.nextFloat() < winChance
         val prize = EconomyScaler.scaleAmount(
             when (club) {
                 SchoolClub.FOOTBALL -> 6_000
@@ -955,7 +1020,10 @@ class EducationEngine @Inject constructor(
                 ),
                 eventLog = EventLogCap.prepend(character.eventLog, message)
             )
-            ClubActivityResult.Success(updated, message)
+            ClubActivityResult.Success(
+                if (rng == null) GameRandom.stamp(updated, activeRng) else updated,
+                message
+            )
         } else {
             val message = "The $eventName went sideways. Rival school took the bragging rights."
             val updated = character.copy(
@@ -974,7 +1042,10 @@ class EducationEngine @Inject constructor(
                 ),
                 eventLog = EventLogCap.prepend(character.eventLog, message)
             )
-            ClubActivityResult.Success(updated, message)
+            ClubActivityResult.Success(
+                if (rng == null) GameRandom.stamp(updated, activeRng) else updated,
+                message
+            )
         }
     }
 
@@ -1051,14 +1122,17 @@ class EducationEngine @Inject constructor(
         return (0.28f + skill * 0.4f + prestige * 0.25f).coerceIn(0.15f, 0.85f)
     }
 
-    fun applySchoolClubYear(character: Character): Character {
+    fun applySchoolClubYear(
+        character: Character,
+        rng: GameRandom = GameRandom.unseeded()
+    ): Character {
         val club = character.education.schoolClub ?: return character
         if (!isSchoolClubEligible(character)) {
             return leaveSchoolClub(character, fired = true)
         }
         // Passive year tick if they never practiced — small skill decay / drop risk.
         if (!character.education.clubActivityDoneThisYear && character.education.clubSkill < 25) {
-            if (Random.nextFloat() < 0.2f) {
+            if (rng.nextFloat() < 0.2f) {
                 return leaveSchoolClub(character, fired = true)
             }
         }
@@ -1093,7 +1167,7 @@ class EducationEngine @Inject constructor(
         val scoutLog = if (
             character.education.clubFame >= 55 &&
             character.education.clubRank.ordinal >= ClubRank.OFFICER.ordinal &&
-            Random.nextFloat() < 0.18f
+            rng.nextFloat() < 0.18f
         ) {
             when (club) {
                 SchoolClub.FOOTBALL -> "A talent scout watched practice and took notes on you."
@@ -1161,17 +1235,21 @@ class EducationEngine @Inject constructor(
     private data class Quad(val happiness: Int, val health: Int, val smarts: Int, val gpa: Float)
 
     /** Increments university year or graduates when the major's program years complete. */
-    fun advanceUniversityYear(character: Character): Character {
+    fun advanceUniversityYear(
+        character: Character,
+        rng: GameRandom? = null
+    ): Character {
         val education = character.education
         if (education.expelled || education.droppedOutFrom == SchoolStage.UNIVERSITY) return character
         if (education.stage != SchoolStage.UNIVERSITY) return character
 
+        val activeRng = rng ?: GameRandom.forCharacter(character)
         val programYears = education.universityMajor?.programYears ?: UNIVERSITY_YEARS_DEFAULT
         var updated = billUniversityTuition(character)
 
         val nextGrade = updated.education.currentGrade + 1
-        val withEffort = applyUniversityStudyEffort(updated)
-        return if (nextGrade > programYears) {
+        val withEffort = applyUniversityStudyEffort(updated, activeRng)
+        val advanced = if (nextGrade > programYears) {
             val honors = graduationHonorsFor(withEffort.education.gpa)
             val honorsLabel = graduationHonorsLabel(honors)
             withEffort.copy(
@@ -1204,6 +1282,7 @@ class EducationEngine @Inject constructor(
                 )
             )
         }
+        return if (rng == null) GameRandom.stamp(advanced, activeRng) else advanced
     }
 
     private fun billUniversityTuition(character: Character): Character {
@@ -1284,21 +1363,28 @@ class EducationEngine @Inject constructor(
             .coerceIn(0, 100)
     }
 
-    private fun applyUniversityStudyEffort(character: Character): Character {
+    private fun applyUniversityStudyEffort(
+        character: Character,
+        rng: GameRandom
+    ): Character {
         val effort = character.education.plannedStudyEffort
         val smartsDelta = EffortResolver.studySmartsDelta(effort)
         val happinessDelta = EffortResolver.studyHappinessDelta(effort)
-        val gpaDelta = EffortResolver.studyGpaDelta(effort)
+        val gpaDelta = EffortResolver.studyGpaDelta(effort, rng)
+        val traitMod = TraitEngine.modifiersFor(character)
+        val effectiveSmartsDelta = smartsDelta +
+            if (effort != StudyEffort.SLACK) traitMod.studySmartsDelta else 0
+        val effectiveGpaDelta = gpaDelta + traitMod.studyGpaDelta
         val withEffort = character.copy(
             stats = character.stats.copy(
-                smarts = clampStat(character.stats.smarts + smartsDelta),
+                smarts = clampStat(character.stats.smarts + effectiveSmartsDelta),
                 happiness = clampStat(character.stats.happiness + happinessDelta)
             ),
             education = character.education.copy(
                 gpa = if (character.education.gpa > 0f) {
-                    clampGpa(character.education.gpa + gpaDelta)
+                    clampGpa(character.education.gpa + effectiveGpaDelta)
                 } else {
-                    clampGpa(2.0f + gpaDelta)
+                    clampGpa(2.0f + effectiveGpaDelta)
                 }
             )
         )
@@ -1603,11 +1689,13 @@ class EducationEngine @Inject constructor(
         character: Character,
         major: UniversityMajor,
         funding: UniversityFunding,
-        universityCountryCode: String = character.countryCode
+        universityCountryCode: String = character.countryCode,
+        rng: GameRandom? = null
     ): UniversityEnrollResult {
         if (!canEnrollInUniversity(character)) return UniversityEnrollResult.Ineligible
         if (!isMajorEligible(character, major)) return UniversityEnrollResult.Ineligible
 
+        val activeRng = rng ?: GameRandom.forCharacter(character)
         var working = character
         val studyAbroad = universityCountryCode != character.countryCode &&
             !character.holdsCitizenship(universityCountryCode)
@@ -1633,7 +1721,7 @@ class EducationEngine @Inject constructor(
 
         when (funding) {
             UniversityFunding.SCHOLARSHIP -> {
-                val won = Random.nextFloat() < scholarshipSuccessChance(working)
+                val won = activeRng.nextFloat() < scholarshipSuccessChance(working)
                 if (!won) return UniversityEnrollResult.ScholarshipDenied
                 scholarship = true
                 fundingMode = UniversityFunding.SCHOLARSHIP
@@ -1688,34 +1776,41 @@ class EducationEngine @Inject constructor(
                 ),
                 eventLog = EventLogCap.prepend(working.eventLog, message)
             ),
-            forceRefresh = true
+            forceRefresh = true,
+            rng = activeRng
         )
-        return UniversityEnrollResult.Success(enrolled, message)
+        return UniversityEnrollResult.Success(
+            if (rng == null) GameRandom.stamp(enrolled, activeRng) else enrolled,
+            message
+        )
     }
 
     /** Legacy string-course enrollment used by older event choices. */
     fun applyToUniversity(
         character: Character,
         course: String,
-        universityCountryCode: String = character.countryCode
+        universityCountryCode: String = character.countryCode,
+        rng: GameRandom? = null
     ): Character {
         val major = UniversityMajor.entries.find {
             it.courseLabel.equals(course, ignoreCase = true)
         } ?: UniversityMajor.BUSINESS
+        val activeRng = rng ?: GameRandom.forCharacter(character)
         val funding = when {
             character.stats.money >= tuitionForMajor(major, character.countryCode) ->
                 UniversityFunding.CASH
-            Random.nextFloat() < scholarshipSuccessChance(character) ->
+            activeRng.nextFloat() < scholarshipSuccessChance(character) ->
                 UniversityFunding.SCHOLARSHIP
             else -> UniversityFunding.LOAN
         }
-        return when (val result = enrollInUniversity(character, major, funding, universityCountryCode)) {
+        val enrolled = when (val result = enrollInUniversity(character, major, funding, universityCountryCode, activeRng)) {
             is UniversityEnrollResult.Success -> result.character
             UniversityEnrollResult.ScholarshipDenied ->
-                (enrollInUniversity(character, major, UniversityFunding.LOAN, universityCountryCode)
+                (enrollInUniversity(character, major, UniversityFunding.LOAN, universityCountryCode, activeRng)
                     as? UniversityEnrollResult.Success)?.character ?: character
             else -> character
         }
+        return if (rng == null) GameRandom.stamp(enrolled, activeRng) else enrolled
     }
 
     fun internationalTuitionCost(universityCountryCode: String): Int {
@@ -1951,10 +2046,15 @@ class EducationEngine @Inject constructor(
             education = character.education.copy(pendingCareerTrackOffer = false)
         )
 
-    fun takeExam(character: Character, examType: ExamType): Pair<Character, ExamResult> {
+    fun takeExam(
+        character: Character,
+        examType: ExamType,
+        rng: GameRandom? = null
+    ): Pair<Character, ExamResult> {
+        val activeRng = rng ?: GameRandom.forCharacter(character)
         val education = character.education
         val passChance = calculateExamPassChance(character)
-        val randomFactor = Random.nextFloat() * 12f
+        val randomFactor = activeRng.nextFloat() * 12f
         val prepBoost = imminentPreparedness(character) * 0.25f
         val stressDrag = education.examStress * 0.12f
         val effortBoost = when (education.plannedStudyEffort) {
@@ -1979,7 +2079,7 @@ class EducationEngine @Inject constructor(
             ExamType.KCPE -> score >= KCPE_PASS_SCORE
             ExamType.KCSE -> score >= KCSE_PASS_SCORE
         }
-        val passed = if (Random.nextFloat() < passChance) {
+        val passed = if (activeRng.nextFloat() < passChance) {
             passedByScore || score >= (if (examType == ExamType.KCPE) KCPE_PASS_SCORE - 5f else KCSE_PASS_SCORE - 5f)
         } else {
             false
@@ -2016,7 +2116,8 @@ class EducationEngine @Inject constructor(
         }
 
         val updatedCharacter = character.copy(education = updatedEducation)
-        return updatedCharacter to ExamResult(passed = passed, grade = finalGrade, score = score)
+        return (if (rng == null) GameRandom.stamp(updatedCharacter, activeRng) else updatedCharacter) to
+            ExamResult(passed = passed, grade = finalGrade, score = score)
     }
 
     /** Composite 0–100 readiness shown on the School exam banner. */
@@ -2063,7 +2164,11 @@ class EducationEngine @Inject constructor(
      * School-card prep before Age Up. One prep action per year.
      * Raises preparedness / adjusts stress; does not sit the exam yet.
      */
-    fun performExamPrepAction(character: Character, choice: ExamPrepChoice): ExamPrepResult {
+    fun performExamPrepAction(
+        character: Character,
+        choice: ExamPrepChoice,
+        rng: GameRandom? = null
+    ): ExamPrepResult {
         var working = character
         if (isEnrolled(working) && working.education.pendingExams.isEmpty()) {
             working = refreshExamSchedule(working)
@@ -2073,7 +2178,8 @@ class EducationEngine @Inject constructor(
         if (!hasImminentExam(working)) return ExamPrepResult.Ineligible
         if (working.education.examPrepDoneThisYear) return ExamPrepResult.AlreadyDone
 
-        return when (choice) {
+        val activeRng = rng ?: GameRandom.forCharacter(working)
+        val result = when (choice) {
             ExamPrepChoice.STUDY_HARD -> ExamPrepResult.Success(
                 applyPrepAdjustments(
                     character = working,
@@ -2111,7 +2217,7 @@ class EducationEngine @Inject constructor(
                 "All-nighter cram. Preparedness up, stress spiked."
             )
             ExamPrepChoice.CHEAT -> {
-                val caught = Random.nextFloat() < CHEAT_CATCH_CHANCE
+                val caught = activeRng.nextFloat() < CHEAT_CATCH_CHANCE
                 if (!caught) {
                     ExamPrepResult.Success(
                         applyPrepAdjustments(
@@ -2128,7 +2234,7 @@ class EducationEngine @Inject constructor(
                         "Cheat prep ready. Catch risk rises on exam day."
                     )
                 } else {
-                    val expel = Random.nextFloat() < CHEAT_EXPEL_CHANCE
+                    val expel = activeRng.nextFloat() < CHEAT_EXPEL_CHANCE
                     val after = if (expel) {
                         processExpulsion(
                             working.copy(
@@ -2169,13 +2275,23 @@ class EducationEngine @Inject constructor(
                 }
             }
         }
+        return if (rng == null && result is ExamPrepResult.Success) {
+            result.copy(character = GameRandom.stamp(result.character, activeRng))
+        } else {
+            result
+        }
     }
 
     /**
      * Resolves an age-up exam prompt choice: applies prep effects, then sits the exam.
      * Cheat on the day (or prior planned cheat) can yield an instant top grade — or detention/expulsion.
      */
-    fun resolveExamWithPrepChoice(character: Character, choice: ExamPrepChoice): Character {
+    fun resolveExamWithPrepChoice(
+        character: Character,
+        choice: ExamPrepChoice,
+        rng: GameRandom? = null
+    ): Character {
+        val activeRng = rng ?: GameRandom.forCharacter(character)
         var working = if (isEnrolled(character) && character.education.pendingExams.isEmpty()) {
             refreshExamSchedule(character)
         } else {
@@ -2189,28 +2305,37 @@ class EducationEngine @Inject constructor(
             } else {
                 CHEAT_DAY_CATCH_CHANCE
             }
-            if (Random.nextFloat() < dayCatchChance) {
-                return resolveCaughtCheatingOnExamDay(working)
+            val resultChar = if (activeRng.nextFloat() < dayCatchChance) {
+                resolveCaughtCheatingOnExamDay(working, activeRng)
+            } else {
+                resolveSuccessfulCheatExam(working)
             }
-            return resolveSuccessfulCheatExam(working)
+            return if (rng == null) GameRandom.stamp(resultChar, activeRng) else resultChar
         }
 
         val afterPrep = when (
             val prep = performExamPrepAction(
                 working.copy(education = working.education.copy(examPrepDoneThisYear = false)),
-                choice
+                choice,
+                activeRng
             )
         ) {
             is ExamPrepResult.Success -> prep.character
             else -> working
         }
-        if (afterPrep.education.expelled) return afterPrep
+        if (afterPrep.education.expelled) {
+            return if (rng == null) GameRandom.stamp(afterPrep, activeRng) else afterPrep
+        }
 
-        return sitScheduledExam(afterPrep, choice)
+        val sat = sitScheduledExam(afterPrep, choice, activeRng)
+        return if (rng == null) GameRandom.stamp(sat, activeRng) else sat
     }
 
-    private fun resolveCaughtCheatingOnExamDay(character: Character): Character {
-        val expel = Random.nextFloat() < CHEAT_EXPEL_CHANCE
+    private fun resolveCaughtCheatingOnExamDay(
+        character: Character,
+        rng: GameRandom
+    ): Character {
+        val expel = rng.nextFloat() < CHEAT_EXPEL_CHANCE
         val base = character.addConsequenceFlag("caughtCheatingOnExam").copy(
             stats = character.stats.copy(
                 karma = clampStat(character.stats.karma - 10),
@@ -2287,10 +2412,14 @@ class EducationEngine @Inject constructor(
         }
     }
 
-    private fun sitScheduledExam(character: Character, choice: ExamPrepChoice): Character {
+    private fun sitScheduledExam(
+        character: Character,
+        choice: ExamPrepChoice,
+        rng: GameRandom
+    ): Character {
         return when {
             shouldTriggerPrimaryExam(character) -> {
-                val (scored, result) = takeExam(character, ExamType.KCPE)
+                val (scored, result) = takeExam(character, ExamType.KCPE, rng)
                 annotateExamResult(
                     scored,
                     result,
@@ -2298,14 +2427,14 @@ class EducationEngine @Inject constructor(
                 )
             }
             shouldTriggerSecondaryExam(character) -> {
-                val (scored, result) = takeExam(character, ExamType.KCSE)
+                val (scored, result) = takeExam(character, ExamType.KCSE, rng)
                 annotateExamResult(
                     scored,
                     result,
                     com.maisha.game.data.ExamNames.secondaryExamName(scored.countryCode)
                 )
             }
-            else -> resolveYearFinals(character, choice)
+            else -> resolveYearFinals(character, choice, rng)
         }
     }
 
@@ -2353,7 +2482,10 @@ class EducationEngine @Inject constructor(
     }
 
     /** Prompt event with Study hard / normal / Cram / Cheat — replaces auto exam sit. */
-    fun buildExamPromptEvent(character: Character): LifeEvent? {
+    fun buildExamPromptEvent(
+        character: Character,
+        rng: GameRandom = GameRandom.unseeded()
+    ): LifeEvent? {
         if (!isEnrolled(character) || character.education.expelled) return null
         val nationalDue = shouldTriggerPrimaryExam(character) || shouldTriggerSecondaryExam(character)
         val finalsDue = character.education.pendingExams.any {
@@ -2373,7 +2505,7 @@ class EducationEngine @Inject constructor(
         val stress = character.education.examStress
         val chance = (calculateExamPassChance(character) * 100).roundToInt()
         val outlook = examOutlookTip(prep, stress, character.education.plannedCheatOnExam)
-        val paper = triviaCatalog.nextQuestion()?.prompt?.take(180)?.let { question ->
+        val paper = triviaCatalog.nextQuestion(rng.asKotlinRandom())?.prompt?.take(180)?.let { question ->
             " Today's paper includes: \"$question\""
         }.orEmpty()
         return LifeEvent(
@@ -2536,9 +2668,13 @@ class EducationEngine @Inject constructor(
         )
     }
 
-    private fun resolveYearFinals(character: Character, choice: ExamPrepChoice): Character {
+    private fun resolveYearFinals(
+        character: Character,
+        choice: ExamPrepChoice,
+        rng: GameRandom
+    ): Character {
         val chance = calculateExamPassChance(character)
-        val passed = Random.nextFloat() < chance
+        val passed = rng.nextFloat() < chance
         val gpaDelta = when {
             choice == ExamPrepChoice.CHEAT && passed -> 0.35f
             passed -> 0.18f
@@ -2637,34 +2773,40 @@ class EducationEngine @Inject constructor(
     /**
      * Driving test for adults (18+). Fee is economy-scaled; pass chance is driven mainly by smarts.
      */
-    fun takeDrivingTest(character: Character): DrivingTestResult {
+    fun takeDrivingTest(
+        character: Character,
+        rng: GameRandom? = null
+    ): DrivingTestResult {
         if (character.hasDrivingLicense) return DrivingTestResult.AlreadyLicensed
         if (character.age < MIN_DRIVING_AGE) return DrivingTestResult.TooYoung
         val fee = drivingTestFee(character.countryCode)
         if (character.stats.money < fee) return DrivingTestResult.InsufficientFunds
 
+        val activeRng = rng ?: GameRandom.forCharacter(character)
         val afterFee = character.copy(
             stats = character.stats.copy(money = character.stats.money - fee)
         )
         val passChance = (0.25f + character.stats.smarts / 100f * 0.65f).coerceIn(0.20f, 0.95f)
-        return if (Random.nextFloat() < passChance) {
-            DrivingTestResult.Passed(
-                afterFee.copy(
-                    hasDrivingLicense = true,
-                    eventLog = EventLogCap.prepend(
-                        afterFee.eventLog,
-                        "You passed the driving test (${formatMoney(fee, character.countryCode)} fee)."
-                    )
+        return if (activeRng.nextFloat() < passChance) {
+            val passedChar = afterFee.copy(
+                hasDrivingLicense = true,
+                eventLog = EventLogCap.prepend(
+                    afterFee.eventLog,
+                    "You passed the driving test (${formatMoney(fee, character.countryCode)} fee)."
                 )
             )
+            DrivingTestResult.Passed(
+                if (rng == null) GameRandom.stamp(passedChar, activeRng) else passedChar
+            )
         } else {
-            DrivingTestResult.Failed(
-                afterFee.copy(
-                    eventLog = EventLogCap.prepend(
-                        afterFee.eventLog,
-                        "You failed the driving test. The ${formatMoney(fee, character.countryCode)} fee is gone."
-                    )
+            val failedChar = afterFee.copy(
+                eventLog = EventLogCap.prepend(
+                    afterFee.eventLog,
+                    "You failed the driving test. The ${formatMoney(fee, character.countryCode)} fee is gone."
                 )
+            )
+            DrivingTestResult.Failed(
+                if (rng == null) GameRandom.stamp(failedChar, activeRng) else failedChar
             )
         }
     }
@@ -2954,7 +3096,10 @@ class EducationEngine @Inject constructor(
     }
 
     /** Age school NPCs, decay unattended relationships, reset yearly school action flags. */
-    fun tickSchoolYear(character: Character): Character {
+    fun tickSchoolYear(
+        character: Character,
+        rng: GameRandom? = null
+    ): Character {
         if (!isEnrolled(character)) {
             val edu = character.education
             val hasStaleSchoolState = edu.schoolPeople.isNotEmpty() ||
@@ -2965,8 +3110,8 @@ class EducationEngine @Inject constructor(
                 edu.onProbation ||
                 edu.detentionCountThisYear > 0 ||
                 edu.nightSchoolAttendedThisYear
-            return if (hasStaleSchoolState) {
-                character.copy(
+            return when {
+                hasStaleSchoolState -> character.copy(
                     education = clearActiveClubMembership(edu).copy(
                         schoolPeople = emptyList(),
                         pendingExams = emptyList(),
@@ -2980,15 +3125,19 @@ class EducationEngine @Inject constructor(
                         detentionCountThisYear = 0,
                         detentionServedThisYear = false,
                         principalAppealDoneThisYear = false,
-                        nightSchoolAttendedThisYear = false
+                        nightSchoolAttendedThisYear = false,
+                        passionPracticedThisYear = false
                     )
                 )
-            } else {
-                character
+                edu.passionPracticedThisYear -> character.copy(
+                    education = edu.copy(passionPracticedThisYear = false)
+                )
+                else -> character
             }
         }
+        val activeRng = rng ?: GameRandom.forCharacter(character)
         val people = character.education.schoolPeople.map { person ->
-            val enriched = enrichSchoolPersonIfNeeded(person)
+            val enriched = enrichSchoolPersonIfNeeded(person, activeRng)
             val aged = enriched.copy(age = enriched.age + 1)
             if (aged.interactedThisYear) {
                 aged.copy(interactedThisYear = false)
@@ -3005,6 +3154,7 @@ class EducationEngine @Inject constructor(
                 socialActionDoneThisYear = false,
                 examPrepDoneThisYear = false,
                 aptitudeExploredThisYear = false,
+                passionPracticedThisYear = false,
                 parentalTrust = if (character.education.detentionCountThisYear == 0 &&
                     !character.hasConsequenceFlag("caughtSneakingOut")
                 ) {
@@ -3051,7 +3201,8 @@ class EducationEngine @Inject constructor(
         } else {
             withPeople
         }
-        return refreshExamSchedule(resolveMidtermsQuietly(withHall))
+        val ticked = refreshExamSchedule(resolveMidtermsQuietly(withHall))
+        return if (rng == null) GameRandom.stamp(ticked, activeRng) else ticked
     }
 
     /** Quiet midterm resolution — feeds GPA/stress without a dialog. */
@@ -3086,19 +3237,25 @@ class EducationEngine @Inject constructor(
         )
     }
 
-    fun ensureSchoolRoster(character: Character, forceRefresh: Boolean = false): Character {
+    fun ensureSchoolRoster(
+        character: Character,
+        forceRefresh: Boolean = false,
+        rng: GameRandom? = null
+    ): Character {
         if (!isEnrolled(character)) return character
+        val activeRng = rng ?: GameRandom.forCharacter(character)
         if (!forceRefresh && character.education.schoolPeople.isNotEmpty()) {
-            val enriched = character.education.schoolPeople.map { enrichSchoolPersonIfNeeded(it) }
+            val enriched = character.education.schoolPeople.map { enrichSchoolPersonIfNeeded(it, activeRng) }
             val withPeople = if (enriched == character.education.schoolPeople) {
                 character
             } else {
                 character.copy(education = character.education.copy(schoolPeople = enriched))
             }
-            return refreshExamSchedule(withPeople)
+            val refreshed = refreshExamSchedule(withPeople)
+            return if (rng == null) GameRandom.stamp(refreshed, activeRng) else refreshed
         }
-        val people = generateSchoolRoster(character)
-        return refreshExamSchedule(
+        val people = generateSchoolRoster(character, activeRng)
+        val refreshed = refreshExamSchedule(
             character.copy(
                 education = character.education.copy(schoolPeople = people),
                 eventLog = EventLogCap.prepend(
@@ -3107,6 +3264,7 @@ class EducationEngine @Inject constructor(
                 )
             )
         )
+        return if (rng == null) GameRandom.stamp(refreshed, activeRng) else refreshed
     }
 
     fun availableSchoolActivities(character: Character): List<SchoolActivity> {
@@ -3143,7 +3301,8 @@ class EducationEngine @Inject constructor(
     fun performSchoolActivity(
         character: Character,
         activity: SchoolActivity,
-        targetPersonId: String? = null
+        targetPersonId: String? = null,
+        rng: GameRandom? = null
     ): SchoolActionResult {
         if (!isEnrolled(character) || !character.alive) return SchoolActionResult.Ineligible
         if (character.criminalRecord.currentlyIncarcerated) return SchoolActionResult.Ineligible
@@ -3157,11 +3316,12 @@ class EducationEngine @Inject constructor(
             return SchoolActionResult.AlreadyDone
         }
 
+        val activeRng = rng ?: GameRandom.forCharacter(character)
         val target = targetPersonId?.let { id ->
             character.education.schoolPeople.find { it.id == id }
         }
 
-        return when (activity) {
+        val result = when (activity) {
             SchoolActivity.LIBRARY_STUDY -> succeedAcademic(
                 character,
                 gpaDelta = 0.12f,
@@ -3171,7 +3331,7 @@ class EducationEngine @Inject constructor(
                 message = "You spent hours in the library and actually understood the material."
             )
             SchoolActivity.STUDY_GROUP -> {
-                val partner = target ?: classmates(character).randomOrNull()
+                val partner = target ?: classmates(character).pickRandomOrNull(activeRng)
                     ?: return SchoolActionResult.PersonNotFound
                 succeedWithPerson(
                     character = character,
@@ -3186,7 +3346,7 @@ class EducationEngine @Inject constructor(
                 )
             }
             SchoolActivity.GROUP_PROJECT -> {
-                val partner = target ?: classmates(character).randomOrNull()
+                val partner = target ?: classmates(character).pickRandomOrNull(activeRng)
                     ?: return SchoolActionResult.PersonNotFound
                 succeedWithPerson(
                     character = character,
@@ -3202,7 +3362,7 @@ class EducationEngine @Inject constructor(
             }
             SchoolActivity.ASK_TEACHER_HELP -> {
                 val teacher = target?.takeIf { it.role == SchoolRole.TEACHER }
-                    ?: teachers(character).randomOrNull()
+                    ?: teachers(character).pickRandomOrNull(activeRng)
                     ?: return SchoolActionResult.PersonNotFound
                 succeedWithPerson(
                     character = character,
@@ -3217,7 +3377,7 @@ class EducationEngine @Inject constructor(
                 )
             }
             SchoolActivity.HANG_OUT -> {
-                val friend = target ?: classmates(character).randomOrNull()
+                val friend = target ?: classmates(character).pickRandomOrNull(activeRng)
                     ?: return SchoolActionResult.PersonNotFound
                 succeedWithPerson(
                     character = character,
@@ -3235,7 +3395,7 @@ class EducationEngine @Inject constructor(
                 val bully = target?.takeIf { it.role == SchoolRole.BULLY }
                     ?: character.education.schoolPeople.find { it.role == SchoolRole.BULLY }
                     ?: return SchoolActionResult.PersonNotFound
-                val won = character.stats.health >= 55 || Random.nextFloat() < 0.45f
+                val won = character.stats.health >= 55 || activeRng.nextFloat() < 0.45f
                 if (won) {
                     val outcome = succeedWithPerson(
                         character = character,
@@ -3267,9 +3427,9 @@ class EducationEngine @Inject constructor(
                         relationshipDelta = -8,
                         reputation = -4,
                         healthDelta = -4,
-                        message = "Confronting ${bully.name} went badly. They snapped: \"${insultCatalog.nextInsult()}\""
+                        message = "Confronting ${bully.name} went badly. They snapped: \"${insultCatalog.nextInsult(activeRng.asKotlinRandom())}\""
                     )
-                    if (bruised is SchoolActionResult.Success && Random.nextFloat() < 0.4f) {
+                    if (bruised is SchoolActionResult.Success && activeRng.nextFloat() < 0.4f) {
                         val detained = recordDetention(
                             bruised.character,
                             reason = "Staff broke up the hallway scene with ${bully.name}.",
@@ -3287,8 +3447,8 @@ class EducationEngine @Inject constructor(
                     ?: return SchoolActionResult.PersonNotFound
                 val power = character.stats.health * 0.55f + character.stats.looks * 0.15f
                 val winChance = (0.25f + power / 100f * 0.55f).coerceIn(0.15f, 0.85f)
-                val won = Random.nextFloat() < winChance
-                val caught = Random.nextFloat() < 0.55f
+                val won = activeRng.nextFloat() < winChance
+                val caught = activeRng.nextFloat() < 0.55f
                 val base = if (won) {
                     succeedWithPerson(
                         character = character,
@@ -3299,7 +3459,7 @@ class EducationEngine @Inject constructor(
                         happiness = 6,
                         relationshipDelta = -20,
                         reputation = if (caught) -2 else 4,
-                        healthDelta = -Random.nextInt(2, 6),
+                        healthDelta = -activeRng.nextInt(2, 6),
                         message = "You threw hands with ${bully.name} and won the scrap."
                     )
                 } else {
@@ -3312,7 +3472,7 @@ class EducationEngine @Inject constructor(
                         happiness = -8,
                         relationshipDelta = -10,
                         reputation = -6,
-                        healthDelta = -Random.nextInt(6, 12),
+                        healthDelta = -activeRng.nextInt(6, 12),
                         message = "${bully.name} flattened you. Everyone saw it."
                     )
                 }
@@ -3335,7 +3495,7 @@ class EducationEngine @Inject constructor(
                 }
             }
             SchoolActivity.SKIP_CLASS -> {
-                val caught = Random.nextFloat() < if (character.education.onProbation) 0.55f else 0.38f
+                val caught = activeRng.nextFloat() < if (character.education.onProbation) 0.55f else 0.38f
                 if (caught) {
                     val marked = character.copy(
                         stats = character.stats.copy(
@@ -3366,7 +3526,7 @@ class EducationEngine @Inject constructor(
                 }
             }
             SchoolActivity.PULL_PRANK -> {
-                val caught = Random.nextFloat() < if (character.education.onProbation) 0.6f else 0.42f
+                val caught = activeRng.nextFloat() < if (character.education.onProbation) 0.6f else 0.42f
                 if (caught) {
                     val entertained = character.copy(
                         stats = character.stats.copy(
@@ -3395,9 +3555,9 @@ class EducationEngine @Inject constructor(
             }
             SchoolActivity.TALK_BACK -> {
                 val teacher = target?.takeIf { it.role == SchoolRole.TEACHER }
-                    ?: teachers(character).randomOrNull()
+                    ?: teachers(character).pickRandomOrNull(activeRng)
                     ?: return SchoolActionResult.PersonNotFound
-                val detained = Random.nextFloat() < 0.7f
+                val detained = activeRng.nextFloat() < 0.7f
                 if (detained) {
                     val snark = succeedWithPerson(
                         character = character,
@@ -3460,17 +3620,17 @@ class EducationEngine @Inject constructor(
                 }
             }
             SchoolActivity.CLUB_PRACTICE -> {
-                when (val result = performClubActivity(character)) {
-                    is ClubActivityResult.Success -> SchoolActionResult.Success(result.character, result.message)
-                    is ClubActivityResult.Dropped -> SchoolActionResult.Success(result.character, result.message)
+                when (val clubResult = performClubActivity(character, rng = activeRng)) {
+                    is ClubActivityResult.Success -> SchoolActionResult.Success(clubResult.character, clubResult.message)
+                    is ClubActivityResult.Dropped -> SchoolActionResult.Success(clubResult.character, clubResult.message)
                     ClubActivityResult.AlreadyDone -> SchoolActionResult.AlreadyDone
                     ClubActivityResult.Ineligible -> SchoolActionResult.Ineligible
                 }
             }
             SchoolActivity.PLAYGROUND_HUSTLE -> {
-                val caught = Random.nextFloat() < 0.18f
+                val caught = activeRng.nextFloat() < 0.18f
                 if (caught) {
-                    val teacher = teachers(character).randomOrNull()
+                    val teacher = teachers(character).pickRandomOrNull(activeRng)
                     val teacherName = teacher?.name ?: "Staff"
                     val withFlag = character.addConsequenceFlag("playgroundHustler")
                     val penalized = recordDetention(
@@ -3486,7 +3646,7 @@ class EducationEngine @Inject constructor(
                     )
                     SchoolActionResult.Success(withTrust, "Caught trading on the playground — detention!")
                 } else {
-                    val earn = EconomyScaler.scaleAmount(Random.nextInt(600, 1500), character.countryCode)
+                    val earn = EconomyScaler.scaleAmount(activeRng.nextInt(600, 1500), character.countryCode)
                     val withFlag = character.addConsequenceFlag("playgroundHustler")
                     val updated = withFlag.copy(
                         stats = withFlag.stats.copy(
@@ -3506,6 +3666,11 @@ class EducationEngine @Inject constructor(
                     SchoolActionResult.Success(updated, "Hustle paid off: +${formatMoney(earn, character.countryCode)}.")
                 }
             }
+        }
+        return if (rng == null && result is SchoolActionResult.Success) {
+            result.copy(character = GameRandom.stamp(result.character, activeRng))
+        } else {
+            result
         }
     }
 
@@ -3562,7 +3727,8 @@ class EducationEngine @Inject constructor(
     fun handleSchoolPersonInteraction(
         character: Character,
         personId: String,
-        actionType: SchoolPersonAction
+        actionType: SchoolPersonAction,
+        rng: GameRandom? = null
     ): SchoolInteractionResult {
         if (!isEnrolled(character) || !character.alive) return SchoolInteractionResult.Ineligible
         if (character.criminalRecord.currentlyIncarcerated) return SchoolInteractionResult.Ineligible
@@ -3572,11 +3738,12 @@ class EducationEngine @Inject constructor(
             return SchoolInteractionResult.Ineligible
         }
 
-        return when (actionType) {
+        val activeRng = rng ?: GameRandom.forCharacter(character)
+        val result = when (actionType) {
             SchoolPersonAction.CHAT -> applyPersonInteraction(
                 character = character,
                 person = person,
-                relationshipDelta = Random.nextInt(3, 7),
+                relationshipDelta = activeRng.nextInt(3, 7),
                 happinessDelta = 1,
                 reputationDelta = 0,
                 karmaDelta = 0,
@@ -3584,7 +3751,7 @@ class EducationEngine @Inject constructor(
             )
             SchoolPersonAction.COMPLIMENT -> {
                 val awkward = character.stats.looks < 35 && character.stats.smarts < 40
-                if (awkward && Random.nextFloat() < 0.45f) {
+                if (awkward && activeRng.nextFloat() < 0.45f) {
                     applyPersonInteraction(
                         character = character,
                         person = person,
@@ -3598,7 +3765,7 @@ class EducationEngine @Inject constructor(
                     applyPersonInteraction(
                         character = character,
                         person = person,
-                        relationshipDelta = Random.nextInt(6, 12),
+                        relationshipDelta = activeRng.nextInt(6, 12),
                         happinessDelta = 3,
                         reputationDelta = 1,
                         karmaDelta = 1,
@@ -3609,18 +3776,19 @@ class EducationEngine @Inject constructor(
             SchoolPersonAction.INSULT -> {
                 val becomesBully = person.role != SchoolRole.BULLY &&
                     person.role != SchoolRole.TEACHER &&
-                    Random.nextFloat() < 0.28f
+                    activeRng.nextFloat() < 0.28f
                 val updatedRole = if (becomesBully) SchoolRole.BULLY else person.role
                 val status = when {
                     becomesBully -> "Now targeting you"
                     person.role == SchoolRole.TEACHER -> person.status ?: "Annoyed"
                     else -> "Feuding with you"
                 }
+                val insultLine = insultCatalog.nextInsult(activeRng.asKotlinRandom())
                 val insulted = applyPersonInteraction(
                     character = character,
                     person = person,
-                    relationshipDelta = -Random.nextInt(10, 18),
-                    happinessDelta = if (Random.nextBoolean()) 2 else -3,
+                    relationshipDelta = -activeRng.nextInt(10, 18),
+                    happinessDelta = if (activeRng.nextBoolean()) 2 else -3,
                     reputationDelta = -3,
                     karmaDelta = -3,
                     roleOverride = updatedRole,
@@ -3631,14 +3799,14 @@ class EducationEngine @Inject constructor(
                         null
                     },
                     message = if (becomesBully) {
-                        "You insulted ${person.name}: \"${insultCatalog.nextInsult()}\" They turn on you — school just got harder."
+                        "You insulted ${person.name}: \"$insultLine\" They turn on you — school just got harder."
                     } else {
-                        "You insulted ${person.name}: \"${insultCatalog.nextInsult()}\" The hallway goes quiet."
+                        "You insulted ${person.name}: \"$insultLine\" The hallway goes quiet."
                     }
                 )
                 if (person.role == SchoolRole.TEACHER &&
                     insulted is SchoolInteractionResult.Success &&
-                    Random.nextFloat() < 0.65f
+                    activeRng.nextFloat() < 0.65f
                 ) {
                     val detained = recordDetention(
                         insulted.character,
@@ -3652,11 +3820,11 @@ class EducationEngine @Inject constructor(
             }
             SchoolPersonAction.ASK_OUT -> {
                 val chance = askOutSuccessChance(character, person)
-                if (Random.nextFloat() < chance) {
+                if (activeRng.nextFloat() < chance) {
                     applyPersonInteraction(
                         character = character,
                         person = person,
-                        relationshipDelta = Random.nextInt(12, 20),
+                        relationshipDelta = activeRng.nextInt(12, 20),
                         happinessDelta = 8,
                         reputationDelta = 2,
                         karmaDelta = 1,
@@ -3674,17 +3842,17 @@ class EducationEngine @Inject constructor(
                     applyPersonInteraction(
                         character = character,
                         person = person,
-                        relationshipDelta = -Random.nextInt(6, 12),
+                        relationshipDelta = -activeRng.nextInt(6, 12),
                         happinessDelta = -6,
                         reputationDelta = -2,
                         karmaDelta = 0,
                         statusOverride = person.status ?: "Not interested",
-                        message = "${person.name} turned you down: \"${insultCatalog.nextInsult()}\" Everyone somehow knows."
+                        message = "${person.name} turned you down: \"${insultCatalog.nextInsult(activeRng.asKotlinRandom())}\" Everyone somehow knows."
                     )
                 }
             }
             SchoolPersonAction.SPREAD_RUMOR -> {
-                val caught = Random.nextFloat() < 0.32f
+                val caught = activeRng.nextFloat() < 0.32f
                 if (caught) {
                     val base = character.copy(
                         stats = character.stats.copy(
@@ -3728,7 +3896,7 @@ class EducationEngine @Inject constructor(
                             "Subject of hallway gossip",
                             "Rumored to be failing",
                             "Trending for the wrong reasons"
-                        ).random(),
+                        ).pickRandom(activeRng),
                         message = "The rumor about ${person.name} sticks. Your conscience does not."
                     )
                 }
@@ -3742,7 +3910,7 @@ class EducationEngine @Inject constructor(
                 applyPersonInteraction(
                     character = spent,
                     person = person,
-                    relationshipDelta = Random.nextInt(10, 18),
+                    relationshipDelta = activeRng.nextInt(10, 18),
                     happinessDelta = 4,
                     reputationDelta = 1,
                     karmaDelta = 0,
@@ -3750,9 +3918,9 @@ class EducationEngine @Inject constructor(
                 )
             }
             SchoolPersonAction.PASS_NOTE -> {
-                val intercepted = Random.nextFloat() < 0.22f
+                val intercepted = activeRng.nextFloat() < 0.22f
                 if (intercepted) {
-                    val teacher = teachers(character).randomOrNull()
+                    val teacher = teachers(character).pickRandomOrNull(activeRng)
                     val teacherName = teacher?.name ?: "The teacher"
                     applyPersonInteraction(
                         character = character,
@@ -3773,7 +3941,7 @@ class EducationEngine @Inject constructor(
                     applyPersonInteraction(
                         character = character,
                         person = person,
-                        relationshipDelta = Random.nextInt(8, 14),
+                        relationshipDelta = activeRng.nextInt(8, 14),
                         happinessDelta = 4,
                         reputationDelta = 1,
                         karmaDelta = 0,
@@ -3782,7 +3950,7 @@ class EducationEngine @Inject constructor(
                 }
             }
             SchoolPersonAction.BEFRIEND_BULLY -> {
-                val won = character.stats.smarts >= 50 || character.stats.karma >= 60 || Random.nextFloat() < 0.45f
+                val won = character.stats.smarts >= 50 || character.stats.karma >= 60 || activeRng.nextFloat() < 0.45f
                 if (won) {
                     val converted = person.copy(
                         role = SchoolRole.CLASSMATE,
@@ -3819,18 +3987,23 @@ class EducationEngine @Inject constructor(
                         happinessDelta = -4,
                         reputationDelta = -2,
                         karmaDelta = 2,
-                        message = "${person.name} mocked your peace offering: \"${insultCatalog.nextInsult()}\""
+                        message = "${person.name} mocked your peace offering: \"${insultCatalog.nextInsult(activeRng.asKotlinRandom())}\""
                     )
                 }
             }
             SchoolPersonAction.JOIN_CLIQUE -> {
                 val targetClique = person.clique
-                val result = joinClique(character, targetClique)
-                when (result) {
-                    is SchoolActionResult.Success -> SchoolInteractionResult.Success(result.character, result.message)
+                val cliqueResult = joinClique(character, targetClique)
+                when (cliqueResult) {
+                    is SchoolActionResult.Success -> SchoolInteractionResult.Success(cliqueResult.character, cliqueResult.message)
                     else -> SchoolInteractionResult.Ineligible
                 }
             }
+        }
+        return if (rng == null && result is SchoolInteractionResult.Success) {
+            result.copy(character = GameRandom.stamp(result.character, activeRng))
+        } else {
+            result
         }
     }
 
@@ -3905,7 +4078,10 @@ class EducationEngine @Inject constructor(
         return SchoolInteractionResult.Success(updated, fullMessage)
     }
 
-    private fun generateSchoolRoster(character: Character): List<SchoolPerson> {
+    private fun generateSchoolRoster(
+        character: Character,
+        rng: GameRandom
+    ): List<SchoolPerson> {
         val country = character.countryCode
         val stage = character.education.stage
         val peerAge = when (stage) {
@@ -3915,28 +4091,31 @@ class EducationEngine @Inject constructor(
             else -> character.age
         }
         val teacherAge = when (stage) {
-            SchoolStage.UNIVERSITY -> Random.nextInt(28, 55)
-            else -> Random.nextInt(26, 50)
+            SchoolStage.UNIVERSITY -> rng.nextInt(28, 55)
+            else -> rng.nextInt(26, 50)
         }
         val classmates = (1..CLASSMATE_COUNT).map {
             buildSchoolPerson(
                 role = SchoolRole.CLASSMATE,
                 country = country,
-                age = (peerAge + Random.nextInt(-1, 2)).coerceAtLeast(6),
-                relationship = Random.nextInt(35, 65)
+                age = (peerAge + rng.nextInt(-1, 2)).coerceAtLeast(6),
+                relationship = rng.nextInt(35, 65),
+                rng = rng
             )
         }
         val best = buildSchoolPerson(
             role = SchoolRole.BEST_CLASSMATE,
             country = country,
             age = peerAge,
-            relationship = Random.nextInt(65, 85)
+            relationship = rng.nextInt(65, 85),
+            rng = rng
         )
         val bully = buildSchoolPerson(
             role = SchoolRole.BULLY,
             country = country,
-            age = peerAge + Random.nextInt(0, 2),
-            relationship = Random.nextInt(10, 30)
+            age = peerAge + rng.nextInt(0, 2),
+            relationship = rng.nextInt(10, 30),
+            rng = rng
         )
         val crush = if (character.age >= 12 && stage != SchoolStage.PRIMARY) {
             listOf(
@@ -3944,7 +4123,8 @@ class EducationEngine @Inject constructor(
                     role = SchoolRole.CRUSH,
                     country = country,
                     age = peerAge,
-                    relationship = Random.nextInt(40, 60)
+                    relationship = rng.nextInt(40, 60),
+                    rng = rng
                 )
             )
         } else {
@@ -3959,9 +4139,10 @@ class EducationEngine @Inject constructor(
             buildSchoolPerson(
                 role = SchoolRole.TEACHER,
                 country = country,
-                age = teacherAge + Random.nextInt(-3, 4),
-                relationship = Random.nextInt(40, 70),
-                subject = subject
+                age = teacherAge + rng.nextInt(-3, 4),
+                relationship = rng.nextInt(40, 70),
+                subject = subject,
+                rng = rng
             )
         }
         return classmates + best + bully + crush + teacherList
@@ -3972,10 +4153,12 @@ class EducationEngine @Inject constructor(
         country: String,
         age: Int,
         relationship: Int,
-        subject: String? = null
+        subject: String? = null,
+        rng: GameRandom = GameRandom.unseeded()
     ): SchoolPerson {
-        val gender = if (Random.nextBoolean()) Gender.MALE else Gender.FEMALE
-        val traits = randomTraitsFor(role)
+        val kRand = rng.asKotlinRandom()
+        val gender = if (rng.nextBoolean()) Gender.MALE else Gender.FEMALE
+        val traits = randomTraitsFor(role, rng)
         val clique = when (role) {
             SchoolRole.TEACHER -> SchoolClique.UNAFFILIATED
             SchoolRole.BULLY -> SchoolClique.REBELS
@@ -3984,27 +4167,30 @@ class EducationEngine @Inject constructor(
                 traits.any { it == "Jock" } -> SchoolClique.JOCKS
                 traits.any { it == "Rebellious" } -> SchoolClique.REBELS
                 traits.any { it == "Popular" } -> SchoolClique.POPULARS
-                else -> listOf(SchoolClique.NERDS, SchoolClique.JOCKS, SchoolClique.REBELS, SchoolClique.POPULARS, SchoolClique.OUTCASTS).random()
+                else -> listOf(SchoolClique.NERDS, SchoolClique.JOCKS, SchoolClique.REBELS, SchoolClique.POPULARS, SchoolClique.OUTCASTS).pickRandom(rng)
             }
         }
         return SchoolPerson(
-            id = UUID.randomUUID().toString(),
-            name = NamePool.randomFullName(gender, country),
+            id = rng.nextUuid(),
+            name = NamePool.randomFullName(gender, country, kRand),
             role = role,
             gender = gender,
             age = age,
             relationshipLevel = relationship,
             subject = subject,
-            avatarConfig = AvatarConfig.random(),
+            avatarConfig = AvatarConfig.random(kRand),
             traits = traits,
-            secret = randomSecretFor(role, traits),
-            status = randomStatusFor(role),
+            secret = randomSecretFor(role, traits, rng),
+            status = randomStatusFor(role, rng),
             secretRevealed = false,
             clique = clique
         )
     }
 
-    private fun enrichSchoolPersonIfNeeded(person: SchoolPerson): SchoolPerson {
+    private fun enrichSchoolPersonIfNeeded(
+        person: SchoolPerson,
+        rng: GameRandom = GameRandom.unseeded()
+    ): SchoolPerson {
         if (person.traits.isNotEmpty() || person.secret != null || person.status != null) {
             return if (person.clique == SchoolClique.UNAFFILIATED && person.role != SchoolRole.TEACHER) {
                 person.copy(
@@ -4014,14 +4200,14 @@ class EducationEngine @Inject constructor(
                         person.traits.any { it == "Rebellious" } -> SchoolClique.REBELS
                         person.traits.any { it == "Popular" } -> SchoolClique.POPULARS
                         person.role == SchoolRole.BULLY -> SchoolClique.REBELS
-                        else -> listOf(SchoolClique.NERDS, SchoolClique.JOCKS, SchoolClique.REBELS, SchoolClique.POPULARS, SchoolClique.OUTCASTS).random()
+                        else -> listOf(SchoolClique.NERDS, SchoolClique.JOCKS, SchoolClique.REBELS, SchoolClique.POPULARS, SchoolClique.OUTCASTS).pickRandom(rng)
                     }
                 )
             } else {
                 person
             }
         }
-        val traits = randomTraitsFor(person.role)
+        val traits = randomTraitsFor(person.role, rng)
         val clique = when (person.role) {
             SchoolRole.TEACHER -> SchoolClique.UNAFFILIATED
             SchoolRole.BULLY -> SchoolClique.REBELS
@@ -4030,18 +4216,18 @@ class EducationEngine @Inject constructor(
                 traits.any { it == "Jock" } -> SchoolClique.JOCKS
                 traits.any { it == "Rebellious" } -> SchoolClique.REBELS
                 traits.any { it == "Popular" } -> SchoolClique.POPULARS
-                else -> listOf(SchoolClique.NERDS, SchoolClique.JOCKS, SchoolClique.REBELS, SchoolClique.POPULARS, SchoolClique.OUTCASTS).random()
+                else -> listOf(SchoolClique.NERDS, SchoolClique.JOCKS, SchoolClique.REBELS, SchoolClique.POPULARS, SchoolClique.OUTCASTS).pickRandom(rng)
             }
         }
         return person.copy(
             traits = traits,
-            secret = randomSecretFor(person.role, traits),
-            status = randomStatusFor(person.role),
+            secret = randomSecretFor(person.role, traits, rng),
+            status = randomStatusFor(person.role, rng),
             clique = clique
         )
     }
 
-    private fun randomTraitsFor(role: SchoolRole): List<String> {
+    private fun randomTraitsFor(role: SchoolRole, rng: GameRandom): List<String> {
         val pool = when (role) {
             SchoolRole.TEACHER -> TEACHER_TRAITS
             SchoolRole.BULLY -> listOf("Bully", "Rebellious", "Popular", "Jock")
@@ -4049,12 +4235,16 @@ class EducationEngine @Inject constructor(
             SchoolRole.BEST_CLASSMATE -> listOf("Studious", "Popular", "Teacher's Pet", "Jock")
             SchoolRole.CLASSMATE -> STUDENT_TRAITS
         }
-        val count = Random.nextInt(1, 3)
-        return pool.shuffled().take(count)
+        val count = rng.nextInt(1, 3)
+        return pool.shuffledWith(rng).take(count)
     }
 
-    private fun randomSecretFor(role: SchoolRole, traits: List<String>): String? {
-        if (Random.nextFloat() < 0.18f) return null
+    private fun randomSecretFor(
+        role: SchoolRole,
+        traits: List<String>,
+        rng: GameRandom
+    ): String? {
+        if (rng.nextFloat() < 0.18f) return null
         val pool = when (role) {
             SchoolRole.TEACHER -> listOf(
                 "Plays favorites and pretends not to",
@@ -4089,32 +4279,32 @@ class EducationEngine @Inject constructor(
             "Rebellious" in traits -> "Has a fake ID"
             else -> null
         }
-        return traitLinked ?: pool.random()
+        return traitLinked ?: pool.pickRandom(rng)
     }
 
-    private fun randomStatusFor(role: SchoolRole): String? {
-        if (Random.nextFloat() < 0.25f) return null
+    private fun randomStatusFor(role: SchoolRole, rng: GameRandom): String? {
+        if (rng.nextFloat() < 0.25f) return null
         return when (role) {
             SchoolRole.TEACHER -> listOf(
                 "Department favorite",
                 "Strict on punctuality",
                 "Always on duty"
-            ).random()
+            ).pickRandom(rng)
             SchoolRole.BULLY -> listOf(
                 "Hallway menace",
                 "Suspended once",
                 "Dating someone else"
-            ).random()
+            ).pickRandom(rng)
             SchoolRole.CRUSH -> listOf(
                 "Class crush",
                 "Dating someone else",
                 "Single and noticed"
-            ).random()
+            ).pickRandom(rng)
             SchoolRole.BEST_CLASSMATE -> listOf(
                 "Your locker neighbor",
                 "Group project legend",
                 "Always has notes"
-            ).random()
+            ).pickRandom(rng)
             SchoolRole.CLASSMATE -> listOf(
                 "Class President",
                 "Dating someone else",
@@ -4122,7 +4312,7 @@ class EducationEngine @Inject constructor(
                 "Club captain",
                 "Quiet in back row",
                 "Suspended"
-            ).random()
+            ).pickRandom(rng)
         }
     }
 
@@ -4316,26 +4506,32 @@ class EducationEngine @Inject constructor(
         else -> 1
     }
 
-    private fun randomPrimarySchool(countryCode: String): String = when (countryCode) {
-        "KE" -> PRIMARY_SCHOOLS_KE.random()
-        "NG" -> listOf("Surulere Primary", "Ikeja Primary", "Yaba Primary", "Garki Primary", "Bodija Primary").random()
-        "US", "CA" -> listOf("Lincoln Elementary", "Washington Elementary", "Maple Elementary", "Riverdale Primary", "Cedar Grove School").random()
-        "GB" -> listOf("St. Mary's Primary", "Greenwood Primary", "Hillcrest Primary", "Ashfield Primary", "Riverside Primary").random()
-        "IN" -> listOf("Delhi Public School", "Kendriya Vidyalaya", "St. Xavier's Primary", "Modern School", "City Montessori").random()
-        "JP" -> listOf("Sakura Elementary", "Midori Elementary", "Aoi Primary", "Hikari Elementary", "Umi Primary").random()
-        "BR" -> listOf("Escola Municipal Central", "Colégio São Paulo", "Escola Verde", "Escola do Sol", "Colégio Horizonte").random()
-        else -> PRIMARY_SCHOOLS_WORLD.random()
+    private fun randomPrimarySchool(
+        countryCode: String,
+        rng: GameRandom = GameRandom.unseeded()
+    ): String = when (countryCode) {
+        "KE" -> PRIMARY_SCHOOLS_KE.pickRandom(rng)
+        "NG" -> listOf("Surulere Primary", "Ikeja Primary", "Yaba Primary", "Garki Primary", "Bodija Primary").pickRandom(rng)
+        "US", "CA" -> listOf("Lincoln Elementary", "Washington Elementary", "Maple Elementary", "Riverdale Primary", "Cedar Grove School").pickRandom(rng)
+        "GB" -> listOf("St. Mary's Primary", "Greenwood Primary", "Hillcrest Primary", "Ashfield Primary", "Riverside Primary").pickRandom(rng)
+        "IN" -> listOf("Delhi Public School", "Kendriya Vidyalaya", "St. Xavier's Primary", "Modern School", "City Montessori").pickRandom(rng)
+        "JP" -> listOf("Sakura Elementary", "Midori Elementary", "Aoi Primary", "Hikari Elementary", "Umi Primary").pickRandom(rng)
+        "BR" -> listOf("Escola Municipal Central", "Colégio São Paulo", "Escola Verde", "Escola do Sol", "Colégio Horizonte").pickRandom(rng)
+        else -> PRIMARY_SCHOOLS_WORLD.pickRandom(rng)
     }
 
-    private fun randomSecondarySchool(countryCode: String): String = when (countryCode) {
-        "KE" -> SECONDARY_SCHOOLS_KE.random()
-        "NG" -> listOf("King's College Lagos", "Federal Government College", "Queen's College", "Government College Ibadan", "St. Gregory's College").random()
-        "US", "CA" -> listOf("Lincoln High School", "Westfield High", "Riverdale Academy", "Central High", "Northview Secondary").random()
-        "GB" -> listOf("King's Secondary", "Greenwood Academy", "Ashfield Comprehensive", "St. Helen's High", "Riverside College").random()
-        "IN" -> listOf("Delhi Public School Secondary", "St. Xavier's High", "Modern School Senior", "National Public School", "City Academy").random()
-        "JP" -> listOf("Sakura High School", "Tokyo Metropolitan High", "Midori Senior High", "Kaisei Academy", "Umi High").random()
-        "BR" -> listOf("Colégio Objetivo", "Escola Estadual Central", "Colégio Santa Maria", "Instituto Horizonte", "Colégio do Sol").random()
-        else -> SECONDARY_SCHOOLS_WORLD.random()
+    private fun randomSecondarySchool(
+        countryCode: String,
+        rng: GameRandom = GameRandom.unseeded()
+    ): String = when (countryCode) {
+        "KE" -> SECONDARY_SCHOOLS_KE.pickRandom(rng)
+        "NG" -> listOf("King's College Lagos", "Federal Government College", "Queen's College", "Government College Ibadan", "St. Gregory's College").pickRandom(rng)
+        "US", "CA" -> listOf("Lincoln High School", "Westfield High", "Riverdale Academy", "Central High", "Northview Secondary").pickRandom(rng)
+        "GB" -> listOf("King's Secondary", "Greenwood Academy", "Ashfield Comprehensive", "St. Helen's High", "Riverside College").pickRandom(rng)
+        "IN" -> listOf("Delhi Public School Secondary", "St. Xavier's High", "Modern School Senior", "National Public School", "City Academy").pickRandom(rng)
+        "JP" -> listOf("Sakura High School", "Tokyo Metropolitan High", "Midori Senior High", "Kaisei Academy", "Umi High").pickRandom(rng)
+        "BR" -> listOf("Colégio Objetivo", "Escola Estadual Central", "Colégio Santa Maria", "Instituto Horizonte", "Colégio do Sol").pickRandom(rng)
+        else -> SECONDARY_SCHOOLS_WORLD.pickRandom(rng)
     }
 
     private fun universityNameFor(countryCode: String): String = when (countryCode) {
@@ -4424,6 +4620,81 @@ class EducationEngine @Inject constructor(
     }
 
     /**
+     * Unified teen and adult Passion mastery progression (ages 11+).
+     * Builds directly on [EducationState.childhoodAptitude] & [EducationState.aptitudeScore]
+     * along [com.maisha.game.data.model.PassionTier] while keeping [exploreChildhoodAptitude] intact for ages 4–10.
+     */
+    fun practicePassion(
+        character: Character,
+        chosenTrack: ChildhoodAptitude? = null,
+        rng: GameRandom? = null
+    ): ChildhoodAptitudeResult {
+        if (character.age < 11 || !character.alive || character.criminalRecord.currentlyIncarcerated) {
+            return ChildhoodAptitudeResult.Ineligible
+        }
+        if (character.education.passionPracticedThisYear) {
+            return ChildhoodAptitudeResult.AlreadyDoneThisYear
+        }
+        val activeTrack = when {
+            character.education.childhoodAptitude != ChildhoodAptitude.NONE -> character.education.childhoodAptitude
+            chosenTrack != null && chosenTrack != ChildhoodAptitude.NONE -> chosenTrack
+            else -> ChildhoodAptitude.ACADEMICS
+        }
+        val activeRng = rng ?: GameRandom.forCharacter(character)
+        val beforeScore = character.education.aptitudeScore
+        val beforeTier = com.maisha.game.data.model.PassionTier.fromScore(activeTrack, beforeScore)
+        val gain = activeRng.nextInt(10, 16)
+        val newScore = (beforeScore + gain).coerceIn(0, 100)
+        val afterTier = com.maisha.game.data.model.PassionTier.fromScore(activeTrack, newScore)
+        val (statBoost, line) = when (activeTrack) {
+            ChildhoodAptitude.ATHLETICS -> character.stats.copy(
+                health = clampStat(character.stats.health + 3),
+                happiness = clampStat(character.stats.happiness + 2)
+            ) to "Trained your athletic discipline and pushed your endurance higher."
+            ChildhoodAptitude.ARTS_MUSIC -> character.stats.copy(
+                happiness = clampStat(character.stats.happiness + 4),
+                looks = clampStat(character.stats.looks + 1)
+            ) to "Invested serious hours refining your creative craft."
+            ChildhoodAptitude.TECH_TINKERING -> character.stats.copy(
+                smarts = clampStat(character.stats.smarts + 3),
+                happiness = clampStat(character.stats.happiness + 2)
+            ) to "Built prototypes and sharpened your technical intuition."
+            ChildhoodAptitude.ACADEMICS -> character.stats.copy(
+                smarts = clampStat(character.stats.smarts + 3),
+                happiness = clampStat(character.stats.happiness + 1)
+            ) to "Immersed yourself in deep study and research."
+            ChildhoodAptitude.STREET_HUSTLE -> {
+                val cash = EconomyScaler.scaleAmount(activeRng.nextInt(300, 900), character.countryCode)
+                character.stats.copy(
+                    money = character.stats.money + cash,
+                    smarts = clampStat(character.stats.smarts + 2),
+                    happiness = clampStat(character.stats.happiness + 2)
+                ) to "Honed your street-smarts and pocketed ${formatMoney(cash, character.countryCode)}."
+            }
+            ChildhoodAptitude.NONE -> character.stats to "Explored a new personal interest."
+        }
+        val tierNote = if (afterTier.rank > beforeTier.rank) {
+            " Passion reached ${afterTier.name.lowercase().replaceFirstChar { it.uppercase() }}!"
+        } else {
+            ""
+        }
+        val fullLine = "$line$tierNote"
+        val updated = character.copy(
+            stats = statBoost,
+            education = character.education.copy(
+                childhoodAptitude = activeTrack,
+                aptitudeScore = newScore,
+                passionPracticedThisYear = true
+            ),
+            eventLog = EventLogCap.prepend(character.eventLog, fullLine)
+        )
+        return ChildhoodAptitudeResult.Success(
+            if (rng == null) GameRandom.stamp(updated, activeRng) else updated,
+            fullLine
+        )
+    }
+
+    /**
      * Middle/high school social clique joining (ages 11–17).
      */
     fun joinClique(character: Character, targetClique: SchoolClique): SchoolActionResult {
@@ -4474,13 +4745,17 @@ class EducationEngine @Inject constructor(
     /**
      * Mingle and spend time with active school clique (ages 11–17).
      */
-    fun mingleWithClique(character: Character): SchoolActionResult {
+    fun mingleWithClique(
+        character: Character,
+        rng: GameRandom? = null
+    ): SchoolActionResult {
         if (!isEnrolled(character) || character.age !in 11..17 || !character.alive) return SchoolActionResult.Ineligible
         val clique = character.education.schoolClique
         if (clique == SchoolClique.UNAFFILIATED) return SchoolActionResult.Ineligible
         if (character.education.socialActionDoneThisYear) return SchoolActionResult.AlreadyDone
 
-        val boost = Random.nextInt(8, 15)
+        val activeRng = rng ?: GameRandom.forCharacter(character)
+        val boost = activeRng.nextInt(8, 15)
         val updated = character.copy(
             education = character.education.copy(
                 cliqueStanding = (character.education.cliqueStanding + boost).coerceIn(0, 100),
@@ -4494,7 +4769,10 @@ class EducationEngine @Inject constructor(
                 "Spent time hanging out with the ${clique.name.lowercase()} clique. Standing increased."
             )
         )
-        return SchoolActionResult.Success(updated, "Mingled with the ${clique.name} clique.")
+        return SchoolActionResult.Success(
+            if (rng == null) GameRandom.stamp(updated, activeRng) else updated,
+            "Mingled with the ${clique.name} clique."
+        )
     }
 
     /**
@@ -4533,12 +4811,16 @@ class EducationEngine @Inject constructor(
     /**
      * Resolves tension and risk when sneaking out late at night (ages 12–17).
      */
-    fun resolveSneakOutTension(character: Character): Pair<Character, String> {
+    fun resolveSneakOutTension(
+        character: Character,
+        rng: GameRandom? = null
+    ): Pair<Character, String> {
+        val activeRng = rng ?: GameRandom.forCharacter(character)
         val curfew = character.education.curfewHour
         val isRebel = character.education.schoolClique == SchoolClique.REBELS
         val catchChance = (0.28f + (if (curfew <= 20) 0.20f else 0.05f) - (if (isRebel) 0.12f else 0f))
             .coerceIn(0.10f, 0.65f)
-        val caught = Random.nextFloat() < catchChance
+        val caught = activeRng.nextFloat() < catchChance
 
         return if (caught) {
             val updatedTrust = (character.education.parentalTrust - 25).coerceAtLeast(0)
@@ -4555,7 +4837,8 @@ class EducationEngine @Inject constructor(
                     "Your parents caught you climbing back through the window! You're grounded and curfew cut to 8:00 PM."
                 )
             )
-            updated to "Caught sneaking out! Grounded and curfew reduced."
+            (if (rng == null) GameRandom.stamp(updated, activeRng) else updated) to
+                "Caught sneaking out! Grounded and curfew reduced."
         } else {
             val updated = character.addConsequenceFlag("snuckOutSuccessfully").copy(
                 stats = character.stats.copy(
@@ -4566,7 +4849,8 @@ class EducationEngine @Inject constructor(
                     "You snuck out and made it back undetected before sunrise. Pure adrenaline."
                 )
             )
-            updated to "Sneak out successful! Undetected."
+            (if (rng == null) GameRandom.stamp(updated, activeRng) else updated) to
+                "Sneak out successful! Undetected."
         }
     }
 

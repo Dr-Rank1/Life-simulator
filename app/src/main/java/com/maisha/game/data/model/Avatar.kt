@@ -80,13 +80,13 @@ data class AvatarConfig(
         /** Index of the gray swatch in the hair-color palette (senior aging). */
         const val GRAY_HAIR_COLOR_INDEX = 5
 
-        fun random(): AvatarConfig = AvatarConfig(
-            skinTone = Random.nextInt(SKIN_TONE_COUNT),
-            hairStyle = Random.nextInt(HAIR_STYLE_COUNT),
-            hairColor = Random.nextInt(HAIR_COLOR_COUNT),
-            outfitColor = Random.nextInt(OUTFIT_COLOR_COUNT),
-            accessoryId = if (Random.nextBoolean()) Random.nextInt(ACCESSORY_COUNT) else null,
-            facialFeature = if (Random.nextFloat() < 0.45f) Random.nextInt(FACIAL_FEATURE_COUNT) else null,
+        fun random(random: Random = Random.Default): AvatarConfig = AvatarConfig(
+            skinTone = random.nextInt(SKIN_TONE_COUNT),
+            hairStyle = random.nextInt(HAIR_STYLE_COUNT),
+            hairColor = random.nextInt(HAIR_COLOR_COUNT),
+            outfitColor = random.nextInt(OUTFIT_COLOR_COUNT),
+            accessoryId = if (random.nextBoolean()) random.nextInt(ACCESSORY_COUNT) else null,
+            facialFeature = if (random.nextFloat() < 0.45f) random.nextInt(FACIAL_FEATURE_COUNT) else null,
             facialHair = null,
             eyewear = null,
             agingDetails = null

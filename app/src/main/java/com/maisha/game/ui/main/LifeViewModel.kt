@@ -519,7 +519,7 @@ class LifeViewModel @Inject constructor(
                 _uiState.update { it.copy(activeSecretConfrontation = pendingConfrontation) }
             }
             if (_uiState.value.currentEvent == null && _uiState.value.activeSecretConfrontation == null && rewardedCharacter.age >= 4) {
-                if (kotlin.random.Random.nextFloat() <= 0.40f) {
+                if (com.maisha.game.domain.GameRandom.forCharacter(rewardedCharacter).nextFloat() <= 0.40f) {
                     onTriggerRoutineDilemma()
                 }
             }
@@ -1538,7 +1538,7 @@ class LifeViewModel @Inject constructor(
                             netWorth = financeEngine.calculateNetWorth(result.character)
                         )
                     }
-                    if (_uiState.value.activeRoutineDilemma == null && (action == com.maisha.game.data.model.OfficeAction.WORK_HARDER || action == com.maisha.game.data.model.OfficeAction.SLACK_OFF) && kotlin.random.Random.nextFloat() <= 0.35f) {
+                    if (_uiState.value.activeRoutineDilemma == null && (action == com.maisha.game.data.model.OfficeAction.WORK_HARDER || action == com.maisha.game.data.model.OfficeAction.SLACK_OFF) && com.maisha.game.domain.GameRandom.forCharacter(result.character).nextFloat() <= 0.35f) {
                         onTriggerRoutineDilemma(com.maisha.game.data.model.RoutineCategory.WORK_STUDY)
                     }
                 }
@@ -1687,7 +1687,7 @@ class LifeViewModel @Inject constructor(
                             headerExpression = ExpressionResolver.resolveExpression(result.character, null)
                         )
                     }
-                    if (_uiState.value.activeRoutineDilemma == null && kotlin.random.Random.nextFloat() <= 0.35f) {
+                    if (_uiState.value.activeRoutineDilemma == null && com.maisha.game.domain.GameRandom.forCharacter(result.character).nextFloat() <= 0.35f) {
                         onTriggerRoutineDilemma(com.maisha.game.data.model.RoutineCategory.WORK_STUDY)
                     }
                 }
@@ -2195,6 +2195,40 @@ class LifeViewModel @Inject constructor(
                 ChildhoodAptitudeResult.Ineligible -> {
                     _uiState.update {
                         it.copy(careerMessage = context.getString(R.string.msg_childhood_aptitude_ineligible))
+                    }
+                }
+            }
+        }
+    }
+
+    fun onPracticePassion(chosenTrack: com.maisha.game.data.model.ChildhoodAptitude? = null) {
+        val character = _uiState.value.character ?: return
+        if (!character.alive) return
+        val statsBefore = character.stats
+        viewModelScope.launch {
+            when (val result = gameEngine.practicePassion(character, chosenTrack)) {
+                is ChildhoodAptitudeResult.Success -> {
+                    persist(result.character)
+                    processMidLifeAchievements(result.character)
+                    appendStatDeltas(buildStatDeltas(statsBefore, result.character.stats, character.countryCode))
+                    _uiState.update {
+                        it.copy(
+                            character = result.character,
+                            careerMessage = result.message,
+                            netWorth = financeEngine.calculateNetWorth(result.character),
+                            headerExpression = ExpressionResolver.resolveExpression(result.character, null)
+                        )
+                    }
+                }
+                ChildhoodAptitudeResult.AlreadyDoneThisYear -> {
+                    _uiState.update {
+                        it.copy(careerMessage = context.getString(R.string.msg_passion_already_done))
+                    }
+                }
+                ChildhoodAptitudeResult.TooYoung,
+                ChildhoodAptitudeResult.Ineligible -> {
+                    _uiState.update {
+                        it.copy(careerMessage = context.getString(R.string.msg_passion_ineligible))
                     }
                 }
             }
@@ -3396,7 +3430,7 @@ class LifeViewModel @Inject constructor(
                     ExpressionResolver.outcomeFromInteraction(type)
                 )
             )
-            if (_uiState.value.activeRoutineDilemma == null && type == com.maisha.game.domain.InteractionType.SPEND_TIME && kotlin.random.Random.nextFloat() <= 0.35f) {
+            if (_uiState.value.activeRoutineDilemma == null && type == com.maisha.game.domain.InteractionType.SPEND_TIME && com.maisha.game.domain.GameRandom.forCharacter(result.character).nextFloat() <= 0.35f) {
                 onTriggerRoutineDilemma(com.maisha.game.data.model.RoutineCategory.FAMILY_DINNER)
             }
         }
@@ -5753,7 +5787,7 @@ class LifeViewModel @Inject constructor(
                             headerExpression = ExpressionResolver.resolveExpression(result.character, null)
                         )
                     }
-                    if (_uiState.value.activeRoutineDilemma == null && kotlin.random.Random.nextFloat() <= 0.35f) {
+                    if (_uiState.value.activeRoutineDilemma == null && com.maisha.game.domain.GameRandom.forCharacter(result.character).nextFloat() <= 0.35f) {
                         onTriggerRoutineDilemma(com.maisha.game.data.model.RoutineCategory.WEEKEND_SPLURGE)
                     }
                 }

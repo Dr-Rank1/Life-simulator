@@ -442,6 +442,10 @@ class EventRepository private constructor(
         val requiredAptitudes = event.tags.filter { it.startsWith(requireAptitudePrefix) }.map { it.removePrefix(requireAptitudePrefix) }
         if (requiredAptitudes.isNotEmpty() && (character == null || !requiredAptitudes.all { character.education.childhoodAptitude.name.equals(it, ignoreCase = true) })) return false
 
+        val requirePassionPrefix = "requires_passion_"
+        val requiredPassions = event.tags.filter { it.startsWith(requirePassionPrefix) }.map { it.removePrefix(requirePassionPrefix) }
+        if (requiredPassions.isNotEmpty() && (character == null || !requiredPassions.all { character.education.childhoodAptitude.name.equals(it, ignoreCase = true) })) return false
+
         val requireCliquePrefix = "requires_clique_"
         val requiredCliques = event.tags.filter { it.startsWith(requireCliquePrefix) }.map { it.removePrefix(requireCliquePrefix) }
         if (requiredCliques.isNotEmpty() && (character == null || !requiredCliques.all { character.education.schoolClique.name.equals(it, ignoreCase = true) })) return false
@@ -451,13 +455,14 @@ class EventRepository private constructor(
 
     fun pickRandomEvent(
         eligible: List<LifeEvent>,
-        character: Character? = null
+        character: Character? = null,
+        random: Random = Random.Default
     ): LifeEvent? {
         if (eligible.isEmpty()) return null
         val weights = eligible.map { effectiveWeight(it, character) }
         val totalWeight = weights.sum()
-        if (totalWeight <= 0) return eligible.random()
-        var roll = Random.nextInt(totalWeight)
+        if (totalWeight <= 0) return eligible.random(random)
+        var roll = random.nextInt(totalWeight)
         eligible.forEachIndexed { index, event ->
             roll -= weights[index]
             if (roll < 0) return event

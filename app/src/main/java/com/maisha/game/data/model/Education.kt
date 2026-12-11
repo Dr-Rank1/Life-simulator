@@ -69,7 +69,7 @@ enum class SchoolClub {
     MUSIC
 }
 
-/** Childhood obsession / aptitude seed tracked from early childhood (ages 4–10). */
+/** Childhood obsession / aptitude seed tracked from early childhood (ages 4–10) and developed across life via [Passion]. */
 @Serializable
 enum class ChildhoodAptitude {
     NONE,
@@ -78,6 +78,71 @@ enum class ChildhoodAptitude {
     TECH_TINKERING,
     ACADEMICS,
     STREET_HUSTLE
+}
+
+/**
+ * Mastery ladder unifying the five [ChildhoodAptitude] tracks from childhood spark through adulthood mastery.
+ */
+@Serializable
+enum class PassionTier(
+    val rank: Int,
+    val minScore: Int
+) {
+    UNEXPLORED(rank = 0, minScore = 0),
+    SPARK(rank = 1, minScore = 1),
+    HOBBY(rank = 2, minScore = 20),
+    DEDICATED(rank = 3, minScore = 45),
+    VIRTUOSO(rank = 4, minScore = 70),
+    MASTER(rank = 5, minScore = 90);
+
+    companion object {
+        fun fromScore(track: ChildhoodAptitude, score: Int): PassionTier {
+            if (track == ChildhoodAptitude.NONE || score <= 0) return UNEXPLORED
+            val clamped = score.coerceIn(0, 100)
+            return when {
+                clamped >= MASTER.minScore -> MASTER
+                clamped >= VIRTUOSO.minScore -> VIRTUOSO
+                clamped >= DEDICATED.minScore -> DEDICATED
+                clamped >= HOBBY.minScore -> HOBBY
+                else -> SPARK
+            }
+        }
+
+        fun nextThresholdFor(score: Int): Int? = when {
+            score < SPARK.minScore -> SPARK.minScore
+            score < HOBBY.minScore -> HOBBY.minScore
+            score < DEDICATED.minScore -> DEDICATED.minScore
+            score < VIRTUOSO.minScore -> VIRTUOSO.minScore
+            score < MASTER.minScore -> MASTER.minScore
+            else -> null
+        }
+    }
+}
+
+/**
+ * Unified lifelong Passion view derived from [EducationState.childhoodAptitude] & [EducationState.aptitudeScore].
+ * Keeps all legacy aptitude gates (`requires_aptitude_*`, school clubs, scholarships) compatible.
+ */
+@Immutable
+@Serializable
+data class Passion(
+    val track: ChildhoodAptitude = ChildhoodAptitude.NONE,
+    val score: Int = 0,
+    val tier: PassionTier = PassionTier.fromScore(track, score),
+    val practicedThisYear: Boolean = false
+) {
+    val isActive: Boolean get() = track != ChildhoodAptitude.NONE && score > 0
+    val nextTierMinScore: Int? get() = PassionTier.nextThresholdFor(score)
+    val masteryProgress: Float get() = (score.coerceIn(0, 100) / 100f)
+
+    fun careerHireBonus(): Float = when (tier) {
+        PassionTier.UNEXPLORED -> 0f
+        PassionTier.SPARK -> 0.01f
+        PassionTier.HOBBY -> 0.02f
+        PassionTier.DEDICATED -> 0.04f
+        PassionTier.VIRTUOSO -> 0.06f
+        PassionTier.MASTER -> 0.09f
+    }
 }
 
 /** Social clique standing in middle and secondary school (ages 11–17). */
@@ -395,8 +460,20 @@ data class EducationState(
     /** Accredited adult vocational certificates earned via Trade Academy. */
     val tradeCertificates: Set<TradeCertificate> = emptySet(),
     /** True when adult night school or trade academy was completed this year. */
-    val nightSchoolAttendedThisYear: Boolean = false
+    val nightSchoolAttendedThisYear: Boolean = false,
+    /** True when teen/adult Passion mastery practice was done this year. */
+    val passionPracticedThisYear: Boolean = false
 ) {
+    fun passion(): Passion = Passion(
+        track = childhoodAptitude,
+        score = aptitudeScore.coerceIn(0, 100),
+        tier = PassionTier.fromScore(childhoodAptitude, aptitudeScore),
+        practicedThisYear = passionPracticedThisYear || aptitudeExploredThisYear
+    )
+
+    val passionTier: PassionTier
+        get() = PassionTier.fromScore(childhoodAptitude, aptitudeScore)
+
     fun hasConsequenceFlag(flag: String): Boolean = consequenceFlags.contains(flag)
     fun addConsequenceFlag(flag: String): EducationState = copy(consequenceFlags = consequenceFlags + flag)
     fun removeConsequenceFlag(flag: String): EducationState = copy(consequenceFlags = consequenceFlags - flag)

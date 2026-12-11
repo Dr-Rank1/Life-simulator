@@ -77,9 +77,10 @@ class EducationEngineTest {
         )
         var highPasses = 0
         var lowPasses = 0
-        repeat(300) {
-            if (engine.takeExam(highStatChar, ExamType.KCPE).second.passed) highPasses++
-            if (engine.takeExam(lowStatChar, ExamType.KCPE).second.passed) lowPasses++
+        repeat(300) { trial ->
+            val seed = trial.toLong() + 1L
+            if (engine.takeExam(highStatChar, ExamType.KCPE, rng = GameRandom.seeded(seed)).second.passed) highPasses++
+            if (engine.takeExam(lowStatChar, ExamType.KCPE, rng = GameRandom.seeded(seed)).second.passed) lowPasses++
         }
         assertTrue("High-stat pass rate should exceed low-stat", highPasses > lowPasses)
     }
@@ -997,7 +998,7 @@ class EducationEngineTest {
     @Test
     fun skipClass_whenCaughtIncreasesDetentionCount() {
         var caught = false
-        repeat(40) {
+        repeat(40) { trial ->
             val student = secondaryStudent().copy(
                 education = EducationState(
                     stage = SchoolStage.SECONDARY,
@@ -1008,7 +1009,13 @@ class EducationEngineTest {
                 ),
                 stats = Stats(happiness = 50, smarts = 50, health = 70)
             )
-            when (val result = engine.performSchoolActivity(student, SchoolActivity.SKIP_CLASS)) {
+            when (
+                val result = engine.performSchoolActivity(
+                    student,
+                    SchoolActivity.SKIP_CLASS,
+                    rng = GameRandom.seeded(trial.toLong() + 1L)
+                )
+            ) {
                 is SchoolActionResult.Success -> {
                     if (result.character.education.detentionCountThisYear > 0) {
                         caught = true

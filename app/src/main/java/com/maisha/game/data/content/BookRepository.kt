@@ -4,6 +4,7 @@ import com.maisha.game.data.local.GameDatabaseAccess
 import com.maisha.game.data.remote.BookApi
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlin.random.Random
 
 @Singleton
 class BookRepository(
@@ -26,6 +27,9 @@ class BookRepository(
     private val cache = StringListCache(KIND, database, fallback)
 
     override fun nextBookTitle(): String = cache.next().ifBlank { FallbackBooks.titles.random() }
+
+    override fun nextBookTitle(random: Random): String =
+        cache.pickRandom(random).ifBlank { FallbackBooks.titles.random(random) }
 
     suspend fun hydrateFromDisk() = cache.hydrateFromDisk()
 

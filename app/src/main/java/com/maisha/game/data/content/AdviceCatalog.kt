@@ -1,11 +1,14 @@
 package com.maisha.game.data.content
 
+import kotlin.random.Random
+
 /**
  * Sync reader for parent/mentor advice. Gameplay never waits on the network —
  * implementations serve memory, Room, or [FallbackAdviceCatalog].
  */
 interface AdviceCatalog {
     fun nextAdvice(): String
+    fun nextAdvice(random: Random): String = nextAdvice()
 }
 
 object FallbackAdviceCatalog : AdviceCatalog {
@@ -23,4 +26,6 @@ object FallbackAdviceCatalog : AdviceCatalog {
     )
 
     override fun nextAdvice(): String = quotes.random()
+
+    override fun nextAdvice(random: Random): String = quotes.random(random)
 }

@@ -353,6 +353,8 @@ class CharacterRepository(
             yearSnapshotsJson = json.encodeToString(YearSnapshotCap.trim(yearSnapshots)),
             pendingEventsJson = json.encodeToString(pendingEvents),
             traitsJson = json.encodeToString(traits),
+            rngSeed = rngSeed,
+            rngDrawCount = rngDrawCount.coerceAtLeast(0L),
             lastSavedAtMillis = savedAtMillis
         )
     }

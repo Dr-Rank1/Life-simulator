@@ -185,33 +185,53 @@ object FlavorInterpolator {
         return interpolate(resolved, flavor, holiday)
     }
 
-    fun resolveEvent(event: LifeEvent, countryCode: String): LifeEvent {
+    fun resolveEvent(
+        event: LifeEvent,
+        countryCode: String,
+        random: kotlin.random.Random = kotlin.random.Random.Default
+    ): LifeEvent {
         val flavor = CountryCatalog.flavorFor(countryCode)
-        val holiday = pickHolidayForEvent(event, flavor)
+        val holiday = pickHolidayForEvent(event, flavor, random)
         return resolveEventWithFlavor(event, flavor, holiday, character = null)
     }
 
-    fun resolveEvent(event: LifeEvent, character: Character): LifeEvent {
+    fun resolveEvent(
+        event: LifeEvent,
+        character: Character,
+        random: kotlin.random.Random = kotlin.random.Random.Default
+    ): LifeEvent {
         val flavor = CountryCatalog.flavorFor(character.countryCode)
-        val holiday = pickHolidayForEvent(event, flavor)
+        val holiday = pickHolidayForEvent(event, flavor, random)
         return resolveEventWithFlavor(event, flavor, holiday, character = character)
     }
 
-    fun resolveHolidayEvent(event: LifeEvent, countryCode: String): LifeEvent? {
+    fun resolveHolidayEvent(
+        event: LifeEvent,
+        countryCode: String,
+        random: kotlin.random.Random = kotlin.random.Random.Default
+    ): LifeEvent? {
         val flavor = CountryCatalog.flavorFor(countryCode)
-        val holiday = flavor.notableHolidays.randomOrNull() ?: return null
+        val holiday = flavor.notableHolidays.randomOrNull(random) ?: return null
         return resolveEventWithFlavor(event, flavor, holiday, character = null)
     }
 
-    fun resolveHolidayEvent(event: LifeEvent, character: Character): LifeEvent? {
+    fun resolveHolidayEvent(
+        event: LifeEvent,
+        character: Character,
+        random: kotlin.random.Random = kotlin.random.Random.Default
+    ): LifeEvent? {
         val flavor = CountryCatalog.flavorFor(character.countryCode)
-        val holiday = flavor.notableHolidays.randomOrNull() ?: return null
+        val holiday = flavor.notableHolidays.randomOrNull(random) ?: return null
         return resolveEventWithFlavor(event, flavor, holiday, character = character)
     }
 
-    private fun pickHolidayForEvent(event: LifeEvent, flavor: CountryFlavor): HolidayFlavor? {
+    private fun pickHolidayForEvent(
+        event: LifeEvent,
+        flavor: CountryFlavor,
+        random: kotlin.random.Random = kotlin.random.Random.Default
+    ): HolidayFlavor? {
         if (HOLIDAY_TAG !in event.tags) return null
-        return flavor.notableHolidays.randomOrNull()
+        return flavor.notableHolidays.randomOrNull(random)
     }
 
     private fun resolveEventWithFlavor(

@@ -28,11 +28,9 @@ import com.maisha.game.data.model.relationshipTierFor
 import com.maisha.game.util.clampRelationshipLevel
 import com.maisha.game.util.clampStat
 import com.maisha.game.util.formatMoney
-import java.util.UUID
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlin.math.roundToInt
-import kotlin.random.Random
 
 sealed class ProposalResult {
     data class Accepted(val character: Character) : ProposalResult()
@@ -142,7 +140,7 @@ class RelationshipEngine @Inject constructor(
      * Adopts a shelter pet: deducts scaled adoption fee and appends to [Character.pets].
      * Capped at [MAX_PETS]; blocked when incarcerated or awaiting trial.
      */
-    fun adoptPet(character: Character, species: PetSpecies, name: String): AdoptPetResult {
+    fun adoptPet(character: Character, species: PetSpecies, name: String, rng: GameRandom? = null): AdoptPetResult {
         if (!character.alive ||
             character.criminalRecord.currentlyIncarcerated ||
             character.criminalRecord.awaitingTrial
@@ -158,9 +156,10 @@ class RelationshipEngine @Inject constructor(
             return AdoptPetResult.InsufficientFunds
         }
 
+        val activeRng = rng ?: GameRandom.forCharacter(character)
         val trimmedName = name.trim().ifEmpty { catalogEntry.defaultName }
         val pet = Pet(
-            id = UUID.randomUUID().toString(),
+            id = activeRng.nextUuid(),
             name = trimmedName,
             species = species
         )
@@ -172,15 +171,16 @@ class RelationshipEngine @Inject constructor(
                 "Adopted ${catalogEntry.displayName.lowercase()} $trimmedName."
             )
         )
-        return AdoptPetResult.Success(updated)
+        return AdoptPetResult.Success(if (rng == null) GameRandom.stamp(updated, activeRng) else updated)
     }
 
     /**
      * Ages pets, applies species mortality rolls, and applies happiness loss when a companion dies.
      */
-    fun tickPetsYear(character: Character): PetYearTickResult {
+    fun tickPetsYear(character: Character, rng: GameRandom? = null): PetYearTickResult {
         if (character.pets.isEmpty()) return PetYearTickResult(character)
 
+        val activeRng = rng ?: GameRandom.forCharacter(character)
         var happiness = character.stats.happiness
         var eventLog = character.eventLog
         val survivors = mutableListOf<Pet>()
@@ -190,7 +190,7 @@ class RelationshipEngine @Inject constructor(
                 age = pet.age + 1,
                 health = clampStat(pet.health - healthDecayForAge(pet.age + 1))
             )
-            if (rollsPetDeathThisYear(aged)) {
+            if (rollsPetDeathThisYear(aged, activeRng)) {
                 happiness = clampStat(happiness - PET_DEATH_HAPPINESS_PENALTY)
                 eventLog = EventLogCap.prepend(
                     eventLog,
@@ -205,20 +205,19 @@ class RelationshipEngine @Inject constructor(
             }
         }
 
-        return PetYearTickResult(
-            character.copy(
-                pets = survivors,
-                stats = character.stats.copy(happiness = happiness),
-                eventLog = eventLog
-            )
+        val updated = character.copy(
+            pets = survivors,
+            stats = character.stats.copy(happiness = happiness),
+            eventLog = eventLog
         )
+        return PetYearTickResult(if (rng == null) GameRandom.stamp(updated, activeRng) else updated)
     }
 
     /** Public for unit tests — species-specific mortality probability for one yearly roll. */
-    fun rollsPetDeathThisYear(pet: Pet): Boolean {
+    fun rollsPetDeathThisYear(pet: Pet, rng: GameRandom = GameRandom.unseeded()): Boolean {
         val chance = petMortalityChance(pet)
         if (chance <= 0f) return false
-        return Random.nextFloat() < chance
+        return rng.nextFloat() < chance
     }
 
     fun petMortalityChance(pet: Pet): Float = when (pet.species) {
@@ -272,7 +271,9 @@ class RelationshipEngine @Inject constructor(
      * plus autonomous life/career progression and milestone events for adult NPCs.
      * Spouse/child: 1 pt/year; others: 2 pts/year.
      */
-    fun tickFamilyYear(character: Character): FamilyYearTickResult {
+    fun tickFamilyYear(character: Character, rng: GameRandom? = null): FamilyYearTickResult {
+        val activeRng = rng ?: GameRandom.forCharacter(character)
+        val traitDecayDelta = TraitEngine.modifiersFor(character).relationshipDecayDelta
         val notices = mutableListOf<RelationshipDecayNotice>()
         val autonomousLogs = mutableListOf<String>()
         // Support costs use pre-tick ages (care for the year just lived).
@@ -282,7 +283,13 @@ class RelationshipEngine @Inject constructor(
         val family = character.family.map { person ->
             val beforeTier = relationshipTierFor(person.relationshipLevel)
             val decayed = if (!person.interactedThisYear) {
-                person.copy(relationshipLevel = driftTowardNeutral(person.relationshipLevel, person.relation))
+                person.copy(
+                    relationshipLevel = driftTowardNeutral(
+                        level = person.relationshipLevel,
+                        relation = person.relation,
+                        traitDecayDelta = traitDecayDelta
+                    )
+                )
             } else {
                 person
             }
@@ -308,8 +315,8 @@ class RelationshipEngine @Inject constructor(
                     if (autonomousLogs.size < 2) {
                         autonomousLogs += "${decayed.name} started working as a $starterRole."
                     }
-                } else if (Random.nextFloat() < 0.08f && autonomousLogs.size < 2) {
-                    val roll = Random.nextFloat()
+                } else if (activeRng.nextFloat() < 0.08f && autonomousLogs.size < 2) {
+                    val roll = activeRng.nextFloat()
                     val hasActiveCareer = occupation.isNotBlank() &&
                         !occupation.equals("Unemployed", ignoreCase = true) &&
                         !occupation.equals("Student", ignoreCase = true) &&
@@ -367,7 +374,8 @@ class RelationshipEngine @Inject constructor(
         val grandchild = maybeSpawnGrandchild(
             character = character,
             currentFamily = updatedFamily,
-            autonomousLogs = autonomousLogs
+            autonomousLogs = autonomousLogs,
+            rng = activeRng
         )
         return FamilyYearTickResult(
             family = if (grandchild != null) updatedFamily + grandchild else updatedFamily,
@@ -380,7 +388,8 @@ class RelationshipEngine @Inject constructor(
     private fun maybeSpawnGrandchild(
         character: Character,
         currentFamily: List<Person>,
-        autonomousLogs: MutableList<String>
+        autonomousLogs: MutableList<String>,
+        rng: GameRandom
     ): Person? {
         val existingGrandchildren = currentFamily.count { it.relation == RelationType.GRANDCHILD }
         if (existingGrandchildren >= MAX_GRANDCHILDREN) return null
@@ -391,29 +400,31 @@ class RelationshipEngine @Inject constructor(
                 it.relationshipLevel >= 40
         }
         if (eligibleParents.isEmpty()) return null
-        if (Random.nextFloat() >= GRANDCHILD_BIRTH_CHANCE) return null
+        if (rng.nextFloat() >= GRANDCHILD_BIRTH_CHANCE) return null
 
-        val parentChild = eligibleParents.random()
-        val gender = if (Random.nextBoolean()) Gender.MALE else Gender.FEMALE
-        val grandchildName = NamePool.randomFullName(gender, parentChild.countryCode)
+        val parentChild = eligibleParents.pickRandom(rng)
+        val gender = if (rng.nextBoolean()) Gender.MALE else Gender.FEMALE
+        val grandchildName = NamePool.randomFullName(gender, parentChild.countryCode, rng.asKotlinRandom())
         autonomousLogs += "${parentChild.name} welcomed a baby, $grandchildName! You're a grandparent."
         return Person(
-            id = UUID.randomUUID().toString(),
+            id = rng.nextUuid(),
             name = grandchildName,
             relation = RelationType.GRANDCHILD,
             gender = gender,
             age = 0,
             relationshipLevel = 70,
             stats = Stats(
-                health = Random.nextInt(55, 86),
-                happiness = Random.nextInt(55, 86)
+                health = rng.nextInt(55, 86),
+                happiness = rng.nextInt(55, 86)
             ),
             avatarConfig = FamilyGenerator.inheritAvatarConfig(
                 character.avatarConfig,
-                parentChild.avatarConfig
+                parentChild.avatarConfig,
+                rng
             ),
             countryCode = parentChild.countryCode,
-            secondaryCountryCode = parentChild.secondaryCountryCode
+            secondaryCountryCode = parentChild.secondaryCountryCode,
+            traits = TraitEngine.rollNpcTraits(rng)
         )
     }
 
@@ -423,7 +434,7 @@ class RelationshipEngine @Inject constructor(
     /** Dating prospects when single and past [MIN_DATING_AGE]; empty if already married. */
     fun findDatingProspects(character: Character): List<Person> {
         if (character.age < MIN_DATING_AGE || character.hasSpouse()) return emptyList()
-        return DatingPool.generateProspects(character)
+        return DatingPool.generateProspects(character, GameRandom.forCharacter(character))
     }
 
     fun matchmakerCost(character: Character): Int =
@@ -433,22 +444,28 @@ class RelationshipEngine @Inject constructor(
         character: Character,
         minAge: Int,
         maxAge: Int,
-        wealthTier: Int
+        wealthTier: Int,
+        rng: GameRandom? = null
     ): Pair<Character, List<Person>> {
         if (character.age < MIN_DATING_AGE || character.hasSpouse()) return character to emptyList()
         val cost = matchmakerCost(character)
         if (character.stats.money < cost) return character to emptyList()
+        val activeRng = rng ?: GameRandom.forCharacter(character)
         val updated = character.copy(
             stats = character.stats.copy(money = character.stats.money - cost)
         )
-        return updated to DatingPool.generateMatchmakerCandidates(character, minAge, maxAge, wealthTier)
+        val candidates = DatingPool.generateMatchmakerCandidates(character, minAge, maxAge, wealthTier, activeRng)
+        return (if (rng == null) GameRandom.stamp(updated, activeRng) else updated) to candidates
     }
 
     /**
      * Light annual chance of meeting a new friend during school or work years.
      * Returns a [Person] with [RelationType.FRIEND] to add to [Character.family], or null.
      */
-    fun generateFriendshipOpportunity(character: Character): Person? {
+    fun generateFriendshipOpportunity(
+        character: Character,
+        rng: GameRandom = GameRandom.unseeded()
+    ): Person? {
         if (character.age < MIN_FRIEND_AGE || character.age > MAX_FRIEND_AGE) return null
         val friendCount = character.family.count { it.isPlatonicAlly() }
         if (friendCount >= MAX_FRIENDS) return null
@@ -458,9 +475,9 @@ class RelationshipEngine @Inject constructor(
             character.age in 18..55 -> WORK_FRIEND_CHANCE
             else -> 0.04f
         }
-        if (Random.nextFloat() >= chance) return null
+        if (rng.nextFloat() >= chance) return null
 
-        return PersonGenerator.buildFriend(character, MIN_FRIEND_AGE)
+        return PersonGenerator.buildFriend(character, MIN_FRIEND_AGE, rng)
     }
 
     /**
@@ -563,7 +580,11 @@ class RelationshipEngine @Inject constructor(
     }
 
     /** Adds prospect as dating [RelationType.SPOUSE] (not yet married); charges a first-date fee. */
-    fun startDating(character: Character, prospect: Person): StartDatingResult {
+    fun startDating(
+        character: Character,
+        prospect: Person,
+        rng: GameRandom? = null
+    ): StartDatingResult {
         if (!character.alive || character.hasSpouse() || character.age < 18) {
             return StartDatingResult.Ineligible
         }
@@ -574,13 +595,14 @@ class RelationshipEngine @Inject constructor(
         }
         val fee = firstDateCost(character)
         if (character.stats.money < fee) return StartDatingResult.InsufficientFunds
+        val activeRng = rng ?: GameRandom.forCharacter(character)
         val acceptanceChance = (
             DATING_BASE_ACCEPT_CHANCE +
                 character.stats.looks / 100f * DATING_LOOKS_WEIGHT +
                 character.stats.happiness / 100f * DATING_HAPPINESS_WEIGHT
             ).coerceIn(0.20f, 0.92f)
-        if (Random.nextFloat() > acceptanceChance) {
-            return StartDatingResult.Rejected(insultCatalog.nextInsult())
+        if (activeRng.nextFloat() > acceptanceChance) {
+            return StartDatingResult.Rejected(insultCatalog.nextInsult(activeRng.asKotlinRandom()))
         }
         val partner = prospect.copy(
             relation = RelationType.SPOUSE,
@@ -594,15 +616,16 @@ class RelationshipEngine @Inject constructor(
                 )
             )
         )
-        return StartDatingResult.Success(
-            character.copy(
-                stats = character.stats.copy(money = character.stats.money - fee),
-                family = character.family + partner,
-                eventLog = EventLogCap.prepend(
-                    character.eventLog,
-                    "Started dating ${partner.name} (first date ${formatMoney(fee, character.countryCode)})."
-                )
+        val updated = character.copy(
+            stats = character.stats.copy(money = character.stats.money - fee),
+            family = character.family + partner,
+            eventLog = EventLogCap.prepend(
+                character.eventLog,
+                "Started dating ${partner.name} (first date ${formatMoney(fee, character.countryCode)})."
             )
+        )
+        return StartDatingResult.Success(
+            if (rng == null) GameRandom.stamp(updated, activeRng) else updated
         )
     }
 
@@ -648,7 +671,10 @@ class RelationshipEngine @Inject constructor(
     /**
      * Paid attempt to meet a new friend this year. Higher success chance than age-up RNG.
      */
-    fun seekFriendship(character: Character): SeekFriendshipResult {
+    fun seekFriendship(
+        character: Character,
+        rng: GameRandom? = null
+    ): SeekFriendshipResult {
         if (!character.alive ||
             character.age < MIN_FRIEND_AGE ||
             character.criminalRecord.currentlyIncarcerated ||
@@ -661,6 +687,7 @@ class RelationshipEngine @Inject constructor(
         val cost = seekFriendshipCost(character)
         if (character.stats.money < cost) return SeekFriendshipResult.InsufficientFunds
 
+        val activeRng = rng ?: GameRandom.forCharacter(character)
         var updated = character.copy(
             stats = character.stats.copy(money = character.stats.money - cost),
             lifestyle = character.lifestyle.copy(socializedThisYear = true)
@@ -670,26 +697,28 @@ class RelationshipEngine @Inject constructor(
                 character.stats.happiness / 100f * SEEK_FRIEND_HAPPINESS_WEIGHT +
                 character.stats.looks / 100f * SEEK_FRIEND_LOOKS_WEIGHT
         ).coerceIn(0.20f, 0.90f)
-        if (Random.nextFloat() >= successChance) {
+        if (activeRng.nextFloat() >= successChance) {
             updated = updated.copy(
                 eventLog = EventLogCap.prepend(
                     updated.eventLog,
                     "Went out to meet people, but nobody clicked."
                 )
             )
-            return SeekFriendshipResult.NoLuck(updated)
+            return SeekFriendshipResult.NoLuck(
+                if (rng == null) GameRandom.stamp(updated, activeRng) else updated
+            )
         }
-        val baseFriend = PersonGenerator.buildFriend(updated, MIN_FRIEND_AGE)
+        val baseFriend = PersonGenerator.buildFriend(updated, MIN_FRIEND_AGE, activeRng)
         val bondType = when {
-            updated.socialEcosystem.activeFeuds.isNotEmpty() && Random.nextFloat() < 0.12f -> com.maisha.game.data.model.SocialBondType.FAMILY_FEUD
-            updated.socialEcosystem.activeAlliances.isNotEmpty() && Random.nextFloat() < 0.18f -> com.maisha.game.data.model.SocialBondType.FAMILY_ALLY
-            Random.nextFloat() < 0.10f -> com.maisha.game.data.model.SocialBondType.RECURRING_RIVAL
-            updated.socialEcosystem.communityStandingScore >= 70 && Random.nextFloat() < 0.12f -> com.maisha.game.data.model.SocialBondType.BENEFACTOR_MENTOR
+            updated.socialEcosystem.activeFeuds.isNotEmpty() && activeRng.nextFloat() < 0.12f -> com.maisha.game.data.model.SocialBondType.FAMILY_FEUD
+            updated.socialEcosystem.activeAlliances.isNotEmpty() && activeRng.nextFloat() < 0.18f -> com.maisha.game.data.model.SocialBondType.FAMILY_ALLY
+            activeRng.nextFloat() < 0.10f -> com.maisha.game.data.model.SocialBondType.RECURRING_RIVAL
+            updated.socialEcosystem.communityStandingScore >= 70 && activeRng.nextFloat() < 0.12f -> com.maisha.game.data.model.SocialBondType.BENEFACTOR_MENTOR
             else -> com.maisha.game.data.model.SocialBondType.NONE
         }
         val feudFam = when (bondType) {
-            com.maisha.game.data.model.SocialBondType.FAMILY_FEUD -> updated.socialEcosystem.activeFeuds.random().rivalFamilyName
-            com.maisha.game.data.model.SocialBondType.FAMILY_ALLY -> updated.socialEcosystem.activeAlliances.random().allyFamilyName
+            com.maisha.game.data.model.SocialBondType.FAMILY_FEUD -> updated.socialEcosystem.activeFeuds.pickRandom(activeRng).rivalFamilyName
+            com.maisha.game.data.model.SocialBondType.FAMILY_ALLY -> updated.socialEcosystem.activeAlliances.pickRandom(activeRng).allyFamilyName
             else -> null
         }
         val friend = baseFriend.copy(
@@ -714,7 +743,10 @@ class RelationshipEngine @Inject constructor(
                 "You made a new friend: ${friend.name}."
             )
         )
-        return SeekFriendshipResult.Success(updated, friend.name)
+        return SeekFriendshipResult.Success(
+            if (rng == null) GameRandom.stamp(updated, activeRng) else updated,
+            friend.name
+        )
     }
 
     fun careForPet(character: Character, petId: String, action: PetCareAction): PetCareResult {
@@ -815,7 +847,8 @@ class RelationshipEngine @Inject constructor(
         character: Character,
         personId: String,
         interactionType: InteractionType,
-        giftTier: GiftTier? = null
+        giftTier: GiftTier? = null,
+        rng: GameRandom? = null
     ): FamilyInteractionResult {
         val memberIndex = character.family.indexOfFirst { it.id == personId }
         if (memberIndex == -1) {
@@ -878,16 +911,17 @@ class RelationshipEngine @Inject constructor(
                 messageKey = "msg_adult_child_only"
             )
         }
-        return when (interactionType) {
+        val activeRng = rng ?: GameRandom.forCharacter(character)
+        val result = when (interactionType) {
             InteractionType.SPEND_TIME -> applySpendTime(character, memberIndex, member)
             InteractionType.ARGUE -> applyArgue(character, memberIndex, member)
-            InteractionType.ASK_FOR_MONEY -> applyAskForMoney(character, memberIndex, member)
+            InteractionType.ASK_FOR_MONEY -> applyAskForMoney(character, memberIndex, member, activeRng)
             InteractionType.GIFT -> applyGift(character, memberIndex, member, giftTier)
             InteractionType.COMPLIMENT -> applyCompliment(character, memberIndex, member)
-            InteractionType.INSULT -> applyInsult(character, memberIndex, member)
+            InteractionType.INSULT -> applyInsult(character, memberIndex, member, activeRng)
             InteractionType.TRAVEL_TOGETHER -> applyTravelTogether(character, memberIndex, member)
-            InteractionType.ASK_FOR_ADVICE -> applyAskForAdvice(character, memberIndex, member)
-            InteractionType.PRANK -> applyPrank(character, memberIndex, member)
+            InteractionType.ASK_FOR_ADVICE -> applyAskForAdvice(character, memberIndex, member, activeRng)
+            InteractionType.PRANK -> applyPrank(character, memberIndex, member, activeRng)
             InteractionType.SET_UP_ON_DATE -> applySetUpOnDate(character, memberIndex, member)
             InteractionType.HELP_WITH_HOMEWORK -> applyHelpWithHomework(character, memberIndex, member)
             InteractionType.PAY_ALLOWANCE -> applyPayAllowance(character, memberIndex, member)
@@ -898,8 +932,13 @@ class RelationshipEngine @Inject constructor(
             InteractionType.CELEBRATE_MILESTONE -> applyCelebrateMilestone(character, memberIndex, member)
             InteractionType.DISCUSS_LIFE_CHOICES -> applyDiscussLifeChoices(character, memberIndex, member)
             InteractionType.SIBLING_TEAM_UP -> applySiblingTeamUp(character, memberIndex, member)
-            InteractionType.SIBLING_BORROW_ITEM -> applySiblingBorrowItem(character, memberIndex, member)
-            InteractionType.SIBLING_COMPETE -> applySiblingCompete(character, memberIndex, member)
+            InteractionType.SIBLING_BORROW_ITEM -> applySiblingBorrowItem(character, memberIndex, member, activeRng)
+            InteractionType.SIBLING_COMPETE -> applySiblingCompete(character, memberIndex, member, activeRng)
+        }
+        return if (rng == null) {
+            result.copy(character = GameRandom.stamp(result.character, activeRng))
+        } else {
+            result
         }
     }
 
@@ -909,14 +948,19 @@ class RelationshipEngine @Inject constructor(
         WeddingVenueTier.LUXURY_DESTINATION -> EconomyScaler.scaleAmount(50_000, countryCode)
     }
 
-    fun makeRelationshipExclusive(character: Character, personId: String): Pair<Character, Boolean> {
+    fun makeRelationshipExclusive(
+        character: Character,
+        personId: String,
+        rng: GameRandom? = null
+    ): Pair<Character, Boolean> {
         val memberIndex = character.family.indexOfFirst { it.id == personId }
         if (memberIndex == -1) return character to false
         val partner = character.family[memberIndex]
         if (partner.relation != RelationType.SPOUSE || partner.stage != RelationshipStage.CASUAL) {
             return character to false
         }
-        val accepted = partner.relationshipLevel >= 45 || Random.nextFloat() < 0.75f
+        val activeRng = rng ?: GameRandom.forCharacter(character)
+        val accepted = partner.relationshipLevel >= 45 || activeRng.nextFloat() < 0.75f
         return if (accepted) {
             val updatedPartner = partner.copy(
                 stage = RelationshipStage.EXCLUSIVE,
@@ -929,7 +973,7 @@ class RelationshipEngine @Inject constructor(
                     "Agreed to be in an exclusive relationship with ${partner.name}."
                 )
             )
-            updated to true
+            (if (rng == null) GameRandom.stamp(updated, activeRng) else updated) to true
         } else {
             val updated = character.copy(
                 eventLog = EventLogCap.prepend(
@@ -937,7 +981,7 @@ class RelationshipEngine @Inject constructor(
                     "${partner.name} wants to keep things casual for now."
                 )
             )
-            updated to false
+            (if (rng == null) GameRandom.stamp(updated, activeRng) else updated) to false
         }
     }
 
@@ -949,7 +993,8 @@ class RelationshipEngine @Inject constructor(
         character: Character,
         personId: String,
         signPrenup: Boolean = false,
-        venueTier: WeddingVenueTier = WeddingVenueTier.LOCAL_VENUE
+        venueTier: WeddingVenueTier = WeddingVenueTier.LOCAL_VENUE,
+        rng: GameRandom? = null
     ): Pair<Character, ProposalResult> {
         val memberIndex = character.family.indexOfFirst { it.id == personId }
         if (memberIndex == -1) return character to ProposalResult.Rejected
@@ -977,7 +1022,8 @@ class RelationshipEngine @Inject constructor(
             return updated to ProposalResult.Rejected
         }
 
-        val accepted = Random.nextFloat() < proposalAcceptChance(partner, character)
+        val activeRng = rng ?: GameRandom.forCharacter(character)
+        val accepted = activeRng.nextFloat() < proposalAcceptChance(partner, character)
         return if (accepted) {
             val venueCost = weddingVenueCost(venueTier, character.countryCode).coerceAtMost(character.stats.money)
             val happinessBonus = when (venueTier) {
@@ -1010,7 +1056,8 @@ class RelationshipEngine @Inject constructor(
                     "Married ${partner.name} at age ${character.age} (${venueTier.name.lowercase().replace('_', ' ')}).$prenupNote"
                 )
             )
-            updated to ProposalResult.Accepted(updated)
+            val stamped = if (rng == null) GameRandom.stamp(updated, activeRng) else updated
+            stamped to ProposalResult.Accepted(stamped)
         } else {
             val declinedPartner = partner.copy(
                 relationshipLevel = clampRelationshipLevel(partner.relationshipLevel - 15)
@@ -1018,7 +1065,7 @@ class RelationshipEngine @Inject constructor(
             val updated = character.copy(
                 family = character.family.replaceAt(memberIndex, declinedPartner)
             )
-            updated to ProposalResult.Rejected
+            (if (rng == null) GameRandom.stamp(updated, activeRng) else updated) to ProposalResult.Rejected
         }
     }
 
@@ -1060,7 +1107,10 @@ class RelationshipEngine @Inject constructor(
     /**
      * Adds a newborn child when married; charges a scaled hospital fee.
      */
-    fun haveChild(character: Character): HaveChildResult {
+    fun haveChild(
+        character: Character,
+        rng: GameRandom? = null
+    ): HaveChildResult {
         val spouse = character.family.firstOrNull {
             it.relation == RelationType.SPOUSE && it.isMarried
         } ?: return HaveChildResult.NeedSpouse
@@ -1068,50 +1118,57 @@ class RelationshipEngine @Inject constructor(
         val fee = childHospitalCost(character)
         if (character.stats.money < fee) return HaveChildResult.InsufficientFunds
 
-        val gender = if (Random.nextBoolean()) Gender.MALE else Gender.FEMALE
+        val activeRng = rng ?: GameRandom.forCharacter(character)
+        val gender = if (activeRng.nextBoolean()) Gender.MALE else Gender.FEMALE
         val isCrossCountry = character.countryCode != spouse.countryCode
         val childName = if (isCrossCountry) {
-            mixedHeritageChildName(gender, character.countryCode, spouse.countryCode)
+            mixedHeritageChildName(gender, character.countryCode, spouse.countryCode, activeRng)
         } else {
-            NamePool.randomFullName(gender, character.countryCode)
+            NamePool.randomFullName(gender, character.countryCode, activeRng.asKotlinRandom())
         }
         val child = Person(
-            id = UUID.randomUUID().toString(),
+            id = activeRng.nextUuid(),
             name = childName,
             relation = RelationType.CHILD,
             gender = gender,
             age = 0,
             relationshipLevel = 60,
             stats = Stats(
-                health = Random.nextInt(50, 81),
-                happiness = Random.nextInt(50, 81)
+                health = activeRng.nextInt(50, 81),
+                happiness = activeRng.nextInt(50, 81)
             ),
             avatarConfig = FamilyGenerator.inheritAvatarConfig(
                 character.avatarConfig,
-                spouse.avatarConfig
+                spouse.avatarConfig,
+                activeRng
             ),
             countryCode = character.countryCode,
-            secondaryCountryCode = if (isCrossCountry) spouse.countryCode else null
+            secondaryCountryCode = if (isCrossCountry) spouse.countryCode else null,
+            traits = TraitEngine.rollNpcTraits(activeRng)
+        )
+        val updated = character.copy(
+            family = character.family + child,
+            stats = character.stats.copy(
+                money = character.stats.money - fee,
+                happiness = clampStat(character.stats.happiness + 5)
+            ),
+            eventLog = EventLogCap.prepend(
+                character.eventLog,
+                "Welcomed $childName into the family (${formatMoney(fee, character.countryCode)} hospital fees)."
+            )
         )
         return HaveChildResult.Success(
-            character.copy(
-                family = character.family + child,
-                stats = character.stats.copy(
-                    money = character.stats.money - fee,
-                    happiness = clampStat(character.stats.happiness + 5)
-                ),
-                eventLog = EventLogCap.prepend(
-                    character.eventLog,
-                    "Welcomed $childName into the family (${formatMoney(fee, character.countryCode)} hospital fees)."
-                )
-            )
+            if (rng == null) GameRandom.stamp(updated, activeRng) else updated
         )
     }
 
     /**
      * Adopt a child (single or married). Requires age 25+ and an agency fee.
      */
-    fun adoptChild(character: Character): AdoptChildResult {
+    fun adoptChild(
+        character: Character,
+        rng: GameRandom? = null
+    ): AdoptChildResult {
         if (!character.alive ||
             character.criminalRecord.currentlyIncarcerated ||
             character.criminalRecord.awaitingTrial
@@ -1123,41 +1180,45 @@ class RelationshipEngine @Inject constructor(
         val fee = adoptionAgencyCost(character)
         if (character.stats.money < fee) return AdoptChildResult.InsufficientFunds
 
-        val gender = if (Random.nextBoolean()) Gender.MALE else Gender.FEMALE
-        val childAge = Random.nextInt(MIN_ADOPTED_CHILD_AGE, MAX_ADOPTED_CHILD_AGE + 1)
-        val childName = NamePool.randomFullName(gender, character.countryCode)
+        val activeRng = rng ?: GameRandom.forCharacter(character)
+        val gender = if (activeRng.nextBoolean()) Gender.MALE else Gender.FEMALE
+        val childAge = activeRng.nextInt(MIN_ADOPTED_CHILD_AGE, MAX_ADOPTED_CHILD_AGE + 1)
+        val childName = NamePool.randomFullName(gender, character.countryCode, activeRng.asKotlinRandom())
         val child = Person(
-            id = UUID.randomUUID().toString(),
+            id = activeRng.nextUuid(),
             name = childName,
             relation = RelationType.CHILD,
             gender = gender,
             age = childAge,
             relationshipLevel = 55,
             stats = Stats(
-                health = Random.nextInt(55, 86),
-                happiness = Random.nextInt(45, 76)
+                health = activeRng.nextInt(55, 86),
+                happiness = activeRng.nextInt(45, 76)
             ),
             avatarConfig = FamilyGenerator.inheritAvatarConfig(
                 character.avatarConfig,
-                character.avatarConfig
+                character.avatarConfig,
+                activeRng
             ),
             countryCode = character.countryCode,
-            isAdopted = true
+            isAdopted = true,
+            traits = TraitEngine.rollNpcTraits(activeRng)
+        )
+        val updated = character.copy(
+            family = character.family + child,
+            stats = character.stats.copy(
+                money = character.stats.money - fee,
+                happiness = clampStat(character.stats.happiness + 8),
+                karma = clampStat(character.stats.karma + 3)
+            ),
+            eventLog = EventLogCap.prepend(
+                character.eventLog,
+                "Adopted $childName, age $childAge " +
+                    "(${formatMoney(fee, character.countryCode)} agency fees)."
+            )
         )
         return AdoptChildResult.Success(
-            character.copy(
-                family = character.family + child,
-                stats = character.stats.copy(
-                    money = character.stats.money - fee,
-                    happiness = clampStat(character.stats.happiness + 8),
-                    karma = clampStat(character.stats.karma + 3)
-                ),
-                eventLog = EventLogCap.prepend(
-                    character.eventLog,
-                    "Adopted $childName, age $childAge " +
-                        "(${formatMoney(fee, character.countryCode)} agency fees)."
-                )
-            )
+            if (rng == null) GameRandom.stamp(updated, activeRng) else updated
         )
     }
 
@@ -1167,13 +1228,15 @@ class RelationshipEngine @Inject constructor(
     private fun mixedHeritageChildName(
         gender: Gender,
         primaryCountry: String,
-        secondaryCountry: String
+        secondaryCountry: String,
+        rng: GameRandom
     ): String {
         // First name from one parent's pool, surname from the other — reads naturally on cards.
-        val firstFromSecondary = Random.nextBoolean()
+        val firstFromSecondary = rng.nextBoolean()
         val firstPool = NamePool.getNamePool(if (firstFromSecondary) secondaryCountry else primaryCountry)
         val surnamePool = NamePool.getNamePool(if (firstFromSecondary) primaryCountry else secondaryCountry)
-        return "${firstPool.randomFirstName(gender)} ${surnamePool.randomSurname()}"
+        val kotlinRandom = rng.asKotlinRandom()
+        return "${firstPool.randomFirstName(gender, kotlinRandom)} ${surnamePool.randomSurname(kotlinRandom)}"
     }
 
     /**
@@ -1277,7 +1340,8 @@ class RelationshipEngine @Inject constructor(
     private fun applyAskForMoney(
         character: Character,
         memberIndex: Int,
-        member: Person
+        member: Person,
+        rng: GameRandom
     ): FamilyInteractionResult {
         if (member.relation == RelationType.SPOUSE ||
             member.relation == RelationType.CHILD ||
@@ -1306,9 +1370,9 @@ class RelationshipEngine @Inject constructor(
                 messageArgs = listOf(member.name)
             )
         }
-        val success = Random.nextFloat() < ASK_MONEY_SUCCESS_CHANCE
+        val success = rng.nextFloat() < ASK_MONEY_SUCCESS_CHANCE
         return if (success) {
-            val amount = EconomyScaler.scaleAmount(Random.nextInt(50, 201), character.countryCode)
+            val amount = EconomyScaler.scaleAmount(rng.nextInt(50, 201), character.countryCode)
             val marked = member.copy(interactedThisYear = true).coerceRelationship()
             FamilyInteractionResult(
                 character = character.copy(
@@ -1397,7 +1461,8 @@ class RelationshipEngine @Inject constructor(
     private fun applyInsult(
         character: Character,
         memberIndex: Int,
-        member: Person
+        member: Person,
+        rng: GameRandom
     ): FamilyInteractionResult {
         val updatedMember = member.copy(
             relationshipLevel = clampRelationshipLevel(member.relationshipLevel - 12)
@@ -1414,7 +1479,7 @@ class RelationshipEngine @Inject constructor(
                 )
             ),
             messageKey = "msg_insult_success",
-            messageArgs = listOf(member.name, insultCatalog.nextInsult())
+            messageArgs = listOf(member.name, insultCatalog.nextInsult(rng.asKotlinRandom()))
         )
     }
 
@@ -1465,7 +1530,8 @@ class RelationshipEngine @Inject constructor(
     private fun applyAskForAdvice(
         character: Character,
         memberIndex: Int,
-        member: Person
+        member: Person,
+        rng: GameRandom
     ): FamilyInteractionResult {
         val updatedMember = member.copy(
             relationshipLevel = clampRelationshipLevel(member.relationshipLevel + 3)
@@ -1480,16 +1546,17 @@ class RelationshipEngine @Inject constructor(
                 )
             ),
             messageKey = "msg_advice_success",
-            messageArgs = listOf(member.name, adviceCatalog.nextAdvice())
+            messageArgs = listOf(member.name, adviceCatalog.nextAdvice(rng.asKotlinRandom()))
         )
     }
 
     private fun applyPrank(
         character: Character,
         memberIndex: Int,
-        member: Person
+        member: Person,
+        rng: GameRandom
     ): FamilyInteractionResult {
-        val backfired = Random.nextFloat() < 0.35f
+        val backfired = rng.nextFloat() < 0.35f
         val relDelta = if (!backfired) 6 else -8
         val happyDelta = if (!backfired) 4 else -2
         val karmaDelta = if (!backfired) 0 else -2
@@ -1796,9 +1863,10 @@ class RelationshipEngine @Inject constructor(
     private fun applySiblingBorrowItem(
         character: Character,
         memberIndex: Int,
-        member: Person
+        member: Person,
+        rng: GameRandom
     ): FamilyInteractionResult {
-        val brokeItem = Random.nextFloat() < 0.30f
+        val brokeItem = rng.nextFloat() < 0.30f
         return if (brokeItem) {
             val updatedMember = member.copy(
                 relationshipLevel = clampRelationshipLevel(member.relationshipLevel - 14)
@@ -1846,9 +1914,10 @@ class RelationshipEngine @Inject constructor(
     private fun applySiblingCompete(
         character: Character,
         memberIndex: Int,
-        member: Person
+        member: Person,
+        rng: GameRandom
     ): FamilyInteractionResult {
-        val playerWins = Random.nextBoolean()
+        val playerWins = rng.nextBoolean()
         val withFlag = character.addConsequenceFlag("siblingRivalry")
         val updatedMember = member.copy(
             relationshipLevel = clampRelationshipLevel(member.relationshipLevel + if (playerWins) -3 else 4)
@@ -1982,8 +2051,12 @@ class RelationshipEngine @Inject constructor(
         else -> false
     }
 
-    private fun driftTowardNeutral(level: Int, relation: RelationType): Int {
-        val step = decayPointsFor(relation)
+    private fun driftTowardNeutral(
+        level: Int,
+        relation: RelationType,
+        traitDecayDelta: Int = 0
+    ): Int {
+        val step = (decayPointsFor(relation) + traitDecayDelta).coerceAtLeast(1)
         return when {
             level > 50 -> (level - step).coerceAtLeast(50)
             level < 50 -> (level + step).coerceAtMost(50)

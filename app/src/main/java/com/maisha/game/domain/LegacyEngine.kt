@@ -149,7 +149,11 @@ class LegacyEngine @Inject constructor(
      * Builds the next playable [Character] from a chosen heir: settles the estate, applies will or
      * even split, remaps family (with [MilestoneKind.GRUDGE] for excluded children), and increments generation.
      */
-    fun createLegacyCharacter(deceased: Character, heir: Person): Character {
+    fun createLegacyCharacter(
+        deceased: Character,
+        heir: Person,
+        rng: GameRandom = GameRandom.forCharacter(deceased)
+    ): Character {
         require(heir.relation == RelationType.CHILD && heir.alive) {
             "Legacy heir must be a living child of the deceased character."
         }
@@ -206,11 +210,21 @@ class LegacyEngine @Inject constructor(
         }
         val inheritedBusinesses = deceased.businesses.map { it.copy(actionDoneThisYear = false) }
         val inheritedCreditScore = maxOf(620, (deceased.finance.creditScore * 0.90f).toInt().coerceIn(580, 780))
+        val heirTraits = TraitEngine.inheritHeirTraits(
+            parentTraits = deceased.traits,
+            rng = rng,
+            heirExistingTraits = heir.traits
+        )
+        val carriedTrait = heirTraits.firstOrNull { it in deceased.traits }
+        val childSeed = rng.nextLong().takeIf { it != 0L } ?: 1L
         val legacyLog = buildList {
             addAll(settlementLog)
             addAll(willLog)
             addAll(grudgeLog)
             addAll(heritageLog)
+            if (carriedTrait != null) {
+                add("Inherited a defining trait from ${deceased.name}: ${TraitCatalog.displayFallback(carriedTrait)}.")
+            }
             if (heirlooms.isNotEmpty()) {
                 add("Family heirlooms passed down: ${heirlooms.joinToString { it.name }}.")
             }
@@ -250,7 +264,10 @@ class LegacyEngine @Inject constructor(
             activeConditions = emptyList(),
             eventLog = legacyLog,
             will = null,
-            socialEcosystem = inheritedSocial
+            socialEcosystem = inheritedSocial,
+            traits = heirTraits,
+            rngSeed = childSeed,
+            rngDrawCount = 0L
         )
     }
 

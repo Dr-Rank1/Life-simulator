@@ -11,11 +11,9 @@ import com.maisha.game.data.model.TaxPolicyType
 import com.maisha.game.util.clampRelationshipLevel
 import com.maisha.game.util.clampStat
 import com.maisha.game.util.formatMoney
-import java.util.UUID
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlin.math.roundToInt
-import kotlin.random.Random
 
 sealed class BusinessResult {
     data class Success(
@@ -47,7 +45,8 @@ class BusinessEngine @Inject constructor(
         character: Character,
         name: String,
         industry: BusinessIndustry,
-        initialInvestment: Int
+        initialInvestment: Int,
+        rng: GameRandom? = null
     ): BusinessResult {
         if (!canStartBusiness(character)) {
             return BusinessResult.Failed(BusinessFailure.INELIGIBLE)
@@ -62,6 +61,7 @@ class BusinessEngine @Inject constructor(
             return BusinessResult.Failed(BusinessFailure.INSUFFICIENT_FUNDS)
         }
 
+        val activeRng = rng ?: GameRandom.forCharacter(character)
         val smartsFactor = 0.5f + (character.stats.smarts.coerceIn(0, 100) / 100f) * 0.5f
         val industryFactor = industryRevenueFactor(industry)
         val startingRevenue = (initialInvestment * 0.22f * smartsFactor * industryFactor)
@@ -75,7 +75,7 @@ class BusinessEngine @Inject constructor(
         val initialBurn = (startingRevenue * 0.75f).roundToInt()
 
         val business = Business(
-            id = UUID.randomUUID().toString(),
+            id = activeRng.nextUuid(),
             name = name.trim().ifEmpty { defaultName(industry) },
             industry = industry,
             valuation = startingValuation,
@@ -99,27 +99,32 @@ class BusinessEngine @Inject constructor(
             )
         )
         return BusinessResult.Success(
-            character = updated,
+            character = if (rng == null) GameRandom.stamp(updated, activeRng) else updated,
             business = business,
             message = "Founded ${business.name}",
             cashDelta = -initialInvestment
         )
     }
 
-    fun launchProductService(character: Character, businessId: String): BusinessResult {
+    fun launchProductService(
+        character: Character,
+        businessId: String,
+        rng: GameRandom? = null
+    ): BusinessResult {
         val business = character.businesses.find { it.id == businessId }
             ?: return BusinessResult.Failed(BusinessFailure.NOT_FOUND)
         if (!character.alive) return BusinessResult.Failed(BusinessFailure.INELIGIBLE)
         if (business.actionDoneThisYear) return BusinessResult.Failed(BusinessFailure.ACTION_ALREADY_DONE)
 
+        val activeRng = rng ?: GameRandom.forCharacter(character)
         val successScore = (business.productQuality * 0.45f) +
             (business.teamMorale * 0.35f) +
             (character.stats.smarts * 0.20f)
-        val isHit = Random.nextFloat() < (successScore / 100f).coerceIn(0.20f, 0.90f)
+        val isHit = activeRng.nextFloat() < (successScore / 100f).coerceIn(0.20f, 0.90f)
 
         val updatedBusiness = if (isHit) {
-            val revenueBoost = (business.revenue * (0.25f + Random.nextFloat() * 0.20f)).roundToInt()
-            val valuationBoost = (business.valuation * (0.20f + Random.nextFloat() * 0.25f)).roundToInt()
+            val revenueBoost = (business.revenue * (0.25f + activeRng.nextFloat() * 0.20f)).roundToInt()
+            val valuationBoost = (business.valuation * (0.20f + activeRng.nextFloat() * 0.25f)).roundToInt()
             business.copy(
                 revenue = business.revenue + revenueBoost,
                 valuation = business.valuation + valuationBoost,
@@ -146,13 +151,17 @@ class BusinessEngine @Inject constructor(
             eventLog = EventLogCap.prepend(character.eventLog, logText)
         )
         return BusinessResult.Success(
-            character = updated,
+            character = if (rng == null) GameRandom.stamp(updated, activeRng) else updated,
             business = updatedBusiness,
             message = logText
         )
     }
 
-    fun scaleExpand(character: Character, businessId: String): BusinessResult {
+    fun scaleExpand(
+        character: Character,
+        businessId: String,
+        rng: GameRandom? = null
+    ): BusinessResult {
         val business = character.businesses.find { it.id == businessId }
             ?: return BusinessResult.Failed(BusinessFailure.NOT_FOUND)
         if (!character.alive) return BusinessResult.Failed(BusinessFailure.INELIGIBLE)
@@ -163,10 +172,11 @@ class BusinessEngine @Inject constructor(
             return BusinessResult.Failed(BusinessFailure.INSUFFICIENT_FUNDS)
         }
 
+        val activeRng = rng ?: GameRandom.forCharacter(character)
         val withCash = financeEngine.applyBusinessInvestment(character, cost)
-        val newEmployees = business.employeeCount + Random.nextInt(4, 12)
-        val newRevenue = (business.revenue * (1.25f + Random.nextFloat() * 0.15f)).roundToInt()
-        val newValuation = (business.valuation * (1.20f + Random.nextFloat() * 0.15f)).roundToInt()
+        val newEmployees = business.employeeCount + activeRng.nextInt(4, 12)
+        val newRevenue = (business.revenue * (1.25f + activeRng.nextFloat() * 0.15f)).roundToInt()
+        val newValuation = (business.valuation * (1.20f + activeRng.nextFloat() * 0.15f)).roundToInt()
         val newBurn = calculateAnnualBurn(business.copy(employeeCount = newEmployees, revenue = newRevenue), character.countryCode)
         val newStage = computeNextStage(newValuation, newRevenue, business.stage, character.countryCode)
 
@@ -186,7 +196,7 @@ class BusinessEngine @Inject constructor(
             eventLog = EventLogCap.prepend(withCash.eventLog, logText)
         )
         return BusinessResult.Success(
-            character = updated,
+            character = if (rng == null) GameRandom.stamp(updated, activeRng) else updated,
             business = updatedBusiness,
             message = logText,
             cashDelta = -cost
@@ -230,7 +240,11 @@ class BusinessEngine @Inject constructor(
         )
     }
 
-    fun raiseCapital(character: Character, businessId: String): BusinessResult {
+    fun raiseCapital(
+        character: Character,
+        businessId: String,
+        rng: GameRandom? = null
+    ): BusinessResult {
         val business = character.businesses.find { it.id == businessId }
             ?: return BusinessResult.Failed(BusinessFailure.NOT_FOUND)
         if (!character.alive) return BusinessResult.Failed(BusinessFailure.INELIGIBLE)
@@ -239,9 +253,10 @@ class BusinessEngine @Inject constructor(
             return BusinessResult.Failed(BusinessFailure.CANNOT_RAISE_CAPITAL)
         }
 
+        val activeRng = rng ?: GameRandom.forCharacter(character)
         val dilution = 15
         val newEquity = business.equityShare - dilution
-        val valuationBoost = (business.valuation * (1.50f + Random.nextFloat() * 0.40f)).roundToInt()
+        val valuationBoost = (business.valuation * (1.50f + activeRng.nextFloat() * 0.40f)).roundToInt()
         val founderLiquidity = ((valuationBoost * 0.04f).roundToInt())
             .coerceAtLeast(EconomyScaler.scaleAmount(15_000, character.countryCode))
         val nextStage = when (business.stage) {
@@ -267,7 +282,7 @@ class BusinessEngine @Inject constructor(
             eventLog = EventLogCap.prepend(withCash.eventLog, logText)
         )
         return BusinessResult.Success(
-            character = updated,
+            character = if (rng == null) GameRandom.stamp(updated, activeRng) else updated,
             business = updatedBusiness,
             message = logText,
             cashDelta = founderLiquidity
@@ -385,9 +400,10 @@ class BusinessEngine @Inject constructor(
      * Yearly P&L, burn rate, valuation drift from economic climate & tax policy,
      * family synergy, compliance audits from DoubleLife/Politics exposure, and stage updates.
      */
-    fun processBusinessYear(character: Character): Character {
+    fun processBusinessYear(character: Character, rng: GameRandom? = null): Character {
         if (character.businesses.isEmpty()) return character
 
+        val activeRng = rng ?: GameRandom.forCharacter(character)
         var money = character.stats.money
         var happiness = character.stats.happiness
         var politicsState = character.politics
@@ -406,12 +422,12 @@ class BusinessEngine @Inject constructor(
             }
             val familySynergy = 1f + (activeFamilyCount.coerceAtMost(MAX_FAMILY_HIRES) * 0.05f)
             val annualBurn = calculateAnnualBurn(business, character.countryCode, climate)
-            var profit = (calculateYearlyProfit(business, annualBurn, climate) * policyMultiplier * familySynergy)
+            var profit = (calculateYearlyProfit(business, annualBurn, climate, activeRng) * policyMultiplier * familySynergy)
                 .roundToInt()
 
             // Cross-domain audit/scandal exposure when running an active secret or embattled office
-            val auditRiskTriggered = (doubleLifeRisk >= 55 && Random.nextFloat() < 0.25f) ||
-                (politicsState.currentOffice != null && politicsState.scandalHeat >= 50 && Random.nextFloat() < 0.30f)
+            val auditRiskTriggered = (doubleLifeRisk >= 55 && activeRng.nextFloat() < 0.25f) ||
+                (politicsState.currentOffice != null && politicsState.scandalHeat >= 50 && activeRng.nextFloat() < 0.30f)
             var auditNotice: String? = null
             if (auditRiskTriggered) {
                 val fine = (business.revenue * 0.08f).roundToInt().coerceAtLeast(500)
@@ -427,7 +443,7 @@ class BusinessEngine @Inject constructor(
             val playerProfitShare = (profit * (business.equityShare / 100f)).roundToInt()
             money += playerProfitShare
 
-            val valuationDrift = valuationMultiplier(climate, marketModifier, taxPolicy)
+            val valuationDrift = valuationMultiplier(climate, marketModifier, taxPolicy, activeRng)
             val newValuation = (business.valuation * valuationDrift)
                 .roundToInt()
                 .coerceAtLeast(1_000)
@@ -437,12 +453,12 @@ class BusinessEngine @Inject constructor(
                 EconomicClimate.INFLATION_SURGE -> -0.02f
                 EconomicClimate.RECESSION -> -0.07f
             }
-            val revenueDrift = 0.92f + Random.nextFloat() * 0.2f + climateDemand +
+            val revenueDrift = 0.92f + activeRng.nextFloat() * 0.2f + climateDemand +
                 if (profit >= 0) 0.05f else -0.08f
             val newRevenue = (business.revenue * revenueDrift * policyMultiplier * familySynergy)
                 .roundToInt()
                 .coerceAtLeast(500)
-            val employeeDelta = Random.nextInt(-2, 4)
+            val employeeDelta = activeRng.nextInt(-2, 4)
             val newEmployees = (business.employeeCount + employeeDelta).coerceIn(1, 200)
 
             val newMorale = if (profit >= 0) {
@@ -497,13 +513,14 @@ class BusinessEngine @Inject constructor(
             money = 0
         }
 
-        return character.copy(
+        val updated = character.copy(
             businesses = updatedBusinesses,
             family = updatedFamily,
             politics = politicsState,
             stats = character.stats.copy(money = money, happiness = happiness),
             eventLog = log
         )
+        return if (rng == null) GameRandom.stamp(updated, activeRng) else updated
     }
 
     fun canStartBusiness(character: Character): Boolean =
@@ -583,26 +600,28 @@ class BusinessEngine @Inject constructor(
     private fun calculateYearlyProfit(
         business: Business,
         annualBurn: Int,
-        climate: EconomicClimate
+        climate: EconomicClimate,
+        rng: GameRandom
     ): Int {
         val baseMargin = when (climate) {
-            EconomicClimate.BOOM -> 0.22f + Random.nextFloat() * 0.12f
-            EconomicClimate.STEADY -> 0.10f + Random.nextFloat() * 0.12f
-            EconomicClimate.INFLATION_SURGE -> 0.02f + Random.nextFloat() * 0.08f
-            EconomicClimate.RECESSION -> -0.08f + Random.nextFloat() * 0.10f
+            EconomicClimate.BOOM -> 0.22f + rng.nextFloat() * 0.12f
+            EconomicClimate.STEADY -> 0.10f + rng.nextFloat() * 0.12f
+            EconomicClimate.INFLATION_SURGE -> 0.02f + rng.nextFloat() * 0.08f
+            EconomicClimate.RECESSION -> -0.08f + rng.nextFloat() * 0.10f
         }
         val qualityBoost = ((business.productQuality - 50) / 100f) * 0.10f
         val moraleBoost = ((business.teamMorale - 50) / 100f) * 0.08f
         val netRevenue = (business.revenue * (1f + qualityBoost + moraleBoost)).roundToInt()
         val profit = netRevenue - annualBurn + (business.revenue * baseMargin).roundToInt()
-        val noise = Random.nextInt(-business.revenue / 25, business.revenue / 20 + 1)
+        val noise = rng.nextInt(-business.revenue / 25, business.revenue / 20 + 1)
         return profit + noise
     }
 
     private fun valuationMultiplier(
         climate: EconomicClimate,
         marketModifier: Float,
-        policy: TaxPolicyType? = null
+        policy: TaxPolicyType? = null,
+        rng: GameRandom
     ): Float {
         val climateBoost = when (climate) {
             EconomicClimate.BOOM -> 1.08f
@@ -615,7 +634,7 @@ class BusinessEngine @Inject constructor(
             TaxPolicyType.WEALTH_TAX -> 0.96f
             null -> 1.0f
         }
-        val noise = 0.94f + Random.nextFloat() * 0.14f
+        val noise = 0.94f + rng.nextFloat() * 0.14f
         return (climateBoost * policyBoost * marketModifier.coerceIn(0.8f, 1.2f) * noise).coerceIn(0.72f, 1.40f)
     }
 

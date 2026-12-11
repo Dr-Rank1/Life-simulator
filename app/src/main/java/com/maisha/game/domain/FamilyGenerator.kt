@@ -7,53 +7,60 @@ import com.maisha.game.data.model.Person
 import com.maisha.game.data.model.RelationType
 import javax.inject.Inject
 import javax.inject.Singleton
-import kotlin.random.Random
 
 @Singleton
 class FamilyGenerator @Inject constructor() {
 
-    fun generateFamily(characterAge: Int = 0, countryCode: String = "XX"): List<Person> {
+    fun generateFamily(
+        characterAge: Int = 0,
+        countryCode: String = "XX",
+        rng: GameRandom = GameRandom.unseeded()
+    ): List<Person> {
         val family = mutableListOf<Person>()
         val pool = NamePool.getNamePool(countryCode)
-        val surname = pool.randomSurname()
+        val kRand = rng.asKotlinRandom()
+        val surname = pool.randomSurname(kRand)
 
         val mother = PersonGenerator.buildPerson(
-            name = "${pool.randomFemaleFirstName()} $surname",
+            name = "${pool.randomFemaleFirstName(kRand)} $surname",
             relation = RelationType.MOTHER,
             countryCode = countryCode,
-            age = Random.nextInt(PersonGenerator.PARENT_AGE_MIN, PersonGenerator.PARENT_AGE_MAX),
+            age = rng.nextInt(PersonGenerator.PARENT_AGE_MIN, PersonGenerator.PARENT_AGE_MAX),
             relationshipLevel = 50,
-            stats = PersonGenerator.parentStats(),
-            gender = com.maisha.game.data.model.Gender.FEMALE
+            stats = PersonGenerator.parentStats(rng),
+            gender = com.maisha.game.data.model.Gender.FEMALE,
+            rng = rng
         )
         family += mother
 
         val father = PersonGenerator.buildPerson(
-            name = "${pool.randomMaleFirstName()} $surname",
+            name = "${pool.randomMaleFirstName(kRand)} $surname",
             relation = RelationType.FATHER,
             countryCode = countryCode,
-            age = Random.nextInt(PersonGenerator.PARENT_AGE_MIN, PersonGenerator.PARENT_AGE_MAX),
+            age = rng.nextInt(PersonGenerator.PARENT_AGE_MIN, PersonGenerator.PARENT_AGE_MAX),
             relationshipLevel = 50,
-            stats = PersonGenerator.parentStats(),
-            gender = com.maisha.game.data.model.Gender.MALE
+            stats = PersonGenerator.parentStats(rng),
+            gender = com.maisha.game.data.model.Gender.MALE,
+            rng = rng
         )
         family += father
 
-        if (Random.nextFloat() < SIBLING_CHANCE) {
-            val siblingCount = Random.nextInt(1, 3)
+        if (rng.nextFloat() < SIBLING_CHANCE) {
+            val siblingCount = rng.nextInt(1, 3)
             repeat(siblingCount) {
-                val ageOffset = Random.nextInt(
+                val ageOffset = rng.nextInt(
                     PersonGenerator.SIBLING_AGE_OFFSET_MIN,
                     PersonGenerator.SIBLING_AGE_OFFSET_MAX
                 )
                 family += PersonGenerator.buildPerson(
-                    name = "${pool.randomGivenName()} $surname",
+                    name = "${pool.randomGivenName(kRand)} $surname",
                     relation = RelationType.SIBLING,
                     countryCode = countryCode,
                     age = (characterAge + ageOffset).coerceAtLeast(0),
                     relationshipLevel = 50,
-                    stats = PersonGenerator.siblingStats(),
-                    avatarConfig = inheritAvatarConfig(mother.avatarConfig, father.avatarConfig)
+                    stats = PersonGenerator.siblingStats(rng),
+                    avatarConfig = inheritAvatarConfig(mother.avatarConfig, father.avatarConfig, rng),
+                    rng = rng
                 )
             }
         }
@@ -71,21 +78,22 @@ class FamilyGenerator @Inject constructor() {
          */
         fun inheritAvatarConfig(
             parentA: AvatarConfig,
-            parentB: AvatarConfig
+            parentB: AvatarConfig,
+            rng: GameRandom = GameRandom.unseeded()
         ): AvatarConfig {
-            val skinTone = blendIndex(parentA.skinTone, parentB.skinTone, AvatarConfig.SKIN_TONE_COUNT)
-            val hairColor = blendIndex(parentA.hairColor, parentB.hairColor, AvatarConfig.HAIR_COLOR_COUNT)
-            val facialFeature = when (Random.nextInt(3)) {
+            val skinTone = blendIndex(parentA.skinTone, parentB.skinTone, AvatarConfig.SKIN_TONE_COUNT, rng)
+            val hairColor = blendIndex(parentA.hairColor, parentB.hairColor, AvatarConfig.HAIR_COLOR_COUNT, rng)
+            val facialFeature = when (rng.nextInt(3)) {
                 0 -> parentA.facialFeature
                 1 -> parentB.facialFeature
-                else -> listOfNotNull(parentA.facialFeature, parentB.facialFeature).randomOrNull()
+                else -> listOfNotNull(parentA.facialFeature, parentB.facialFeature).pickRandomOrNull(rng)
             }
-            val hairStyle = when (Random.nextInt(3)) {
+            val hairStyle = when (rng.nextInt(3)) {
                 0 -> parentA.hairStyle
                 1 -> parentB.hairStyle
-                else -> Random.nextInt(AvatarConfig.HAIR_STYLE_COUNT)
+                else -> rng.nextInt(AvatarConfig.HAIR_STYLE_COUNT)
             }
-            val outfitColor = Random.nextInt(AvatarConfig.OUTFIT_COLOR_COUNT)
+            val outfitColor = rng.nextInt(AvatarConfig.OUTFIT_COLOR_COUNT)
             return AvatarConfig(
                 skinTone = skinTone,
                 hairStyle = hairStyle.floorMod(AvatarConfig.HAIR_STYLE_COUNT),
@@ -102,10 +110,15 @@ class FamilyGenerator @Inject constructor() {
         /**
          * Picks parent A's trait, parent B's trait, or the midpoint between them.
          */
-        fun blendIndex(parentA: Int, parentB: Int, count: Int): Int {
+        fun blendIndex(
+            parentA: Int,
+            parentB: Int,
+            count: Int,
+            rng: GameRandom = GameRandom.unseeded()
+        ): Int {
             val a = parentA.floorMod(count)
             val b = parentB.floorMod(count)
-            return when (Random.nextInt(3)) {
+            return when (rng.nextInt(3)) {
                 0 -> a
                 1 -> b
                 else -> ((a + b) / 2).coerceIn(0, count - 1)

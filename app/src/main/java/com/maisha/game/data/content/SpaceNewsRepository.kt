@@ -4,6 +4,7 @@ import com.maisha.game.data.local.GameDatabaseAccess
 import com.maisha.game.data.remote.SpaceNewsApi
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlin.random.Random
 
 @Singleton
 class SpaceNewsRepository(
@@ -26,6 +27,9 @@ class SpaceNewsRepository(
     private val cache = StringListCache(KIND, database, fallback)
 
     override fun nextHeadline(): String = cache.next().ifBlank { FallbackSpaceNews.lines.random() }
+
+    override fun nextHeadline(random: Random): String =
+        cache.pickRandom(random).ifBlank { FallbackSpaceNews.lines.random(random) }
 
     suspend fun hydrateFromDisk() = cache.hydrateFromDisk()
 

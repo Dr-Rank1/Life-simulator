@@ -5,10 +5,8 @@ import com.maisha.game.data.model.Asset
 import com.maisha.game.data.model.AssetType
 import com.maisha.game.data.model.Character
 import com.maisha.game.util.formatMoney
-import java.util.UUID
 import javax.inject.Inject
 import javax.inject.Singleton
-import kotlin.random.Random
 
 enum class LeisureActivity {
     /** Toddler: bedtime stories. */
@@ -157,8 +155,13 @@ class LeisureEngine @Inject constructor(
     fun activitiesFor(character: Character): List<LeisureActivity> =
         LeisureActivity.entries.filter { isEligible(character, it) }
 
-    fun perform(character: Character, activity: LeisureActivity): LeisureResult {
+    fun perform(
+        character: Character,
+        activity: LeisureActivity,
+        rng: GameRandom? = null
+    ): LeisureResult {
         if (!isEligible(character, activity)) return LeisureResult.Ineligible
+        val activeRng = rng ?: GameRandom.forCharacter(character)
         val fee = cost(activity, character.countryCode)
         if (activity != LeisureActivity.CHORES && fee > 0 && character.stats.money < fee) {
             return LeisureResult.InsufficientFunds
@@ -166,10 +169,11 @@ class LeisureEngine @Inject constructor(
 
         val (happinessDelta, healthDelta, smartsDelta, moneyDelta) =
             deltas(activity, fee, character.countryCode)
+        val flavorRandom = activeRng.asKotlinRandom()
         val flavor = when (activity) {
-            LeisureActivity.LIBRARY_VISIT -> bookCatalog.nextBookTitle()
-            LeisureActivity.MEDITATION -> quoteCatalog.nextQuote()
-            LeisureActivity.VISIT_MUSEUM -> artCatalog.nextArtwork()
+            LeisureActivity.LIBRARY_VISIT -> bookCatalog.nextBookTitle(flavorRandom)
+            LeisureActivity.MEDITATION -> quoteCatalog.nextQuote(flavorRandom)
+            LeisureActivity.VISIT_MUSEUM -> artCatalog.nextArtwork(flavorRandom)
             else -> null
         }
         var updated = character.copy(
@@ -206,7 +210,7 @@ class LeisureEngine @Inject constructor(
             val isRebel = character.education.schoolClique == com.maisha.game.data.model.SchoolClique.REBELS
             val catchChance = (0.28f + (if (curfew <= 20) 0.20f else 0.05f) - (if (isRebel) 0.12f else 0f))
                 .coerceIn(0.10f, 0.65f)
-            val caught = Random.nextFloat() < catchChance
+            val caught = activeRng.nextFloat() < catchChance
             if (caught) {
                 updated = updated.addConsequenceFlag("caughtSneakingOut").copy(
                     education = updated.education.addConsequenceFlag("caughtSneakingOut").copy(
@@ -227,9 +231,10 @@ class LeisureEngine @Inject constructor(
             }
         }
         if (activity == LeisureActivity.VISIT_MUSEUM) {
-            updated = maybeCollectPrint(updated, flavor)
+            updated = maybeCollectPrint(updated, flavor, activeRng)
         }
-        return LeisureResult.Success(updated, activity, flavor)
+        val stamped = if (rng == null) GameRandom.stamp(updated, activeRng) else updated
+        return LeisureResult.Success(stamped, activity, flavor)
     }
 
     fun getPayoffs(activity: LeisureActivity, countryCode: String = "KE"): LeisurePayoffs {
@@ -378,15 +383,19 @@ class LeisureEngine @Inject constructor(
         }
     }
 
-    private fun maybeCollectPrint(character: Character, artwork: String?): Character {
+    private fun maybeCollectPrint(
+        character: Character,
+        artwork: String?,
+        rng: GameRandom
+    ): Character {
         val title = artwork?.takeIf { it.isNotBlank() } ?: return character
-        if (Random.nextFloat() > PRINT_COLLECT_CHANCE) return character
+        if (rng.nextFloat() > PRINT_COLLECT_CHANCE) return character
         val owned = character.assets.count { it.catalogId == ART_PRINT_CATALOG_ID }
         if (owned >= MAX_ART_PRINTS) return character
         val printCost = EconomyScaler.scaleAmount(ART_PRINT_COST_KENYA, character.countryCode)
         if (character.stats.money < printCost) return character
         val print = Asset(
-            id = UUID.randomUUID().toString(),
+            id = rng.nextUuid(),
             catalogId = ART_PRINT_CATALOG_ID,
             type = AssetType.HEIRLOOM,
             name = "Print: $title",

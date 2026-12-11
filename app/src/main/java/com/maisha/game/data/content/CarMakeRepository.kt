@@ -4,6 +4,7 @@ import com.maisha.game.data.local.GameDatabaseAccess
 import com.maisha.game.data.remote.CarMakeApi
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlin.random.Random
 
 @Singleton
 class CarMakeRepository(
@@ -29,6 +30,9 @@ class CarMakeRepository(
         cache.forKey(assetId).ifBlank { FallbackCarMakes.names.first() }
 
     override fun randomMake(): String = cache.next().ifBlank { FallbackCarMakes.names.random() }
+
+    override fun randomMake(random: Random): String =
+        cache.pickRandom(random).ifBlank { FallbackCarMakes.names.random(random) }
 
     suspend fun hydrateFromDisk() = cache.hydrateFromDisk()
 

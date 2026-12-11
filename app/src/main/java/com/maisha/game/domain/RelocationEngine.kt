@@ -11,7 +11,6 @@ import com.maisha.game.data.model.VisaType
 import com.maisha.game.util.clampStat
 import javax.inject.Inject
 import javax.inject.Singleton
-import kotlin.random.Random
 
 sealed class VisaRenewalResult {
     data class Success(val character: Character) : VisaRenewalResult()
@@ -45,11 +44,14 @@ class RelocationEngine @Inject constructor() {
         "${RELOCATION_OPPORTUNITY_EVENT_ID}_$relocationCount"
 
     /** Random subset of countries excluding the character's current [Character.countryCode]. */
-    fun getRelocationOpportunities(character: Character): List<Country> {
+    fun getRelocationOpportunities(
+        character: Character,
+        rng: GameRandom = GameRandom.unseeded()
+    ): List<Country> {
         val current = character.countryCode
         return CountryCatalog.all()
             .filter { it.code != current }
-            .shuffled()
+            .shuffledWith(rng)
             .take(RELOCATION_DESTINATION_COUNT)
     }
 
@@ -57,7 +59,11 @@ class RelocationEngine @Inject constructor() {
      * Whether to roll a relocation offer this year: age window, not incarcerated, event not yet triggered,
      * and minimum gap since last move when [Character.relocationCount] > 0.
      */
-    fun shouldOfferRelocation(character: Character, triggeredEventIds: Set<String>): Boolean {
+    fun shouldOfferRelocation(
+        character: Character,
+        triggeredEventIds: Set<String>,
+        rng: GameRandom = GameRandom.unseeded()
+    ): Boolean {
         if (character.age < MIN_RELOCATION_AGE || character.age > MAX_RELOCATION_AGE) return false
         if (character.criminalRecord.currentlyIncarcerated) return false
         val eventId = relocationOpportunityEventId(character.relocationCount)
@@ -66,7 +72,7 @@ class RelocationEngine @Inject constructor() {
             val lastAge = character.lastRelocationAge ?: return false
             if (character.age - lastAge < MIN_YEARS_BETWEEN_RELOCATIONS) return false
         }
-        return Random.nextFloat() < RELOCATION_OFFER_CHANCE
+        return rng.nextFloat() < RELOCATION_OFFER_CHANCE
     }
 
     /**
@@ -117,7 +123,8 @@ class RelocationEngine @Inject constructor() {
         character: Character,
         newCountry: Country,
         visaType: VisaType? = null,
-        chargeFee: Boolean = false
+        chargeFee: Boolean = false,
+        rng: GameRandom = GameRandom.unseeded()
     ): Character {
         val formerJob = character.career.currentJob
         val updatedCareer = if (formerJob != null) {
@@ -138,7 +145,7 @@ class RelocationEngine @Inject constructor() {
         }
         val visaYears = if (grantedVisa == null) 0 else defaultVisaYears(grantedVisa)
 
-        val happinessDip = Random.nextInt(RELOCATION_HAPPINESS_DIP_MIN, RELOCATION_HAPPINESS_DIP_MAX + 1)
+        val happinessDip = rng.nextInt(RELOCATION_HAPPINESS_DIP_MIN, RELOCATION_HAPPINESS_DIP_MAX + 1)
         val originCountry = CountryCatalog.getCountry(character.countryCode)
         val fee = if (chargeFee) relocationFee(character) else 0
         val startingMoney = (character.stats.money - fee).coerceAtLeast(0)
@@ -244,36 +251,39 @@ class RelocationEngine @Inject constructor() {
      * Dual citizenship application after [NATURALIZATION_YEARS] abroad.
      * Requires a smarts-based citizenship test and legal fees.
      */
-    fun applyForCitizenship(character: Character): CitizenshipApplicationResult {
+    fun applyForCitizenship(character: Character, rng: GameRandom? = null): CitizenshipApplicationResult {
         if (!canApplyForCitizenship(character)) return CitizenshipApplicationResult.NotEligible
         val fee = citizenshipFee(character)
         if (character.stats.money < fee) return CitizenshipApplicationResult.CannotAfford
 
+        val activeRng = rng ?: GameRandom.forCharacter(character)
         val afterFee = character.copy(
             stats = character.stats.copy(money = character.stats.money - fee)
         )
         val passChance = (0.35f + afterFee.stats.smarts / 100f * 0.55f).coerceIn(0.2f, 0.95f)
-        if (Random.nextFloat() > passChance) {
+        if (activeRng.nextFloat() > passChance) {
+            val failed = afterFee.copy(
+                eventLog = listOf(
+                    "You failed the citizenship test. The fees were not refunded."
+                ) + afterFee.eventLog
+            )
             return CitizenshipApplicationResult.FailedTest(
-                afterFee.copy(
-                    eventLog = listOf(
-                        "You failed the citizenship test. The fees were not refunded."
-                    ) + afterFee.eventLog
-                )
+                if (rng == null) GameRandom.stamp(failed, activeRng) else failed
             )
         }
 
         val country = afterFee.countryCode
         val passports = (afterFee.passportsHeld() + country).distinct()
+        val passed = afterFee.copy(
+            citizenships = passports,
+            currentVisa = null,
+            visaYearsRemaining = 0,
+            eventLog = listOf(
+                "You passed the citizenship test and now hold a ${CountryCatalog.getCountry(country).displayName} passport."
+            ) + afterFee.eventLog
+        )
         return CitizenshipApplicationResult.Success(
-            afterFee.copy(
-                citizenships = passports,
-                currentVisa = null,
-                visaYearsRemaining = 0,
-                eventLog = listOf(
-                    "You passed the citizenship test and now hold a ${CountryCatalog.getCountry(country).displayName} passport."
-                ) + afterFee.eventLog
-            )
+            if (rng == null) GameRandom.stamp(passed, activeRng) else passed
         )
     }
 

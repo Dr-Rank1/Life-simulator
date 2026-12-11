@@ -128,3 +128,12 @@ All nested types referenced inside `Character` were verified for `@Serializable`
 - Added `Character.pendingEvents: List<PendingScheduledEvent> = emptyList()` (`pendingEventsJson: String = "[]"` column) to store delayed consequences (`eventId`, `triggerAge`, `sourceEventId`, `probability`, spoiler-free `hint`) queued by `choice.schedules` / `outcome.schedules` and consumed on age-up in `GameEngine`.
 - Added `Character.traits: List<String> = emptyList()` (`traitsJson: String = "[]"` column) supporting Schema 2.0 `trait:<ID>` condition requirements and persisted across saves.
 - Non-destructive `Migration(30, 31)` in `DatabaseMigrations.kt`, exported schema [`31.json`](../app/schemas/com.maisha.game.data.local.MaishaDatabase/31.json), per-column `safeDeserialize(..., default = emptyList())` fallback, and Robolectric `migration30To31_opensRealV30DatabaseAndLoadsWithEmptyPendingEventsAndTraitsDefault` + `characterFieldsGuard` round-trip coverage in `PersistenceHardeningTest`.
+
+---
+
+## 7. `MaishaDatabase` v32 Extension (`Migration(31, 32)`) — Deterministic `GameRandom`, NPC Traits & Passion Ladder
+
+- Added `Character.rngSeed: Long = 0L` (`rngSeed INTEGER NOT NULL DEFAULT 0`) and `Character.rngDrawCount: Long = 0L` (`rngDrawCount INTEGER NOT NULL DEFAULT 0`) on `CharacterEntity` so every life's SplitMix64 `GameRandom` stream resumes seamlessly across force-stop / reload cycles.
+- Added `Person.traits: List<String> = emptyList()` inside `familyJson` (safe default when absent on pre-v32 JSON payloads) so NPCs retain rolled personality traits across reloads.
+- Added `EducationState.passionPracticedThisYear: Boolean = false` inside `educationJson` and unified `ChildhoodAptitude` + `aptitudeScore` into the lifelong `Passion` / `PassionTier` mastery ladder (`UNEXPLORED` -> `SPARK` -> `HOBBY` -> `DEDICATED` -> `VIRTUOSO` -> `MASTER`).
+- Non-destructive `Migration(31, 32)` in `DatabaseMigrations.kt`, exported schema [`32.json`](../app/schemas/com.maisha.game.data.local.MaishaDatabase/32.json), and Robolectric `migration31To32_opensRealV31DatabaseAndLoadsWithSafeRngDefaults` + `characterFieldsGuard` round-trip coverage in `PersistenceHardeningTest`.

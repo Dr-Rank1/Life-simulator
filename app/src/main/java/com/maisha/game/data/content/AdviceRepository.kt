@@ -8,6 +8,7 @@ import com.maisha.game.data.remote.JsonHttpGateway
 import java.util.concurrent.atomic.AtomicInteger
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlin.random.Random
 
 /**
  * Offline-first advice. [nextAdvice] is lock-step and never hits the network.
@@ -30,6 +31,12 @@ class AdviceRepository @Inject constructor(
         if (items.isEmpty()) return FallbackAdviceCatalog.nextAdvice()
         val index = cursor.getAndIncrement().floorMod(items.size)
         return items[index].text
+    }
+
+    override fun nextAdvice(random: Random): String {
+        val items = cache
+        if (items.isEmpty()) return FallbackAdviceCatalog.nextAdvice(random)
+        return items.random(random).text
     }
 
     suspend fun hydrateFromDisk() {

@@ -92,6 +92,7 @@ import com.maisha.game.data.model.Character
 import com.maisha.game.data.model.ChildhoodAptitude
 import com.maisha.game.data.model.EducationState
 import com.maisha.game.data.model.Job
+import com.maisha.game.data.model.PassionTier
 import com.maisha.game.data.model.PoliticalOffice
 import com.maisha.game.data.model.SchoolStage
 import com.maisha.game.data.model.StudentFinance
@@ -141,6 +142,7 @@ import com.maisha.game.ui.components.ConfirmableActionHost
 import com.maisha.game.ui.components.DrillDownRow
 import com.maisha.game.ui.components.EmptyStateCard
 import com.maisha.game.ui.components.FameSocialMediaBoard
+import com.maisha.game.ui.components.TraitUiHelper
 import com.maisha.game.ui.components.IllustrationImage
 import com.maisha.game.ui.components.InsetCardContainer
 import com.maisha.game.ui.components.InsetDivider
@@ -158,6 +160,7 @@ import com.maisha.game.ui.components.rememberConfirmableAction
 import com.maisha.game.ui.illustrations.EmptyStateIllustration
 import com.maisha.game.ui.illustrations.EmptyStateIllustrationView
 import com.maisha.game.ui.kit.EmptyState
+import com.maisha.game.ui.kit.StatusPill
 import com.maisha.game.ui.theme.AppIcons
 import com.maisha.game.ui.theme.BorderCardSlate
 import com.maisha.game.ui.theme.CardMintBg
@@ -261,6 +264,7 @@ fun CareerScreen(
     onLeadClubStrategy: () -> Unit = {},
     onMentorClubJunior: () -> Unit = {},
     onExploreChildhoodAptitude: (ChildhoodAptitude) -> Unit = {},
+    onPracticePassion: (ChildhoodAptitude?) -> Unit = {},
     onJoinSchoolClique: (SchoolClique) -> Unit = {},
     onMingleWithSchoolClique: () -> Unit = {},
     onRequestCurfewExtension: () -> Unit = {},
@@ -834,6 +838,15 @@ fun CareerScreen(
                             }
                         }
 
+                        if (character.age >= 11) {
+                            item(key = "passion_mastery_school") {
+                                PassionMasteryCard(
+                                    character = character,
+                                    onPracticePassion = onPracticePassion
+                                )
+                            }
+                        }
+
                         item(
                             key = "education",
                             contentType = CareerListContentType.Education
@@ -1073,6 +1086,15 @@ fun CareerScreen(
                                     )
                                 }
                             }
+                        }
+                    }
+
+                    if (!isActivelyEnrolled && character.age >= 11) {
+                        item(key = "passion_mastery_adult") {
+                            PassionMasteryCard(
+                                character = character,
+                                onPracticePassion = onPracticePassion
+                            )
                         }
                     }
 
@@ -3849,6 +3871,146 @@ private fun ChildhoodAptitudeCard(
                 ) {
                     Text(
                         text = if (alreadyExplored) "Practiced This Year" else stringResource(R.string.btn_explore_aptitude),
+                        fontWeight = FontWeight.SemiBold
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun PassionMasteryCard(
+    character: Character,
+    onPracticePassion: (ChildhoodAptitude?) -> Unit
+) {
+    val passion = character.education.passion()
+    val trackLabel = stringResource(TraitUiHelper.passionTrackRes(passion.track))
+    val tierLabel = stringResource(TraitUiHelper.passionTierRes(passion.tier))
+    val nextTier = PassionTier.entries.firstOrNull { it.rank == passion.tier.rank + 1 }
+
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        shape = MaishaRadius.cardShape,
+        colors = CardDefaults.cardColors(containerColor = MaishaKitTheme.tokens.resolve(Tone.WARM).container),
+        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
+        border = BorderStroke(1.dp, MaishaKitTheme.tokens.resolve(Tone.WARM).border)
+    ) {
+        Column(modifier = Modifier.padding(16.dp)) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    modifier = Modifier.weight(1f)
+                ) {
+                    Icon(
+                        imageVector = AppIcons.SkillCraft,
+                        contentDescription = null,
+                        tint = GoldAccent,
+                        modifier = Modifier.size(20.dp)
+                    )
+                    Text(
+                        text = stringResource(R.string.card_passion_mastery_title),
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = MaishaKitTheme.tokens.inkPrimary
+                    )
+                }
+                StatusPill(
+                    label = tierLabel,
+                    tone = TraitUiHelper.passionTierTone(passion.tier)
+                )
+            }
+            Spacer(modifier = Modifier.height(4.dp))
+            Text(
+                text = stringResource(R.string.card_passion_mastery_desc),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaishaKitTheme.tokens.inkSecondary
+            )
+            Spacer(modifier = Modifier.height(8.dp))
+            Text(
+                text = trackLabel,
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.SemiBold,
+                color = TealPrimary
+            )
+            Spacer(modifier = Modifier.height(6.dp))
+            StatBar(
+                type = StatType.SMARTS,
+                value = passion.score,
+                label = if (nextTier != null) {
+                    stringResource(
+                        R.string.label_passion_next_tier,
+                        stringResource(TraitUiHelper.passionTierRes(nextTier)),
+                        nextTier.minScore
+                    )
+                } else {
+                    stringResource(R.string.label_passion_maxed)
+                }
+            )
+            Spacer(modifier = Modifier.height(10.dp))
+            if (passion.track == ChildhoodAptitude.NONE) {
+                Text(
+                    text = stringResource(R.string.label_pick_passion_track),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaishaKitTheme.tokens.inkSecondary,
+                    fontWeight = FontWeight.Medium
+                )
+                Spacer(modifier = Modifier.height(6.dp))
+                val tracks = listOf(
+                    ChildhoodAptitude.ATHLETICS,
+                    ChildhoodAptitude.ARTS_MUSIC,
+                    ChildhoodAptitude.TECH_TINKERING,
+                    ChildhoodAptitude.ACADEMICS,
+                    ChildhoodAptitude.STREET_HUSTLE
+                )
+                tracks.chunked(2).forEach { row ->
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        row.forEach { track ->
+                            OutlinedButton(
+                                onClick = { onPracticePassion(track) },
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .heightIn(min = 48.dp),
+                                enabled = !passion.practicedThisYear,
+                                shape = RoundedCornerShape(10.dp)
+                            ) {
+                                Text(
+                                    text = stringResource(TraitUiHelper.passionTrackRes(track)),
+                                    style = MaterialTheme.typography.labelSmall,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                            }
+                        }
+                        if (row.size == 1) {
+                            Spacer(modifier = Modifier.weight(1f))
+                        }
+                    }
+                    Spacer(modifier = Modifier.height(4.dp))
+                }
+            } else {
+                OutlinedButton(
+                    onClick = { onPracticePassion(passion.track) },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = 48.dp),
+                    enabled = !passion.practicedThisYear,
+                    shape = RoundedCornerShape(12.dp)
+                ) {
+                    Text(
+                        text = if (passion.practicedThisYear) {
+                            stringResource(R.string.btn_passion_practiced)
+                        } else {
+                            stringResource(R.string.btn_practice_passion)
+                        },
                         fontWeight = FontWeight.SemiBold
                     )
                 }

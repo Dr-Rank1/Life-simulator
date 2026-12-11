@@ -401,10 +401,10 @@ object JobLadder {
 
     fun maxLevel(jobId: String): Int = ladderForJobId(jobId).size
 
-    fun randomCompanyName(seed: Int = kotlin.random.Random.nextInt()): String =
+    fun randomCompanyName(seed: Int): String =
         COMPANIES[seed.mod(COMPANIES.size)]
 
-    fun defaultColleagues(seed: Int = kotlin.random.Random.nextInt()): Map<String, Int> {
+    fun defaultColleagues(seed: Int): Map<String, Int> {
         val names = listOf(
             "Alex", "Jordan", "Sam", "Riley", "Casey", "Morgan", "Taylor", "Quinn"
         )

@@ -506,7 +506,7 @@ fun PersonDetailSheet(
                     }
                 }
 
-                // Personality TagChips
+                // Personality & Trait TagChips
                 FlowRow(
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                     verticalArrangement = Arrangement.spacedBy(6.dp)
@@ -516,6 +516,13 @@ fun PersonDetailSheet(
                             label = spec.label,
                             tone = spec.tone,
                             leadingIcon = spec.icon
+                        )
+                    }
+                    member.traits.distinctBy { it.uppercase() }.forEach { traitId ->
+                        TagChip(
+                            label = TraitUiHelper.traitDisplayName(traitId),
+                            tone = TraitUiHelper.traitTone(traitId),
+                            leadingIcon = TraitUiHelper.traitIcon(traitId)
                         )
                     }
                 }

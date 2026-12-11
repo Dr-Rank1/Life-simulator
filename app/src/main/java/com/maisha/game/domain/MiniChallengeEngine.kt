@@ -12,7 +12,6 @@ import com.maisha.game.util.formatMoney
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlin.math.roundToInt
-import kotlin.random.Random
 
 // 1. Exam & Academic Focus Check + Answerable Trivia/Logic Questions
 enum class ExamFocusTactic {
@@ -147,9 +146,14 @@ class MiniChallengeEngine @Inject constructor(
     /**
      * Picks a cross-cultural, non-country-biased trivia or logic question tailored to the learner's age tier.
      */
-    fun pickExamQuestion(age: Int, seed: Int = Random.nextInt()): ExamQuestion {
+    fun pickExamQuestion(
+        age: Int,
+        seed: Int? = null,
+        rng: GameRandom = GameRandom.unseeded()
+    ): ExamQuestion {
         val bank = if (age < 15) JUNIOR_EXAM_QUESTIONS else SENIOR_EXAM_QUESTIONS
-        val index = (seed and Int.MAX_VALUE) % bank.size
+        val resolvedSeed = seed ?: rng.nextInt()
+        val index = (resolvedSeed and Int.MAX_VALUE) % bank.size
         return bank[index]
     }
 
@@ -161,8 +165,10 @@ class MiniChallengeEngine @Inject constructor(
         character: Character,
         tactic: ExamFocusTactic,
         rapidResponseBonus: Boolean = false,
-        questionCorrect: Boolean? = null
+        questionCorrect: Boolean? = null,
+        rng: GameRandom? = null
     ): ExamFocusResult {
+        val activeRng = rng ?: GameRandom.forCharacter(character)
         val smartsFactor = character.stats.smarts / 100f
         val effortBoost = when (character.education.plannedStudyEffort) {
             StudyEffort.HARD -> 4f
@@ -197,7 +203,7 @@ class MiniChallengeEngine @Inject constructor(
             }
             ExamFocusTactic.INSTINCTIVE_SPEED -> {
                 val misreadChance = if (character.stats.smarts < 40) 0.25f else 0.05f
-                val misread = Random.nextFloat() < misreadChance
+                val misread = activeRng.nextFloat() < misreadChance
                 if (misread) {
                     ExamFocusResult(
                         scoreDelta = -4f,
@@ -217,7 +223,7 @@ class MiniChallengeEngine @Inject constructor(
             }
             ExamFocusTactic.HIGH_STAKES_SHORTCUT -> {
                 val successChance = (smartsFactor * 0.70f + 0.20f).coerceIn(0.25f, 0.85f)
-                val success = Random.nextFloat() < successChance
+                val success = activeRng.nextFloat() < successChance
                 if (success) {
                     val scoreBoost = 22f + (if (rapidResponseBonus) 4f else 0f)
                     ExamFocusResult(
@@ -291,8 +297,10 @@ class MiniChallengeEngine @Inject constructor(
     fun resolvePushLuckStep(
         character: Character,
         session: CrimePushLuckSession,
-        action: PushLuckAction
+        action: PushLuckAction,
+        rng: GameRandom? = null
     ): PushLuckStepResult {
+        val activeRng = rng ?: GameRandom.forCharacter(character)
         if (action == PushLuckAction.CASH_OUT) {
             val updatedHeat = (character.criminalRecord.heatLevel + session.accumulatedHeat).coerceIn(0, 100)
             val updated = character.copy(
@@ -310,11 +318,15 @@ class MiniChallengeEngine @Inject constructor(
                 )
             )
             val message = "Clean getaway! You pocketed ${formatMoney(session.currentLoot, character.countryCode)}."
-            return PushLuckStepResult.CashedOut(updated, session.currentLoot, message)
+            return PushLuckStepResult.CashedOut(
+                if (rng == null) GameRandom.stamp(updated, activeRng) else updated,
+                session.currentLoot,
+                message
+            )
         }
 
         // PUSH_LUCK: Check detection roll
-        val busted = Random.nextFloat() < session.currentBustChance
+        val busted = activeRng.nextFloat() < session.currentBustChance
         if (busted) {
             val crimeToArrest = session.crimeType ?: CrimeType.FRAUD
             val arrested = crimeEngine.processArrest(character, crimeToArrest)
@@ -329,7 +341,10 @@ class MiniChallengeEngine @Inject constructor(
                     "Greed was your downfall! Cornered by police while pushing for extra loot."
                 )
             )
-            return PushLuckStepResult.Busted(updated, "Busted by police while pushing for the extra score!")
+            return PushLuckStepResult.Busted(
+                if (rng == null) GameRandom.stamp(updated, activeRng) else updated,
+                "Busted by police while pushing for the extra score!"
+            )
         }
 
         // Successfully pushed to next stage!
@@ -400,14 +415,16 @@ class MiniChallengeEngine @Inject constructor(
         challenge: NegotiationChallenge,
         tactic: NegotiationTactics,
         requestedAskPercent: Int = 8,
-        rapportBoosted: Boolean = false
+        rapportBoosted: Boolean = false,
+        rng: GameRandom? = null
     ): NegotiationOutcome {
+        val activeRng = rng ?: GameRandom.forCharacter(character)
         val party = challenge.party
         val clampedAsk = requestedAskPercent.coerceIn(4, 25)
         val effectiveResistance = (party.resistanceLevel - if (rapportBoosted) 10 else 0).coerceIn(0, 100)
         val askPenalty = ((clampedAsk - 8) * 1.8f)
 
-        return when (challenge.type) {
+        val outcome = when (challenge.type) {
             NegotiationType.SALARY_RAISE, NegotiationType.PROMOTION -> {
                 val currentJob = character.career.currentJob
                 val baseSalary = currentJob?.baseSalary ?: 10_000
@@ -615,7 +632,7 @@ class MiniChallengeEngine @Inject constructor(
 
                 when (tactic) {
                     NegotiationTactics.CHARISMA_EMPATHY -> {
-                        val win = smarts >= 50 || character.stats.karma >= 55 || Random.nextFloat() < 0.50f
+                        val win = smarts >= 50 || character.stats.karma >= 55 || activeRng.nextFloat() < 0.50f
                         if (win) {
                             val updated = character.addConsequenceFlag("befriendedBully")
                             NegotiationOutcome(
@@ -636,7 +653,7 @@ class MiniChallengeEngine @Inject constructor(
                         }
                     }
                     NegotiationTactics.ASSERTIVE_LEVERAGE -> {
-                        val win = health >= 55 || Random.nextFloat() < 0.55f
+                        val win = health >= 55 || activeRng.nextFloat() < 0.55f
                         if (win) {
                             val updated = character.addConsequenceFlag("stoodUpToBully")
                             NegotiationOutcome(
@@ -684,6 +701,11 @@ class MiniChallengeEngine @Inject constructor(
                     message = "Resolution concluded."
                 )
             }
+        }
+        return if (rng == null) {
+            outcome.copy(character = GameRandom.stamp(outcome.character, activeRng))
+        } else {
+            outcome
         }
     }
 

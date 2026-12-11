@@ -55,8 +55,10 @@ import com.maisha.game.data.CountryCatalog
 import com.maisha.game.data.FlavorInterpolator
 import com.maisha.game.data.model.Character
 import com.maisha.game.data.model.CreditRatingTier
+import com.maisha.game.data.model.PassionTier
 import com.maisha.game.domain.LifeArchetypeEngine
 import com.maisha.game.ui.kit.StatusPill
+import com.maisha.game.ui.kit.TagChip
 import com.maisha.game.ui.theme.AppIcons
 import com.maisha.game.ui.theme.LightMaishaKitTokens
 import com.maisha.game.ui.theme.LocalKitTokens
@@ -336,19 +338,100 @@ fun CharacterDossierSheet(
                 }
             }
 
-            // Section 3: Aptitudes & Academics
+            // Section 3: Defining Traits
+            DossierSectionCard(
+                title = stringResource(R.string.dossier_traits_title),
+                icon = AppIcons.MindBody,
+                iconTint = GoldAccent
+            ) {
+                if (character.traits.isEmpty()) {
+                    Text(
+                        text = stringResource(R.string.dossier_traits_empty),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = InkSecondary
+                    )
+                } else {
+                    FlowRow(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        character.traits.distinctBy { it.uppercase() }.forEach { traitId ->
+                            TagChip(
+                                label = TraitUiHelper.traitDisplayName(traitId),
+                                tone = TraitUiHelper.traitTone(traitId),
+                                leadingIcon = TraitUiHelper.traitIcon(traitId)
+                            )
+                        }
+                    }
+                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        character.traits.distinctBy { it.uppercase() }.forEach { traitId ->
+                            val desc = TraitUiHelper.traitDescription(traitId)
+                            if (desc.isNotBlank()) {
+                                Text(
+                                    text = "${TraitUiHelper.traitDisplayName(traitId)}: $desc",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = InkSecondary
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+
+            // Section 4: Aptitudes, Passion & Academics
             DossierSectionCard(
                 title = "Talents & Education",
                 icon = Icons.Rounded.School,
                 iconTint = Color(0xFF6366F1)
             ) {
+                val passion = character.education.passion()
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    DossierMetaItem(
+                        label = stringResource(R.string.dossier_passion_label),
+                        value = stringResource(TraitUiHelper.passionTrackRes(passion.track)),
+                        modifier = Modifier.weight(1f)
+                    )
+                    StatusPill(
+                        label = stringResource(TraitUiHelper.passionTierRes(passion.tier)),
+                        tone = TraitUiHelper.passionTierTone(passion.tier)
+                    )
+                }
+                LinearProgressIndicator(
+                    progress = { (passion.score / 100f).coerceIn(0f, 1f) },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(6.dp)
+                        .clip(RoundedCornerShape(3.dp)),
+                    color = GoldAccent,
+                    trackColor = CreamMuted
+                )
+                val nextTier = PassionTier.entries.firstOrNull { it.rank == passion.tier.rank + 1 }
+                Text(
+                    text = if (nextTier != null) {
+                        stringResource(
+                            R.string.label_passion_progress_fmt,
+                            passion.score,
+                            stringResource(TraitUiHelper.passionTierRes(nextTier)),
+                            nextTier.minScore
+                        )
+                    } else {
+                        stringResource(R.string.label_passion_maxed)
+                    },
+                    style = MaterialTheme.typography.labelSmall,
+                    color = InkSecondary
+                )
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
                     DossierMetaItem(
                         label = "Childhood Aptitude",
-                        value = character.education.childhoodAptitude.name.replace("_", " ")
+                        value = stringResource(TraitUiHelper.passionTrackRes(character.education.childhoodAptitude))
                     )
                     DossierMetaItem(
                         label = "School Clique",

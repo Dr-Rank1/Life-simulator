@@ -37,7 +37,6 @@ import com.maisha.game.util.clampStat
 import com.maisha.game.util.formatMoney
 import javax.inject.Inject
 import javax.inject.Singleton
-import kotlin.random.Random
 
 sealed class AgeUpResult {
     data object NoEvent : AgeUpResult()
@@ -121,6 +120,7 @@ class GameEngine @Inject constructor(
             return AgeUpOutcome(character, AgeUpResult.NoEvent)
         }
 
+        val rng = GameRandom.forCharacter(character)
         val preStage = character.education.stage
         val previousAge = character.age
         val nextAge = character.age + 1
@@ -136,7 +136,7 @@ class GameEngine @Inject constructor(
             ),
             eventLog = EventLogCap.ensureAgeHeader(character.eventLog, nextAge)
         )
-        updatedCharacter = applyAvatarVisualEvolution(updatedCharacter, previousAge)
+        updatedCharacter = applyAvatarVisualEvolution(updatedCharacter, previousAge, rng)
         updatedCharacter = socialMediaEngine.resetYearlyFlags(updatedCharacter)
         if (updatedCharacter.lifestyle.socializedThisYear) {
             updatedCharacter = updatedCharacter.copy(
@@ -149,27 +149,32 @@ class GameEngine @Inject constructor(
 
         val incarceratedAtYearStart = updatedCharacter.criminalRecord.currentlyIncarcerated
         if (incarceratedAtYearStart) {
-            // Education and career progression skipped while incarcerated.
+            // Reset passion yearly toggle cleanly while skipping school/career progression.
+            if (updatedCharacter.education.passionPracticedThisYear) {
+                updatedCharacter = updatedCharacter.copy(
+                    education = updatedCharacter.education.copy(passionPracticedThisYear = false)
+                )
+            }
         } else {
-            updatedCharacter = educationEngine.tickSchoolYear(updatedCharacter)
-            updatedCharacter = educationEngine.enrollIfEligible(updatedCharacter)
-            updatedCharacter = processEducationProgression(updatedCharacter, preStage)
-            updatedCharacter = careerEngine.finishStudentWorkYear(updatedCharacter)
-            updatedCharacter = processCareerProgression(updatedCharacter)
-            updatedCharacter = careerEngine.tickFameAndTalentYear(updatedCharacter)
+            updatedCharacter = educationEngine.tickSchoolYear(updatedCharacter, rng)
+            updatedCharacter = educationEngine.enrollIfEligible(updatedCharacter, rng)
+            updatedCharacter = processEducationProgression(updatedCharacter, preStage, rng)
+            updatedCharacter = careerEngine.finishStudentWorkYear(updatedCharacter, rng)
+            updatedCharacter = processCareerProgression(updatedCharacter, rng)
+            updatedCharacter = careerEngine.tickFameAndTalentYear(updatedCharacter, rng)
             if (previousAge == 17 && nextAge == 18) {
                 updatedCharacter = educationEngine.evaluateAge18Crossroads(updatedCharacter)
             }
         }
 
-        updatedCharacter = processFinanceProgression(updatedCharacter)
-        updatedCharacter = businessEngine.processBusinessYear(updatedCharacter)
-        val governanceTick = politicsEngine.tickGovernance(updatedCharacter)
+        updatedCharacter = processFinanceProgression(updatedCharacter, rng)
+        updatedCharacter = businessEngine.processBusinessYear(updatedCharacter, rng)
+        val governanceTick = politicsEngine.tickGovernance(updatedCharacter, rng)
         updatedCharacter = governanceTick.character
 
         updatedCharacter = applyCultureShockPenalty(updatedCharacter)
 
-        val tickResult = relationshipEngine.tickFamilyYear(updatedCharacter)
+        val tickResult = relationshipEngine.tickFamilyYear(updatedCharacter, rng)
         var familyLog = updatedCharacter.eventLog
         for (line in tickResult.autonomousEvents) {
             familyLog = EventLogCap.prepend(familyLog, line)
@@ -180,18 +185,18 @@ class GameEngine @Inject constructor(
             eventLog = familyLog
         )
         decayNotices = tickResult.decayNotices
-        updatedCharacter = relationshipEngine.tickPetsYear(updatedCharacter).character
+        updatedCharacter = relationshipEngine.tickPetsYear(updatedCharacter, rng).character
         updatedCharacter = relationshipEngine.applySpouseRelationshipEffect(
             updatedCharacter,
             netWorth = financeEngine.calculateNetWorth(updatedCharacter)
         )
 
-        updatedCharacter = processHealthProgression(updatedCharacter)
+        updatedCharacter = processHealthProgression(updatedCharacter, rng)
         updatedCharacter = applyAvatarHealthVisuals(updatedCharacter)
 
         var newFriendName: String? = null
         if (!incarceratedAtYearStart) {
-            relationshipEngine.generateFriendshipOpportunity(updatedCharacter)?.let { friend ->
+            relationshipEngine.generateFriendshipOpportunity(updatedCharacter, rng)?.let { friend ->
                 updatedCharacter = updatedCharacter.copy(
                     family = updatedCharacter.family + friend,
                     eventLog = EventLogCap.prepend(
@@ -204,44 +209,46 @@ class GameEngine @Inject constructor(
         }
 
         if (incarceratedAtYearStart) {
-            updatedCharacter = crimeEngine.serveYear(updatedCharacter)
+            updatedCharacter = crimeEngine.serveYear(updatedCharacter, rng)
         }
 
         val (characterWithScheduleTick, dueScheduledEvents) = consumeDuePendingEvents(
             character = updatedCharacter,
             triggeredEventIds = triggeredEventIds,
-            contentComfort = contentComfort
+            contentComfort = contentComfort,
+            rng = rng
         )
         updatedCharacter = characterWithScheduleTick
 
         val (characterAfterEvents, result) = if (governanceTick.impeachmentEvent != null) {
             updatedCharacter to AgeUpResult.SingleEvent(governanceTick.impeachmentEvent)
         } else if (dueScheduledEvents.isNotEmpty()) {
-            val extra = if (!incarceratedAtYearStart && dueScheduledEvents.size == 1 && Random.nextFloat() < 0.35f) {
-                rollEvents(updatedCharacter, triggeredEventIds + dueScheduledEvents.map { it.id }, contentComfort).take(1)
+            val extra = if (!incarceratedAtYearStart && dueScheduledEvents.size == 1 && rng.nextFloat() < 0.35f) {
+                rollEvents(updatedCharacter, triggeredEventIds + dueScheduledEvents.map { it.id }, contentComfort, rng).take(1)
             } else {
                 emptyList()
             }
             updatedCharacter to (dueScheduledEvents + extra).toAgeUpResult()
         } else if (incarceratedAtYearStart) {
-            updatedCharacter to rollEvents(updatedCharacter, triggeredEventIds, contentComfort).toAgeUpResult()
+            updatedCharacter to rollEvents(updatedCharacter, triggeredEventIds, contentComfort, rng).toAgeUpResult()
         } else {
             resolveStatPressureEvent(updatedCharacter)
-                ?: resolveCareerEvent(updatedCharacter, contentComfort)
-                ?: resolveNewsEvent(updatedCharacter)
-                ?: resolveFameEvent(updatedCharacter)
+                ?: resolveCareerEvent(updatedCharacter, contentComfort, rng)
+                ?: resolveNewsEvent(updatedCharacter, rng)
+                ?: resolveFameEvent(updatedCharacter, rng)
                 ?: resolveExpulsionHearingEvent(updatedCharacter)
                 ?: resolveGraduationCareerEvent(updatedCharacter)
                 ?: resolveUniversityEnrollmentEvent(updatedCharacter)
-                ?: resolveExamEvent(updatedCharacter)
-                ?: (updatedCharacter to rollEvents(updatedCharacter, triggeredEventIds, contentComfort).toAgeUpResult())
+                ?: resolveExamEvent(updatedCharacter, rng)
+                ?: (updatedCharacter to rollEvents(updatedCharacter, triggeredEventIds, contentComfort, rng).toAgeUpResult())
         }
 
         val depth = applyGamifyDepthSystems(
             beforeYear = character,
-            afterYear = characterAfterEvents
+            afterYear = characterAfterEvents,
+            rng = rng
         )
-        val outcome = finalizeYear(depth.character, result, achievementProgress)
+        val outcome = finalizeYear(depth.character, result, achievementProgress, rng)
         scheduleNotificationNudges(slotId, outcome)
         return outcome.copy(
             relationshipDecayNotices = decayNotices,
@@ -261,7 +268,8 @@ class GameEngine @Inject constructor(
 
     private fun applyGamifyDepthSystems(
         beforeYear: Character,
-        afterYear: Character
+        afterYear: Character,
+        rng: GameRandom
     ): GamifyDepthResult {
         var updated = afterYear.copy(skillShowcaseDoneThisYear = false)
         val fameBefore = updated.socialMedia.fameTier
@@ -276,11 +284,13 @@ class GameEngine @Inject constructor(
         val milestones = milestoneEngine.checkNewUnlocks(beforeYear, updated, netWorth)
         updated = milestoneEngine.applyUnlocks(updated, milestones)
 
-        val (doubleLifeUpdated, _) = doubleLifeEngine.ageUpDoubleLife(updated)
+        val (doubleLifeUpdated, _) = doubleLifeEngine.ageUpDoubleLife(updated, rng)
         updated = doubleLifeUpdated
 
-        val socialEcosystemResult = socialEcosystemEngine.ageUpSocialEcosystem(updated)
+        val socialEcosystemResult = socialEcosystemEngine.ageUpSocialEcosystem(updated, rng)
         updated = socialEcosystemResult.character
+
+        updated = TraitEngine.applyLifecycleEvolution(beforeYear, updated, rng)
 
         return GamifyDepthResult(updated, milestones, fameTierUp, completedBucketGoals)
     }
@@ -309,8 +319,10 @@ class GameEngine @Inject constructor(
         }
     }
 
-    private fun processHealthProgression(character: Character): Character =
-        healthEngine.processHealthProgression(character)
+    private fun processHealthProgression(
+        character: Character,
+        rng: GameRandom
+    ): Character = healthEngine.processHealthProgression(character, rng)
 
     private fun applyCultureShockPenalty(character: Character): Character {
         if (!careerEngine.isCultureShockActive(character)) return character
@@ -326,9 +338,10 @@ class GameEngine @Inject constructor(
     private fun finalizeYear(
         character: Character,
         result: AgeUpResult,
-        achievementProgress: List<AchievementProgress>
+        achievementProgress: List<AchievementProgress>,
+        rng: GameRandom
     ): AgeUpOutcome {
-        val (finalCharacter, finalResult) = when (val death = mortalityEngine.checkDeath(character)) {
+        val (finalCharacter, finalResult) = when (val death = mortalityEngine.checkDeath(character, rng)) {
             is DeathResult.Died -> {
                 val deadCharacter = mortalityEngine.applyDeath(
                     character,
@@ -339,8 +352,11 @@ class GameEngine @Inject constructor(
             }
             DeathResult.Alive -> character to result
         }
-        val recordedCharacter = finalCharacter.copy(
-            yearSnapshots = YearSnapshotCap.recordYear(finalCharacter)
+        val recordedCharacter = GameRandom.stamp(
+            finalCharacter.copy(
+                yearSnapshots = YearSnapshotCap.recordYear(finalCharacter)
+            ),
+            rng
         )
         val newlyUnlocked = if (recordedCharacter.alive) {
             achievementEngine.checkAchievements(recordedCharacter, achievementProgress)
@@ -353,14 +369,16 @@ class GameEngine @Inject constructor(
     /** Picks a starter event for age 0 from JSON pool, respecting [triggeredEventIds] and [contentComfort]. */
     fun introEventsForNewborn(
         triggeredEventIds: Set<String>,
-        contentComfort: ContentComfortSettings = ContentComfortSettings()
+        contentComfort: ContentComfortSettings = ContentComfortSettings(),
+        rng: GameRandom = GameRandom.unseeded()
     ): AgeUpResult {
         val eligible = eventRepository.getEligibleEvents(
             age = 0,
             usedIds = triggeredEventIds,
             contentComfort = contentComfort
         )
-        val event = eventRepository.pickRandomEvent(eligible) ?: return AgeUpResult.NoEvent
+        val event = eventRepository.pickRandomEvent(eligible, random = rng.asKotlinRandom())
+            ?: return AgeUpResult.NoEvent
         return AgeUpResult.SingleEvent(event)
     }
 
@@ -434,19 +452,27 @@ class GameEngine @Inject constructor(
      * Applies a player [choice] from a [LifeEvent]: study/work effort, relationship deltas, crime, doctor,
      * relocation, assets, GPA, university enrollment, and flat stat effects.
      */
-    fun applyChoice(character: Character, choice: EventChoice, event: LifeEvent): Character {
+    fun applyChoice(
+        character: Character,
+        choice: EventChoice,
+        event: LifeEvent,
+        rng: GameRandom? = null
+    ): Character {
+        val activeRng = rng ?: GameRandom.forCharacter(character)
         val effectiveChoice = if (choice.outcomes.isNotEmpty()) {
-            EventOutcomeResolver.materializeChoice(choice, character)
+            EventOutcomeResolver.materializeChoice(choice, character, activeRng)
         } else {
             choice
         }
-        return applyResolvedChoice(character, effectiveChoice, event)
+        val updated = applyResolvedChoice(character, effectiveChoice, event, activeRng)
+        return if (rng == null) GameRandom.stamp(updated, activeRng) else updated
     }
 
     private fun applyResolvedChoice(
         character: Character,
         choice: EventChoice,
-        event: LifeEvent
+        event: LifeEvent,
+        rng: GameRandom
     ): Character {
         var updatedCharacter = character
 
@@ -460,12 +486,12 @@ class GameEngine @Inject constructor(
 
         if (EventRepository.STUDY_EFFORT_TAG in event.tags) {
             val effort = studyEffortFromChoice(choice)
-            updatedCharacter = educationEngine.applyStudyEffort(updatedCharacter, effort)
+            updatedCharacter = educationEngine.applyStudyEffort(updatedCharacter, effort, rng)
         }
 
         if (EventRepository.WORK_EFFORT_TAG in event.tags) {
             val effort = workEffortFromChoice(choice)
-            updatedCharacter = careerEngine.applyWorkEffort(updatedCharacter, effort)
+            updatedCharacter = careerEngine.applyWorkEffort(updatedCharacter, effort, rng)
         }
 
         if (choice.siblingRelationshipEffect != 0) {
@@ -497,7 +523,7 @@ class GameEngine @Inject constructor(
         }
 
         if (choice.triggersHaveChild) {
-            when (val birth = relationshipEngine.haveChild(updatedCharacter)) {
+            when (val birth = relationshipEngine.haveChild(updatedCharacter, rng)) {
                 is HaveChildResult.Success -> updatedCharacter = birth.character
                 HaveChildResult.NeedSpouse,
                 HaveChildResult.InsufficientFunds -> Unit
@@ -505,11 +531,11 @@ class GameEngine @Inject constructor(
         }
 
         if (choice.triggersCrime != null) {
-            updatedCharacter = applyCrimeChoice(updatedCharacter, choice.triggersCrime)
+            updatedCharacter = applyCrimeChoice(updatedCharacter, choice.triggersCrime, rng)
         }
 
         if (choice.triggersIllnessRoll) {
-            healthEngine.rollForIllness(updatedCharacter)?.let { condition ->
+            healthEngine.rollForIllness(updatedCharacter, rng)?.let { condition ->
                 updatedCharacter = healthEngine.addCondition(updatedCharacter, condition)
             }
         }
@@ -517,7 +543,7 @@ class GameEngine @Inject constructor(
         if (choice.doctorCareTier != null) {
             var doctorCharacter = updatedCharacter
             if (doctorCharacter.activeConditions.none { !it.treated }) {
-                healthEngine.rollForIllness(doctorCharacter)?.let { condition ->
+                healthEngine.rollForIllness(doctorCharacter, rng)?.let { condition ->
                     doctorCharacter = healthEngine.addCondition(doctorCharacter, condition)
                 }
             }
@@ -525,7 +551,8 @@ class GameEngine @Inject constructor(
             updatedCharacter = when (
                 val doctorResult = healthEngine.visitFirstUntreatedCondition(
                     doctorCharacter,
-                    usePrivate
+                    usePrivate,
+                    rng
                 )
             ) {
                 is DoctorResult.Treated -> doctorResult.character
@@ -549,7 +576,7 @@ class GameEngine @Inject constructor(
 
         if (choice.relocateToCountry != null) {
             val destination = com.maisha.game.data.CountryCatalog.getCountry(choice.relocateToCountry)
-            updatedCharacter = relocationEngine.relocate(updatedCharacter, destination)
+            updatedCharacter = relocationEngine.relocate(updatedCharacter, destination, rng = rng)
         }
 
         if (FlavorInterpolator.HOLIDAY_TAG in event.tags) {
@@ -596,7 +623,8 @@ class GameEngine @Inject constructor(
             if (prepChoice != null) {
                 updatedCharacter = educationEngine.resolveExamWithPrepChoice(
                     updatedCharacter,
-                    prepChoice
+                    prepChoice,
+                    rng
                 )
             }
         }
@@ -608,7 +636,8 @@ class GameEngine @Inject constructor(
             if (hearingChoice != null) {
                 updatedCharacter = educationEngine.resolveExpulsionHearing(
                     updatedCharacter,
-                    hearingChoice
+                    hearingChoice,
+                    rng
                 )
                 if (hearingChoice == com.maisha.game.data.model.ExpulsionHearingChoice.DEFIANT) {
                     updatedCharacter = relationshipEngine.applyExpulsionFamilyEffect(updatedCharacter)
@@ -630,7 +659,8 @@ class GameEngine @Inject constructor(
                     val enrolled = educationEngine.enrollInUniversity(
                         updatedCharacter,
                         major,
-                        funding
+                        funding,
+                        rng = rng
                     )
                 ) {
                     is EducationEngine.UniversityEnrollResult.Success ->
@@ -640,7 +670,8 @@ class GameEngine @Inject constructor(
                         val fallback = educationEngine.enrollInUniversity(
                             updatedCharacter,
                             major,
-                            com.maisha.game.data.model.UniversityFunding.LOAN
+                            com.maisha.game.data.model.UniversityFunding.LOAN,
+                            rng = rng
                         )
                         if (fallback is EducationEngine.UniversityEnrollResult.Success) {
                             val reason = when (enrolled) {
@@ -663,7 +694,8 @@ class GameEngine @Inject constructor(
         } else if (choice.universityCourse != null) {
             updatedCharacter = educationEngine.applyToUniversity(
                 updatedCharacter,
-                choice.universityCourse
+                choice.universityCourse,
+                rng = rng
             )
         }
 
@@ -706,7 +738,8 @@ class GameEngine @Inject constructor(
         if (choice.economicShift != null) {
             updatedCharacter = financeEngine.applyEconomicShift(
                 updatedCharacter,
-                forced = choice.economicShift
+                forced = choice.economicShift,
+                rng = rng
             ).character
         }
 
@@ -718,7 +751,7 @@ class GameEngine @Inject constructor(
         }
 
         if (choice.grantHeirloom != null) {
-            updatedCharacter = financeEngine.grantHeirloom(updatedCharacter, choice.grantHeirloom)
+            updatedCharacter = financeEngine.grantHeirloom(updatedCharacter, choice.grantHeirloom, rng)
         }
 
         if (choice.followerEffect != 0 && updatedCharacter.socialMedia.hasAccount) {
@@ -777,7 +810,17 @@ class GameEngine @Inject constructor(
         }
 
         if (choice.schedules.isNotEmpty()) {
-            updatedCharacter = enqueueScheduledEvents(updatedCharacter, event.id, choice.schedules)
+            updatedCharacter = enqueueScheduledEvents(updatedCharacter, event.id, choice.schedules, rng)
+        }
+
+        for (tag in event.tags) {
+            if (tag.startsWith("add_trait_")) {
+                val traitId = tag.removePrefix("add_trait_").uppercase()
+                updatedCharacter = TraitEngine.grantTrait(updatedCharacter, traitId)
+            } else if (tag.startsWith("remove_trait_")) {
+                val traitId = tag.removePrefix("remove_trait_").uppercase()
+                updatedCharacter = TraitEngine.loseTrait(updatedCharacter, traitId)
+            }
         }
 
         val combinedStatEffects = if (choice.karmaEffect == 0) {
@@ -796,7 +839,8 @@ class GameEngine @Inject constructor(
     private fun consumeDuePendingEvents(
         character: Character,
         triggeredEventIds: Set<String>,
-        contentComfort: ContentComfortSettings
+        contentComfort: ContentComfortSettings,
+        rng: GameRandom
     ): Pair<Character, List<LifeEvent>> {
         if (character.pendingEvents.isEmpty()) return character to emptyList()
         val (dueSpecs, remaining) = character.pendingEvents.partition { it.triggerAge <= character.age }
@@ -804,7 +848,7 @@ class GameEngine @Inject constructor(
 
         val triggered = dueSpecs.mapNotNull { spec ->
             val p = spec.probability.coerceIn(0f, 1f)
-            if (p < 1f && Random.nextFloat() > p) {
+            if (p < 1f && rng.nextFloat() > p) {
                 null
             } else {
                 eventRepository.resolveScheduledEvent(
@@ -821,7 +865,8 @@ class GameEngine @Inject constructor(
     private fun enqueueScheduledEvents(
         character: Character,
         sourceEventId: String,
-        specs: List<com.maisha.game.data.model.ScheduledEventSpec>
+        specs: List<com.maisha.game.data.model.ScheduledEventSpec>,
+        rng: GameRandom
     ): Character {
         if (specs.isEmpty()) return character
         val nextList = character.pendingEvents.toMutableList()
@@ -831,7 +876,7 @@ class GameEngine @Inject constructor(
             val delay = if (minDelay >= maxDelay) {
                 minDelay
             } else {
-                Random.nextInt(minDelay, maxDelay + 1)
+                rng.nextInt(minDelay, maxDelay + 1)
             }
             val candidate = PendingScheduledEvent(
                 eventId = spec.eventId,
@@ -1197,6 +1242,11 @@ class GameEngine @Inject constructor(
     fun setPlannedStudyEffort(character: Character, effort: StudyEffort): Character =
         educationEngine.setPlannedStudyEffort(character, effort)
 
+    fun practicePassion(
+        character: Character,
+        chosenTrack: com.maisha.game.data.model.ChildhoodAptitude? = null
+    ): ChildhoodAptitudeResult = educationEngine.practicePassion(character, chosenTrack)
+
     fun performStudySession(character: Character): StudySessionResult {
         if (!educationEngine.isEnrolled(character) ||
             character.criminalRecord.currentlyIncarcerated ||
@@ -1204,11 +1254,13 @@ class GameEngine @Inject constructor(
         ) {
             return StudySessionResult.Ineligible
         }
+        val activeRng = GameRandom.forCharacter(character)
         val stage = character.education.stage
         val withEffort = educationEngine.setPlannedStudyEffort(character, StudyEffort.HARD)
         val updated = when (stage) {
             SchoolStage.UNIVERSITY -> {
-                val smartsDelta = EffortResolver.studySmartsDelta(StudyEffort.HARD)
+                val traitMod = TraitEngine.modifiersFor(withEffort)
+                val smartsDelta = EffortResolver.studySmartsDelta(StudyEffort.HARD) + traitMod.studySmartsDelta
                 val happinessDelta = EffortResolver.studyHappinessDelta(StudyEffort.HARD)
                 withEffort.copy(
                     stats = withEffort.stats.copy(
@@ -1221,9 +1273,9 @@ class GameEngine @Inject constructor(
                     )
                 )
             }
-            else -> educationEngine.applyStudyEffort(withEffort, StudyEffort.HARD)
+            else -> educationEngine.applyStudyEffort(withEffort, StudyEffort.HARD, activeRng)
         }
-        return StudySessionResult.Success(updated)
+        return StudySessionResult.Success(GameRandom.stamp(updated, activeRng))
     }
 
     fun joinSchoolClub(character: Character, club: com.maisha.game.data.model.SchoolClub): Character =
@@ -1586,7 +1638,7 @@ class GameEngine @Inject constructor(
         action: PushLuckAction
     ): PushLuckStepResult = miniChallengeEngine.resolvePushLuckStep(character, session, action)
 
-    fun pickExamQuestion(age: Int, seed: Int = kotlin.random.Random.nextInt()): ExamQuestion =
+    fun pickExamQuestion(age: Int, seed: Int? = null): ExamQuestion =
         miniChallengeEngine.pickExamQuestion(age, seed)
 
     fun evaluateExamFocus(
@@ -1689,11 +1741,15 @@ class GameEngine @Inject constructor(
         enabled: Boolean
     ): Character = healthEngine.setLifestyleOption(character, option, enabled)
 
-    private fun applyCrimeChoice(character: Character, crimeTypeName: String): Character {
+    private fun applyCrimeChoice(
+        character: Character,
+        crimeTypeName: String,
+        rng: GameRandom
+    ): Character {
         val crimeType = runCatching {
             com.maisha.game.data.model.CrimeType.valueOf(crimeTypeName.uppercase())
         }.getOrNull() ?: return character
-        return when (val result = crimeEngine.attemptCrime(character, crimeType)) {
+        return when (val result = crimeEngine.attemptCrime(character, crimeType, rng)) {
             is CrimeResult.Success -> result.character.copy(
                 eventLog = EventLogCap.prepend(
                     result.character.eventLog,
@@ -1708,7 +1764,11 @@ class GameEngine @Inject constructor(
     /**
      * Organic avatar changes: senior graying/wrinkles, teen style shifts, adult facial hair.
      */
-    private fun applyAvatarVisualEvolution(character: Character, previousAge: Int): Character {
+    private fun applyAvatarVisualEvolution(
+        character: Character,
+        previousAge: Int,
+        rng: GameRandom
+    ): Character {
         val previousStage = ageStageFor(previousAge)
         val stage = ageStageFor(character.age)
         var config = character.avatarConfig
@@ -1721,18 +1781,18 @@ class GameEngine @Inject constructor(
         }
 
         if (previousStage == AgeStage.CHILD && stage == AgeStage.TEEN &&
-            Random.nextFloat() < TEEN_HAIRSTYLE_CHANGE_CHANCE
+            rng.nextFloat() < TEEN_HAIRSTYLE_CHANGE_CHANCE
         ) {
-            config = config.copy(hairStyle = Random.nextInt(AvatarConfig.HAIR_STYLE_COUNT))
+            config = config.copy(hairStyle = rng.nextInt(AvatarConfig.HAIR_STYLE_COUNT))
         }
 
         if (character.gender == Gender.MALE &&
             config.facialHair == null &&
             stage in listOf(AgeStage.TEEN, AgeStage.ADULT) &&
             character.age >= FACIAL_HAIR_MIN_AGE &&
-            Random.nextFloat() < FACIAL_HAIR_GROWTH_CHANCE
+            rng.nextFloat() < FACIAL_HAIR_GROWTH_CHANCE
         ) {
-            config = config.copy(facialHair = FacialHairStyle.entries.random())
+            config = config.copy(facialHair = FacialHairStyle.entries.pickRandom(rng))
         }
 
         return if (config == character.avatarConfig) character
@@ -1754,7 +1814,8 @@ class GameEngine @Inject constructor(
 
     private fun processEducationProgression(
         character: Character,
-        preStage: SchoolStage
+        preStage: SchoolStage,
+        rng: GameRandom
     ): Character {
         val stage = character.education.stage
         if (character.education.expelled) return character
@@ -1762,40 +1823,46 @@ class GameEngine @Inject constructor(
         return when (stage) {
             SchoolStage.PRIMARY, SchoolStage.SECONDARY -> {
                 if (preStage == stage) {
-                    educationEngine.advanceGrade(character, character.education.plannedStudyEffort)
+                    educationEngine.advanceGrade(character, character.education.plannedStudyEffort, rng)
                 } else {
                     character
                 }
             }
-            SchoolStage.UNIVERSITY -> educationEngine.advanceUniversityYear(character)
+            SchoolStage.UNIVERSITY -> educationEngine.advanceUniversityYear(character, rng)
             else -> character
         }
     }
 
-    private fun processCareerProgression(character: Character): Character {
+    private fun processCareerProgression(
+        character: Character,
+        rng: GameRandom
+    ): Character {
         val afterWork = when {
             character.career.isRetired || character.career.currentJob == null -> character
-            else -> careerEngine.workYear(character, character.career.plannedWorkEffort)
+            else -> careerEngine.workYear(character, character.career.plannedWorkEffort, rng)
         }
         return careerEngine.tickCareerTrackYear(afterWork)
     }
 
-    private fun processFinanceProgression(character: Character): Character {
-        var updated = financeEngine.applyEconomicShift(character).character
-        updated = financeEngine.applyPortfolioMarketTick(updated)
-        updated = financeEngine.applySavingsInterest(updated)
+    private fun processFinanceProgression(
+        character: Character,
+        rng: GameRandom
+    ): Character {
+        var updated = financeEngine.applyEconomicShift(character, rng = rng).character
+        updated = financeEngine.applyPortfolioMarketTick(updated, rng)
+        updated = financeEngine.applySavingsInterest(updated, rng)
         updated = financeEngine.tickCountryInstrument(updated)
         updated = financeEngine.unlockJuniorTrustAtAge18(updated)
         updated = financeEngine.applyPension(updated)
         updated = financeEngine.applyPetUpkeep(updated)
         if (updated.assets.isNotEmpty()) {
             updated = financeEngine.applyUpkeep(updated)
-            updated = financeEngine.collectRent(updated)
+            updated = financeEngine.collectRent(updated, rng)
             updated = financeEngine.payMortgages(updated)
-            updated = financeEngine.degradeAssets(updated)
+            updated = financeEngine.degradeAssets(updated, rng)
         }
         updated = financeEngine.applyCostOfLiving(updated)
-        updated = financeEngine.tickStudentLoan(updated)
+        updated = financeEngine.tickStudentLoan(updated, rng)
         updated = financeEngine.tickCreditScoreAndCashFlow(updated)
         return updated
     }
@@ -1903,20 +1970,24 @@ class GameEngine @Inject constructor(
         }
     }
 
-    private fun resolveFameEvent(character: Character): Pair<Character, AgeUpResult>? {
-        val event = careerEngine.buildFameEvent(character) ?: return null
+    private fun resolveFameEvent(
+        character: Character,
+        rng: GameRandom
+    ): Pair<Character, AgeUpResult>? {
+        val event = careerEngine.buildFameEvent(character, rng) ?: return null
         return character to AgeUpResult.SingleEvent(event)
     }
 
     private fun resolveCareerEvent(
         character: Character,
-        contentComfort: ContentComfortSettings = ContentComfortSettings()
+        contentComfort: ContentComfortSettings = ContentComfortSettings(),
+        rng: GameRandom
     ): Pair<Character, AgeUpResult>? {
         if (character.career.currentJob == null) return null
 
         val jobTitle = character.career.currentJob!!.title
 
-        if (careerEngine.shouldTriggerDownsizing(character)) {
+        if (careerEngine.shouldTriggerDownsizing(character, rng)) {
             val (afterDownsizing, formerTitle) = careerEngine.applyDownsizing(character)
             val event = careerEngine.buildDownsizingEvent(afterDownsizing, formerTitle)
             return afterDownsizing to AgeUpResult.SingleEvent(event)
@@ -1924,23 +1995,23 @@ class GameEngine @Inject constructor(
 
         val (afterFiring, wasFired) = careerEngine.evaluateFiring(character)
         if (wasFired) {
-            val event = careerEngine.buildFiringEvent(afterFiring, jobTitle)
+            val event = careerEngine.buildFiringEvent(afterFiring, jobTitle, rng)
             return afterFiring to AgeUpResult.SingleEvent(event)
         }
 
-        val (afterPromotion, wasPromoted) = careerEngine.evaluatePromotion(character)
+        val (afterPromotion, wasPromoted) = careerEngine.evaluatePromotion(character, rng)
         if (wasPromoted) {
             val event = careerEngine.buildPromotionEvent(afterPromotion)
             return afterPromotion to AgeUpResult.SingleEvent(event)
         }
 
-        careerEngine.buildJobFlavorEvent(character)?.let { event ->
+        careerEngine.buildJobFlavorEvent(character, rng)?.let { event ->
             if (ContentSafetyCatalog.isEventAllowed(event, contentComfort)) {
                 return character to AgeUpResult.SingleEvent(event)
             }
         }
 
-        careerEngine.buildOfficePoliticsEvent(character)?.let { event ->
+        careerEngine.buildOfficePoliticsEvent(character, rng)?.let { event ->
             if (ContentSafetyCatalog.isEventAllowed(event, contentComfort)) {
                 return character to AgeUpResult.SingleEvent(event)
             }
@@ -1949,8 +2020,11 @@ class GameEngine @Inject constructor(
         return null
     }
 
-    private fun resolveNewsEvent(character: Character): Pair<Character, AgeUpResult>? {
-        val event = careerEngine.buildNewsEvent(character) ?: return null
+    private fun resolveNewsEvent(
+        character: Character,
+        rng: GameRandom
+    ): Pair<Character, AgeUpResult>? {
+        val event = careerEngine.buildNewsEvent(character, rng) ?: return null
         return character to AgeUpResult.SingleEvent(event)
     }
 
@@ -1969,9 +2043,12 @@ class GameEngine @Inject constructor(
         return character to AgeUpResult.SingleEvent(event)
     }
 
-    private fun resolveExamEvent(character: Character): Pair<Character, AgeUpResult>? {
+    private fun resolveExamEvent(
+        character: Character,
+        rng: GameRandom
+    ): Pair<Character, AgeUpResult>? {
         val scheduled = educationEngine.refreshExamSchedule(character)
-        val prompt = educationEngine.buildExamPromptEvent(scheduled) ?: return null
+        val prompt = educationEngine.buildExamPromptEvent(scheduled, rng) ?: return null
         return scheduled to AgeUpResult.SingleEvent(prompt)
     }
 
@@ -2047,10 +2124,11 @@ class GameEngine @Inject constructor(
     private fun rollEvents(
         character: Character,
         triggeredEventIds: Set<String>,
-        contentComfort: ContentComfortSettings = ContentComfortSettings()
+        contentComfort: ContentComfortSettings = ContentComfortSettings(),
+        rng: GameRandom = GameRandom.unseeded()
     ): List<LifeEvent> {
         // Target ~50% random-event years; career/exam events add on top for ~40-60% total dialog rate.
-        val eventCount = when (Random.nextFloat()) {
+        val eventCount = when (rng.nextFloat()) {
             in 0f..0.50f -> 0
             in 0.50f..0.85f -> 1
             else -> 2
@@ -2059,8 +2137,8 @@ class GameEngine @Inject constructor(
 
         val pickedEvents = mutableListOf<LifeEvent>()
 
-        if (relocationEngine.shouldOfferRelocation(character, triggeredEventIds)) {
-            val destinations = relocationEngine.getRelocationOpportunities(character)
+        if (relocationEngine.shouldOfferRelocation(character, triggeredEventIds, rng)) {
+            val destinations = relocationEngine.getRelocationOpportunities(character, rng)
             if (destinations.isNotEmpty()) {
                 pickedEvents.add(
                     relocationEngine.buildRelocationOpportunityEvent(character, destinations)
@@ -2078,7 +2156,8 @@ class GameEngine @Inject constructor(
 
         repeat(eventCount - pickedEvents.size) {
             if (eligible.isEmpty()) return@repeat
-            val event = eventRepository.pickRandomEvent(eligible, character) ?: return@repeat
+            val event = eventRepository.pickRandomEvent(eligible, character, rng.asKotlinRandom())
+                ?: return@repeat
             pickedEvents.add(event)
             eligible.remove(event)
         }

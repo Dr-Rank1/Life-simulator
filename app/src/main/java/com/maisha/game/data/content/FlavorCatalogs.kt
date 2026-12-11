@@ -1,20 +1,26 @@
 package com.maisha.game.data.content
 
+import kotlin.random.Random
+
 interface CarMakeCatalog {
     fun makeFor(assetId: String): String
     fun randomMake(): String
+    fun randomMake(random: Random): String = randomMake()
 }
 
 interface InsultCatalog {
     fun nextInsult(): String
+    fun nextInsult(random: Random): String = nextInsult()
 }
 
 interface BookCatalog {
     fun nextBookTitle(): String
+    fun nextBookTitle(random: Random): String = nextBookTitle()
 }
 
 interface QuoteCatalog {
     fun nextQuote(): String
+    fun nextQuote(random: Random): String = nextQuote()
 }
 
 interface StreetCatalog {
@@ -23,14 +29,17 @@ interface StreetCatalog {
 
 interface ArtCatalog {
     fun nextArtwork(): String
+    fun nextArtwork(random: Random): String = nextArtwork()
 }
 
 interface WantedCatalog {
     fun nextBulletin(): String
+    fun nextBulletin(random: Random): String = nextBulletin()
 }
 
 interface SpaceNewsCatalog {
     fun nextHeadline(): String
+    fun nextHeadline(random: Random): String = nextHeadline()
 }
 
 object FallbackCarMakes {
@@ -73,18 +82,22 @@ object FallbackCarMakeCatalog : CarMakeCatalog {
     }
 
     override fun randomMake(): String = FallbackCarMakes.names.random()
+    override fun randomMake(random: Random): String = FallbackCarMakes.names.random(random)
 }
 
 object FallbackInsultCatalog : InsultCatalog {
     override fun nextInsult(): String = FallbackInsults.lines.random()
+    override fun nextInsult(random: Random): String = FallbackInsults.lines.random(random)
 }
 
 object FallbackBookCatalog : BookCatalog {
     override fun nextBookTitle(): String = FallbackBooks.titles.random()
+    override fun nextBookTitle(random: Random): String = FallbackBooks.titles.random(random)
 }
 
 object FallbackQuoteCatalog : QuoteCatalog {
     override fun nextQuote(): String = FallbackQuotes.lines.random()
+    override fun nextQuote(random: Random): String = FallbackQuotes.lines.random(random)
 }
 
 object FallbackStreets {
@@ -162,12 +175,15 @@ object FallbackStreetCatalog : StreetCatalog {
 
 object FallbackArtCatalog : ArtCatalog {
     override fun nextArtwork(): String = FallbackArtworks.titles.random()
+    override fun nextArtwork(random: Random): String = FallbackArtworks.titles.random(random)
 }
 
 object FallbackWantedCatalog : WantedCatalog {
     override fun nextBulletin(): String = FallbackWanted.lines.random()
+    override fun nextBulletin(random: Random): String = FallbackWanted.lines.random(random)
 }
 
 object FallbackSpaceNewsCatalog : SpaceNewsCatalog {
     override fun nextHeadline(): String = FallbackSpaceNews.lines.random()
+    override fun nextHeadline(random: Random): String = FallbackSpaceNews.lines.random(random)
 }
