@@ -142,6 +142,25 @@ class FinanceEngine @Inject constructor(
         CreditRatingTier.POOR -> 40
     }
 
+    data class MortgageQuote(
+        val creditScore: Int,
+        val minDownPaymentPercent: Int,
+        val chosenDownPaymentPercent: Int,
+        val termYears: Int,
+        val effectiveApr: Double,
+        val purchasePrice: Int,
+        val downPaymentAmount: Int,
+        val principalAmount: Int,
+        val annualPayment: Int,
+        val creditEligible: Boolean
+    )
+
+    sealed class AffordabilityEstimate {
+        data object CanAffordNow : AffordabilityEstimate()
+        data class YearsNeeded(val years: Int, val progressFraction: Float) : AffordabilityEstimate()
+        data class CashFlowNegativeOrZero(val progressFraction: Float) : AffordabilityEstimate()
+    }
+
     /** Base mortgage APR gated by credit rating tier. */
     fun baseMortgageAprForCredit(creditScore: Int): Double = when (CreditRatingTier.forScore(creditScore)) {
         CreditRatingTier.EXCELLENT -> 0.055
@@ -150,15 +169,79 @@ class FinanceEngine @Inject constructor(
         CreditRatingTier.POOR -> 0.120
     }
 
+    fun effectiveMortgageApr(character: Character): Double {
+        val standingTier = character.socialEcosystem.currentStandingTier
+        val standingDiscount = when (standingTier) {
+            com.maisha.game.data.model.CommunityStandingTier.PILLAR_OF_SOCIETY -> 0.005
+            com.maisha.game.data.model.CommunityStandingTier.WELL_RESPECTED -> 0.0025
+            else -> 0.0
+        }
+        val baseRate = baseMortgageAprForCredit(character.finance.creditScore)
+        return (baseRate - standingDiscount).coerceAtLeast(0.035)
+    }
+
+    /** Computes amortized mortgage terms from credit score, standing, down payment %, and term years. */
+    fun calculateMortgageQuote(
+        character: Character,
+        scaledPurchasePrice: Int,
+        downPaymentPercent: Int = 20,
+        termYears: Int = 30
+    ): MortgageQuote {
+        val minDown = minDownPaymentPercentForCredit(character.finance.creditScore)
+        val pct = maxOf(downPaymentPercent, minDown).coerceIn(minDown, 100)
+        val clampedTerm = termYears.coerceIn(5, 30)
+        val downPayment = (scaledPurchasePrice * pct / 100.0).toInt()
+        val principal = (scaledPurchasePrice - downPayment).coerceAtLeast(0)
+        val effectiveRate = effectiveMortgageApr(character)
+        val monthlyRate = effectiveRate / 12.0
+        val months = clampedTerm * 12
+        val annualPayment = if (principal <= 0) 0 else {
+            val monthly = principal * monthlyRate /
+                (1.0 - Math.pow(1.0 + monthlyRate, -months.toDouble()))
+            (monthly * 12).toInt()
+        }
+        return MortgageQuote(
+            creditScore = character.finance.creditScore,
+            minDownPaymentPercent = minDown,
+            chosenDownPaymentPercent = pct,
+            termYears = clampedTerm,
+            effectiveApr = effectiveRate,
+            purchasePrice = scaledPurchasePrice,
+            downPaymentAmount = downPayment,
+            principalAmount = principal,
+            annualPayment = annualPayment,
+            creditEligible = character.finance.creditScore >= 500
+        )
+    }
+
+    /** Estimates years required to save for [scaledPurchasePrice] at current annual net cash flow. */
+    fun estimateAffordability(
+        character: Character,
+        scaledPurchasePrice: Int
+    ): AffordabilityEstimate {
+        if (scaledPurchasePrice <= 0 || character.stats.money >= scaledPurchasePrice) {
+            return AffordabilityEstimate.CanAffordNow
+        }
+        val progress = (character.stats.money.toFloat() / scaledPurchasePrice.toFloat()).coerceIn(0f, 0.99f)
+        val annualNet = computeAnnualCashFlow(character).netCashFlow
+        if (annualNet <= 0) {
+            return AffordabilityEstimate.CashFlowNegativeOrZero(progress)
+        }
+        val gap = scaledPurchasePrice - character.stats.money
+        val years = kotlin.math.ceil(gap.toDouble() / annualNet.toDouble()).toInt().coerceAtLeast(1)
+        return AffordabilityEstimate.YearsNeeded(years = years, progressFraction = progress)
+    }
+
     /**
-     * Purchases a house with a credit-gated down payment and interest rate.
+     * Purchases a house with a credit-gated down payment, interest rate, and amortization term.
      * Requires credit score >= 500. Lower credit scores require higher down payments and APRs.
-     * Monthly payment = P * r / (1 - (1+r)^-n), where r = annual_rate/12, n = 360.
+     * Monthly payment = P * r / (1 - (1+r)^-n), where r = annual_rate/12, n = termYears * 12.
      */
     fun purchaseWithMortgage(
         character: Character,
         assetCatalogId: String,
-        downPaymentPercent: Int = 20
+        downPaymentPercent: Int = 20,
+        termYears: Int = 30
     ): MortgagePurchaseResult {
         val catalogItem = AssetCatalog.findById(assetCatalogId)
             ?: return MortgagePurchaseResult.NotEligible
@@ -168,28 +251,21 @@ class FinanceEngine @Inject constructor(
         if (character.finance.creditScore < 500) {
             return MortgagePurchaseResult.RejectedCredit(character.finance.creditScore)
         }
-        val minDown = minDownPaymentPercentForCredit(character.finance.creditScore)
-        val pct = maxOf(downPaymentPercent, minDown).coerceIn(minDown, 100)
         val purchasePrice = EconomyScaler.scaleAmount(catalogItem.purchasePrice, character.countryCode)
-        val downPayment = (purchasePrice * pct / 100.0).toInt()
+        val quote = calculateMortgageQuote(
+            character = character,
+            scaledPurchasePrice = purchasePrice,
+            downPaymentPercent = downPaymentPercent,
+            termYears = termYears
+        )
+        val pct = quote.chosenDownPaymentPercent
+        val downPayment = quote.downPaymentAmount
 
         if (character.stats.money < downPayment) return MortgagePurchaseResult.InsufficientFunds
 
-        val principal = purchasePrice - downPayment
-        val standingTier = character.socialEcosystem.currentStandingTier
-        val standingDiscount = when (standingTier) {
-            com.maisha.game.data.model.CommunityStandingTier.PILLAR_OF_SOCIETY -> 0.005
-            com.maisha.game.data.model.CommunityStandingTier.WELL_RESPECTED -> 0.0025
-            else -> 0.0
-        }
-        val baseRate = baseMortgageAprForCredit(character.finance.creditScore)
-        val effectiveRate = (baseRate - standingDiscount).coerceAtLeast(0.035)
-        val monthlyRate = effectiveRate / 12.0
-        val annualPayment = if (principal <= 0) 0 else {
-            val monthly = principal * monthlyRate /
-                (1.0 - Math.pow(1.0 + monthlyRate, -MORTGAGE_TERM_MONTHS.toDouble()))
-            (monthly * 12).toInt()
-        }
+        val principal = quote.principalAmount
+        val effectiveRate = quote.effectiveApr
+        val annualPayment = quote.annualPayment
 
         val displayName = AssetCatalog.withPropertyListings(
             character.countryCode, carMakeCatalog, streetCatalog
@@ -213,7 +289,7 @@ class FinanceEngine @Inject constructor(
         val logEntry = if (principal > 0) {
             "Bought ${asset.name} with a ${pct}% down payment " +
                 "(${formatMoney(downPayment, character.countryCode)}). " +
-                "Mortgage: ${formatMoney(principal, character.countryCode)} over 30 years at ${(effectiveRate * 1000).roundToInt() / 10.0}% APR ($tierLabel credit rating)."
+                "Mortgage: ${formatMoney(principal, character.countryCode)} over ${quote.termYears} years at ${(effectiveRate * 1000).roundToInt() / 10.0}% APR ($tierLabel credit rating)."
         } else {
             "Bought ${asset.name} outright for ${formatMoney(purchasePrice, character.countryCode)}."
         }
@@ -2010,10 +2086,6 @@ class FinanceEngine @Inject constructor(
         const val PORTFOLIO_RETURN_MAX_PERCENT = 40
         private const val RENT_YIELD_MIN = 0.05f
         private const val RENT_YIELD_MAX = 0.08f
-        /** 30-year amortisation term in months. */
-        private const val MORTGAGE_TERM_MONTHS = 360
-        /** Fixed annual interest rate for mortgages (8%). */
-        private const val MORTGAGE_ANNUAL_RATE = 0.08
         private const val RENTED_EXTRA_DEGRADATION = 3
         private const val STARTING_TENANT_HAPPINESS = 72
         private const val TENANT_HAPPINESS_DRIFT_MIN = -5

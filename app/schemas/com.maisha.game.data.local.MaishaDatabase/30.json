@@ -1,0 +1,503 @@
+{
+  "formatVersion": 1,
+  "database": {
+    "version": 30,
+    "identityHash": "b07d3c6acc46b7445b5d2aebcd375813",
+    "entities": [
+      {
+        "tableName": "character_save",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`slotId` INTEGER NOT NULL, `name` TEXT NOT NULL, `age` INTEGER NOT NULL, `gender` TEXT NOT NULL, `health` INTEGER NOT NULL, `happiness` INTEGER NOT NULL, `smarts` INTEGER NOT NULL, `looks` INTEGER NOT NULL, `money` INTEGER NOT NULL, `karma` INTEGER NOT NULL, `birthYear` INTEGER NOT NULL, `alive` INTEGER NOT NULL, `countryCode` TEXT NOT NULL, `birthCountryCode` TEXT NOT NULL, `secondaryCountryCode` TEXT, `citizenshipsJson` TEXT NOT NULL, `currentVisa` TEXT, `visaYearsRemaining` INTEGER NOT NULL, `hasDrivingLicense` INTEGER NOT NULL, `willJson` TEXT, `investmentPortfolioValue` INTEGER NOT NULL, `lastPortfolioReturnPercent` INTEGER NOT NULL, `savingsBalance` INTEGER NOT NULL, `lastSavingsInterestPercent` INTEGER NOT NULL, `relocationCount` INTEGER NOT NULL, `yearsInCurrentCountry` INTEGER NOT NULL, `lastRelocationAge` INTEGER, `lastHolidayAge` INTEGER, `relocationHistoryJson` TEXT NOT NULL, `ancestryHistoryJson` TEXT NOT NULL, `avatarConfigJson` TEXT NOT NULL, `eventLogJson` TEXT NOT NULL, `triggeredEventIdsJson` TEXT NOT NULL, `familyJson` TEXT NOT NULL, `educationJson` TEXT NOT NULL, `careerJson` TEXT NOT NULL, `assetsJson` TEXT NOT NULL, `petsJson` TEXT NOT NULL, `criminalRecordJson` TEXT NOT NULL, `healthConditionsJson` TEXT NOT NULL, `generationNumber` INTEGER NOT NULL, `lifestyleJson` TEXT NOT NULL, `socialMediaJson` TEXT NOT NULL, `skillsJson` TEXT NOT NULL, `businessesJson` TEXT NOT NULL, `politicsJson` TEXT NOT NULL, `activeYearQuestsJson` TEXT NOT NULL, `questYearStreak` INTEGER NOT NULL, `questsCompletedThisYear` INTEGER NOT NULL, `unlockedMilestoneIdsJson` TEXT NOT NULL, `bucketListJson` TEXT NOT NULL, `skillShowcaseDoneThisYear` INTEGER NOT NULL, `economicStateJson` TEXT NOT NULL, `doubleLifeJson` TEXT NOT NULL, `socialEcosystemJson` TEXT NOT NULL, `financeJson` TEXT NOT NULL, `yearSnapshotsJson` TEXT NOT NULL, `lastSavedAtMillis` INTEGER NOT NULL, PRIMARY KEY(`slotId`))",
+        "fields": [
+          {
+            "fieldPath": "slotId",
+            "columnName": "slotId",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "name",
+            "columnName": "name",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "age",
+            "columnName": "age",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "gender",
+            "columnName": "gender",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "health",
+            "columnName": "health",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "happiness",
+            "columnName": "happiness",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "smarts",
+            "columnName": "smarts",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "looks",
+            "columnName": "looks",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "money",
+            "columnName": "money",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "karma",
+            "columnName": "karma",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "birthYear",
+            "columnName": "birthYear",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "alive",
+            "columnName": "alive",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "countryCode",
+            "columnName": "countryCode",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "birthCountryCode",
+            "columnName": "birthCountryCode",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "secondaryCountryCode",
+            "columnName": "secondaryCountryCode",
+            "affinity": "TEXT",
+            "notNull": false
+          },
+          {
+            "fieldPath": "citizenshipsJson",
+            "columnName": "citizenshipsJson",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "currentVisa",
+            "columnName": "currentVisa",
+            "affinity": "TEXT",
+            "notNull": false
+          },
+          {
+            "fieldPath": "visaYearsRemaining",
+            "columnName": "visaYearsRemaining",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "hasDrivingLicense",
+            "columnName": "hasDrivingLicense",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "willJson",
+            "columnName": "willJson",
+            "affinity": "TEXT",
+            "notNull": false
+          },
+          {
+            "fieldPath": "investmentPortfolioValue",
+            "columnName": "investmentPortfolioValue",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "lastPortfolioReturnPercent",
+            "columnName": "lastPortfolioReturnPercent",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "savingsBalance",
+            "columnName": "savingsBalance",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "lastSavingsInterestPercent",
+            "columnName": "lastSavingsInterestPercent",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "relocationCount",
+            "columnName": "relocationCount",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "yearsInCurrentCountry",
+            "columnName": "yearsInCurrentCountry",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "lastRelocationAge",
+            "columnName": "lastRelocationAge",
+            "affinity": "INTEGER",
+            "notNull": false
+          },
+          {
+            "fieldPath": "lastHolidayAge",
+            "columnName": "lastHolidayAge",
+            "affinity": "INTEGER",
+            "notNull": false
+          },
+          {
+            "fieldPath": "relocationHistoryJson",
+            "columnName": "relocationHistoryJson",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "ancestryHistoryJson",
+            "columnName": "ancestryHistoryJson",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "avatarConfigJson",
+            "columnName": "avatarConfigJson",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "eventLogJson",
+            "columnName": "eventLogJson",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "triggeredEventIdsJson",
+            "columnName": "triggeredEventIdsJson",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "familyJson",
+            "columnName": "familyJson",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "educationJson",
+            "columnName": "educationJson",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "careerJson",
+            "columnName": "careerJson",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "assetsJson",
+            "columnName": "assetsJson",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "petsJson",
+            "columnName": "petsJson",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "criminalRecordJson",
+            "columnName": "criminalRecordJson",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "healthConditionsJson",
+            "columnName": "healthConditionsJson",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "generationNumber",
+            "columnName": "generationNumber",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "lifestyleJson",
+            "columnName": "lifestyleJson",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "socialMediaJson",
+            "columnName": "socialMediaJson",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "skillsJson",
+            "columnName": "skillsJson",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "businessesJson",
+            "columnName": "businessesJson",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "politicsJson",
+            "columnName": "politicsJson",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "activeYearQuestsJson",
+            "columnName": "activeYearQuestsJson",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "questYearStreak",
+            "columnName": "questYearStreak",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "questsCompletedThisYear",
+            "columnName": "questsCompletedThisYear",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "unlockedMilestoneIdsJson",
+            "columnName": "unlockedMilestoneIdsJson",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "bucketListJson",
+            "columnName": "bucketListJson",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "skillShowcaseDoneThisYear",
+            "columnName": "skillShowcaseDoneThisYear",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "economicStateJson",
+            "columnName": "economicStateJson",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "doubleLifeJson",
+            "columnName": "doubleLifeJson",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "socialEcosystemJson",
+            "columnName": "socialEcosystemJson",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "financeJson",
+            "columnName": "financeJson",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "yearSnapshotsJson",
+            "columnName": "yearSnapshotsJson",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "lastSavedAtMillis",
+            "columnName": "lastSavedAtMillis",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "slotId"
+          ]
+        },
+        "indices": [],
+        "foreignKeys": []
+      },
+      {
+        "tableName": "character_save_backup",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`slotId` INTEGER NOT NULL, `name` TEXT NOT NULL, `age` INTEGER NOT NULL, `countryCode` TEXT NOT NULL, `netWorth` INTEGER NOT NULL, `backedUpAtMillis` INTEGER NOT NULL, `payloadJson` TEXT NOT NULL, PRIMARY KEY(`slotId`))",
+        "fields": [
+          {
+            "fieldPath": "slotId",
+            "columnName": "slotId",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "name",
+            "columnName": "name",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "age",
+            "columnName": "age",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "countryCode",
+            "columnName": "countryCode",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "netWorth",
+            "columnName": "netWorth",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "backedUpAtMillis",
+            "columnName": "backedUpAtMillis",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "payloadJson",
+            "columnName": "payloadJson",
+            "affinity": "TEXT",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "slotId"
+          ]
+        },
+        "indices": [],
+        "foreignKeys": []
+      },
+      {
+        "tableName": "achievement_progress",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`achievementId` TEXT NOT NULL, `unlocked` INTEGER NOT NULL, `unlockedAt` INTEGER, PRIMARY KEY(`achievementId`))",
+        "fields": [
+          {
+            "fieldPath": "achievementId",
+            "columnName": "achievementId",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "unlocked",
+            "columnName": "unlocked",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "unlockedAt",
+            "columnName": "unlockedAt",
+            "affinity": "INTEGER",
+            "notNull": false
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "achievementId"
+          ]
+        },
+        "indices": [],
+        "foreignKeys": []
+      },
+      {
+        "tableName": "procedural_cache",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`kind` TEXT NOT NULL, `id` TEXT NOT NULL, `payloadJson` TEXT NOT NULL, `fetchedAt` INTEGER NOT NULL, PRIMARY KEY(`kind`, `id`))",
+        "fields": [
+          {
+            "fieldPath": "kind",
+            "columnName": "kind",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "payloadJson",
+            "columnName": "payloadJson",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "fetchedAt",
+            "columnName": "fetchedAt",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "kind",
+            "id"
+          ]
+        },
+        "indices": [],
+        "foreignKeys": []
+      }
+    ],
+    "views": [],
+    "setupQueries": [
+      "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'b07d3c6acc46b7445b5d2aebcd375813')"
+    ]
+  }
+}

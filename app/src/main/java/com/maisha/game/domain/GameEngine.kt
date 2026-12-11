@@ -323,12 +323,15 @@ class GameEngine @Inject constructor(
             }
             DeathResult.Alive -> character to result
         }
-        val newlyUnlocked = if (finalCharacter.alive) {
-            achievementEngine.checkAchievements(finalCharacter, achievementProgress)
+        val recordedCharacter = finalCharacter.copy(
+            yearSnapshots = YearSnapshotCap.recordYear(finalCharacter)
+        )
+        val newlyUnlocked = if (recordedCharacter.alive) {
+            achievementEngine.checkAchievements(recordedCharacter, achievementProgress)
         } else {
             emptyList()
         }
-        return AgeUpOutcome(finalCharacter, finalResult, newlyUnlocked)
+        return AgeUpOutcome(recordedCharacter, finalResult, newlyUnlocked)
     }
 
     /** Picks a starter event for age 0 from JSON pool, respecting [triggeredEventIds]. */
@@ -935,9 +938,10 @@ class GameEngine @Inject constructor(
     fun purchaseWithMortgage(
         character: Character,
         catalogId: String,
-        downPaymentPercent: Int = 20
+        downPaymentPercent: Int = 20,
+        termYears: Int = 30
     ): FinanceEngine.MortgagePurchaseResult =
-        financeEngine.purchaseWithMortgage(character, catalogId, downPaymentPercent)
+        financeEngine.purchaseWithMortgage(character, catalogId, downPaymentPercent, termYears)
 
     /** Delegates to [FinanceEngine.sellAsset]. */
     fun investFunds(character: Character, amount: Int): FinanceEngine.InvestmentResult =

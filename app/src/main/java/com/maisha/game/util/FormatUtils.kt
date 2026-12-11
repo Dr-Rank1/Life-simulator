@@ -20,4 +20,26 @@ fun formatMoney(amount: Int, countryCode: String = "XX"): String {
     return "${country.currencySymbol} $formatted"
 }
 
+fun formatCompactMoney(amount: Int, countryCode: String = "XX"): String {
+    val country = CountryCatalog.getCountry(countryCode)
+    val abs = kotlin.math.abs(amount.toLong())
+    val sign = if (amount < 0) "-" else ""
+    val body = when {
+        abs >= 1_000_000_000L -> {
+            val raw = String.format(Locale.US, "%.1f", abs / 1_000_000_000.0).removeSuffix(".0")
+            "${raw}B"
+        }
+        abs >= 1_000_000L -> {
+            val raw = String.format(Locale.US, "%.1f", abs / 1_000_000.0).removeSuffix(".0")
+            "${raw}M"
+        }
+        abs >= 1_000L -> {
+            val raw = String.format(Locale.US, "%.1f", abs / 1_000.0).removeSuffix(".0")
+            "${raw}K"
+        }
+        else -> abs.toString()
+    }
+    return "$sign${country.currencySymbol}$body"
+}
+
 fun formatAge(age: Int): String = "Age $age"

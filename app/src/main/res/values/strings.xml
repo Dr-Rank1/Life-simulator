@@ -4030,4 +4030,110 @@
 
     <string name="early_childhood_milestones_chip">Play &amp; Milestones</string>
     <string name="incarcerated_lock_chip">Access Locked</string>
+
+    <!-- Assets Wealth Dashboard, Charts & My Place -->
+    <string name="wealth_dashboard_subtitle">Holdings, cash flow &amp; home scene</string>
+    <string name="wealth_chart_net_worth_title">Net Worth Trajectory</string>
+    <string name="wealth_chart_years_span_fmt">%1$d yrs recorded</string>
+    <string name="wealth_chart_one_year_fmt">Age %1$d baseline</string>
+    <string name="wealth_chart_peak_fmt">Peak %1$s</string>
+    <string name="wealth_chart_high_fmt">High %1$s</string>
+    <string name="wealth_chart_low_fmt">Low %1$s</string>
+    <string name="wealth_chart_empty">Age up once to start tracking your net worth history.</string>
+    <string name="wealth_chart_cd_fmt">Net worth line chart spanning ages %1$d to %2$d, current net worth %3$s</string>
+
+    <string name="wealth_donut_title">Wealth Allocation</string>
+    <string name="wealth_donut_gross_assets_fmt">Gross %1$s</string>
+    <string name="wealth_donut_debt_note_fmt">Debt: -%1$s</string>
+    <string name="wealth_donut_empty">No holdings yet. Start saving or investing to map your asset mix.</string>
+    <string name="wealth_alloc_cash">Cash</string>
+    <string name="wealth_alloc_savings">Savings</string>
+    <string name="wealth_alloc_portfolio">Portfolio</string>
+    <string name="wealth_alloc_property">Property</string>
+    <string name="wealth_alloc_vehicles">Vehicles</string>
+    <string name="wealth_alloc_debt">Debt</string>
+    <string name="wealth_donut_cd_fmt">Wealth allocation donut chart with %1$d active buckets</string>
+
+    <string name="wealth_waterfall_title">Cash-Flow Waterfall</string>
+    <string name="wealth_waterfall_income">Income</string>
+    <string name="wealth_waterfall_tax">Tax</string>
+    <string name="wealth_waterfall_living">Living</string>
+    <string name="wealth_waterfall_upkeep">Upkeep</string>
+    <string name="wealth_waterfall_debt">Debt</string>
+    <string name="wealth_waterfall_net">Net</string>
+    <string name="wealth_waterfall_tap_ledger">Full Ledger</string>
+    <string name="wealth_waterfall_cd_fmt">Annual cash flow waterfall with gross income %1$s and net flow %2$s per year</string>
+
+    <string name="credit_gauge_range_min">300</string>
+    <string name="credit_gauge_range_max">850</string>
+    <string name="credit_gauge_movers_title">What moves your score</string>
+    <string name="credit_mover_on_time">On-time payments (+4 to +12/yr)</string>
+    <string name="credit_mover_payoff">Mortgage payoff (+20 to +25)</string>
+    <string name="credit_mover_low_util">Utilization below 30% (+4/yr)</string>
+    <string name="credit_mover_missed">Missed payments or shortfalls (-20 to -35)</string>
+    <string name="credit_mover_high_util">Utilization above 70% (-6/yr)</string>
+    <string name="credit_mover_bankruptcy">Bankruptcy recovery resets score for 5 yrs</string>
+    <string name="credit_gauge_cd_fmt">Credit score %1$d out of 850, %2$s rating</string>
+
+    <string name="my_place_title">My Place</string>
+    <string name="my_place_renter_headline">Rented Apartment</string>
+    <string name="my_place_renter_body">No property deed yet. Save for a home or build returns in markets first.</string>
+    <string name="my_place_renter_cta">Browse Homes</string>
+    <string name="my_place_homeowner_subtitle_fmt">%1$s · %2$d holdings</string>
+    <string name="my_place_mortgage_paid_badge">Mortgage paid</string>
+    <string name="my_place_mortgaged_badge">Mortgaged</string>
+    <string name="my_place_tap_hint">Tap any owned object below or in the scene to inspect</string>
+    <string name="my_place_tap_object_fmt">Inspect %1$s</string>
+    <string name="my_place_diorama_cd_fmt">My Place scene showing %1$s</string>
+
+    <string name="shop_afford_now">Ready to buy now in cash</string>
+    <string name="shop_afford_years_fmt">You can afford this in about %1$d years at your current cash flow</string>
+    <string name="shop_afford_year_one">You can afford this in about 1 year at your current cash flow</string>
+    <string name="shop_afford_stalled">Needs positive cash flow to accumulate purchase price</string>
+    <string name="btn_buy_mortgage">Mortgage</string>
+    <string name="mortgage_sheet_title">Configure Mortgage</string>
+    <string name="mortgage_down_payment_fmt">Down Payment: %1$d%% (%2$s)</string>
+    <string name="mortgage_min_down_fmt">Minimum %1$d%% down for %2$s credit</string>
+    <string name="mortgage_term_fmt">Term Length: %1$d years</string>
+    <string name="mortgage_apr_fmt">Estimated APR: %1$.1f%% (%2$s)</string>
+    <string name="mortgage_annual_payment_fmt">Yearly Instalment: %1$s / yr</string>
+    <string name="mortgage_principal_fmt">Loan Principal: %1$s</string>
+    <string name="mortgage_credit_too_low">Credit score below 500 — improve your credit score before financing a home.</string>
+    <string name="mortgage_confirm_cta">Sign Mortgage (%1$s down)</string>
+    <string name="msg_mortgage_approved">Mortgage approved! Moved into your new home.</string>
+    <string name="msg_mortgage_credit_rejected">Credit score (%1$d) is too low for a mortgage (requires 500+).</string>
+
+    <string name="country_finance_wallet_badge">LOCAL FINANCIAL WALLET</string>
+    <string name="country_finance_tx_amount_fmt">Transaction Amount: %1$s</string>
+    <string name="assets_blocked_minor_chip">Adult Holdings Locked (&lt;18)</string>
+    <string name="junior_trust_deposit_prompt_fmt">Deposit %1$s into your Junior Trust Piggy Bank?</string>
+    <string name="debt_prepay_fmt">Prepay %1$s</string>
+    <string name="debt_repay_amount_fmt">Repay %1$s</string>
+    <string name="debt_free_title">Debt Free</string>
+    <string name="asset_owned_summary_fmt">%1$d owned · Equity %2$s</string>
+    <string name="asset_vehicle_summary_fmt">%1$d owned · Upkeep %2$s/yr</string>
+    <string name="asset_portfolio_summary_fmt">Portfolio: %1$s · Savings: %2$s</string>
+    <string name="asset_living_summary_fmt">%1$s · %2$s/yr</string>
+    <string name="asset_will_on_file_badge">On File</string>
+    <string name="asset_real_estate_owned_header">Owned Properties</string>
+    <string name="asset_real_estate_empty">You do not own any real estate yet.</string>
+    <string name="asset_real_estate_market">Property Market</string>
+    <string name="asset_real_estate_row_mortgage_fmt">Value: %1$s · Equity: %2$s</string>
+    <string name="asset_real_estate_status_rented">Rented</string>
+    <string name="asset_real_estate_status_mortgage">Mortgage</string>
+    <string name="asset_real_estate_status_owned">Owned</string>
+    <string name="asset_vehicles_owned_header">Owned Vehicles &amp; Aircraft</string>
+    <string name="asset_vehicles_empty">You do not own any vehicles yet.</string>
+    <string name="asset_vehicles_dealerships">Dealerships</string>
+    <string name="asset_vehicles_row_fmt">Value: %1$s · Condition: %2$d%%</string>
+    <string name="asset_action_value_fmt">Value: %1$s</string>
+    <string name="asset_action_equity_fmt">Equity: %1$s</string>
+    <string name="asset_action_condition_upkeep_fmt">Condition: %1$d%% · Upkeep: %2$s/yr</string>
+    <string name="asset_action_mortgage_balance_fmt">Balance: %1$s (%2$s/yr)</string>
+    <string name="asset_action_renovate_upgrade_fmt">Upgrade to Level %1$d</string>
+    <string name="asset_action_tenant_satisfaction_fmt">Tenant satisfaction: %1$d%%</string>
+    <string name="asset_action_est_yield_fmt">Est. yearly yield: %1$s</string>
+    <string name="asset_action_est_proceeds_fmt">Estimated proceeds: %1$s</string>
+    <string name="asset_home_equity_label">Home Equity</string>
+    <string name="asset_equity_percent_owned_fmt">%1$d%% Owned</string>
 </resources>

@@ -82,7 +82,9 @@ data class Character(
     val skillShowcaseDoneThisYear: Boolean = false,
     val doubleLife: DoubleLifeState = DoubleLifeState(),
     val socialEcosystem: SocialEcosystemState = SocialEcosystemState(),
-    val finance: PersonalFinanceState = PersonalFinanceState()
+    val finance: PersonalFinanceState = PersonalFinanceState(),
+    /** Annual end-of-year checkpoints recorded once per age-up (capped at 120 entries). */
+    val yearSnapshots: List<YearSnapshot> = emptyList()
 ) {
     /** Passports held; falls back to birth country for pre-immigration saves. */
     fun passportsHeld(): List<String> =

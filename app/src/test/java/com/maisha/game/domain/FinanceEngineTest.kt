@@ -15,6 +15,7 @@ import com.maisha.game.data.model.Person
 import com.maisha.game.data.model.PersonalFinanceState
 import com.maisha.game.data.model.RelationType
 import com.maisha.game.data.model.Stats
+import com.maisha.game.data.model.YearSnapshot
 import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -363,5 +364,100 @@ class FinanceEngineTest {
 
         val asset = json.decodeFromString<Asset>(legacyAssetJson)
         assertEquals(0.08, asset.mortgageInterestRate, 0.001)
+    }
+
+    @Test
+    fun calculateMortgageQuote_respectsCreditMinDownPaymentStandingDiscountAndTerm() {
+        val goodCredit = TestFixtures.character(
+            age = 30,
+            countryCode = "US",
+            stats = Stats(money = 250_000),
+            finance = PersonalFinanceState(creditScore = 760)
+        )
+        // Excellent tier min down = 10%, 15-year vs 30-year should have larger annual payment on shorter term
+        val quote15 = financeEngine.calculateMortgageQuote(
+            character = goodCredit,
+            scaledPurchasePrice = 400_000,
+            downPaymentPercent = 5, // Below 10% min -> bumped to 10%
+            termYears = 15
+        )
+        val quote30 = financeEngine.calculateMortgageQuote(
+            character = goodCredit,
+            scaledPurchasePrice = 400_000,
+            downPaymentPercent = 20,
+            termYears = 30
+        )
+
+        assertEquals(10, quote15.minDownPaymentPercent)
+        assertEquals(10, quote15.chosenDownPaymentPercent)
+        assertEquals(40_000, quote15.downPaymentAmount)
+        assertEquals(360_000, quote15.principalAmount)
+        assertEquals(0.055, quote15.effectiveApr, 0.0001)
+        assertTrue(quote15.annualPayment > quote30.annualPayment)
+        assertTrue(quote15.creditEligible)
+
+        // Sub-500 score marks mortgage ineligible in quote
+        val poorCredit = goodCredit.copy(finance = PersonalFinanceState(creditScore = 440))
+        val poorQuote = financeEngine.calculateMortgageQuote(poorCredit, 400_000, 20, 30)
+        assertFalse(poorQuote.creditEligible)
+        assertEquals(40, poorQuote.minDownPaymentPercent)
+        assertEquals(40, poorQuote.chosenDownPaymentPercent)
+    }
+
+    @Test
+    fun estimateAffordability_handlesReadyYearsAndNegativeCashFlow() {
+        val wealthy = TestFixtures.character(age = 32, countryCode = "US", stats = Stats(money = 500_000))
+        assertEquals(
+            FinanceEngine.AffordabilityEstimate.CanAffordNow,
+            financeEngine.estimateAffordability(wealthy, 350_000)
+        )
+
+        val earner = TestFixtures.character(
+            age = 28,
+            countryCode = "US",
+            stats = Stats(money = 20_000),
+            career = CareerState(currentJob = TestFixtures.job(baseSalary = 120_000))
+        )
+        val estimate = financeEngine.estimateAffordability(earner, 200_000)
+        assertTrue(estimate is FinanceEngine.AffordabilityEstimate.YearsNeeded)
+        val yrs = (estimate as FinanceEngine.AffordabilityEstimate.YearsNeeded)
+        assertTrue(yrs.years >= 2)
+        assertTrue(yrs.progressFraction in 0f..1f)
+
+        val unemployed = TestFixtures.character(age = 28, countryCode = "US", stats = Stats(money = 100))
+        val stalled = financeEngine.estimateAffordability(unemployed, 200_000)
+        assertTrue(stalled is FinanceEngine.AffordabilityEstimate.CashFlowNegativeOrZero)
+    }
+
+    @Test
+    fun ageUp_recordsOneYearSnapshotPerYearAndRespects120EntryCap() {
+        val gameEngine = TestFixtures.gameEngine()
+        var current = TestFixtures.character(
+            age = 19,
+            countryCode = "US",
+            stats = Stats(health = 88, happiness = 82, smarts = 79, money = 15_000)
+        )
+
+        val outcome1 = gameEngine.ageUp(current, emptySet(), emptyList(), 0)
+        current = outcome1.character
+        assertEquals(1, current.yearSnapshots.size)
+        val snap1 = current.yearSnapshots.single()
+        assertEquals(current.age, snap1.age)
+        assertEquals(current.stats.money, snap1.cash)
+        assertEquals(current.stats.health, snap1.health)
+        assertEquals(current.stats.happiness, snap1.happiness)
+        assertEquals(current.stats.smarts, snap1.smarts)
+
+        val outcome2 = gameEngine.ageUp(current, emptySet(), emptyList(), 0)
+        current = outcome2.character
+        assertEquals(2, current.yearSnapshots.size)
+        assertEquals(current.age, current.yearSnapshots.last().age)
+
+        // Verify direct cap helper preserves chronological uniqueness up to 120 entries
+        val many = (1..130).map { age -> YearSnapshot(age, age * 1000, age * 200, 80, 80, 80) }
+        val trimmed = YearSnapshotCap.trim(many)
+        assertEquals(120, trimmed.size)
+        assertEquals(11, trimmed.first().age)
+        assertEquals(130, trimmed.last().age)
     }
 }

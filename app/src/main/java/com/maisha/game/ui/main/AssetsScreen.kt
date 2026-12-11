@@ -9,6 +9,9 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -17,9 +20,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -27,50 +28,14 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
-import androidx.compose.material.icons.filled.Lock
-import com.maisha.game.ui.theme.icons.rounded.Apartment
-import com.maisha.game.ui.theme.icons.rounded.AccountBalance
-import com.maisha.game.ui.theme.icons.rounded.Description
-import com.maisha.game.ui.theme.icons.rounded.DirectionsCar
-import androidx.compose.material.icons.rounded.Home
-import com.maisha.game.ui.theme.icons.automirrored.rounded.TrendingUp
-import com.maisha.game.ui.theme.icons.rounded.Public
-import com.maisha.game.ui.theme.icons.rounded.Savings
-import com.maisha.game.data.CountryCatalog
-import com.maisha.game.ui.components.CategoryFilterChipRow
-import com.maisha.game.ui.components.ConfirmActionDialog
-import com.maisha.game.ui.components.ConfirmSeverity
-import com.maisha.game.ui.components.ConfirmableActionHost
-import com.maisha.game.ui.components.CountryFinanceSheet
-import com.maisha.game.ui.components.DynastyVaultStoreSheet
-import com.maisha.game.ui.components.RemittanceSheet
-import com.maisha.game.ui.components.TabPageHero
-import com.maisha.game.ui.components.rememberConfirmableAction
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.rememberModalBottomSheetState
-import com.maisha.game.ui.components.DrillDownRow
-import com.maisha.game.ui.components.InsetCardContainer
-import com.maisha.game.ui.components.InsetDivider
-import com.maisha.game.ui.theme.AccentPink
-import com.maisha.game.ui.theme.AppIcons
-import com.maisha.game.ui.theme.NavyDeep
-import com.maisha.game.ui.theme.PaperWhite
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -83,11 +48,13 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -96,6 +63,7 @@ import androidx.compose.ui.unit.sp
 import com.maisha.game.R
 import com.maisha.game.data.AssetCatalog
 import com.maisha.game.data.CatalogAsset
+import com.maisha.game.data.CountryCatalog
 import com.maisha.game.data.EconomyScaler
 import com.maisha.game.data.IllustrationCatalog
 import com.maisha.game.data.local.OnboardingTips
@@ -106,29 +74,50 @@ import com.maisha.game.data.model.Character
 import com.maisha.game.data.model.CommunityStandingTier
 import com.maisha.game.data.model.CreditRatingTier
 import com.maisha.game.data.model.EconomicClimate
+import com.maisha.game.data.model.LivingStandard
 import com.maisha.game.data.model.Person
+import com.maisha.game.data.model.PortfolioAllocation
+import com.maisha.game.data.model.PortfolioStrategy
 import com.maisha.game.data.model.RelationType
 import com.maisha.game.domain.FinanceEngine
 import com.maisha.game.domain.GameEngine
+import com.maisha.game.domain.LeisureActivity
+import com.maisha.game.ui.components.AllocationDonutCard
 import com.maisha.game.ui.components.AssetHeroImage
+import com.maisha.game.ui.components.CashFlowWaterfallCard
+import com.maisha.game.ui.components.ConfirmActionDialog
+import com.maisha.game.ui.components.ConfirmSeverity
+import com.maisha.game.ui.components.ConfirmableActionHost
+import com.maisha.game.ui.components.CountryFinanceSheet
+import com.maisha.game.ui.components.CountryInstrumentWalletCard
+import com.maisha.game.ui.components.CreditScoreGaugeCard
 import com.maisha.game.ui.components.DismissibleTipCard
-import com.maisha.game.ui.components.EmptyStateCard
+import com.maisha.game.ui.components.DynastyVaultStoreSheet
+import com.maisha.game.ui.components.MortgageConfiguratorSheet
+import com.maisha.game.ui.components.MyPlaceDioramaCard
+import com.maisha.game.ui.components.NetWorthHistoryChartCard
+import com.maisha.game.ui.components.RemittanceSheet
 import com.maisha.game.ui.components.StatBar
 import com.maisha.game.ui.components.StatType
-import com.maisha.game.ui.illustrations.EmptyStateIllustration
-import com.maisha.game.ui.theme.AmberWarning
-import com.maisha.game.ui.theme.CoralNegative
-import com.maisha.game.ui.theme.CreamBg
-import com.maisha.game.ui.theme.GoldAccent
-import com.maisha.game.ui.theme.Hairline
-import com.maisha.game.ui.theme.InkSecondary
-import com.maisha.game.ui.theme.InkTertiary
-import com.maisha.game.ui.theme.LifeGreen
-import com.maisha.game.ui.theme.MaishaRadius
-import com.maisha.game.ui.theme.MaishaSpacing
-import com.maisha.game.ui.theme.SuccessGreen
-import com.maisha.game.ui.theme.SurfaceMuted
-import com.maisha.game.ui.theme.TealPrimary
+import com.maisha.game.ui.components.WealthShopAssetCard
+import com.maisha.game.ui.components.rememberConfirmableAction
+import com.maisha.game.ui.kit.AgeLockChip
+import com.maisha.game.ui.kit.BannerSeverity
+import com.maisha.game.ui.kit.EmptyState
+import com.maisha.game.ui.kit.InlineBanner
+import com.maisha.game.ui.kit.LedgeButton
+import com.maisha.game.ui.kit.LedgeButtonSize
+import com.maisha.game.ui.kit.LedgeButtonVariant
+import com.maisha.game.ui.kit.LedgeCard
+import com.maisha.game.ui.kit.LedgeCardVariant
+import com.maisha.game.ui.kit.ListRow
+import com.maisha.game.ui.kit.SectionHeader
+import com.maisha.game.ui.kit.StatusPill
+import com.maisha.game.ui.kit.TagChip
+import com.maisha.game.ui.theme.AppIcons
+import com.maisha.game.ui.theme.AssetCategoryIcon
+import com.maisha.game.ui.theme.MaishaKitTheme
+import com.maisha.game.ui.theme.Tone
 import com.maisha.game.util.formatMoney
 
 private enum class AssetsCategory { ALL, OVERVIEW, OWNED, SHOP, MARKETS, ESTATE }
@@ -137,7 +126,7 @@ private enum class AssetSheet {
     STORE, COUNTRY_FINANCE, REMITTANCE
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 fun AssetsScreen(
     character: Character,
@@ -145,6 +134,7 @@ fun AssetsScreen(
     uiState: LifeUiState,
     snackbarHostState: SnackbarHostState,
     onPurchaseAsset: (String) -> Unit,
+    onPurchaseWithMortgage: (String, Int, Int) -> Unit = { _, _, _ -> },
     onSellAsset: (String) -> Unit,
     onRepairAsset: (String) -> Unit,
     onRenovateAsset: (String) -> Unit,
@@ -156,12 +146,12 @@ fun AssetsScreen(
     onWithdrawFunds: (Int) -> Unit,
     onDepositSavings: (Int) -> Unit,
     onWithdrawSavings: (Int) -> Unit,
-    onSetLivingStandard: (com.maisha.game.data.model.LivingStandard) -> Unit,
-    onSetPortfolioStrategy: (com.maisha.game.data.model.PortfolioStrategy) -> Unit,
-    onSetPortfolioAllocation: (com.maisha.game.data.model.PortfolioAllocation) -> Unit = {},
+    onSetLivingStandard: (LivingStandard) -> Unit,
+    onSetPortfolioStrategy: (PortfolioStrategy) -> Unit,
+    onSetPortfolioAllocation: (PortfolioAllocation) -> Unit = {},
     onAssetsMessageDismissed: () -> Unit,
     onDismissAssetsMarketsTip: () -> Unit = {},
-    onPerformLeisure: (com.maisha.game.domain.LeisureActivity) -> Unit = {},
+    onPerformLeisure: (LeisureActivity) -> Unit = {},
     onPayMortgage: (String) -> Unit = {},
     onPrepayMortgagePrincipal: (String, Int) -> Unit = { _, _ -> },
     onServiceAsset: (String) -> Unit = {},
@@ -185,6 +175,7 @@ fun AssetsScreen(
         com.maisha.game.data.content.FallbackStreetCatalog,
     modifier: Modifier = Modifier
 ) {
+    val tokens = MaishaKitTheme.tokens
     val pendingPurchase = rememberConfirmableAction<CatalogAsset>()
     val pendingRepair = rememberConfirmableAction<Asset>()
     val pendingRenovate = rememberConfirmableAction<Asset>()
@@ -199,8 +190,10 @@ fun AssetsScreen(
     val cashFlow = remember(character) { financeEngine.computeAnnualCashFlow(character) }
     val isPrestigeEligible = character.socialEcosystem.currentStandingTier == CommunityStandingTier.PILLAR_OF_SOCIETY ||
         character.socialEcosystem.currentStandingTier == CommunityStandingTier.WELL_RESPECTED
+
     var activeAssetSheet by rememberSaveable { mutableStateOf(AssetSheet.NONE) }
     var selectedAssetForAction by remember { mutableStateOf<Asset?>(null) }
+    var mortgageTargetItem by remember { mutableStateOf<CatalogAsset?>(null) }
     var showWillEditor by remember { mutableStateOf(false) }
     var showInvestDialog by remember { mutableStateOf(false) }
     var showWithdrawDialog by remember { mutableStateOf(false) }
@@ -209,6 +202,7 @@ fun AssetsScreen(
     var showJuniorTrustDialog by remember { mutableStateOf(false) }
     var selectedCategory by rememberSaveable { mutableIntStateOf(0) }
     var shopTypeFilter by rememberSaveable { mutableStateOf("ALL") }
+
     val category = AssetsCategory.entries.getOrElse(selectedCategory) { AssetsCategory.ALL }
     fun show(cat: AssetsCategory): Boolean =
         category == AssetsCategory.ALL || category == cat
@@ -221,20 +215,22 @@ fun AssetsScreen(
         stringResource(R.string.chip_assets_markets),
         stringResource(R.string.chip_assets_estate)
     )
-    val shopCatalog = AssetCatalog.withPropertyListings(
-        character.countryCode,
-        carMakeCatalog,
-        streetCatalog
-    ).filter { item ->
-        when (shopTypeFilter) {
-            "HOUSE" -> item.type == AssetType.HOUSE
-            "CAR" -> item.type == AssetType.CAR
-            "MOTORBIKE" -> item.type == AssetType.MOTORBIKE
-            "HEIRLOOM" -> item.type == AssetType.HEIRLOOM
-            else -> true
+    val shopCatalog = remember(character.countryCode, shopTypeFilter, carMakeCatalog, streetCatalog) {
+        AssetCatalog.withPropertyListings(
+            character.countryCode,
+            carMakeCatalog,
+            streetCatalog
+        ).filter { item ->
+            when (shopTypeFilter) {
+                "HOUSE" -> item.type == AssetType.HOUSE
+                "CAR" -> item.type == AssetType.CAR
+                "MOTORBIKE" -> item.type == AssetType.MOTORBIKE
+                "HEIRLOOM" -> item.type == AssetType.HEIRLOOM
+                else -> true
+            }
         }
     }
-    val livingCost = financeEngine.estimateAnnualCostOfLiving(character)
+    val livingCost = remember(character) { financeEngine.estimateAnnualCostOfLiving(character) }
 
     LaunchedEffect(uiState.assetsMessage) {
         uiState.assetsMessage?.let { message ->
@@ -247,13 +243,15 @@ fun AssetsScreen(
         state = pendingPurchase,
         onConfirmed = { item -> onPurchaseAsset(item.id) }
     ) { item, onConfirm, onDismiss ->
+        val scaledPrice = EconomyScaler.scaleAmount(item.purchasePrice, character.countryCode)
+        val scaledUpkeep = EconomyScaler.scaleAmount(item.monthlyUpkeep, character.countryCode)
         ConfirmActionDialog(
             title = stringResource(R.string.dialog_confirm_purchase_title),
             description = stringResource(
                 R.string.dialog_confirm_purchase_body,
                 item.name,
-                formatMoney(item.purchasePrice, character.countryCode),
-                formatMoney(item.monthlyUpkeep, character.countryCode)
+                formatMoney(scaledPrice, character.countryCode),
+                formatMoney(scaledUpkeep, character.countryCode)
             ),
             confirmLabel = stringResource(R.string.btn_buy),
             severity = ConfirmSeverity.NEUTRAL,
@@ -411,7 +409,10 @@ fun AssetsScreen(
     ) { amount, onConfirm, onDismiss ->
         ConfirmActionDialog(
             title = stringResource(R.string.junior_trust_title),
-            description = "Deposit ${formatMoney(amount, character.countryCode)} into your Junior Trust Piggy Bank?",
+            description = stringResource(
+                R.string.junior_trust_deposit_prompt_fmt,
+                formatMoney(amount, character.countryCode)
+            ),
             confirmLabel = stringResource(R.string.btn_deposit),
             severity = ConfirmSeverity.NEUTRAL,
             onConfirm = onConfirm,
@@ -422,12 +423,12 @@ fun AssetsScreen(
     Column(
         modifier = modifier
             .fillMaxSize()
-            .background(CreamBg)
+            .background(tokens.canvas)
             .padding(horizontal = 12.dp, vertical = 6.dp)
     ) {
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
-            verticalArrangement = Arrangement.spacedBy(10.dp)
+            verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             item(key = "finance_summary_card") {
                 FinanceSummaryCard(
@@ -447,75 +448,104 @@ fun AssetsScreen(
 
             if (character.age < 16) {
                 item(key = "dependent_minor") {
-                    Card(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(vertical = 12.dp),
-                        shape = MaishaRadius.cardShape,
-                        colors = CardDefaults.cardColors(containerColor = com.maisha.game.ui.theme.CardTealBg),
-                        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
-                        border = androidx.compose.foundation.BorderStroke(1.dp, com.maisha.game.ui.theme.CardTealBorder)
+                    LedgeCard(
+                        modifier = Modifier.fillMaxWidth(),
+                        variant = LedgeCardVariant.TINTED,
+                        tone = Tone.INFO
                     ) {
                         Column(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(24.dp),
+                            modifier = Modifier.fillMaxWidth(),
                             horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.spacedBy(12.dp)
+                            verticalArrangement = Arrangement.spacedBy(10.dp)
                         ) {
-                            Box(
-                                modifier = Modifier
-                                    .size(56.dp)
-                                    .clip(RoundedCornerShape(28.dp))
-                                    .background(TealPrimary.copy(alpha = 0.12f)),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Rounded.Home,
-                                    contentDescription = null,
-                                    tint = TealPrimary,
-                                    modifier = Modifier.size(32.dp)
-                                )
-                            }
+                            Icon(
+                                imageVector = AppIcons.forAssetCategory(AssetCategoryIcon.BANKING_SAVINGS),
+                                contentDescription = null,
+                                tint = tokens.info.accent,
+                                modifier = Modifier.size(34.dp)
+                            )
                             Text(
                                 text = stringResource(R.string.assets_minor_title),
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.Bold,
-                                color = com.maisha.game.ui.theme.InkPrimary,
+                                color = tokens.inkPrimary,
                                 textAlign = TextAlign.Center
                             )
                             Text(
                                 text = stringResource(R.string.assets_minor_desc),
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = InkTertiary,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = tokens.inkSecondary,
                                 textAlign = TextAlign.Center
                             )
+                            StatusPill(
+                                label = stringResource(R.string.assets_blocked_minor_chip),
+                                tone = Tone.MUTED,
+                                leadingIcon = AppIcons.Lock
+                            )
+                            if (character.stats.money > 0 && character.alive) {
+                                LedgeButton(
+                                    text = stringResource(R.string.junior_trust_save_button),
+                                    onClick = { showJuniorTrustDialog = true },
+                                    variant = LedgeButtonVariant.PRIMARY,
+                                    size = LedgeButtonSize.SMALL,
+                                    leadingIcon = AppIcons.Money,
+                                    fillMaxWidth = true
+                                )
+                            }
                         }
                     }
                 }
+
+                item(key = "minor_net_worth_history") {
+                    NetWorthHistoryChartCard(
+                        snapshots = character.yearSnapshots,
+                        currentAge = character.age,
+                        currentNetWorth = netWorth,
+                        currentCash = character.stats.money,
+                        countryCode = character.countryCode
+                    )
+                }
+
                 item(key = "minor_locked_assets") {
-                    InsetCardContainer(title = stringResource(R.string.screen_assets)) {
-                        DrillDownRow(
-                            title = stringResource(R.string.asset_cat_real_estate),
-                            subtitle = stringResource(R.string.asset_cat_real_estate_desc),
-                            icon = Icons.Rounded.Home,
-                            iconTint = LifeGreen,
-                            isAgeLocked = true,
-                            lockBadgeText = stringResource(R.string.badge_age_locked, 18),
-                            insideContainer = true,
-                            onClick = {}
-                        )
-                        InsetDivider()
-                        DrillDownRow(
-                            title = stringResource(R.string.asset_cat_vehicles),
-                            subtitle = stringResource(R.string.asset_cat_vehicles_desc),
-                            icon = Icons.Rounded.DirectionsCar,
-                            iconTint = TealPrimary,
-                            isAgeLocked = true,
-                            lockBadgeText = stringResource(R.string.badge_age_locked, 18),
-                            insideContainer = true,
-                            onClick = {}
-                        )
+                    LedgeCard(
+                        modifier = Modifier.fillMaxWidth(),
+                        variant = LedgeCardVariant.RAISED,
+                        tone = Tone.NEUTRAL
+                    ) {
+                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            SectionHeader(
+                                title = stringResource(R.string.screen_assets),
+                                icon = AppIcons.forAssetCategory(AssetCategoryIcon.OVERVIEW),
+                                tone = Tone.MUTED
+                            )
+                            ListRow(
+                                title = stringResource(R.string.asset_cat_real_estate),
+                                subtitle = stringResource(R.string.asset_cat_real_estate_desc),
+                                icon = AppIcons.forAssetCategory(AssetCategoryIcon.REAL_ESTATE),
+                                tone = Tone.MUTED,
+                                variant = LedgeCardVariant.FLAT,
+                                enabled = false,
+                                trailingContent = { AgeLockChip(requiredAge = 18, unlocked = false) }
+                            )
+                            ListRow(
+                                title = stringResource(R.string.asset_cat_vehicles),
+                                subtitle = stringResource(R.string.asset_cat_vehicles_desc),
+                                icon = AppIcons.forAssetCategory(AssetCategoryIcon.VEHICLES),
+                                tone = Tone.MUTED,
+                                variant = LedgeCardVariant.FLAT,
+                                enabled = false,
+                                trailingContent = { AgeLockChip(requiredAge = 18, unlocked = false) }
+                            )
+                            ListRow(
+                                title = stringResource(R.string.asset_cat_credit_debt),
+                                subtitle = stringResource(R.string.debt_sheet_subtitle),
+                                icon = AppIcons.forAssetCategory(AssetCategoryIcon.CREDIT_DEBT),
+                                tone = Tone.MUTED,
+                                variant = LedgeCardVariant.FLAT,
+                                enabled = false,
+                                trailingContent = { AgeLockChip(requiredAge = 18, unlocked = false) }
+                            )
+                        }
                     }
                 }
             } else {
@@ -526,261 +556,398 @@ fun AssetsScreen(
                 }
                 val propertyEquity = houses.sumOf { (it.currentValue - it.mortgageBalance).coerceAtLeast(0) }
                 val vehicleUpkeep = vehicles.sumOf { it.monthlyUpkeep * 12 }
-
                 val canOwnEstateOrVehicle = character.age >= 18
 
-                item(key = "drill_assets_group") {
-                    InsetCardContainer(title = stringResource(R.string.screen_assets)) {
-                        DrillDownRow(
-                            title = stringResource(R.string.asset_cat_real_estate),
-                            subtitle = if (houses.isNotEmpty()) {
-                                "${houses.size} owned · Equity ${formatMoney(propertyEquity, character.countryCode)}"
-                            } else {
-                                stringResource(R.string.asset_cat_real_estate_desc)
-                            },
-                            icon = Icons.Rounded.Home,
-                            iconTint = LifeGreen,
-                            trailingBadge = if (houses.isNotEmpty()) "${houses.size}" else null,
-                            trailingBadgeColor = LifeGreen,
-                            isAgeLocked = !canOwnEstateOrVehicle,
-                            lockBadgeText = if (!canOwnEstateOrVehicle) stringResource(R.string.badge_age_locked, 18) else null,
-                            insideContainer = true,
-                            onClick = { if (canOwnEstateOrVehicle) activeAssetSheet = AssetSheet.REAL_ESTATE }
-                        )
-
-                        InsetDivider()
-
-                        DrillDownRow(
-                            title = stringResource(R.string.asset_cat_vehicles),
-                            subtitle = if (vehicles.isNotEmpty()) {
-                                "${vehicles.size} owned · Upkeep ${formatMoney(vehicleUpkeep, character.countryCode)}/yr"
-                            } else {
-                                stringResource(R.string.asset_cat_vehicles_desc)
-                            },
-                            icon = Icons.Rounded.DirectionsCar,
-                            iconTint = TealPrimary,
-                            trailingBadge = if (vehicles.isNotEmpty()) "${vehicles.size}" else null,
-                            trailingBadgeColor = TealPrimary,
-                            isAgeLocked = !canOwnEstateOrVehicle,
-                            lockBadgeText = if (!canOwnEstateOrVehicle) stringResource(R.string.badge_age_locked, 18) else null,
-                            insideContainer = true,
-                            onClick = { if (canOwnEstateOrVehicle) activeAssetSheet = AssetSheet.VEHICLES }
-                        )
-
-                        InsetDivider()
-
-                        DrillDownRow(
-                            title = stringResource(R.string.asset_cat_markets),
-                            subtitle = "Portfolio: ${formatMoney(character.investmentPortfolioValue, character.countryCode)} · Savings: ${formatMoney(character.savingsBalance, character.countryCode)}",
-                            icon = Icons.Rounded.Savings,
-                            iconTint = GoldAccent,
-                            insideContainer = true,
-                            onClick = { activeAssetSheet = AssetSheet.MARKETS }
-                        )
-
-                        InsetDivider()
-
-                        DrillDownRow(
-                            title = stringResource(R.string.asset_cat_living),
-                            subtitle = "${character.lifestyle.livingStandard.name} · ${formatMoney(livingCost, character.countryCode)}/yr",
-                            icon = Icons.Rounded.Apartment,
-                            iconTint = AccentPink,
-                            insideContainer = true,
-                            onClick = { activeAssetSheet = AssetSheet.LIVING_STANDARD }
-                        )
-
-                        if (character.age >= 18) {
-                            InsetDivider()
-
-                            val creditLimit = financeEngine.calculateCreditLimit(character)
-                            val creditUsed = character.finance.creditLineBalance
-                            val totalObligations = creditUsed + character.education.studentLoanBalance +
-                                character.assets.sumOf { it.mortgageBalance }
-                            DrillDownRow(
-                                title = stringResource(R.string.asset_cat_credit_debt),
-                                subtitle = stringResource(
-                                    R.string.credit_limit_apr_format,
-                                    formatMoney(creditLimit, character.countryCode),
-                                    financeEngine.creditAprPercent(character.finance.creditScore)
-                                ),
-                                icon = AppIcons.Money,
-                                iconTint = if (totalObligations > 0) CoralNegative else TealPrimary,
-                                trailingBadge = if (creditUsed > 0) formatMoney(creditUsed, character.countryCode) else null,
-                                trailingBadgeColor = if (creditUsed > 0) CoralNegative else null,
-                                insideContainer = true,
-                                onClick = { activeAssetSheet = AssetSheet.DEBT_LIABILITIES }
-                            )
-                        }
-
-                        if (willBeneficiaries.isNotEmpty() && character.alive) {
-                            InsetDivider()
-
-                            DrillDownRow(
-                                title = stringResource(R.string.asset_cat_will),
-                                subtitle = if (character.will != null) {
-                                    stringResource(R.string.will_on_file)
-                                } else {
-                                    stringResource(R.string.asset_cat_will_desc)
-                                },
-                                icon = Icons.Rounded.Description,
-                                iconTint = NavyDeep,
-                                trailingBadge = if (character.will != null) "On File" else null,
-                                trailingBadgeColor = if (character.will != null) SuccessGreen else null,
-                                insideContainer = true,
-                                onClick = { showWillEditor = true }
-                            )
-                        }
-                    }
-                }
-            }
-
-            if (character.age >= 16 && show(AssetsCategory.MARKETS)) {
-                item(key = "savings_card") {
-                    SavingsAccountCard(
-                        savingsBalance = character.savingsBalance,
-                        lastInterestPercent = character.lastSavingsInterestPercent,
-                        countryCode = character.countryCode,
-                        canDeposit = character.stats.money > 0 && character.alive,
-                        canWithdraw = character.savingsBalance > 0 && character.alive,
-                        onDeposit = { showSavingsDepositDialog = true },
-                        onWithdraw = { showSavingsWithdrawDialog = true }
-                    )
-                }
-
-                item(key = "investment_portfolio_card") {
-                    InvestmentPortfolioCard(
-                        portfolioValue = character.investmentPortfolioValue,
-                        lastReturnPercent = character.lastPortfolioReturnPercent,
-                        countryCode = character.countryCode,
-                        currentStrategy = character.lifestyle.portfolioStrategy,
-                        canDeposit = character.stats.money > 0 && character.alive,
-                        canWithdraw = character.investmentPortfolioValue > 0 && character.alive,
-                        onDeposit = { showInvestDialog = true },
-                        onWithdraw = { showWithdrawDialog = true },
-                        onSetStrategy = onSetPortfolioStrategy,
-                        allocation = character.finance.portfolioAllocation,
-                        returnHistory = character.finance.portfolioReturnHistory,
-                        onSetAllocation = onSetPortfolioAllocation
-                    )
-                }
-            }
-
-            if (show(AssetsCategory.ESTATE) && willBeneficiaries.isNotEmpty() && character.alive) {
-                item(key = "estate_planning_card") {
-                    Text(
-                        text = stringResource(R.string.section_estate_planning),
-                        style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.SemiBold,
-                        color = TealPrimary
-                    )
-                    Spacer(modifier = Modifier.height(8.dp))
-                    Button(
-                        onClick = { showWillEditor = true },
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = MaishaRadius.buttonShape,
-                        colors = ButtonDefaults.buttonColors(containerColor = TealPrimary)
-                    ) {
-                        Text(stringResource(R.string.btn_last_will))
-                    }
-                    if (character.will != null) {
-                        Text(
-                            text = stringResource(R.string.will_on_file),
-                            style = MaterialTheme.typography.labelSmall,
-                            color = SuccessGreen,
-                            modifier = Modifier.padding(top = 6.dp)
-                        )
-                    }
-                }
-            }
-
-            if (show(AssetsCategory.OWNED)) {
-                item(key = "owned_assets_header") {
-                    Text(
-                        text = stringResource(R.string.section_owned_count, character.assets.size),
-                        style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.SemiBold,
-                        color = TealPrimary
-                    )
-                }
-
-                if (character.assets.isEmpty()) {
-                    item(key = "empty_owned_assets") {
-                        EmptyStateCard(
-                            illustration = EmptyStateIllustration.ASSETS,
-                            title = stringResource(R.string.section_owned_count, 0),
-                            message = stringResource(R.string.empty_assets)
-                        )
-                    }
-                } else {
-                    itemsIndexed(character.assets, key = { idx, asset -> "${asset.id}_$idx" }) { _, asset ->
-                        OwnedAssetCard(
-                            asset = asset,
-                            countryCode = character.countryCode,
-                            currentGeneration = character.generationNumber,
-                            repairCost = financeEngine.calculateRepairCost(asset, character.countryCode),
-                            renovationCost = financeEngine.calculateRenovationCost(asset, character.countryCode),
-                            yearlyYield = financeEngine.estimateYearlyRent(asset),
-                            onLifestyleAction = onPerformLeisure,
-                            onSell = { onSellAsset(asset.id) },
-                            onRepair = { pendingRepair.request(asset) },
-                            onRenovate = { pendingRenovate.request(asset) },
-                            onRentOut = { pendingRentOut.request(asset) },
-                            onEvict = { pendingEvict.request(asset) }
-                        )
-                    }
-                }
-            }
-
-            if (show(AssetsCategory.SHOP)) {
-                item(key = "shop_header_and_filters") {
-                    Text(
-                        text = stringResource(R.string.section_shop),
-                        style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.SemiBold,
-                        color = TealPrimary
-                    )
-                    Spacer(modifier = Modifier.height(8.dp))
+                item(key = "assets_filter_row") {
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
                             .horizontalScroll(rememberScrollState()),
-                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        listOf(
-                            "ALL" to R.string.chip_shop_all,
-                            "HOUSE" to R.string.chip_shop_house,
-                            "CAR" to R.string.chip_shop_car,
-                            "MOTORBIKE" to R.string.chip_shop_motorbike,
-                            "HEIRLOOM" to R.string.chip_shop_heirloom
-                        ).forEach { (key, labelRes) ->
-                            val active = shopTypeFilter == key
-                            Text(
-                                text = stringResource(labelRes),
-                                style = MaterialTheme.typography.labelMedium,
-                                fontWeight = FontWeight.Bold,
-                                color = if (active) Color.White else TealPrimary,
-                                modifier = Modifier
-                                    .clip(RoundedCornerShape(99.dp))
-                                    .background(if (active) LifeGreen else Color.White)
-                                    .clickable { shopTypeFilter = key }
-                                    .padding(horizontal = 12.dp, vertical = 6.dp)
+                        chipLabels.forEachIndexed { idx, label ->
+                            TagChip(
+                                label = label,
+                                tone = Tone.BRAND,
+                                selected = selectedCategory == idx,
+                                onClick = { selectedCategory = idx }
                             )
                         }
                     }
                 }
 
-                itemsIndexed(shopCatalog, key = { idx, catalogItem -> "shop_${catalogItem.id}_$idx" }) { _, catalogItem ->
-                    ShopAssetCard(
-                        item = catalogItem,
-                        countryCode = character.countryCode,
-                        canAfford = character.stats.money >= catalogItem.purchasePrice,
-                        prestigeBadge = if (catalogItem.type == AssetType.HOUSE && isPrestigeEligible) {
-                            stringResource(R.string.label_prestige_mortgage)
-                        } else {
-                            null
-                        },
-                        onBuy = { pendingPurchase.request(catalogItem) }
-                    )
+                character.finance.yearsSinceBankruptcy?.let { yrs ->
+                    item(key = "bankruptcy_banner") {
+                        InlineBanner(
+                            message = stringResource(R.string.bankruptcy_banner_active, yrs),
+                            severity = BannerSeverity.WARNING
+                        )
+                    }
+                }
+
+                if (show(AssetsCategory.OVERVIEW) || show(AssetsCategory.OWNED) || show(AssetsCategory.ESTATE)) {
+                    item(key = "my_place_diorama") {
+                        MyPlaceDioramaCard(
+                            character = character,
+                            onSelectAsset = { asset -> selectedAssetForAction = asset },
+                            onBrowseHomes = {
+                                if (canOwnEstateOrVehicle) {
+                                    activeAssetSheet = AssetSheet.REAL_ESTATE
+                                }
+                            }
+                        )
+                    }
+                }
+
+                if (show(AssetsCategory.OVERVIEW)) {
+                    item(key = "drill_assets_group") {
+                        LedgeCard(
+                            modifier = Modifier.fillMaxWidth(),
+                            variant = LedgeCardVariant.RAISED,
+                            tone = Tone.NEUTRAL
+                        ) {
+                            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                SectionHeader(
+                                    title = stringResource(R.string.screen_assets),
+                                    subtitle = stringResource(R.string.wealth_dashboard_subtitle),
+                                    icon = AppIcons.forAssetCategory(AssetCategoryIcon.OVERVIEW),
+                                    tone = Tone.BRAND
+                                )
+
+                                ListRow(
+                                    title = stringResource(R.string.asset_cat_real_estate),
+                                    subtitle = if (houses.isNotEmpty()) {
+                                        stringResource(
+                                            R.string.asset_owned_summary_fmt,
+                                            houses.size,
+                                            formatMoney(propertyEquity, character.countryCode)
+                                        )
+                                    } else {
+                                        stringResource(R.string.asset_cat_real_estate_desc)
+                                    },
+                                    icon = AppIcons.forAssetCategory(AssetCategoryIcon.REAL_ESTATE),
+                                    tone = Tone.POSITIVE,
+                                    variant = LedgeCardVariant.FLAT,
+                                    enabled = canOwnEstateOrVehicle,
+                                    trailingContent = {
+                                        if (!canOwnEstateOrVehicle) {
+                                            AgeLockChip(requiredAge = 18, unlocked = false)
+                                        } else if (houses.isNotEmpty()) {
+                                            StatusPill(label = "${houses.size}", tone = Tone.POSITIVE)
+                                        }
+                                    },
+                                    onClick = { if (canOwnEstateOrVehicle) activeAssetSheet = AssetSheet.REAL_ESTATE }
+                                )
+
+                                ListRow(
+                                    title = stringResource(R.string.asset_cat_vehicles),
+                                    subtitle = if (vehicles.isNotEmpty()) {
+                                        stringResource(
+                                            R.string.asset_vehicle_summary_fmt,
+                                            vehicles.size,
+                                            formatMoney(vehicleUpkeep, character.countryCode)
+                                        )
+                                    } else {
+                                        stringResource(R.string.asset_cat_vehicles_desc)
+                                    },
+                                    icon = AppIcons.forAssetCategory(AssetCategoryIcon.VEHICLES),
+                                    tone = Tone.INFO,
+                                    variant = LedgeCardVariant.FLAT,
+                                    enabled = canOwnEstateOrVehicle,
+                                    trailingContent = {
+                                        if (!canOwnEstateOrVehicle) {
+                                            AgeLockChip(requiredAge = 18, unlocked = false)
+                                        } else if (vehicles.isNotEmpty()) {
+                                            StatusPill(label = "${vehicles.size}", tone = Tone.INFO)
+                                        }
+                                    },
+                                    onClick = { if (canOwnEstateOrVehicle) activeAssetSheet = AssetSheet.VEHICLES }
+                                )
+
+                                ListRow(
+                                    title = stringResource(R.string.asset_cat_markets),
+                                    subtitle = stringResource(
+                                        R.string.asset_portfolio_summary_fmt,
+                                        formatMoney(character.investmentPortfolioValue, character.countryCode),
+                                        formatMoney(character.savingsBalance, character.countryCode)
+                                    ),
+                                    icon = AppIcons.forAssetCategory(AssetCategoryIcon.MARKETS),
+                                    tone = Tone.WARM,
+                                    variant = LedgeCardVariant.FLAT,
+                                    onClick = { activeAssetSheet = AssetSheet.MARKETS }
+                                )
+
+                                ListRow(
+                                    title = stringResource(R.string.asset_cat_living),
+                                    subtitle = stringResource(
+                                        R.string.asset_living_summary_fmt,
+                                        character.lifestyle.livingStandard.name,
+                                        formatMoney(livingCost, character.countryCode)
+                                    ),
+                                    icon = AppIcons.forAssetCategory(AssetCategoryIcon.LIVING_STANDARD),
+                                    tone = Tone.BRAND,
+                                    variant = LedgeCardVariant.FLAT,
+                                    onClick = { activeAssetSheet = AssetSheet.LIVING_STANDARD }
+                                )
+
+                                if (character.age >= 18) {
+                                    val creditLimit = financeEngine.calculateCreditLimit(character)
+                                    val creditUsed = character.finance.creditLineBalance
+                                    val totalObligations = creditUsed + character.education.studentLoanBalance +
+                                        character.assets.sumOf { it.mortgageBalance }
+                                    ListRow(
+                                        title = stringResource(R.string.asset_cat_credit_debt),
+                                        subtitle = stringResource(
+                                            R.string.credit_limit_apr_format,
+                                            formatMoney(creditLimit, character.countryCode),
+                                            financeEngine.creditAprPercent(character.finance.creditScore)
+                                        ),
+                                        icon = AppIcons.forAssetCategory(AssetCategoryIcon.CREDIT_DEBT),
+                                        tone = if (totalObligations > 0) Tone.DANGER else Tone.INFO,
+                                        variant = LedgeCardVariant.FLAT,
+                                        trailingContent = {
+                                            if (creditUsed > 0) {
+                                                StatusPill(
+                                                    label = formatMoney(creditUsed, character.countryCode),
+                                                    tone = Tone.DANGER
+                                                )
+                                            }
+                                        },
+                                        onClick = { activeAssetSheet = AssetSheet.DEBT_LIABILITIES }
+                                    )
+                                }
+
+                                if (willBeneficiaries.isNotEmpty() && character.alive) {
+                                    ListRow(
+                                        title = stringResource(R.string.asset_cat_will),
+                                        subtitle = if (character.will != null) {
+                                            stringResource(R.string.will_on_file)
+                                        } else {
+                                            stringResource(R.string.asset_cat_will_desc)
+                                        },
+                                        icon = AppIcons.forAssetCategory(AssetCategoryIcon.ESTATE_WILL),
+                                        tone = if (character.will != null) Tone.POSITIVE else Tone.NEUTRAL,
+                                        variant = LedgeCardVariant.FLAT,
+                                        trailingContent = {
+                                            if (character.will != null) {
+                                                StatusPill(
+                                                    label = stringResource(R.string.asset_will_on_file_badge),
+                                                    tone = Tone.POSITIVE
+                                                )
+                                            }
+                                        },
+                                        onClick = { showWillEditor = true }
+                                    )
+                                }
+                            }
+                        }
+                    }
+
+                    item(key = "country_wallet_card") {
+                        CountryInstrumentWalletCard(
+                            character = character,
+                            onOpenWallet = { activeAssetSheet = AssetSheet.COUNTRY_FINANCE }
+                        )
+                    }
+
+                    item(key = "net_worth_line_chart") {
+                        NetWorthHistoryChartCard(
+                            snapshots = character.yearSnapshots,
+                            currentAge = character.age,
+                            currentNetWorth = netWorth,
+                            currentCash = character.stats.money,
+                            countryCode = character.countryCode
+                        )
+                    }
+
+                    item(key = "allocation_donut_chart") {
+                        AllocationDonutCard(
+                            character = character,
+                            netWorth = netWorth,
+                            countryCode = character.countryCode
+                        )
+                    }
+
+                    item(key = "cash_flow_waterfall_chart") {
+                        CashFlowWaterfallCard(
+                            cashFlow = cashFlow,
+                            countryCode = character.countryCode,
+                            onOpenFullLedger = { activeAssetSheet = AssetSheet.CASH_FLOW_LEDGER }
+                        )
+                    }
+
+                    item(key = "credit_score_gauge_card") {
+                        CreditScoreGaugeCard(
+                            character = character,
+                            financeEngine = financeEngine
+                        )
+                    }
+                }
+
+                if (show(AssetsCategory.MARKETS)) {
+                    if (category == AssetsCategory.MARKETS) {
+                        item(key = "markets_country_wallet") {
+                            CountryInstrumentWalletCard(
+                                character = character,
+                                onOpenWallet = { activeAssetSheet = AssetSheet.COUNTRY_FINANCE }
+                            )
+                        }
+                    }
+
+                    if (uiState.tipsLoaded && OnboardingTips.ASSETS_MARKETS !in uiState.seenTipIds) {
+                        item(key = "markets_tip") {
+                            DismissibleTipCard(
+                                text = stringResource(R.string.tip_assets_markets),
+                                onDismiss = onDismissAssetsMarketsTip
+                            )
+                        }
+                    }
+
+                    item(key = "savings_card") {
+                        SavingsAccountCard(
+                            savingsBalance = character.savingsBalance,
+                            lastInterestPercent = character.lastSavingsInterestPercent,
+                            countryCode = character.countryCode,
+                            canDeposit = character.stats.money > 0 && character.alive,
+                            canWithdraw = character.savingsBalance > 0 && character.alive,
+                            onDeposit = { showSavingsDepositDialog = true },
+                            onWithdraw = { showSavingsWithdrawDialog = true }
+                        )
+                    }
+
+                    item(key = "investment_portfolio_card") {
+                        InvestmentPortfolioCard(
+                            portfolioValue = character.investmentPortfolioValue,
+                            lastReturnPercent = character.lastPortfolioReturnPercent,
+                            countryCode = character.countryCode,
+                            currentStrategy = character.lifestyle.portfolioStrategy,
+                            canDeposit = character.stats.money > 0 && character.alive,
+                            canWithdraw = character.investmentPortfolioValue > 0 && character.alive,
+                            onDeposit = { showInvestDialog = true },
+                            onWithdraw = { showWithdrawDialog = true },
+                            onSetStrategy = onSetPortfolioStrategy,
+                            allocation = character.finance.portfolioAllocation,
+                            returnHistory = character.finance.portfolioReturnHistory,
+                            onSetAllocation = onSetPortfolioAllocation
+                        )
+                    }
+                }
+
+                if (show(AssetsCategory.ESTATE) && willBeneficiaries.isNotEmpty() && character.alive) {
+                    item(key = "estate_planning_card") {
+                        LedgeCard(
+                            modifier = Modifier.fillMaxWidth(),
+                            variant = LedgeCardVariant.RAISED,
+                            tone = Tone.NEUTRAL
+                        ) {
+                            SectionHeader(
+                                title = stringResource(R.string.section_estate_planning),
+                                icon = AppIcons.forAssetCategory(AssetCategoryIcon.ESTATE_WILL),
+                                tone = Tone.BRAND
+                            )
+                            Spacer(modifier = Modifier.height(8.dp))
+                            LedgeButton(
+                                text = stringResource(R.string.btn_last_will),
+                                onClick = { showWillEditor = true },
+                                variant = LedgeButtonVariant.PRIMARY,
+                                size = LedgeButtonSize.SMALL,
+                                fillMaxWidth = true
+                            )
+                            if (character.will != null) {
+                                Spacer(modifier = Modifier.height(6.dp))
+                                StatusPill(
+                                    label = stringResource(R.string.will_on_file),
+                                    tone = Tone.POSITIVE
+                                )
+                            }
+                        }
+                    }
+                }
+
+                if (show(AssetsCategory.OWNED)) {
+                    item(key = "owned_assets_header") {
+                        SectionHeader(
+                            title = stringResource(R.string.section_owned_count, character.assets.size),
+                            icon = AppIcons.forAssetCategory(AssetCategoryIcon.OVERVIEW),
+                            tone = Tone.POSITIVE
+                        )
+                    }
+
+                    if (character.assets.isEmpty()) {
+                        item(key = "empty_owned_assets") {
+                            EmptyState(
+                                title = stringResource(R.string.section_owned_count, 0),
+                                body = stringResource(R.string.empty_assets),
+                                icon = AppIcons.Sunrise,
+                                tone = Tone.WARM
+                            )
+                        }
+                    } else {
+                        itemsIndexed(character.assets, key = { idx, asset -> "${asset.id}_$idx" }) { _, asset ->
+                            OwnedAssetCard(
+                                asset = asset,
+                                countryCode = character.countryCode,
+                                currentGeneration = character.generationNumber,
+                                repairCost = financeEngine.calculateRepairCost(asset, character.countryCode),
+                                renovationCost = financeEngine.calculateRenovationCost(asset, character.countryCode),
+                                yearlyYield = financeEngine.estimateYearlyRent(asset),
+                                onInspect = { selectedAssetForAction = asset },
+                                onLifestyleAction = onPerformLeisure,
+                                onSell = { onSellAsset(asset.id) },
+                                onRepair = { pendingRepair.request(asset) },
+                                onRenovate = { pendingRenovate.request(asset) },
+                                onRentOut = { pendingRentOut.request(asset) },
+                                onEvict = { pendingEvict.request(asset) }
+                            )
+                        }
+                    }
+                }
+
+                if (show(AssetsCategory.SHOP)) {
+                    item(key = "shop_header_and_filters") {
+                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            SectionHeader(
+                                title = stringResource(R.string.section_shop),
+                                icon = AppIcons.forAssetCategory(AssetCategoryIcon.REAL_ESTATE),
+                                tone = Tone.BRAND
+                            )
+                            FlowRow(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                verticalArrangement = Arrangement.spacedBy(6.dp)
+                            ) {
+                                listOf(
+                                    "ALL" to R.string.chip_shop_all,
+                                    "HOUSE" to R.string.chip_shop_house,
+                                    "CAR" to R.string.chip_shop_car,
+                                    "MOTORBIKE" to R.string.chip_shop_motorbike,
+                                    "HEIRLOOM" to R.string.chip_shop_heirloom
+                                ).forEach { (key, labelRes) ->
+                                    TagChip(
+                                        label = stringResource(labelRes),
+                                        tone = Tone.POSITIVE,
+                                        selected = shopTypeFilter == key,
+                                        onClick = { shopTypeFilter = key }
+                                    )
+                                }
+                            }
+                        }
+                    }
+
+                    itemsIndexed(shopCatalog, key = { idx, catalogItem -> "shop_${catalogItem.id}_$idx" }) { _, catalogItem ->
+                        WealthShopAssetCard(
+                            item = catalogItem,
+                            character = character,
+                            financeEngine = financeEngine,
+                            prestigeBadge = if (catalogItem.type == AssetType.HOUSE && isPrestigeEligible) {
+                                stringResource(R.string.label_prestige_mortgage)
+                            } else null,
+                            onBuyCash = { pendingPurchase.request(catalogItem) },
+                            onConfigureMortgage = if (catalogItem.type == AssetType.HOUSE) {
+                                { mortgageTargetItem = catalogItem }
+                            } else null
+                        )
+                    }
                 }
             }
 
@@ -876,229 +1043,87 @@ fun AssetsScreen(
         )
     }
 
+    mortgageTargetItem?.let { item ->
+        MortgageConfiguratorSheet(
+            item = item,
+            character = character,
+            financeEngine = financeEngine,
+            onConfirmMortgage = { downPct, termYears ->
+                mortgageTargetItem = null
+                onPurchaseWithMortgage(item.id, downPct, termYears)
+            },
+            onDismiss = { mortgageTargetItem = null }
+        )
+    }
+
     when (activeAssetSheet) {
         AssetSheet.REAL_ESTATE -> {
-            val houses = character.assets.filter { it.type == AssetType.HOUSE }
-            val realEstateCatalog = remember(character.countryCode) {
-                AssetCatalog.getPurchasableAssetsForCountry(character.countryCode).filter { it.type == AssetType.HOUSE }
+            val realEstateCatalog = remember(character.countryCode, carMakeCatalog, streetCatalog) {
+                AssetCatalog.withPropertyListings(character.countryCode, carMakeCatalog, streetCatalog)
+                    .filter { it.type == AssetType.HOUSE }
             }
-            ModalBottomSheet(
-                onDismissRequest = { activeAssetSheet = AssetSheet.NONE },
-                sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-                containerColor = PaperWhite
-            ) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(16.dp)
-                        .verticalScroll(rememberScrollState()),
-                    verticalArrangement = Arrangement.spacedBy(10.dp)
-                ) {
-                    Text(
-                        text = stringResource(R.string.asset_cat_real_estate),
-                        style = MaterialTheme.typography.titleLarge,
-                        fontWeight = FontWeight.Bold
-                    )
-                    Text(
-                        text = "Owned Properties",
-                        style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.SemiBold,
-                        color = TealPrimary
-                    )
-                    if (houses.isEmpty()) {
-                        Text(
-                            text = "You do not own any real estate yet.",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = InkTertiary
-                        )
-                    } else {
-                        houses.forEach { house ->
-                            DrillDownRow(
-                                title = house.name,
-                                subtitle = "Value: ${formatMoney(house.currentValue, character.countryCode)} · Equity: ${formatMoney(house.currentValue - house.mortgageBalance, character.countryCode)}",
-                                icon = AppIcons.NavAssets,
-                                iconTint = LifeGreen,
-                                trailingBadge = if (house.mortgageBalance > 0) "Mortgage" else if (house.isRentedOut) "Rented" else "Owned",
-                                trailingBadgeColor = if (house.isRentedOut) LifeGreen else if (house.mortgageBalance > 0) GoldAccent else TealPrimary,
-                                onClick = {
-                                    activeAssetSheet = AssetSheet.NONE
-                                    selectedAssetForAction = house
-                                }
-                            )
-                        }
-                    }
-
-                    Spacer(modifier = Modifier.height(10.dp))
-                    Text(
-                        text = "Property Market",
-                        style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.SemiBold,
-                        color = TealPrimary
-                    )
-                    realEstateCatalog.forEach { catalogItem ->
-                        ShopAssetCard(
-                            item = catalogItem,
-                            countryCode = character.countryCode,
-                            canAfford = character.stats.money >= catalogItem.purchasePrice,
-                            prestigeBadge = if (catalogItem.type == AssetType.HOUSE && isPrestigeEligible) {
-                                stringResource(R.string.label_prestige_mortgage)
-                            } else {
-                                null
-                            },
-                            onBuy = {
-                                activeAssetSheet = AssetSheet.NONE
-                                pendingPurchase.request(catalogItem)
-                            }
-                        )
-                    }
-                }
-            }
+            RealEstateMarketSheet(
+                character = character,
+                financeEngine = financeEngine,
+                isPrestigeEligible = isPrestigeEligible,
+                realEstateCatalog = realEstateCatalog,
+                onSelectOwnedHouse = { house ->
+                    activeAssetSheet = AssetSheet.NONE
+                    selectedAssetForAction = house
+                },
+                onBuyCash = { item ->
+                    activeAssetSheet = AssetSheet.NONE
+                    pendingPurchase.request(item)
+                },
+                onConfigureMortgage = { item ->
+                    activeAssetSheet = AssetSheet.NONE
+                    mortgageTargetItem = item
+                },
+                onDismiss = { activeAssetSheet = AssetSheet.NONE }
+            )
         }
         AssetSheet.VEHICLES -> {
-            val vehicles = character.assets.filter {
-                it.type == AssetType.CAR || it.type == AssetType.MOTORBIKE ||
-                    it.type == AssetType.BOAT || it.type == AssetType.PRIVATE_JET
-            }
-            val vehiclesCatalog = remember(character.countryCode) {
-                AssetCatalog.getPurchasableAssetsForCountry(character.countryCode).filter {
-                    it.type == AssetType.CAR || it.type == AssetType.MOTORBIKE ||
-                        it.type == AssetType.BOAT || it.type == AssetType.PRIVATE_JET
-                }
-            }
-            ModalBottomSheet(
-                onDismissRequest = { activeAssetSheet = AssetSheet.NONE },
-                sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-                containerColor = PaperWhite
-            ) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(16.dp)
-                        .verticalScroll(rememberScrollState()),
-                    verticalArrangement = Arrangement.spacedBy(10.dp)
-                ) {
-                    Text(
-                        text = stringResource(R.string.asset_cat_vehicles),
-                        style = MaterialTheme.typography.titleLarge,
-                        fontWeight = FontWeight.Bold
-                    )
-                    Text(
-                        text = "Owned Vehicles & Aircraft",
-                        style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.SemiBold,
-                        color = TealPrimary
-                    )
-                    if (vehicles.isEmpty()) {
-                        Text(
-                            text = "You do not own any vehicles yet.",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = InkTertiary
-                        )
-                    } else {
-                        vehicles.forEach { vehicle ->
-                            DrillDownRow(
-                                title = vehicle.name,
-                                subtitle = "Value: ${formatMoney(vehicle.currentValue, character.countryCode)} · Condition: ${vehicle.condition}%",
-                                icon = if (vehicle.type == AssetType.BOAT || vehicle.type == AssetType.PRIVATE_JET) AppIcons.Travel else AppIcons.Career,
-                                iconTint = TealPrimary,
-                                onClick = {
-                                    activeAssetSheet = AssetSheet.NONE
-                                    selectedAssetForAction = vehicle
-                                }
-                            )
-                        }
+            val vehiclesCatalog = remember(character.countryCode, carMakeCatalog, streetCatalog) {
+                AssetCatalog.withPropertyListings(character.countryCode, carMakeCatalog, streetCatalog)
+                    .filter {
+                        it.type == AssetType.CAR || it.type == AssetType.MOTORBIKE ||
+                            it.type == AssetType.BOAT || it.type == AssetType.PRIVATE_JET
                     }
-
-                    Spacer(modifier = Modifier.height(10.dp))
-                    Text(
-                        text = "Dealerships",
-                        style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.SemiBold,
-                        color = TealPrimary
-                    )
-                    vehiclesCatalog.forEach { catalogItem ->
-                        ShopAssetCard(
-                            item = catalogItem,
-                            countryCode = character.countryCode,
-                            canAfford = character.stats.money >= catalogItem.purchasePrice,
-                            onBuy = {
-                                activeAssetSheet = AssetSheet.NONE
-                                pendingPurchase.request(catalogItem)
-                            }
-                        )
-                    }
-                }
             }
+            VehiclesMarketSheet(
+                character = character,
+                financeEngine = financeEngine,
+                vehiclesCatalog = vehiclesCatalog,
+                onSelectOwnedVehicle = { vehicle ->
+                    activeAssetSheet = AssetSheet.NONE
+                    selectedAssetForAction = vehicle
+                },
+                onBuyCash = { item ->
+                    activeAssetSheet = AssetSheet.NONE
+                    pendingPurchase.request(item)
+                },
+                onDismiss = { activeAssetSheet = AssetSheet.NONE }
+            )
         }
         AssetSheet.MARKETS -> {
-            ModalBottomSheet(
-                onDismissRequest = { activeAssetSheet = AssetSheet.NONE },
-                sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-                containerColor = PaperWhite
-            ) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(16.dp)
-                        .verticalScroll(rememberScrollState()),
-                    verticalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    Text(
-                        text = stringResource(R.string.asset_cat_markets),
-                        style = MaterialTheme.typography.titleLarge,
-                        fontWeight = FontWeight.Bold
-                    )
-                    SavingsAccountCard(
-                        savingsBalance = character.savingsBalance,
-                        lastInterestPercent = character.lastSavingsInterestPercent,
-                        countryCode = character.countryCode,
-                        canDeposit = character.stats.money > 0 && character.alive,
-                        canWithdraw = character.savingsBalance > 0 && character.alive,
-                        onDeposit = { showSavingsDepositDialog = true },
-                        onWithdraw = { showSavingsWithdrawDialog = true }
-                    )
-                    InvestmentPortfolioCard(
-                        portfolioValue = character.investmentPortfolioValue,
-                        lastReturnPercent = character.lastPortfolioReturnPercent,
-                        countryCode = character.countryCode,
-                        currentStrategy = character.lifestyle.portfolioStrategy,
-                        canDeposit = character.stats.money > 0 && character.alive,
-                        canWithdraw = character.investmentPortfolioValue > 0 && character.alive,
-                        onDeposit = { showInvestDialog = true },
-                        onWithdraw = { showWithdrawDialog = true },
-                        onSetStrategy = onSetPortfolioStrategy,
-                        allocation = character.finance.portfolioAllocation,
-                        returnHistory = character.finance.portfolioReturnHistory,
-                        onSetAllocation = onSetPortfolioAllocation
-                    )
-                }
-            }
+            MarketsSheet(
+                character = character,
+                onOpenSavingsDeposit = { showSavingsDepositDialog = true },
+                onOpenSavingsWithdraw = { showSavingsWithdrawDialog = true },
+                onOpenInvestDeposit = { showInvestDialog = true },
+                onOpenInvestWithdraw = { showWithdrawDialog = true },
+                onSetPortfolioStrategy = onSetPortfolioStrategy,
+                onSetPortfolioAllocation = onSetPortfolioAllocation,
+                onDismiss = { activeAssetSheet = AssetSheet.NONE }
+            )
         }
         AssetSheet.LIVING_STANDARD -> {
-            ModalBottomSheet(
-                onDismissRequest = { activeAssetSheet = AssetSheet.NONE },
-                sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-                containerColor = PaperWhite
-            ) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(16.dp)
-                        .verticalScroll(rememberScrollState()),
-                    verticalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    Text(
-                        text = stringResource(R.string.asset_cat_living),
-                        style = MaterialTheme.typography.titleLarge,
-                        fontWeight = FontWeight.Bold
-                    )
-                    LivingStandardCard(
-                        character = character,
-                        estimatedCost = livingCost,
-                        onSelect = onSetLivingStandard
-                    )
-                }
-            }
+            LivingStandardSheet(
+                character = character,
+                livingCost = livingCost,
+                onSelect = onSetLivingStandard,
+                onDismiss = { activeAssetSheet = AssetSheet.NONE }
+            )
         }
         AssetSheet.CASH_FLOW_LEDGER -> {
             CashFlowLedgerSheet(
@@ -1172,206 +1197,42 @@ fun AssetsScreen(
     }
 
     selectedAssetForAction?.let { asset ->
-        ModalBottomSheet(
-            onDismissRequest = { selectedAssetForAction = null },
-            sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-            containerColor = PaperWhite
-        ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(16.dp)
-                    .verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(10.dp)
-            ) {
-                AssetHeroImage(
-                    ref = IllustrationCatalog.getIllustrationForOwnedAsset(asset),
-                    height = 130.dp,
-                    contentDescription = asset.name,
-                    cornerRadius = 16.dp
-                )
-                Text(
-                    text = asset.name,
-                    style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.Bold
-                )
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween
-                ) {
-                    Text("Value: ${formatMoney(asset.currentValue, character.countryCode)}", fontWeight = FontWeight.SemiBold, color = GoldAccent)
-                    Text("Equity: ${formatMoney(asset.currentValue - asset.mortgageBalance, character.countryCode)}", fontWeight = FontWeight.SemiBold, color = SuccessGreen)
-                }
-                Text("Condition: ${asset.condition}% · Upkeep: ${formatMoney(asset.monthlyUpkeep * 12, character.countryCode)}/yr", style = MaterialTheme.typography.bodySmall, color = InkTertiary)
-
-                Spacer(modifier = Modifier.height(4.dp))
-
-                if (asset.mortgageBalance > 0) {
-                    DrillDownRow(
-                        title = stringResource(R.string.btn_pay_mortgage),
-                        subtitle = "Balance: ${formatMoney(asset.mortgageBalance, character.countryCode)} (Payment: ${formatMoney(asset.annualMortgagePayment, character.countryCode)}/yr)",
-                        icon = AppIcons.Money,
-                        iconTint = LifeGreen,
-                        enabled = character.stats.money >= asset.mortgageBalance,
-                        onClick = {
-                            val id = asset.id
-                            selectedAssetForAction = null
-                            onPayMortgage(id)
-                        }
-                    )
-
-                    val prepayChunk = minOf(asset.mortgageBalance / 4, character.stats.money).coerceAtLeast(1_000)
-                    if (character.stats.money >= prepayChunk && prepayChunk < asset.mortgageBalance) {
-                        DrillDownRow(
-                            title = stringResource(R.string.btn_prepay_mortgage_principal, formatMoney(prepayChunk, character.countryCode)),
-                            subtitle = stringResource(R.string.desc_prepay_mortgage_principal),
-                            icon = AppIcons.Money,
-                            iconTint = GoldAccent,
-                            enabled = true,
-                            onClick = {
-                                val id = asset.id
-                                selectedAssetForAction = null
-                                onPrepayMortgagePrincipal(id, prepayChunk)
-                            }
-                        )
-                    }
-                }
-
-                if (!asset.isHeirloom && !asset.servicedThisYear) {
-                    val serviceFee = (financeEngine.calculateRepairCost(asset, character.countryCode) * 0.4f).toInt().coerceAtLeast(1_500)
-                    DrillDownRow(
-                        title = stringResource(R.string.btn_service_asset, formatMoney(serviceFee, character.countryCode)),
-                        subtitle = stringResource(R.string.desc_service_asset),
-                        icon = AppIcons.Health,
-                        iconTint = TealPrimary,
-                        enabled = character.stats.money >= serviceFee,
-                        onClick = {
-                            val id = asset.id
-                            selectedAssetForAction = null
-                            onServiceAsset(id)
-                        }
-                    )
-                }
-
-                if (asset.type == AssetType.HOUSE) {
-                    val renovationCost = financeEngine.calculateRenovationCost(asset, character.countryCode)
-                    if (asset.renovationLevel < 3 && asset.condition >= FinanceEngine.RENOVATE_MIN_CONDITION) {
-                        DrillDownRow(
-                            title = stringResource(R.string.btn_renovate_with_cost, formatMoney(renovationCost, character.countryCode)),
-                            subtitle = "Upgrade to Level ${asset.renovationLevel + 1}",
-                            icon = AppIcons.NavAssets,
-                            iconTint = TealPrimary,
-                            enabled = character.stats.money >= renovationCost,
-                            onClick = {
-                                selectedAssetForAction = null
-                                pendingRenovate.request(asset)
-                            }
-                        )
-                    }
-                    if (asset.isRentedOut) {
-                        DrillDownRow(
-                            title = stringResource(R.string.btn_evict_tenant),
-                            subtitle = "Tenant satisfaction: ${asset.tenantHappiness ?: 0}%",
-                            icon = AppIcons.Family,
-                            iconTint = CoralNegative,
-                            onClick = {
-                                selectedAssetForAction = null
-                                pendingEvict.request(asset)
-                            }
-                        )
-                    } else {
-                        val yield = financeEngine.estimateYearlyRent(asset)
-                        DrillDownRow(
-                            title = stringResource(R.string.btn_rent_out),
-                            subtitle = "Est. yearly yield: ${formatMoney(yield, character.countryCode)}",
-                            icon = AppIcons.Family,
-                            iconTint = LifeGreen,
-                            onClick = {
-                                selectedAssetForAction = null
-                                pendingRentOut.request(asset)
-                            }
-                        )
-                    }
-                }
-
-                if (asset.condition < FinanceEngine.REPAIR_UI_THRESHOLD) {
-                    val repairCost = financeEngine.calculateRepairCost(asset, character.countryCode)
-                    DrillDownRow(
-                        title = stringResource(R.string.btn_repair_with_cost, formatMoney(repairCost, character.countryCode)),
-                        icon = AppIcons.Performance,
-                        iconTint = TealPrimary,
-                        enabled = character.stats.money >= repairCost,
-                        onClick = {
-                            selectedAssetForAction = null
-                            pendingRepair.request(asset)
-                        }
-                    )
-                }
-
-                if (asset.type == AssetType.BOAT) {
-                    DrillDownRow(
-                        title = stringResource(R.string.leisure_yacht_day_title),
-                        subtitle = stringResource(R.string.leisure_yacht_day_desc),
-                        icon = AppIcons.Travel,
-                        iconTint = TealPrimary,
-                        onClick = {
-                            selectedAssetForAction = null
-                            onPerformLeisure(com.maisha.game.domain.LeisureActivity.YACHT_DAY)
-                        }
-                    )
-                }
-
-                if (asset.type == AssetType.PRIVATE_JET) {
-                    DrillDownRow(
-                        title = stringResource(R.string.leisure_private_jet_title),
-                        subtitle = stringResource(R.string.leisure_private_jet_desc),
-                        icon = AppIcons.Travel,
-                        iconTint = GoldAccent,
-                        onClick = {
-                            selectedAssetForAction = null
-                            onPerformLeisure(com.maisha.game.domain.LeisureActivity.PRIVATE_JET_TRIP)
-                        }
-                    )
-                }
-
-                DrillDownRow(
-                    title = stringResource(R.string.btn_sell),
-                    subtitle = "Estimated proceeds: ${formatMoney(asset.currentValue - asset.mortgageBalance, character.countryCode)}",
-                    icon = AppIcons.Money,
-                    iconTint = CoralNegative,
-                    onClick = {
-                        val id = asset.id
-                        selectedAssetForAction = null
-                        onSellAsset(id)
-                    }
-                )
-            }
-        }
+        SelectedAssetDetailSheet(
+            asset = asset,
+            character = character,
+            financeEngine = financeEngine,
+            onPayMortgage = onPayMortgage,
+            onPrepayMortgagePrincipal = onPrepayMortgagePrincipal,
+            onServiceAsset = onServiceAsset,
+            onRequestRenovate = { pendingRenovate.request(it) },
+            onRequestEvict = { pendingEvict.request(it) },
+            onRequestRentOut = { pendingRentOut.request(it) },
+            onRequestRepair = { pendingRepair.request(it) },
+            onPerformLeisure = onPerformLeisure,
+            onSellAsset = onSellAsset,
+            onDismiss = { selectedAssetForAction = null }
+        )
     }
 }
 
 @Composable
-private fun LivingStandardCard(
+internal fun LivingStandardCard(
     character: Character,
     estimatedCost: Int,
-    onSelect: (com.maisha.game.data.model.LivingStandard) -> Unit
+    onSelect: (LivingStandard) -> Unit
 ) {
-    Card(
+    val tokens = MaishaKitTheme.tokens
+    LedgeCard(
         modifier = Modifier.fillMaxWidth(),
-        shape = MaishaRadius.cardShape,
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceVariant
-        )
+        variant = LedgeCardVariant.RAISED,
+        tone = Tone.NEUTRAL
     ) {
-        Column(
-            modifier = Modifier.padding(14.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(
                 text = stringResource(R.string.section_living_standard),
                 style = MaterialTheme.typography.titleSmall,
-                fontWeight = FontWeight.SemiBold,
-                color = TealPrimary
+                fontWeight = FontWeight.Bold,
+                color = tokens.brand.accent
             )
             Text(
                 text = stringResource(
@@ -1379,35 +1240,27 @@ private fun LivingStandardCard(
                     formatMoney(estimatedCost, character.countryCode)
                 ),
                 style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                color = tokens.inkSecondary
             )
-            Row(
+            @OptIn(ExperimentalLayoutApi::class)
+            FlowRow(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(6.dp)
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp)
             ) {
-                com.maisha.game.data.model.LivingStandard.entries.forEach { standard ->
-                    val selected = character.lifestyle.livingStandard == standard
-                    FilterChip(
-                        selected = selected,
-                        onClick = { onSelect(standard) },
+                LivingStandard.entries.forEach { standard ->
+                    val label = when (standard) {
+                        LivingStandard.FRUGAL -> stringResource(R.string.living_standard_frugal)
+                        LivingStandard.MODEST -> stringResource(R.string.living_standard_modest)
+                        LivingStandard.COMFORTABLE -> stringResource(R.string.living_standard_comfortable)
+                        LivingStandard.LUXURY -> stringResource(R.string.living_standard_luxury)
+                    }
+                    TagChip(
+                        label = label,
+                        tone = Tone.BRAND,
+                        selected = character.lifestyle.livingStandard == standard,
                         enabled = character.alive,
-                        label = {
-                            Text(
-                                text = when (standard) {
-                                    com.maisha.game.data.model.LivingStandard.FRUGAL ->
-                                        stringResource(R.string.living_standard_frugal)
-                                    com.maisha.game.data.model.LivingStandard.MODEST ->
-                                        stringResource(R.string.living_standard_modest)
-                                    com.maisha.game.data.model.LivingStandard.COMFORTABLE ->
-                                        stringResource(R.string.living_standard_comfortable)
-                                    com.maisha.game.data.model.LivingStandard.LUXURY ->
-                                        stringResource(R.string.living_standard_luxury)
-                                },
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
-                            )
-                        },
-                        modifier = Modifier.weight(1f)
+                        onClick = { onSelect(standard) }
                     )
                 }
             }
@@ -1416,7 +1269,7 @@ private fun LivingStandardCard(
 }
 
 @Composable
-private fun SavingsAccountCard(
+internal fun SavingsAccountCard(
     savingsBalance: Int,
     lastInterestPercent: Int,
     countryCode: String,
@@ -1425,88 +1278,86 @@ private fun SavingsAccountCard(
     onDeposit: () -> Unit,
     onWithdraw: () -> Unit
 ) {
-    val interestLabel = when {
-        savingsBalance <= 0 -> stringResource(R.string.savings_no_interest_yet)
-        else -> stringResource(R.string.format_savings_interest, lastInterestPercent)
+    val tokens = MaishaKitTheme.tokens
+    val interestLabel = if (savingsBalance <= 0) {
+        stringResource(R.string.savings_no_interest_yet)
+    } else {
+        stringResource(R.string.format_savings_interest, lastInterestPercent)
     }
-    Card(
+    LedgeCard(
         modifier = Modifier.fillMaxWidth(),
-        shape = MaishaRadius.cardShape,
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceVariant
-        )
+        variant = LedgeCardVariant.RAISED,
+        tone = Tone.INFO
     ) {
-        Column(
-            modifier = Modifier.padding(14.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(
                 text = stringResource(R.string.section_savings),
                 style = MaterialTheme.typography.titleSmall,
-                fontWeight = FontWeight.SemiBold,
-                color = TealPrimary
+                fontWeight = FontWeight.Bold,
+                color = tokens.info.accent
             )
             Text(
                 text = formatMoney(savingsBalance, countryCode),
                 style = MaterialTheme.typography.headlineSmall,
-                fontWeight = FontWeight.Bold,
-                color = GoldAccent
+                fontWeight = FontWeight.ExtraBold,
+                color = tokens.inkPrimary
             )
             Text(
                 text = interestLabel,
                 style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                color = tokens.positive.accent
             )
             Text(
                 text = stringResource(R.string.savings_desc),
                 style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                color = tokens.inkSecondary
             )
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                Button(
+                LedgeButton(
+                    text = stringResource(R.string.btn_deposit),
                     onClick = onDeposit,
+                    variant = LedgeButtonVariant.PRIMARY,
+                    size = LedgeButtonSize.SMALL,
                     enabled = canDeposit,
-                    modifier = Modifier.weight(1f),
-                    shape = MaishaRadius.buttonShape,
-                    colors = ButtonDefaults.buttonColors(containerColor = TealPrimary)
-                ) {
-                    Text(stringResource(R.string.btn_deposit))
-                }
-                OutlinedButton(
+                    modifier = Modifier.weight(1f)
+                )
+                LedgeButton(
+                    text = stringResource(R.string.btn_withdraw),
                     onClick = onWithdraw,
+                    variant = LedgeButtonVariant.SECONDARY,
+                    size = LedgeButtonSize.SMALL,
                     enabled = canWithdraw,
-                    modifier = Modifier.weight(1f),
-                    shape = MaishaRadius.buttonShape
-                ) {
-                    Text(stringResource(R.string.btn_withdraw))
-                }
+                    modifier = Modifier.weight(1f)
+                )
             }
         }
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun InvestmentPortfolioCard(
+internal fun InvestmentPortfolioCard(
     portfolioValue: Int,
     lastReturnPercent: Int,
     countryCode: String,
-    currentStrategy: com.maisha.game.data.model.PortfolioStrategy,
+    currentStrategy: PortfolioStrategy,
     canDeposit: Boolean,
     canWithdraw: Boolean,
     onDeposit: () -> Unit,
     onWithdraw: () -> Unit,
-    onSetStrategy: (com.maisha.game.data.model.PortfolioStrategy) -> Unit,
-    allocation: com.maisha.game.data.model.PortfolioAllocation = com.maisha.game.data.model.PortfolioAllocation(),
+    onSetStrategy: (PortfolioStrategy) -> Unit,
+    allocation: PortfolioAllocation = PortfolioAllocation(),
     returnHistory: List<Int> = emptyList(),
-    onSetAllocation: (com.maisha.game.data.model.PortfolioAllocation) -> Unit = {}
+    onSetAllocation: (PortfolioAllocation) -> Unit = {}
 ) {
+    val tokens = MaishaKitTheme.tokens
     val returnColor = when {
-        lastReturnPercent > 0 -> SuccessGreen
-        lastReturnPercent < 0 -> CoralNegative
-        else -> MaterialTheme.colorScheme.onSurfaceVariant
+        lastReturnPercent > 0 -> tokens.positive.accent
+        lastReturnPercent < 0 -> tokens.danger.accent
+        else -> tokens.inkSecondary
     }
     val returnLabel = when {
         portfolioValue <= 0 -> stringResource(R.string.portfolio_no_return_yet)
@@ -1515,28 +1366,23 @@ private fun InvestmentPortfolioCard(
         else -> stringResource(R.string.format_portfolio_return_flat)
     }
 
-    Card(
+    LedgeCard(
         modifier = Modifier.fillMaxWidth(),
-        shape = MaishaRadius.cardShape,
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceVariant
-        )
+        variant = LedgeCardVariant.RAISED,
+        tone = Tone.WARM
     ) {
-        Column(
-            modifier = Modifier.padding(14.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(
                 text = stringResource(R.string.section_investment_portfolio),
                 style = MaterialTheme.typography.titleSmall,
-                fontWeight = FontWeight.SemiBold,
-                color = TealPrimary
+                fontWeight = FontWeight.Bold,
+                color = tokens.brand.accent
             )
             Text(
                 text = formatMoney(portfolioValue, countryCode),
                 style = MaterialTheme.typography.headlineSmall,
-                fontWeight = FontWeight.Bold,
-                color = GoldAccent
+                fontWeight = FontWeight.ExtraBold,
+                color = tokens.inkPrimary
             )
             Text(
                 text = returnLabel,
@@ -1560,14 +1406,13 @@ private fun InvestmentPortfolioCard(
                                 .weight(1f)
                                 .height((28 * frac).dp)
                                 .background(
-                                    color = if (pct >= 0) SuccessGreen else CoralNegative,
+                                    color = if (pct >= 0) tokens.positive.accent else tokens.danger.accent,
                                     shape = RoundedCornerShape(topStart = 3.dp, topEnd = 3.dp)
                                 )
                         )
                     }
                 }
             }
-            // Multi-asset sleeve bar
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -1578,7 +1423,7 @@ private fun InvestmentPortfolioCard(
                         modifier = Modifier
                             .weight(allocation.indexEtfPercent.toFloat())
                             .height(8.dp)
-                            .background(TealPrimary, RoundedCornerShape(2.dp))
+                            .background(tokens.info.accent, RoundedCornerShape(2.dp))
                     )
                 }
                 if (allocation.equitiesPercent > 0) {
@@ -1586,7 +1431,7 @@ private fun InvestmentPortfolioCard(
                         modifier = Modifier
                             .weight(allocation.equitiesPercent.toFloat())
                             .height(8.dp)
-                            .background(SuccessGreen, RoundedCornerShape(2.dp))
+                            .background(tokens.positive.accent, RoundedCornerShape(2.dp))
                     )
                 }
                 if (allocation.bondsPercent > 0) {
@@ -1594,7 +1439,7 @@ private fun InvestmentPortfolioCard(
                         modifier = Modifier
                             .weight(allocation.bondsPercent.toFloat())
                             .height(8.dp)
-                            .background(GoldAccent, RoundedCornerShape(2.dp))
+                            .background(tokens.warm.accent, RoundedCornerShape(2.dp))
                     )
                 }
                 if (allocation.venturePercent > 0) {
@@ -1602,7 +1447,7 @@ private fun InvestmentPortfolioCard(
                         modifier = Modifier
                             .weight(allocation.venturePercent.toFloat())
                             .height(8.dp)
-                            .background(CoralNegative, RoundedCornerShape(2.dp))
+                            .background(tokens.danger.accent, RoundedCornerShape(2.dp))
                     )
                 }
             }
@@ -1615,84 +1460,79 @@ private fun InvestmentPortfolioCard(
                     allocation.venturePercent
                 ),
                 style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                color = tokens.inkSecondary
             )
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .horizontalScroll(rememberScrollState()),
-                horizontalArrangement = Arrangement.spacedBy(6.dp)
+            FlowRow(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp)
             ) {
-                val safeMix = com.maisha.game.data.model.PortfolioAllocation(25, 10, 65, 0)
-                val coreMix = com.maisha.game.data.model.PortfolioAllocation(60, 20, 15, 5)
-                val ventureMix = com.maisha.game.data.model.PortfolioAllocation(20, 45, 5, 30)
-                FilterChip(
+                val safeMix = PortfolioAllocation(25, 10, 65, 0)
+                val coreMix = PortfolioAllocation(60, 20, 15, 5)
+                val ventureMix = PortfolioAllocation(20, 45, 5, 30)
+                TagChip(
+                    label = stringResource(R.string.sleeve_safe_bonds),
+                    tone = Tone.INFO,
                     selected = allocation == safeMix,
-                    onClick = { onSetAllocation(safeMix) },
-                    label = { Text(stringResource(R.string.sleeve_safe_bonds), style = MaterialTheme.typography.labelSmall) }
+                    onClick = { onSetAllocation(safeMix) }
                 )
-                FilterChip(
+                TagChip(
+                    label = stringResource(R.string.sleeve_index_core),
+                    tone = Tone.POSITIVE,
                     selected = allocation == coreMix,
-                    onClick = { onSetAllocation(coreMix) },
-                    label = { Text(stringResource(R.string.sleeve_index_core), style = MaterialTheme.typography.labelSmall) }
+                    onClick = { onSetAllocation(coreMix) }
                 )
-                FilterChip(
+                TagChip(
+                    label = stringResource(R.string.sleeve_venture_tilt),
+                    tone = Tone.DANGER,
                     selected = allocation == ventureMix,
-                    onClick = { onSetAllocation(ventureMix) },
-                    label = { Text(stringResource(R.string.sleeve_venture_tilt), style = MaterialTheme.typography.labelSmall) }
+                    onClick = { onSetAllocation(ventureMix) }
                 )
+            }
+            Text(
+                text = stringResource(R.string.section_portfolio_strategy),
+                style = MaterialTheme.typography.labelMedium,
+                color = tokens.inkSecondary
+            )
+            FlowRow(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                PortfolioStrategy.entries.forEach { strategy ->
+                    val label = when (strategy) {
+                        PortfolioStrategy.CONSERVATIVE -> stringResource(R.string.portfolio_conservative)
+                        PortfolioStrategy.BALANCED -> stringResource(R.string.portfolio_balanced)
+                        PortfolioStrategy.AGGRESSIVE -> stringResource(R.string.portfolio_aggressive)
+                    }
+                    TagChip(
+                        label = label,
+                        tone = Tone.BRAND,
+                        selected = strategy == currentStrategy,
+                        onClick = { if (strategy != currentStrategy) onSetStrategy(strategy) }
+                    )
+                }
             }
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                Button(
+                LedgeButton(
+                    text = stringResource(R.string.btn_deposit),
                     onClick = onDeposit,
+                    variant = LedgeButtonVariant.PRIMARY,
+                    size = LedgeButtonSize.SMALL,
                     enabled = canDeposit,
-                    modifier = Modifier.weight(1f),
-                    shape = MaishaRadius.buttonShape,
-                    colors = ButtonDefaults.buttonColors(containerColor = TealPrimary)
-                ) {
-                    Text(stringResource(R.string.btn_deposit))
-                }
-                OutlinedButton(
+                    modifier = Modifier.weight(1f)
+                )
+                LedgeButton(
+                    text = stringResource(R.string.btn_withdraw),
                     onClick = onWithdraw,
+                    variant = LedgeButtonVariant.SECONDARY,
+                    size = LedgeButtonSize.SMALL,
                     enabled = canWithdraw,
-                    modifier = Modifier.weight(1f),
-                    shape = MaishaRadius.buttonShape
-                ) {
-                    Text(stringResource(R.string.btn_withdraw))
-                }
-            }
-            Text(
-                text = stringResource(R.string.section_portfolio_strategy),
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(6.dp)
-            ) {
-                com.maisha.game.data.model.PortfolioStrategy.entries.forEach { strategy ->
-                    val selected = strategy == currentStrategy
-                    FilterChip(
-                        selected = selected,
-                        onClick = { if (!selected) onSetStrategy(strategy) },
-                        label = {
-                            Text(
-                                when (strategy) {
-                                    com.maisha.game.data.model.PortfolioStrategy.CONSERVATIVE ->
-                                        stringResource(R.string.portfolio_conservative)
-                                    com.maisha.game.data.model.PortfolioStrategy.BALANCED ->
-                                        stringResource(R.string.portfolio_balanced)
-                                    com.maisha.game.data.model.PortfolioStrategy.AGGRESSIVE ->
-                                        stringResource(R.string.portfolio_aggressive)
-                                },
-                                style = MaterialTheme.typography.labelSmall
-                            )
-                        }
-                    )
-                }
+                    modifier = Modifier.weight(1f)
+                )
             }
         }
     }
@@ -1707,25 +1547,24 @@ private fun PortfolioTransferDialog(
     onDismiss: () -> Unit,
     onConfirm: (Int) -> Unit
 ) {
+    val tokens = MaishaKitTheme.tokens
     if (maxAmount <= 0) {
         LaunchedEffect(Unit) { onDismiss() }
         return
     }
-    var sliderValue by remember(maxAmount) {
-        mutableFloatStateOf(maxAmount / 2f)
-    }
+    var sliderValue by remember(maxAmount) { mutableFloatStateOf(maxAmount / 2f) }
     val amount = sliderValue.toInt().coerceIn(1, maxAmount)
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(title) },
+        title = { Text(title, color = tokens.inkPrimary) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(
                     text = formatMoney(amount, countryCode),
                     style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.Bold,
-                    color = GoldAccent
+                    color = tokens.warm.accent
                 )
                 Slider(
                     value = sliderValue,
@@ -1738,7 +1577,7 @@ private fun PortfolioTransferDialog(
                         formatMoney(maxAmount, countryCode)
                     ),
                     style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    color = tokens.inkSecondary
                 )
             }
         },
@@ -1765,6 +1604,7 @@ private fun WillEditorDialog(
     onSave: (Map<String, Int>) -> Unit,
     onClear: () -> Unit
 ) {
+    val tokens = MaishaKitTheme.tokens
     val shares = remember(beneficiaries, initialWill) {
         mutableStateMapOf<String, Int>().apply {
             beneficiaries.forEach { person ->
@@ -1772,7 +1612,7 @@ private fun WillEditorDialog(
             }
             if (initialWill == null && beneficiaries.isNotEmpty()) {
                 val even = 100 / beneficiaries.size
-                var remainder = 100 - even * beneficiaries.size
+                val remainder = 100 - even * beneficiaries.size
                 beneficiaries.forEachIndexed { index, person ->
                     put(person.id, even + if (index == 0) remainder else 0)
                 }
@@ -1798,7 +1638,7 @@ private fun WillEditorDialog(
                 Text(
                     text = stringResource(R.string.dialog_will_body),
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    color = tokens.inkSecondary
                 )
                 beneficiaries.forEach { person ->
                     val share = shares[person.id] ?: 0
@@ -1813,37 +1653,31 @@ private fun WillEditorDialog(
                                 style = MaterialTheme.typography.titleSmall,
                                 fontWeight = FontWeight.SemiBold,
                                 maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
+                                overflow = TextOverflow.Ellipsis,
+                                color = tokens.inkPrimary
                             )
                             Text(
                                 text = willRelationLabel(person),
                                 style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                color = tokens.inkTertiary
                             )
                         }
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             TextButton(
-                                onClick = {
-                                    shares[person.id] = (share - 5).coerceAtLeast(0)
-                                },
+                                onClick = { shares[person.id] = (share - 5).coerceAtLeast(0) },
                                 enabled = share > 0
-                            ) {
-                                Text("−")
-                            }
+                            ) { Text("−") }
                             Text(
                                 text = stringResource(R.string.format_will_percent, share),
                                 style = MaterialTheme.typography.titleSmall,
                                 fontWeight = FontWeight.Bold,
+                                color = tokens.inkPrimary,
                                 modifier = Modifier.padding(horizontal = 4.dp)
                             )
                             TextButton(
-                                onClick = {
-                                    shares[person.id] = (share + 5).coerceAtMost(100)
-                                },
+                                onClick = { shares[person.id] = (share + 5).coerceAtMost(100) },
                                 enabled = share < 100
-                            ) {
-                                Text("+")
-                            }
+                            ) { Text("+") }
                         }
                     }
                 }
@@ -1851,29 +1685,18 @@ private fun WillEditorDialog(
                     text = stringResource(R.string.format_will_total, total),
                     style = MaterialTheme.typography.labelLarge,
                     fontWeight = FontWeight.SemiBold,
-                    color = if (canSave) SuccessGreen else CoralNegative
+                    color = if (canSave) tokens.positive.accent else tokens.danger.accent
                 )
                 if (hasExcludedAdultHeir) {
-                    Surface(
-                        shape = RoundedCornerShape(10.dp),
-                        color = AmberWarning.copy(alpha = 0.14f),
-                        border = BorderStroke(1.dp, AmberWarning.copy(alpha = 0.45f))
-                    ) {
-                        Text(
-                            text = stringResource(R.string.will_disinherit_warning),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = AmberWarning,
-                            modifier = Modifier.padding(10.dp)
-                        )
-                    }
+                    InlineBanner(
+                        message = stringResource(R.string.will_disinherit_warning),
+                        severity = BannerSeverity.WARNING
+                    )
                 }
             }
         },
         confirmButton = {
-            TextButton(
-                onClick = { onSave(shares.toMap()) },
-                enabled = canSave
-            ) {
+            TextButton(onClick = { onSave(shares.toMap()) }, enabled = canSave) {
                 Text(stringResource(R.string.btn_save_will))
             }
         },
@@ -1904,6 +1727,7 @@ private fun willRelationLabel(person: Person): String = when (person.relation) {
     else -> person.relation.name
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun OwnedAssetCard(
     asset: Asset,
@@ -1912,400 +1736,260 @@ private fun OwnedAssetCard(
     repairCost: Int,
     renovationCost: Int,
     yearlyYield: Int,
-    onLifestyleAction: (com.maisha.game.domain.LeisureActivity) -> Unit = {},
+    onInspect: () -> Unit,
+    onLifestyleAction: (LeisureActivity) -> Unit = {},
     onSell: () -> Unit,
     onRepair: () -> Unit,
     onRenovate: () -> Unit,
     onRentOut: () -> Unit,
     onEvict: () -> Unit
 ) {
+    val tokens = MaishaKitTheme.tokens
     val isHeirloom = asset.isHeirloom
     val generationsHeld = (currentGeneration - asset.generationAcquired).coerceAtLeast(0)
-    val cardModifier = if (isHeirloom) {
-        Modifier
-            .fillMaxWidth()
-            .shadow(8.dp, MaishaRadius.cardShape, spotColor = GoldAccent.copy(alpha = 0.45f))
-            .border(1.5.dp, GoldAccent.copy(alpha = 0.85f), MaishaRadius.cardShape)
-    } else {
-        Modifier.fillMaxWidth()
-    }
+    val delta = asset.currentValue - asset.purchasePrice
+    val percent = if (asset.purchasePrice > 0) ((delta.toDouble() / asset.purchasePrice) * 100).toInt() else 0
+    val equity = (asset.currentValue - asset.mortgageBalance).coerceAtLeast(0)
 
-    Card(
-        modifier = cardModifier,
-        shape = MaishaRadius.cardShape,
-        colors = CardDefaults.cardColors(
-            containerColor = if (isHeirloom) {
-                GoldAccent.copy(alpha = 0.10f)
-            } else {
-                MaterialTheme.colorScheme.surfaceVariant
-            }
-        )
+    LedgeCard(
+        modifier = Modifier
+            .fillMaxWidth()
+            .then(
+                if (isHeirloom) {
+                    Modifier.shadow(8.dp, RoundedCornerShape(16.dp), spotColor = tokens.warm.accent.copy(alpha = 0.35f))
+                } else Modifier
+            ),
+        variant = if (isHeirloom) LedgeCardVariant.TINTED else LedgeCardVariant.RAISED,
+        tone = if (isHeirloom) Tone.WARM else Tone.NEUTRAL,
+        onClick = onInspect,
+        contentDescription = asset.name
     ) {
-        Column {
+        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             AssetHeroImage(
                 ref = IllustrationCatalog.getIllustrationForOwnedAsset(asset),
-                height = if (isHeirloom) 120.dp else 132.dp,
+                height = if (isHeirloom) 116.dp else 128.dp,
                 contentDescription = asset.name,
-                cornerRadius = 12.dp
+                cornerRadius = 10.dp
             )
-            Column(modifier = Modifier.padding(12.dp)) {
+
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Column(
-                    modifier = Modifier.weight(1f),
-                    verticalArrangement = Arrangement.spacedBy(2.dp)
-                ) {
+                Column(modifier = Modifier.weight(1f)) {
                     Text(
                         text = asset.name,
                         style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.SemiBold,
+                        fontWeight = FontWeight.Bold,
+                        color = tokens.inkPrimary,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
                     if (isHeirloom) {
                         HeirloomBadge()
-                        if (generationsHeld > 0) {
-                            Text(
-                                text = stringResource(
-                                    R.string.format_heirloom_generations,
-                                    generationsHeld
-                                ),
-                                style = MaterialTheme.typography.labelSmall,
-                                color = GoldAccent
-                            )
-                        } else {
-                            Text(
-                                text = stringResource(R.string.label_heirloom_new),
-                                style = MaterialTheme.typography.labelSmall,
-                                color = GoldAccent
-                            )
-                        }
+                        Text(
+                            text = if (generationsHeld > 0) {
+                                stringResource(R.string.format_heirloom_generations, generationsHeld)
+                            } else {
+                                stringResource(R.string.label_heirloom_new)
+                            },
+                            style = MaterialTheme.typography.labelSmall,
+                            color = tokens.warm.accent
+                        )
                     } else {
                         Text(
                             text = asset.type.name.lowercase().replaceFirstChar { it.uppercase() },
                             style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                            color = tokens.inkTertiary
                         )
                     }
                 }
                 Text(
                     text = formatMoney(asset.currentValue, countryCode),
                     style = MaterialTheme.typography.labelLarge,
-                    fontWeight = FontWeight.SemiBold,
-                    color = GoldAccent,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
+                    fontWeight = FontWeight.Bold,
+                    color = tokens.warm.accent
                 )
-                when {
-                    asset.currentValue > asset.purchasePrice -> {
-                        Icon(
-                            imageVector = Icons.Filled.KeyboardArrowUp,
-                            contentDescription = stringResource(R.string.content_desc_asset_value_up),
-                            tint = SuccessGreen,
-                            modifier = Modifier.size(20.dp)
-                        )
-                    }
-                    asset.currentValue < asset.purchasePrice -> {
-                        Icon(
-                            imageVector = Icons.Filled.KeyboardArrowDown,
-                            contentDescription = stringResource(R.string.content_desc_asset_value_down),
-                            tint = CoralNegative,
-                            modifier = Modifier.size(20.dp)
-                        )
-                    }
+                if (delta > 0) {
+                    Icon(
+                        imageVector = Icons.Filled.KeyboardArrowUp,
+                        contentDescription = stringResource(R.string.content_desc_asset_value_up),
+                        tint = tokens.positive.accent,
+                        modifier = Modifier.size(18.dp)
+                    )
+                } else if (delta < 0) {
+                    Icon(
+                        imageVector = Icons.Filled.KeyboardArrowDown,
+                        contentDescription = stringResource(R.string.content_desc_asset_value_down),
+                        tint = tokens.danger.accent,
+                        modifier = Modifier.size(18.dp)
+                    )
                 }
             }
 
-            val delta = asset.currentValue - asset.purchasePrice
-            val percent = if (asset.purchasePrice > 0) ((delta.toDouble() / asset.purchasePrice) * 100).toInt() else 0
-            val equity = (asset.currentValue - asset.mortgageBalance).coerceAtLeast(0)
-
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(top = 4.dp),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
+            FlowRow(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp)
             ) {
                 if (asset.mortgageBalance > 0) {
-                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Box(
-                            modifier = Modifier
-                                .clip(RoundedCornerShape(6.dp))
-                                .background(SuccessGreen.copy(alpha = 0.12f))
-                                .border(1.dp, SuccessGreen.copy(alpha = 0.35f), RoundedCornerShape(6.dp))
-                                .padding(horizontal = 6.dp, vertical = 2.dp)
-                        ) {
-                            Text(
-                                text = stringResource(R.string.format_asset_equity, formatMoney(equity, countryCode)),
-                                style = MaterialTheme.typography.labelSmall,
-                                fontWeight = FontWeight.Bold,
-                                color = SuccessGreen,
-                                fontSize = 11.sp
-                            )
-                        }
-                        Box(
-                            modifier = Modifier
-                                .clip(RoundedCornerShape(6.dp))
-                                .background(SurfaceMuted)
-                                .border(1.dp, Hairline, RoundedCornerShape(6.dp))
-                                .padding(horizontal = 6.dp, vertical = 2.dp)
-                        ) {
-                            Text(
-                                text = stringResource(R.string.format_asset_mortgage, formatMoney(asset.mortgageBalance, countryCode)),
-                                style = MaterialTheme.typography.labelSmall,
-                                fontWeight = FontWeight.Bold,
-                                color = InkSecondary,
-                                fontSize = 11.sp
-                            )
-                        }
-                    }
-                } else {
-                    Spacer(modifier = Modifier.width(1.dp))
+                    StatusPill(
+                        label = stringResource(R.string.format_asset_equity, formatMoney(equity, countryCode)),
+                        tone = Tone.POSITIVE
+                    )
+                    StatusPill(
+                        label = stringResource(R.string.format_asset_mortgage, formatMoney(asset.mortgageBalance, countryCode)),
+                        tone = Tone.WARNING
+                    )
+                } else if (asset.type == AssetType.HOUSE && !isHeirloom) {
+                    StatusPill(
+                        label = stringResource(R.string.my_place_mortgage_paid_badge),
+                        tone = Tone.POSITIVE
+                    )
                 }
-
                 if (delta != 0) {
                     val isGain = delta > 0
-                    val pillBg = if (isGain) SuccessGreen.copy(alpha = 0.12f) else CoralNegative.copy(alpha = 0.12f)
-                    val pillFg = if (isGain) SuccessGreen else CoralNegative
                     val pillText = if (isGain) {
                         stringResource(R.string.format_appreciated, percent, formatMoney(delta, countryCode))
                     } else {
                         stringResource(R.string.format_depreciated, percent, formatMoney(-delta, countryCode))
                     }
-                    Box(
-                        modifier = Modifier
-                            .clip(RoundedCornerShape(6.dp))
-                            .background(pillBg)
-                            .padding(horizontal = 6.dp, vertical = 2.dp)
-                    ) {
-                        Text(
-                            text = pillText,
-                            style = MaterialTheme.typography.labelSmall,
-                            fontWeight = FontWeight.Bold,
-                            color = pillFg,
-                            fontSize = 10.sp
-                        )
-                    }
+                    StatusPill(
+                        label = pillText,
+                        tone = if (isGain) Tone.POSITIVE else Tone.DANGER
+                    )
                 }
             }
 
             if (asset.mortgageBalance > 0 && asset.currentValue > 0) {
                 val equityFraction = (equity.toFloat() / asset.currentValue).coerceIn(0f, 1f)
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(top = 6.dp),
-                    verticalArrangement = Arrangement.spacedBy(2.dp)
-                ) {
+                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
+                        horizontalArrangement = Arrangement.SpaceBetween
                     ) {
                         Text(
-                            text = "Home Equity",
+                            text = stringResource(R.string.asset_home_equity_label),
                             style = MaterialTheme.typography.labelSmall,
-                            fontWeight = FontWeight.SemiBold,
-                            color = InkSecondary,
-                            fontSize = 10.sp
+                            color = tokens.inkSecondary
                         )
                         Text(
-                            text = "${(equityFraction * 100).toInt()}% Owned",
+                            text = stringResource(R.string.asset_equity_percent_owned_fmt, (equityFraction * 100).toInt()),
                             style = MaterialTheme.typography.labelSmall,
                             fontWeight = FontWeight.Bold,
-                            color = SuccessGreen,
-                            fontSize = 10.sp
+                            color = tokens.positive.accent
                         )
                     }
                     Box(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height(4.dp)
-                            .clip(RoundedCornerShape(2.dp))
-                            .background(Color(0xFFCBD5E1))
+                            .height(5.dp)
+                            .clip(RoundedCornerShape(3.dp))
+                            .background(tokens.surfaceSunken)
                     ) {
                         Box(
                             modifier = Modifier
-                                .fillMaxWidth(fraction = equityFraction)
-                                .height(4.dp)
-                                .clip(RoundedCornerShape(2.dp))
-                                .background(SuccessGreen)
+                                .fillMaxWidth(equityFraction)
+                                .height(5.dp)
+                                .clip(RoundedCornerShape(3.dp))
+                                .background(tokens.positive.accent)
                         )
                     }
                 }
             }
-
-            Spacer(modifier = Modifier.height(8.dp))
 
             if (!isHeirloom) {
                 StatBar(
                     type = StatType.CONDITION,
                     value = asset.condition,
                     label = stringResource(R.string.stat_condition),
-                    barColorOverride = conditionBarColor(asset.condition)
+                    barColorOverride = when {
+                        asset.condition >= 70 -> tokens.positive.accent
+                        asset.condition >= 40 -> tokens.warning.accent
+                        else -> tokens.danger.accent
+                    }
                 )
-
                 Text(
-                    text = stringResource(
-                        R.string.format_upkeep_monthly,
-                        formatMoney(asset.monthlyUpkeep, countryCode)
-                    ),
+                    text = stringResource(R.string.format_upkeep_monthly, formatMoney(asset.monthlyUpkeep, countryCode)),
                     style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(top = 4.dp)
+                    color = tokens.inkTertiary
                 )
-
-                Spacer(modifier = Modifier.height(8.dp))
 
                 if (asset.condition < FinanceEngine.REPAIR_UI_THRESHOLD) {
-                    Button(
+                    LedgeButton(
+                        text = stringResource(R.string.btn_repair_with_cost, formatMoney(repairCost, countryCode)),
                         onClick = onRepair,
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = MaishaRadius.buttonShape,
-                        colors = ButtonDefaults.buttonColors(containerColor = TealPrimary)
-                    ) {
-                        Text(
-                            text = stringResource(
-                                R.string.btn_repair_with_cost,
-                                formatMoney(repairCost, countryCode)
-                            )
-                        )
-                    }
-                    Spacer(modifier = Modifier.height(8.dp))
+                        variant = LedgeButtonVariant.PRIMARY,
+                        size = LedgeButtonSize.SMALL,
+                        fillMaxWidth = true
+                    )
                 }
-
-                if (asset.type == AssetType.HOUSE &&
-                    !asset.isHeirloom &&
-                    asset.condition >= FinanceEngine.RENOVATE_MIN_CONDITION &&
-                    asset.renovationLevel < 3
-                ) {
-                    OutlinedButton(
+                if (asset.type == AssetType.HOUSE && asset.condition >= FinanceEngine.RENOVATE_MIN_CONDITION && asset.renovationLevel < 3) {
+                    LedgeButton(
+                        text = stringResource(R.string.btn_renovate_with_cost, formatMoney(renovationCost, countryCode)),
                         onClick = onRenovate,
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = MaishaRadius.buttonShape
-                    ) {
-                        Text(
-                            text = stringResource(
-                                R.string.btn_renovate_with_cost,
-                                formatMoney(renovationCost, countryCode)
-                            )
-                        )
-                    }
-                    Spacer(modifier = Modifier.height(8.dp))
+                        variant = LedgeButtonVariant.SECONDARY,
+                        size = LedgeButtonSize.SMALL,
+                        fillMaxWidth = true
+                    )
                 }
-
-                if (asset.type == AssetType.HOUSE && !asset.isHeirloom) {
+                if (asset.type == AssetType.HOUSE) {
                     if (asset.isRentedOut) {
-                        Text(
-                            text = stringResource(
-                                R.string.format_yearly_yield,
-                                formatMoney(yearlyYield, countryCode)
-                            ),
-                            style = MaterialTheme.typography.labelMedium,
-                            color = SuccessGreen,
-                            fontWeight = FontWeight.SemiBold,
-                            modifier = Modifier.padding(bottom = 4.dp)
+                        StatusPill(
+                            label = stringResource(R.string.format_yearly_yield, formatMoney(yearlyYield, countryCode)),
+                            tone = Tone.POSITIVE
                         )
-                        StatBar(
-                            type = StatType.HAPPINESS,
-                            value = asset.tenantHappiness ?: 0,
-                            label = stringResource(R.string.label_tenant_happiness),
-                            showIcon = false
-                        )
-                        Spacer(modifier = Modifier.height(8.dp))
-                        OutlinedButton(
+                        LedgeButton(
+                            text = stringResource(R.string.btn_evict_tenant),
                             onClick = onEvict,
-                            modifier = Modifier.fillMaxWidth(),
-                            shape = MaishaRadius.buttonShape
-                        ) {
-                            Text(stringResource(R.string.btn_evict_tenant))
-                        }
-                        Spacer(modifier = Modifier.height(8.dp))
+                            variant = LedgeButtonVariant.SECONDARY,
+                            size = LedgeButtonSize.SMALL,
+                            fillMaxWidth = true
+                        )
                     } else {
-                        Button(
+                        LedgeButton(
+                            text = stringResource(R.string.btn_rent_out),
                             onClick = onRentOut,
-                            modifier = Modifier.fillMaxWidth(),
-                            shape = MaishaRadius.buttonShape,
-                            colors = ButtonDefaults.buttonColors(containerColor = TealPrimary)
-                        ) {
-                            Text(stringResource(R.string.btn_rent_out))
-                        }
-                        Spacer(modifier = Modifier.height(8.dp))
+                            variant = LedgeButtonVariant.PRIMARY,
+                            size = LedgeButtonSize.SMALL,
+                            fillMaxWidth = true
+                        )
                     }
                 }
-
                 if (asset.type == AssetType.BOAT) {
-                    Button(
-                        onClick = { onLifestyleAction(com.maisha.game.domain.LeisureActivity.YACHT_DAY) },
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = MaishaRadius.buttonShape,
-                        colors = ButtonDefaults.buttonColors(containerColor = GoldAccent)
-                    ) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(6.dp)
-                        ) {
-                            Icon(
-                                imageVector = AppIcons.Travel,
-                                contentDescription = null,
-                                tint = Color(0xFF1A1200),
-                                modifier = Modifier.size(16.dp)
-                            )
-                            Text(
-                                text = stringResource(R.string.btn_yacht_day),
-                                color = Color(0xFF1A1200),
-                                fontWeight = FontWeight.Bold
-                            )
-                        }
-                    }
-                    Spacer(modifier = Modifier.height(8.dp))
+                    LedgeButton(
+                        text = stringResource(R.string.btn_yacht_day),
+                        onClick = { onLifestyleAction(LeisureActivity.YACHT_DAY) },
+                        variant = LedgeButtonVariant.PRIMARY,
+                        size = LedgeButtonSize.SMALL,
+                        leadingIcon = AppIcons.Travel,
+                        fillMaxWidth = true
+                    )
                 }
-
                 if (asset.type == AssetType.PRIVATE_JET) {
-                    Button(
-                        onClick = { onLifestyleAction(com.maisha.game.domain.LeisureActivity.PRIVATE_JET_TRIP) },
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = MaishaRadius.buttonShape,
-                        colors = ButtonDefaults.buttonColors(containerColor = TealPrimary)
-                    ) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(6.dp)
-                        ) {
-                            Icon(
-                                imageVector = AppIcons.Travel,
-                                contentDescription = null,
-                                tint = Color.White,
-                                modifier = Modifier.size(16.dp)
-                            )
-                            Text(
-                                text = stringResource(R.string.btn_private_jet_trip),
-                                color = Color.White,
-                                fontWeight = FontWeight.Bold
-                            )
-                        }
-                    }
-                    Spacer(modifier = Modifier.height(8.dp))
+                    LedgeButton(
+                        text = stringResource(R.string.btn_private_jet_trip),
+                        onClick = { onLifestyleAction(LeisureActivity.PRIVATE_JET_TRIP) },
+                        variant = LedgeButtonVariant.PRIMARY,
+                        size = LedgeButtonSize.SMALL,
+                        leadingIcon = AppIcons.Travel,
+                        fillMaxWidth = true
+                    )
                 }
-
-                OutlinedButton(
+                LedgeButton(
+                    text = stringResource(R.string.btn_sell),
                     onClick = onSell,
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = MaishaRadius.buttonShape
-                ) {
-                    Text(stringResource(R.string.btn_sell))
-                }
+                    variant = LedgeButtonVariant.DANGER,
+                    size = LedgeButtonSize.SMALL,
+                    fillMaxWidth = true
+                )
             } else {
                 Text(
                     text = stringResource(R.string.heirloom_no_upkeep),
                     style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    color = tokens.inkSecondary
                 )
-            }
             }
         }
     }
@@ -2313,129 +1997,11 @@ private fun OwnedAssetCard(
 
 @Composable
 private fun HeirloomBadge() {
-    Text(
-        text = stringResource(R.string.label_heirloom),
-        style = MaterialTheme.typography.labelSmall,
-        fontWeight = FontWeight.Bold,
-        color = Color(0xFF1A1200),
-        modifier = Modifier
-            .background(GoldAccent.copy(alpha = 0.35f), RoundedCornerShape(6.dp))
-            .border(1.dp, GoldAccent, RoundedCornerShape(6.dp))
-            .padding(horizontal = 8.dp, vertical = 2.dp)
+    StatusPill(
+        label = stringResource(R.string.label_heirloom),
+        tone = Tone.WARM,
+        leadingIcon = AppIcons.forAssetCategory(AssetCategoryIcon.HEIRLOOMS)
     )
-}
-
-private fun conditionBarColor(condition: Int): androidx.compose.ui.graphics.Color = when {
-    condition >= 70 -> SuccessGreen
-    condition >= 40 -> GoldAccent
-    else -> CoralNegative
-}
-
-@Composable
-private fun ShopAssetCard(
-    item: CatalogAsset,
-    countryCode: String,
-    canAfford: Boolean,
-    prestigeBadge: String? = null,
-    onBuy: () -> Unit
-) {
-    Card(
-        modifier = Modifier
-            .fillMaxWidth()
-            .alpha(if (canAfford) 1f else 0.65f),
-        shape = MaishaRadius.cardShape,
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surface
-        )
-    ) {
-        Column {
-            AssetHeroImage(
-                ref = IllustrationCatalog.getIllustrationForCatalogAsset(item.id),
-                height = 140.dp,
-                contentDescription = item.name,
-                cornerRadius = 12.dp
-            )
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(12.dp),
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = item.name,
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.SemiBold,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-                Text(
-                    text = stringResource(
-                        R.string.format_asset_price_upkeep,
-                        formatMoney(item.purchasePrice, countryCode),
-                        formatMoney(item.monthlyUpkeep, countryCode)
-                    ),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-                if (prestigeBadge != null) {
-                    Surface(
-                        shape = RoundedCornerShape(4.dp),
-                        color = LifeGreen.copy(alpha = 0.15f),
-                        modifier = Modifier.padding(top = 2.dp)
-                    ) {
-                        Text(
-                            text = prestigeBadge,
-                            style = MaterialTheme.typography.labelSmall,
-                            color = LifeGreen,
-                            fontWeight = FontWeight.SemiBold,
-                            modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
-                        )
-                    }
-                }
-                if (!canAfford) {
-                    Row(
-                        horizontalArrangement = Arrangement.spacedBy(4.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Icon(
-                            Icons.Filled.Lock,
-                            contentDescription = stringResource(R.string.content_desc_locked),
-                            modifier = Modifier.size(12.dp),
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                        Text(
-                            text = stringResource(R.string.label_insufficient_funds),
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                }
-            }
-            Button(
-                onClick = onBuy,
-                enabled = canAfford,
-                modifier = Modifier.heightIn(min = 48.dp),
-                shape = MaishaRadius.buttonShape,
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = TealPrimary,
-                    disabledContainerColor = MaterialTheme.colorScheme.surfaceVariant
-                )
-            ) {
-                Text(
-                    if (canAfford) {
-                        stringResource(R.string.btn_buy)
-                    } else {
-                        stringResource(R.string.btn_locked)
-                    }
-                )
-            }
-            }
-        }
-    }
 }
 
 @Composable
@@ -2453,12 +2019,13 @@ private fun FinanceSummaryCard(
     onOpenJuniorTrust: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
+    val tokens = MaishaKitTheme.tokens
     val creditTier = CreditRatingTier.forScore(character.finance.creditScore)
-    val creditColor = when (creditTier) {
-        CreditRatingTier.EXCELLENT -> SuccessGreen
-        CreditRatingTier.GOOD -> LifeGreen
-        CreditRatingTier.FAIR -> GoldAccent
-        CreditRatingTier.POOR -> CoralNegative
+    val creditTone = when (creditTier) {
+        CreditRatingTier.EXCELLENT -> Tone.POSITIVE
+        CreditRatingTier.GOOD -> Tone.INFO
+        CreditRatingTier.FAIR -> Tone.WARNING
+        CreditRatingTier.POOR -> Tone.DANGER
     }
     val climateName = when (character.economicState.climate) {
         EconomicClimate.BOOM -> stringResource(R.string.climate_boom)
@@ -2466,78 +2033,53 @@ private fun FinanceSummaryCard(
         EconomicClimate.INFLATION_SURGE -> stringResource(R.string.climate_inflation)
         EconomicClimate.RECESSION -> stringResource(R.string.climate_recession)
     }
-    val climateColor = when (character.economicState.climate) {
-        EconomicClimate.BOOM -> SuccessGreen
-        EconomicClimate.STEADY -> TealPrimary
-        EconomicClimate.INFLATION_SURGE -> GoldAccent
-        EconomicClimate.RECESSION -> CoralNegative
+    val climateTone = when (character.economicState.climate) {
+        EconomicClimate.BOOM -> Tone.POSITIVE
+        EconomicClimate.STEADY -> Tone.INFO
+        EconomicClimate.INFLATION_SURGE -> Tone.WARNING
+        EconomicClimate.RECESSION -> Tone.DANGER
     }
-    Card(
+    val tierStr = when (creditTier) {
+        CreditRatingTier.EXCELLENT -> stringResource(R.string.credit_tier_excellent)
+        CreditRatingTier.GOOD -> stringResource(R.string.credit_tier_good)
+        CreditRatingTier.FAIR -> stringResource(R.string.credit_tier_fair)
+        CreditRatingTier.POOR -> stringResource(R.string.credit_tier_poor)
+    }
+
+    LedgeCard(
         modifier = modifier.fillMaxWidth(),
-        shape = MaishaRadius.cardShape,
-        colors = CardDefaults.cardColors(containerColor = com.maisha.game.ui.theme.CardMintBg),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
-        border = androidx.compose.foundation.BorderStroke(1.dp, com.maisha.game.ui.theme.CardMintBorder)
+        variant = LedgeCardVariant.TINTED,
+        tone = Tone.POSITIVE
     ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            // Top Row: Net Worth + Economic Climate Chip
+        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Column {
+                Column(modifier = Modifier.weight(1f)) {
                     Text(
                         text = stringResource(R.string.finance_net_worth).uppercase(),
                         style = MaterialTheme.typography.labelSmall,
                         fontWeight = FontWeight.Bold,
-                        color = InkTertiary,
-                        letterSpacing = 1.sp
+                        color = tokens.inkSecondary,
+                        letterSpacing = 0.8.sp
                     )
                     Text(
                         text = formatMoney(netWorth, character.countryCode),
                         style = MaterialTheme.typography.headlineMedium,
                         fontWeight = FontWeight.ExtraBold,
-                        color = com.maisha.game.ui.theme.InkPrimary
+                        color = tokens.inkPrimary
                     )
                 }
-                Surface(
-                    shape = RoundedCornerShape(16.dp),
-                    color = climateColor.copy(alpha = 0.12f),
-                    border = androidx.compose.foundation.BorderStroke(1.dp, climateColor.copy(alpha = 0.35f))
-                ) {
-                    Row(
-                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(4.dp)
-                    ) {
-                        Box(
-                            modifier = Modifier
-                                .size(6.dp)
-                                .clip(RoundedCornerShape(3.dp))
-                                .background(climateColor)
-                        )
-                        Text(
-                            text = climateName,
-                            style = MaterialTheme.typography.labelSmall,
-                            fontWeight = FontWeight.Bold,
-                            color = climateColor
-                        )
-                    }
-                }
+                StatusPill(label = climateName, tone = climateTone)
             }
 
-            // Middle Row: Liquid Cash & Net Cash Flow
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(10.dp))
-                    .background(CreamBg.copy(alpha = 0.7f))
+                    .background(tokens.surface)
                     .padding(horizontal = 12.dp, vertical = 10.dp),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
@@ -2546,23 +2088,23 @@ private fun FinanceSummaryCard(
                     Text(
                         text = stringResource(R.string.finance_liquid_cash),
                         style = MaterialTheme.typography.labelSmall,
-                        color = InkTertiary
+                        color = tokens.inkTertiary
                     )
                     Text(
                         text = formatMoney(character.stats.money, character.countryCode),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
-                        color = com.maisha.game.ui.theme.InkPrimary
+                        color = tokens.inkPrimary
                     )
                 }
                 Column(horizontalAlignment = Alignment.End) {
                     Text(
                         text = stringResource(R.string.finance_net_cash_flow),
                         style = MaterialTheme.typography.labelSmall,
-                        color = InkTertiary
+                        color = tokens.inkTertiary
                     )
                     val isPositive = cashFlow.netCashFlow >= 0
-                    val flowColor = if (isPositive) LifeGreen else CoralNegative
+                    val flowColor = if (isPositive) tokens.positive.accent else tokens.danger.accent
                     val formattedFlow = if (isPositive) {
                         stringResource(R.string.finance_cash_flow_positive, formatMoney(cashFlow.netCashFlow, character.countryCode))
                     } else {
@@ -2577,8 +2119,7 @@ private fun FinanceSummaryCard(
                 }
             }
 
-            // Credit Score Row
-            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            if (character.age >= 16) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
@@ -2592,95 +2133,63 @@ private fun FinanceSummaryCard(
                             text = stringResource(R.string.credit_score_title),
                             style = MaterialTheme.typography.labelMedium,
                             fontWeight = FontWeight.SemiBold,
-                            color = com.maisha.game.ui.theme.InkPrimary
+                            color = tokens.inkPrimary
                         )
                         Text(
                             text = "${character.finance.creditScore}",
                             style = MaterialTheme.typography.titleSmall,
                             fontWeight = FontWeight.ExtraBold,
-                            color = creditColor
+                            color = tokens.resolve(creditTone).accent
                         )
                     }
-                    Surface(
-                        shape = RoundedCornerShape(12.dp),
-                        color = creditColor.copy(alpha = 0.12f)
-                    ) {
-                        val tierStr = when (creditTier) {
-                            CreditRatingTier.EXCELLENT -> stringResource(R.string.credit_tier_excellent)
-                            CreditRatingTier.GOOD -> stringResource(R.string.credit_tier_good)
-                            CreditRatingTier.FAIR -> stringResource(R.string.credit_tier_fair)
-                            CreditRatingTier.POOR -> stringResource(R.string.credit_tier_poor)
-                        }
-                        Text(
-                            text = tierStr,
-                            style = MaterialTheme.typography.labelSmall,
-                            fontWeight = FontWeight.Bold,
-                            color = creditColor,
-                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
-                        )
-                    }
+                    StatusPill(label = tierStr, tone = creditTone)
                 }
-                val creditProgress = ((character.finance.creditScore - 300) / 550f).coerceIn(0f, 1f)
-                Box(
+            }
+
+            if (character.finance.juniorTrustBalance > 0 || (character.age < 18 && character.stats.money > 0)) {
+                val trustTitle = stringResource(R.string.junior_trust_title)
+                Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(6.dp)
-                        .clip(RoundedCornerShape(3.dp))
-                        .background(Color.LightGray.copy(alpha = 0.4f))
+                        .heightIn(min = 48.dp)
+                        .clip(RoundedCornerShape(10.dp))
+                        .background(tokens.warm.container)
+                        .border(1.dp, tokens.warm.border, RoundedCornerShape(10.dp))
+                        .clickable(enabled = character.age < 18, onClick = onOpenJuniorTrust)
+                        .semantics {
+                            role = Role.Button
+                            contentDescription = trustTitle
+                        }
+                        .padding(horizontal = 12.dp, vertical = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
                 ) {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth(creditProgress)
-                            .height(6.dp)
-                            .clip(RoundedCornerShape(3.dp))
-                            .background(creditColor)
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Icon(
+                            imageVector = AppIcons.forAssetCategory(AssetCategoryIcon.BANKING_SAVINGS),
+                            contentDescription = null,
+                            tint = tokens.warm.accent,
+                            modifier = Modifier.size(18.dp)
+                        )
+                        Text(
+                            text = trustTitle,
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = FontWeight.Bold,
+                            color = tokens.inkPrimary
+                        )
+                    }
+                    Text(
+                        text = formatMoney(character.finance.juniorTrustBalance, character.countryCode),
+                        style = MaterialTheme.typography.labelLarge,
+                        fontWeight = FontWeight.ExtraBold,
+                        color = tokens.warm.accent
                     )
                 }
             }
 
-            // Junior Trust Balance pill if character has balance or is minor
-            if (character.finance.juniorTrustBalance > 0 || (character.age < 18 && character.stats.money > 0)) {
-                Surface(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clickable(enabled = character.age < 18, onClick = onOpenJuniorTrust),
-                    shape = RoundedCornerShape(8.dp),
-                    color = GoldAccent.copy(alpha = 0.12f),
-                    border = androidx.compose.foundation.BorderStroke(1.dp, GoldAccent.copy(alpha = 0.3f))
-                ) {
-                    Row(
-                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween
-                    ) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(6.dp)
-                        ) {
-                            Icon(
-                                imageVector = Icons.Rounded.Savings,
-                                contentDescription = null,
-                                tint = GoldAccent,
-                                modifier = Modifier.size(16.dp)
-                            )
-                            Text(
-                                text = stringResource(R.string.junior_trust_title),
-                                style = MaterialTheme.typography.labelMedium,
-                                fontWeight = FontWeight.SemiBold,
-                                color = com.maisha.game.ui.theme.InkPrimary
-                            )
-                        }
-                        Text(
-                            text = formatMoney(character.finance.juniorTrustBalance, character.countryCode),
-                            style = MaterialTheme.typography.labelMedium,
-                            fontWeight = FontWeight.Bold,
-                            color = GoldAccent
-                        )
-                    }
-                }
-            }
-
-            // Action Pill Buttons Row
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -2689,48 +2198,52 @@ private fun FinanceSummaryCard(
             ) {
                 FinanceQuickActionButton(
                     label = stringResource(R.string.finance_action_store),
-                    icon = Icons.Rounded.AccountBalance,
-                    color = GoldAccent,
+                    icon = AppIcons.forAssetCategory(AssetCategoryIcon.VAULT_STORE),
+                    tone = Tone.WARM,
                     onClick = onOpenStore
                 )
-                FinanceQuickActionButton(
-                    label = CountryCatalog.financeProfileFor(character.countryCode).primaryInstrument.localName,
-                    icon = Icons.AutoMirrored.Rounded.TrendingUp,
-                    color = TealPrimary,
-                    onClick = onOpenCountryFinance
-                )
-                if (character.isLivingAbroad() || character.countryCode != character.birthCountryCode) {
+                if (character.age >= 16) {
                     FinanceQuickActionButton(
-                        label = stringResource(R.string.finance_action_remittance),
-                        icon = Icons.Rounded.Public,
-                        color = AccentPink,
-                        onClick = onOpenRemittance
+                        label = CountryCatalog.financeProfileFor(character.countryCode).primaryInstrument.localName,
+                        icon = AppIcons.forAssetCategory(AssetCategoryIcon.BANKING_SAVINGS),
+                        tone = Tone.INFO,
+                        onClick = onOpenCountryFinance
+                    )
+                    if (character.isLivingAbroad() || character.countryCode != character.birthCountryCode) {
+                        FinanceQuickActionButton(
+                            label = stringResource(R.string.finance_action_remittance),
+                            icon = AppIcons.forAssetCategory(AssetCategoryIcon.REMITTANCE),
+                            tone = Tone.BRAND,
+                            onClick = onOpenRemittance
+                        )
+                    }
+                    FinanceQuickActionButton(
+                        label = stringResource(R.string.finance_action_ledger),
+                        icon = AppIcons.forAssetCategory(AssetCategoryIcon.MARKETS),
+                        tone = Tone.POSITIVE,
+                        onClick = onOpenLedger
+                    )
+                    FinanceQuickActionButton(
+                        label = stringResource(R.string.finance_action_banking),
+                        icon = AppIcons.forAssetCategory(AssetCategoryIcon.BANKING_SAVINGS),
+                        tone = Tone.INFO,
+                        onClick = onOpenBanking
+                    )
+                    if (character.age >= 18) {
+                        FinanceQuickActionButton(
+                            label = stringResource(R.string.finance_action_debt),
+                            icon = AppIcons.forAssetCategory(AssetCategoryIcon.CREDIT_DEBT),
+                            tone = Tone.DANGER,
+                            onClick = onOpenDebt
+                        )
+                    }
+                    FinanceQuickActionButton(
+                        label = stringResource(R.string.finance_action_invest),
+                        icon = AppIcons.MarketsChart,
+                        tone = Tone.WARM,
+                        onClick = onOpenInvestments
                     )
                 }
-                FinanceQuickActionButton(
-                    label = stringResource(R.string.finance_action_ledger),
-                    icon = Icons.Rounded.Description,
-                    color = TealPrimary,
-                    onClick = onOpenLedger
-                )
-                FinanceQuickActionButton(
-                    label = stringResource(R.string.finance_action_banking),
-                    icon = Icons.Rounded.Savings,
-                    color = LifeGreen,
-                    onClick = onOpenBanking
-                )
-                FinanceQuickActionButton(
-                    label = stringResource(R.string.finance_action_debt),
-                    icon = Icons.Rounded.Home,
-                    color = AccentPink,
-                    onClick = onOpenDebt
-                )
-                FinanceQuickActionButton(
-                    label = stringResource(R.string.finance_action_invest),
-                    icon = Icons.Rounded.Savings,
-                    color = GoldAccent,
-                    onClick = onOpenInvestments
-                )
             }
         }
     }
@@ -2740,622 +2253,13 @@ private fun FinanceSummaryCard(
 private fun FinanceQuickActionButton(
     label: String,
     icon: androidx.compose.ui.graphics.vector.ImageVector,
-    color: Color,
+    tone: Tone,
     onClick: () -> Unit
 ) {
-    Surface(
-        modifier = Modifier.clickable(onClick = onClick),
-        shape = RoundedCornerShape(16.dp),
-        color = color.copy(alpha = 0.08f),
-        border = androidx.compose.foundation.BorderStroke(1.dp, color.copy(alpha = 0.25f))
-    ) {
-        Row(
-            modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(6.dp)
-        ) {
-            Icon(
-                imageVector = icon,
-                contentDescription = null,
-                tint = color,
-                modifier = Modifier.size(15.dp)
-            )
-            Text(
-                text = label,
-                style = MaterialTheme.typography.labelMedium,
-                fontWeight = FontWeight.SemiBold,
-                color = com.maisha.game.ui.theme.InkPrimary
-            )
-        }
-    }
-}
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun CashFlowLedgerSheet(
-    character: Character,
-    cashFlow: AnnualCashFlow,
-    onDismiss: () -> Unit
-) {
-    ModalBottomSheet(
-        onDismissRequest = onDismiss,
-        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-        containerColor = PaperWhite
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(16.dp)
-                .verticalScroll(rememberScrollState()),
-            verticalArrangement = Arrangement.spacedBy(14.dp)
-        ) {
-            Text(
-                text = stringResource(R.string.ledger_title),
-                style = MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.Bold,
-                color = com.maisha.game.ui.theme.InkPrimary
-            )
-            Text(
-                text = stringResource(R.string.ledger_subtitle),
-                style = MaterialTheme.typography.bodySmall,
-                color = InkTertiary
-            )
-
-            val isPositive = cashFlow.netCashFlow >= 0
-            val bannerColor = if (isPositive) LifeGreen else CoralNegative
-            Surface(
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(12.dp),
-                color = bannerColor.copy(alpha = 0.12f),
-                border = androidx.compose.foundation.BorderStroke(1.dp, bannerColor.copy(alpha = 0.35f))
-            ) {
-                Row(
-                    modifier = Modifier.padding(16.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(
-                        text = stringResource(R.string.ledger_net_total),
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold,
-                        color = bannerColor
-                    )
-                    Text(
-                        text = if (isPositive) {
-                            "+${formatMoney(cashFlow.netCashFlow, character.countryCode)} / yr"
-                        } else {
-                            "-${formatMoney(-cashFlow.netCashFlow, character.countryCode)} / yr"
-                        },
-                        style = MaterialTheme.typography.titleLarge,
-                        fontWeight = FontWeight.ExtraBold,
-                        color = bannerColor
-                    )
-                }
-            }
-
-            InsetCardContainer(title = stringResource(R.string.ledger_section_income)) {
-                LedgerItemRow(stringResource(R.string.ledger_salary), formatMoney(cashFlow.salaryIncome, character.countryCode), isIncome = true)
-                if (cashFlow.partTimeIncome > 0) {
-                    InsetDivider()
-                    LedgerItemRow(stringResource(R.string.ledger_part_time), formatMoney(cashFlow.partTimeIncome, character.countryCode), isIncome = true)
-                }
-                if (cashFlow.rentalIncome > 0) {
-                    InsetDivider()
-                    LedgerItemRow(stringResource(R.string.ledger_rental), formatMoney(cashFlow.rentalIncome, character.countryCode), isIncome = true)
-                }
-                if (cashFlow.investmentDividends > 0) {
-                    InsetDivider()
-                    LedgerItemRow(stringResource(R.string.ledger_dividends), formatMoney(cashFlow.investmentDividends, character.countryCode), isIncome = true)
-                }
-                if (cashFlow.pensionIncome > 0) {
-                    InsetDivider()
-                    LedgerItemRow(stringResource(R.string.ledger_pension), formatMoney(cashFlow.pensionIncome, character.countryCode), isIncome = true)
-                }
-                if (cashFlow.businessProfits > 0) {
-                    InsetDivider()
-                    LedgerItemRow(stringResource(R.string.ledger_business), formatMoney(cashFlow.businessProfits, character.countryCode), isIncome = true)
-                }
-                if (cashFlow.socialMediaIncome > 0) {
-                    InsetDivider()
-                    LedgerItemRow(stringResource(R.string.ledger_social_media), formatMoney(cashFlow.socialMediaIncome, character.countryCode), isIncome = true)
-                }
-                InsetDivider()
-                LedgerItemRow(
-                    label = stringResource(R.string.ledger_gross_total),
-                    amount = formatMoney(cashFlow.grossIncome, character.countryCode),
-                    isIncome = true,
-                    isTotal = true
-                )
-            }
-
-            InsetCardContainer(title = stringResource(R.string.ledger_section_deductions)) {
-                LedgerItemRow(stringResource(R.string.ledger_tax), formatMoney(cashFlow.incomeTax, character.countryCode), isIncome = false)
-                InsetDivider()
-                LedgerItemRow(stringResource(R.string.ledger_living), formatMoney(cashFlow.livingCost, character.countryCode), isIncome = false)
-                if (cashFlow.mortgagePayments > 0) {
-                    InsetDivider()
-                    LedgerItemRow(stringResource(R.string.ledger_mortgage), formatMoney(cashFlow.mortgagePayments, character.countryCode), isIncome = false)
-                }
-                if (cashFlow.studentLoanPayment > 0) {
-                    InsetDivider()
-                    LedgerItemRow(stringResource(R.string.ledger_student_loan), formatMoney(cashFlow.studentLoanPayment, character.countryCode), isIncome = false)
-                }
-                if (cashFlow.assetUpkeep > 0) {
-                    InsetDivider()
-                    LedgerItemRow(stringResource(R.string.ledger_upkeep), formatMoney(cashFlow.assetUpkeep, character.countryCode), isIncome = false)
-                }
-                if (cashFlow.childSupport > 0) {
-                    InsetDivider()
-                    LedgerItemRow(stringResource(R.string.ledger_child_support), formatMoney(cashFlow.childSupport, character.countryCode), isIncome = false)
-                }
-                if (cashFlow.petUpkeep > 0) {
-                    InsetDivider()
-                    LedgerItemRow(stringResource(R.string.ledger_pet_upkeep), formatMoney(cashFlow.petUpkeep, character.countryCode), isIncome = false)
-                }
-                InsetDivider()
-                LedgerItemRow(
-                    label = stringResource(R.string.ledger_deductions_total),
-                    amount = formatMoney(cashFlow.totalDeductions, character.countryCode),
-                    isIncome = false,
-                    isTotal = true
-                )
-            }
-
-            Spacer(modifier = Modifier.height(16.dp))
-        }
-    }
-}
-
-@Composable
-private fun LedgerItemRow(
-    label: String,
-    amount: String,
-    isIncome: Boolean,
-    isTotal: Boolean = false
-) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 14.dp, vertical = 10.dp),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Text(
-            text = label,
-            style = if (isTotal) MaterialTheme.typography.titleSmall else MaterialTheme.typography.bodyMedium,
-            fontWeight = if (isTotal) FontWeight.Bold else FontWeight.Normal,
-            color = com.maisha.game.ui.theme.InkPrimary
-        )
-        val color = if (isTotal) {
-            if (isIncome) LifeGreen else CoralNegative
-        } else {
-            if (isIncome) LifeGreen else InkTertiary
-        }
-        val prefix = if (isIncome) "+" else "-"
-        Text(
-            text = "$prefix$amount",
-            style = if (isTotal) MaterialTheme.typography.titleSmall else MaterialTheme.typography.bodyMedium,
-            fontWeight = if (isTotal) FontWeight.Bold else FontWeight.Medium,
-            color = color
-        )
-    }
-}
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun DebtLiabilitiesSheet(
-    character: Character,
-    financeEngine: FinanceEngine = remember { FinanceEngine() },
-    onPayMortgage: (String) -> Unit,
-    onPrepayMortgagePrincipal: (String, Int) -> Unit,
-    onRepayStudentLoan: (Int) -> Unit,
-    onDrawCreditLine: (Int) -> Unit = {},
-    onRepayCreditLine: (Int) -> Unit = {},
-    onDeclareBankruptcy: () -> Unit = {},
-    onDismiss: () -> Unit
-) {
-    val mortgagedHouses = character.assets.filter { it.mortgageBalance > 0 }
-    val hasStudentLoan = character.education.studentLoanBalance > 0
-    val creditLimit = financeEngine.calculateCreditLimit(character)
-    val creditBalance = character.finance.creditLineBalance.coerceAtLeast(0)
-    val availableCredit = (creditLimit - creditBalance).coerceAtLeast(0)
-    val creditApr = financeEngine.creditAprPercent(character.finance.creditScore)
-    val utilizationPct = if (creditLimit > 0) ((creditBalance.toFloat() / creditLimit) * 100f).toInt().coerceIn(0, 100) else 0
-    val canBankrupt = financeEngine.canDeclareBankruptcy(character)
-    var confirmBankruptcy by remember { mutableStateOf(false) }
-
-    if (confirmBankruptcy) {
-        ConfirmActionDialog(
-            title = stringResource(R.string.dialog_bankruptcy_title),
-            description = stringResource(R.string.dialog_bankruptcy_body),
-            confirmLabel = stringResource(R.string.btn_declare_bankruptcy),
-            severity = ConfirmSeverity.WARNING,
-            onConfirm = {
-                confirmBankruptcy = false
-                onDeclareBankruptcy()
-            },
-            onDismiss = { confirmBankruptcy = false }
-        )
-    }
-
-    ModalBottomSheet(
-        onDismissRequest = onDismiss,
-        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-        containerColor = PaperWhite
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(16.dp)
-                .verticalScroll(rememberScrollState()),
-            verticalArrangement = Arrangement.spacedBy(14.dp)
-        ) {
-            Text(
-                text = stringResource(R.string.debt_sheet_title),
-                style = MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.Bold,
-                color = com.maisha.game.ui.theme.InkPrimary
-            )
-            Text(
-                text = stringResource(R.string.debt_sheet_subtitle),
-                style = MaterialTheme.typography.bodySmall,
-                color = InkTertiary
-            )
-
-            character.finance.yearsSinceBankruptcy?.let { yrs ->
-                Surface(
-                    shape = RoundedCornerShape(10.dp),
-                    color = CoralNegative.copy(alpha = 0.10f),
-                    border = androidx.compose.foundation.BorderStroke(1.dp, CoralNegative.copy(alpha = 0.35f)),
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Text(
-                        text = stringResource(R.string.bankruptcy_banner_active, yrs),
-                        style = MaterialTheme.typography.labelMedium,
-                        fontWeight = FontWeight.SemiBold,
-                        color = CoralNegative,
-                        modifier = Modifier.padding(10.dp)
-                    )
-                }
-            }
-
-            if (character.age >= 18) {
-                val utilColor = when {
-                    utilizationPct >= 70 -> CoralNegative
-                    utilizationPct >= 30 -> GoldAccent
-                    else -> SuccessGreen
-                }
-                Card(
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = MaishaRadius.cardShape,
-                    colors = CardDefaults.cardColors(containerColor = com.maisha.game.ui.theme.CardAzureBg),
-                    border = androidx.compose.foundation.BorderStroke(1.dp, com.maisha.game.ui.theme.CardAzureBorder)
-                ) {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(14.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Text(
-                                text = stringResource(R.string.credit_card_title),
-                                style = MaterialTheme.typography.titleSmall,
-                                fontWeight = FontWeight.Bold,
-                                color = com.maisha.game.ui.theme.InkPrimary
-                            )
-                            Surface(
-                                shape = RoundedCornerShape(8.dp),
-                                color = utilColor.copy(alpha = 0.14f)
-                            ) {
-                                Text(
-                                    text = "$creditApr% APR",
-                                    style = MaterialTheme.typography.labelSmall,
-                                    fontWeight = FontWeight.Bold,
-                                    color = utilColor,
-                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
-                                )
-                            }
-                        }
-                        Text(
-                            text = stringResource(
-                                R.string.credit_balance_used,
-                                formatMoney(creditBalance, character.countryCode),
-                                utilizationPct
-                            ),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = InkSecondary
-                        )
-                        LinearProgressIndicator(
-                            progress = { (utilizationPct / 100f).coerceIn(0f, 1f) },
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(6.dp)
-                                .clip(RoundedCornerShape(3.dp)),
-                            color = utilColor,
-                            trackColor = Hairline
-                        )
-                        Text(
-                            text = stringResource(
-                                R.string.credit_limit_apr_format,
-                                formatMoney(creditLimit, character.countryCode),
-                                creditApr
-                            ),
-                            style = MaterialTheme.typography.labelSmall,
-                            color = InkTertiary
-                        )
-
-                        val drawSmall = minOf(availableCredit, (creditLimit / 4).coerceAtLeast(1_000))
-                        val drawMed = minOf(availableCredit, (creditLimit / 2).coerceAtLeast(drawSmall))
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            if (drawSmall > 0) {
-                                OutlinedButton(
-                                    onClick = { onDrawCreditLine(drawSmall) },
-                                    modifier = Modifier.weight(1f),
-                                    shape = RoundedCornerShape(10.dp)
-                                ) {
-                                    Text(
-                                        text = stringResource(
-                                            R.string.credit_borrow_btn,
-                                            formatMoney(drawSmall, character.countryCode)
-                                        ),
-                                        style = MaterialTheme.typography.labelSmall,
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis
-                                    )
-                                }
-                            }
-                            if (drawMed > drawSmall) {
-                                OutlinedButton(
-                                    onClick = { onDrawCreditLine(drawMed) },
-                                    modifier = Modifier.weight(1f),
-                                    shape = RoundedCornerShape(10.dp)
-                                ) {
-                                    Text(
-                                        text = stringResource(
-                                            R.string.credit_borrow_btn,
-                                            formatMoney(drawMed, character.countryCode)
-                                        ),
-                                        style = MaterialTheme.typography.labelSmall,
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis
-                                    )
-                                }
-                            }
-                        }
-
-                        if (creditBalance > 0) {
-                            val payChunk = minOf(creditBalance, maxOf(creditBalance / 2, 1_000))
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.spacedBy(8.dp)
-                            ) {
-                                Button(
-                                    onClick = { onRepayCreditLine(payChunk) },
-                                    enabled = character.stats.money >= payChunk,
-                                    modifier = Modifier.weight(1f),
-                                    shape = RoundedCornerShape(10.dp),
-                                    colors = ButtonDefaults.buttonColors(containerColor = TealPrimary)
-                                ) {
-                                    Text(
-                                        text = stringResource(
-                                            R.string.credit_repay_btn,
-                                            formatMoney(payChunk, character.countryCode)
-                                        ),
-                                        style = MaterialTheme.typography.labelSmall,
-                                        maxLines = 1
-                                    )
-                                }
-                                Button(
-                                    onClick = { onRepayCreditLine(creditBalance) },
-                                    enabled = character.stats.money >= creditBalance,
-                                    modifier = Modifier.weight(1f),
-                                    shape = RoundedCornerShape(10.dp),
-                                    colors = ButtonDefaults.buttonColors(containerColor = LifeGreen)
-                                ) {
-                                    Text(
-                                        text = stringResource(R.string.credit_pay_full_btn),
-                                        style = MaterialTheme.typography.labelSmall,
-                                        maxLines = 1
-                                    )
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-
-            if (canBankrupt) {
-                Card(
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = MaishaRadius.cardShape,
-                    colors = CardDefaults.cardColors(containerColor = CoralNegative.copy(alpha = 0.06f)),
-                    border = androidx.compose.foundation.BorderStroke(1.dp, CoralNegative.copy(alpha = 0.35f))
-                ) {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(14.dp),
-                        verticalArrangement = Arrangement.spacedBy(6.dp)
-                    ) {
-                        Text(
-                            text = stringResource(R.string.bankruptcy_section_title),
-                            style = MaterialTheme.typography.titleSmall,
-                            fontWeight = FontWeight.Bold,
-                            color = CoralNegative
-                        )
-                        Text(
-                            text = stringResource(R.string.bankruptcy_section_desc),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = InkSecondary
-                        )
-                        OutlinedButton(
-                            onClick = { confirmBankruptcy = true },
-                            shape = RoundedCornerShape(10.dp),
-                            border = androidx.compose.foundation.BorderStroke(1.dp, CoralNegative),
-                            modifier = Modifier.fillMaxWidth()
-                        ) {
-                            Text(
-                                text = stringResource(R.string.btn_declare_bankruptcy),
-                                color = CoralNegative,
-                                fontWeight = FontWeight.Bold
-                            )
-                        }
-                    }
-                }
-            }
-
-            if (mortgagedHouses.isEmpty() && !hasStudentLoan && creditBalance == 0) {
-                EmptyStateCard(
-                    illustration = EmptyStateIllustration.ASSETS,
-                    title = "Debt Free",
-                    message = stringResource(R.string.debt_no_liabilities)
-                )
-            }
-
-            // Mortgaged properties
-            mortgagedHouses.forEach { house ->
-                Card(
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = MaishaRadius.cardShape,
-                    colors = CardDefaults.cardColors(containerColor = com.maisha.game.ui.theme.CardRoseBg),
-                    border = androidx.compose.foundation.BorderStroke(1.dp, com.maisha.game.ui.theme.CardRoseBorder)
-                ) {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(14.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Text(
-                                text = house.name,
-                                style = MaterialTheme.typography.titleSmall,
-                                fontWeight = FontWeight.Bold,
-                                color = com.maisha.game.ui.theme.InkPrimary
-                            )
-                            Surface(
-                                shape = RoundedCornerShape(8.dp),
-                                color = AccentPink.copy(alpha = 0.12f)
-                            ) {
-                                Text(
-                                    text = stringResource(R.string.debt_mortgage_rate, house.mortgageInterestRate * 100),
-                                    style = MaterialTheme.typography.labelSmall,
-                                    fontWeight = FontWeight.Bold,
-                                    color = AccentPink,
-                                    modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
-                                )
-                            }
-                        }
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween
-                        ) {
-                            Text(
-                                text = stringResource(R.string.debt_mortgage_balance, formatMoney(house.mortgageBalance, character.countryCode)),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = InkTertiary
-                            )
-                            Text(
-                                text = stringResource(R.string.debt_mortgage_annual, formatMoney(house.annualMortgagePayment, character.countryCode)),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = InkTertiary
-                            )
-                        }
-
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            val prepayChunk = minOf(house.mortgageBalance / 4, character.stats.money).coerceAtLeast(1_000)
-                            if (character.stats.money >= 1_000 && prepayChunk <= house.mortgageBalance) {
-                                OutlinedButton(
-                                    onClick = { onPrepayMortgagePrincipal(house.id, prepayChunk) },
-                                    modifier = Modifier.weight(1f),
-                                    shape = RoundedCornerShape(10.dp)
-                                ) {
-                                    Text(
-                                        text = "Prepay ${formatMoney(prepayChunk, character.countryCode)}",
-                                        style = MaterialTheme.typography.labelSmall,
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis
-                                    )
-                                }
-                            }
-                            Button(
-                                onClick = { onPayMortgage(house.id) },
-                                enabled = character.stats.money >= house.mortgageBalance,
-                                modifier = Modifier.weight(1f),
-                                shape = RoundedCornerShape(10.dp),
-                                colors = ButtonDefaults.buttonColors(containerColor = LifeGreen)
-                            ) {
-                                Text(
-                                    text = stringResource(R.string.debt_payoff_button),
-                                    style = MaterialTheme.typography.labelSmall,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis
-                                )
-                            }
-                        }
-                    }
-                }
-            }
-
-            // Student Loans
-            if (hasStudentLoan) {
-                Card(
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = MaishaRadius.cardShape,
-                    colors = CardDefaults.cardColors(containerColor = CreamBg.copy(alpha = 0.5f)),
-                    border = androidx.compose.foundation.BorderStroke(1.dp, com.maisha.game.ui.theme.Hairline)
-                ) {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(14.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        Text(
-                            text = stringResource(R.string.debt_student_loan_title),
-                            style = MaterialTheme.typography.titleSmall,
-                            fontWeight = FontWeight.Bold,
-                            color = com.maisha.game.ui.theme.InkPrimary
-                        )
-                        Text(
-                            text = stringResource(R.string.debt_student_loan_balance, formatMoney(character.education.studentLoanBalance, character.countryCode)),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = InkTertiary
-                        )
-                        val repayChunk = minOf(character.education.studentLoanBalance / 4, character.stats.money).coerceAtLeast(500)
-                        if (character.stats.money >= 500) {
-                            Button(
-                                onClick = { onRepayStudentLoan(repayChunk) },
-                                modifier = Modifier.fillMaxWidth(),
-                                shape = RoundedCornerShape(10.dp),
-                                colors = ButtonDefaults.buttonColors(containerColor = TealPrimary)
-                            ) {
-                                Text(
-                                    text = "Repay ${formatMoney(repayChunk, character.countryCode)}",
-                                    style = MaterialTheme.typography.labelMedium
-                                )
-                            }
-                        }
-                    }
-                }
-            }
-
-            Spacer(modifier = Modifier.height(16.dp))
-        }
-    }
+    TagChip(
+        label = label,
+        tone = tone,
+        leadingIcon = icon,
+        onClick = onClick
+    )
 }

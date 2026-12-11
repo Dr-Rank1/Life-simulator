@@ -8,6 +8,7 @@ import com.maisha.game.data.model.computeCharacterNetWorth
 import com.maisha.game.domain.AncestryHistoryCap
 import com.maisha.game.domain.EventLogCap
 import com.maisha.game.domain.RelationshipMilestoneCap
+import com.maisha.game.domain.YearSnapshotCap
 import com.maisha.game.util.SerializationUtils
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
@@ -349,6 +350,7 @@ class CharacterRepository(
             doubleLifeJson = json.encodeToString(doubleLife),
             socialEcosystemJson = json.encodeToString(socialEcosystem),
             financeJson = json.encodeToString(finance),
+            yearSnapshotsJson = json.encodeToString(YearSnapshotCap.trim(yearSnapshots)),
             lastSavedAtMillis = savedAtMillis
         )
     }

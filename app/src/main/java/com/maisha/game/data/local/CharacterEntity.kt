@@ -62,5 +62,6 @@ data class CharacterEntity(
     val doubleLifeJson: String = "{}",
     val socialEcosystemJson: String = "{}",
     val financeJson: String = "{}",
+    val yearSnapshotsJson: String = "[]",
     val lastSavedAtMillis: Long = 0L
 )

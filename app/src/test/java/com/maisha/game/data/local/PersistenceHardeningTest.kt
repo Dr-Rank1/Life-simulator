@@ -88,6 +88,7 @@ import com.maisha.game.data.model.UniversityMajor
 import com.maisha.game.data.model.VisaType
 import com.maisha.game.data.model.WorkEffort
 import com.maisha.game.data.model.WorkplacePerson
+import com.maisha.game.data.model.YearSnapshot
 import com.maisha.game.domain.CareerEngine
 import com.maisha.game.domain.FinanceEngine
 import com.maisha.game.domain.HealthEngine
@@ -98,6 +99,7 @@ import com.maisha.game.domain.WeeklyChallengeEngine
 import com.maisha.game.domain.YearQuest
 import com.maisha.game.domain.YearQuestEngine
 import com.maisha.game.domain.YearQuestKind
+import com.maisha.game.domain.YearSnapshotCap
 import com.maisha.game.notifications.NotificationScheduler
 import com.maisha.game.ui.main.LifeViewModel
 import com.maisha.game.util.SerializationUtils
@@ -190,6 +192,65 @@ class PersistenceHardeningTest {
         val backupRow = migratedDb.characterDao().getBackup(0)
         assertNotNull(backupRow)
         assertEquals(28, backupRow!!.age)
+        assertEquals(emptyList<YearSnapshot>(), saved.character.yearSnapshots)
+    }
+
+    @Test
+    fun migration29To30_opensRealV29DatabaseAndLoadsWithEmptyYearSnapshotsDefault() = runBlocking {
+        val dbFile = createTempDbFile("v29_migration")
+        createAndPopulateRealV29Database(dbFile)
+
+        val migratedDb = Room.databaseBuilder(
+            context,
+            MaishaDatabase::class.java,
+            dbFile.absolutePath
+        )
+            .addMigrations(*DatabaseMigrations.ALL)
+            .allowMainThreadQueries()
+            .build()
+        openDatabases += migratedDb
+
+        val repo = CharacterRepository(DirectDatabaseAccess(migratedDb))
+        val loadResult = repo.loadGame(0)
+        assertTrue(loadResult is SavedGameLoadResult.Success)
+        val saved = (loadResult as SavedGameLoadResult.Success).game
+
+        assertEquals("Kwame Mensah", saved.character.name)
+        assertEquals(745, saved.character.finance.creditScore)
+        assertEquals(48_000, saved.character.finance.countryInstrumentBalance)
+        assertEquals(emptyList<YearSnapshot>(), saved.character.yearSnapshots)
+    }
+
+    @Test
+    fun yearSnapshotCap_keeps120MostRecentUniqueYearsAndPersistsRoundTrip() = runBlocking {
+        val db = buildInMemoryV29Db()
+        val repo = CharacterRepository(DirectDatabaseAccess(db))
+
+        val snapshots = (1..135).map { yr ->
+            YearSnapshot(
+                age = yr,
+                netWorth = yr * 10_000,
+                cash = yr * 3_500,
+                health = (95 - yr / 4).coerceIn(10, 100),
+                happiness = (80 - yr / 6).coerceIn(10, 100),
+                smarts = (65 + yr / 5).coerceIn(10, 100)
+            )
+        }
+        val source = buildFullyPopulatedCharacter(alive = true).copy(yearSnapshots = snapshots)
+        repo.saveGame(0, source, setOf("evt_cap"))
+
+        val loaded = (repo.loadGame(0) as SavedGameLoadResult.Success).game.character
+        assertEquals(YearSnapshotCap.MAX_ENTRIES, loaded.yearSnapshots.size)
+        assertEquals(16, loaded.yearSnapshots.first().age)
+        assertEquals(135, loaded.yearSnapshots.last().age)
+        assertEquals(1_350_000, loaded.yearSnapshots.last().netWorth)
+
+        // Appending duplicate age replaces in place instead of creating two entries for same age
+        val updatedAge135 = YearSnapshot(135, netWorth = 2_000_000, cash = 500_000, health = 60, happiness = 75, smarts = 92)
+        val merged = YearSnapshotCap.append(loaded.yearSnapshots, updatedAge135)
+        assertEquals(120, merged.size)
+        assertEquals(1, merged.count { it.age == 135 })
+        assertEquals(2_000_000, merged.last().netWorth)
     }
 
     @Test
@@ -262,7 +323,8 @@ class PersistenceHardeningTest {
             "skillShowcaseDoneThisYear",
             "doubleLife",
             "socialEcosystem",
-            "finance"
+            "finance",
+            "yearSnapshots"
         )
 
         val actualCharacterFields = Character::class.java.declaredFields
@@ -308,6 +370,7 @@ class PersistenceHardeningTest {
             "doubleLifeJson",
             "socialEcosystemJson",
             "financeJson",
+            "yearSnapshotsJson",
             "lastSavedAtMillis"
         ).forEach { col ->
             assertTrue("Missing CharacterEntity column '$col'", col in entityFields)
@@ -322,13 +385,17 @@ class PersistenceHardeningTest {
         repo.saveGame(0, populated, setOf("e1"))
 
         val entity = db.characterDao().getCharacter(0)!!
-        val partialCorrupt = entity.copy(financeJson = "{corrupted_finance")
+        val partialCorrupt = entity.copy(
+            financeJson = "{corrupted_finance",
+            yearSnapshotsJson = "{not_valid_list"
+        )
 
         val loadedResult = CharacterSaveMapper.toSavedGame(partialCorrupt)
         assertTrue(loadedResult is SavedGameLoadResult.Success)
         val loadedChar = (loadedResult as SavedGameLoadResult.Success).game.character
 
         assertEquals(PersonalFinanceState(), loadedChar.finance)
+        assertEquals(emptyList<YearSnapshot>(), loadedChar.yearSnapshots)
         assertEquals(populated.economicState, loadedChar.economicState)
         assertEquals(populated.doubleLife, loadedChar.doubleLife)
         assertEquals(populated.socialEcosystem, loadedChar.socialEcosystem)
@@ -738,6 +805,167 @@ class PersistenceHardeningTest {
                     )
                     """.trimIndent(),
                     arrayOf<Any>(familyJson, eduJson, petsJson, skillsJson, bucketJson)
+                )
+            }
+
+            override fun onUpgrade(db: SupportSQLiteDatabase, oldVersion: Int, newVersion: Int) = Unit
+        }
+
+        val helper = FrameworkSQLiteOpenHelperFactory().create(
+            SupportSQLiteOpenHelper.Configuration.builder(context)
+                .name(dbFile.absolutePath)
+                .callback(callback)
+                .build()
+        )
+        helper.writableDatabase.close()
+        helper.close()
+    }
+
+    private fun createAndPopulateRealV29Database(dbFile: File) {
+        val callback = object : SupportSQLiteOpenHelper.Callback(29) {
+            override fun onCreate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS `character_save` (
+                        `slotId` INTEGER NOT NULL,
+                        `name` TEXT NOT NULL,
+                        `age` INTEGER NOT NULL,
+                        `gender` TEXT NOT NULL,
+                        `health` INTEGER NOT NULL,
+                        `happiness` INTEGER NOT NULL,
+                        `smarts` INTEGER NOT NULL,
+                        `looks` INTEGER NOT NULL,
+                        `money` INTEGER NOT NULL,
+                        `karma` INTEGER NOT NULL,
+                        `birthYear` INTEGER NOT NULL,
+                        `alive` INTEGER NOT NULL,
+                        `countryCode` TEXT NOT NULL,
+                        `birthCountryCode` TEXT NOT NULL,
+                        `secondaryCountryCode` TEXT,
+                        `citizenshipsJson` TEXT NOT NULL,
+                        `currentVisa` TEXT,
+                        `visaYearsRemaining` INTEGER NOT NULL,
+                        `hasDrivingLicense` INTEGER NOT NULL,
+                        `willJson` TEXT,
+                        `investmentPortfolioValue` INTEGER NOT NULL,
+                        `lastPortfolioReturnPercent` INTEGER NOT NULL,
+                        `savingsBalance` INTEGER NOT NULL,
+                        `lastSavingsInterestPercent` INTEGER NOT NULL,
+                        `relocationCount` INTEGER NOT NULL,
+                        `yearsInCurrentCountry` INTEGER NOT NULL,
+                        `lastRelocationAge` INTEGER,
+                        `lastHolidayAge` INTEGER,
+                        `relocationHistoryJson` TEXT NOT NULL,
+                        `ancestryHistoryJson` TEXT NOT NULL,
+                        `avatarConfigJson` TEXT NOT NULL,
+                        `eventLogJson` TEXT NOT NULL,
+                        `triggeredEventIdsJson` TEXT NOT NULL,
+                        `familyJson` TEXT NOT NULL,
+                        `educationJson` TEXT NOT NULL,
+                        `careerJson` TEXT NOT NULL,
+                        `assetsJson` TEXT NOT NULL,
+                        `petsJson` TEXT NOT NULL,
+                        `criminalRecordJson` TEXT NOT NULL,
+                        `healthConditionsJson` TEXT NOT NULL,
+                        `generationNumber` INTEGER NOT NULL,
+                        `lifestyleJson` TEXT NOT NULL,
+                        `socialMediaJson` TEXT NOT NULL,
+                        `skillsJson` TEXT NOT NULL,
+                        `businessesJson` TEXT NOT NULL,
+                        `politicsJson` TEXT NOT NULL,
+                        `activeYearQuestsJson` TEXT NOT NULL,
+                        `questYearStreak` INTEGER NOT NULL,
+                        `questsCompletedThisYear` INTEGER NOT NULL,
+                        `unlockedMilestoneIdsJson` TEXT NOT NULL,
+                        `bucketListJson` TEXT NOT NULL,
+                        `skillShowcaseDoneThisYear` INTEGER NOT NULL,
+                        `economicStateJson` TEXT NOT NULL,
+                        `doubleLifeJson` TEXT NOT NULL,
+                        `socialEcosystemJson` TEXT NOT NULL,
+                        `financeJson` TEXT NOT NULL,
+                        `lastSavedAtMillis` INTEGER NOT NULL,
+                        PRIMARY KEY(`slotId`)
+                    )
+                    """.trimIndent()
+                )
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS `character_save_backup` (
+                        `slotId` INTEGER NOT NULL,
+                        `name` TEXT NOT NULL,
+                        `age` INTEGER NOT NULL,
+                        `countryCode` TEXT NOT NULL,
+                        `netWorth` INTEGER NOT NULL,
+                        `backedUpAtMillis` INTEGER NOT NULL,
+                        `payloadJson` TEXT NOT NULL,
+                        PRIMARY KEY(`slotId`)
+                    )
+                    """.trimIndent()
+                )
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS `achievement_progress` (
+                        `achievementId` TEXT NOT NULL,
+                        `unlocked` INTEGER NOT NULL,
+                        `unlockedAt` INTEGER,
+                        PRIMARY KEY(`achievementId`)
+                    )
+                    """.trimIndent()
+                )
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS `procedural_cache` (
+                        `kind` TEXT NOT NULL,
+                        `id` TEXT NOT NULL,
+                        `payloadJson` TEXT NOT NULL,
+                        `fetchedAt` INTEGER NOT NULL,
+                        PRIMARY KEY(`kind`, `id`)
+                    )
+                    """.trimIndent()
+                )
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)"
+                )
+                db.execSQL(
+                    "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'a7980bed013108d28c75b72c34697335')"
+                )
+                val finJson = SerializationUtils.json.encodeToString(
+                    PersonalFinanceState(creditScore = 745, countryInstrumentId = "sacco_chama_ke", countryInstrumentBalance = 48_000)
+                )
+                db.execSQL(
+                    """
+                    INSERT INTO character_save (
+                        slotId, name, age, gender, health, happiness, smarts, looks, money, karma,
+                        birthYear, alive, countryCode, birthCountryCode, secondaryCountryCode,
+                        citizenshipsJson, currentVisa, visaYearsRemaining, hasDrivingLicense, willJson,
+                        investmentPortfolioValue, lastPortfolioReturnPercent, savingsBalance,
+                        lastSavingsInterestPercent, relocationCount, yearsInCurrentCountry,
+                        lastRelocationAge, lastHolidayAge, relocationHistoryJson, ancestryHistoryJson,
+                        avatarConfigJson, eventLogJson, triggeredEventIdsJson, familyJson,
+                        educationJson, careerJson, assetsJson, petsJson, criminalRecordJson,
+                        healthConditionsJson, generationNumber, lifestyleJson, socialMediaJson,
+                        skillsJson, businessesJson, politicsJson, activeYearQuestsJson,
+                        questYearStreak, questsCompletedThisYear, unlockedMilestoneIdsJson,
+                        bucketListJson, skillShowcaseDoneThisYear, economicStateJson, doubleLifeJson,
+                        socialEcosystemJson, financeJson, lastSavedAtMillis
+                    ) VALUES (
+                        0, 'Kwame Mensah', 34, 'MALE', 85, 80, 82, 74, 92000, 65,
+                        1992, 1, 'GH', 'GH', NULL,
+                        '["GH"]', NULL, 0, 1, NULL,
+                        25000, 7, 15000,
+                        4, 0, 34,
+                        NULL, NULL, '[]', '[]',
+                        '{"skinTone":4,"hairStyle":2,"hairColor":1,"outfitColor":3}',
+                        '["Age 34"]', '["ev_grad"]', '[]',
+                        '{}', '{}', '[]', '[]', '{}',
+                        '[]', 1, '{}', '{}',
+                        '[]', '[]', '{}', '[]',
+                        1, 2, '[]',
+                        '[]', 0, '{}', '{}',
+                        '{}', ?, 1700000000000
+                    )
+                    """.trimIndent(),
+                    arrayOf<Any>(finJson)
                 )
             }
 
@@ -1244,6 +1472,10 @@ class PersistenceHardeningTest {
             creditLineBalance = 18_500,
             yearsSinceBankruptcy = 2,
             totalCreditInterestPaid = 3_420
+        ),
+        yearSnapshots = listOf(
+            YearSnapshot(age = 43, netWorth = 2_100_000, cash = 280_000, health = 86, happiness = 81, smarts = 90),
+            YearSnapshot(age = 44, netWorth = 2_450_000, cash = 325_000, health = 84, happiness = 79, smarts = 91)
         )
     )
 

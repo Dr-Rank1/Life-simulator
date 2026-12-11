@@ -356,6 +356,7 @@ fun MaishaNavHost(
                 onMingleWithSchoolClique = viewModel::onMingleWithSchoolClique,
                 onRequestCurfewExtension = viewModel::onRequestCurfewExtension,
                 onPurchaseAsset = viewModel::onPurchaseAsset,
+                onPurchaseWithMortgage = viewModel::onPurchaseWithMortgage,
                 onSellAsset = viewModel::onSellAsset,
                 onRepairAsset = viewModel::onRepairAsset,
                 onRenovateAsset = viewModel::onRenovateAsset,

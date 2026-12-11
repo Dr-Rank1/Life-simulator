@@ -1049,6 +1049,43 @@ class LifeViewModel @Inject constructor(
         }
     }
 
+    fun onPurchaseWithMortgage(catalogId: String, downPaymentPercent: Int, termYears: Int) {
+        val character = _uiState.value.character ?: return
+        if (!character.alive) return
+
+        viewModelScope.launch {
+            when (val result = gameEngine.purchaseWithMortgage(character, catalogId, downPaymentPercent, termYears)) {
+                is FinanceEngine.MortgagePurchaseResult.Success -> {
+                    persist(result.character)
+                    processMidLifeAchievements(result.character)
+                    enqueueFeedback(FeedbackCue(sound = SoundEffect.PURCHASE, haptic = HapticType.SUCCESS))
+                    _uiState.update {
+                        it.copy(
+                            character = result.character,
+                            assetsMessage = context.getString(R.string.msg_mortgage_approved),
+                            netWorth = financeEngine.calculateNetWorth(result.character)
+                        )
+                    }
+                }
+                is FinanceEngine.MortgagePurchaseResult.InsufficientFunds -> {
+                    _uiState.update {
+                        it.copy(assetsMessage = context.getString(R.string.msg_purchase_insufficient))
+                    }
+                }
+                is FinanceEngine.MortgagePurchaseResult.RejectedCredit -> {
+                    _uiState.update {
+                        it.copy(assetsMessage = context.getString(R.string.msg_mortgage_credit_rejected, result.creditScore))
+                    }
+                }
+                is FinanceEngine.MortgagePurchaseResult.NotEligible -> {
+                    _uiState.update {
+                        it.copy(assetsMessage = context.getString(R.string.msg_credit_ineligible))
+                    }
+                }
+            }
+        }
+    }
+
     fun onSellAsset(assetId: String) {
         val character = _uiState.value.character ?: return
         if (!character.alive) return

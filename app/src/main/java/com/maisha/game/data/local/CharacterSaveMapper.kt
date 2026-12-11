@@ -24,6 +24,7 @@ import com.maisha.game.data.model.SocialMediaState
 import com.maisha.game.data.model.Stats
 import com.maisha.game.data.model.PoliticalState
 import com.maisha.game.data.model.VisaType
+import com.maisha.game.data.model.YearSnapshot
 import com.maisha.game.data.model.computeCharacterNetWorth
 import com.maisha.game.domain.YearQuest
 import com.maisha.game.util.SerializationUtils
@@ -186,6 +187,12 @@ internal object CharacterSaveMapper {
                 default = PersonalFinanceState(),
                 slotId = slotId
             )
+            val yearSnapshots = SerializationUtils.safeDeserialize(
+                entity.yearSnapshotsJson,
+                fieldName = "yearSnapshots",
+                default = emptyList<YearSnapshot>(),
+                slotId = slotId
+            )
             val will = entity.willJson?.let { json ->
                 SerializationUtils.safeDeserialize(
                     json,
@@ -261,7 +268,8 @@ internal object CharacterSaveMapper {
                         skillShowcaseDoneThisYear = entity.skillShowcaseDoneThisYear,
                         doubleLife = doubleLife,
                         socialEcosystem = socialEcosystem,
-                        finance = finance
+                        finance = finance,
+                        yearSnapshots = yearSnapshots
                     ),
                     triggeredEventIds = triggeredIds.toSet(),
                     lastSavedAtMillis = entity.lastSavedAtMillis

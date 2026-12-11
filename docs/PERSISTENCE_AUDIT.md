@@ -111,3 +111,12 @@ All nested types referenced inside `Character` were verified for `@Serializable`
 3. **No rolling last-known-good backup:** Added `character_save_backup` table (`CharacterBackupEntity`) in v29 storing the previous valid age-up snapshot (`MaishaSaveDocument` JSON) per slot, never overwritten by corrupted saves; `SlotPickerScreen` surfaces **Restore Backup** ahead of **Clear & Start Fresh** whenever a slot fails to load and has a valid backup.
 4. **Play Games Cloud Save conflicts:** Wired `PlayGamesService` via `CloudSaveGateway` and added a non-destructive conflict chooser dialog (Device vs Cloud showing `name`, `age`, `country`, `netWorth`, and `lastPlayed`) whenever remote and local slot states differ.
 5. **No single-slot export/import:** Added versioned `.maisha` JSON export and import (`MaishaSaveDocument` v1 + `MaishaSaveCodec`) via Android Storage Access Framework (`Settings > Data Management`), requiring zero storage permissions and validating schema/format before prompting to overwrite an occupied slot.
+
+---
+
+## 5. `MaishaDatabase` v30 Extension (`Migration(29, 30)`)
+
+- Added `YearSnapshot(age, netWorth, cash, health, happiness, smarts)` (`YearSnapshot.kt`) recorded once per age-up (`GameEngine.finalizeYear`) onto `Character.yearSnapshots: List<YearSnapshot> = emptyList()`.
+- Added `yearSnapshotsJson: String = "[]"` column to `CharacterEntity` (`Migration(29, 30)` in `DatabaseMigrations.kt`, exported schema [`30.json`](../app/schemas/com.maisha.game.data.local.MaishaDatabase/30.json)).
+- `CharacterRepository` bounds serialized snapshots via `YearSnapshotCap.trim` (`MAX_ENTRIES = 120` unique ages), and `CharacterSaveMapper.toSavedGame` deserializes with per-column `safeDeserialize(..., default = emptyList())` fallback.
+- Verified in `PersistenceHardeningTest`: `migration29To30_opensRealV29DatabaseAndLoadsWithEmptyYearSnapshotsDefault`, `yearSnapshotCap_keeps120MostRecentUniqueYearsAndPersistsRoundTrip`, corrupted `yearSnapshotsJson` resilience, and the updated `characterFieldsGuard`.
