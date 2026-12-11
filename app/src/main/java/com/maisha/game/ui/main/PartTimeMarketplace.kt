@@ -1,30 +1,17 @@
 package com.maisha.game.ui.main
 
-import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -34,26 +21,17 @@ import com.maisha.game.data.model.Character
 import com.maisha.game.data.model.PartTimeDemand
 import com.maisha.game.data.model.PartTimeJob
 import com.maisha.game.domain.CareerEngine
-import com.maisha.game.ui.components.FadingCardArtwork
-import com.maisha.game.ui.components.StatBar
-import com.maisha.game.ui.components.StatType
-import com.maisha.game.ui.theme.CardAzureBg
-import com.maisha.game.ui.theme.CardAzureBorder
-import com.maisha.game.ui.theme.CardHoneyBg
-import com.maisha.game.ui.theme.CardHoneyBorder
-import com.maisha.game.ui.theme.CardMintBg
-import com.maisha.game.ui.theme.CardMintBorder
-import com.maisha.game.ui.theme.CoralNegative
-import com.maisha.game.ui.theme.CreamBg
-import com.maisha.game.ui.theme.GoldAccent
-import com.maisha.game.ui.theme.Hairline
-import com.maisha.game.ui.theme.HeroForestStart
-import com.maisha.game.ui.theme.InkTertiary
-import com.maisha.game.ui.theme.LifeGreen
-import com.maisha.game.ui.theme.MaishaRadius
-import com.maisha.game.ui.theme.PaperWhite
-import com.maisha.game.ui.theme.SlateNavyMuted
-import com.maisha.game.ui.theme.TealPrimary
+import com.maisha.game.ui.kit.LedgeButton
+import com.maisha.game.ui.kit.LedgeButtonSize
+import com.maisha.game.ui.kit.LedgeButtonVariant
+import com.maisha.game.ui.kit.LedgeCard
+import com.maisha.game.ui.kit.LedgeCardVariant
+import com.maisha.game.ui.kit.SectionHeader
+import com.maisha.game.ui.kit.StatBar
+import com.maisha.game.ui.kit.StatusPill
+import com.maisha.game.ui.theme.AppIcons
+import com.maisha.game.ui.theme.MaishaKitTheme
+import com.maisha.game.ui.theme.Tone
 import com.maisha.game.util.formatMoney
 
 @Composable
@@ -63,67 +41,51 @@ fun PartTimeEnergyHeader(
     canRest: Boolean,
     onRestStudentEnergy: () -> Unit
 ) {
-    Card(
+    val tokens = MaishaKitTheme.tokens
+    LedgeCard(
         modifier = Modifier.fillMaxWidth(),
-        shape = MaishaRadius.cardShape,
-        colors = CardDefaults.cardColors(containerColor = CardHoneyBg),
-        border = BorderStroke(1.dp, CardHoneyBorder)
+        variant = LedgeCardVariant.TINTED,
+        tone = Tone.WARM,
+        hasLedge = true,
+        contentPadding = PaddingValues(14.dp)
     ) {
-        Box(modifier = Modifier.fillMaxWidth()) {
-            FadingCardArtwork(
-                drawableName = "img_nav_career",
-                modifier = Modifier
-                    .align(Alignment.TopEnd)
-                    .size(width = 112.dp, height = 84.dp),
-                maxAlpha = 0.18f,
-                scale = 1.12f
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            SectionHeader(
+                title = stringResource(R.string.section_part_time_marketplace),
+                subtitle = stringResource(R.string.jobs_hustles_energy, character.career.energyLevel),
+                icon = AppIcons.Career,
+                tone = Tone.WARM
             )
-            Column(modifier = Modifier.padding(14.dp)) {
-            Text(
-                text = stringResource(R.string.section_part_time_marketplace),
-                style = MaterialTheme.typography.titleSmall,
-                fontWeight = FontWeight.SemiBold,
-                color = TealPrimary
-            )
-            Spacer(modifier = Modifier.height(6.dp))
-            Text(
-                text = stringResource(
-                    R.string.jobs_hustles_energy,
-                    character.career.energyLevel
-                ),
-                style = MaterialTheme.typography.labelLarge,
-                fontWeight = FontWeight.SemiBold
-            )
-            Spacer(modifier = Modifier.height(6.dp))
+
             StatBar(
-                type = StatType.HEALTH,
+                label = stringResource(R.string.life_stat_short_energy),
                 value = character.career.energyLevel,
-                modifier = Modifier.fillMaxWidth()
+                icon = AppIcons.NavActions
             )
+
             if (showStudentHints) {
-                Spacer(modifier = Modifier.height(6.dp))
                 Text(
                     text = stringResource(R.string.jobs_hustles_balance_hint),
                     style = MaterialTheme.typography.labelSmall,
-                    color = InkTertiary
+                    color = tokens.inkSecondary
                 )
-                Spacer(modifier = Modifier.height(2.dp))
                 Text(
                     text = stringResource(R.string.jobs_hustles_year_end_hint),
                     style = MaterialTheme.typography.labelSmall,
-                    color = InkTertiary
+                    color = tokens.inkTertiary
                 )
             }
+
             if (canRest) {
-                Spacer(modifier = Modifier.height(10.dp))
-                OutlinedButton(
+                LedgeButton(
+                    text = stringResource(R.string.btn_rest_energy),
                     onClick = onRestStudentEnergy,
+                    variant = LedgeButtonVariant.SECONDARY,
+                    tone = Tone.POSITIVE,
+                    size = LedgeButtonSize.SMALL,
                     modifier = Modifier.fillMaxWidth()
-                ) {
-                    Text(stringResource(R.string.btn_rest_energy))
-                }
+                )
             }
-        }
         }
     }
 }
@@ -134,41 +96,31 @@ fun ActivePartTimeManagementCard(
     careerEngine: CareerEngine,
     onQuitPartTimeJob: () -> Unit
 ) {
+    val tokens = MaishaKitTheme.tokens
     val active = character.career.activePartTimeJob ?: return
     val hours = character.career.partTimeHoursWorked
         .takeIf { it > 0 }
         ?: careerEngine.partTimeHoursEstimate(active)
     val earnings = character.career.partTimeEarningsCollected
 
-    Card(
+    LedgeCard(
         modifier = Modifier.fillMaxWidth(),
-        shape = MaishaRadius.cardShape,
-        colors = CardDefaults.cardColors(containerColor = CardMintBg),
-        border = BorderStroke(1.dp, CardMintBorder)
+        variant = LedgeCardVariant.TINTED,
+        tone = Tone.POSITIVE,
+        hasLedge = true,
+        contentPadding = PaddingValues(14.dp)
     ) {
-        Box(modifier = Modifier.fillMaxWidth()) {
-            FadingCardArtwork(
-                drawableName = "img_achievement_career",
-                modifier = Modifier
-                    .align(Alignment.TopEnd)
-                    .size(width = 112.dp, height = 84.dp),
-                maxAlpha = 0.20f,
-                scale = 1.12f
+        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            StatusPill(
+                label = stringResource(R.string.section_active_hustle),
+                tone = Tone.POSITIVE
             )
-            Column(modifier = Modifier.padding(14.dp)) {
-            Text(
-                text = stringResource(R.string.section_active_hustle),
-                style = MaterialTheme.typography.labelMedium,
-                fontWeight = FontWeight.SemiBold,
-                color = LifeGreen
-            )
-            Spacer(modifier = Modifier.height(4.dp))
             Text(
                 text = partTimeMarketplaceTitle(active),
                 style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold
+                fontWeight = FontWeight.Bold,
+                color = tokens.inkPrimary
             )
-            Spacer(modifier = Modifier.height(8.dp))
             Text(
                 text = stringResource(
                     R.string.active_hustle_earnings,
@@ -176,12 +128,12 @@ fun ActivePartTimeManagementCard(
                 ),
                 style = MaterialTheme.typography.bodyMedium,
                 fontWeight = FontWeight.SemiBold,
-                color = TealPrimary
+                color = tokens.positive.accent
             )
             Text(
                 text = stringResource(R.string.active_hustle_hours, hours),
                 style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                color = tokens.inkSecondary
             )
             Text(
                 text = stringResource(
@@ -189,22 +141,21 @@ fun ActivePartTimeManagementCard(
                     character.career.energyLevel
                 ),
                 style = MaterialTheme.typography.labelSmall,
-                color = InkTertiary
+                color = tokens.inkTertiary
             )
-            Spacer(modifier = Modifier.height(12.dp))
-            Button(
+            Spacer(modifier = Modifier.height(4.dp))
+            LedgeButton(
+                text = stringResource(R.string.btn_quit_part_time_prominent),
                 onClick = onQuitPartTimeJob,
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(12.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = CoralNegative)
-            ) {
-                Text(stringResource(R.string.btn_quit_part_time_prominent))
-            }
-        }
+                variant = LedgeButtonVariant.DANGER,
+                size = LedgeButtonSize.SMALL,
+                modifier = Modifier.fillMaxWidth()
+            )
         }
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun PartTimeJobMarketCard(
     character: Character,
@@ -212,44 +163,33 @@ fun PartTimeJobMarketCard(
     job: PartTimeJob,
     onApply: () -> Unit
 ) {
+    val tokens = MaishaKitTheme.tokens
     val available = careerEngine.isPartTimeListingAvailable(character, job)
     val (minPay, maxPay) = careerEngine.partTimePayoutRange(job, character.countryCode)
     val energyCost = careerEngine.partTimeEnergyCost(job)
     val hours = careerEngine.partTimeHoursEstimate(job)
     val requirement = careerEngine.partTimeRequirementHint(character, job)
-    val shape = RoundedCornerShape(12.dp)
+    val usedThisYear = character.career.partTimeWorkedThisYear
 
-    Card(
-        modifier = Modifier
-            .fillMaxWidth()
-            .border(
-                width = 1.dp,
-                color = if (available) CardAzureBorder else Hairline,
-                shape = shape
-            ),
-        shape = shape,
-        colors = CardDefaults.cardColors(
-            containerColor = if (available) CardAzureBg else SlateNavyMuted
-        )
+    LedgeCard(
+        modifier = Modifier.fillMaxWidth(),
+        variant = if (available) LedgeCardVariant.RAISED else LedgeCardVariant.FLAT,
+        tone = if (available) Tone.NEUTRAL else Tone.MUTED,
+        hasLedge = available,
+        contentPadding = PaddingValues(14.dp),
+        onClick = { if (available) onApply() },
+        enabled = available
     ) {
-        Box(modifier = Modifier.fillMaxWidth()) {
-            FadingCardArtwork(
-                drawableName = "img_nav_career",
-                modifier = Modifier
-                    .align(Alignment.TopEnd)
-                    .size(width = 104.dp, height = 82.dp),
-                maxAlpha = if (available) 0.18f else 0.08f,
-                scale = 1.12f
-            )
-            Column(modifier = Modifier.padding(12.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(
                 text = partTimeMarketplaceTitle(job),
                 style = MaterialTheme.typography.titleSmall,
-                fontWeight = FontWeight.SemiBold,
-                maxLines = 1,
+                fontWeight = FontWeight.Bold,
+                color = if (available) tokens.inkPrimary else tokens.inkTertiary,
+                maxLines = 2,
                 overflow = TextOverflow.Ellipsis
             )
-            Spacer(modifier = Modifier.height(4.dp))
+
             Text(
                 text = stringResource(
                     R.string.part_time_wage_range,
@@ -258,62 +198,56 @@ fun PartTimeJobMarketCard(
                 ),
                 style = MaterialTheme.typography.bodyMedium,
                 fontWeight = FontWeight.Bold,
-                color = GoldAccent
+                color = tokens.warm.accent
             )
-            Spacer(modifier = Modifier.height(8.dp))
-            Row(
+
+            FlowRow(
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
-                verticalAlignment = Alignment.CenterVertically
+                verticalArrangement = Arrangement.spacedBy(6.dp)
             ) {
-                MarketplaceBadge(
-                    text = stringResource(
-                        R.string.part_time_energy_badge,
-                        energyCost
+                StatusPill(
+                    label = stringResource(R.string.part_time_energy_badge, energyCost),
+                    tone = Tone.WARNING
+                )
+                StatusPill(
+                    label = stringResource(R.string.part_time_hours_badge, hours),
+                    tone = Tone.INFO
+                )
+                StatusPill(
+                    label = partTimeDemandMarketplaceLabel(job.demand),
+                    tone = Tone.BRAND
+                )
+                if (usedThisYear) {
+                    StatusPill(
+                        label = stringResource(R.string.action_used_this_year),
+                        tone = Tone.MUTED
                     )
-                )
-                MarketplaceBadge(
-                    text = stringResource(R.string.part_time_hours_badge, hours)
-                )
-                MarketplaceBadge(text = partTimeDemandMarketplaceLabel(job.demand))
+                }
             }
-            Spacer(modifier = Modifier.height(6.dp))
+
             Text(
                 text = if (available) {
                     stringResource(R.string.part_time_req_ok, requirement)
-                } else if (character.career.partTimeWorkedThisYear) {
+                } else if (usedThisYear) {
                     stringResource(R.string.msg_part_time_already)
                 } else {
                     stringResource(R.string.part_time_req_locked, requirement)
                 },
                 style = MaterialTheme.typography.labelSmall,
-                color = if (available) TealPrimary else CoralNegative
+                color = if (available) tokens.brand.accent else tokens.danger.accent
             )
-            Spacer(modifier = Modifier.height(10.dp))
-            Button(
+
+            LedgeButton(
+                text = stringResource(R.string.btn_apply_part_time),
                 onClick = onApply,
                 enabled = available,
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(10.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = HeroForestStart)
-            ) {
-                Text(stringResource(R.string.btn_apply_part_time))
-            }
-        }
+                variant = LedgeButtonVariant.PRIMARY,
+                tone = Tone.POSITIVE,
+                size = LedgeButtonSize.SMALL,
+                modifier = Modifier.fillMaxWidth()
+            )
         }
     }
-}
-
-@Composable
-private fun MarketplaceBadge(text: String) {
-    Text(
-        text = text,
-        style = MaterialTheme.typography.labelSmall,
-        color = TealPrimary,
-        modifier = Modifier
-            .clip(RoundedCornerShape(8.dp))
-            .background(CreamBg)
-            .padding(horizontal = 8.dp, vertical = 4.dp)
-    )
 }
 
 @Composable

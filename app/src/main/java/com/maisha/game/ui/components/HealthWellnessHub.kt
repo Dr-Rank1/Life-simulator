@@ -2,11 +2,13 @@ package com.maisha.game.ui.components
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -15,15 +17,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -34,11 +30,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.Dialog
 import com.maisha.game.R
 import com.maisha.game.data.CountryCatalog
 import com.maisha.game.data.EconomyScaler
@@ -48,28 +45,59 @@ import com.maisha.game.data.model.HealthCondition
 import com.maisha.game.data.model.LifestyleOption
 import com.maisha.game.domain.HealthEngine
 import com.maisha.game.domain.HealthEngine.VitalityTier
+import com.maisha.game.ui.kit.AgeLockChip
+import com.maisha.game.ui.kit.BannerSeverity
+import com.maisha.game.ui.kit.InlineBanner
+import com.maisha.game.ui.kit.LedgeButton
+import com.maisha.game.ui.kit.LedgeButtonSize
+import com.maisha.game.ui.kit.LedgeButtonVariant
+import com.maisha.game.ui.kit.LedgeCard
+import com.maisha.game.ui.kit.LedgeCardVariant
+import com.maisha.game.ui.kit.PriceChip
+import com.maisha.game.ui.kit.RiskChip
+import com.maisha.game.ui.kit.SectionHeader
+import com.maisha.game.ui.kit.SheetScaffold
+import com.maisha.game.ui.kit.StatBar
+import com.maisha.game.ui.kit.StatusPill
+import com.maisha.game.ui.kit.TagChip
+import com.maisha.game.ui.theme.ActionCategoryIcon
 import com.maisha.game.ui.theme.AppIcons
-import com.maisha.game.ui.theme.BorderCardSlate
-import com.maisha.game.ui.theme.CardCoralBg
-import com.maisha.game.ui.theme.CardCoralBorder
-import com.maisha.game.ui.theme.CardHoneyBg
-import com.maisha.game.ui.theme.CardHoneyBorder
-import com.maisha.game.ui.theme.CardMintBg
-import com.maisha.game.ui.theme.CardMintBorder
-import com.maisha.game.ui.theme.CardTealBg
-import com.maisha.game.ui.theme.CardTealBorder
-import com.maisha.game.ui.theme.CoralNegative
-import com.maisha.game.ui.theme.CreamBg
-import com.maisha.game.ui.theme.EmeraldCash
-import com.maisha.game.ui.theme.GoldAccent
-import com.maisha.game.ui.theme.InkPrimary
-import com.maisha.game.ui.theme.InkSecondary
-import com.maisha.game.ui.theme.InkTertiary
-import com.maisha.game.ui.theme.LifeGreen
-import com.maisha.game.ui.theme.PaperWhite
-import com.maisha.game.ui.theme.SuccessGreen
-import com.maisha.game.ui.theme.TealPrimary
+import com.maisha.game.ui.theme.MaishaKitTheme
+import com.maisha.game.ui.theme.Tone
 import com.maisha.game.util.formatMoney
+
+/**
+ * Standard [SheetScaffold] host for [HealthWellnessHub]. Uses a single scrollable [Column] and swaps
+ * cleanly to an in-sheet confirmation view instead of stacking dialogs.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun HealthWellnessHubSheet(
+    character: Character,
+    onVisitDoctor: (String, CareTier) -> Unit,
+    onSetLifestyleOption: (LifestyleOption, Boolean) -> Unit,
+    onDismiss: () -> Unit
+) {
+    val untreatedCount = character.activeConditions.count { !it.treated }
+    SheetScaffold(
+        title = stringResource(R.string.act_cat_doctor_health_title),
+        subtitle = if (untreatedCount > 0) {
+            pluralStringResource(R.plurals.untreated_conditions_count, untreatedCount, untreatedCount)
+        } else {
+            stringResource(R.string.act_cat_doctor_health_desc)
+        },
+        leadingIcon = AppIcons.forActionCategory(ActionCategoryIcon.DOCTOR_HEALTH),
+        tone = if (untreatedCount > 0) Tone.DANGER else Tone.POSITIVE,
+        onDismiss = onDismiss
+    ) {
+        HealthWellnessHub(
+            character = character,
+            onVisitDoctor = onVisitDoctor,
+            onSetLifestyleOption = onSetLifestyleOption,
+            onDismiss = onDismiss
+        )
+    }
+}
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -77,287 +105,266 @@ fun HealthWellnessHub(
     character: Character,
     onVisitDoctor: (String, CareTier) -> Unit,
     onSetLifestyleOption: (LifestyleOption, Boolean) -> Unit,
-    onDismiss: () -> Unit,
+    @Suppress("UNUSED_PARAMETER") onDismiss: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val tokens = MaishaKitTheme.tokens
     val healthEngine = remember { HealthEngine() }
     val untreated = character.activeConditions.filter { !it.treated }
     var selectedTreatment by remember { mutableStateOf<Triple<HealthCondition, CareTier, Int>?>(null) }
     var lifestyleToConfirm by remember { mutableStateOf<Pair<LifestyleOption, Boolean>?>(null) }
 
+    val activeTreatment = selectedTreatment
+    val activeLifestyle = lifestyleToConfirm
+
     Column(
         modifier = modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
-        // Vitality Header Card
-        VitalitySummaryCard(
-            character = character,
-            healthEngine = healthEngine,
-            untreatedCount = untreated.size
-        )
+        when {
+            activeTreatment != null -> {
+                val (condition, tier, cost) = activeTreatment
+                val canAfford = cost == 0 || character.stats.money >= cost
+                val tierTitle = careTierTitle(tier, character.countryCode)
+                val odds = healthEngine.calculateRecoveryOdds(character, condition, tier)
+                val oddsTier = ActionOddsTier.fromSuccessPercent(odds)
 
-        // Infancy Protection Banner (strictly protecting ages 0-2)
-        if (character.age < 3) {
-            InfancyProtectionBanner()
-        }
-
-        // Active Health Deterioration Warning if untreated illnesses exist
-        if (untreated.isNotEmpty()) {
-            ActiveDrainAlertBanner(
-                totalDrain = healthEngine.totalAnnualDrain(character)
-            )
-        }
-
-        // Active Conditions Header
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text(
-                text = stringResource(R.string.label_active_conditions),
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold,
-                color = InkPrimary
-            )
-            if (untreated.isNotEmpty()) {
-                Surface(
-                    shape = RoundedCornerShape(12.dp),
-                    color = CoralNegative.copy(alpha = 0.12f),
-                    border = BorderStroke(1.dp, CoralNegative.copy(alpha = 0.35f))
+                LedgeCard(
+                    variant = LedgeCardVariant.TINTED,
+                    tone = oddsTier.tone,
+                    hasLedge = true,
+                    contentPadding = PaddingValues(16.dp)
                 ) {
-                    Text(
-                        text = "${untreated.size} Unresolved",
-                        style = MaterialTheme.typography.labelSmall,
-                        fontWeight = FontWeight.Bold,
-                        color = CoralNegative,
-                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
-                    )
-                }
-            }
-        }
+                    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        SectionHeader(
+                            title = stringResource(R.string.dialog_seek_treatment_title),
+                            subtitle = stringResource(R.string.health_confirm_treat_subtitle),
+                            icon = AppIcons.HealthHospital,
+                            tone = oddsTier.tone
+                        )
 
-        // Active Conditions or Clean Bill of Health
-        if (untreated.isEmpty()) {
-            CleanBillOfHealthCard()
-        } else {
-            untreated.forEach { condition ->
-                key(condition.id) {
-                    ConditionTreatmentCard(
-                        character = character,
-                        condition = condition,
-                        healthEngine = healthEngine,
-                        onSelectTier = { tier, cost ->
-                            selectedTreatment = Triple(condition, tier, cost)
-                        }
-                    )
-                }
-            }
-        }
-
-        // Preventative Wellness & Subscriptions Section
-        Spacer(modifier = Modifier.height(6.dp))
-        Text(
-            text = stringResource(R.string.label_wellness_subscriptions),
-            style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.Bold,
-            color = InkPrimary
-        )
-
-        WellnessSubscriptionsSection(
-            character = character,
-            onToggleLifestyle = { option, enable ->
-                lifestyleToConfirm = Pair(option, enable)
-            }
-        )
-
-        Spacer(modifier = Modifier.height(16.dp))
-    }
-
-    // Treatment Confirmation Dialog
-    selectedTreatment?.let { (condition, tier, cost) ->
-        val canAfford = cost == 0 || character.stats.money >= cost
-        val tierTitle = when (tier) {
-            CareTier.PUBLIC_CLINIC -> stringResource(R.string.care_public_clinic)
-            CareTier.PRIVATE_HOSPITAL -> CountryCatalog.flavorFor(character.countryCode).privateHospitalName
-            CareTier.ALTERNATIVE_MEDICINE -> stringResource(R.string.care_alternative_medicine)
-            CareTier.MENTAL_WELLNESS -> stringResource(R.string.care_mental_wellness)
-        }
-        val odds = healthEngine.calculateRecoveryOdds(character, condition, tier)
-
-        Dialog(onDismissRequest = { selectedTreatment = null }) {
-            Surface(
-                shape = RoundedCornerShape(20.dp),
-                color = PaperWhite,
-                border = BorderStroke(1.dp, BorderCardSlate),
-                shadowElevation = 8.dp,
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Column(
-                    modifier = Modifier.padding(20.dp),
-                    verticalArrangement = Arrangement.spacedBy(14.dp)
-                ) {
-                    Text(
-                        text = stringResource(R.string.dialog_seek_treatment_title),
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold,
-                        color = InkPrimary
-                    )
-                    Text(
-                        text = "Undergo treatment for ${condition.name} at $tierTitle. Projected cure rate: $odds%." +
-                            (if (cost > 0) " Cost: ${formatMoney(cost, character.countryCode)}." else " Free pediatric healthcare."),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = InkSecondary
-                    )
-
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(10.dp)
-                    ) {
-                        OutlinedButton(
-                            onClick = { selectedTreatment = null },
-                            modifier = Modifier.weight(1f),
-                            shape = RoundedCornerShape(12.dp)
+                        FlowRow(
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalArrangement = Arrangement.spacedBy(6.dp)
                         ) {
-                            Text(stringResource(R.string.btn_cancel))
-                        }
-                        Button(
-                            onClick = {
-                                selectedTreatment = null
-                                onVisitDoctor(condition.id, tier)
-                            },
-                            enabled = canAfford,
-                            modifier = Modifier.weight(1f),
-                            shape = RoundedCornerShape(12.dp),
-                            colors = ButtonDefaults.buttonColors(
-                                containerColor = if (tier == CareTier.PRIVATE_HOSPITAL) TealPrimary else LifeGreen
+                            StatusPill(
+                                label = stringResource(oddsTier.labelRes),
+                                tone = oddsTier.tone
                             )
+                            PriceChip(
+                                formattedPrice = if (cost > 0) formatMoney(cost, character.countryCode) else stringResource(R.string.health_free),
+                                affordable = canAfford
+                            )
+                        }
+
+                        Text(
+                            text = stringResource(
+                                R.string.dialog_seek_treatment_desc,
+                                condition.name,
+                                tierTitle,
+                                if (cost > 0) formatMoney(cost, character.countryCode) else stringResource(R.string.health_free),
+                                "$odds%"
+                            ),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = tokens.inkPrimary
+                        )
+
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(10.dp)
                         ) {
-                            Text(
-                                text = if (canAfford) "Confirm" else "Insufficient Funds",
-                                fontWeight = FontWeight.Bold
+                            LedgeButton(
+                                text = stringResource(R.string.btn_cancel),
+                                onClick = { selectedTreatment = null },
+                                variant = LedgeButtonVariant.SECONDARY,
+                                size = LedgeButtonSize.MEDIUM,
+                                modifier = Modifier.weight(1f)
+                            )
+                            LedgeButton(
+                                text = stringResource(R.string.btn_visit_doctor),
+                                onClick = {
+                                    selectedTreatment = null
+                                    onVisitDoctor(condition.id, tier)
+                                },
+                                enabled = canAfford,
+                                variant = LedgeButtonVariant.PRIMARY,
+                                tone = if (tier == CareTier.PRIVATE_HOSPITAL) Tone.BRAND else Tone.POSITIVE,
+                                size = LedgeButtonSize.MEDIUM,
+                                modifier = Modifier.weight(1.2f)
                             )
                         }
                     }
                 }
             }
-        }
-    }
 
-    // Lifestyle Subscription Toggle Confirmation Dialog
-    lifestyleToConfirm?.let { (option, enable) ->
-        val cost = when (option) {
-            LifestyleOption.GYM -> EconomyScaler.scaleAmount(HealthEngine.GYM_YEARLY_COST, character.countryCode)
-            LifestyleOption.DIET -> EconomyScaler.scaleAmount(HealthEngine.DIET_YEARLY_COST, character.countryCode)
-            LifestyleOption.THERAPIST -> EconomyScaler.scaleAmount(HealthEngine.THERAPIST_YEARLY_COST, character.countryCode)
-            LifestyleOption.HEALTH_INSURANCE -> EconomyScaler.scaleAmount(HealthEngine.HEALTH_INSURANCE_YEARLY_COST, character.countryCode)
-        }
-        val optionName = when (option) {
-            LifestyleOption.GYM -> "Gym Membership"
-            LifestyleOption.DIET -> "Premium Diet"
-            LifestyleOption.THERAPIST -> "Personal Therapy"
-            LifestyleOption.HEALTH_INSURANCE -> "Health Insurance"
-        }
+            activeLifestyle != null -> {
+                val (option, enable) = activeLifestyle
+                val cost = when (option) {
+                    LifestyleOption.GYM -> EconomyScaler.scaleAmount(HealthEngine.GYM_YEARLY_COST, character.countryCode)
+                    LifestyleOption.DIET -> EconomyScaler.scaleAmount(HealthEngine.DIET_YEARLY_COST, character.countryCode)
+                    LifestyleOption.THERAPIST -> EconomyScaler.scaleAmount(HealthEngine.THERAPIST_YEARLY_COST, character.countryCode)
+                    LifestyleOption.HEALTH_INSURANCE -> EconomyScaler.scaleAmount(HealthEngine.HEALTH_INSURANCE_YEARLY_COST, character.countryCode)
+                }
+                val optionName = when (option) {
+                    LifestyleOption.GYM -> stringResource(R.string.health_sub_gym_title)
+                    LifestyleOption.DIET -> stringResource(R.string.health_sub_diet_title)
+                    LifestyleOption.THERAPIST -> stringResource(R.string.health_sub_therapist_title)
+                    LifestyleOption.HEALTH_INSURANCE -> stringResource(R.string.health_sub_insurance_title)
+                }
 
-        Dialog(onDismissRequest = { lifestyleToConfirm = null }) {
-            Surface(
-                shape = RoundedCornerShape(20.dp),
-                color = PaperWhite,
-                border = BorderStroke(1.dp, BorderCardSlate),
-                shadowElevation = 8.dp,
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Column(
-                    modifier = Modifier.padding(20.dp),
-                    verticalArrangement = Arrangement.spacedBy(14.dp)
+                LedgeCard(
+                    variant = LedgeCardVariant.TINTED,
+                    tone = if (enable) Tone.BRAND else Tone.WARNING,
+                    hasLedge = true,
+                    contentPadding = PaddingValues(16.dp)
                 ) {
-                    Text(
-                        text = if (enable) stringResource(R.string.dialog_lifestyle_enable_title) else stringResource(R.string.dialog_lifestyle_disable_title),
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold,
-                        color = InkPrimary
-                    )
-                    Text(
-                        text = if (enable) {
-                            stringResource(
-                                R.string.dialog_lifestyle_enable_desc,
-                                optionName,
-                                formatMoney(cost, character.countryCode)
-                            )
-                        } else {
-                            stringResource(R.string.dialog_lifestyle_disable_desc, optionName)
-                        },
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = InkSecondary
-                    )
+                    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        SectionHeader(
+                            title = if (enable) stringResource(R.string.dialog_lifestyle_enable_title) else stringResource(R.string.dialog_lifestyle_disable_title),
+                            subtitle = stringResource(R.string.health_confirm_sub_subtitle),
+                            icon = AppIcons.Health,
+                            tone = if (enable) Tone.BRAND else Tone.WARNING
+                        )
 
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(10.dp)
-                    ) {
-                        OutlinedButton(
-                            onClick = { lifestyleToConfirm = null },
-                            modifier = Modifier.weight(1f),
-                            shape = RoundedCornerShape(12.dp)
-                        ) {
-                            Text(stringResource(R.string.btn_cancel))
-                        }
-                        Button(
-                            onClick = {
-                                lifestyleToConfirm = null
-                                onSetLifestyleOption(option, enable)
+                        Text(
+                            text = if (enable) {
+                                stringResource(
+                                    R.string.dialog_lifestyle_enable_desc,
+                                    optionName,
+                                    formatMoney(cost, character.countryCode)
+                                )
+                            } else {
+                                stringResource(R.string.dialog_lifestyle_disable_desc, optionName)
                             },
-                            modifier = Modifier.weight(1f),
-                            shape = RoundedCornerShape(12.dp),
-                            colors = ButtonDefaults.buttonColors(
-                                containerColor = if (enable) TealPrimary else CoralNegative
-                            )
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = tokens.inkPrimary
+                        )
+
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(10.dp)
                         ) {
-                            Text(
-                                text = if (enable) "Activate" else "Cancel Plan",
-                                fontWeight = FontWeight.Bold
+                            LedgeButton(
+                                text = stringResource(R.string.btn_cancel),
+                                onClick = { lifestyleToConfirm = null },
+                                variant = LedgeButtonVariant.SECONDARY,
+                                size = LedgeButtonSize.MEDIUM,
+                                modifier = Modifier.weight(1f)
+                            )
+                            LedgeButton(
+                                text = if (enable) stringResource(R.string.btn_subscribe) else stringResource(R.string.btn_cancel_subscription),
+                                onClick = {
+                                    lifestyleToConfirm = null
+                                    onSetLifestyleOption(option, enable)
+                                },
+                                variant = if (enable) LedgeButtonVariant.PRIMARY else LedgeButtonVariant.DANGER,
+                                tone = if (enable) Tone.POSITIVE else Tone.DANGER,
+                                size = LedgeButtonSize.MEDIUM,
+                                modifier = Modifier.weight(1.2f)
                             )
                         }
                     }
                 }
             }
+
+            else -> {
+                VitalitySummaryCard(
+                    character = character,
+                    healthEngine = healthEngine
+                )
+
+                if (character.age < 3) {
+                    InlineBanner(
+                        title = stringResource(R.string.label_infant_care_free),
+                        message = stringResource(R.string.infancy_care_guarantee),
+                        severity = BannerSeverity.SUCCESS
+                    )
+                }
+
+                if (untreated.isNotEmpty()) {
+                    InlineBanner(
+                        title = stringResource(R.string.drain_alert_title),
+                        message = stringResource(R.string.drain_alert_desc, healthEngine.totalAnnualDrain(character)),
+                        severity = BannerSeverity.ERROR
+                    )
+                }
+
+                SectionHeader(
+                    title = stringResource(R.string.label_active_conditions),
+                    subtitle = if (untreated.isNotEmpty()) {
+                        pluralStringResource(R.plurals.untreated_conditions_count, untreated.size, untreated.size)
+                    } else null,
+                    icon = AppIcons.HealthHospital,
+                    tone = if (untreated.isNotEmpty()) Tone.DANGER else Tone.POSITIVE
+                )
+
+                if (untreated.isEmpty()) {
+                    CleanBillOfHealthCard()
+                } else {
+                    untreated.forEach { condition ->
+                        key(condition.id) {
+                            ConditionTreatmentCard(
+                                character = character,
+                                condition = condition,
+                                healthEngine = healthEngine,
+                                onSelectTier = { tier, cost ->
+                                    selectedTreatment = Triple(condition, tier, cost)
+                                }
+                            )
+                        }
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(4.dp))
+                SectionHeader(
+                    title = stringResource(R.string.label_wellness_subscriptions),
+                    icon = AppIcons.Peaceful,
+                    tone = Tone.POSITIVE
+                )
+
+                WellnessSubscriptionsSection(
+                    character = character,
+                    onToggleLifestyle = { option, enable ->
+                        lifestyleToConfirm = Pair(option, enable)
+                    }
+                )
+            }
         }
+
+        Spacer(modifier = Modifier.height(8.dp))
     }
+}
+
+@Composable
+private fun careTierTitle(tier: CareTier, countryCode: String): String = when (tier) {
+    CareTier.PUBLIC_CLINIC -> stringResource(R.string.care_public_clinic)
+    CareTier.PRIVATE_HOSPITAL -> CountryCatalog.flavorFor(countryCode).privateHospitalName
+    CareTier.ALTERNATIVE_MEDICINE -> stringResource(R.string.care_alternative_medicine)
+    CareTier.MENTAL_WELLNESS -> stringResource(R.string.care_mental_wellness)
 }
 
 @Composable
 private fun VitalitySummaryCard(
     character: Character,
-    healthEngine: HealthEngine,
-    untreatedCount: Int
+    healthEngine: HealthEngine
 ) {
+    val tokens = MaishaKitTheme.tokens
     val vitalityTier = healthEngine.getVitalityTier(character.stats.health)
-    val (tierLabelRes, tierColor) = when (vitalityTier) {
-        VitalityTier.PEAK -> Pair(R.string.vitality_status_peak, SuccessGreen)
-        VitalityTier.STABLE -> Pair(R.string.vitality_status_stable, TealPrimary)
-        VitalityTier.COMPROMISED -> Pair(R.string.vitality_status_compromised, GoldAccent)
-        VitalityTier.CRITICAL -> Pair(R.string.vitality_status_critical, CoralNegative)
+    val (tierLabelRes, tierTone) = when (vitalityTier) {
+        VitalityTier.PEAK -> Pair(R.string.vitality_status_peak, Tone.POSITIVE)
+        VitalityTier.STABLE -> Pair(R.string.vitality_status_stable, Tone.BRAND)
+        VitalityTier.COMPROMISED -> Pair(R.string.vitality_status_compromised, Tone.WARNING)
+        VitalityTier.CRITICAL -> Pair(R.string.vitality_status_critical, Tone.DANGER)
     }
+    val tierColors = tokens.resolve(tierTone)
 
-    Card(
-        shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = CardMintBg),
-        border = BorderStroke(1.dp, CardMintBorder),
-        modifier = Modifier.fillMaxWidth()
+    LedgeCard(
+        variant = LedgeCardVariant.TINTED,
+        tone = tierTone,
+        hasLedge = true,
+        contentPadding = PaddingValues(16.dp)
     ) {
-        Box(modifier = Modifier.fillMaxWidth()) {
-            FadingCardArtwork(
-                drawableName = "img_icon_clinic",
-                modifier = Modifier
-                    .align(Alignment.TopEnd)
-                    .size(width = 128.dp, height = 96.dp),
-                maxAlpha = 0.22f,
-                scale = 1.15f
-            )
-            Column(
-                modifier = Modifier.padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
+        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -365,257 +372,99 @@ private fun VitalitySummaryCard(
             ) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    modifier = Modifier.weight(1f)
                 ) {
                     Box(
                         modifier = Modifier
                             .size(42.dp)
                             .clip(CircleShape)
-                            .background(tierColor.copy(alpha = 0.12f)),
+                            .background(tierColors.container)
+                            .border(BorderStroke(1.dp, tierColors.border), CircleShape),
                         contentAlignment = Alignment.Center
                     ) {
                         Icon(
                             imageVector = AppIcons.Health,
                             contentDescription = null,
-                            tint = tierColor,
-                            modifier = Modifier.size(24.dp)
+                            tint = tierColors.accent,
+                            modifier = Modifier.size(22.dp)
                         )
                     }
-                    Column {
+                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                         Text(
                             text = stringResource(R.string.label_vitality),
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold,
-                            color = InkPrimary
+                            color = tokens.inkPrimary
                         )
-                        Surface(
-                            shape = RoundedCornerShape(6.dp),
-                            color = tierColor.copy(alpha = 0.12f)
-                        ) {
-                            Text(
-                                text = stringResource(tierLabelRes),
-                                style = MaterialTheme.typography.labelSmall,
-                                fontWeight = FontWeight.Bold,
-                                color = tierColor,
-                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
-                            )
-                        }
+                        StatusPill(
+                            label = stringResource(tierLabelRes),
+                            tone = tierTone
+                        )
                     }
                 }
 
-                Surface(
-                    shape = RoundedCornerShape(10.dp),
-                    color = if (character.lifestyle.hasHealthInsurance) SuccessGreen.copy(alpha = 0.12f) else CreamBg,
-                    border = BorderStroke(
-                        1.dp,
-                        if (character.lifestyle.hasHealthInsurance) SuccessGreen.copy(alpha = 0.35f) else BorderCardSlate
-                    )
-                ) {
-                    Text(
-                        text = if (character.lifestyle.hasHealthInsurance) "Insured (35% Copay)" else "Uninsured",
-                        style = MaterialTheme.typography.labelSmall,
-                        fontWeight = FontWeight.SemiBold,
-                        color = if (character.lifestyle.hasHealthInsurance) SuccessGreen else InkTertiary,
-                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
-                    )
-                }
-            }
-
-            // Health Meter
-            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween
-                ) {
-                    Text(
-                        text = "Physical Health",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = InkSecondary
-                    )
-                    Text(
-                        text = "${character.stats.health}%",
-                        style = MaterialTheme.typography.labelSmall,
-                        fontWeight = FontWeight.Bold,
-                        color = tierColor
-                    )
-                }
-                LinearProgressIndicator(
-                    progress = { character.stats.health / 100f },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(8.dp)
-                        .clip(RoundedCornerShape(4.dp)),
-                    color = tierColor,
-                    trackColor = CreamBg
+                StatusPill(
+                    label = if (character.lifestyle.hasHealthInsurance) {
+                        stringResource(R.string.health_sub_active)
+                    } else {
+                        stringResource(R.string.health_sub_insurance_title).substringBefore(' ')
+                    },
+                    tone = if (character.lifestyle.hasHealthInsurance) Tone.POSITIVE else Tone.MUTED
                 )
             }
 
-            // Happiness / Mental Balance Meter
-            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween
-                ) {
-                    Text(
-                        text = "Mental Equilibrium",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = InkSecondary
-                    )
-                    Text(
-                        text = "${character.stats.happiness}%",
-                        style = MaterialTheme.typography.labelSmall,
-                        fontWeight = FontWeight.Bold,
-                        color = if (character.stats.happiness >= 50) GoldAccent else CoralNegative
-                    )
-                }
-                LinearProgressIndicator(
-                    progress = { character.stats.happiness / 100f },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(8.dp)
-                        .clip(RoundedCornerShape(4.dp)),
-                    color = if (character.stats.happiness >= 50) GoldAccent else CoralNegative,
-                    trackColor = Color(0xFFD7EAE0)
-                )
-            }
-            }
-        }
-    }
-}
+            StatBar(
+                label = stringResource(R.string.life_stat_short_health),
+                value = character.stats.health,
+                icon = AppIcons.Health
+            )
 
-@Composable
-private fun ActiveDrainAlertBanner(totalDrain: Int) {
-    Surface(
-        shape = RoundedCornerShape(12.dp),
-        color = CoralNegative.copy(alpha = 0.08f),
-        border = BorderStroke(1.dp, CoralNegative.copy(alpha = 0.35f)),
-        modifier = Modifier.fillMaxWidth()
-    ) {
-        Row(
-            modifier = Modifier.padding(12.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(10.dp)
-        ) {
-            Box(
-                modifier = Modifier
-                    .size(32.dp)
-                    .clip(CircleShape)
-                    .background(CoralNegative.copy(alpha = 0.15f)),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    imageVector = AppIcons.HealthHospital,
-                    contentDescription = null,
-                    tint = CoralNegative,
-                    modifier = Modifier.size(18.dp)
-                )
-            }
-            Column {
-                Text(
-                    text = stringResource(R.string.drain_alert_title),
-                    style = MaterialTheme.typography.labelMedium,
-                    fontWeight = FontWeight.Bold,
-                    color = CoralNegative
-                )
-                Text(
-                    text = stringResource(R.string.drain_alert_desc, totalDrain),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = InkSecondary
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun InfancyProtectionBanner() {
-    Surface(
-        shape = RoundedCornerShape(12.dp),
-        color = SuccessGreen.copy(alpha = 0.08f),
-        border = BorderStroke(1.dp, SuccessGreen.copy(alpha = 0.3f)),
-        modifier = Modifier.fillMaxWidth()
-    ) {
-        Row(
-            modifier = Modifier.padding(12.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(10.dp)
-        ) {
-            Box(
-                modifier = Modifier
-                    .size(32.dp)
-                    .clip(CircleShape)
-                    .background(SuccessGreen.copy(alpha = 0.15f)),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    imageVector = AppIcons.Peaceful,
-                    contentDescription = null,
-                    tint = SuccessGreen,
-                    modifier = Modifier.size(18.dp)
-                )
-            }
-            Column {
-                Text(
-                    text = stringResource(R.string.label_infant_care_free),
-                    style = MaterialTheme.typography.labelMedium,
-                    fontWeight = FontWeight.Bold,
-                    color = SuccessGreen
-                )
-                Text(
-                    text = stringResource(R.string.infancy_care_guarantee),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = InkSecondary
-                )
-            }
+            StatBar(
+                label = stringResource(R.string.life_stat_short_happy),
+                value = character.stats.happiness,
+                icon = AppIcons.Happiness
+            )
         }
     }
 }
 
 @Composable
 private fun CleanBillOfHealthCard() {
-    Card(
-        shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = CardMintBg),
-        border = BorderStroke(1.dp, CardMintBorder),
-        modifier = Modifier.fillMaxWidth()
+    val tokens = MaishaKitTheme.tokens
+    val positive = tokens.resolve(Tone.POSITIVE)
+    LedgeCard(
+        variant = LedgeCardVariant.TINTED,
+        tone = Tone.POSITIVE,
+        hasLedge = false,
+        contentPadding = PaddingValues(18.dp)
     ) {
-        Box(modifier = Modifier.fillMaxWidth()) {
-            FadingCardArtwork(
-                drawableName = "img_stat_health",
-                modifier = Modifier
-                    .align(Alignment.TopEnd)
-                    .size(width = 112.dp, height = 88.dp),
-                maxAlpha = 0.20f,
-                scale = 1.12f
-            )
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(24.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
             Box(
                 modifier = Modifier
-                    .size(48.dp)
+                    .size(42.dp)
                     .clip(CircleShape)
-                    .background(SuccessGreen.copy(alpha = 0.12f)),
+                    .background(positive.container)
+                    .border(BorderStroke(1.dp, positive.border), CircleShape),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
                     imageVector = AppIcons.Peaceful,
                     contentDescription = null,
-                    tint = SuccessGreen,
-                    modifier = Modifier.size(26.dp)
+                    tint = positive.accent,
+                    modifier = Modifier.size(22.dp)
                 )
             }
             Text(
                 text = stringResource(R.string.label_no_conditions),
                 style = MaterialTheme.typography.bodyMedium,
-                fontWeight = FontWeight.Medium,
-                color = InkPrimary
+                fontWeight = FontWeight.SemiBold,
+                color = tokens.inkPrimary
             )
-            }
         }
     }
 }
@@ -628,89 +477,63 @@ private fun ConditionTreatmentCard(
     healthEngine: HealthEngine,
     onSelectTier: (CareTier, Int) -> Unit
 ) {
-    Card(
-        shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = if (condition.severity >= 3) CardCoralBg else CardHoneyBg
-        ),
-        border = BorderStroke(
-            1.dp,
-            if (condition.severity >= 3) CardCoralBorder else CardHoneyBorder
-        ),
-        modifier = Modifier.fillMaxWidth()
+    val tokens = MaishaKitTheme.tokens
+    val severityTone = when (condition.severity) {
+        1 -> Tone.POSITIVE
+        2 -> Tone.WARNING
+        else -> Tone.DANGER
+    }
+
+    LedgeCard(
+        variant = LedgeCardVariant.RAISED,
+        tone = severityTone,
+        hasLedge = true,
+        contentPadding = PaddingValues(14.dp)
     ) {
-        Column(
-            modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp)
-        ) {
-            // Condition Header
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Column {
+        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Text(
+                    text = condition.name,
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = tokens.inkPrimary
+                )
+                if (condition.yearsUntreated > 0) {
                     Text(
-                        text = condition.name,
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold,
-                        color = InkPrimary
+                        text = if (condition.yearsUntreated == 1) {
+                            stringResource(R.string.label_years_untreated, condition.yearsUntreated)
+                        } else {
+                            stringResource(R.string.label_years_untreated_plural, condition.yearsUntreated)
+                        },
+                        style = MaterialTheme.typography.bodySmall,
+                        fontWeight = FontWeight.SemiBold,
+                        color = tokens.danger.accent
                     )
-                    if (condition.yearsUntreated > 0) {
-                        Text(
-                            text = if (condition.yearsUntreated == 1) {
-                                stringResource(R.string.label_years_untreated, condition.yearsUntreated)
-                            } else {
-                                stringResource(R.string.label_years_untreated_plural, condition.yearsUntreated)
-                            },
-                            style = MaterialTheme.typography.bodySmall,
-                            fontWeight = if (condition.yearsUntreated >= 3 && condition.severity >= 2) FontWeight.Bold else FontWeight.Normal,
-                            color = CoralNegative
-                        )
-                    }
                 }
 
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    val (severityLabelRes, drainLabelRes, severityColor) = when (condition.severity) {
-                        1 -> Triple(R.string.label_severity_mild, R.string.label_drain_mild, SuccessGreen)
-                        2 -> Triple(R.string.label_severity_moderate, R.string.label_drain_moderate, GoldAccent)
-                        else -> Triple(R.string.label_severity_severe, R.string.label_drain_severe, CoralNegative)
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    val (severityLabelRes, drainLabelRes) = when (condition.severity) {
+                        1 -> Pair(R.string.label_severity_mild, R.string.label_drain_mild)
+                        2 -> Pair(R.string.label_severity_moderate, R.string.label_drain_moderate)
+                        else -> Pair(R.string.label_severity_severe, R.string.label_drain_severe)
                     }
-
-                    Surface(
-                        shape = RoundedCornerShape(8.dp),
-                        color = severityColor.copy(alpha = 0.12f),
-                        border = BorderStroke(1.dp, severityColor.copy(alpha = 0.35f))
-                    ) {
-                        Text(
-                            text = "${stringResource(severityLabelRes)} (${stringResource(drainLabelRes)})",
-                            style = MaterialTheme.typography.labelSmall,
-                            fontWeight = FontWeight.Bold,
-                            color = severityColor,
-                            modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
-                        )
-                    }
-
+                    StatusPill(
+                        label = "${stringResource(severityLabelRes)} (${stringResource(drainLabelRes)})",
+                        tone = severityTone
+                    )
                     if (condition.isChronic) {
-                        Surface(
-                            shape = RoundedCornerShape(8.dp),
-                            color = TealPrimary.copy(alpha = 0.12f),
-                            border = BorderStroke(1.dp, TealPrimary.copy(alpha = 0.35f))
-                        ) {
-                            Text(
-                                text = "${stringResource(R.string.label_chronic_condition)} (${stringResource(R.string.label_drain_chronic)})",
-                                style = MaterialTheme.typography.labelSmall,
-                                fontWeight = FontWeight.Bold,
-                                color = TealPrimary,
-                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
-                            )
-                        }
+                        StatusPill(
+                            label = stringResource(R.string.health_condition_chronic),
+                            tone = Tone.INFO
+                        )
                     }
                 }
             }
 
-            // 4 Treatment Tiers Comparison
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 val privateHospitalName = CountryCatalog.flavorFor(character.countryCode).privateHospitalName
                 val privateOdds = healthEngine.calculateRecoveryOdds(character, condition, CareTier.PRIVATE_HOSPITAL)
 
@@ -762,104 +585,102 @@ private fun ConditionTreatmentCard(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun CareTierRow(
     character: Character,
     condition: HealthCondition,
     tier: CareTier,
     healthEngine: HealthEngine,
-    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    icon: ImageVector,
     name: String,
     description: String,
     onSelect: (CareTier, Int) -> Unit
 ) {
+    val tokens = MaishaKitTheme.tokens
     val cost = healthEngine.estimateTreatmentCost(character, condition.severity, tier)
-    val odds = healthEngine.calculateRecoveryOdds(character, condition, tier)
     val canAfford = cost == 0 || character.stats.money >= cost
+    val odds = healthEngine.calculateRecoveryOdds(character, condition, tier)
+    val oddsTier = ActionOddsTier.fromSuccessPercent(odds)
+    val rowTone = if (canAfford) Tone.BRAND else Tone.MUTED
+    val iconColors = tokens.resolve(rowTone)
 
-    Surface(
-        shape = RoundedCornerShape(12.dp),
-        color = CreamBg.copy(alpha = 0.5f),
-        border = BorderStroke(1.dp, BorderCardSlate),
-        modifier = Modifier.fillMaxWidth()
+    LedgeCard(
+        variant = LedgeCardVariant.SUNKEN,
+        tone = Tone.NEUTRAL,
+        hasLedge = false,
+        contentPadding = PaddingValues(12.dp),
+        onClick = { if (canAfford) onSelect(tier, cost) },
+        enabled = canAfford
     ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(12.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(10.dp)
-        ) {
-            Box(
-                modifier = Modifier
-                    .size(36.dp)
-                    .clip(CircleShape)
-                    .background(TealPrimary.copy(alpha = 0.1f)),
-                contentAlignment = Alignment.Center
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
             ) {
-                Icon(
-                    imageVector = icon,
-                    contentDescription = null,
-                    tint = TealPrimary,
-                    modifier = Modifier.size(20.dp)
-                )
-            }
-
-            Column(modifier = Modifier.weight(1f)) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                Box(
+                    modifier = Modifier
+                        .size(38.dp)
+                        .clip(RoundedCornerShape(10.dp))
+                        .background(iconColors.container)
+                        .border(BorderStroke(1.dp, iconColors.border), RoundedCornerShape(10.dp)),
+                    contentAlignment = Alignment.Center
                 ) {
+                    Icon(
+                        imageVector = icon,
+                        contentDescription = null,
+                        tint = iconColors.accent,
+                        modifier = Modifier.size(18.dp)
+                    )
+                }
+
+                Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     Text(
                         text = name,
                         style = MaterialTheme.typography.bodyMedium,
                         fontWeight = FontWeight.Bold,
-                        color = InkPrimary
+                        color = if (canAfford) tokens.inkPrimary else tokens.inkTertiary,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis
                     )
-                    Surface(
-                        shape = RoundedCornerShape(6.dp),
-                        color = if (odds >= 75) SuccessGreen.copy(alpha = 0.12f) else GoldAccent.copy(alpha = 0.12f)
-                    ) {
-                        Text(
-                            text = "$odds% Odds",
-                            style = MaterialTheme.typography.labelSmall,
-                            fontWeight = FontWeight.SemiBold,
-                            color = if (odds >= 75) SuccessGreen else GoldAccent,
-                            modifier = Modifier.padding(horizontal = 4.dp, vertical = 1.dp)
-                        )
-                    }
+                    Text(
+                        text = description,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = tokens.inkSecondary,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis
+                    )
                 }
-                Text(
-                    text = description,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = InkSecondary,
-                    maxLines = 2
-                )
             }
 
-            Column(
-                horizontalAlignment = Alignment.End,
-                verticalArrangement = Arrangement.spacedBy(4.dp)
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(
-                    text = if (cost > 0) formatMoney(cost, character.countryCode) else "Free",
-                    style = MaterialTheme.typography.labelMedium,
-                    fontWeight = FontWeight.Bold,
-                    color = if (canAfford) TealPrimary else CoralNegative
-                )
-                Button(
-                    onClick = { onSelect(tier, cost) },
-                    enabled = canAfford,
-                    shape = RoundedCornerShape(8.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = TealPrimary),
-                    contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 10.dp, vertical = 4.dp)
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                    modifier = Modifier.weight(1f)
                 ) {
-                    Text(
-                        text = "Treat",
-                        style = MaterialTheme.typography.labelSmall,
-                        fontWeight = FontWeight.Bold
+                    PriceChip(
+                        formattedPrice = if (cost > 0) formatMoney(cost, character.countryCode) else stringResource(R.string.health_free),
+                        affordable = canAfford
+                    )
+                    StatusPill(
+                        label = stringResource(R.string.health_odds_fmt, odds),
+                        tone = oddsTier.tone
                     )
                 }
+
+                LedgeButton(
+                    text = stringResource(R.string.health_treat_btn),
+                    onClick = { onSelect(tier, cost) },
+                    enabled = canAfford,
+                    variant = LedgeButtonVariant.PRIMARY,
+                    size = LedgeButtonSize.SMALL
+                )
             }
         }
     }
@@ -872,7 +693,7 @@ private fun WellnessSubscriptionsSection(
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         SubscriptionRow(
-            title = "Gym Membership",
+            title = stringResource(R.string.health_sub_gym_title),
             description = stringResource(R.string.lifestyle_gym_desc),
             cost = EconomyScaler.scaleAmount(HealthEngine.GYM_YEARLY_COST, character.countryCode),
             active = character.lifestyle.hasGymMembership,
@@ -881,7 +702,7 @@ private fun WellnessSubscriptionsSection(
         )
 
         SubscriptionRow(
-            title = "Premium Nutrition & Diet",
+            title = stringResource(R.string.health_sub_diet_title),
             description = stringResource(R.string.lifestyle_diet_desc),
             cost = EconomyScaler.scaleAmount(HealthEngine.DIET_YEARLY_COST, character.countryCode),
             active = character.lifestyle.isVegan,
@@ -890,7 +711,7 @@ private fun WellnessSubscriptionsSection(
         )
 
         SubscriptionRow(
-            title = "Personal Therapy & Counseling",
+            title = stringResource(R.string.health_sub_therapist_title),
             description = stringResource(R.string.lifestyle_therapist_desc),
             cost = EconomyScaler.scaleAmount(HealthEngine.THERAPIST_YEARLY_COST, character.countryCode),
             active = character.lifestyle.hasTherapist,
@@ -899,7 +720,7 @@ private fun WellnessSubscriptionsSection(
         )
 
         SubscriptionRow(
-            title = "Health Insurance Coverage",
+            title = stringResource(R.string.health_sub_insurance_title),
             description = stringResource(R.string.lifestyle_insurance_desc),
             cost = EconomyScaler.scaleAmount(HealthEngine.HEALTH_INSURANCE_YEARLY_COST, character.countryCode),
             active = character.lifestyle.hasHealthInsurance,
@@ -920,84 +741,68 @@ private fun SubscriptionRow(
     ageLocked: Boolean = false,
     onToggle: () -> Unit
 ) {
-    Surface(
-        shape = RoundedCornerShape(12.dp),
-        color = if (active) CardMintBg else CardTealBg,
-        border = BorderStroke(1.dp, if (active) CardMintBorder else CardTealBorder),
-        modifier = Modifier.fillMaxWidth()
+    val tokens = MaishaKitTheme.tokens
+    val tone = when {
+        ageLocked -> Tone.MUTED
+        active -> Tone.POSITIVE
+        else -> Tone.NEUTRAL
+    }
+
+    LedgeCard(
+        variant = if (active) LedgeCardVariant.TINTED else LedgeCardVariant.RAISED,
+        tone = tone,
+        hasLedge = !ageLocked,
+        contentPadding = PaddingValues(14.dp)
     ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(14.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(10.dp)
-        ) {
-            Column(modifier = Modifier.weight(1f)) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(6.dp)
-                ) {
+        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.Top
+            ) {
+                Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     Text(
                         text = title,
-                        style = MaterialTheme.typography.bodyMedium,
+                        style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.Bold,
-                        color = InkPrimary
+                        color = tokens.inkPrimary
                     )
-                    if (active) {
-                        Surface(
-                            shape = RoundedCornerShape(6.dp),
-                            color = SuccessGreen.copy(alpha = 0.12f)
-                        ) {
-                            Text(
-                                text = "Active",
-                                style = MaterialTheme.typography.labelSmall,
-                                fontWeight = FontWeight.SemiBold,
-                                color = SuccessGreen,
-                                modifier = Modifier.padding(horizontal = 5.dp, vertical = 1.dp)
-                            )
-                        }
-                    }
+                    Text(
+                        text = description,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = tokens.inkSecondary,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis
+                    )
                 }
-                Text(
-                    text = description,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = InkSecondary,
-                    maxLines = 2
-                )
-                Spacer(modifier = Modifier.height(2.dp))
-                Text(
-                    text = "${formatMoney(cost, countryCode)} / year",
-                    style = MaterialTheme.typography.labelSmall,
-                    fontWeight = FontWeight.SemiBold,
-                    color = TealPrimary
-                )
+                if (active) {
+                    StatusPill(
+                        label = stringResource(R.string.health_sub_active),
+                        tone = Tone.POSITIVE
+                    )
+                } else if (ageLocked) {
+                    AgeLockChip(requiredAge = 18, unlocked = false)
+                }
             }
 
-            if (ageLocked) {
-                Surface(
-                    shape = RoundedCornerShape(8.dp),
-                    color = CreamBg
-                ) {
-                    Text(
-                        text = "Age 18+",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = InkTertiary,
-                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 6.dp)
-                    )
-                }
-            } else {
-                OutlinedButton(
-                    onClick = onToggle,
-                    shape = RoundedCornerShape(8.dp),
-                    border = BorderStroke(1.dp, if (active) CoralNegative else TealPrimary),
-                    contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 10.dp, vertical = 4.dp)
-                ) {
-                    Text(
-                        text = if (active) "Cancel" else "Enroll",
-                        style = MaterialTheme.typography.labelSmall,
-                        fontWeight = FontWeight.Bold,
-                        color = if (active) CoralNegative else TealPrimary
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                TagChip(
+                    label = stringResource(R.string.health_yearly_fmt, formatMoney(cost, countryCode)),
+                    tone = Tone.BRAND,
+                    leadingIcon = AppIcons.Money
+                )
+
+                if (!ageLocked) {
+                    LedgeButton(
+                        text = stringResource(if (active) R.string.health_sub_cancel else R.string.health_sub_enroll),
+                        onClick = onToggle,
+                        variant = if (active) LedgeButtonVariant.DANGER else LedgeButtonVariant.SECONDARY,
+                        tone = if (active) Tone.DANGER else Tone.BRAND,
+                        size = LedgeButtonSize.SMALL
                     )
                 }
             }

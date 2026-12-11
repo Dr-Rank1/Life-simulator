@@ -213,6 +213,7 @@ fun LedgeButton(
     val pressOffset = if (pressed && canPress && ledgeDp > 0.dp) 3.dp else 0.dp
 
     Box(
+        propagateMinConstraints = true,
         modifier = modifier
             .then(if (fillMaxWidth) Modifier.fillMaxWidth() else Modifier)
             .heightIn(min = size.minHeight)

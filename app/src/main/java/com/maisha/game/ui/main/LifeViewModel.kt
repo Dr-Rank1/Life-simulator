@@ -782,7 +782,8 @@ class LifeViewModel @Inject constructor(
                 is BusinessResult.Success -> {
                     persist(result.character)
                     processMidLifeAchievements(result.character)
-                    appendStatDeltas(buildStatDeltas(statsBefore, result.character.stats))
+                    appendStatDeltas(buildStatDeltas(statsBefore, result.character.stats, character.countryCode))
+                    enqueueFeedback(FeedbackCue(sound = SoundEffect.EVENT_POSITIVE, haptic = HapticType.SUCCESS))
                     _uiState.update {
                         it.copy(
                             character = result.character,
@@ -816,7 +817,8 @@ class LifeViewModel @Inject constructor(
                 is BusinessResult.Success -> {
                     persist(result.character)
                     processMidLifeAchievements(result.character)
-                    appendStatDeltas(buildStatDeltas(statsBefore, result.character.stats))
+                    appendStatDeltas(buildStatDeltas(statsBefore, result.character.stats, character.countryCode))
+                    enqueueFeedback(FeedbackCue(sound = SoundEffect.EVENT_POSITIVE, haptic = HapticType.SUCCESS))
                     _uiState.update {
                         it.copy(
                             character = result.character,
@@ -849,7 +851,8 @@ class LifeViewModel @Inject constructor(
                 is BusinessResult.Success -> {
                     persist(result.character)
                     processMidLifeAchievements(result.character)
-                    appendStatDeltas(buildStatDeltas(statsBefore, result.character.stats))
+                    appendStatDeltas(buildStatDeltas(statsBefore, result.character.stats, character.countryCode))
+                    enqueueFeedback(FeedbackCue(sound = SoundEffect.EVENT_POSITIVE, haptic = HapticType.SUCCESS))
                     _uiState.update {
                         it.copy(
                             character = result.character,
@@ -877,7 +880,8 @@ class LifeViewModel @Inject constructor(
                 is BusinessResult.Success -> {
                     persist(result.character)
                     processMidLifeAchievements(result.character)
-                    appendStatDeltas(buildStatDeltas(statsBefore, result.character.stats))
+                    appendStatDeltas(buildStatDeltas(statsBefore, result.character.stats, character.countryCode))
+                    enqueueFeedback(FeedbackCue(sound = SoundEffect.EVENT_POSITIVE, haptic = HapticType.SUCCESS))
                     _uiState.update {
                         it.copy(
                             character = result.character,
@@ -906,7 +910,8 @@ class LifeViewModel @Inject constructor(
                 is BusinessResult.Success -> {
                     persist(result.character)
                     processMidLifeAchievements(result.character)
-                    appendStatDeltas(buildStatDeltas(statsBefore, result.character.stats))
+                    appendStatDeltas(buildStatDeltas(statsBefore, result.character.stats, character.countryCode))
+                    enqueueFeedback(FeedbackCue(sound = SoundEffect.EVENT_POSITIVE, haptic = HapticType.SUCCESS))
                     _uiState.update {
                         it.copy(
                             character = result.character,
@@ -936,7 +941,8 @@ class LifeViewModel @Inject constructor(
                 is BusinessResult.Success -> {
                     persist(result.character)
                     processMidLifeAchievements(result.character)
-                    appendStatDeltas(buildStatDeltas(statsBefore, result.character.stats))
+                    appendStatDeltas(buildStatDeltas(statsBefore, result.character.stats, character.countryCode))
+                    enqueueFeedback(FeedbackCue(sound = SoundEffect.EVENT_POSITIVE, haptic = HapticType.SUCCESS))
                     _uiState.update {
                         it.copy(
                             character = result.character,
@@ -965,7 +971,8 @@ class LifeViewModel @Inject constructor(
                 is BusinessResult.Success -> {
                     persist(result.character)
                     processMidLifeAchievements(result.character)
-                    appendStatDeltas(buildStatDeltas(statsBefore, result.character.stats))
+                    appendStatDeltas(buildStatDeltas(statsBefore, result.character.stats, character.countryCode))
+                    enqueueFeedback(FeedbackCue(sound = SoundEffect.EVENT_POSITIVE, haptic = HapticType.SUCCESS))
                     _uiState.update {
                         it.copy(
                             character = result.character,
@@ -994,7 +1001,8 @@ class LifeViewModel @Inject constructor(
                 is BusinessResult.Success -> {
                     persist(result.character)
                     processMidLifeAchievements(result.character)
-                    appendStatDeltas(buildStatDeltas(statsBefore, result.character.stats))
+                    appendStatDeltas(buildStatDeltas(statsBefore, result.character.stats, character.countryCode))
+                    enqueueFeedback(FeedbackCue(sound = SoundEffect.EVENT_POSITIVE, haptic = HapticType.SUCCESS))
                     _uiState.update {
                         it.copy(
                             character = result.character,
@@ -2583,10 +2591,13 @@ class LifeViewModel @Inject constructor(
     fun onTrainTalent(training: TalentTraining) {
         val character = _uiState.value.character ?: return
         if (!character.alive) return
+        val statsBefore = character.stats
         viewModelScope.launch {
             when (val result = gameEngine.trainTalent(character, training)) {
                 is TalentTrainingResult.Success -> {
                     persist(result.character)
+                    appendStatDeltas(buildStatDeltas(statsBefore, result.character.stats, character.countryCode))
+                    enqueueFeedback(FeedbackCue(sound = SoundEffect.BUTTON_TAP, haptic = HapticType.LIGHT_TAP))
                     _uiState.update {
                         it.copy(
                             character = result.character,
@@ -2690,10 +2701,13 @@ class LifeViewModel @Inject constructor(
             }
             return
         }
+        val statsBefore = character.stats
         viewModelScope.launch {
             when (val result = gameEngine.performPrisonActivity(character, activity)) {
                 is PrisonActivityResult.Success -> {
                     persist(result.character)
+                    appendStatDeltas(buildStatDeltas(statsBefore, result.character.stats, character.countryCode))
+                    enqueueFeedback(FeedbackCue(sound = SoundEffect.BUTTON_TAP, haptic = HapticType.LIGHT_TAP))
                     _uiState.update {
                         it.copy(
                             character = result.character,
@@ -2789,12 +2803,15 @@ class LifeViewModel @Inject constructor(
     fun onAdoptChild() {
         val character = _uiState.value.character ?: return
         if (!character.alive) return
+        val statsBefore = character.stats
         viewModelScope.launch {
             when (val result = gameEngine.adoptChild(character)) {
                 is AdoptChildResult.Success -> {
                     persist(result.character)
                     processMidLifeAchievements(result.character)
                     checkWeeklyChallengeRibbons(result.character)
+                    appendStatDeltas(buildStatDeltas(statsBefore, result.character.stats, character.countryCode))
+                    enqueueFeedback(FeedbackCue(sound = SoundEffect.EVENT_POSITIVE, haptic = HapticType.SUCCESS))
                     _uiState.update {
                         it.copy(
                             character = result.character,
@@ -2903,12 +2920,15 @@ class LifeViewModel @Inject constructor(
     fun onRequestExpungement() {
         val character = _uiState.value.character ?: return
         if (!character.alive) return
+        val statsBefore = character.stats
         viewModelScope.launch {
             when (val result = gameEngine.requestExpungement(character)) {
                 is ExpungementResult.Success -> {
                     persist(result.character)
                     processMidLifeAchievements(result.character)
                     checkWeeklyChallengeRibbons(result.character)
+                    appendStatDeltas(buildStatDeltas(statsBefore, result.character.stats, character.countryCode))
+                    enqueueFeedback(FeedbackCue(sound = SoundEffect.EVENT_POSITIVE, haptic = HapticType.SUCCESS))
                     _uiState.update {
                         it.copy(
                             character = result.character,
@@ -2918,6 +2938,8 @@ class LifeViewModel @Inject constructor(
                 }
                 is ExpungementResult.Denied -> {
                     persist(result.character)
+                    appendStatDeltas(buildStatDeltas(statsBefore, result.character.stats, character.countryCode))
+                    enqueueFeedback(FeedbackCue(sound = SoundEffect.EVENT_NEGATIVE, haptic = HapticType.WARNING))
                     _uiState.update {
                         it.copy(
                             character = result.character,
@@ -4234,11 +4256,14 @@ class LifeViewModel @Inject constructor(
     fun onVisitDoctor(conditionId: String, careType: CareType) {
         val character = _uiState.value.character ?: return
         if (!character.alive) return
+        val statsBefore = character.stats
 
         viewModelScope.launch {
             when (val result = gameEngine.visitDoctor(character, conditionId, careType)) {
                 is DoctorResult.Treated -> {
                     persist(result.character)
+                    appendStatDeltas(buildStatDeltas(statsBefore, result.character.stats, character.countryCode))
+                    enqueueFeedback(FeedbackCue(sound = SoundEffect.EVENT_POSITIVE, haptic = HapticType.SUCCESS))
                     _uiState.update {
                         it.copy(
                             character = result.character,
@@ -4249,6 +4274,8 @@ class LifeViewModel @Inject constructor(
                 }
                 is DoctorResult.Failed -> {
                     persist(result.character)
+                    appendStatDeltas(buildStatDeltas(statsBefore, result.character.stats, character.countryCode))
+                    enqueueFeedback(FeedbackCue(sound = SoundEffect.EVENT_NEGATIVE, haptic = HapticType.WARNING))
                     _uiState.update {
                         it.copy(
                             character = result.character,
@@ -4268,10 +4295,13 @@ class LifeViewModel @Inject constructor(
     fun onSetLifestyleOption(option: com.maisha.game.data.model.LifestyleOption, enabled: Boolean) {
         val character = _uiState.value.character ?: return
         if (!character.alive || character.criminalRecord.currentlyIncarcerated) return
+        val statsBefore = character.stats
 
         viewModelScope.launch {
             val updated = gameEngine.setLifestyleOption(character, option, enabled)
             persist(updated)
+            appendStatDeltas(buildStatDeltas(statsBefore, updated.stats, character.countryCode))
+            enqueueFeedback(FeedbackCue(sound = SoundEffect.BUTTON_TAP, haptic = HapticType.LIGHT_TAP))
             _uiState.update {
                 it.copy(
                     character = updated,
@@ -4294,8 +4324,9 @@ class LifeViewModel @Inject constructor(
                 is SideHustleResult.Success -> {
                     persist(result.character)
                     processMidLifeAchievements(result.character)
-                    val statDeltas = buildStatDeltas(statsBefore, result.character.stats)
+                    val statDeltas = buildStatDeltas(statsBefore, result.character.stats, character.countryCode)
                     appendStatDeltas(statDeltas)
+                    enqueueFeedback(FeedbackCue(sound = SoundEffect.MONEY_GAIN, haptic = HapticType.SUCCESS))
                     _uiState.update {
                         it.copy(
                             character = result.character,
@@ -4333,7 +4364,8 @@ class LifeViewModel @Inject constructor(
                 is AdoptPetResult.Success -> {
                     persist(result.character)
                     processMidLifeAchievements(result.character)
-                    appendStatDeltas(buildStatDeltas(statsBefore, result.character.stats))
+                    appendStatDeltas(buildStatDeltas(statsBefore, result.character.stats, character.countryCode))
+                    enqueueFeedback(FeedbackCue(sound = SoundEffect.EVENT_POSITIVE, haptic = HapticType.SUCCESS))
                     _uiState.update {
                         it.copy(
                             character = result.character,
@@ -4439,7 +4471,8 @@ class LifeViewModel @Inject constructor(
                 is SocialMediaResult.Success -> {
                     persist(result.character)
                     processMidLifeAchievements(result.character)
-                    appendStatDeltas(buildStatDeltas(statsBefore, result.character.stats))
+                    appendStatDeltas(buildStatDeltas(statsBefore, result.character.stats, character.countryCode))
+                    enqueueFeedback(FeedbackCue(sound = SoundEffect.EVENT_POSITIVE, haptic = HapticType.SUCCESS))
                     _uiState.update {
                         it.copy(
                             character = result.character,
@@ -4475,7 +4508,8 @@ class LifeViewModel @Inject constructor(
                 is SocialMediaResult.Success -> {
                     persist(result.character)
                     processMidLifeAchievements(result.character)
-                    appendStatDeltas(buildStatDeltas(statsBefore, result.character.stats))
+                    appendStatDeltas(buildStatDeltas(statsBefore, result.character.stats, character.countryCode))
+                    enqueueFeedback(FeedbackCue(sound = SoundEffect.EVENT_POSITIVE, haptic = HapticType.SUCCESS))
                     _uiState.update {
                         it.copy(
                             character = result.character,
@@ -4504,7 +4538,8 @@ class LifeViewModel @Inject constructor(
                 is SocialMediaResult.Success -> {
                     persist(result.character)
                     processMidLifeAchievements(result.character)
-                    appendStatDeltas(buildStatDeltas(statsBefore, result.character.stats))
+                    appendStatDeltas(buildStatDeltas(statsBefore, result.character.stats, character.countryCode))
+                    enqueueFeedback(FeedbackCue(sound = SoundEffect.EVENT_POSITIVE, haptic = HapticType.SUCCESS))
                     _uiState.update {
                         it.copy(
                             character = result.character,
@@ -4530,7 +4565,8 @@ class LifeViewModel @Inject constructor(
             when (val result = gameEngine.takeDigitalDetox(character)) {
                 is SocialMediaResult.Success -> {
                     persist(result.character)
-                    appendStatDeltas(buildStatDeltas(statsBefore, result.character.stats))
+                    appendStatDeltas(buildStatDeltas(statsBefore, result.character.stats, character.countryCode))
+                    enqueueFeedback(FeedbackCue(sound = SoundEffect.EVENT_POSITIVE, haptic = HapticType.SUCCESS))
                     _uiState.update {
                         it.copy(
                             character = result.character,
@@ -4552,7 +4588,8 @@ class LifeViewModel @Inject constructor(
             when (val result = gameEngine.handleSocialDrama(character, apologize)) {
                 is SocialMediaResult.Success -> {
                     persist(result.character)
-                    appendStatDeltas(buildStatDeltas(statsBefore, result.character.stats))
+                    appendStatDeltas(buildStatDeltas(statsBefore, result.character.stats, character.countryCode))
+                    enqueueFeedback(FeedbackCue(sound = SoundEffect.EVENT_POSITIVE, haptic = HapticType.SUCCESS))
                     _uiState.update {
                         it.copy(
                             character = result.character,
@@ -4575,7 +4612,7 @@ class LifeViewModel @Inject constructor(
                 is SkillResult.Success -> {
                     persist(result.character)
                     processMidLifeAchievements(result.character)
-                    val deltas = buildStatDeltas(statsBefore, result.character.stats).toMutableList()
+                    val deltas = buildStatDeltas(statsBefore, result.character.stats, character.countryCode).toMutableList()
                     if (result.levelGained > 0) {
                         deltas += StatDeltaEvent(
                             type = StatType.SKILL,
@@ -4584,6 +4621,7 @@ class LifeViewModel @Inject constructor(
                         )
                     }
                     appendStatDeltas(deltas)
+                    enqueueFeedback(FeedbackCue(sound = SoundEffect.BUTTON_TAP, haptic = HapticType.LIGHT_TAP))
                     _uiState.update {
                         it.copy(
                             character = result.character,
@@ -4619,7 +4657,8 @@ class LifeViewModel @Inject constructor(
                 is SkillResult.Success -> {
                     persist(result.character)
                     processMidLifeAchievements(result.character)
-                    appendStatDeltas(buildStatDeltas(statsBefore, result.character.stats))
+                    appendStatDeltas(buildStatDeltas(statsBefore, result.character.stats, character.countryCode))
+                    enqueueFeedback(FeedbackCue(sound = SoundEffect.EVENT_POSITIVE, haptic = HapticType.SUCCESS))
                     val payout = (-result.cost).coerceAtLeast(0)
                     _uiState.update {
                         it.copy(
@@ -4648,10 +4687,13 @@ class LifeViewModel @Inject constructor(
 
     fun onAdoptBucketGoal(templateId: String) {
         val character = _uiState.value.character ?: return
+        val statsBefore = character.stats
         viewModelScope.launch {
             when (val result = gameEngine.adoptBucketGoal(character, templateId)) {
                 is BucketAdoptResult.Success -> {
                     persist(result.character)
+                    appendStatDeltas(buildStatDeltas(statsBefore, result.character.stats, character.countryCode))
+                    enqueueFeedback(FeedbackCue(sound = SoundEffect.PURCHASE, haptic = HapticType.LIGHT_TAP))
                     _uiState.update {
                         it.copy(
                             character = result.character,
@@ -4692,7 +4734,7 @@ class LifeViewModel @Inject constructor(
                 is SkillResult.Success -> {
                     persist(result.character)
                     processMidLifeAchievements(result.character)
-                    val deltas = buildStatDeltas(statsBefore, result.character.stats).toMutableList()
+                    val deltas = buildStatDeltas(statsBefore, result.character.stats, character.countryCode).toMutableList()
                     if (result.levelGained > 0) {
                         deltas += StatDeltaEvent(
                             type = StatType.SKILL,
@@ -4701,6 +4743,7 @@ class LifeViewModel @Inject constructor(
                         )
                     }
                     appendStatDeltas(deltas)
+                    enqueueFeedback(FeedbackCue(sound = SoundEffect.EVENT_POSITIVE, haptic = HapticType.SUCCESS))
                     _uiState.update {
                         it.copy(
                             character = result.character,
@@ -5006,11 +5049,14 @@ class LifeViewModel @Inject constructor(
 
     fun onRenewVisa() {
         val character = _uiState.value.character ?: return
+        val statsBefore = character.stats
         viewModelScope.launch {
             when (val result = gameEngine.renewVisa(character)) {
                 is com.maisha.game.domain.VisaRenewalResult.Success -> {
                     persist(result.character)
                     processMidLifeAchievements(result.character)
+                    appendStatDeltas(buildStatDeltas(statsBefore, result.character.stats, character.countryCode))
+                    enqueueFeedback(FeedbackCue(sound = SoundEffect.PURCHASE, haptic = HapticType.LIGHT_TAP))
                     _uiState.update {
                         it.copy(
                             character = result.character,
@@ -5035,11 +5081,14 @@ class LifeViewModel @Inject constructor(
 
     fun onApplyForCitizenship() {
         val character = _uiState.value.character ?: return
+        val statsBefore = character.stats
         viewModelScope.launch {
             when (val result = gameEngine.applyForCitizenship(character)) {
                 is com.maisha.game.domain.CitizenshipApplicationResult.Success -> {
                     persist(result.character)
                     processMidLifeAchievements(result.character)
+                    appendStatDeltas(buildStatDeltas(statsBefore, result.character.stats, character.countryCode))
+                    enqueueFeedback(FeedbackCue(sound = SoundEffect.EVENT_POSITIVE, haptic = HapticType.SUCCESS))
                     _uiState.update {
                         it.copy(
                             character = result.character,
@@ -5050,6 +5099,8 @@ class LifeViewModel @Inject constructor(
                 }
                 is com.maisha.game.domain.CitizenshipApplicationResult.FailedTest -> {
                     persist(result.character)
+                    appendStatDeltas(buildStatDeltas(statsBefore, result.character.stats, character.countryCode))
+                    enqueueFeedback(FeedbackCue(sound = SoundEffect.EVENT_NEGATIVE, haptic = HapticType.WARNING))
                     _uiState.update {
                         it.copy(
                             character = result.character,
@@ -5085,9 +5136,12 @@ class LifeViewModel @Inject constructor(
         }
 
         viewModelScope.launch {
+            val statsBefore = character.stats
             val destination = com.maisha.game.data.CountryCatalog.getCountry(targetCountryCode)
             val updated = gameEngine.relocateToCountry(character, targetCountryCode)
             persistImmediate(updated)
+            appendStatDeltas(buildStatDeltas(statsBefore, updated.stats, updated.countryCode))
+            enqueueFeedback(FeedbackCue(sound = SoundEffect.EVENT_POSITIVE, haptic = HapticType.SUCCESS))
             _uiState.update {
                 it.copy(
                     character = updated,
@@ -5569,11 +5623,14 @@ class LifeViewModel @Inject constructor(
     fun onVolunteer() {
         val character = _uiState.value.character ?: return
         if (!character.alive) return
+        val statsBefore = character.stats
         viewModelScope.launch {
             when (val result = gameEngine.volunteer(character)) {
                 is GameEngine.VolunteerResult.Success -> {
                     persist(result.character)
                     processMidLifeAchievements(result.character)
+                    appendStatDeltas(buildStatDeltas(statsBefore, result.character.stats, character.countryCode))
+                    enqueueFeedback(FeedbackCue(sound = SoundEffect.EVENT_POSITIVE, haptic = HapticType.SUCCESS))
                     _uiState.update {
                         it.copy(
                             character = result.character,
@@ -5594,11 +5651,14 @@ class LifeViewModel @Inject constructor(
     fun onPerformLeisure(activity: LeisureActivity) {
         val character = _uiState.value.character ?: return
         if (!character.alive) return
+        val statsBefore = character.stats
         viewModelScope.launch {
             when (val result = gameEngine.performLeisure(character, activity)) {
                 is LeisureResult.Success -> {
                     persist(result.character)
                     processMidLifeAchievements(result.character)
+                    appendStatDeltas(buildStatDeltas(statsBefore, result.character.stats, character.countryCode))
+                    enqueueFeedback(FeedbackCue(sound = SoundEffect.EVENT_POSITIVE, haptic = HapticType.LIGHT_TAP))
                     val actionMessage = when (result.activity) {
                         LeisureActivity.LIBRARY_VISIT ->
                             context.getString(
@@ -5646,11 +5706,14 @@ class LifeViewModel @Inject constructor(
     fun onDonateToCharity(amount: Int) {
         val character = _uiState.value.character ?: return
         if (!character.alive) return
+        val statsBefore = character.stats
         viewModelScope.launch {
             when (val result = gameEngine.donateToCharity(character, amount)) {
                 is GameEngine.DonationResult.Success -> {
                     persist(result.character)
                     processMidLifeAchievements(result.character)
+                    appendStatDeltas(buildStatDeltas(statsBefore, result.character.stats, character.countryCode))
+                    enqueueFeedback(FeedbackCue(sound = SoundEffect.PURCHASE, haptic = HapticType.SUCCESS))
                     _uiState.update {
                         it.copy(
                             character = result.character,
@@ -5679,11 +5742,14 @@ class LifeViewModel @Inject constructor(
     fun onTakeDrivingTest() {
         val character = _uiState.value.character ?: return
         if (!character.alive) return
+        val statsBefore = character.stats
         viewModelScope.launch {
             when (val result = gameEngine.takeDrivingTest(character)) {
                 is com.maisha.game.domain.DrivingTestResult.Passed -> {
                     persist(result.character)
                     processMidLifeAchievements(result.character)
+                    appendStatDeltas(buildStatDeltas(statsBefore, result.character.stats, character.countryCode))
+                    enqueueFeedback(FeedbackCue(sound = SoundEffect.EVENT_POSITIVE, haptic = HapticType.SUCCESS))
                     _uiState.update {
                         it.copy(
                             character = result.character,
@@ -5695,6 +5761,8 @@ class LifeViewModel @Inject constructor(
                 }
                 is com.maisha.game.domain.DrivingTestResult.Failed -> {
                     persist(result.character)
+                    appendStatDeltas(buildStatDeltas(statsBefore, result.character.stats, character.countryCode))
+                    enqueueFeedback(FeedbackCue(sound = SoundEffect.EVENT_NEGATIVE, haptic = HapticType.WARNING))
                     _uiState.update {
                         it.copy(
                             character = result.character,

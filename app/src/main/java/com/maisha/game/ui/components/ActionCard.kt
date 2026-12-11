@@ -3,58 +3,49 @@ package com.maisha.game.ui.components
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import com.maisha.game.ui.theme.icons.rounded.ChevronRight
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
+import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.platform.LocalView
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.role
-import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.maisha.game.feedback.HapticType
-import com.maisha.game.ui.feedback.LocalFeedbackManager
-import com.maisha.game.ui.theme.AmberWarning
+import com.maisha.game.R
+import com.maisha.game.ui.kit.AgeLockChip
+import com.maisha.game.ui.kit.LedgeCard
+import com.maisha.game.ui.kit.LedgeCardVariant
+import com.maisha.game.ui.kit.PriceChip
+import com.maisha.game.ui.kit.RiskChip
+import com.maisha.game.ui.kit.StatusPill
+import com.maisha.game.ui.kit.TagChip
 import com.maisha.game.ui.theme.AppIcons
-import com.maisha.game.ui.theme.CrimsonDanger
-import com.maisha.game.ui.theme.EmeraldCash
-import com.maisha.game.ui.theme.HairlineBorder
-import com.maisha.game.ui.theme.OffWhitePrimary
-import com.maisha.game.ui.theme.SlateNavyCard
-import com.maisha.game.ui.theme.SlateNavyMuted
-import com.maisha.game.ui.theme.SteelSecondary
-import com.maisha.game.ui.theme.SteelTertiary
-import com.maisha.game.ui.theme.TabularFigures
-import com.maisha.game.ui.theme.TealPrimary
+import com.maisha.game.ui.theme.MaishaKitTheme
+import com.maisha.game.ui.theme.Tone
+import com.maisha.game.ui.theme.icons.rounded.ChevronRight
 
 enum class ActionCardAccent {
     DEFAULT,
@@ -64,11 +55,16 @@ enum class ActionCardAccent {
 }
 
 /**
- * Tactile drill-down row for activity options:
- * Standardized 64.dp-72.dp rounded card (12.dp radius, #131822 fill, 1.dp border)
- * containing a 40.dp tinted vector icon container on the left, a bold title + concise
- * 1-line subtitle in the middle, and a clean chevron (Icons.Rounded.ChevronRight) on the right.
+ * Unified tactile action card shared across the Actions tab and action sub-sheets.
+ *
+ * Renders:
+ * - Semantic [Tone] icon medallion
+ * - Title and optional single-line outcome promise (`+Health · -Energy`)
+ * - Cost pips (energy pips + optional currency [PriceChip])
+ * - [RiskChip], [AgeLockChip] / lock reason badge, and a "Used this year" [StatusPill]
+ * - Uses [LedgeCard] 3D spring squash + haptic feedback with theme-neutral tokens for Light and Dark modes.
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun ActionCard(
     icon: ImageVector,
@@ -82,186 +78,252 @@ fun ActionCard(
     questHint: String? = null,
     riskLabel: String? = null,
     energyCost: Int? = null,
-    artworkName: String = CardArtworkCatalog.forActionTopic(title)
+    @Suppress("UNUSED_PARAMETER") artworkName: String = CardArtworkCatalog.forActionTopic(title),
+    outcomePromise: String? = null,
+    cashCost: String? = null,
+    cashAffordable: Boolean = true,
+    riskLevel: ActivityRiskLevel? = null,
+    requiredAge: Int? = null,
+    ageUnlocked: Boolean = true,
+    lockReason: String? = null,
+    usedThisYear: Boolean = false,
+    trailingBadge: String? = null,
+    reasonTag: String? = null
 ) {
-    val view = LocalView.current
-    val feedbackManager = runCatching { LocalFeedbackManager.current }.getOrNull()
-
-    val iconTint = when {
-        !enabled -> SteelTertiary
-        accent == ActionCardAccent.RISK -> CrimsonDanger
-        accent == ActionCardAccent.CARE -> EmeraldCash
-        accent == ActionCardAccent.GOLD -> AmberWarning
-        else -> TealPrimary
+    val tokens = MaishaKitTheme.tokens
+    val effectiveEnabled = enabled && lockReason == null && (requiredAge == null || ageUnlocked)
+    val baseTone = when (accent) {
+        ActionCardAccent.CARE -> Tone.POSITIVE
+        ActionCardAccent.RISK -> Tone.DANGER
+        ActionCardAccent.GOLD -> Tone.WARM
+        ActionCardAccent.DEFAULT -> Tone.BRAND
     }
-    val iconBg = when {
-        !enabled -> SlateNavyMuted
-        else -> iconTint.copy(alpha = 0.16f)
+    val cardTone = when {
+        !effectiveEnabled -> Tone.MUTED
+        usedThisYear -> Tone.NEUTRAL
+        accent == ActionCardAccent.DEFAULT -> Tone.NEUTRAL
+        else -> baseTone
     }
-    val cardBg = if (enabled) lerp(SlateNavyCard, iconTint, 0.065f) else SlateNavyMuted
-    val borderColor = if (enabled) iconTint.copy(alpha = 0.24f) else HairlineBorder
+    val medallionTone = if (effectiveEnabled) baseTone else Tone.MUTED
+    val medallionColors = tokens.resolve(medallionTone)
 
-    Card(
+    val resolvedPromise = outcomePromise ?: description.ifBlank { metaLabel ?: "" }
+    val resolvedRiskLevel = riskLevel ?: riskLabel?.let(::parseRiskLevelLabel)
+    val cdParts = buildList {
+        add(title)
+        if (resolvedPromise.isNotBlank()) add(resolvedPromise)
+        if (usedThisYear) add(stringResource(R.string.action_used_this_year))
+        if (lockReason != null) add(lockReason)
+    }
+
+    LedgeCard(
         modifier = modifier
             .fillMaxWidth()
-            .heightIn(min = 64.dp, max = 74.dp)
-            .semantics { role = Role.Button }
-            .clickable(enabled = enabled) {
-                feedbackManager?.triggerHaptic(view, HapticType.LIGHT_TAP)
-                onClick()
-            },
-        shape = RoundedCornerShape(14.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = cardBg,
-            disabledContainerColor = SlateNavyMuted
-        ),
-        elevation = CardDefaults.cardElevation(defaultElevation = if (enabled) 2.dp else 0.dp),
-        border = BorderStroke(1.dp, borderColor)
+            .heightIn(min = 64.dp),
+        variant = when {
+            !effectiveEnabled -> LedgeCardVariant.FLAT
+            accent == ActionCardAccent.RISK -> LedgeCardVariant.TINTED
+            else -> LedgeCardVariant.RAISED
+        },
+        tone = cardTone,
+        hasLedge = effectiveEnabled,
+        cornerRadius = 16.dp,
+        contentPadding = PaddingValues(horizontal = 14.dp, vertical = 12.dp),
+        onClick = onClick,
+        enabled = effectiveEnabled,
+        contentDescription = cdParts.joinToString(". ")
     ) {
-        Box(modifier = Modifier.fillMaxSize()) {
-            FadingCardArtwork(
-                drawableName = artworkName,
-                maxAlpha = if (enabled) 0.24f else 0.08f,
-                scale = 1.10f,
-                leftFadeEndFraction = 0.44f,
-                modifier = Modifier
-                    .align(Alignment.CenterEnd)
-                    .fillMaxHeight()
-                    .width(92.dp)
-            )
-            Row(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(horizontal = 14.dp, vertical = 8.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-            // Left: 40dp Tinted Vector Icon Container
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
             Box(
                 modifier = Modifier
-                    .size(40.dp)
-                    .clip(RoundedCornerShape(10.dp))
-                    .background(iconBg)
-                    .border(1.dp, iconTint.copy(alpha = 0.28f), RoundedCornerShape(10.dp)),
+                    .size(44.dp)
+                    .clip(RoundedCornerShape(12.dp))
+                    .background(medallionColors.container)
+                    .border(BorderStroke(1.dp, medallionColors.border), RoundedCornerShape(12.dp)),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
-                    imageVector = icon,
+                    imageVector = if (!effectiveEnabled && lockReason != null) AppIcons.Lock else icon,
                     contentDescription = null,
-                    tint = iconTint,
-                    modifier = Modifier.size(20.dp)
+                    tint = medallionColors.accent,
+                    modifier = Modifier.size(22.dp)
                 )
             }
 
-            // Middle: Bold Title + Concise 1-Line Subtitle & Subtle Badges
             Column(
                 modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.Center
+                verticalArrangement = Arrangement.spacedBy(4.dp)
             ) {
-                Text(
-                    text = title,
-                    style = MaterialTheme.typography.bodyLarge,
-                    fontWeight = FontWeight.Bold,
-                    color = if (enabled) OffWhitePrimary else SteelTertiary,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    fontSize = 15.sp
-                )
-
-                val subtitleText = description.ifBlank { metaLabel ?: "" }
-                if (subtitleText.isNotBlank()) {
-                    Spacer(modifier = Modifier.height(2.dp))
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
                     Text(
-                        text = subtitleText,
-                        style = TabularFigures.copy(fontSize = 12.sp, color = if (enabled) SteelSecondary else SteelTertiary, fontWeight = FontWeight.Normal),
+                        text = title,
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.Bold,
+                        color = if (effectiveEnabled) tokens.inkPrimary else tokens.inkTertiary,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f, fill = false)
+                    )
+                    if (!trailingBadge.isNullOrBlank()) {
+                        StatusPill(
+                            label = trailingBadge,
+                            tone = if (accent == ActionCardAccent.RISK) Tone.DANGER else baseTone
+                        )
+                    }
+                }
+
+                if (!reasonTag.isNullOrBlank()) {
+                    TagChip(
+                        label = reasonTag,
+                        tone = baseTone,
+                        leadingIcon = AppIcons.Sunrise
+                    )
+                }
+
+                if (resolvedPromise.isNotBlank()) {
+                    Text(
+                        text = resolvedPromise,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = if (effectiveEnabled) tokens.inkSecondary else tokens.inkTertiary,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+
+                if (!metaLabel.isNullOrBlank() && outcomePromise != null && metaLabel != resolvedPromise) {
+                    Text(
+                        text = metaLabel,
+                        style = MaterialTheme.typography.labelSmall,
+                        color = tokens.inkTertiary,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
                 }
 
-                if (energyCost != null || riskLabel != null || questHint != null) {
-                    Spacer(modifier = Modifier.height(4.dp))
-                    Row(
+                val hasMetadataRow = energyCost != null ||
+                    cashCost != null ||
+                    resolvedRiskLevel != null ||
+                    requiredAge != null ||
+                    lockReason != null ||
+                    usedThisYear ||
+                    !questHint.isNullOrBlank()
+
+                if (hasMetadataRow) {
+                    Spacer(modifier = Modifier.height(2.dp))
+                    FlowRow(
                         horizontalArrangement = Arrangement.spacedBy(6.dp),
-                        verticalAlignment = Alignment.CenterVertically
+                        verticalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
-                        energyCost?.let { cost ->
-                            Box(
-                                modifier = Modifier
-                                    .clip(RoundedCornerShape(6.dp))
-                                    .background(AmberWarning.copy(alpha = 0.14f))
-                                    .border(0.5.dp, AmberWarning.copy(alpha = 0.35f), RoundedCornerShape(6.dp))
-                                    .padding(horizontal = 6.dp, vertical = 2.dp)
-                            ) {
-                                Row(
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(2.dp)
-                                ) {
-                                    Icon(
-                                        imageVector = AppIcons.NavActions,
-                                        contentDescription = null,
-                                        tint = AmberWarning,
-                                        modifier = Modifier.size(10.dp)
-                                    )
-                                    Text(
-                                        text = "$cost Energy",
-                                        style = TabularFigures.copy(fontSize = 10.sp, color = AmberWarning, fontWeight = FontWeight.Bold)
-                                    )
-                                }
-                            }
+                        if (usedThisYear) {
+                            StatusPill(
+                                label = stringResource(R.string.action_used_this_year),
+                                tone = Tone.MUTED,
+                                leadingIcon = Icons.Rounded.CheckCircle
+                            )
                         }
-
-                        riskLabel?.let { risk ->
-                            val lower = risk.lowercase()
-                            val isHigh = "high" in lower || "extreme" in lower
-                            val isMed = "med" in lower || "mod" in lower
-                            val riskColor = if (isHigh) CrimsonDanger else if (isMed) AmberWarning else EmeraldCash
-                            Box(
-                                modifier = Modifier
-                                    .clip(RoundedCornerShape(6.dp))
-                                    .background(riskColor.copy(alpha = 0.14f))
-                                    .border(0.5.dp, riskColor.copy(alpha = 0.35f), RoundedCornerShape(6.dp))
-                                    .padding(horizontal = 6.dp, vertical = 2.dp)
-                            ) {
-                                Text(
-                                    text = risk,
-                                    style = MaterialTheme.typography.labelSmall,
-                                    fontWeight = FontWeight.Bold,
-                                    color = riskColor,
-                                    fontSize = 10.sp
-                                )
-                            }
+                        if (energyCost != null && energyCost > 0) {
+                            EnergyCostPips(cost = energyCost)
                         }
-
-                        questHint?.let { hint ->
-                            Box(
-                                modifier = Modifier
-                                    .clip(RoundedCornerShape(6.dp))
-                                    .background(EmeraldCash.copy(alpha = 0.14f))
-                                    .border(0.5.dp, EmeraldCash.copy(alpha = 0.35f), RoundedCornerShape(6.dp))
-                                    .padding(horizontal = 6.dp, vertical = 2.dp)
-                            ) {
-                                Text(
-                                    text = hint,
-                                    style = MaterialTheme.typography.labelSmall,
-                                    fontWeight = FontWeight.Bold,
-                                    color = EmeraldCash,
-                                    fontSize = 10.sp
-                                )
-                            }
+                        if (!cashCost.isNullOrBlank()) {
+                            PriceChip(
+                                formattedPrice = cashCost,
+                                affordable = cashAffordable
+                            )
+                        }
+                        if (resolvedRiskLevel != null) {
+                            RiskChip(riskLevel = resolvedRiskLevel)
+                        }
+                        if (requiredAge != null && !ageUnlocked) {
+                            AgeLockChip(
+                                requiredAge = requiredAge,
+                                unlocked = false
+                            )
+                        }
+                        if (!lockReason.isNullOrBlank()) {
+                            StatusPill(
+                                label = lockReason,
+                                tone = Tone.MUTED,
+                                leadingIcon = AppIcons.Lock
+                            )
+                        }
+                        if (!questHint.isNullOrBlank()) {
+                            StatusPill(
+                                label = questHint,
+                                tone = Tone.POSITIVE
+                            )
                         }
                     }
                 }
             }
 
-            // Right: Clean Chevron
             Icon(
                 imageVector = Icons.Rounded.ChevronRight,
                 contentDescription = null,
-                tint = if (enabled) SteelSecondary else SteelTertiary,
+                tint = if (effectiveEnabled) tokens.inkSecondary else tokens.inkTertiary,
                 modifier = Modifier.size(20.dp)
             )
         }
+    }
+}
+
+@Composable
+internal fun EnergyCostPips(
+    cost: Int,
+    modifier: Modifier = Modifier
+) {
+    val tokens = MaishaKitTheme.tokens
+    val warnColors = tokens.resolve(Tone.WARNING)
+    val clamped = cost.coerceIn(1, 3)
+    Row(
+        modifier = modifier
+            .clip(RoundedCornerShape(99.dp))
+            .background(warnColors.container)
+            .border(BorderStroke(1.dp, warnColors.border), RoundedCornerShape(99.dp))
+            .padding(horizontal = 8.dp, vertical = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(4.dp)
+    ) {
+        Icon(
+            imageVector = AppIcons.NavActions,
+            contentDescription = null,
+            tint = warnColors.accent,
+            modifier = Modifier.size(12.dp)
+        )
+        repeat(clamped) {
+            Box(
+                modifier = Modifier
+                    .size(5.dp)
+                    .clip(CircleShape)
+                    .background(warnColors.accent)
+            )
         }
+        Spacer(modifier = Modifier.width(1.dp))
+        Text(
+            text = stringResource(R.string.action_cost_energy_fmt, clamped),
+            style = MaterialTheme.typography.labelSmall.copy(fontSize = 11.sp),
+            fontWeight = FontWeight.Bold,
+            color = warnColors.onContainer,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
+    }
+}
+
+private fun parseRiskLevelLabel(label: String): ActivityRiskLevel {
+    val lower = label.lowercase()
+    return when {
+        "underworld" in lower -> ActivityRiskLevel.UNDERWORLD
+        "high" in lower || "extreme" in lower -> ActivityRiskLevel.HIGH
+        "mod" in lower || "med" in lower -> ActivityRiskLevel.MODERATE
+        "low" in lower -> ActivityRiskLevel.LOW
+        else -> ActivityRiskLevel.SAFE
     }
 }

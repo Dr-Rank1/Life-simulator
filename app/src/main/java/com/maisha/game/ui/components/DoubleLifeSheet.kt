@@ -2,10 +2,13 @@ package com.maisha.game.ui.components
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -17,26 +20,13 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Lock
-import com.maisha.game.ui.theme.icons.filled.Security
-import com.maisha.game.ui.theme.icons.filled.Visibility
 import androidx.compose.material.icons.filled.Warning
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -45,13 +35,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import com.maisha.game.R
 import com.maisha.game.data.model.Character
@@ -59,23 +46,26 @@ import com.maisha.game.data.model.ConfrontationChoice
 import com.maisha.game.data.model.SecretConfrontation
 import com.maisha.game.data.model.SecretIdentity
 import com.maisha.game.data.model.SecretIdentityType
-import com.maisha.game.ui.theme.BorderCardSlate
-import com.maisha.game.ui.theme.CardCoralBg
-import com.maisha.game.ui.theme.CardCoralBorder
-import com.maisha.game.ui.theme.CardHoneyBg
-import com.maisha.game.ui.theme.CardHoneyBorder
-import com.maisha.game.ui.theme.CoralNegative
-import com.maisha.game.ui.theme.DeepSlate
-import com.maisha.game.ui.theme.GoldAccent
-import com.maisha.game.ui.theme.Hairline
-import com.maisha.game.ui.theme.InkPrimary
-import com.maisha.game.ui.theme.InkSecondary
-import com.maisha.game.ui.theme.InkTertiary
-import com.maisha.game.ui.theme.LifeGreen
-import com.maisha.game.ui.theme.PaperWhite
-import com.maisha.game.ui.theme.TealPrimary
+import com.maisha.game.ui.kit.AgeLockChip
+import com.maisha.game.ui.kit.LedgeButton
+import com.maisha.game.ui.kit.LedgeButtonSize
+import com.maisha.game.ui.kit.LedgeButtonVariant
+import com.maisha.game.ui.kit.LedgeCard
+import com.maisha.game.ui.kit.LedgeCardVariant
+import com.maisha.game.ui.kit.SectionHeader
+import com.maisha.game.ui.kit.SheetScaffold
+import com.maisha.game.ui.kit.StatBar
+import com.maisha.game.ui.kit.StatusPill
+import com.maisha.game.ui.theme.ActionCategoryIcon
+import com.maisha.game.ui.theme.AppIcons
+import com.maisha.game.ui.theme.MaishaKitTheme
+import com.maisha.game.ui.theme.Tone
 import com.maisha.game.util.formatMoney
 
+/**
+ * Standard [SheetScaffold] host for maintaining a secret double life (`Column + verticalScroll`).
+ * Adopts identities and confirms coming-clean inline so drill-down never exceeds two levels.
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun DoubleLifeSheet(
@@ -87,98 +77,194 @@ fun DoubleLifeSheet(
     onComeClean: () -> Unit,
     onDismiss: () -> Unit
 ) {
-    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val secret = character.doubleLife.activeSecret
-    var adoptingType by remember { mutableStateOf<SecretIdentityType?>(null) }
-
-    ModalBottomSheet(
-        onDismissRequest = onDismiss,
-        sheetState = sheetState,
-        containerColor = com.maisha.game.ui.theme.PaperWhite
+    SheetScaffold(
+        title = stringResource(R.string.sheet_double_life_title),
+        subtitle = stringResource(R.string.sheet_double_life_subtitle),
+        leadingIcon = AppIcons.forActionCategory(ActionCategoryIcon.DOUBLE_LIFE),
+        tone = if (secret != null && secret.exposureRisk >= 75) Tone.DANGER else Tone.WARM,
+        onDismiss = onDismiss
     ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 20.dp, vertical = 12.dp)
-                .verticalScroll(rememberScrollState()),
-            verticalArrangement = Arrangement.spacedBy(14.dp)
-        ) {
-            // Header Row
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = stringResource(R.string.sheet_double_life_title),
-                        style = MaterialTheme.typography.titleLarge,
-                        fontWeight = FontWeight.Bold,
-                        color = InkPrimary
-                    )
-                    Text(
-                        text = stringResource(R.string.sheet_double_life_subtitle),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = InkSecondary,
-                        modifier = Modifier.padding(top = 2.dp)
-                    )
-                }
-                IconButton(onClick = onDismiss) {
-                    Icon(
-                        imageVector = Icons.Default.Close,
-                        contentDescription = "Close",
-                        tint = InkSecondary
-                    )
-                }
-            }
-
-            if (secret != null) {
-                ActiveSecretStatusCard(
-                    secret = secret,
-                    countryCode = character.countryCode,
-                    onPlantAlibi = onPlantAlibi,
-                    onScrubTracks = onScrubTracks,
-                    onExploitSecret = onExploitSecret,
-                    onComeClean = onComeClean
-                )
-            } else {
-                Text(
-                    text = stringResource(R.string.label_available_identities),
-                    style = MaterialTheme.typography.labelLarge,
-                    fontWeight = FontWeight.Bold,
-                    color = InkPrimary
-                )
-
-                SecretIdentityType.entries.forEach { type ->
-                    val isAgeMet = character.age >= type.minAge
-                    AvailableIdentityCard(
-                        type = type,
-                        isEligible = isAgeMet,
-                        onSelect = { adoptingType = type }
-                    )
-                }
-            }
-
-            if (character.doubleLife.exposedHistory.isNotEmpty()) {
-                PastExposuresCard(character = character)
-            }
-
-            Spacer(modifier = Modifier.height(24.dp))
-        }
-    }
-
-    adoptingType?.let { type ->
-        AdoptIdentityDialog(
-            type = type,
-            onConfirm = { codename, cover ->
-                onAdoptSecret(type, codename, cover)
-                adoptingType = null
-            },
-            onDismiss = { adoptingType = null }
+        DoubleLifeBoard(
+            character = character,
+            onAdoptSecret = onAdoptSecret,
+            onPlantAlibi = onPlantAlibi,
+            onScrubTracks = onScrubTracks,
+            onExploitSecret = onExploitSecret,
+            onComeClean = onComeClean
         )
     }
 }
 
+@Composable
+fun DoubleLifeBoard(
+    character: Character,
+    onAdoptSecret: (SecretIdentityType, String, String?) -> Unit,
+    onPlantAlibi: () -> Unit,
+    onScrubTracks: () -> Unit,
+    onExploitSecret: () -> Unit,
+    onComeClean: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val tokens = MaishaKitTheme.tokens
+    val secret = character.doubleLife.activeSecret
+    var adoptingType by remember { mutableStateOf<SecretIdentityType?>(null) }
+    var confirmComeClean by remember { mutableStateOf(false) }
+
+    val pendingAdopt = adoptingType
+
+    Column(
+        modifier = modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(14.dp)
+    ) {
+        when {
+            pendingAdopt != null -> {
+                var codename by remember(pendingAdopt) { mutableStateOf(pendingAdopt.title) }
+                var coverStory by remember(pendingAdopt) { mutableStateOf(pendingAdopt.defaultCoverStory) }
+
+                LedgeCard(
+                    variant = LedgeCardVariant.TINTED,
+                    tone = Tone.BRAND,
+                    hasLedge = true,
+                    contentPadding = PaddingValues(16.dp)
+                ) {
+                    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        SectionHeader(
+                            title = stringResource(R.string.dialog_adopt_secret_title, pendingAdopt.title),
+                            subtitle = stringResource(R.string.dialog_adopt_secret_prompt),
+                            icon = AppIcons.forActionCategory(ActionCategoryIcon.DOUBLE_LIFE),
+                            tone = Tone.BRAND
+                        )
+
+                        OutlinedTextField(
+                            value = codename,
+                            onValueChange = { codename = it },
+                            label = { Text(stringResource(R.string.label_codename_field)) },
+                            singleLine = true,
+                            modifier = Modifier.fillMaxWidth()
+                        )
+
+                        OutlinedTextField(
+                            value = coverStory,
+                            onValueChange = { coverStory = it },
+                            label = { Text(stringResource(R.string.label_cover_story_field)) },
+                            singleLine = true,
+                            modifier = Modifier.fillMaxWidth()
+                        )
+
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(10.dp)
+                        ) {
+                            LedgeButton(
+                                text = stringResource(R.string.btn_cancel),
+                                onClick = { adoptingType = null },
+                                variant = LedgeButtonVariant.SECONDARY,
+                                size = LedgeButtonSize.MEDIUM,
+                                modifier = Modifier.weight(1f)
+                            )
+                            LedgeButton(
+                                text = stringResource(R.string.btn_initiate_double_life),
+                                onClick = {
+                                    onAdoptSecret(pendingAdopt, codename, coverStory)
+                                    adoptingType = null
+                                },
+                                variant = LedgeButtonVariant.PRIMARY,
+                                tone = Tone.BRAND,
+                                size = LedgeButtonSize.MEDIUM,
+                                modifier = Modifier.weight(1.3f)
+                            )
+                        }
+                    }
+                }
+            }
+
+            confirmComeClean && secret != null -> {
+                LedgeCard(
+                    variant = LedgeCardVariant.TINTED,
+                    tone = Tone.DANGER,
+                    hasLedge = true,
+                    contentPadding = PaddingValues(16.dp)
+                ) {
+                    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        SectionHeader(
+                            title = stringResource(R.string.double_life_come_clean_confirm_title),
+                            icon = Icons.Default.Warning,
+                            tone = Tone.DANGER
+                        )
+                        StatusPill(
+                            label = stringResource(R.string.action_odds_severe),
+                            tone = Tone.DANGER
+                        )
+                        Text(
+                            text = stringResource(R.string.double_life_come_clean_confirm_body),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = tokens.inkPrimary
+                        )
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(10.dp)
+                        ) {
+                            LedgeButton(
+                                text = stringResource(R.string.btn_cancel),
+                                onClick = { confirmComeClean = false },
+                                variant = LedgeButtonVariant.SECONDARY,
+                                size = LedgeButtonSize.MEDIUM,
+                                modifier = Modifier.weight(1f)
+                            )
+                            LedgeButton(
+                                text = stringResource(R.string.btn_come_clean),
+                                onClick = {
+                                    confirmComeClean = false
+                                    onComeClean()
+                                },
+                                variant = LedgeButtonVariant.DANGER,
+                                size = LedgeButtonSize.MEDIUM,
+                                modifier = Modifier.weight(1.2f)
+                            )
+                        }
+                    }
+                }
+            }
+
+            else -> {
+                if (secret != null) {
+                    ActiveSecretStatusCard(
+                        secret = secret,
+                        countryCode = character.countryCode,
+                        onPlantAlibi = onPlantAlibi,
+                        onScrubTracks = onScrubTracks,
+                        onExploitSecret = onExploitSecret,
+                        onRequestComeClean = { confirmComeClean = true }
+                    )
+                } else {
+                    SectionHeader(
+                        title = stringResource(R.string.label_available_identities),
+                        icon = AppIcons.forActionCategory(ActionCategoryIcon.DOUBLE_LIFE),
+                        tone = Tone.WARM
+                    )
+
+                    SecretIdentityType.entries.forEach { type ->
+                        val isAgeMet = character.age >= type.minAge
+                        AvailableIdentityCard(
+                            type = type,
+                            isEligible = isAgeMet,
+                            onSelect = { adoptingType = type }
+                        )
+                    }
+                }
+
+                if (character.doubleLife.exposedHistory.isNotEmpty()) {
+                    PastExposuresCard(character = character)
+                }
+            }
+        }
+
+        Spacer(modifier = Modifier.height(8.dp))
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun ActiveSecretStatusCard(
     secret: SecretIdentity,
@@ -186,217 +272,132 @@ private fun ActiveSecretStatusCard(
     onPlantAlibi: () -> Unit,
     onScrubTracks: () -> Unit,
     onExploitSecret: () -> Unit,
-    onComeClean: () -> Unit
+    onRequestComeClean: () -> Unit
 ) {
-    val tensionColor = when {
-        secret.exposureRisk >= 75 -> CoralNegative
-        secret.exposureRisk >= 45 -> GoldAccent
-        else -> LifeGreen
+    val tokens = MaishaKitTheme.tokens
+    val tensionTone = when {
+        secret.exposureRisk >= 75 -> Tone.DANGER
+        secret.exposureRisk >= 45 -> Tone.WARNING
+        else -> Tone.POSITIVE
     }
 
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = if (secret.exposureRisk >= 75) CardCoralBg else CardHoneyBg
-        ),
-        border = BorderStroke(
-            1.5.dp,
-            if (secret.exposureRisk >= 75) CardCoralBorder else CardHoneyBorder
-        ),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+    LedgeCard(
+        variant = LedgeCardVariant.TINTED,
+        tone = tensionTone,
+        hasLedge = true,
+        contentPadding = PaddingValues(16.dp)
     ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp)
-        ) {
-            Row(
+        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            FlowRow(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp)
             ) {
-                Surface(
-                    shape = RoundedCornerShape(8.dp),
-                    color = TealPrimary.copy(alpha = 0.12f)
-                ) {
-                    Text(
-                        text = secret.type.title.uppercase(),
-                        style = MaterialTheme.typography.labelSmall,
-                        fontWeight = FontWeight.Bold,
-                        color = TealPrimary,
-                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
-                    )
-                }
-                Surface(
-                    shape = RoundedCornerShape(8.dp),
-                    color = tensionColor.copy(alpha = 0.12f)
-                ) {
-                    Text(
-                        text = "EXPOSURE ${secret.exposureRisk}%",
-                        style = MaterialTheme.typography.labelSmall,
-                        fontWeight = FontWeight.Bold,
-                        color = tensionColor,
-                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                StatusPill(label = secret.type.title, tone = Tone.BRAND)
+                StatusPill(
+                    label = stringResource(R.string.double_life_exposure_fmt, secret.exposureRisk),
+                    tone = tensionTone
+                )
+                if (secret.actionDoneThisYear) {
+                    StatusPill(
+                        label = stringResource(R.string.action_used_this_year),
+                        tone = Tone.MUTED
                     )
                 }
             }
 
-            Text(
-                text = secret.codename,
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold,
-                color = InkPrimary
-            )
+            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(
+                    text = secret.codename,
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = tokens.inkPrimary
+                )
+                Text(
+                    text = stringResource(R.string.label_cover_story, secret.coverStory),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = tokens.inkSecondary
+                )
+            }
 
-            Text(
-                text = stringResource(R.string.label_cover_story, secret.coverStory),
-                style = MaterialTheme.typography.bodySmall,
-                color = InkSecondary
-            )
-
-            // Meters
-            DoubleLifeMeterRow(
+            StatBar(
                 label = stringResource(R.string.label_exposure_tension, secret.exposureRisk),
                 value = secret.exposureRisk,
-                meterColor = tensionColor
+                icon = AppIcons.UnderworldHeat,
+                invertPolarity = true
             )
 
-            DoubleLifeMeterRow(
+            StatBar(
                 label = stringResource(R.string.label_suspicion_level, secret.suspicionLevel),
                 value = secret.suspicionLevel,
-                meterColor = CoralNegative
+                icon = AppIcons.HeistMask,
+                invertPolarity = true
             )
 
-            DoubleLifeMeterRow(
+            StatBar(
                 label = stringResource(R.string.label_alibi_strength, secret.alibiStrength),
                 value = secret.alibiStrength,
-                meterColor = LifeGreen
+                icon = AppIcons.GovernmentSeal
             )
 
             if (secret.annualPayoff > 0) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween
-                ) {
+                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     Text(
                         text = stringResource(R.string.label_annual_payoff, formatMoney(secret.annualPayoff, countryCode)),
                         style = MaterialTheme.typography.labelSmall,
-                        color = InkSecondary
+                        color = tokens.inkSecondary
                     )
                     Text(
                         text = stringResource(R.string.label_total_earnings, formatMoney(secret.totalEarningsCollected, countryCode)),
                         style = MaterialTheme.typography.labelSmall,
                         fontWeight = FontWeight.SemiBold,
-                        color = LifeGreen
+                        color = tokens.positive.accent
                     )
                 }
             }
 
-            Spacer(modifier = Modifier.height(4.dp))
-
-            // Actions Grid
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                OutlinedButton(
+                LedgeButton(
+                    text = stringResource(R.string.btn_plant_alibi),
                     onClick = onPlantAlibi,
                     enabled = !secret.actionDoneThisYear,
-                    modifier = Modifier.weight(1f),
-                    shape = RoundedCornerShape(10.dp)
-                ) {
-                    Text(
-                        text = stringResource(R.string.btn_plant_alibi),
-                        style = MaterialTheme.typography.labelSmall,
-                        fontWeight = FontWeight.Bold,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                }
-                OutlinedButton(
+                    variant = LedgeButtonVariant.SECONDARY,
+                    size = LedgeButtonSize.SMALL,
+                    modifier = Modifier.weight(1f)
+                )
+                LedgeButton(
+                    text = stringResource(R.string.btn_scrub_tracks),
                     onClick = onScrubTracks,
                     enabled = !secret.actionDoneThisYear,
-                    modifier = Modifier.weight(1f),
-                    shape = RoundedCornerShape(10.dp)
-                ) {
-                    Text(
-                        text = stringResource(R.string.btn_scrub_tracks),
-                        style = MaterialTheme.typography.labelSmall,
-                        fontWeight = FontWeight.Bold,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                }
+                    variant = LedgeButtonVariant.SECONDARY,
+                    size = LedgeButtonSize.SMALL,
+                    modifier = Modifier.weight(1f)
+                )
             }
 
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                Button(
+                LedgeButton(
+                    text = stringResource(R.string.btn_exploit_secret),
                     onClick = onExploitSecret,
                     enabled = !secret.actionDoneThisYear,
-                    modifier = Modifier.weight(1f),
-                    shape = RoundedCornerShape(10.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = TealPrimary)
-                ) {
-                    Text(
-                        text = stringResource(R.string.btn_exploit_secret),
-                        style = MaterialTheme.typography.labelSmall,
-                        fontWeight = FontWeight.Bold,
-                        color = Color.White,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                }
-                OutlinedButton(
-                    onClick = onComeClean,
-                    modifier = Modifier.weight(1f),
-                    shape = RoundedCornerShape(10.dp),
-                    colors = ButtonDefaults.outlinedButtonColors(contentColor = CoralNegative)
-                ) {
-                    Text(
-                        text = stringResource(R.string.btn_come_clean),
-                        style = MaterialTheme.typography.labelSmall,
-                        fontWeight = FontWeight.Bold,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                }
+                    variant = LedgeButtonVariant.PRIMARY,
+                    size = LedgeButtonSize.SMALL,
+                    modifier = Modifier.weight(1f)
+                )
+                LedgeButton(
+                    text = stringResource(R.string.btn_come_clean),
+                    onClick = onRequestComeClean,
+                    variant = LedgeButtonVariant.DANGER,
+                    size = LedgeButtonSize.SMALL,
+                    modifier = Modifier.weight(1f)
+                )
             }
-        }
-    }
-}
-
-@Composable
-private fun DoubleLifeMeterRow(
-    label: String,
-    value: Int,
-    meterColor: Color
-) {
-    Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
-        Text(
-            text = label,
-            style = MaterialTheme.typography.labelSmall,
-            color = InkSecondary,
-            fontSize = 11.sp
-        )
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(6.dp)
-                .clip(RoundedCornerShape(3.dp))
-                .background(BorderCardSlate.copy(alpha = 0.5f))
-        ) {
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth(fraction = (value / 100f).coerceIn(0f, 1f))
-                    .height(6.dp)
-                    .clip(RoundedCornerShape(3.dp))
-                    .background(meterColor)
-            )
         }
     }
 }
@@ -407,19 +408,16 @@ private fun AvailableIdentityCard(
     isEligible: Boolean,
     onSelect: () -> Unit
 ) {
-    Surface(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(12.dp))
-            .clickable(enabled = isEligible, onClick = onSelect),
-        shape = RoundedCornerShape(12.dp),
-        color = PaperWhite,
-        border = BorderStroke(1.dp, if (isEligible) BorderCardSlate else Hairline)
+    val tokens = MaishaKitTheme.tokens
+    LedgeCard(
+        variant = if (isEligible) LedgeCardVariant.RAISED else LedgeCardVariant.FLAT,
+        tone = if (isEligible) Tone.NEUTRAL else Tone.MUTED,
+        hasLedge = isEligible,
+        contentPadding = PaddingValues(14.dp),
+        onClick = { if (isEligible) onSelect() },
+        enabled = isEligible
     ) {
-        Column(
-            modifier = Modifier.padding(14.dp),
-            verticalArrangement = Arrangement.spacedBy(4.dp)
-        ) {
+        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -429,27 +427,21 @@ private fun AvailableIdentityCard(
                     text = type.title,
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.Bold,
-                    color = if (isEligible) InkPrimary else InkTertiary
+                    color = if (isEligible) tokens.inkPrimary else tokens.inkTertiary,
+                    modifier = Modifier.weight(1f)
                 )
-                Surface(
-                    shape = RoundedCornerShape(6.dp),
-                    color = if (isEligible) TealPrimary.copy(alpha = 0.1f) else BorderCardSlate
-                ) {
-                    Text(
-                        text = "Age ${type.minAge}+",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = if (isEligible) TealPrimary else InkTertiary,
-                        modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
-                    )
-                }
+                AgeLockChip(
+                    requiredAge = type.minAge,
+                    unlocked = isEligible
+                )
             }
 
             Text(
                 text = type.description,
                 style = MaterialTheme.typography.bodySmall,
-                color = if (isEligible) InkSecondary else InkTertiary,
-                fontSize = 12.sp,
-                lineHeight = 16.sp
+                color = if (isEligible) tokens.inkSecondary else tokens.inkTertiary,
+                maxLines = 3,
+                overflow = TextOverflow.Ellipsis
             )
         }
     }
@@ -457,113 +449,39 @@ private fun AvailableIdentityCard(
 
 @Composable
 private fun PastExposuresCard(character: Character) {
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(12.dp),
-        colors = CardDefaults.cardColors(containerColor = BorderCardSlate.copy(alpha = 0.2f))
+    val tokens = MaishaKitTheme.tokens
+    LedgeCard(
+        variant = LedgeCardVariant.SUNKEN,
+        tone = Tone.NEUTRAL,
+        hasLedge = false,
+        contentPadding = PaddingValues(14.dp)
     ) {
-        Column(
-            modifier = Modifier.padding(12.dp),
-            verticalArrangement = Arrangement.spacedBy(6.dp)
-        ) {
+        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(
                 text = stringResource(R.string.section_past_identities),
                 style = MaterialTheme.typography.labelMedium,
                 fontWeight = FontWeight.Bold,
-                color = InkSecondary
+                color = tokens.inkSecondary
             )
             character.doubleLife.exposedHistory.forEach { record ->
                 Text(
-                    text = "Age ${record.yearExposed}: ${record.codename} (${record.type.title})",
+                    text = stringResource(R.string.double_life_past_entry_fmt, record.yearExposed, record.codename, record.type.title),
                     style = MaterialTheme.typography.bodySmall,
                     fontWeight = FontWeight.SemiBold,
-                    color = InkPrimary
+                    color = tokens.inkPrimary
                 )
                 Text(
                     text = record.falloutSummary,
                     style = MaterialTheme.typography.bodySmall,
-                    color = InkSecondary,
-                    fontSize = 11.sp
+                    color = tokens.inkSecondary
                 )
-            }
-        }
-    }
-}
-
-@Composable
-private fun AdoptIdentityDialog(
-    type: SecretIdentityType,
-    onConfirm: (String, String) -> Unit,
-    onDismiss: () -> Unit
-) {
-    var codename by remember { mutableStateOf(type.title) }
-    var coverStory by remember { mutableStateOf(type.defaultCoverStory) }
-
-    Dialog(onDismissRequest = onDismiss) {
-        Card(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(12.dp),
-            shape = RoundedCornerShape(16.dp),
-            colors = CardDefaults.cardColors(containerColor = PaperWhite),
-            border = BorderStroke(1.dp, BorderCardSlate)
-        ) {
-            Column(
-                modifier = Modifier
-                    .verticalScroll(rememberScrollState())
-                    .padding(18.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                Text(
-                    text = stringResource(R.string.dialog_adopt_secret_title, type.title),
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
-                    color = InkPrimary
-                )
-
-                Text(
-                    text = stringResource(R.string.dialog_adopt_secret_prompt),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = InkSecondary
-                )
-
-                OutlinedTextField(
-                    value = codename,
-                    onValueChange = { codename = it },
-                    label = { Text(stringResource(R.string.label_codename_field)) },
-                    singleLine = true,
-                    modifier = Modifier.fillMaxWidth()
-                )
-
-                OutlinedTextField(
-                    value = coverStory,
-                    onValueChange = { coverStory = it },
-                    label = { Text(stringResource(R.string.label_cover_story_field)) },
-                    singleLine = true,
-                    modifier = Modifier.fillMaxWidth()
-                )
-
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.End
-                ) {
-                    TextButton(onClick = onDismiss) {
-                        Text("Cancel")
-                    }
-                    Button(
-                        onClick = { onConfirm(codename, coverStory) },
-                        colors = ButtonDefaults.buttonColors(containerColor = TealPrimary)
-                    ) {
-                        Text(stringResource(R.string.btn_initiate_double_life))
-                    }
-                }
             }
         }
     }
 }
 
 /**
- * Dramatic confrontation dialog triggered when a double life's cover cracks.
+ * Dramatic confrontation prompt triggered when a double life's cover cracks.
  */
 @Composable
 fun SecretConfrontationDialog(
@@ -572,53 +490,57 @@ fun SecretConfrontationDialog(
     onChoice: (ConfrontationChoice) -> Unit,
     onDismiss: () -> Unit
 ) {
+    val tokens = MaishaKitTheme.tokens
+    val dangerColors = tokens.resolve(Tone.DANGER)
+
     Dialog(onDismissRequest = onDismiss) {
-        Card(
+        Surface(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(vertical = 12.dp),
-            shape = RoundedCornerShape(20.dp),
-            colors = CardDefaults.cardColors(containerColor = PaperWhite),
-            border = BorderStroke(1.5.dp, CoralNegative.copy(alpha = 0.6f)),
-            elevation = CardDefaults.cardElevation(defaultElevation = 8.dp)
+            shape = RoundedCornerShape(22.dp),
+            color = tokens.surface,
+            border = BorderStroke(1.5.dp, dangerColors.border),
+            shadowElevation = 8.dp
         ) {
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(20.dp)
+                    .padding(18.dp)
                     .verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
-                    Surface(
-                        shape = CircleShape,
-                        color = CoralNegative.copy(alpha = 0.15f),
-                        modifier = Modifier.size(36.dp)
+                    Box(
+                        modifier = Modifier
+                            .size(40.dp)
+                            .clip(CircleShape)
+                            .background(dangerColors.container)
+                            .border(BorderStroke(1.dp, dangerColors.border), CircleShape),
+                        contentAlignment = Alignment.Center
                     ) {
-                        Box(contentAlignment = Alignment.Center) {
-                            Icon(
-                                imageVector = Icons.Default.Warning,
-                                contentDescription = null,
-                                tint = CoralNegative,
-                                modifier = Modifier.size(20.dp)
-                            )
-                        }
+                        Icon(
+                            imageVector = Icons.Default.Warning,
+                            contentDescription = null,
+                            tint = dangerColors.accent,
+                            modifier = Modifier.size(20.dp)
+                        )
                     }
                     Column {
                         Text(
                             text = stringResource(R.string.dialog_confrontation_title),
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold,
-                            color = CoralNegative
+                            color = dangerColors.accent
                         )
                         Text(
                             text = stringResource(R.string.label_confronted_by, confrontation.confrontedBy),
                             style = MaterialTheme.typography.labelSmall,
                             fontWeight = FontWeight.SemiBold,
-                            color = InkPrimary
+                            color = tokens.inkPrimary
                         )
                     }
                 }
@@ -626,39 +548,34 @@ fun SecretConfrontationDialog(
                 Text(
                     text = confrontation.triggerReason,
                     style = MaterialTheme.typography.bodySmall,
-                    color = InkSecondary,
-                    lineHeight = 16.sp
+                    color = tokens.inkSecondary
                 )
 
-                // Choice 1: Double Down & Bluff
                 ConfrontationChoiceCard(
                     title = stringResource(R.string.btn_choice_double_down),
                     description = stringResource(R.string.desc_choice_double_down),
-                    accentColor = TealPrimary,
+                    tone = Tone.BRAND,
                     onClick = { onChoice(ConfrontationChoice.DOUBLE_DOWN) }
                 )
 
-                // Choice 2: Bribe Silence
                 ConfrontationChoiceCard(
                     title = stringResource(R.string.btn_choice_bribe_silence, formatMoney(confrontation.silenceBribeCost, countryCode)),
                     description = stringResource(R.string.desc_choice_bribe_silence),
-                    accentColor = GoldAccent,
+                    tone = Tone.WARM,
                     onClick = { onChoice(ConfrontationChoice.BRIBE_SILENCE) }
                 )
 
-                // Choice 3: Burn Identity & Vanish
                 ConfrontationChoiceCard(
                     title = stringResource(R.string.btn_choice_cut_ties),
                     description = stringResource(R.string.desc_choice_cut_ties),
-                    accentColor = DeepSlate,
+                    tone = Tone.WARNING,
                     onClick = { onChoice(ConfrontationChoice.CUT_TIES_VANISH) }
                 )
 
-                // Choice 4: Face Fallout
                 ConfrontationChoiceCard(
                     title = stringResource(R.string.btn_choice_confess),
                     description = stringResource(R.string.desc_choice_confess),
-                    accentColor = CoralNegative,
+                    tone = Tone.DANGER,
                     onClick = { onChoice(ConfrontationChoice.CONFESS_FALLOUT) }
                 )
             }
@@ -670,32 +587,29 @@ fun SecretConfrontationDialog(
 private fun ConfrontationChoiceCard(
     title: String,
     description: String,
-    accentColor: Color,
+    tone: Tone,
     onClick: () -> Unit
 ) {
-    Surface(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(12.dp))
-            .clickable(onClick = onClick),
-        shape = RoundedCornerShape(12.dp),
-        color = lerp(PaperWhite, accentColor, 0.06f),
-        border = BorderStroke(1.dp, accentColor.copy(alpha = 0.45f))
+    val tokens = MaishaKitTheme.tokens
+    val toneColors = tokens.resolve(tone)
+    LedgeCard(
+        variant = LedgeCardVariant.TINTED,
+        tone = tone,
+        hasLedge = true,
+        contentPadding = PaddingValues(12.dp),
+        onClick = onClick
     ) {
-        Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
             Text(
                 text = title,
                 style = MaterialTheme.typography.titleSmall,
                 fontWeight = FontWeight.Bold,
-                color = accentColor,
-                fontSize = 13.sp
+                color = toneColors.accent
             )
             Text(
                 text = description,
                 style = MaterialTheme.typography.bodySmall,
-                color = InkSecondary,
-                fontSize = 11.sp,
-                lineHeight = 15.sp
+                color = tokens.inkSecondary
             )
         }
     }

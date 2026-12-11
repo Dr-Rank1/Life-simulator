@@ -3740,4 +3740,124 @@
     <string name="event_choice_locked_cd_fmt">Choice %1$d, %2$s. Risk: %3$s. Locked. %4$s</string>
     <string name="event_choice_unlocked_cd_fmt">Choice %1$d, %2$s. Risk: %3$s. %4$s</string>
     <string name="event_fixture_req_smooth_talker">Needs Smooth Talker</string>
+
+    <!-- Actions Tab Redesign & Migrated Action Boards -->
+    <string name="action_zone_care_title">Care &amp; Health</string>
+    <string name="action_zone_care_subtitle">Doctor visits, wellness &amp; daily balance</string>
+    <string name="action_zone_earn_title">Earn &amp; Hustle</string>
+    <string name="action_zone_earn_subtitle">Side gigs, creator income &amp; training</string>
+    <string name="action_zone_grow_title">Grow &amp; Master</string>
+    <string name="action_zone_grow_subtitle">Craft mastery, hobbies &amp; big goals</string>
+    <string name="action_zone_live_title">Live &amp; Roam</string>
+    <string name="action_zone_live_subtitle">Family adoption, travel, transit &amp; charity</string>
+    <string name="action_zone_risk_title">Risk &amp; Shadow</string>
+    <string name="action_zone_risk_subtitle">Underworld scores &amp; secret double lives</string>
+    <string name="action_zone_prison_primary">Facility Yard</string>
+    <string name="action_zone_prison_subtitle">Sentence routine, yard alliances &amp; escape</string>
+    <plurals name="actions_zone_count">
+        <item quantity="one">%1$d option</item>
+        <item quantity="other">%1$d options</item>
+    </plurals>
+    <string name="action_suggested_title">Suggested for you</string>
+    <string name="action_suggested_subtitle">Picked from your current year &amp; stats</string>
+    <string name="action_suggested_reason_illness">Needs treatment now</string>
+    <string name="action_suggested_reason_health">Health is running low</string>
+    <string name="action_suggested_reason_skill">Skill ready to practice</string>
+    <string name="action_suggested_reason_hustle">Unused yearly side hustle</string>
+    <string name="action_suggested_reason_leisure">Recharge this year</string>
+    <string name="action_suggested_reason_volunteer">Boost karma for free</string>
+    <string name="action_suggested_reason_prison">Inmate routine active</string>
+
+    <string name="action_used_this_year">Used this year</string>
+    <string name="action_cost_energy_fmt">-%1$d Energy</string>
+    <string name="action_promise_childhood">+Smarts · +Happy</string>
+    <string name="action_promise_mind_body">+Happy · +Health</string>
+    <string name="action_promise_doctor">+Health · Cure illness</string>
+    <string name="action_promise_earn_hustle">+Cash · -Energy</string>
+    <string name="action_promise_skills">+Skill · +Career edge</string>
+    <string name="action_promise_adoption">+Family · +Happy</string>
+    <string name="action_promise_relocation">Travel · Visa &amp; license</string>
+    <string name="action_promise_philanthropy">+Karma · +Happy</string>
+    <string name="action_promise_commute">+Routine · -Energy</string>
+    <string name="action_promise_crime">++Cash · High heat risk</string>
+    <string name="action_promise_double_life">+Payoff · Exposure risk</string>
+    <string name="action_promise_prison">+Standing · -Sentence</string>
+    <string name="action_lock_reason_age_fmt">Unlocks at age %1$d</string>
+    <string name="action_lock_reason_prison">Unavailable while incarcerated</string>
+    <string name="action_lock_reason_trial">Resolve your court trial first</string>
+    <string name="action_lock_reason_already_used">Already completed this year</string>
+    <string name="action_subtitle_childhood_infancy">Infancy: Early development &amp; bonding</string>
+    <string name="action_subtitle_followers_fmt">%1$d Followers</string>
+    <string name="action_subtitle_gigs_jobs">Gigs &amp; part-time jobs</string>
+    <string name="action_subtitle_practice_masterclasses">Practice &amp; masterclasses</string>
+    <string name="action_subtitle_heat_fmt">Heat: %1$d%%</string>
+    <string name="action_subtitle_double_life_active_fmt">%1$s (%2$d%% Exposure)</string>
+    <string name="action_badge_inmate">Inmate</string>
+    <string name="action_badge_heat_alert">High Heat</string>
+    <string name="action_meta_cooldown_fmt">%1$d yr cooldown</string>
+
+    <string name="action_odds_label">Estimated odds</string>
+    <string name="action_odds_likely">Likely to succeed</string>
+    <string name="action_odds_coin_flip">Even odds</string>
+    <string name="action_odds_long_shot">Long shot</string>
+    <string name="action_odds_severe">Severe danger</string>
+    <string name="action_confirm_risk_header">High-Risk Decision</string>
+    <string name="action_confirm_destructive_header">Major Commitment</string>
+    <string name="action_confirm_cd_fmt">%1$s. Odds: %2$s</string>
+    <string name="action_crime_targeted_title_fmt">%1$s: %2$s</string>
+    <string name="action_crime_targeted_desc_fmt">Est. payout ~%1$s · +%2$d%% notoriety · Police heat risk if caught.</string>
+
+    <string name="health_tab_treatments">Treatments</string>
+    <string name="health_tab_subscriptions">Wellness</string>
+    <string name="health_sub_gym_title">Gym Membership</string>
+    <string name="health_sub_diet_title">Premium Nutrition &amp; Diet</string>
+    <string name="health_sub_therapist_title">Personal Therapy &amp; Counseling</string>
+    <string name="health_sub_insurance_title">Health Insurance Coverage</string>
+    <string name="health_sub_active">Active</string>
+    <string name="health_sub_cancel">Cancel</string>
+    <string name="health_sub_enroll">Enroll</string>
+    <string name="health_treat_btn">Treat</string>
+    <string name="health_free">Free</string>
+    <string name="health_odds_fmt">%1$d%% Odds</string>
+    <string name="health_yearly_fmt">%1$s / year</string>
+    <string name="health_tier_public">Public Clinic</string>
+    <string name="health_tier_public_desc">Government clinic treatment. Affordable with solid baseline recovery odds.</string>
+    <string name="health_tier_private_desc">Top specialists with advanced equipment and high treatment success.</string>
+    <string name="health_tier_alt">Alternative Remedies</string>
+    <string name="health_tier_alt_desc">Holistic herbal remedies. Modest results for chronic mild illnesses.</string>
+    <string name="health_tier_mental">Therapy &amp; Stress Relief</string>
+    <string name="health_tier_mental_desc">Therapeutic counseling targeting stress, anxiety, and burnout.</string>
+    <string name="health_condition_severity_fmt">Severity %1$d/3 · -%2$d HP/yr · Treated %3$dx</string>
+    <string name="health_condition_chronic">Chronic</string>
+    <string name="health_condition_untreated">Untreated</string>
+    <string name="health_condition_age_fmt">Since age %1$d</string>
+    <string name="health_confirm_treat_subtitle">Confirm medical care</string>
+    <string name="health_confirm_sub_subtitle">Annual wellness plan</string>
+
+    <string name="leisure_energy_label_fmt">Energy %1$d/100</string>
+    <string name="leisure_stress_label_fmt">Stress %1$d/100</string>
+    <string name="leisure_free">Free</string>
+    <string name="leisure_go_btn">Go</string>
+    <string name="leisure_confirm_subtitle">Confirm leisure outing</string>
+    <string name="leisure_cost_fmt">Cost: %1$s</string>
+
+    <string name="crime_tab_streets">Street Hustles</string>
+    <string name="crime_tab_heists">Targeted Heists</string>
+    <string name="crime_targeted_payout_fmt">Est. payout: %1$s</string>
+    <string name="crime_expunge_desc">Seal past offenses and restore clean employment eligibility.</string>
+
+    <string name="relocation_confirm_title">Confirm Emigration</string>
+    <string name="relocation_confirm_subtitle_fmt">Moving to %1$s</string>
+    <string name="relocation_starting_cash">Starting Net Liquid Cash</string>
+    <string name="relocation_moving_fee">Flight &amp; Moving Cost</string>
+    <string name="relocation_btn_emigrate">Emigrate</string>
+    <string name="relocation_commute_label">Commute</string>
+    <string name="relocation_hospital_label">Hospital</string>
+    <string name="relocation_money_app_label">Money App</string>
+    <string name="relocation_ppp_preview_fmt">PPP Preview: %1$s%2$s %3$s</string>
+
+    <string name="double_life_exposure_fmt">Exposure %1$d%%</string>
+    <string name="double_life_past_entry_fmt">Age %1$d: %2$s (%3$s)</string>
+    <string name="double_life_come_clean_confirm_title">Confess Your Double Life?</string>
+    <string name="double_life_come_clean_confirm_body">Coming clean exposes your secret forever and may strain close relationships and reputation.</string>
 </resources>

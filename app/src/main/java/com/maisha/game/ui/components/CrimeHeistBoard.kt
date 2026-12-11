@@ -1,6 +1,5 @@
 package com.maisha.game.ui.components
 
-import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -9,26 +8,17 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FilterChipDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -38,7 +28,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -50,29 +40,71 @@ import com.maisha.game.data.model.Character
 import com.maisha.game.data.model.CrimeTarget
 import com.maisha.game.data.model.CrimeType
 import com.maisha.game.domain.CrimeEngine
+import com.maisha.game.ui.kit.AgeLockChip
+import com.maisha.game.ui.kit.BannerSeverity
+import com.maisha.game.ui.kit.InlineBanner
+import com.maisha.game.ui.kit.LedgeButton
+import com.maisha.game.ui.kit.LedgeButtonSize
+import com.maisha.game.ui.kit.LedgeButtonVariant
+import com.maisha.game.ui.kit.LedgeCard
+import com.maisha.game.ui.kit.LedgeCardVariant
+import com.maisha.game.ui.kit.PriceChip
+import com.maisha.game.ui.kit.RiskChip
+import com.maisha.game.ui.kit.SheetScaffold
+import com.maisha.game.ui.kit.StatBar
+import com.maisha.game.ui.kit.StatusPill
+import com.maisha.game.ui.kit.TagChip
+import com.maisha.game.ui.theme.ActionCategoryIcon
 import com.maisha.game.ui.theme.AppIcons
-import com.maisha.game.ui.theme.BorderCardSlate
-import com.maisha.game.ui.theme.CardCoralBg
-import com.maisha.game.ui.theme.CardCoralBorder
-import com.maisha.game.ui.theme.CardHoneyBg
-import com.maisha.game.ui.theme.CardHoneyBorder
-import com.maisha.game.ui.theme.CardRoseBg
-import com.maisha.game.ui.theme.CardRoseBorder
-import com.maisha.game.ui.theme.CoralNegative
-import com.maisha.game.ui.theme.CreamBg
-import com.maisha.game.ui.theme.GoldAccent
-import com.maisha.game.ui.theme.InkPrimary
-import com.maisha.game.ui.theme.InkSecondary
-import com.maisha.game.ui.theme.InkTertiary
-import com.maisha.game.ui.theme.PaperWhite
-import com.maisha.game.ui.theme.SuccessGreen
-import com.maisha.game.ui.theme.TealPrimary
+import com.maisha.game.ui.theme.MaishaKitTheme
+import com.maisha.game.ui.theme.Tone
 import com.maisha.game.util.formatMoney
 
 private enum class CrimeHeistTier {
     STREET_HUSTLES,
     BURGLARY_GTA,
     ARMED_HEISTS
+}
+
+/**
+ * Standard [SheetScaffold] wrapper for [CrimeHeistBoard]. Uses a single scrollable [Column].
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun CrimeHeistBoardSheet(
+    character: Character,
+    crimeEngine: CrimeEngine,
+    onAttemptStreetCrime: (CrimeType) -> Unit,
+    onAttemptTargetedCrime: (CrimeTarget) -> Unit,
+    onCaseTarget: (CrimeTarget) -> Unit,
+    onLayLow: () -> Unit,
+    onBribeInformant: () -> Unit,
+    onRequestExpungement: () -> Unit,
+    onDismiss: () -> Unit
+) {
+    val heat = character.criminalRecord.heatLevel
+    SheetScaffold(
+        title = stringResource(R.string.act_cat_crime_title),
+        subtitle = if (character.criminalRecord.hasRecord || heat > 0) {
+            stringResource(R.string.action_subtitle_heat_fmt, heat)
+        } else {
+            stringResource(R.string.act_cat_crime_desc)
+        },
+        leadingIcon = AppIcons.forActionCategory(ActionCategoryIcon.CRIME),
+        tone = Tone.DANGER,
+        onDismiss = onDismiss
+    ) {
+        CrimeHeistBoard(
+            character = character,
+            crimeEngine = crimeEngine,
+            onAttemptStreetCrime = onAttemptStreetCrime,
+            onAttemptTargetedCrime = onAttemptTargetedCrime,
+            onCaseTarget = onCaseTarget,
+            onLayLow = onLayLow,
+            onBribeInformant = onBribeInformant,
+            onRequestExpungement = onRequestExpungement
+        )
+    }
 }
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -88,6 +120,8 @@ fun CrimeHeistBoard(
     onRequestExpungement: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val tokens = MaishaKitTheme.tokens
+    val dangerColors = tokens.resolve(Tone.DANGER)
     val record = character.criminalRecord
     var selectedTier by remember { mutableIntStateOf(0) }
     val currentTier = CrimeHeistTier.entries[selectedTier]
@@ -102,237 +136,125 @@ fun CrimeHeistBoard(
         else -> 1
     }
 
+    val heatStatusText = when (wantedLevel) {
+        5 -> stringResource(R.string.heat_status_most_wanted)
+        4 -> stringResource(R.string.heat_status_critical)
+        3 -> stringResource(R.string.heat_status_hot)
+        2 -> stringResource(R.string.heat_status_monitored)
+        else -> stringResource(R.string.heat_status_cold)
+    }
+
+    val notorietyRank = when {
+        record.notoriety >= 75 -> stringResource(R.string.notoriety_kingpin)
+        record.notoriety >= 40 -> stringResource(R.string.notoriety_infamous)
+        record.notoriety >= 15 -> stringResource(R.string.notoriety_hustler)
+        else -> stringResource(R.string.notoriety_amateur)
+    }
+
     Column(
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(vertical = 8.dp),
+        modifier = modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
-        // Underworld Status & Heat Wanted Escalation Card
-        Card(
-            shape = RoundedCornerShape(16.dp),
-            colors = CardDefaults.cardColors(containerColor = CardCoralBg),
-            border = BorderStroke(1.dp, CardCoralBorder),
-            modifier = Modifier.fillMaxWidth()
+        LedgeCard(
+            variant = LedgeCardVariant.TINTED,
+            tone = Tone.DANGER,
+            hasLedge = true,
+            contentPadding = PaddingValues(16.dp)
         ) {
-            Box(modifier = Modifier.fillMaxWidth()) {
-                FadingCardArtwork(
-                    drawableName = "img_stat_karma",
-                    modifier = Modifier
-                        .align(Alignment.TopEnd)
-                        .size(width = 128.dp, height = 96.dp),
-                    maxAlpha = 0.22f,
-                    scale = 1.15f
-                )
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                // Header with Notoriety Standing
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    modifier = Modifier.fillMaxWidth()
                 ) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(10.dp),
-                        modifier = Modifier.weight(1f, fill = false)
-                    ) {
-                        Surface(
-                            shape = RoundedCornerShape(10.dp),
-                            color = CoralNegative.copy(alpha = 0.12f),
-                            modifier = Modifier.size(42.dp)
-                        ) {
-                            Box(contentAlignment = Alignment.Center) {
-                                Icon(
-                                    imageVector = AppIcons.UnderworldHeat,
-                                    contentDescription = null,
-                                    tint = CoralNegative,
-                                    modifier = Modifier.size(22.dp)
-                                )
-                            }
-                        }
-                        Column {
-                            Text(
-                                text = stringResource(R.string.underworld_board_title),
-                                style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.Bold,
-                                color = InkPrimary,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
-                            )
-                            val notorietyRank = when {
-                                record.notoriety >= 75 -> stringResource(R.string.notoriety_kingpin)
-                                record.notoriety >= 40 -> stringResource(R.string.notoriety_infamous)
-                                record.notoriety >= 15 -> stringResource(R.string.notoriety_hustler)
-                                else -> stringResource(R.string.notoriety_amateur)
-                            }
-                            Text(
-                                text = "$notorietyRank (Notoriety: ${record.notoriety}%)",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = InkSecondary
-                            )
-                        }
-                    }
-
-                    // Wanted Level Badge
-                    Surface(
-                        shape = RoundedCornerShape(12.dp),
-                        color = when (wantedLevel) {
-                            5 -> CoralNegative.copy(alpha = 0.20f)
-                            4 -> CoralNegative.copy(alpha = 0.15f)
-                            3 -> GoldAccent.copy(alpha = 0.20f)
-                            else -> TealPrimary.copy(alpha = 0.15f)
-                        },
-                        border = BorderStroke(
-                            1.dp,
-                            when (wantedLevel) {
-                                5, 4 -> CoralNegative.copy(alpha = 0.5f)
-                                3 -> GoldAccent.copy(alpha = 0.5f)
-                                else -> TealPrimary.copy(alpha = 0.4f)
-                            }
-                        )
-                    ) {
-                        Text(
-                            text = stringResource(R.string.label_wanted_level, wantedLevel),
-                            style = MaterialTheme.typography.labelSmall,
-                            fontWeight = FontWeight.Bold,
-                            color = when (wantedLevel) {
-                                5, 4 -> CoralNegative
-                                3 -> GoldAccent
-                                else -> TealPrimary
-                            },
-                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
-                        )
-                    }
-                }
-
-                // 5-Tier Escalation Stepper & Meter
-                val heatFraction = (record.heatLevel / 100f).coerceIn(0f, 1f)
-                val heatColor by animateColorAsState(
-                    targetValue = when (wantedLevel) {
-                        5 -> CoralNegative
-                        4 -> Color(0xFFE65100)
-                        3 -> GoldAccent
-                        else -> SuccessGreen
-                    },
-                    label = "heatColor"
-                )
-
-                val heatStatusText = when (wantedLevel) {
-                    5 -> stringResource(R.string.heat_status_most_wanted)
-                    4 -> stringResource(R.string.heat_status_critical)
-                    3 -> stringResource(R.string.heat_status_hot)
-                    2 -> stringResource(R.string.heat_status_monitored)
-                    else -> stringResource(R.string.heat_status_cold)
-                }
-
-                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Text(
-                            text = stringResource(R.string.heat_meter_title),
-                            style = MaterialTheme.typography.labelSmall,
-                            fontWeight = FontWeight.SemiBold,
-                            color = InkSecondary
-                        )
-                        Text(
-                            text = "${record.heatLevel}/100 — $heatStatusText",
-                            style = MaterialTheme.typography.labelSmall,
-                            fontWeight = FontWeight.Bold,
-                            color = heatColor
-                        )
-                    }
-
-                    LinearProgressIndicator(
-                        progress = { heatFraction },
+                    Box(
                         modifier = Modifier
-                            .fillMaxWidth()
-                            .height(8.dp)
-                            .clip(RoundedCornerShape(4.dp)),
-                        color = heatColor,
-                        trackColor = BorderCardSlate
-                    )
-
-                    // Heat Penalty Warning if elevated
-                    if (record.heatLevel >= 45) {
-                        val penaltyPct = (record.heatLevel * 0.25f).toInt()
+                            .size(42.dp)
+                            .clip(RoundedCornerShape(12.dp))
+                            .background(dangerColors.container)
+                            .border(BorderStroke(1.dp, dangerColors.border), RoundedCornerShape(12.dp)),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(
+                            imageVector = AppIcons.UnderworldHeat,
+                            contentDescription = null,
+                            tint = dangerColors.accent,
+                            modifier = Modifier.size(22.dp)
+                        )
+                    }
+                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                         Text(
-                            text = stringResource(R.string.label_heat_penalty_warning, record.heatLevel, penaltyPct),
+                            text = stringResource(R.string.underworld_board_title),
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold,
+                            color = tokens.inkPrimary,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                        Text(
+                            text = "$notorietyRank (${record.notoriety}%)",
                             style = MaterialTheme.typography.bodySmall,
-                            color = CoralNegative,
-                            fontWeight = FontWeight.SemiBold
+                            color = tokens.inkSecondary
                         )
                     }
                 }
 
-                // Safehouse & Bribe Countermeasure Action Tiles
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
-                    OutlinedButton(
+                    StatusPill(
+                        label = stringResource(R.string.label_wanted_level, wantedLevel),
+                        tone = if (wantedLevel >= 4) Tone.DANGER else if (wantedLevel == 3) Tone.WARNING else Tone.BRAND
+                    )
+                }
+
+                StatBar(
+                    label = "${stringResource(R.string.heat_meter_title)} — $heatStatusText",
+                    value = record.heatLevel,
+                    icon = AppIcons.UnderworldHeat,
+                    invertPolarity = true
+                )
+
+                if (record.heatLevel >= 45) {
+                    val penaltyPct = (record.heatLevel * 0.25f).toInt()
+                    InlineBanner(
+                        message = stringResource(R.string.label_heat_penalty_warning, record.heatLevel, penaltyPct),
+                        severity = BannerSeverity.WARNING
+                    )
+                }
+
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    LedgeButton(
+                        text = stringResource(R.string.btn_lay_low_safehouse),
                         onClick = onLayLow,
                         enabled = !record.heatActionDoneThisYear && record.heatLevel > 0,
-                        shape = RoundedCornerShape(10.dp),
-                        modifier = Modifier.weight(1f)
-                    ) {
-                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                            Text(
-                                text = stringResource(R.string.btn_lay_low_safehouse),
-                                style = MaterialTheme.typography.labelSmall,
-                                fontWeight = FontWeight.Bold
-                            )
-                            Text(
-                                text = stringResource(R.string.desc_safehouse_lay_low),
-                                style = MaterialTheme.typography.labelSmall,
-                                color = InkTertiary,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
-                            )
-                        }
-                    }
-
-                    Button(
+                        variant = LedgeButtonVariant.SECONDARY,
+                        size = LedgeButtonSize.SMALL,
+                        fillMaxWidth = true
+                    )
+                    LedgeButton(
+                        text = stringResource(
+                            R.string.btn_bribe_police_informant,
+                            formatMoney(bribeCost, character.countryCode)
+                        ),
                         onClick = onBribeInformant,
                         enabled = canBribe && record.heatLevel > 0,
-                        shape = RoundedCornerShape(10.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = CoralNegative),
-                        modifier = Modifier.weight(1f)
-                    ) {
-                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                            Text(
-                                text = stringResource(
-                                    R.string.btn_bribe_police_informant,
-                                    formatMoney(bribeCost, character.countryCode)
-                                ),
-                                style = MaterialTheme.typography.labelSmall,
-                                fontWeight = FontWeight.Bold
-                            )
-                            Text(
-                                text = stringResource(R.string.desc_bribe_informant),
-                                style = MaterialTheme.typography.labelSmall,
-                                color = Color.White.copy(alpha = 0.88f),
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
-                            )
-                        }
-                    }
+                        variant = LedgeButtonVariant.DANGER,
+                        size = LedgeButtonSize.SMALL,
+                        fillMaxWidth = true
+                    )
                 }
-            }
             }
         }
 
-        // Tier Filter Chips (Street Crimes, Burglary & GTA, Major Heists)
-        Row(
+        FlowRow(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp)
         ) {
             CrimeHeistTier.entries.forEachIndexed { index, tier ->
                 val label = when (tier) {
@@ -340,20 +262,15 @@ fun CrimeHeistBoard(
                     CrimeHeistTier.BURGLARY_GTA -> stringResource(R.string.tab_property_gta)
                     CrimeHeistTier.ARMED_HEISTS -> stringResource(R.string.tab_major_heists)
                 }
-                FilterChip(
+                TagChip(
+                    label = label,
                     selected = selectedTier == index,
-                    onClick = { selectedTier = index },
-                    label = { Text(label, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.SemiBold) },
-                    colors = FilterChipDefaults.filterChipColors(
-                        selectedContainerColor = CoralNegative,
-                        selectedLabelColor = Color.White
-                    ),
-                    modifier = Modifier.weight(1f)
+                    tone = Tone.DANGER,
+                    onClick = { selectedTier = index }
                 )
             }
         }
 
-        // Job & Heist Opportunity Cards based on Selected Tier
         when (currentTier) {
             CrimeHeistTier.STREET_HUSTLES -> {
                 StreetHustleCard(
@@ -366,8 +283,8 @@ fun CrimeHeistBoard(
                     payoutTier = stringResource(R.string.payout_tier_low),
                     heatGain = 8,
                     oddsPercent = (crimeEngine.successChance(character, CrimeType.PICKPOCKET) * 100).toInt(),
-                    requiredSkill = "Dexterity & Awareness",
                     icon = AppIcons.CrimePickpocket,
+                    riskLevel = ActivityRiskLevel.MODERATE,
                     onExecute = { onAttemptStreetCrime(CrimeType.PICKPOCKET) }
                 )
 
@@ -378,8 +295,8 @@ fun CrimeHeistBoard(
                     payoutTier = stringResource(R.string.payout_tier_low),
                     heatGain = 12,
                     oddsPercent = (crimeEngine.successChance(character, CrimeType.SHOPLIFT) * 100).toInt(),
-                    requiredSkill = "Concealment & Timing",
                     icon = AppIcons.CrimeShoplift,
+                    riskLevel = ActivityRiskLevel.MODERATE,
                     onExecute = { onAttemptStreetCrime(CrimeType.SHOPLIFT) }
                 )
 
@@ -390,22 +307,21 @@ fun CrimeHeistBoard(
                     payoutTier = stringResource(R.string.payout_tier_med),
                     heatGain = 18,
                     oddsPercent = (crimeEngine.successChance(character, CrimeType.FRAUD) * 100).toInt(),
-                    requiredSkill = "Executive Smarts & Social Eng.",
                     icon = AppIcons.CrimeFraud,
+                    riskLevel = ActivityRiskLevel.HIGH,
                     onExecute = { onAttemptStreetCrime(CrimeType.FRAUD) }
                 )
             }
 
             CrimeHeistTier.BURGLARY_GTA -> {
-                val targets = listOf(
+                listOf(
                     CrimeTarget.BURGLARY_APARTMENT,
                     CrimeTarget.BURGLARY_SUBURB,
                     CrimeTarget.BURGLARY_MANSION,
                     CrimeTarget.GTA_SEDAN,
                     CrimeTarget.GTA_LUXURY_SUV,
                     CrimeTarget.GTA_SUPERCAR
-                )
-                targets.forEach { target ->
+                ).forEach { target ->
                     TargetedHeistCard(
                         target = target,
                         character = character,
@@ -417,12 +333,11 @@ fun CrimeHeistBoard(
             }
 
             CrimeHeistTier.ARMED_HEISTS -> {
-                val heists = listOf(
+                listOf(
                     CrimeTarget.HEIST_CONVENIENCE,
                     CrimeTarget.HEIST_JEWELRY,
                     CrimeTarget.HEIST_BANK_VAULT
-                )
-                heists.forEach { target ->
+                ).forEach { target ->
                     TargetedHeistCard(
                         target = target,
                         character = character,
@@ -434,50 +349,58 @@ fun CrimeHeistBoard(
             }
         }
 
-        // Legal Expungement Card if criminal record exists
         if (record.hasRecord && !record.recordExpunged) {
-            Card(
-                shape = RoundedCornerShape(14.dp),
-                colors = CardDefaults.cardColors(containerColor = CardHoneyBg),
-                border = BorderStroke(1.dp, CardHoneyBorder),
-                modifier = Modifier.fillMaxWidth()
+            val expungeFee = crimeEngine.expungementFee(character)
+            val canAffordExpunge = character.stats.money >= expungeFee
+            LedgeCard(
+                variant = LedgeCardVariant.TINTED,
+                tone = Tone.WARM,
+                hasLedge = true,
+                contentPadding = PaddingValues(14.dp)
             ) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(14.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Column(modifier = Modifier.weight(1f)) {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
                         Text(
                             text = stringResource(R.string.btn_request_expungement),
                             style = MaterialTheme.typography.titleSmall,
                             fontWeight = FontWeight.Bold,
-                            color = InkPrimary
+                            color = tokens.inkPrimary,
+                            modifier = Modifier.weight(1f)
                         )
-                        Text(
-                            text = stringResource(
-                                R.string.dialog_expunge_body,
-                                formatMoney(crimeEngine.expungementFee(character), character.countryCode)
-                            ),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = InkSecondary
+                        PriceChip(
+                            formattedPrice = formatMoney(expungeFee, character.countryCode),
+                            affordable = canAffordExpunge
                         )
                     }
-                    Button(
+                    Text(
+                        text = stringResource(
+                            R.string.dialog_expunge_body,
+                            formatMoney(expungeFee, character.countryCode)
+                        ),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = tokens.inkSecondary
+                    )
+                    LedgeButton(
+                        text = stringResource(R.string.btn_request_expungement),
                         onClick = onRequestExpungement,
-                        shape = RoundedCornerShape(10.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = TealPrimary)
-                    ) {
-                        Text(stringResource(R.string.btn_request_expungement))
-                    }
+                        variant = LedgeButtonVariant.SECONDARY,
+                        tone = Tone.WARM,
+                        size = LedgeButtonSize.SMALL,
+                        modifier = Modifier.fillMaxWidth()
+                    )
                 }
             }
         }
+
+        Spacer(modifier = Modifier.height(8.dp))
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun StreetHustleCard(
     title: String,
@@ -486,121 +409,87 @@ private fun StreetHustleCard(
     payoutTier: String,
     heatGain: Int,
     oddsPercent: Int,
-    requiredSkill: String,
-    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    icon: ImageVector,
+    riskLevel: ActivityRiskLevel,
     onExecute: () -> Unit
 ) {
-    Card(
-        shape = RoundedCornerShape(14.dp),
-        colors = CardDefaults.cardColors(containerColor = CardRoseBg),
-        border = BorderStroke(1.dp, CardRoseBorder),
-        modifier = Modifier.fillMaxWidth()
+    val tokens = MaishaKitTheme.tokens
+    val dangerColors = tokens.resolve(Tone.DANGER)
+    val oddsTier = ActionOddsTier.fromSuccessPercent(oddsPercent)
+
+    LedgeCard(
+        variant = LedgeCardVariant.RAISED,
+        tone = Tone.NEUTRAL,
+        hasLedge = true,
+        contentPadding = PaddingValues(14.dp),
+        onClick = onExecute
     ) {
-        Box(modifier = Modifier.fillMaxWidth()) {
-            FadingCardArtwork(
-                drawableName = "img_icon_crime_shoplift",
-                modifier = Modifier
-                    .align(Alignment.TopEnd)
-                    .size(width = 112.dp, height = 84.dp),
-                maxAlpha = 0.18f,
-                scale = 1.12f
-            )
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(14.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp)
-            ) {
+        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
-                    modifier = Modifier.weight(1f, fill = false)
+                Box(
+                    modifier = Modifier
+                        .size(40.dp)
+                        .clip(RoundedCornerShape(12.dp))
+                        .background(dangerColors.container)
+                        .border(BorderStroke(1.dp, dangerColors.border), RoundedCornerShape(12.dp)),
+                    contentAlignment = Alignment.Center
                 ) {
-                    Surface(
-                        shape = RoundedCornerShape(10.dp),
-                        color = CoralNegative.copy(alpha = 0.10f),
-                        modifier = Modifier.size(40.dp)
-                    ) {
-                        Box(contentAlignment = Alignment.Center) {
-                            Icon(icon, contentDescription = null, tint = CoralNegative, modifier = Modifier.size(20.dp))
-                        }
-                    }
-                    Column {
-                        Text(
-                            text = title,
-                            style = MaterialTheme.typography.titleSmall,
-                            fontWeight = FontWeight.Bold,
-                            color = InkPrimary
-                        )
-                        Text(
-                            text = description,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = InkSecondary,
-                            maxLines = 2,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                    }
+                    Icon(icon, contentDescription = null, tint = dangerColors.accent, modifier = Modifier.size(20.dp))
                 }
-
-                Surface(
-                    shape = RoundedCornerShape(8.dp),
-                    color = SuccessGreen.copy(alpha = 0.12f)
-                ) {
+                Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     Text(
-                        text = payoutTier,
-                        style = MaterialTheme.typography.labelSmall,
+                        text = title,
+                        style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.Bold,
-                        color = SuccessGreen,
-                        modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                        color = tokens.inkPrimary
+                    )
+                    Text(
+                        text = description,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = tokens.inkSecondary,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis
                     )
                 }
+                StatusPill(label = payoutTier, tone = Tone.POSITIVE)
             }
 
-            // Metrics Chips & Skill Requirements
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(6.dp)
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp)
             ) {
-                MetricChip(
+                StatusPill(
                     label = stringResource(R.string.label_payout_range, estPayout),
-                    color = SuccessGreen
+                    tone = Tone.POSITIVE
                 )
-                MetricChip(
+                StatusPill(
                     label = stringResource(R.string.label_heat_risk, heatGain),
-                    color = CoralNegative
+                    tone = Tone.DANGER
                 )
-                MetricChip(
-                    label = stringResource(R.string.label_success_chance, oddsPercent),
-                    color = if (oddsPercent >= 60) SuccessGreen else GoldAccent
+                StatusPill(
+                    label = stringResource(oddsTier.labelRes),
+                    tone = oddsTier.tone
                 )
+                RiskChip(riskLevel = riskLevel)
             }
 
-            Text(
-                text = stringResource(R.string.label_required_skills, requiredSkill),
-                style = MaterialTheme.typography.labelSmall,
-                color = InkTertiary
-            )
-
-            Button(
+            LedgeButton(
+                text = stringResource(R.string.btn_execute_crime),
                 onClick = onExecute,
-                shape = RoundedCornerShape(10.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = CoralNegative),
+                leadingIcon = AppIcons.HeistMask,
+                variant = LedgeButtonVariant.DANGER,
+                size = LedgeButtonSize.SMALL,
                 modifier = Modifier.fillMaxWidth()
-            ) {
-                Icon(AppIcons.HeistMask, contentDescription = null, modifier = Modifier.size(16.dp))
-                Spacer(Modifier.width(6.dp))
-                Text(stringResource(R.string.btn_execute_crime), fontWeight = FontWeight.Bold)
-            }
-            }
+            )
         }
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun TargetedHeistCard(
     target: CrimeTarget,
@@ -609,16 +498,16 @@ private fun TargetedHeistCard(
     onExecute: () -> Unit,
     onCase: () -> Unit
 ) {
+    val tokens = MaishaKitTheme.tokens
     val isCased = character.criminalRecord.casedTarget == target
     val scaledPayout = EconomyScaler.scaleAmount(target.baseReward, character.countryCode)
     val odds = (crimeEngine.calculateTargetCrimeSuccessChance(character, target) * 100).toInt()
+    val oddsTier = ActionOddsTier.fromSuccessPercent(odds)
     val minAge = if (target.category == "Armed Heist") 18 else 16
     val lockedByAge = character.age < minAge
-
-    val heatCost = when (target.category) {
-        "Armed Heist" -> 30
-        else -> 15
-    }
+    val heatCost = if (target.category == "Armed Heist") 30 else 15
+    val cardTone = if (isCased) Tone.WARM else Tone.DANGER
+    val iconColors = tokens.resolve(cardTone)
 
     val payoutTierLabel = when (target.category) {
         "Armed Heist" -> if (target == CrimeTarget.HEIST_BANK_VAULT) {
@@ -629,164 +518,108 @@ private fun TargetedHeistCard(
         else -> stringResource(R.string.payout_tier_med)
     }
 
-    Card(
-        shape = RoundedCornerShape(14.dp),
-        colors = CardDefaults.cardColors(containerColor = if (isCased) CardHoneyBg else CardRoseBg),
-        border = BorderStroke(1.dp, if (isCased) GoldAccent else CardRoseBorder),
-        modifier = Modifier.fillMaxWidth()
+    val cleanTargetName = target.name.lowercase().replace('_', ' ').replaceFirstChar { it.titlecase() }
+
+    LedgeCard(
+        variant = if (isCased) LedgeCardVariant.TINTED else LedgeCardVariant.RAISED,
+        tone = if (lockedByAge) Tone.MUTED else if (isCased) Tone.WARM else Tone.NEUTRAL,
+        hasLedge = !lockedByAge,
+        contentPadding = PaddingValues(14.dp)
     ) {
-        Box(modifier = Modifier.fillMaxWidth()) {
-            FadingCardArtwork(
-                drawableName = "img_icon_crime_fraud",
-                modifier = Modifier
-                    .align(Alignment.TopEnd)
-                    .size(width = 112.dp, height = 84.dp),
-                maxAlpha = 0.18f,
-                scale = 1.12f
-            )
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(14.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp)
-            ) {
+        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
-                    modifier = Modifier.weight(1f, fill = false)
+                Box(
+                    modifier = Modifier
+                        .size(40.dp)
+                        .clip(RoundedCornerShape(12.dp))
+                        .background(iconColors.container)
+                        .border(BorderStroke(1.dp, iconColors.border), RoundedCornerShape(12.dp)),
+                    contentAlignment = Alignment.Center
                 ) {
-                    Surface(
-                        shape = RoundedCornerShape(10.dp),
-                        color = if (isCased) GoldAccent.copy(alpha = 0.15f) else CoralNegative.copy(alpha = 0.10f),
-                        modifier = Modifier.size(40.dp)
-                    ) {
-                        Box(contentAlignment = Alignment.Center) {
-                            Icon(
-                                imageVector = if (isCased) AppIcons.Smarts else AppIcons.HeistMask,
-                                contentDescription = null,
-                                tint = if (isCased) GoldAccent else CoralNegative,
-                                modifier = Modifier.size(20.dp)
-                            )
-                        }
-                    }
-                    Column {
-                        Text(
-                            text = "${target.category}: ${target.name.lowercase().replace('_', ' ').replaceFirstChar { it.titlecase() }}",
-                            style = MaterialTheme.typography.titleSmall,
-                            fontWeight = FontWeight.Bold,
-                            color = InkPrimary,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                        Text(
-                            text = "Notoriety: +${target.notorietyGain}% on successful heist",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = InkSecondary
-                        )
-                    }
+                    Icon(
+                        imageVector = if (isCased) AppIcons.Smarts else AppIcons.HeistMask,
+                        contentDescription = null,
+                        tint = iconColors.accent,
+                        modifier = Modifier.size(20.dp)
+                    )
                 }
 
-                Surface(
-                    shape = RoundedCornerShape(8.dp),
-                    color = if (isCased) GoldAccent.copy(alpha = 0.15f) else SuccessGreen.copy(alpha = 0.12f)
-                ) {
+                Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     Text(
-                        text = if (isCased) stringResource(R.string.label_target_cased_bonus) else payoutTierLabel,
-                        style = MaterialTheme.typography.labelSmall,
+                        text = stringResource(R.string.action_crime_targeted_title_fmt, target.category, cleanTargetName),
+                        style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.Bold,
-                        color = if (isCased) GoldAccent else SuccessGreen,
-                        modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                        color = if (lockedByAge) tokens.inkTertiary else tokens.inkPrimary,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis
                     )
-                }
-            }
-
-            // Metrics Row
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(6.dp)
-            ) {
-                MetricChip(
-                    label = stringResource(R.string.label_payout_range, formatMoney(scaledPayout, character.countryCode)),
-                    color = SuccessGreen
-                )
-                MetricChip(
-                    label = stringResource(R.string.label_heat_risk, heatCost),
-                    color = CoralNegative
-                )
-                MetricChip(
-                    label = stringResource(R.string.label_success_chance, odds),
-                    color = if (odds >= 50) SuccessGreen else GoldAccent
-                )
-            }
-
-            if (lockedByAge) {
-                Surface(
-                    shape = RoundedCornerShape(8.dp),
-                    color = BorderCardSlate.copy(alpha = 0.5f),
-                    modifier = Modifier.fillMaxWidth()
-                ) {
                     Text(
-                        text = stringResource(R.string.label_age_gate_heist),
+                        text = "+${target.notorietyGain}% Notoriety",
                         style = MaterialTheme.typography.bodySmall,
-                        color = InkTertiary,
-                        modifier = Modifier.padding(8.dp)
+                        color = tokens.inkSecondary
                     )
                 }
-            } else {
+
+                StatusPill(
+                    label = if (isCased) stringResource(R.string.label_target_cased_bonus) else payoutTierLabel,
+                    tone = if (isCased) Tone.WARM else Tone.POSITIVE
+                )
+            }
+
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                StatusPill(
+                    label = stringResource(R.string.label_payout_range, formatMoney(scaledPayout, character.countryCode)),
+                    tone = Tone.POSITIVE
+                )
+                StatusPill(
+                    label = stringResource(R.string.label_heat_risk, heatCost),
+                    tone = Tone.DANGER
+                )
+                StatusPill(
+                    label = stringResource(oddsTier.labelRes),
+                    tone = oddsTier.tone
+                )
+                RiskChip(
+                    riskLevel = if (target.category == "Armed Heist") ActivityRiskLevel.UNDERWORLD else ActivityRiskLevel.HIGH
+                )
+                if (lockedByAge) {
+                    AgeLockChip(requiredAge = minAge, unlocked = false)
+                }
+            }
+
+            if (!lockedByAge) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     if (!isCased && character.criminalRecord.heatLevel < 85) {
-                        OutlinedButton(
+                        LedgeButton(
+                            text = stringResource(R.string.btn_case_blueprint),
                             onClick = onCase,
-                            shape = RoundedCornerShape(10.dp),
+                            leadingIcon = AppIcons.Smarts,
+                            variant = LedgeButtonVariant.SECONDARY,
+                            size = LedgeButtonSize.SMALL,
                             modifier = Modifier.weight(1f)
-                        ) {
-                            Icon(AppIcons.Smarts, contentDescription = null, modifier = Modifier.size(16.dp))
-                            Spacer(Modifier.width(4.dp))
-                            Text(stringResource(R.string.btn_case_blueprint), style = MaterialTheme.typography.labelSmall)
-                        }
-                    }
-
-                    Button(
-                        onClick = onExecute,
-                        shape = RoundedCornerShape(10.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = CoralNegative),
-                        modifier = Modifier.weight(1f)
-                    ) {
-                        Icon(AppIcons.HeistMask, contentDescription = null, modifier = Modifier.size(16.dp))
-                        Spacer(Modifier.width(4.dp))
-                        Text(
-                            text = stringResource(R.string.btn_execute_crime),
-                            fontWeight = FontWeight.Bold,
-                            style = MaterialTheme.typography.labelSmall
                         )
                     }
-                }
+
+                    LedgeButton(
+                        text = stringResource(R.string.btn_execute_crime),
+                        onClick = onExecute,
+                        leadingIcon = AppIcons.HeistMask,
+                        variant = LedgeButtonVariant.DANGER,
+                        size = LedgeButtonSize.SMALL,
+                        modifier = Modifier.weight(1f)
+                    )
                 }
             }
         }
-    }
-}
-
-@Composable
-private fun MetricChip(label: String, color: Color) {
-    Surface(
-        shape = RoundedCornerShape(6.dp),
-        color = color.copy(alpha = 0.12f)
-    ) {
-        Text(
-            text = label,
-            style = MaterialTheme.typography.labelSmall,
-            fontWeight = FontWeight.SemiBold,
-            color = color,
-            modifier = Modifier.padding(horizontal = 6.dp, vertical = 3.dp)
-        )
     }
 }

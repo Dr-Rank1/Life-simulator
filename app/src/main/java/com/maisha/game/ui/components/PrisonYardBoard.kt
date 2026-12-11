@@ -1,35 +1,30 @@
 package com.maisha.game.ui.components
 
-import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -40,27 +35,53 @@ import com.maisha.game.data.model.Character
 import com.maisha.game.data.model.PrisonActivity
 import com.maisha.game.data.model.PrisonGang
 import com.maisha.game.domain.CrimeEngine
+import com.maisha.game.ui.kit.BannerSeverity
+import com.maisha.game.ui.kit.InlineBanner
+import com.maisha.game.ui.kit.LedgeButton
+import com.maisha.game.ui.kit.LedgeButtonSize
+import com.maisha.game.ui.kit.LedgeButtonVariant
+import com.maisha.game.ui.kit.LedgeCard
+import com.maisha.game.ui.kit.LedgeCardVariant
+import com.maisha.game.ui.kit.LockedState
+import com.maisha.game.ui.kit.RiskChip
+import com.maisha.game.ui.kit.SectionHeader
+import com.maisha.game.ui.kit.SheetScaffold
+import com.maisha.game.ui.kit.StatBar
+import com.maisha.game.ui.kit.StatusPill
+import com.maisha.game.ui.theme.ActionCategoryIcon
 import com.maisha.game.ui.theme.AppIcons
-import com.maisha.game.ui.theme.BorderCardSlate
-import com.maisha.game.ui.theme.CardCoralBg
-import com.maisha.game.ui.theme.CardCoralBorder
-import com.maisha.game.ui.theme.CardHoneyBg
-import com.maisha.game.ui.theme.CardHoneyBorder
-import com.maisha.game.ui.theme.CardMintBg
-import com.maisha.game.ui.theme.CardMintBorder
-import com.maisha.game.ui.theme.CardRoseBg
-import com.maisha.game.ui.theme.CardRoseBorder
-import com.maisha.game.ui.theme.CoralNegative
-import com.maisha.game.ui.theme.CreamBg
-import com.maisha.game.ui.theme.GoldAccent
-import com.maisha.game.ui.theme.InkPrimary
-import com.maisha.game.ui.theme.InkSecondary
-import com.maisha.game.ui.theme.InkTertiary
-import com.maisha.game.ui.theme.PaperWhite
-import com.maisha.game.ui.theme.SuccessGreen
-import com.maisha.game.ui.theme.TealPrimary
+import com.maisha.game.ui.theme.MaishaKitTheme
+import com.maisha.game.ui.theme.Tone
 import com.maisha.game.util.formatMoney
 
+/**
+ * Standard [SheetScaffold] host for [PrisonYardBoard] (`Column + verticalScroll`).
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun PrisonYardBoardSheet(
+    character: Character,
+    crimeEngine: CrimeEngine,
+    onPerformActivity: (PrisonActivity) -> Unit,
+    onDismiss: () -> Unit
+) {
+    val facilityName = crimeEngine.prisonFacilityName(character.criminalRecord.totalSentenceYears)
+    SheetScaffold(
+        title = stringResource(R.string.act_cat_prison_title),
+        subtitle = stringResource(R.string.prison_facility_label, facilityName),
+        leadingIcon = AppIcons.forActionCategory(ActionCategoryIcon.PRISON),
+        tone = Tone.DANGER,
+        onDismiss = onDismiss
+    ) {
+        PrisonYardBoard(
+            character = character,
+            crimeEngine = crimeEngine,
+            onPerformActivity = onPerformActivity
+        )
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun PrisonYardBoard(
     character: Character,
@@ -68,14 +89,18 @@ fun PrisonYardBoard(
     onPerformActivity: (PrisonActivity) -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val tokens = MaishaKitTheme.tokens
+    val dangerColors = tokens.resolve(Tone.DANGER)
     val record = character.criminalRecord
     val facilityName = crimeEngine.prisonFacilityName(record.totalSentenceYears)
     val gangLabel = crimeEngine.gangLabel(record.prisonGang)
     val totalSentence = record.totalSentenceYears.coerceAtLeast(1)
-    val sentenceProgress = (record.yearsServed.toFloat() / totalSentence).coerceIn(0f, 1f)
+    val sentenceProgressPct = ((record.yearsServed.toFloat() / totalSentence) * 100).toInt().coerceIn(0, 100)
     val isParoleEligible = crimeEngine.paroleEligible(record)
     val paroleOdds = (crimeEngine.paroleChance(record) * 100).toInt()
     val escapeOdds = (crimeEngine.calculateEscapeChance(character) * 100).toInt()
+    val paroleOddsTier = ActionOddsTier.fromSuccessPercent(paroleOdds)
+    val escapeOddsTier = ActionOddsTier.fromSuccessPercent(escapeOdds)
 
     val standingStatus = when {
         record.cellblockStanding >= 75 -> stringResource(R.string.label_standing_status_respected)
@@ -83,403 +108,274 @@ fun PrisonYardBoard(
         else -> stringResource(R.string.label_standing_status_targeted)
     }
 
-    val standingColor = when {
-        record.cellblockStanding >= 75 -> SuccessGreen
-        record.cellblockStanding >= 40 -> TealPrimary
-        else -> CoralNegative
+    val standingTone = when {
+        record.cellblockStanding >= 75 -> Tone.POSITIVE
+        record.cellblockStanding >= 40 -> Tone.BRAND
+        else -> Tone.DANGER
     }
 
     Column(
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(vertical = 8.dp),
+        modifier = modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
-        // Facility Header & Sentence Tracker
-        Card(
-            shape = RoundedCornerShape(16.dp),
-            colors = CardDefaults.cardColors(containerColor = CardRoseBg),
-            border = BorderStroke(1.dp, CardRoseBorder),
-            modifier = Modifier.fillMaxWidth()
+        LedgeCard(
+            variant = LedgeCardVariant.TINTED,
+            tone = Tone.DANGER,
+            hasLedge = true,
+            contentPadding = PaddingValues(16.dp)
         ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    modifier = Modifier.fillMaxWidth()
                 ) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(10.dp),
-                        modifier = Modifier.weight(1f, fill = false)
+                    Box(
+                        modifier = Modifier
+                            .size(42.dp)
+                            .clip(RoundedCornerShape(12.dp))
+                            .background(dangerColors.container)
+                            .border(BorderStroke(1.dp, dangerColors.border), RoundedCornerShape(12.dp)),
+                        contentAlignment = Alignment.Center
                     ) {
-                        Surface(
-                            shape = RoundedCornerShape(10.dp),
-                            color = CoralNegative.copy(alpha = 0.12f),
-                            modifier = Modifier.size(42.dp)
-                        ) {
-                            Box(contentAlignment = Alignment.Center) {
-                                Icon(
-                                    imageVector = AppIcons.PrisonBars,
-                                    contentDescription = null,
-                                    tint = CoralNegative,
-                                    modifier = Modifier.size(22.dp)
-                                )
-                            }
-                        }
-                        Column {
-                            Text(
-                                text = stringResource(R.string.prison_yard_dashboard_title),
-                                style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.Bold,
-                                color = InkPrimary,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
-                            )
-                            Text(
-                                text = stringResource(R.string.prison_facility_label, facilityName),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = InkSecondary
-                            )
-                        }
-                    }
-
-                    // Security Tier Badge
-                    Surface(
-                        shape = RoundedCornerShape(12.dp),
-                        color = when {
-                            record.totalSentenceYears >= 15 -> CoralNegative.copy(alpha = 0.15f)
-                            record.totalSentenceYears >= 5 -> GoldAccent.copy(alpha = 0.15f)
-                            else -> TealPrimary.copy(alpha = 0.15f)
-                        },
-                        border = BorderStroke(
-                            1.dp,
-                            when {
-                                record.totalSentenceYears >= 15 -> CoralNegative.copy(alpha = 0.45f)
-                                record.totalSentenceYears >= 5 -> GoldAccent.copy(alpha = 0.45f)
-                                else -> TealPrimary.copy(alpha = 0.4f)
-                            }
+                        Icon(
+                            imageVector = AppIcons.PrisonBars,
+                            contentDescription = null,
+                            tint = dangerColors.accent,
+                            modifier = Modifier.size(22.dp)
                         )
-                    ) {
+                    }
+                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                         Text(
-                            text = when {
-                                record.totalSentenceYears >= 15 -> "Max Security"
-                                record.totalSentenceYears >= 5 -> "Med Security"
-                                else -> "Detention"
-                            },
-                            style = MaterialTheme.typography.labelSmall,
+                            text = stringResource(R.string.prison_yard_dashboard_title),
+                            style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold,
-                            color = when {
-                                record.totalSentenceYears >= 15 -> CoralNegative
-                                record.totalSentenceYears >= 5 -> GoldAccent
-                                else -> TealPrimary
-                            },
-                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                            color = tokens.inkPrimary,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                        Text(
+                            text = stringResource(R.string.prison_facility_label, facilityName),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = tokens.inkSecondary
                         )
                     }
                 }
 
-                // Sentence Progress Bar
-                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                StatBar(
+                    label = stringResource(
+                        R.string.prison_sentence_tracker,
+                        record.yearsServed,
+                        record.totalSentenceYears,
+                        record.yearsRemaining
+                    ),
+                    value = sentenceProgressPct,
+                    icon = AppIcons.PrisonBars
+                )
+
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
-                            text = stringResource(
-                                R.string.prison_sentence_tracker,
-                                record.yearsServed,
-                                record.totalSentenceYears,
-                                record.yearsRemaining
-                            ),
+                            text = stringResource(R.string.prison_cellblock_respect, record.cellblockStanding),
                             style = MaterialTheme.typography.labelSmall,
                             fontWeight = FontWeight.SemiBold,
-                            color = InkPrimary
+                            color = tokens.inkSecondary,
+                            modifier = Modifier.weight(1f)
                         )
-                        Text(
-                            text = "${(sentenceProgress * 100).toInt()}%",
-                            style = MaterialTheme.typography.labelSmall,
-                            fontWeight = FontWeight.Bold,
-                            color = TealPrimary
-                        )
+                        StatusPill(label = standingStatus, tone = standingTone)
                     }
-                    LinearProgressIndicator(
-                        progress = { sentenceProgress },
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(8.dp)
-                            .clip(RoundedCornerShape(4.dp)),
-                        color = TealPrimary,
-                        trackColor = BorderCardSlate
-                    )
-                }
-
-                // Cellblock Dynamics Gauges: Respect, Gang, and Rivalry
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    DynamicsMiniPill(
-                        label = "${stringResource(R.string.prison_cellblock_respect, record.cellblockStanding)} ($standingStatus)",
-                        color = standingColor,
-                        modifier = Modifier.weight(1f)
-                    )
-                    DynamicsMiniPill(
-                        label = stringResource(R.string.prison_crew_affiliation, gangLabel),
-                        color = if (record.prisonGang != PrisonGang.NONE) GoldAccent else InkSecondary,
-                        modifier = Modifier.weight(1f)
-                    )
-                    DynamicsMiniPill(
-                        label = stringResource(R.string.prison_inmate_rivalry, record.inmateRivalryHeat),
-                        color = if (record.inmateRivalryHeat >= 50) CoralNegative else InkSecondary,
-                        modifier = Modifier.weight(1f)
-                    )
-                }
-
-                // Rivalry Hostility Warning if elevated
-                if (record.inmateRivalryHeat >= 50) {
-                    Surface(
-                        shape = RoundedCornerShape(8.dp),
-                        color = CoralNegative.copy(alpha = 0.10f),
-                        border = BorderStroke(1.dp, CoralNegative.copy(alpha = 0.35f)),
-                        modifier = Modifier.fillMaxWidth()
+                    FlowRow(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
-                        Text(
-                            text = stringResource(R.string.label_rivalry_heat_alert),
-                            style = MaterialTheme.typography.bodySmall,
-                            fontWeight = FontWeight.Bold,
-                            color = CoralNegative,
-                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
+                        StatusPill(
+                            label = when {
+                                record.totalSentenceYears >= 15 -> "Max Security"
+                                record.totalSentenceYears >= 5 -> "Med Security"
+                                else -> "Min Security"
+                            },
+                            tone = when {
+                                record.totalSentenceYears >= 15 -> Tone.DANGER
+                                record.totalSentenceYears >= 5 -> Tone.WARNING
+                                else -> Tone.BRAND
+                            }
+                        )
+                        StatusPill(
+                            label = stringResource(R.string.prison_crew_affiliation, gangLabel),
+                            tone = if (record.prisonGang != PrisonGang.NONE) Tone.WARM else Tone.NEUTRAL
+                        )
+                        StatusPill(
+                            label = stringResource(R.string.prison_inmate_rivalry, record.inmateRivalryHeat),
+                            tone = if (record.inmateRivalryHeat >= 50) Tone.DANGER else Tone.NEUTRAL
                         )
                     }
                 }
-            }
-        }
 
-        // Daily Routine & Rehabilitation Cards
-        Text(
-            text = "Daily Routine & Rehabilitation",
-            style = MaterialTheme.typography.labelLarge,
-            fontWeight = FontWeight.Bold,
-            color = InkPrimary
-        )
-
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            val dailyWorkPay = EconomyScaler.scaleAmount(500, character.countryCode)
-            PrisonActionTile(
-                title = stringResource(R.string.btn_prison_labor_action),
-                subtitle = "Earn ${formatMoney(dailyWorkPay, character.countryCode)} (+4 Respect)",
-                icon = AppIcons.Money,
-                enabled = !record.prisonJobDoneThisYear,
-                onClick = { onPerformActivity(PrisonActivity.WORK_DETAIL) },
-                modifier = Modifier.weight(1f)
-            )
-
-            PrisonActionTile(
-                title = stringResource(R.string.btn_prison_law_library),
-                subtitle = "Study Legal Precedent (+Smarts, +Parole)",
-                icon = AppIcons.Smarts,
-                enabled = true,
-                onClick = { onPerformActivity(PrisonActivity.LIBRARY) },
-                modifier = Modifier.weight(1f)
-            )
-        }
-
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            PrisonActionTile(
-                title = stringResource(R.string.btn_yard_iron_workout),
-                subtitle = "Pump Iron in Yard (+Health, +Respect)",
-                icon = AppIcons.Health,
-                enabled = true,
-                onClick = { onPerformActivity(PrisonActivity.EXERCISE) },
-                modifier = Modifier.weight(1f)
-            )
-
-            PrisonActionTile(
-                title = stringResource(R.string.btn_quiet_good_behavior),
-                subtitle = "Stay Clear of Drama (+2 Parole Credit)",
-                icon = AppIcons.Condition,
-                enabled = true,
-                onClick = { onPerformActivity(PrisonActivity.GOOD_BEHAVIOR) },
-                modifier = Modifier.weight(1f)
-            )
-        }
-
-        // Yard Crew Alliance Card
-        Card(
-            shape = RoundedCornerShape(14.dp),
-            colors = CardDefaults.cardColors(containerColor = CardHoneyBg),
-            border = BorderStroke(1.dp, CardHoneyBorder),
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(14.dp),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = stringResource(R.string.prison_gang_title),
-                        style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.Bold,
-                        color = InkPrimary
+                if (record.inmateRivalryHeat >= 50) {
+                    InlineBanner(
+                        message = stringResource(R.string.label_rivalry_heat_alert),
+                        severity = BannerSeverity.ERROR
                     )
-                    Text(
-                        text = if (record.prisonGang == PrisonGang.NONE) {
-                            "Join a yard crew for defense against shiv attacks (+18 Respect, +12 Notoriety)."
-                        } else {
-                            "Current Crew: $gangLabel. Deepen your syndicate standing."
-                        },
-                        style = MaterialTheme.typography.bodySmall,
-                        color = InkSecondary
-                    )
-                }
-
-                Spacer(Modifier.width(8.dp))
-
-                Button(
-                    onClick = { onPerformActivity(PrisonActivity.PRISON_YARD_GANG) },
-                    shape = RoundedCornerShape(10.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = CoralNegative)
-                ) {
-                    Text(stringResource(R.string.btn_align_yard_crew))
                 }
             }
         }
 
-        // High-Stakes Gambits Section: Parole Board & Prison Break
-        Text(
-            text = "High-Stakes Gambits",
-            style = MaterialTheme.typography.labelLarge,
-            fontWeight = FontWeight.Bold,
-            color = InkPrimary
+        SectionHeader(
+            title = stringResource(R.string.act_cat_prison_title),
+            icon = AppIcons.PrisonBars,
+            tone = Tone.BRAND
         )
 
-        // Parole Petition Card
-        Card(
-            shape = RoundedCornerShape(14.dp),
-            colors = CardDefaults.cardColors(containerColor = if (isParoleEligible) CardMintBg else CardHoneyBg),
-            border = BorderStroke(1.dp, if (isParoleEligible) CardMintBorder else CardHoneyBorder),
-            modifier = Modifier.fillMaxWidth()
+        val dailyWorkPay = EconomyScaler.scaleAmount(500, character.countryCode)
+        PrisonRoutineRow(
+            title = stringResource(R.string.btn_prison_labor_action),
+            subtitle = "+${formatMoney(dailyWorkPay, character.countryCode)} · +Respect",
+            icon = AppIcons.Money,
+            enabled = !record.prisonJobDoneThisYear,
+            usedThisYear = record.prisonJobDoneThisYear,
+            onClick = { onPerformActivity(PrisonActivity.WORK_DETAIL) }
+        )
+
+        PrisonRoutineRow(
+            title = stringResource(R.string.btn_prison_law_library),
+            subtitle = "+Smarts · +Parole",
+            icon = AppIcons.Smarts,
+            enabled = true,
+            onClick = { onPerformActivity(PrisonActivity.LIBRARY) }
+        )
+
+        PrisonRoutineRow(
+            title = stringResource(R.string.btn_yard_iron_workout),
+            subtitle = "+Health · +Respect",
+            icon = AppIcons.Health,
+            enabled = true,
+            onClick = { onPerformActivity(PrisonActivity.EXERCISE) }
+        )
+
+        PrisonRoutineRow(
+            title = stringResource(R.string.btn_quiet_good_behavior),
+            subtitle = "+2 Parole Credit",
+            icon = AppIcons.Condition,
+            enabled = true,
+            onClick = { onPerformActivity(PrisonActivity.GOOD_BEHAVIOR) }
+        )
+
+        LedgeCard(
+            variant = LedgeCardVariant.TINTED,
+            tone = Tone.WARM,
+            hasLedge = true,
+            contentPadding = PaddingValues(14.dp)
         ) {
-            Box(modifier = Modifier.fillMaxWidth()) {
-                FadingCardArtwork(
-                    drawableName = "img_stat_karma",
-                    modifier = Modifier
-                        .align(Alignment.TopEnd)
-                        .size(width = 108.dp, height = 82.dp),
-                    maxAlpha = 0.16f,
-                    scale = 1.12f
-                )
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(14.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        Icon(
-                            AppIcons.CourtGavel,
-                            contentDescription = null,
-                            tint = if (isParoleEligible) SuccessGreen else InkSecondary,
-                            modifier = Modifier.size(20.dp)
-                        )
+                    Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                         Text(
-                            text = stringResource(R.string.prison_parole_title),
+                            text = stringResource(R.string.prison_gang_title),
                             style = MaterialTheme.typography.titleSmall,
                             fontWeight = FontWeight.Bold,
-                            color = InkPrimary
+                            color = tokens.inkPrimary
                         )
-                    }
-
-                    Surface(
-                        shape = RoundedCornerShape(8.dp),
-                        color = if (isParoleEligible) SuccessGreen.copy(alpha = 0.15f) else BorderCardSlate.copy(alpha = 0.5f)
-                    ) {
                         Text(
-                            text = if (isParoleEligible) stringResource(R.string.parole_status_eligible) else "Ineligible",
-                            style = MaterialTheme.typography.labelSmall,
-                            fontWeight = FontWeight.Bold,
-                            color = if (isParoleEligible) SuccessGreen else InkTertiary,
-                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                            text = if (record.prisonGang == PrisonGang.NONE) {
+                                stringResource(R.string.prison_gang_desc)
+                            } else {
+                                stringResource(R.string.prison_crew_affiliation, gangLabel)
+                            },
+                            style = MaterialTheme.typography.bodySmall,
+                            color = tokens.inkSecondary
                         )
                     }
+                    RiskChip(riskLevel = ActivityRiskLevel.HIGH)
                 }
 
-                if (isParoleEligible) {
-                    Text(
-                        text = "Parole Board Approval Probability: $paroleOdds% (Parole Prep Bonus: +${record.paroleBonus})",
-                        style = MaterialTheme.typography.bodySmall,
-                        fontWeight = FontWeight.SemiBold,
-                        color = SuccessGreen
-                    )
-                } else {
-                    val minRequired = (record.totalSentenceYears * 0.33f).toInt().coerceAtLeast(1)
-                    val remainingYears = (minRequired - record.yearsServed).coerceAtLeast(0)
-                    Text(
-                        text = stringResource(R.string.parole_status_ineligible, remainingYears),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = InkSecondary
-                    )
-                }
-
-                Button(
-                    onClick = { onPerformActivity(PrisonActivity.PAROLE_HEARING_APPEAL) },
-                    enabled = isParoleEligible,
-                    shape = RoundedCornerShape(10.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = SuccessGreen),
+                LedgeButton(
+                    text = stringResource(R.string.btn_align_yard_crew),
+                    onClick = { onPerformActivity(PrisonActivity.PRISON_YARD_GANG) },
+                    variant = LedgeButtonVariant.DANGER,
+                    size = LedgeButtonSize.SMALL,
                     modifier = Modifier.fillMaxWidth()
-                ) {
-                    Text(stringResource(R.string.btn_petition_parole_board), fontWeight = FontWeight.Bold)
-                }
-                }
+                )
             }
         }
 
-        // Prison Breakout Planner Card
-        Card(
-            shape = RoundedCornerShape(14.dp),
-            colors = CardDefaults.cardColors(containerColor = CardCoralBg),
-            border = BorderStroke(1.dp, CardCoralBorder),
-            modifier = Modifier.fillMaxWidth()
+        if (isParoleEligible) {
+            LedgeCard(
+                variant = LedgeCardVariant.TINTED,
+                tone = Tone.POSITIVE,
+                hasLedge = true,
+                contentPadding = PaddingValues(14.dp)
+            ) {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            modifier = Modifier.weight(1f)
+                        ) {
+                            Icon(
+                                AppIcons.CourtGavel,
+                                contentDescription = null,
+                                tint = tokens.positive.accent,
+                                modifier = Modifier.size(20.dp)
+                            )
+                            Text(
+                                text = stringResource(R.string.prison_parole_title),
+                                style = MaterialTheme.typography.titleSmall,
+                                fontWeight = FontWeight.Bold,
+                                color = tokens.inkPrimary
+                            )
+                        }
+                        StatusPill(
+                            label = stringResource(paroleOddsTier.labelRes),
+                            tone = paroleOddsTier.tone
+                        )
+                    }
+                    Text(
+                        text = stringResource(R.string.parole_status_eligible),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = tokens.inkSecondary
+                    )
+                    LedgeButton(
+                        text = stringResource(R.string.btn_petition_parole_board),
+                        onClick = { onPerformActivity(PrisonActivity.PAROLE_HEARING_APPEAL) },
+                        variant = LedgeButtonVariant.PRIMARY,
+                        tone = Tone.POSITIVE,
+                        size = LedgeButtonSize.SMALL,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
+            }
+        } else {
+            val minRequired = (record.totalSentenceYears * 0.33f).toInt().coerceAtLeast(1)
+            val remainingYears = (minRequired - record.yearsServed).coerceAtLeast(0)
+            LockedState(
+                title = stringResource(R.string.prison_parole_title),
+                unlockRequirement = stringResource(R.string.parole_status_ineligible, remainingYears),
+                progress = record.yearsServed.toFloat() / minRequired.toFloat(),
+                tone = Tone.WARNING
+            )
+        }
+
+        LedgeCard(
+            variant = LedgeCardVariant.TINTED,
+            tone = Tone.DANGER,
+            hasLedge = true,
+            contentPadding = PaddingValues(14.dp)
         ) {
-            Box(modifier = Modifier.fillMaxWidth()) {
-                FadingCardArtwork(
-                    drawableName = "img_icon_crime_shoplift",
-                    modifier = Modifier
-                        .align(Alignment.TopEnd)
-                        .size(width = 112.dp, height = 84.dp),
-                    maxAlpha = 0.18f,
-                    scale = 1.12f
-                )
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(14.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
@@ -487,121 +383,66 @@ fun PrisonYardBoard(
                 ) {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        modifier = Modifier.weight(1f)
                     ) {
                         Icon(
                             AppIcons.PrisonEscape,
                             contentDescription = null,
-                            tint = CoralNegative,
+                            tint = tokens.danger.accent,
                             modifier = Modifier.size(20.dp)
                         )
                         Text(
                             text = stringResource(R.string.prison_escape_title),
                             style = MaterialTheme.typography.titleSmall,
                             fontWeight = FontWeight.Bold,
-                            color = CoralNegative
+                            color = tokens.danger.accent
                         )
                     }
-
-                    Surface(
-                        shape = RoundedCornerShape(8.dp),
-                        color = CoralNegative.copy(alpha = 0.15f)
-                    ) {
-                        Text(
-                            text = stringResource(R.string.escape_odds_meter, escapeOdds),
-                            style = MaterialTheme.typography.labelSmall,
-                            fontWeight = FontWeight.Bold,
-                            color = CoralNegative,
-                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
-                        )
-                    }
+                    StatusPill(
+                        label = stringResource(escapeOddsTier.labelRes),
+                        tone = escapeOddsTier.tone
+                    )
                 }
 
                 Text(
                     text = stringResource(R.string.desc_breakout_danger),
                     style = MaterialTheme.typography.bodySmall,
-                    color = InkSecondary
+                    color = tokens.inkSecondary
                 )
 
-                Button(
+                LedgeButton(
+                    text = stringResource(R.string.btn_escape_breakout),
                     onClick = { onPerformActivity(PrisonActivity.PRISON_ESCAPE_ATTEMPT) },
-                    shape = RoundedCornerShape(10.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = CoralNegative),
+                    leadingIcon = AppIcons.PrisonEscape,
+                    variant = LedgeButtonVariant.DANGER,
+                    size = LedgeButtonSize.SMALL,
                     modifier = Modifier.fillMaxWidth()
-                ) {
-                    Icon(AppIcons.PrisonEscape, contentDescription = null, modifier = Modifier.size(16.dp))
-                    Spacer(Modifier.width(6.dp))
-                    Text(stringResource(R.string.btn_escape_breakout), fontWeight = FontWeight.Bold)
-                }
-                }
+                )
             }
         }
+
+        Spacer(modifier = Modifier.height(8.dp))
     }
 }
 
 @Composable
-private fun DynamicsMiniPill(label: String, color: Color, modifier: Modifier = Modifier) {
-    Surface(
-        shape = RoundedCornerShape(8.dp),
-        color = color.copy(alpha = 0.10f),
-        modifier = modifier
-    ) {
-        Text(
-            text = label,
-            style = MaterialTheme.typography.labelSmall,
-            fontWeight = FontWeight.SemiBold,
-            color = color,
-            modifier = Modifier.padding(horizontal = 8.dp, vertical = 6.dp),
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis
-        )
-    }
-}
-
-@Composable
-private fun PrisonActionTile(
+private fun PrisonRoutineRow(
     title: String,
     subtitle: String,
-    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    icon: ImageVector,
     enabled: Boolean,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier
+    usedThisYear: Boolean = false,
+    onClick: () -> Unit
 ) {
-    OutlinedButton(
-        onClick = onClick,
+    ActionCard(
+        icon = icon,
+        title = title,
+        description = subtitle,
+        outcomePromise = subtitle,
+        usedThisYear = usedThisYear,
         enabled = enabled,
-        shape = RoundedCornerShape(12.dp),
-        border = BorderStroke(1.dp, BorderCardSlate),
-        modifier = modifier.height(72.dp)
-    ) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            Icon(
-                icon,
-                contentDescription = null,
-                tint = if (enabled) TealPrimary else InkTertiary,
-                modifier = Modifier.size(20.dp)
-            )
-            Column {
-                Text(
-                    text = title,
-                    style = MaterialTheme.typography.labelMedium,
-                    fontWeight = FontWeight.Bold,
-                    color = if (enabled) InkPrimary else InkTertiary,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-                Text(
-                    text = subtitle,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = InkSecondary,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-            }
-        }
-    }
+        accent = ActionCardAccent.CARE,
+        onClick = onClick
+    )
 }
