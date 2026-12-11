@@ -378,6 +378,17 @@ internal object DatabaseMigrations {
         }
     }
 
+    val MIGRATION_30_31: Migration = object : Migration(30, 31) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            db.execSQL(
+                "ALTER TABLE character_save ADD COLUMN pendingEventsJson TEXT NOT NULL DEFAULT '[]'"
+            )
+            db.execSQL(
+                "ALTER TABLE character_save ADD COLUMN traitsJson TEXT NOT NULL DEFAULT '[]'"
+            )
+        }
+    }
+
     val ALL: Array<Migration> = arrayOf(
         MIGRATION_1_2,
         MIGRATION_2_3,
@@ -407,6 +418,7 @@ internal object DatabaseMigrations {
         MIGRATION_26_27,
         MIGRATION_27_28,
         MIGRATION_28_29,
-        MIGRATION_29_30
+        MIGRATION_29_30,
+        MIGRATION_30_31
     )
 }

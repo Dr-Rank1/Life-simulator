@@ -199,3 +199,20 @@ dependencies {
     debugImplementation("androidx.compose.ui:ui-test-manifest")
     debugImplementation(libs.leakcanary.android)
 }
+
+afterEvaluate {
+    tasks.findByName("testDebugUnitTest")?.let { unitTestTask ->
+        val debugTest = unitTestTask as org.gradle.api.tasks.testing.Test
+        tasks.register<org.gradle.api.tasks.testing.Test>("lintEvents") {
+            group = "verification"
+            description = "Runs the Schema 2.0 event content linter and content safety audit across all JSON packs."
+            testClassesDirs = debugTest.testClassesDirs
+            classpath = debugTest.classpath
+            dependsOn(debugTest.taskDependencies)
+            filter {
+                includeTestsMatching("com.maisha.game.data.events.EventContentLintTest")
+                includeTestsMatching("com.maisha.game.domain.ContentSafetyAuditTest")
+            }
+        }
+    }
+}

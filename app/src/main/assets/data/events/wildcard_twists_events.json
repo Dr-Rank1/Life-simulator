@@ -27,7 +27,7 @@
           "resultText": "You collected half a dozen sugar candies from gullible classmates before nonchalantly tapping the door."
         },
         {
-          "label": "Warn them about electrical hazards instead",
+          "label": "Warn them of electrical hazards instead",
           "statEffects": {
             "smarts": 2,
             "happiness": 1
@@ -56,7 +56,7 @@
           "resultText": "The pen leaked black ink all over your palm, but the placebo confidence helped you breeze through the {primaryExam}."
         },
         {
-          "label": "Mock the superstition and study your notes",
+          "label": "Skip superstition and review notes",
           "statEffects": {
             "smarts": 3
           },
@@ -80,7 +80,7 @@
       ],
       "choices": [
         {
-          "label": "Team up with your namesake for harmless chaos",
+          "label": "Team up with lookalike for fun",
           "statEffects": {
             "happiness": 4,
             "smarts": 1
@@ -88,7 +88,7 @@
           "resultText": "You answered roll call for each other and confused the entire faculty for an entire term."
         },
         {
-          "label": "Politely request the principal fix the paperwork",
+          "label": "Ask principal to fix mixed records",
           "statEffects": {
             "happiness": 1
           },
@@ -115,7 +115,7 @@
       ],
       "choices": [
         {
-          "label": "Lean into the fame and launch official meme merchandise",
+          "label": "Lean into fame and launch meme merch",
           "statEffects": {
             "money": 3500,
             "happiness": 3,
@@ -125,7 +125,7 @@
           "resultText": "You monetized the viral clip, collecting royalties directly into your {moneyApp} account."
         },
         {
-          "label": "Lie low and wear dark sunglasses on public transit",
+          "label": "Wear shades and lie low on transit",
           "statEffects": {
             "happiness": -2,
             "smarts": 1
@@ -133,7 +133,7 @@
           "resultText": "You hid behind dark shades on the {transportMode} for three weeks until internet attention moved on."
         },
         {
-          "label": "Post an unhinged parody video mimicking yourself",
+          "label": "Post a funny parody mocking yourself",
           "statEffects": {
             "happiness": 4,
             "looks": 2
@@ -165,7 +165,7 @@
           "resultText": "Your face was plastered on billboards overlooking the highway, and an endorsement check landed in {moneyApp}."
         },
         {
-          "label": "Demand creative control and direct the commercial",
+          "label": "Demand creative control to direct ad",
           "statEffects": {
             "money": 8000,
             "smarts": 3,
@@ -193,7 +193,7 @@
       ],
       "choices": [
         {
-          "label": "Pay the shipping depot clearance fee via {moneyApp}",
+          "label": "Pay depot clearance via {moneyApp}",
           "statEffects": {
             "money": -1500,
             "smarts": 2
@@ -202,7 +202,7 @@
           "resultText": "You cleared the container. Thousands of miniature porcelain gnomes now fill your rented storage unit."
         },
         {
-          "label": "Sell the unopened container as a blind auction mystery lot",
+          "label": "Auction container sight unseen",
           "statEffects": {
             "money": 4000,
             "happiness": 2
@@ -210,7 +210,7 @@
           "resultText": "A curious bargain hunter bought the unopened container for cash. Quick turnaround, zero headaches."
         },
         {
-          "label": "Disclaim the bizarre inheritance immediately",
+          "label": "Disclaim the strange bequest at once",
           "statEffects": {
             "happiness": 1
           },
@@ -231,7 +231,7 @@
       ],
       "choices": [
         {
-          "label": "Consign the rare antiques to an international auction house",
+          "label": "Sell rare antiques at world auction",
           "statEffects": {
             "money": 45000,
             "happiness": 5,
@@ -240,7 +240,7 @@
           "resultText": "Bidding was fierce! The auctioneer hammered down the lot for a life-altering windfall."
         },
         {
-          "label": "Donate the treasures to the national heritage museum",
+          "label": "Donate treasures to heritage museum",
           "statEffects": {
             "happiness": 6,
             "smarts": 3
@@ -248,7 +248,7 @@
           "resultText": "The museum unveiled a gallery plaque bearing your family name in gratitude for your cultural philanthropy."
         },
         {
-          "label": "Keep them on your living room mantelpiece as quirky decor",
+          "label": "Display items on your home mantel",
           "statEffects": {
             "looks": 2,
             "happiness": 3
@@ -275,7 +275,7 @@
           "resultText": "The manager blushed furiously, apologized profusely, and offered you complimentary espresso."
         },
         {
-          "label": "Play along to enjoy the executive VIP lounge snacks",
+          "label": "Play along for executive lounge perks",
           "statEffects": {
             "happiness": 3,
             "smarts": 1
@@ -283,7 +283,7 @@
           "resultText": "You feigned quiet aristocratic exhaustion while eating imported pastries and sparkling water."
         },
         {
-          "label": "Nod mysteriously and leave before security notices",
+          "label": "Nod mysteriously and slip out quietly",
           "statEffects": {
             "smarts": 2,
             "happiness": 2
@@ -303,7 +303,7 @@
       ],
       "choices": [
         {
-          "label": "Check its collar for contact info and call the owner",
+          "label": "Check collar tag and call the owner",
           "statEffects": {
             "money": 2000,
             "happiness": 3
@@ -311,7 +311,7 @@
           "resultText": "A frantic diplomat arrived in a luxury sedan, thanking you with a handsome cash reward."
         },
         {
-          "label": "Share half your sandwich and take a selfie",
+          "label": "Share lunch bite and snap a selfie",
           "statEffects": {
             "happiness": 5,
             "looks": 1
@@ -340,7 +340,7 @@
       ],
       "choices": [
         {
-          "label": "Nod sagely and explain it represents modern suburban decay",
+          "label": "Spin it as modern suburban critique",
           "statEffects": {
             "smarts": 3,
             "money": 6000,
@@ -349,14 +349,14 @@
           "resultText": "An eccentric collector bought the 'installation' on the spot for serious money. You are officially an artist."
         },
         {
-          "label": "Apologize and quickly wipe the pedestal clean",
+          "label": "Apologize and wipe pedestal clean",
           "statEffects": {
             "happiness": 1
           },
           "resultText": "The critics sighed in disappointment, claiming you just destroyed a post-industrial masterpiece."
         },
         {
-          "label": "Slip away silently into the crowd before someone scolds you",
+          "label": "Slip silently into the gallery crowd",
           "statEffects": {
             "smarts": 1,
             "happiness": 2
@@ -376,14 +376,14 @@
       ],
       "choices": [
         {
-          "label": "Help them patch the wall over tea and biscuits",
+          "label": "Help patch the wall over warm tea",
           "statEffects": {
             "happiness": 3
           },
           "resultText": "Your neighbor explained they were excavating a root cellar and miscalculated the boundary line."
         },
         {
-          "label": "Demand immediate repair compensation via {moneyApp}",
+          "label": "Claim repair costs via {moneyApp}",
           "statEffects": {
             "money": 3000,
             "happiness": 1
@@ -391,7 +391,7 @@
           "resultText": "They transferred funds instantly from their phone to cover professional mason repairs."
         },
         {
-          "label": "Ask if the secret tunnel leads anywhere interesting",
+          "label": "Ask where the hidden tunnel leads",
           "statEffects": {
             "smarts": 2,
             "happiness": 3
@@ -411,7 +411,7 @@
       ],
       "choices": [
         {
-          "label": "Attend the midnight gathering out of curiosity",
+          "label": "Attend midnight meet out of curiosity",
           "statEffects": {
             "smarts": 2,
             "happiness": 3
@@ -420,14 +420,14 @@
           "resultText": "You arrived at an old hall where hooded figures were eating artisan pizza and debating philosophy."
         },
         {
-          "label": "Toss the envelope straight into the recycling bin",
+          "label": "Drop envelope straight in recycling",
           "statEffects": {
             "smarts": 1
           },
           "resultText": "You have too many real-world bills to deal with strange secret club drama."
         },
         {
-          "label": "Try to sell the antique brass token online",
+          "label": "List antique brass token for sale",
           "statEffects": {
             "money": 1500,
             "happiness": 1
@@ -449,7 +449,7 @@
       ],
       "choices": [
         {
-          "label": "Accept the patronage seat and expand your network",
+          "label": "Accept patron seat to grow network",
           "statEffects": {
             "money": 15000,
             "smarts": 3,
@@ -459,7 +459,7 @@
           "resultText": "The guild's influential alumni helped you secure lucrative commercial introductions."
         },
         {
-          "label": "Suggest turning the society into a charity foundation",
+          "label": "Turn group into a charity foundation",
           "statEffects": {
             "happiness": 5,
             "smarts": 2
@@ -467,7 +467,7 @@
           "resultText": "Under your guidance, the quirky society began funding local youth community centers."
         },
         {
-          "label": "Resign gracefully to avoid secret society drama",
+          "label": "Resign cleanly to stay out of drama",
           "statEffects": {
             "happiness": 2
           },
@@ -487,7 +487,7 @@
       ],
       "choices": [
         {
-          "label": "Raid your pantry and actually assemble the orders",
+          "label": "Raid pantry and cook orders yourself",
           "statEffects": {
             "money": 4500,
             "health": -1,
@@ -496,14 +496,14 @@
           "resultText": "You spent two frantic hours flipping sandwiches and earned a handsome accidental profit."
         },
         {
-          "label": "Issue immediate refunds with an apology note",
+          "label": "Refund buyers with a polite apology",
           "statEffects": {
             "happiness": 1
           },
           "resultText": "You canceled the accidental listings and enjoyed your midnight sandwich in peace."
         },
         {
-          "label": "Call a friend with a restaurant to fulfill the orders",
+          "label": "Ask a restaurateur friend for backup",
           "statEffects": {
             "money": 2000,
             "smarts": 2,
@@ -524,7 +524,7 @@
       ],
       "choices": [
         {
-          "label": "Contact the tech company's hotline and return the unit",
+          "label": "Call tech firm hotline to return unit",
           "statEffects": {
             "money": 5000,
             "smarts": 2
@@ -532,7 +532,7 @@
           "resultText": "The company's vice president personally wired you a reward and praised your integrity."
         },
         {
-          "label": "Crack open the case and test the prototype VR headset",
+          "label": "Open case and try prototype VR gear",
           "statEffects": {
             "smarts": 4,
             "happiness": 3,
@@ -541,7 +541,7 @@
           "resultText": "The holographic graphics blew your mind before the remote self-destruct firmware wiped the drive."
         },
         {
-          "label": "Auction the damaged carbon-fiber drone parts for scrap",
+          "label": "Auction broken carbon parts for scrap",
           "statEffects": {
             "money": 2500
           },
@@ -560,7 +560,7 @@
       ],
       "choices": [
         {
-          "label": "Transcribe the novel and submit it to a literary agency",
+          "label": "Type novel and pitch a lit agency",
           "statEffects": {
             "money": 8000,
             "smarts": 3,
@@ -569,7 +569,7 @@
           "resultText": "A publishing house snapped up the manuscript, paying you an advance as discoverer and editor."
         },
         {
-          "label": "Track down the original author from marginal notes",
+          "label": "Track original author via margin notes",
           "statEffects": {
             "smarts": 2,
             "happiness": 4
@@ -577,7 +577,7 @@
           "resultText": "The retired author was moved to tears by the return of their lost manuscript and mentored your writing."
         },
         {
-          "label": "Use the blank backs of the pages for {secondaryExam} scratch math",
+          "label": "Use blank backs for {secondaryExam} math",
           "statEffects": {
             "smarts": 2
           },
@@ -596,14 +596,14 @@
       ],
       "choices": [
         {
-          "label": "Yield the spot gracefully with a courteous '{greeting}'",
+          "label": "Yield spot with a warm '{greeting}'",
           "statEffects": {
             "happiness": 2
           },
           "resultText": "The diplomat was so impressed by your manners that they handed you an invite to an embassy reception."
         },
         {
-          "label": "Stand your ground and point to the parking meter rules",
+          "label": "Stand firm and cite meter rules",
           "statEffects": {
             "happiness": 1,
             "smarts": 2
@@ -611,7 +611,7 @@
           "resultText": "The diplomat huffed about the Geneva convention but drove away to look elsewhere."
         },
         {
-          "label": "Offer to guide them to an open VIP garage nearby",
+          "label": "Show them to open VIP garage nearby",
           "statEffects": {
             "money": 1000
           },
@@ -630,7 +630,7 @@
       ],
       "choices": [
         {
-          "label": "Call the editor to demand a retraction and free newspapers",
+          "label": "Call editor demanding a retraction",
           "statEffects": {
             "happiness": 3,
             "smarts": 2
@@ -638,7 +638,7 @@
           "resultText": "The mortified editor sent a glowing apology correction and a lifetime subscription."
         },
         {
-          "label": "Show up at your friends' morning coffee club like a ghost",
+          "label": "Shock friends at morning coffee club",
           "statEffects": {
             "happiness": 6,
             "health": 1
@@ -646,7 +646,7 @@
           "resultText": "The screams followed by hysterical laughter made it the most memorable morning of the decade."
         },
         {
-          "label": "Read all the heartfelt compliments and bask in the praise",
+          "label": "Bask in every kind tribute written",
           "statEffects": {
             "happiness": 5
           },
@@ -665,7 +665,7 @@
       ],
       "choices": [
         {
-          "label": "Embrace your goofy childhood predictions proudly",
+          "label": "Own your goofy childhood wishes",
           "statEffects": {
             "happiness": 5,
             "looks": 1
@@ -673,14 +673,14 @@
           "resultText": "The crowd roared with laughter at your prediction that everyone would commute via personal rocket boots."
         },
         {
-          "label": "Hide in the back of the crowd pretending it's someone else",
+          "label": "Hide at back pretending it isn't you",
           "statEffects": {
             "happiness": 1
           },
           "resultText": "You watched discreetly as neighbors chuckled at your ambitious youthful doodles."
         },
         {
-          "label": "Donate a modern artifact to the next 50-year capsule",
+          "label": "Donate artifact to next 50-year box",
           "statEffects": {
             "smarts": 2,
             "happiness": 3
@@ -700,7 +700,7 @@
       ],
       "choices": [
         {
-          "label": "Record a guest track at their professional studio",
+          "label": "Record a guest track in studio",
           "statEffects": {
             "money": 10000,
             "happiness": 8,
@@ -709,14 +709,14 @@
           "resultText": "The single hit regional charts! You proved talent has no expiration date."
         },
         {
-          "label": "Perform a one-night-only guest appearance at a community theater",
+          "label": "Sing a guest set at local theater",
           "statEffects": {
             "happiness": 6
           },
           "resultText": "The venue gave you a standing ovation, and proceeds went to local music education."
         },
         {
-          "label": "Politely decline and sing in the shower only",
+          "label": "Decline nicely and sing in shower",
           "statEffects": {
             "happiness": 2
           },
@@ -735,7 +735,7 @@
       ],
       "choices": [
         {
-          "label": "Have it professionally restored and authenticated",
+          "label": "Pay expert to restore and verify art",
           "statEffects": {
             "money": 35000,
             "smarts": 2,
@@ -744,7 +744,7 @@
           "resultText": "It was a lost canvas by an acclaimed 19th-century master! You sold it to an art foundation."
         },
         {
-          "label": "Gift the painting to a national university gallery",
+          "label": "Donate painting to college gallery",
           "statEffects": {
             "happiness": 6,
             "smarts": 3
@@ -752,7 +752,7 @@
           "resultText": "The university named a student scholarship in your honor to celebrate the discovery."
         },
         {
-          "label": "Keep it in your hallway because you genuinely like the colors",
+          "label": "Hang it home because you love colors",
           "statEffects": {
             "happiness": 4,
             "looks": 1
@@ -772,7 +772,7 @@
       ],
       "choices": [
         {
-          "label": "Sprint between both houses to attend both meals",
+          "label": "Sprint between homes to attend both",
           "statEffects": {
             "health": -2,
             "happiness": 4
@@ -782,7 +782,7 @@
           "resultText": "You ate two enormous festive dinners in three hours. Exhausting, but diplomatic peace was preserved."
         },
         {
-          "label": "Host a neutral joint potluck at your place",
+          "label": "Host a neutral potluck at your place",
           "statEffects": {
             "happiness": 5
           },
@@ -790,7 +790,7 @@
           "resultText": "Burying the hatchet over good food and holiday cheer brought the entire family back together."
         },
         {
-          "label": "Feign an urgent {transportMode} breakdown and stay home",
+          "label": "Fake a {transportMode} delay at home",
           "statEffects": {
             "happiness": 3
           },
@@ -809,7 +809,7 @@
       ],
       "choices": [
         {
-          "label": "Play with strategic game-theory psychology",
+          "label": "Use strategic game-theory reads",
           "statEffects": {
             "money": 5000,
             "smarts": 2,
@@ -826,7 +826,7 @@
           "resultText": "You tied twice and squeaked out a win with paper. The billionaire cheered and paid up."
         },
         {
-          "label": "Decline and advise the crowd to watch out for cameras",
+          "label": "Decline and warn crowd of cameras",
           "statEffects": {
             "smarts": 1
           },
@@ -845,7 +845,7 @@
       ],
       "choices": [
         {
-          "label": "Hire a master locksmith to crack the dials",
+          "label": "Hire master locksmith to crack dials",
           "statEffects": {
             "money": 8000,
             "smarts": 2,
@@ -854,7 +854,7 @@
           "resultText": "Inside were uncirculated vintage banknotes and pristine mint silver coins!"
         },
         {
-          "label": "Carefully drill it open yourself with power tools",
+          "label": "Drill it open yourself with tools",
           "statEffects": {
             "money": 4000,
             "smarts": 3,
@@ -863,7 +863,7 @@
           "resultText": "After hours of sparks and grease, you popped the latch and found antique pocket watches."
         },
         {
-          "label": "Leave it sealed as a mysterious house quirk for future generations",
+          "label": "Keep it sealed as home mystery",
           "statEffects": {
             "happiness": 2
           },
@@ -882,7 +882,7 @@
       ],
       "choices": [
         {
-          "label": "Fly out on vacation to inspect your supposed ancestral territory",
+          "label": "Fly out to inspect ancestral land",
           "statEffects": {
             "happiness": 6,
             "looks": 2,
@@ -891,7 +891,7 @@
           "resultText": "The village council greeted you with warm alpine pastries and made you an honorary castle patron."
         },
         {
-          "label": "Frame the royal parchment and hang it behind your desk",
+          "label": "Frame parchment behind your desk",
           "statEffects": {
             "looks": 1,
             "happiness": 3
@@ -899,7 +899,7 @@
           "resultText": "It makes for an extraordinary conversation starter during dinner parties."
         },
         {
-          "label": "Politely decline all royal titles to stay a humble citizen",
+          "label": "Decline titles to stay ordinary",
           "statEffects": {
             "happiness": 2
           },
@@ -919,7 +919,7 @@
       ],
       "choices": [
         {
-          "label": "Pay the outstanding back-rent via {moneyApp} and claim access",
+          "label": "Clear box arrears on {moneyApp}",
           "statEffects": {
             "money": -2000,
             "happiness": 2
@@ -928,7 +928,7 @@
           "resultText": "You cleared the back-fees and were issued a heavy brass master key in a velvet envelope."
         },
         {
-          "label": "Surrender the box to municipal probate without inspecting it",
+          "label": "Surrender unopened box to probate",
           "statEffects": {
             "happiness": 1
           },
@@ -949,7 +949,7 @@
       ],
       "choices": [
         {
-          "label": "Liquidate the gold coins at the central exchange",
+          "label": "Cash gold coins at central exchange",
           "statEffects": {
             "money": 35000,
             "happiness": 7
@@ -957,7 +957,7 @@
           "resultText": "The exchange wires a massive cash windfall directly into your accounts. Fortune favored your curiosity."
         },
         {
-          "label": "Donate the historical maps to the national archives",
+          "label": "Donate old maps to national archives",
           "statEffects": {
             "money": 15000,
             "karma": 8,
@@ -966,7 +966,7 @@
           "resultText": "Archivists celebrate the rare maps, awarding you a research honorarium and permanent patron medal."
         },
         {
-          "label": "Store the collection securely as a multi-generational family heirloom",
+          "label": "Store trove safely as family heirloom",
           "statEffects": {
             "happiness": 5
           },
@@ -988,7 +988,7 @@
       ],
       "choices": [
         {
-          "label": "Lean into the attention: share your recipe story and handle orders via {moneyApp}",
+          "label": "Share recipe and sell via {moneyApp}",
           "statEffects": {
             "money": 5000,
             "happiness": 6,
@@ -998,7 +998,7 @@
           "resultText": "Orders pour in faster than you can cook. The video crosses half a million views by evening."
         },
         {
-          "label": "Treat the customers warmly but stay modest and off-camera",
+          "label": "Serve warmly but stay off camera",
           "statEffects": {
             "money": 2000,
             "karma": 4,
@@ -1007,7 +1007,7 @@
           "resultText": "Customers rave about your authentic flavors, thanking you for keeping holiday traditions alive."
         },
         {
-          "label": "Pack up early when the crowd gets too overwhelming",
+          "label": "Pack up early when crowd swells",
           "statEffects": {
             "money": 1000,
             "happiness": 1
@@ -1029,7 +1029,7 @@
       ],
       "choices": [
         {
-          "label": "Sign the licensing partnership and launch three branded kiosks",
+          "label": "Sign deal to launch three kiosks",
           "statEffects": {
             "money": 28000,
             "smarts": 3,
@@ -1038,7 +1038,7 @@
           "resultText": "Your branded kiosks open at major transit hubs, serving thousands of hungry commuters daily."
         },
         {
-          "label": "Keep full ownership and run a single authentic flagship cart",
+          "label": "Stay independent with one flagship",
           "statEffects": {
             "money": 12000,
             "karma": 4,
@@ -1047,7 +1047,7 @@
           "resultText": "You maintain total quality control. Food critics name your street cart the best authentic bite in the city."
         },
         {
-          "label": "Sell the secret spice blend recipe outright to a food brand",
+          "label": "Sell spice recipe to a food brand",
           "statEffects": {
             "money": 22000,
             "happiness": 4
@@ -1067,7 +1067,7 @@
       ],
       "choices": [
         {
-          "label": "Check the numbers at a convenience store terminal",
+          "label": "Check ticket at corner shop machine",
           "statEffects": {
             "money": 8000,
             "happiness": 5
@@ -1075,7 +1075,7 @@
           "resultText": "The scanner chimes! It matches four numbers, paying out a delightful mid-tier cash windfall."
         },
         {
-          "label": "Hand the ticket to the {transportMode} driver's lost and found",
+          "label": "Hand ticket to {transportMode} lost desk",
           "statEffects": {
             "karma": 6,
             "happiness": 3
@@ -1083,7 +1083,7 @@
           "resultText": "The driver nods in surprise at your honesty. Doing the right thing leaves your conscience clear."
         },
         {
-          "label": "Toss it into the ticket bin without thinking",
+          "label": "Toss old ticket straight in trash",
           "statEffects": {
             "happiness": 1
           },
@@ -1103,7 +1103,7 @@
       ],
       "choices": [
         {
-          "label": "Relay the GPS coordinates immediately to coast guard search and rescue",
+          "label": "Relay GPS position to coast guard",
           "statEffects": {
             "karma": 10,
             "smarts": 3,
@@ -1112,7 +1112,7 @@
           "resultText": "The rescue chopper arrives just in time. The crew of four is saved, and port authorities hail your vigilance."
         },
         {
-          "label": "Record the frequency audio and alert amateur radio networks",
+          "label": "Log audio and alert radio clubs",
           "statEffects": {
             "karma": 6,
             "smarts": 2,
@@ -1121,7 +1121,7 @@
           "resultText": "Fellow radio enthusiasts triangulate the signal, assisting emergency dispatch in coordinating a tow."
         },
         {
-          "label": "Assume emergency services are already on it and tune away",
+          "label": "Assume rescue crews are on it",
           "statEffects": {
             "happiness": -1
           },
@@ -1141,7 +1141,7 @@
       ],
       "choices": [
         {
-          "label": "Bottle and sell premium neighborhood honey jars",
+          "label": "Bottle and sell artisan rooftop honey",
           "statEffects": {
             "money": 6000,
             "karma": 3,
@@ -1150,7 +1150,7 @@
           "resultText": "Your honey jars sell out in hours. The rooftop garden flourishes with visiting pollinators."
         },
         {
-          "label": "Gift honey jars to your building neighbors and family",
+          "label": "Gift honey jars to neighbors and kin",
           "statEffects": {
             "karma": 6,
             "happiness": 6
@@ -1159,7 +1159,7 @@
           "resultText": "Neighbors are thrilled with the pure amber honey, bringing you homemade bread in friendly return."
         },
         {
-          "label": "Teach a weekend urban ecology workshop for local youth",
+          "label": "Teach youth urban beekeeping class",
           "statEffects": {
             "smarts": 3,
             "karma": 5,
@@ -1181,7 +1181,7 @@
       ],
       "choices": [
         {
-          "label": "Deliver your impromptu lines with theatrical confidence",
+          "label": "Act improvised lines with flair",
           "statEffects": {
             "money": 3000,
             "looks": 3,
@@ -1190,7 +1190,7 @@
           "resultText": "The director screams with delight: \"Cut! Print that!\" Your unscripted reaction stays in the final movie cut."
         },
         {
-          "label": "Play the background passerby naturally and collect your day pay via {moneyApp}",
+          "label": "Walk scene and earn {moneyApp} pay",
           "statEffects": {
             "money": 2000,
             "happiness": 3
@@ -1198,7 +1198,7 @@
           "resultText": "You walked through the shot smoothly, enjoyed complimentary catering snacks, and collected talent pay."
         },
         {
-          "label": "Duck out of frame apologetically to catch your connection",
+          "label": "Duck out smoothly to catch ride",
           "statEffects": {
             "happiness": 1
           },
@@ -1218,7 +1218,7 @@
       ],
       "choices": [
         {
-          "label": "Strip the frame, rebuild the carburetor, and repaint it metallic turquoise",
+          "label": "Rebuild engine and paint metallic teal",
           "statEffects": {
             "money": -2000,
             "smarts": 3,
@@ -1228,7 +1228,7 @@
           "resultText": "The engine roars to life with a joyful hum! Commuting around the city in vintage style turns heads at every traffic light."
         },
         {
-          "label": "Flip the restored scooter online and collect a crisp profit via {moneyApp}",
+          "label": "Flip restored bike via {moneyApp}",
           "statEffects": {
             "money": 4500,
             "smarts": 2,
@@ -1237,7 +1237,7 @@
           "resultText": "A vintage collector buys it within twenty minutes, sending instant payment straight to your {moneyApp}."
         },
         {
-          "label": "Leave the rusted bike where it sits and walk on",
+          "label": "Leave rusted frame and walk away",
           "statEffects": {
             "happiness": 1
           },
@@ -1257,7 +1257,7 @@
       ],
       "choices": [
         {
-          "label": "Carefully wrap it in a towel and call the local wildlife raptor sanctuary",
+          "label": "Wrap hawk and call wildlife rescue",
           "statEffects": {
             "karma": 6,
             "smarts": 2,
@@ -1266,7 +1266,7 @@
           "resultText": "Wildlife vets nurse the majestic bird back to health. Two months later, you watch it soar back into the mountain thermals."
         },
         {
-          "label": "Splint the wing yourself and feed it fresh butcher cuts",
+          "label": "Splint wing yourself and feed cuts",
           "statEffects": {
             "karma": 3,
             "health": 1,
@@ -1275,7 +1275,7 @@
           "resultText": "The hawk recovers under your care, perching peacefully on your balcony every afternoon before taking flight."
         },
         {
-          "label": "Shoo it away gently so your indoor pet does not panic",
+          "label": "Shoo it gently so indoor pet calms",
           "statEffects": {
             "happiness": 1
           },
@@ -1294,7 +1294,7 @@
       ],
       "choices": [
         {
-          "label": "Play a game, wager a friendly match stake on {moneyApp}, and test your tactical opening",
+          "label": "Play friendly {moneyApp} chess stake",
           "statEffects": {
             "money": 1500,
             "smarts": 4,
@@ -1303,7 +1303,7 @@
           "resultText": "You played a brilliant knight sacrifice that made the master gasp and shake your hand in genuine admiration."
         },
         {
-          "label": "Absorb the games quietly from the front row of onlookers",
+          "label": "Watch masters quietly from front row",
           "statEffects": {
             "smarts": 2,
             "happiness": 2
@@ -1311,7 +1311,7 @@
           "resultText": "Studying the veteran's endgame pawn structures gave you a masterclass in patient strategic thinking."
         },
         {
-          "label": "Greet them with a cheerful \"{greeting}!\" and buy them a hot roasted coffee",
+          "label": "Say '{greeting}!' and buy them coffee",
           "statEffects": {
             "karma": 3,
             "happiness": 3
@@ -1332,7 +1332,7 @@
       ],
       "choices": [
         {
-          "label": "Plant the seeds in your backyard garden bed and document their germination",
+          "label": "Plant heritage seeds in your garden",
           "statEffects": {
             "health": 2,
             "smarts": 3,
@@ -1342,7 +1342,7 @@
           "resultText": "Every single heirloom shoot sprouted! The vegetables possess a rich, forgotten flavor that grocery stores can never match."
         },
         {
-          "label": "Donate half the seed stock to the national botanical seed bank",
+          "label": "Donate half to national seed bank",
           "statEffects": {
             "karma": 8,
             "smarts": 4,
@@ -1351,7 +1351,7 @@
           "resultText": "Agricultural scientists identify the strain as a drought-resilient heritage variety, praising your family's preservation."
         },
         {
-          "label": "Distribute seed envelopes to relatives and neighborhood gardeners",
+          "label": "Share seed packets with neighbors",
           "statEffects": {
             "karma": 5,
             "happiness": 5
@@ -1372,7 +1372,7 @@
       ],
       "choices": [
         {
-          "label": "Pay the clearance fee on {moneyApp} and pry open the wooden crate",
+          "label": "Pay fee on {moneyApp} and pry crate",
           "statEffects": {
             "money": 8500,
             "smarts": 2,
@@ -1381,7 +1381,7 @@
           "resultText": "Inside you find vintage copper navigation tools, marine compasses, and pristine silver coins worth thousands."
         },
         {
-          "label": "Inspect the customs paperwork and donate the historical contents to a maritime museum",
+          "label": "Donate maritime finds to a museum",
           "statEffects": {
             "karma": 7,
             "smarts": 3,
@@ -1390,7 +1390,7 @@
           "resultText": "The museum puts the collection on public display, engraving your family name on the donor plaque."
         },
         {
-          "label": "Decline to pay the storage arrears and let customs auction it off",
+          "label": "Pass arrears and let customs auction",
           "statEffects": {
             "happiness": 1
           },
@@ -1409,7 +1409,7 @@
       ],
       "choices": [
         {
-          "label": "Climb through the hatch and dive into the depths",
+          "label": "Climb hatch and dive to river floor",
           "statEffects": {
             "health": 1,
             "smarts": 3,
@@ -1418,7 +1418,7 @@
           "resultText": "Drifting past submerged bridge pilings and schools of river fish at five meters depth was an unforgettable adventure!"
         },
         {
-          "label": "Help manage surface communications and safety tethering from the shore",
+          "label": "Run shore radio and safety tether",
           "statEffects": {
             "smarts": 2,
             "karma": 3,
@@ -1427,7 +1427,7 @@
           "resultText": "You tracked their telemetry and guided them safely past river ferry routes like a professional mission controller."
         },
         {
-          "label": "Politely decline and watch through binoculars from the grassy riverbank",
+          "label": "Watch from shore through binoculars",
           "statEffects": {
             "happiness": 2
           },
@@ -1447,7 +1447,7 @@
       ],
       "choices": [
         {
-          "label": "Crack it open cleanly with a geological hammer",
+          "label": "Crack stone with geological hammer",
           "statEffects": {
             "money": 3500,
             "smarts": 3,
@@ -1456,7 +1456,7 @@
           "resultText": "The hollow interior sparkles with breathtaking violet amethyst crystals! A local jeweler purchases it eagerly."
         },
         {
-          "label": "Keep the sparkling geode as a lucky bookend on your desk",
+          "label": "Keep crystal geode as a desk bookend",
           "statEffects": {
             "happiness": 5,
             "looks": 1
@@ -1464,7 +1464,7 @@
           "resultText": "The purple crystals catch the morning sunlight, filling your room with enchanting lavender reflections."
         },
         {
-          "label": "Gift the magical crystal stone to a younger sibling or child",
+          "label": "Gift sparkling stone to younger kid",
           "statEffects": {
             "karma": 6,
             "happiness": 6
@@ -1486,7 +1486,7 @@
       ],
       "choices": [
         {
-          "label": "Track down the owner through their contact card and return everything intact",
+          "label": "Track owner and return wallet whole",
           "statEffects": {
             "karma": 9,
             "happiness": 7
@@ -1494,7 +1494,7 @@
           "resultText": "The tearful owner hugs you repeatedly. The cash was their elder's clinic fee, and your honesty saved the day."
         },
         {
-          "label": "Deposit the wallet with the transit station lost property bureau",
+          "label": "Turn wallet in at station lost desk",
           "statEffects": {
             "karma": 5,
             "happiness": 4
@@ -1502,7 +1502,7 @@
           "resultText": "Station officers catalog the wallet and contact the relieved commuter within an hour."
         },
         {
-          "label": "Accept the modest finder's reward they insist on sending via {moneyApp}",
+          "label": "Accept modest reward via {moneyApp}",
           "statEffects": {
             "money": 1500,
             "karma": 4,
@@ -1524,7 +1524,7 @@
       ],
       "choices": [
         {
-          "label": "Bake crusty rustic loaves and trade warm bread with neighbors for jam and eggs",
+          "label": "Trade warm loaves with neighbors",
           "statEffects": {
             "health": 3,
             "karma": 6,
@@ -1533,7 +1533,7 @@
           "resultText": "Your kitchen aroma draws neighbors to your porch, turning weekend mornings into a joyful community brunch."
         },
         {
-          "label": "Start a small weekend artisan porch bakery and take orders via {moneyApp}",
+          "label": "Sell weekend loaves via {moneyApp}",
           "statEffects": {
             "money": 3000,
             "happiness": 4
@@ -1541,7 +1541,7 @@
           "resultText": "Neighbours gladly pre-order your fresh sourdough loaves on {moneyApp}, selling out every Saturday morning."
         },
         {
-          "label": "Keep the starter alive quietly in the fridge for occasional pizza nights",
+          "label": "Keep starter in fridge for pizza",
           "statEffects": {
             "happiness": 3
           },
@@ -1561,7 +1561,7 @@
       ],
       "choices": [
         {
-          "label": "Organize local youth artists and crowdfund paint supplies on {moneyApp}",
+          "label": "Crowdfund youth paints on {moneyApp}",
           "statEffects": {
             "karma": 8,
             "looks": 2,
@@ -1570,7 +1570,7 @@
           "resultText": "Over two sunny weekends, a breathtaking fifty-meter mural celebrating local heritage replaces the gray concrete."
         },
         {
-          "label": "Secure formal sponsorship and supplies from the municipal council",
+          "label": "Get city council mural grant",
           "statEffects": {
             "smarts": 3,
             "karma": 5,
@@ -1579,7 +1579,7 @@
           "resultText": "The municipal arts council provides protective sealant and scaffolding, commending your civic leadership."
         },
         {
-          "label": "Help wash and prime the concrete wall alongside volunteers",
+          "label": "Wash and prime wall with volunteers",
           "statEffects": {
             "health": 2,
             "karma": 4,
@@ -1601,7 +1601,7 @@
       ],
       "choices": [
         {
-          "label": "Invite neighborhood children and families to view the crimson moon and Saturn's rings",
+          "label": "Host neighbors for eclipse viewing",
           "statEffects": {
             "karma": 7,
             "smarts": 4,
@@ -1610,7 +1610,7 @@
           "resultText": "Gasps of awe echo across the terrace as kids see Saturn's shimmering rings clearly for the very first time."
         },
         {
-          "label": "Capture high-resolution astrophotography through the eyepiece",
+          "label": "Shoot sharp eclipse photos at lens",
           "statEffects": {
             "smarts": 4,
             "looks": 2,
@@ -1619,7 +1619,7 @@
           "resultText": "Your crisp, luminous lunar eclipse photo goes viral across regional astronomy forums."
         },
         {
-          "label": "Sip hot spiced tea and contemplate the quiet vastness of the cosmos alone",
+          "label": "Sip spiced tea under quiet stars",
           "statEffects": {
             "happiness": 5,
             "health": 1
@@ -1641,7 +1641,7 @@
       ],
       "choices": [
         {
-          "label": "Restring it with silk cords, oil the cedar body, and learn ancient folk melodies",
+          "label": "Restring lute and learn folk songs",
           "statEffects": {
             "smarts": 3,
             "looks": 2,
@@ -1650,7 +1650,7 @@
           "resultText": "The restored instrument produces a haunting, resonant tone that leaves holiday dinner guests spellbound."
         },
         {
-          "label": "Play accompaniment for elders singing traditional carols during {holidayName}",
+          "label": "Accompany elders on {holidayName}",
           "statEffects": {
             "karma": 6,
             "happiness": 7
@@ -1659,7 +1659,7 @@
           "resultText": "Generations join hands in song, moved by the authentic folk rhythms ringing through the room."
         },
         {
-          "label": "Mount the beautifully restored instrument on your living room wall",
+          "label": "Mount restored lute on living wall",
           "statEffects": {
             "looks": 2,
             "happiness": 3

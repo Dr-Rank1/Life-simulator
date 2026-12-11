@@ -7,6 +7,7 @@ import com.maisha.game.data.FlavorInterpolator
 import com.maisha.game.data.model.Character
 import com.maisha.game.data.model.LifeEvent
 import com.maisha.game.data.model.LifeEventList
+import com.maisha.game.data.model.PendingScheduledEvent
 import com.maisha.game.data.model.RelationType
 import com.maisha.game.domain.CareerEngine
 import com.maisha.game.domain.ContentComfortSettings
@@ -20,6 +21,7 @@ import com.maisha.game.domain.BusinessEngine
 import com.maisha.game.domain.PoliticsEngine
 import com.maisha.game.domain.SkillEngine
 import com.maisha.game.domain.SocialMediaEngine
+import com.maisha.game.domain.TargetRoleResolver
 import com.maisha.game.domain.hasBestFriend
 import com.maisha.game.domain.hasChild
 import com.maisha.game.domain.hasEnemy
@@ -61,10 +63,18 @@ class EventRepository private constructor(
         }
     }
 
+    private val eventsById: Map<String, LifeEvent> by lazy {
+        allEvents.associateBy { it.id }
+    }
+
     /** Pre-indexed by age so [getEligibleEvents] skips scanning the full pool each age-up. */
     private val eventsByAge: Array<List<LifeEvent>> by lazy {
         buildAgeIndex(allEvents)
     }
+
+    fun findById(eventId: String): LifeEvent? = eventsById[eventId]
+
+    fun allRawEvents(): List<LifeEvent> = allEvents
 
     private val loadMutex = Mutex()
 
@@ -139,6 +149,7 @@ class EventRepository private constructor(
         }
         return ageCandidates.filter { event ->
             (ONE_TIME_TAG !in event.tags || event.id !in usedIds) &&
+                SCHEDULED_ONLY_TAG !in event.tags &&
                 ContentSafetyCatalog.isEventAllowed(event, contentComfort) &&
                 passesPrerequisiteEventGate(event, usedIds, character) &&
                 EducationEngine.EXAM_SYSTEM_TAG !in event.tags &&
@@ -161,16 +172,41 @@ class EventRepository private constructor(
                 passesHolidayGate(event, character) &&
                 passesMixedHeritageGate(event, character) &&
                 passesIncarcerationGate(event, character) &&
-                passesEducationGate(event, character)
+                passesEducationGate(event, character) &&
+                passesTargetGate(event, character)
         }.mapNotNull { event -> resolveFlavorForCharacter(event, character) }
+    }
+
+    /**
+     * Resolves a due delayed consequence from [Character.pendingEvents] while respecting comfort
+     * settings, country restriction, target availability, and one-time uniqueness.
+     */
+    fun resolveScheduledEvent(
+        pending: PendingScheduledEvent,
+        character: Character,
+        usedIds: Set<String>,
+        contentComfort: ContentComfortSettings = ContentComfortSettings()
+    ): LifeEvent? {
+        val raw = findById(pending.eventId) ?: return null
+        if (ONE_TIME_TAG in raw.tags && raw.id in usedIds) return null
+        if (!ContentSafetyCatalog.isEventAllowed(raw, contentComfort)) return null
+        if (!passesCountryGate(raw, character)) return null
+        if (!passesTargetGate(raw, character)) return null
+        return resolveFlavorForCharacter(raw, character)
+    }
+
+    private fun passesTargetGate(event: LifeEvent, character: Character?): Boolean {
+        val target = event.target ?: return true
+        if (character == null) return false
+        return TargetRoleResolver.hasTarget(character, target)
     }
 
     private fun resolveFlavorForCharacter(event: LifeEvent, character: Character?): LifeEvent? {
         if (character == null) return event
         if (FlavorInterpolator.HOLIDAY_TAG in event.tags) {
-            return FlavorInterpolator.resolveHolidayEvent(event, character.countryCode)
+            return FlavorInterpolator.resolveHolidayEvent(event, character)
         }
-        return FlavorInterpolator.resolveEvent(event, character.countryCode)
+        return FlavorInterpolator.resolveEvent(event, character)
     }
 
     private fun passesHolidayGate(event: LifeEvent, character: Character?): Boolean {
@@ -388,6 +424,8 @@ class EventRepository private constructor(
     ): Boolean {
         val requirePrefix = "requires_event_"
         val conflictPrefix = "conflicts_with_event_"
+        val reqEvent = event.requiresEvent
+        if (!reqEvent.isNullOrBlank() && reqEvent !in usedIds) return false
         val prereqs = event.tags.filter { it.startsWith(requirePrefix) }.map { it.removePrefix(requirePrefix) }
         if (prereqs.isNotEmpty() && !prereqs.all { it in usedIds }) return false
         val conflicts = event.tags.filter { it.startsWith(conflictPrefix) }.map { it.removePrefix(conflictPrefix) }
@@ -452,6 +490,7 @@ class EventRepository private constructor(
         ): EventRepository = EventRepository(financeEngine, null, events)
 
         const val ONE_TIME_TAG = "one_time"
+        const val SCHEDULED_ONLY_TAG = "scheduled_only"
         const val STUDY_EFFORT_TAG = "study_effort"
         const val WORK_EFFORT_TAG = "work_effort"
         const val POSITIVE_TAG = "positive"

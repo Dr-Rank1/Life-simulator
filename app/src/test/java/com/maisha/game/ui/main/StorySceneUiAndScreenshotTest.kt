@@ -32,15 +32,23 @@ import androidx.compose.ui.unit.dp
 import androidx.test.core.app.ApplicationProvider
 import com.maisha.game.R
 import com.maisha.game.data.model.AvatarConfig
+import com.maisha.game.data.model.CareerState
 import com.maisha.game.data.model.Character
 import com.maisha.game.data.model.EventChoice
+import com.maisha.game.data.model.EventOutcome
 import com.maisha.game.data.model.Expression
 import com.maisha.game.data.model.Gender
+import com.maisha.game.data.model.Job
 import com.maisha.game.data.model.LifeEvent
+import com.maisha.game.data.model.PendingScheduledEvent
 import com.maisha.game.data.model.RelationType
+import com.maisha.game.data.model.SchoolStage
+import com.maisha.game.data.model.ScheduledEventSpec
 import com.maisha.game.data.model.Stats
+import com.maisha.game.data.model.WorkplacePerson
 import com.maisha.game.domain.TestFixtures
 import com.maisha.game.feedback.FeedbackManager
+import com.maisha.game.ui.components.CharacterDossierSheet
 import com.maisha.game.ui.components.EventDialogStyled
 import com.maisha.game.ui.components.StoryEventCategory
 import com.maisha.game.ui.components.feedbackCueForCategory
@@ -562,5 +570,138 @@ class StorySceneUiAndScreenshotTest {
         assertFalse("Gamble choice must not announce raw -7 or -6,000 numbers ($gambleDesc)", gambleDesc.contains("6,000"))
 
         manager.release()
+    }
+
+    @Test
+    fun schema20Features_renderLockedConditionsVisibleOddsBossTargetAndDossierLooseThreads_lightAndDark() {
+        val context = appContext()
+        val feedback = FeedbackManager.forTest(context, flowOf(false), flowOf(false))
+        val character = TestFixtures.character(name = "Amina", age = 28, countryCode = "KE").copy(
+            career = CareerState(
+                currentJob = Job("j1", "Analyst", SchoolStage.GRADUATED, baseSalary = 45_000),
+                companyName = "Nairobi Grid Ltd",
+                bossRelationship = 72,
+                workplaceRoster = listOf(
+                    WorkplacePerson(
+                        id = "boss_1",
+                        name = "Director Kamau",
+                        role = "Operations Lead",
+                        isSupervisor = true,
+                        relationshipLevel = 72
+                    )
+                )
+            ),
+            pendingEvents = listOf(
+                PendingScheduledEvent(
+                    eventId = "consequence_work_review",
+                    triggerAge = 30,
+                    sourceEventId = "wave4_workplace_missed_deadline",
+                    probability = 0.9f,
+                    hint = "Director Kamau still remembers how you handled last quarter's deadline."
+                )
+            )
+        )
+
+        val schema2Event = LifeEvent(
+            id = "schema2_ui_showcase",
+            minAge = 18,
+            maxAge = 70,
+            target = "boss",
+            tags = listOf("career", "requires_job"),
+            text = "{name} meets {npcName} at {employer} in {city} to pitch a {currency} budget shift.",
+            choices = listOf(
+                EventChoice(
+                    label = "Pitch with visible odds",
+                    visibleOdds = true,
+                    karmaEffect = 3,
+                    skillXp = mapOf("PROGRAMMING" to 5),
+                    schedules = listOf(
+                        ScheduledEventSpec(
+                            eventId = "consequence_work_review",
+                            afterYears = listOf(2, 2),
+                            probability = 0.9f
+                        )
+                    ),
+                    outcomes = listOf(
+                        EventOutcome(
+                            id = "win",
+                            weight = 50,
+                            modifiers = listOf("+10 if skill:PROGRAMMING>=2"),
+                            statEffects = mapOf("money" to 12_000, "happiness" to 5),
+                            resultText = "{npcName} approved your budget cleanly in {city}."
+                        ),
+                        EventOutcome(
+                            id = "slip",
+                            weight = 50,
+                            statEffects = mapOf("happiness" to -3),
+                            resultText = "{npcName} asked for another round of revisions."
+                        )
+                    ),
+                    resultText = "Fallback"
+                ),
+                EventChoice(
+                    label = "Perform acoustic finale",
+                    requires = listOf("skill:GUITAR>=3"),
+                    statEffects = mapOf("happiness" to 6),
+                    resultText = "Acoustic finale won the room."
+                )
+            )
+        )
+
+        var mode by mutableIntStateOf(0) // 0=Scene Light, 1=Scene Dark, 2=Dossier Light, 3=Dossier Dark
+        composeRule.setContent {
+            androidx.compose.runtime.key(mode) {
+                CompositionLocalProvider(
+                    LocalFeedbackManager provides feedback,
+                    LocalDensity provides Density(LocalDensity.current.density, fontScale = 1.3f)
+                ) {
+                    val dark = mode % 2 == 1
+                    MaishaTheme(darkTheme = dark, reducedMotion = true) {
+                        if (mode < 2) {
+                            EventDialogStyled(
+                                event = schema2Event,
+                                character = character,
+                                playerAvatarConfig = character.avatarConfig,
+                                playerAge = character.age,
+                                onChoiceSelected = {}
+                            )
+                        } else {
+                            CharacterDossierSheet(
+                                character = character,
+                                netWorth = 250_000,
+                                onDismiss = {}
+                            )
+                        }
+                    }
+                }
+            }
+        }
+
+        // Capture Schema 2.0 StoryScene Light + Dark & assert interpolated tokens, boss badge, visible odds, auto-lock
+        composeRule.waitForIdle()
+        composeRule.onAllNodesWithText("Director Kamau", substring = true).onFirst().assertIsDisplayed()
+        composeRule.onNodeWithText("Supervisor").assertIsDisplayed()
+        composeRule.onNodeWithText("Amina meets Director Kamau at Nairobi Grid Ltd in Nairobi", substring = true).assertIsDisplayed()
+        composeRule.onAllNodesWithText(context.getString(R.string.event_odds_risky)).onFirst().assertIsDisplayed()
+        composeRule.onNodeWithText("Needs Guitar Lv 3+").assertIsDisplayed()
+        captureAllWindowsToPng("schema20_story_light.png")
+
+        composeRule.runOnUiThread { mode = 1 }
+        composeRule.waitForIdle()
+        captureAllWindowsToPng("schema20_story_dark.png")
+
+        // Capture CharacterDossierSheet Loose Threads Light + Dark (spoiler-free!)
+        composeRule.runOnUiThread { mode = 2 }
+        composeRule.waitForIdle()
+        composeRule.onNodeWithText(context.getString(R.string.dossier_loose_threads_title)).assertIsDisplayed()
+        composeRule.onNodeWithText("Director Kamau still remembers how you handled", substring = true).assertIsDisplayed()
+        composeRule.onNodeWithText("~2 yr").assertIsDisplayed()
+        captureAllWindowsToPng("schema20_dossier_loose_threads_light.png")
+
+        composeRule.runOnUiThread { mode = 3 }
+        composeRule.waitForIdle()
+        captureAllWindowsToPng("schema20_dossier_loose_threads_dark.png")
+
+        feedback.release()
     }
 }

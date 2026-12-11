@@ -484,7 +484,7 @@
       ],
       "choices": [
         {
-          "label": "Assist an elderly traveler with heavy luggage onto the {transportMode}",
+          "label": "Help elders load {transportMode} bags",
           "statEffects": {
             "karma": 5,
             "happiness": 4
@@ -492,14 +492,14 @@
           "resultText": "They shower you with traditional holiday blessings. Traveling with good deeds makes the journey fly by."
         },
         {
-          "label": "Enjoy festive songs echoing through the transit cabin with fellow passengers",
+          "label": "Sing festive songs with fellow riders",
           "statEffects": {
             "happiness": 4
           },
           "resultText": "Strangers share roasted snacks and sing along to holiday radio hits as landscapes roll by."
         },
         {
-          "label": "Secure a window seat and reflect quietly on the passing year",
+          "label": "Take window seat and reflect quietly",
           "statEffects": {
             "happiness": 2,
             "smarts": 1
@@ -521,7 +521,7 @@
       ],
       "choices": [
         {
-          "label": "Bring a homemade specialty dish to the communal street table",
+          "label": "Bring a homemade dish to the street",
           "statEffects": {
             "money": -1500,
             "happiness": 6,
@@ -530,7 +530,7 @@
           "resultText": "Neighbors lick their fingers and demand the recipe! Community camaraderie warms the entire block."
         },
         {
-          "label": "Help string colorful festival lights across the courtyard trees",
+          "label": "Hang bright lights in courtyard trees",
           "statEffects": {
             "happiness": 4,
             "karma": 3
@@ -538,7 +538,7 @@
           "resultText": "As twilight falls, the lanterns twinkle brightly, drawing gasps of wonder from neighborhood children."
         },
         {
-          "label": "Sit with the elders to listen to traditional folklore tales",
+          "label": "Listen to elders share folklore",
           "statEffects": {
             "smarts": 2,
             "happiness": 4,
@@ -561,7 +561,7 @@
       ],
       "choices": [
         {
-          "label": "Send generous gift tokens to younger cousins and nieces via {moneyApp}",
+          "label": "Send gifts to cousins via {moneyApp}",
           "statEffects": {
             "money": -3000,
             "karma": 6,
@@ -571,7 +571,7 @@
           "resultText": "Excited notifications chime across young relatives' phones. Their giggles and thankful voice notes brighten your day."
         },
         {
-          "label": "Match contributions with words of personal mentorship and encouragement",
+          "label": "Pair gifts with personal mentorship",
           "statEffects": {
             "money": -1000,
             "karma": 4,
@@ -581,7 +581,7 @@
           "resultText": "Younger family members appreciate both the modest festival cash and your thoughtful guidance."
         },
         {
-          "label": "Save your budget while offering warm in-person blessings and hugs",
+          "label": "Save money and share warm blessings",
           "statEffects": {
             "happiness": 2
           },
@@ -602,7 +602,7 @@
       ],
       "choices": [
         {
-          "label": "Carry a ceremonial lantern in the community procession",
+          "label": "Carry a lantern in the parade",
           "statEffects": {
             "looks": 2,
             "happiness": 6,
@@ -611,7 +611,7 @@
           "resultText": "You marched amidst drums and cheers, holding your glowing lantern high alongside community leaders."
         },
         {
-          "label": "Volunteer as a route safety steward helping families find parking",
+          "label": "Steward route safety for families",
           "statEffects": {
             "karma": 5,
             "happiness": 4
@@ -619,7 +619,7 @@
           "resultText": "Your helpful directions kept crowds moving smoothly and ensured lost children were promptly reunited."
         },
         {
-          "label": "Cheer enthusiastically from the sidewalk with family and friends",
+          "label": "Cheer from sidewalk with family",
           "statEffects": {
             "happiness": 4
           },
@@ -639,7 +639,7 @@
       ],
       "choices": [
         {
-          "label": "Spend your morning packing and distributing care parcels",
+          "label": "Pack and deliver care parcels",
           "statEffects": {
             "karma": 8,
             "happiness": 7
@@ -647,7 +647,7 @@
           "resultText": "Elders wiped away tears as you delivered fresh provisions. Service to others is the true essence of {holidayName}."
         },
         {
-          "label": "Donate generously to fund the supplies via {moneyApp}",
+          "label": "Donate for supplies via {moneyApp}",
           "statEffects": {
             "money": -2500,
             "karma": 6,
@@ -656,7 +656,7 @@
           "resultText": "Your donation purchased sacks of rice, flour, and cooking oil for twenty vulnerable households."
         },
         {
-          "label": "Coordinate delivery logistics and drivers across town",
+          "label": "Coordinate drivers and delivery routes",
           "statEffects": {
             "smarts": 3,
             "karma": 5,
@@ -679,7 +679,7 @@
       ],
       "choices": [
         {
-          "label": "Lead the family in words of gratitude and reflection",
+          "label": "Lead family gratitude and reflection",
           "statEffects": {
             "karma": 6,
             "happiness": 6
@@ -688,7 +688,7 @@
           "resultText": "Your heartfelt speech brings tears of pride to elders' eyes. Family bonds deepen under candlelight."
         },
         {
-          "label": "Listen attentively to ancestral tales by candlelight",
+          "label": "Listen to family tales by candlelight",
           "statEffects": {
             "smarts": 2,
             "happiness": 4,
@@ -698,7 +698,7 @@
           "resultText": "You committed family history to memory, honoring the struggles that paved the way for your generation."
         },
         {
-          "label": "Prepare warm spiced tea and snacks for everyone present",
+          "label": "Serve warm spiced tea and snacks",
           "statEffects": {
             "happiness": 4,
             "karma": 3

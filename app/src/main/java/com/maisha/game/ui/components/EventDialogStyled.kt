@@ -89,7 +89,16 @@ import androidx.compose.ui.window.DialogProperties
 import com.maisha.game.R
 import com.maisha.game.data.CountryCatalog
 import com.maisha.game.data.FlavorInterpolator
+import com.maisha.game.data.model.AssetType
+import com.maisha.game.domain.ChoiceOddsSummary
+import com.maisha.game.domain.ChoiceRequirementFailure
+import com.maisha.game.domain.ConditionOperator
 import com.maisha.game.domain.ContentSafetyCatalog
+import com.maisha.game.domain.EventConditionEngine
+import com.maisha.game.domain.EventOutcomeResolver
+import com.maisha.game.domain.OddsTier
+import com.maisha.game.domain.ParsedCondition
+import com.maisha.game.domain.TargetRoleResolver
 import com.maisha.game.data.model.AvatarConfig
 import com.maisha.game.data.model.Character
 import com.maisha.game.data.model.CountryFlavor
@@ -100,10 +109,13 @@ import com.maisha.game.data.model.HolidayFlavor
 import com.maisha.game.data.model.LifeEvent
 import com.maisha.game.data.model.Person
 import com.maisha.game.data.model.RelationType
+import com.maisha.game.data.model.SkillType
 import com.maisha.game.data.model.Stats
 import com.maisha.game.ui.avatar.AvatarImage
 import com.maisha.game.ui.avatar.EventNpcResolver
 import com.maisha.game.ui.avatar.ExpressionResolver
+import com.maisha.game.ui.avatar.ResolvedNpcSpeaker
+import com.maisha.game.ui.components.ActionCardAccent
 import com.maisha.game.ui.feedback.LocalFeedbackManager
 import com.maisha.game.ui.kit.LedgeButton
 import com.maisha.game.ui.kit.LedgeButtonSize
@@ -157,6 +169,7 @@ fun EventDialogStyled(
     eventQueueIndex: Int = 1,
     eventQueueTotal: Int = 1,
     lockedChoiceRequirements: Map<Int, String> = emptyMap(),
+    triggeredEventIds: Set<String> = emptySet(),
     showFirstEventCoachMark: Boolean = false,
     onDismissFirstEventCoachMark: () -> Unit = {},
     onSkipGuidedTour: () -> Unit = {},
@@ -171,6 +184,7 @@ fun EventDialogStyled(
         eventQueueIndex = eventQueueIndex,
         eventQueueTotal = eventQueueTotal,
         lockedChoiceRequirements = lockedChoiceRequirements.toImmutableMap(),
+        triggeredEventIds = triggeredEventIds,
         showFirstEventCoachMark = showFirstEventCoachMark,
         onDismissFirstEventCoachMark = onDismissFirstEventCoachMark,
         onSkipGuidedTour = onSkipGuidedTour,
@@ -194,6 +208,7 @@ fun StoryScene(
     eventQueueIndex: Int = 1,
     eventQueueTotal: Int = 1,
     lockedChoiceRequirements: ImmutableMap<Int, String> = persistentMapOf(),
+    triggeredEventIds: Set<String> = emptySet(),
     showFirstEventCoachMark: Boolean = false,
     onDismissFirstEventCoachMark: () -> Unit = {},
     onSkipGuidedTour: () -> Unit = {},
@@ -217,10 +232,12 @@ fun StoryScene(
         }
     }
     val category = remember(event.id, event.tags, event.choices) { resolveStoryEventCategory(event) }
-    val resolvedNarrativeText = remember(event.id, event.text, flavor, holiday) {
-        FlavorInterpolator.interpolate(event.text, flavor, holiday)
+    val resolvedNarrativeText = remember(event.id, event.text, character, flavor, holiday) {
+        FlavorInterpolator.interpolate(event.text, character, event, flavor, holiday)
     }
-    val npc = remember(event.id, character) { EventNpcResolver.resolveNpc(character, event) }
+    val npcSpeaker = remember(event.id, event.target, character) {
+        EventNpcResolver.resolveSpeakerTarget(character, event)
+    }
 
     var selectedChoice by remember(event.id) { mutableStateOf<EventChoice?>(null) }
     var continueLocked by remember(event.id) { mutableStateOf(false) }
@@ -249,7 +266,7 @@ fun StoryScene(
     val speaker = resolveSpeaker(
         event = event,
         character = character,
-        npc = npc,
+        npcSpeaker = npcSpeaker,
         playerAvatarConfig = playerAvatarConfig,
         playerAge = playerAge,
         playerExpression = playerExpression,
@@ -339,6 +356,8 @@ fun StoryScene(
                             if (choiceOutcome == null) {
                                 StoryScenePromptBody(
                                     event = event,
+                                    character = character,
+                                    triggeredEventIds = triggeredEventIds,
                                     resolvedNarrativeText = resolvedNarrativeText,
                                     revealedCharCount = revealedCharCount,
                                     onCompleteTypewriter = onCompleteTypewriter,
@@ -359,15 +378,15 @@ fun StoryScene(
                                     feedbackView = view,
                                     onPickChoice = { picked ->
                                         revealedCharCount = resolvedNarrativeText.length
-                                        selectedChoice = picked
+                                        selectedChoice = EventOutcomeResolver.materializeChoice(picked, character)
                                     }
                                 )
                             } else {
-                                val resolvedOutcomeLabel = remember(choiceOutcome.label, flavor, holiday) {
-                                    FlavorInterpolator.interpolate(choiceOutcome.label, flavor, holiday)
+                                val resolvedOutcomeLabel = remember(choiceOutcome.label, character, event, flavor, holiday) {
+                                    FlavorInterpolator.interpolate(choiceOutcome.label, character, event, flavor, holiday)
                                 }
-                                val resolvedResultText = remember(choiceOutcome.resultText, flavor, holiday) {
-                                    FlavorInterpolator.interpolate(choiceOutcome.resultText, flavor, holiday)
+                                val resolvedResultText = remember(choiceOutcome.resultText, character, event, flavor, holiday) {
+                                    FlavorInterpolator.interpolate(choiceOutcome.resultText, character, event, flavor, holiday)
                                 }
                                 StorySceneResultBody(
                                     eventId = event.id,
@@ -396,37 +415,38 @@ fun StoryScene(
 private fun resolveSpeaker(
     event: LifeEvent,
     character: Character,
-    npc: Person?,
+    npcSpeaker: ResolvedNpcSpeaker?,
     playerAvatarConfig: AvatarConfig,
     playerAge: Int,
     playerExpression: Expression,
     selectedChoice: EventChoice?
 ): ResolvedSpeaker {
-    if (npc != null) {
+    if (npcSpeaker != null) {
         val npcExpression = if (selectedChoice != null) {
-            val relDelta = npc.relationshipLevel + (
-                selectedChoice.familyRelationshipEffect +
+            val relDelta = npcSpeaker.relationshipLevel + (
+                selectedChoice.relationshipEffect +
+                    selectedChoice.familyRelationshipEffect +
                     selectedChoice.spouseRelationshipEffect +
                     selectedChoice.childRelationshipEffect +
                     selectedChoice.siblingRelationshipEffect
                 )
             val happinessDelta = selectedChoice.statEffects["happiness"] ?: 0
             when {
-                happinessDelta <= -6 || relDelta < npc.relationshipLevel -> Expression.SAD
-                happinessDelta >= 5 || relDelta > npc.relationshipLevel -> Expression.HAPPY
-                else -> ExpressionResolver.resolvePersonExpression(npc)
+                happinessDelta <= -6 || relDelta < npcSpeaker.relationshipLevel -> Expression.SAD
+                happinessDelta >= 5 || relDelta > npcSpeaker.relationshipLevel -> Expression.HAPPY
+                else -> npcSpeaker.expression
             }
         } else {
-            ExpressionResolver.resolvePersonExpression(npc)
+            npcSpeaker.expression
         }
         return ResolvedSpeaker(
-            config = npc.avatarConfig,
-            age = npc.age,
+            config = npcSpeaker.config,
+            age = npcSpeaker.age,
             expression = npcExpression,
-            name = npc.name,
-            relationLabel = stringResource(relationLabelRes(npc.relation)),
+            name = npcSpeaker.name,
+            relationLabel = stringResource(speakerRelationLabelRes(npcSpeaker)),
             isPlayer = false,
-            seed = npc.id
+            seed = npcSpeaker.seed
         )
     }
 
@@ -450,6 +470,22 @@ private fun resolveSpeaker(
         isPlayer = true,
         seed = "${character.gender.name}-${character.name}"
     )
+}
+
+@StringRes
+private fun speakerRelationLabelRes(speaker: ResolvedNpcSpeaker): Int {
+    speaker.relation?.let { return relationLabelRes(it) }
+    return when (speaker.canonicalRole) {
+        TargetRoleResolver.ROLE_BOSS -> R.string.relation_boss
+        TargetRoleResolver.ROLE_RIVAL -> R.string.relation_rival
+        TargetRoleResolver.ROLE_BEST_FRIEND -> R.string.relation_best_friend
+        TargetRoleResolver.ROLE_FRIEND -> R.string.relation_friend
+        TargetRoleResolver.ROLE_SPOUSE -> R.string.relation_spouse
+        TargetRoleResolver.ROLE_PARENT -> R.string.relation_mother
+        TargetRoleResolver.ROLE_SIBLING -> R.string.relation_sibling
+        TargetRoleResolver.ROLE_CHILD -> R.string.relation_child
+        else -> R.string.relation_friend
+    }
 }
 
 @StringRes
@@ -663,6 +699,8 @@ private fun StorySceneHeroBackdrop(
 @Composable
 private fun StoryScenePromptBody(
     event: LifeEvent,
+    character: Character,
+    triggeredEventIds: Set<String>,
     resolvedNarrativeText: String,
     revealedCharCount: Int,
     onCompleteTypewriter: () -> Unit,
@@ -819,14 +857,25 @@ private fun StoryScenePromptBody(
                     )
 
                     event.choices.forEachIndexed { index, choice ->
+                        val explicitLock = lockedChoiceRequirements[index]
+                        val schemaFailure = remember(choice, character, triggeredEventIds) {
+                            EventConditionEngine.evaluateChoiceRequirements(choice, character, triggeredEventIds)
+                        }
+                        val autoLockText = schemaFailure?.let { formatChoiceRequirementLock(it, countryCode) }
+                        val oddsSummary = remember(choice, character) {
+                            EventOutcomeResolver.computeOddsSummary(choice, character)
+                        }
                         StoryChoiceCard(
                             index = index,
                             choice = choice,
+                            character = character,
+                            event = event,
                             flavor = flavor,
                             holiday = holiday,
                             countryCode = countryCode,
                             categoryTone = category.tone,
-                            lockedRequirement = lockedChoiceRequirements[index],
+                            lockedRequirement = explicitLock ?: autoLockText,
+                            oddsSummary = oddsSummary,
                             feedbackContext = feedbackContext,
                             feedbackView = feedbackView,
                             compactMode = compactChoices,
@@ -844,11 +893,14 @@ private fun StoryScenePromptBody(
 private fun StoryChoiceCard(
     index: Int,
     choice: EventChoice,
+    character: Character,
+    event: LifeEvent,
     flavor: CountryFlavor,
     holiday: HolidayFlavor?,
     countryCode: String,
     categoryTone: Tone,
     lockedRequirement: String?,
+    oddsSummary: ChoiceOddsSummary?,
     feedbackContext: Context,
     feedbackView: View,
     onSelected: () -> Unit,
@@ -857,8 +909,8 @@ private fun StoryChoiceCard(
     val tokens = MaishaKitTheme.tokens
     val feedbackManager = runCatching { LocalFeedbackManager.current }.getOrNull()
     val isLocked = lockedRequirement != null
-    val resolvedLabel = remember(choice.label, flavor, holiday) {
-        FlavorInterpolator.interpolate(choice.label, flavor, holiday)
+    val resolvedLabel = remember(choice.label, character, event, flavor, holiday) {
+        FlavorInterpolator.interpolate(choice.label, character, event, flavor, holiday)
     }
     val riskLevel = remember(choice) { resolveChoiceRiskLevel(choice) }
     val riskLabel = riskLabelText(riskLevel)
@@ -875,7 +927,9 @@ private fun StoryChoiceCard(
     }
     val badgeColors = tokens.resolve(if (isLocked) Tone.MUTED else cardTone)
 
+    val oddsLabel = oddsSummary?.let { oddsTierLabel(it.tier) }
     val outcomeCd = when {
+        oddsLabel != null -> stringResource(R.string.event_odds_cd_fmt, oddsLabel)
         isGamble -> stringResource(R.string.event_outcome_unknown_cd)
         else -> buildOutcomeSummaryForTalkBack(moneyDelta, statHints, countryCode)
     }
@@ -973,7 +1027,13 @@ private fun StoryChoiceCard(
                     }
                     RiskChip(riskLevel = riskLevel)
                     if (!isLocked) {
-                        if (isGamble) {
+                        if (oddsSummary != null && oddsLabel != null) {
+                            StatusPill(
+                                label = oddsLabel,
+                                tone = oddsTierTone(oddsSummary.tier),
+                                leadingIcon = oddsTierIcon(oddsSummary.tier)
+                            )
+                        } else if (isGamble) {
                             StatusPill(
                                 label = stringResource(R.string.event_outcome_unknown),
                                 tone = Tone.WARNING,
@@ -1124,7 +1184,7 @@ private fun StorySceneResultBody(
 
                     HorizontalDivider(thickness = 1.dp, color = tokens.hairline)
 
-                    if (moneyDelta == 0 && statHints.isEmpty()) {
+                    if (moneyDelta == 0 && statHints.isEmpty() && choice.skillXp.isEmpty() && choice.schedules.isEmpty()) {
                         StatusPill(
                             label = stringResource(R.string.event_no_stat_change),
                             tone = Tone.NEUTRAL
@@ -1146,6 +1206,23 @@ private fun StorySceneResultBody(
                                     eventId = eventId,
                                     hint = hint,
                                     index = idx + if (moneyDelta != 0) 1 else 0
+                                )
+                            }
+                            choice.skillXp.forEach { (skillKey, xp) ->
+                                if (xp > 0) {
+                                    val skillLabel = skillDisplayName(skillKey)
+                                    StatusPill(
+                                        label = stringResource(R.string.event_skill_xp_fmt, xp, skillLabel),
+                                        tone = Tone.BRAND,
+                                        leadingIcon = AppIcons.SkillCraft
+                                    )
+                                }
+                            }
+                            if (choice.schedules.isNotEmpty()) {
+                                StatusPill(
+                                    label = stringResource(R.string.event_consequence_pending),
+                                    tone = Tone.WARM,
+                                    leadingIcon = AppIcons.Timeline
                                 )
                             }
                         }
@@ -1235,6 +1312,165 @@ private fun RollingResultStatChip(
         hint = hint,
         displayDelta = anim.value.roundToInt()
     )
+}
+
+@Composable
+private fun oddsTierLabel(tier: OddsTier): String = when (tier) {
+    OddsTier.SAFE -> stringResource(R.string.event_odds_safe)
+    OddsTier.RISKY -> stringResource(R.string.event_odds_risky)
+    OddsTier.LONG_SHOT -> stringResource(R.string.event_odds_long_shot)
+}
+
+private fun oddsTierTone(tier: OddsTier): Tone = when (tier) {
+    OddsTier.SAFE -> Tone.POSITIVE
+    OddsTier.RISKY -> Tone.WARNING
+    OddsTier.LONG_SHOT -> Tone.DANGER
+}
+
+private fun oddsTierIcon(tier: OddsTier) = when (tier) {
+    OddsTier.SAFE -> AppIcons.Peaceful
+    OddsTier.RISKY -> AppIcons.QuestionMark
+    OddsTier.LONG_SHOT -> AppIcons.UnderworldHeat
+}
+
+@Composable
+private fun skillDisplayName(rawKey: String): String = when (
+    SkillType.entries.firstOrNull { it.name.equals(rawKey.trim(), ignoreCase = true) }
+) {
+    SkillType.GUITAR -> stringResource(R.string.skill_guitar)
+    SkillType.COOKING -> stringResource(R.string.skill_cooking)
+    SkillType.MARTIAL_ARTS -> stringResource(R.string.skill_martial_arts)
+    SkillType.PROGRAMMING -> stringResource(R.string.skill_programming)
+    SkillType.WRITING -> stringResource(R.string.skill_writing)
+    null -> rawKey.lowercase().replace('_', ' ').replaceFirstChar { it.uppercase() }
+}
+
+@Composable
+private fun traitDisplayName(traitId: String): String = when (traitId.uppercase()) {
+    "SMOOTH_TALKER" -> stringResource(R.string.trait_smooth_talker_name)
+    "QUICK_LEARNER" -> stringResource(R.string.trait_quick_learner_name)
+    "HUSTLER" -> stringResource(R.string.trait_hustler_name)
+    "PEACEMAKER" -> stringResource(R.string.trait_peacemaker_name)
+    "SHORT_FUSE" -> stringResource(R.string.trait_short_fuse_name)
+    "LUCKY" -> stringResource(R.string.trait_lucky_name)
+    "PERFECTIONIST" -> stringResource(R.string.trait_perfectionist_name)
+    "WANDERER" -> stringResource(R.string.trait_wanderer_name)
+    "FRUGAL" -> stringResource(R.string.trait_frugal_name)
+    "NIGHT_OWL" -> stringResource(R.string.trait_night_owl_name)
+    "HARDENED" -> stringResource(R.string.trait_hardened_name)
+    else -> traitId.lowercase().split('_').joinToString(" ") { w ->
+        w.replaceFirstChar { it.uppercase() }
+    }
+}
+
+@Composable
+private fun assetDisplayName(assetType: AssetType): String = when (assetType) {
+    AssetType.HOUSE -> stringResource(R.string.asset_short_house)
+    AssetType.CAR -> stringResource(R.string.asset_short_car)
+    AssetType.MOTORBIKE -> stringResource(R.string.asset_short_motorbike)
+    AssetType.BOAT -> stringResource(R.string.asset_short_boat)
+    AssetType.PRIVATE_JET -> stringResource(R.string.asset_short_private_jet)
+    AssetType.HEIRLOOM -> stringResource(R.string.asset_short_heirloom)
+}
+
+@Composable
+private fun relationDisplayName(role: String): String = when (role.lowercase()) {
+    "spouse", "married" -> stringResource(R.string.relation_spouse)
+    "parent" -> stringResource(R.string.relation_mother)
+    "child" -> stringResource(R.string.relation_child)
+    "sibling" -> stringResource(R.string.relation_sibling)
+    "bestfriend", "best_friend" -> stringResource(R.string.relation_best_friend)
+    "friend" -> stringResource(R.string.relation_friend)
+    "boss" -> stringResource(R.string.relation_boss)
+    "rival", "enemy" -> stringResource(R.string.relation_rival)
+    "pet" -> stringResource(R.string.relation_pet)
+    else -> role.lowercase().replaceFirstChar { it.uppercase() }
+}
+
+@Composable
+private fun formatChoiceRequirementLock(
+    failure: ChoiceRequirementFailure,
+    countryCode: String
+): String {
+    if (!failure.requiresEventId.isNullOrBlank()) {
+        return stringResource(R.string.event_req_past_event)
+    }
+    val cond = failure.condition ?: return stringResource(R.string.event_req_past_choice)
+    return when (cond) {
+        is ParsedCondition.Skill -> {
+            val label = skillDisplayName(cond.skillType.name)
+            if (cond.negated) {
+                stringResource(R.string.event_req_must_not_have_fmt, label)
+            } else {
+                val targetLevel = if (cond.operator == ConditionOperator.GT) cond.threshold + 1 else cond.threshold
+                stringResource(R.string.event_req_needs_level_fmt, label, targetLevel)
+            }
+        }
+        is ParsedCondition.Trait -> {
+            val label = traitDisplayName(cond.traitId)
+            if (cond.negated) {
+                stringResource(R.string.event_req_must_not_have_fmt, label)
+            } else {
+                stringResource(R.string.event_req_needs_fmt, label)
+            }
+        }
+        is ParsedCondition.Stat -> {
+            val statLabel = when (cond.statName) {
+                "health" -> stringResource(R.string.stat_health)
+                "happiness" -> stringResource(R.string.stat_happiness)
+                "smarts" -> stringResource(R.string.stat_smarts)
+                "looks" -> stringResource(R.string.stat_looks)
+                "karma" -> stringResource(R.string.stat_karma)
+                else -> stringResource(R.string.stat_money)
+            }
+            if (cond.statName == "money") {
+                val formatted = formatMoney(abs(failure.scaledAmount ?: cond.threshold), countryCode)
+                stringResource(R.string.event_req_cash_min_fmt, formatted)
+            } else if (!cond.negated && (cond.operator == ConditionOperator.LT || cond.operator == ConditionOperator.LTE)) {
+                val cap = if (cond.operator == ConditionOperator.LTE) cond.threshold + 1 else cond.threshold
+                stringResource(R.string.event_req_stat_max_fmt, statLabel, cap)
+            } else {
+                val req = if (cond.operator == ConditionOperator.GT) cond.threshold + 1 else cond.threshold
+                stringResource(R.string.event_req_needs_stat_fmt, statLabel, req)
+            }
+        }
+        is ParsedCondition.Cash -> {
+            val formatted = formatMoney(abs(failure.scaledAmount ?: cond.thresholdKenya), countryCode)
+            if (!cond.negated && (cond.operator == ConditionOperator.LT || cond.operator == ConditionOperator.LTE)) {
+                stringResource(R.string.event_req_cash_max_fmt, formatted)
+            } else {
+                stringResource(R.string.event_req_cash_min_fmt, formatted)
+            }
+        }
+        is ParsedCondition.Asset -> {
+            val assetLabel = assetDisplayName(cond.assetType)
+            if (cond.negated) {
+                stringResource(R.string.event_req_must_not_have_fmt, assetLabel)
+            } else {
+                stringResource(R.string.event_req_needs_fmt, assetLabel)
+            }
+        }
+        is ParsedCondition.Relation -> {
+            val relLabel = relationDisplayName(cond.role)
+            if (cond.negated) {
+                stringResource(R.string.event_req_must_not_have_fmt, relLabel)
+            } else {
+                stringResource(R.string.event_req_needs_fmt, relLabel)
+            }
+        }
+        is ParsedCondition.Flag -> stringResource(R.string.event_req_past_choice)
+        is ParsedCondition.Age -> if (!cond.negated && (cond.operator == ConditionOperator.LT || cond.operator == ConditionOperator.LTE)) {
+            val cap = if (cond.operator == ConditionOperator.LTE) cond.threshold + 1 else cond.threshold
+            stringResource(R.string.event_req_age_max_fmt, cap)
+        } else {
+            val min = if (cond.operator == ConditionOperator.GT) cond.threshold + 1 else cond.threshold
+            stringResource(R.string.event_req_age_min_fmt, min)
+        }
+        is ParsedCondition.Country -> stringResource(
+            R.string.event_req_country_fmt,
+            CountryCatalog.getCountry(cond.countryCode).displayName
+        )
+    }
 }
 
 @Composable

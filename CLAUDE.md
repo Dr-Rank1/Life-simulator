@@ -1,7 +1,7 @@
 # CLAUDE.md — Maisha (Life Simulator) Master AI Guide
 
 > **Authoritative technical, architectural, UI, and gameplay specification for Claude AI (and any AI assistant) working in `c:\Users\Ian\Documents\Apps\Life-simulator` (`com.maisha.game`).**
-> **Last Synced with Codebase:** Room v29 (`exportSchema = true`, Android `compileSdk`/`targetSdk 36`, `minSdk 26`, `versionCode 3`, `versionName 1.0.2`, Kotlin `2.0.21`, Jetpack Compose BOM `2024.12.01`, Unity Ads `4.21.0`, Play Billing `8.0.0`, Room `2.6.1`, 19 event packs / 613 authored events, 15 countries, 6 languages).
+> **Last Synced with Codebase:** Room v31 (`exportSchema = true`, Android `compileSdk`/`targetSdk 36`, `minSdk 26`, `versionCode 3`, `versionName 1.0.2`, Kotlin `2.0.21`, Jetpack Compose BOM `2024.12.01`, Unity Ads `4.21.0`, Play Billing `8.0.0`, Room `2.6.1`, 19 event packs / 664 authored events, 15 countries, 6+1 languages).
 
 ---
 
@@ -12,7 +12,7 @@
 ### Core Design Pillars
 1. **Player Agency Over Passive Randomness:** Between age-ups, players actively manage 5 primary tabs (`LIFE`, `CAREER`, `ASSETS`, `FAMILY`, `ACTIONS`) with deep interactive systems: school cliques & clubs, workplace rosters & PIP rebuttals, matchmaking candidate sheets, startups & family hiring, political rallies, underworld casing & tactical prison break grids, revolving credit lines, and global emigration.
 2. **True Global Flavor Across 15 Countries:** Not a US template with swapped flags. Maisha natively models **Kenya (`KE`), Nigeria (`NG`), South Africa (`ZA`), Egypt (`EG`), United States (`US`), Canada (`CA`), United Kingdom (`GB`), France (`FR`), Germany (`DE`), India (`IN`), Japan (`JP`), Philippines (`PH`), Indonesia (`ID`), Brazil (`BR`), and Mexico (`MX`)** with distinct currencies, PPP-inspired `EconomyScaler` multipliers, name catalogs (40+ male/female/surname entries each), exam titles, transport modes, mobile money/bank apps, hospitals, holidays, localized jobs, localized property names, and country-authentic financial instruments.
-3. **Offline-First Resilience:** All 19 event JSON packs (`613` events), 8 content fallback JSONs, procedural 2D Canvas avatar rendering (`ProceduralAvatarPortrait` with `AvatarBitmapCache`), synthesized OGG Vorbis SFX (`res/raw/*.ogg`), and pure Kotlin domain engines run 100% locally with zero network dependency. Background network prefetchers (10 flavor APIs + RandomUser) only enrich optional caches and fail silently offline.
+3. **Offline-First Resilience:** All 19 event JSON packs (`664` events incl. 52 `_world` twins and 4 `scheduled_only` consequences), 8 content fallback JSONs, procedural 2D Canvas avatar rendering (`ProceduralAvatarPortrait` with `AvatarBitmapCache`), synthesized OGG Vorbis SFX (`res/raw/*.ogg`), and pure Kotlin domain engines run 100% locally with zero network dependency. Background network prefetchers (10 flavor APIs + RandomUser) only enrich optional caches and fail silently offline.
 4. **Pure Kotlin Domain Layer:** Business logic lives in `app/src/main/java/com/maisha/game/domain/` and **must never import Android framework types** (`Context`, `View`, `Bitmap`, `Compose`, `Room`). Engines accept immutable `Character` copies and return updated copies + typed sealed results.
 
 ---
@@ -24,7 +24,7 @@
 - **SDK:** `minSdk = 26`, `compileSdk = 36`, `targetSdk = 36`, `JavaVersion.VERSION_17`
 - **Core:** AGP `8.7.3`, Kotlin `2.0.21`, KSP `2.0.21-1.0.28`, `coreKtx 1.15.0`, `lifecycle 2.8.7`, `activityCompose 1.9.3`, `appcompat 1.7.0`, `core-splashscreen 1.0.1`
 - **UI:** Jetpack Compose BOM `2024.12.01`, Material 3 + `material-icons-core` (with compact 82-icon `ui/theme/icons/` subset), `navigation-compose 2.8.5`, `haze 1.3.1` (`haze-materials`, gated by `PerformanceTier`), `compose-shimmer 1.3.1`, `material-kolor 2.0.2`, `coil-compose 2.7.0`, `kotlinx-collections-immutable 0.3.8`, `profileinstaller 1.4.1`
-- **DI & Persistence:** Dagger Hilt `2.52`, `hilt-navigation-compose 1.2.0`, Room `2.6.1` (DB version `29`, schemas exported to `app/schemas/`), DataStore Preferences `1.1.1`, `kotlinx-serialization-json 1.7.3`
+- **DI & Persistence:** Dagger Hilt `2.52`, `hilt-navigation-compose 1.2.0`, Room `2.6.1` (DB version `31`, schemas exported to `app/schemas/`), DataStore Preferences `1.1.1`, `kotlinx-serialization-json 1.7.3`
 - **Background & Network:** AndroidX WorkManager `2.10.0` + `hilt-work 1.2.0`, OkHttp `4.12.0`
 - **Monetization & Platform:** Unity Ads SDK `4.21.0` (`USE_TEST_ADS = true` in debug, `false` in release; `UNITY_GAME_ID = "6237472"`), Google Play Billing `8.0.0` (`billing-ktx`), Google Play Games Services v2 `20.1.2` (`play-services-games-v2`)
 - **Testing & Diagnostics:** JUnit `4.13.2`, Robolectric `4.14.1`, `kotlinx-coroutines-test 1.9.0`, `androidx.compose.ui:ui-test-junit4`, `okhttp-mockwebserver 4.12.0`, `leakcanary-android 2.14` (`debugImplementation` only)
@@ -37,7 +37,10 @@
 # Install debug build on connected device/emulator
 .\gradlew.bat :app:installDebug
 
-# Run full unit + Robolectric + content coverage test suite (90 test files)
+# Lint all event JSON packs (Schema 2.0 linter + ContentSafetyAuditTest)
+.\gradlew.bat lintEvents
+
+# Run full unit + Robolectric + content coverage test suite
 .\gradlew.bat testDebugUnitTest
 
 # Run specific domain or content test suites
@@ -81,7 +84,7 @@ Life-simulator/
     │       │   ├── *Catalog.kt / *Pool.kt   # CountryCatalog, EconomyScaler, NamePool, JobPool, AssetCatalog, PetCatalog, DatingPool, AchievementCatalog, ExamNames, FlavorInterpolator, IllustrationCatalog
     │       │   ├── content/                 # ContentPrefetcher, ContentCacheWorker/Scheduler + 10 cached repositories (Advice, Art, Book, CarMake, Insult, Quote, SpaceNews, Street, Trivia, Wanted)
     │       │   ├── events/                  # EventRepository (@Singleton, age-indexed filter + weighted random picker)
-    │       │   ├── local/                   # MaishaDatabase (v29), DatabaseMigrations, CharacterDao/Entity/BackupEntity/Repository/SaveMapper, SlotAutosaveCoordinator, MaishaSaveCodec, AchievementDao/Entity/Repository, ProceduralCacheDao/Entity, SettingsRepository, MetaBonusRepository, DatabaseHealth
+    │       │   ├── local/                   # MaishaDatabase (v31), DatabaseMigrations, CharacterDao/Entity/BackupEntity/Repository/SaveMapper, SlotAutosaveCoordinator, MaishaSaveCodec, AchievementDao/Entity/Repository, ProceduralCacheDao/Entity, SettingsRepository, MetaBonusRepository, DatabaseHealth
     │       │   ├── model/                   # 38 immutable @Serializable models (Character, Stats, Education, Career, Finance, PersonalFinance, Asset, Crime, Person, Pet, Health, Lifestyle, Economic, Business, Politics, SocialMedia, DoubleLife, SocialEcosystem, RoutineDilemma, Country, CountryFlavor, Avatar, LifeEvent, EventChoice, etc.)
     │       │   └── remote/                  # OkHttp clients (JsonHttpGateway, RandomUser, 10 flavor APIs) + PlayGamesService (v2 SnapshotsClient + Leaderboards)
     │       ├── di/                          # ContentModule, DatabaseModule, NetworkModule
@@ -136,7 +139,7 @@ Pure Kotlin Domain Engines (NO Android Context / Compose / Room imports!)
    │  AchievementEngine, LifeArchetypeEngine, FamilyGenerator, PersonGenerator, YearRecapBuilder
    ▼
 Data & Platform Layer
-   ├── CharacterRepository & SlotAutosaveCoordinator (Room DB v29, 3 slots + rolling backups, debounced actions & onStop flush)
+   ├── CharacterRepository & SlotAutosaveCoordinator (Room DB v31, 3 slots + rolling backups, debounced actions & onStop flush)
    ├── AchievementRepository (Room DB) & SettingsRepository / MetaBonusRepository (DataStore)
    ├── EventRepository (19 JSON packs, age-indexed cache) & 10 Content Repositories (Room cache + JSON fallback)
    ├── BillingManager (Play Billing 8.0.0) & AdManager (Unity Ads 4.21.0)
@@ -273,12 +276,12 @@ In commit `ec5c51e`, Maisha switched from dark mode to an **Another-Life-inspire
   - Sub-states: `education: EducationState`, `career: CareerState`, `criminalRecord: CriminalRecord`, `economicState: EconomicState`, `investmentPortfolioValue`, `lastPortfolioReturnPercent`, `savingsBalance`, `lastSavingsInterestPercent`, `lifestyle: LifestyleState`, `socialMedia: SocialMediaState`, `politics: PoliticalState`, `doubleLife: DoubleLifeState`, `socialEcosystem: SocialEcosystemState`, `finance: PersonalFinanceState`
 - **`Stats` (`Stats.kt`):** `health`, `happiness`, `smarts`, `looks`, `karma` (hidden moral luck, default 50) all clamped `0..100`; `money` floored at `>= 0`.
 
-### Room Database (`MaishaDatabase` v30) & DataStore
+### Room Database (`MaishaDatabase` v31) & DataStore
 - **Entities:**
-  - `CharacterEntity` (`character_save` table, `slotId` `0..2`): persists all 50 `Character` fields plus `triggeredEventIdsJson` and `lastSavedAtMillis`, including `economicStateJson`, `doubleLifeJson`, `socialEcosystemJson`, `financeJson` (`PersonalFinanceState`), and `yearSnapshotsJson` (`List<YearSnapshot>`). See [`docs/PERSISTENCE_AUDIT.md`](docs/PERSISTENCE_AUDIT.md).
+  - `CharacterEntity` (`character_save` table, `slotId` `0..2`): persists all 52 `Character` fields plus `triggeredEventIdsJson` and `lastSavedAtMillis`, including `economicStateJson`, `doubleLifeJson`, `socialEcosystemJson`, `financeJson` (`PersonalFinanceState`), `yearSnapshotsJson` (`List<YearSnapshot>`), `pendingEventsJson` (`List<PendingScheduledEvent>`), and `traitsJson` (`List<String>`). See [`docs/PERSISTENCE_AUDIT.md`](docs/PERSISTENCE_AUDIT.md).
   - `CharacterBackupEntity` (`character_save_backup` table): stores the rolling last-known-good previous age-up snapshot (`MaishaSaveDocument` v1 JSON) per slot, never overwritten by corrupted saves. If a slot fails to load, `SlotPickerScreen` prioritizes **Restore Backup** above **Clear & Start Fresh**.
   - `AchievementEntity`, `ProceduralCacheEntity`.
-- **Schema Export & Non-Destructive Migrations:** `@Database(version = 30, exportSchema = true)` exports schemas to `app/schemas/com.maisha.game.data.local.MaishaDatabase/` (`28.json`, `29.json`, `30.json`). `MaishaDatabaseFactory` omits `fallbackToDestructiveMigration` and applies `DatabaseMigrations.ALL` (including `MIGRATION_28_29` and `MIGRATION_29_30`).
+- **Schema Export & Non-Destructive Migrations:** `@Database(version = 31, exportSchema = true)` exports schemas to `app/schemas/com.maisha.game.data.local.MaishaDatabase/` (`28.json`, `29.json`, `30.json`, `31.json`). `MaishaDatabaseFactory` omits `fallbackToDestructiveMigration` and applies `DatabaseMigrations.ALL` (including `MIGRATION_28_29`, `MIGRATION_29_30`, and `MIGRATION_30_31`).
 - **Save Resilience, Debounced Autosave & `onStop` Flush:** `SerializationUtils.json` configures `ignoreUnknownKeys = true`, `coerceInputValues = true`, `encodeDefaults = true`. `CharacterSaveMapper.safeDeserialize` falls back per column to defaults on schema drift rather than losing the slot. `SlotAutosaveCoordinator` wraps writes in Room transactions (`inTransaction` / `@Transaction`), debounces rapid completed actions (`250ms`) to coalesce fast taps, and immediately commits age-ups (capturing the rolling backup), resolved events, billing redemptions, relocations, and backgrounding flushes (`MainActivity.onStop()`, `ProcessLifecycleOwner` `ON_STOP`, and `LifeViewModel.onCleared()`).
 - **Cloud Save Conflict Chooser & `.maisha` Portability:** `PlayGamesService` (`CloudSaveGateway`) checks signed-in Play Games snapshots (`maisha_slot_<slotId>`) against local Room saves and never overwrites silently when they differ — `SlotPickerScreen` shows `CloudConflictChooserDialog` (Device vs Cloud: name, age, country, net worth, last played). `MaishaSaveCodec` encodes/decodes versioned `.maisha` JSON files (`MaishaSaveDocument` v1) via permissionless Storage Access Framework under **Settings > Data Management**, prompting for confirmation before overwriting an occupied slot.
 - **Trimming Caps on Save:** `CharacterRepository` trims `ancestryHistory` (`AncestryHistoryCap`, max `25`), `eventLog` (`EventLogCap`, max `150`), family milestones (`RelationshipMilestoneCap`, max `25`/person), and `yearSnapshots` (`YearSnapshotCap`, max `120` unique ages) during `toEntity(...)`.
@@ -410,9 +413,11 @@ In commit `ec5c51e`, Maisha switched from dark mode to an **Another-Life-inspire
 
 ## 10. Narrative Events & Localization Pipeline
 
-### Event Engine (`EventRepository.kt`, 19 Packs, 613 Events)
-All packs live in `app/src/main/assets/data/events/` and are explicitly loaded in `EventRepository.loadAllFromAssets`:
-`starter_events.json` (28), `education_events.json` (35), `school_life_events.json` (24), `career_events.json` (45), `wave4_workplace_events.json` (8), `wave4_side_hustle_events.json` (7), `wave4_hobbies_events.json` (7), `relationship_events.json` (47), `wave4_love_sex_events.json` (7), `wave4_children_events.json` (8), `finance_events.json` (51), `crime_events.json` (22), `wave4_crime_events.json` (7), `midlife_events.json` (25), `general_events.json` (146), `holiday_events.json` (19), `wave3_events.json` (15), `narrative_arcs_events.json` (67), `wildcard_twists_events.json` (45).
+### Event Engine (`EventRepository.kt` + Schema 2.0, 19 Packs, 664 Events)
+All packs live in `app/src/main/assets/data/events/` and are explicitly loaded in `EventRepository.loadAllFromAssets` (including 52 `_world` twins + 4 `scheduled_only` delayed consequences; see [`docs/EVENT_COVERAGE.md`](docs/EVENT_COVERAGE.md)):
+`starter_events.json` (29), `education_events.json` (35), `school_life_events.json` (24), `career_events.json` (46), `wave4_workplace_events.json` (9), `wave4_side_hustle_events.json` (7), `wave4_hobbies_events.json` (8), `relationship_events.json` (48), `wave4_love_sex_events.json` (7), `wave4_children_events.json` (8), `finance_events.json` (54), `crime_events.json` (22), `wave4_crime_events.json` (7), `midlife_events.json` (25), `general_events.json` (189), `holiday_events.json` (19), `wave3_events.json` (15), `narrative_arcs_events.json` (67), `wildcard_twists_events.json` (45).
+
+- **Event Schema 2.0 Engines:** `EventConditionEngine` (`choice.requires`: `skill:`, `trait:`, `stat:`, `cash`, `flag:`, `asset:`, `relation:`, `age`, `country`, `!` negation), `EventOutcomeResolver` (`choice.outcomes`, `+N if <cond>` weight modifiers, `visibleOdds` risk word `Safe`/`Risky`/`Long shot`), `TargetRoleResolver` (`event.target`: `parent`, `spouse`, `bestFriend`, `friend`, `sibling`, `boss`, `rival`, `child`), `karmaEffect`, `skillXp`, and `choice.schedules` -> persisted `Character.pendingEvents` (shown spoiler-free under Dossier -> Loose threads). Quality gate enforced by `EventContentLintTest` and `./gradlew lintEvents`.
 
 - **Age Index:** Pre-indexed `Array<List<LifeEvent>>` up to `maxOf(maxAge, 120)`.
 - **Karma Weighting:** `karma > 80` multiplies `positive` weight by `1.5x` (`negative` `0.65x`); `karma < 20` flips it.
@@ -426,9 +431,9 @@ All packs live in `app/src/main/assets/data/events/` and are explicitly loaded i
   - Effort & Tone tags: `study_effort`, `work_effort`, `positive`, `negative`
   - Content Comfort & Safe Messaging tags (`ContentSafetyCatalog`, [`docs/CONTENT_SAFETY.md`](docs/CONTENT_SAFETY.md)): `content_violence_crime`, `content_mature_romance`, `content_substance_use`, `content_death_self_harm`, `content_self_harm_support` (filtered by **Settings > Content comfort** in `EventRepository` and `GameEngine`, enforced by `ContentSafetyAuditTest`). When `content_self_harm_support` / crisis support applies, `StoryScene` displays a **Need support?** link to `https://findahelpline.com` without graphic method descriptions.
 
-### Country Flavor Placeholders (`FlavorInterpolator.kt`)
+### Country & Schema 2.0 Placeholders (`FlavorInterpolator.kt`)
 Always use placeholders instead of hardcoding national terms in universal events:
-`{transportMode}`, `{moneyApp}`, `{primaryExam}`, `{secondaryExam}`, `{greeting}`, `{holidayName}`, `{holidayDescription}`.
+`{transportMode}`, `{moneyApp}`, `{primaryExam}`, `{secondaryExam}`, `{greeting}`, `{holidayName}`, `{holidayDescription}`, plus Schema 2.0 tokens `{name}`, `{npcName}`, `{partnerName}`, `{employer}`, `{city}`, `{currency}`.
 
 ### UI Localization & RTL Support
 `LocaleManager` supports `en` (`values`), `sw` (`values-sw`), `fr` (`values-fr`), `pt` (`values-pt`), `es` (`values-es`), `hi` (`values-hi`), plus an initial Arabic RTL stub (`values-ar`) and `android:supportsRtl="true"` (`isPseudoLocalesEnabled = true` in debug). All user-visible UI strings must go into `app/src/main/res/values/strings.xml` first.

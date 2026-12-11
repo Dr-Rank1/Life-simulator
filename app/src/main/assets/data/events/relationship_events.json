@@ -90,7 +90,7 @@
       "id": "anniversary_celebration",
       "minAge": 20,
       "maxAge": 70,
-      "text": "Your wedding anniversary is coming up. A nice dinner would mark the occasion properly.",
+      "text": "Your anniversary with {partnerName} arrives across {city}. Time to mark another year.",
       "weight": 4,
       "tags": [
         "relationship",
@@ -104,7 +104,12 @@
             "happiness": 8
           },
           "spouseRelationshipEffect": 10,
-          "resultText": "Candles, good food, and quiet laughter. A night to remember."
+          "resultText": "{partnerName} beams across the candlelit table over dessert.",
+          "requires": [
+            "relation:spouse",
+            "cash>=5000"
+          ],
+          "relationshipEffect": 10
         },
         {
           "label": "Cook at home and keep it simple",
@@ -112,15 +117,21 @@
             "happiness": 4
           },
           "spouseRelationshipEffect": 5,
-          "resultText": "Homemade stew and old stories. Simple and sweet."
+          "resultText": "Homemade stew and old stories. Simple and sweet.",
+          "skillXp": {
+            "COOKING": 5
+          },
+          "relationshipEffect": 6,
+          "karmaEffect": 2
         }
-      ]
+      ],
+      "target": "spouse"
     },
     {
       "id": "partner_promotion",
       "minAge": 22,
       "maxAge": 60,
-      "text": "Your partner comes home buzzing — they got promoted at work! They're already planning how to celebrate.",
+      "text": "{partnerName} bursts home thrilled: a promotion and raise in {currency} just went through!",
       "weight": 3,
       "tags": [
         "relationship",
@@ -133,7 +144,9 @@
             "happiness": 10
           },
           "spouseRelationshipEffect": 5,
-          "resultText": "You toast their success. Pride fills the room."
+          "resultText": "You celebrate {partnerName}'s win together well into the evening.",
+          "relationshipEffect": 8,
+          "karmaEffect": 2
         },
         {
           "label": "Remind them you had a long day too",
@@ -141,9 +154,11 @@
             "happiness": -4
           },
           "spouseRelationshipEffect": -5,
-          "resultText": "The mood deflates. They wanted more enthusiasm."
+          "resultText": "The mood deflates. They wanted more enthusiasm.",
+          "relationshipEffect": -7
         }
-      ]
+      ],
+      "target": "spouse"
     },
     {
       "id": "child_first_school_day",
@@ -628,7 +643,7 @@
       "id": "friend_best_friend_wedding",
       "minAge": 20,
       "maxAge": 55,
-      "text": "Your best friend is getting married and asks you to stand with them at the ceremony.",
+      "text": "{npcName} asks you to speak at their weekend wedding in {city}.",
       "weight": 4,
       "tags": [
         "relationship",
@@ -649,8 +664,22 @@
             "happiness": 4
           },
           "resultText": "Still a beautiful day — a little more distant."
+        },
+        {
+          "label": "Sponsor honeymoon upgrade gift",
+          "requires": [
+            "cash>=5000"
+          ],
+          "relationshipEffect": 12,
+          "karmaEffect": 6,
+          "statEffects": {
+            "money": -5000,
+            "happiness": 9
+          },
+          "resultText": "{npcName} hugs you tearfully after your toast — best gift of the night."
         }
-      ]
+      ],
+      "target": "bestFriend"
     },
     {
       "id": "friend_asks_to_crash",
@@ -749,7 +778,7 @@
       "id": "enemy_public_showdown",
       "minAge": 16,
       "maxAge": 45,
-      "text": "You run into your enemy at a public event. The air goes cold.",
+      "text": "{npcName} provokes an awkward public argument in {city} to make you lose composure.",
       "weight": 3,
       "tags": [
         "relationship",
@@ -770,8 +799,22 @@
             "happiness": -5
           },
           "resultText": "Everyone watches. Nobody wins."
+        },
+        {
+          "label": "Disarm {npcName} with poise",
+          "requires": [
+            "trait:SMOOTH_TALKER"
+          ],
+          "relationshipEffect": 8,
+          "karmaEffect": 5,
+          "statEffects": {
+            "happiness": 5,
+            "smarts": 3
+          },
+          "resultText": "Your calm wit leaves {npcName} flustered while the room applauds your cool."
         }
-      ]
+      ],
+      "target": "rival"
     },
     {
       "id": "friend_needs_bailout",
@@ -813,7 +856,7 @@
       "id": "best_friend_secret",
       "minAge": 14,
       "maxAge": 50,
-      "text": "Your best friend confides a heavy secret and asks you to keep it.",
+      "text": "{npcName} pulls you aside in confidence: \"{name}, please don't tell anyone what I'm fighting through.\"",
       "weight": 3,
       "tags": [
         "relationship",
@@ -825,7 +868,21 @@
           "statEffects": {
             "happiness": 3
           },
-          "resultText": "Trust deepens. The secret sits heavy — and safe."
+          "resultText": "{npcName} exhales in relief. Trust like that lasts for years.",
+          "relationshipEffect": 10,
+          "karmaEffect": 5,
+          "setsConsequenceFlag": "kept_best_friend_secret",
+          "schedules": [
+            {
+              "eventId": "consequence_friend_loyalty",
+              "afterYears": [
+                2,
+                5
+              ],
+              "probability": 0.9,
+              "hint": "{npcName} never forgot that you protected their secret."
+            }
+          ]
         },
         {
           "label": "Urge them to get help",
@@ -833,9 +890,12 @@
             "happiness": 1,
             "smarts": 2
           },
-          "resultText": "They are hurt, then grateful."
+          "resultText": "They are hurt, then grateful.",
+          "relationshipEffect": -12,
+          "karmaEffect": -6
         }
-      ]
+      ],
+      "target": "bestFriend"
     },
     {
       "id": "friend_moves_away",
@@ -1208,7 +1268,7 @@
           "resultText": "Unhelpful shorthand. They stopped asking."
         },
         {
-          "label": "Admit you don't remember — you muddled through too",
+          "label": "Admit you muddled through parenting too",
           "statEffects": {
             "happiness": 4
           },
@@ -1278,7 +1338,7 @@
           "resultText": "Meals delivered, drives arranged. Love flowed both directions."
         },
         {
-          "label": "Refuse — you raised them to be independent, not your nurse",
+          "label": "Refuse — you raised them independent",
           "statEffects": {
             "happiness": -4,
             "health": -3
@@ -1319,7 +1379,7 @@
           "resultText": "Takeout, old photos, hours of talk. The best surprise."
         },
         {
-          "label": "Enjoy the visit but ask them to call next time",
+          "label": "Enjoy visit, ask them to call ahead",
           "statEffects": {
             "happiness": 6
           },
@@ -1349,7 +1409,7 @@
       ],
       "choices": [
         {
-          "label": "Help elderly relatives with their luggage and share travel stories",
+          "label": "Help elders with luggage and swap tales",
           "statEffects": {
             "karma": 7,
             "happiness": 7
@@ -1358,7 +1418,7 @@
           "resultText": "The journey is filled with folk songs, shared oranges, and fond memories of childhood homecomings."
         },
         {
-          "label": "Sponsor the family feast ingredients and celebratory gifts on {moneyApp}",
+          "label": "Fund family feast gifts via {moneyApp}",
           "statEffects": {
             "money": -4000,
             "karma": 6,
@@ -1368,7 +1428,7 @@
           "resultText": "A grand banquet under the shade trees gathers aunts, uncles, and cousins in joyful reunion."
         },
         {
-          "label": "Organize a family group photo in front of the ancestral homestead",
+          "label": "Snap group photo at family homestead",
           "statEffects": {
             "looks": 2,
             "happiness": 5
@@ -1391,7 +1451,7 @@
       ],
       "choices": [
         {
-          "label": "Stroll hand-in-hand through the rose gardens and share deep dreams",
+          "label": "Walk rose gardens sharing big dreams",
           "statEffects": {
             "happiness": 8,
             "looks": 2
@@ -1400,7 +1460,7 @@
           "resultText": "Surrounded by blooming orchids and birdsong, you fell in love all over again."
         },
         {
-          "label": "Present them with a surprise handwritten love letter from your pocket",
+          "label": "Give handwritten love note from pocket",
           "statEffects": {
             "happiness": 9,
             "karma": 3
@@ -1409,7 +1469,7 @@
           "resultText": "Tears of joy sparkle in their eyes as they read your tender words beneath the weeping willows."
         },
         {
-          "label": "Relax lazily on the picnic blanket and enjoy an afternoon nap in the sun",
+          "label": "Lounge on blanket in warm afternoon sun",
           "statEffects": {
             "health": 4,
             "happiness": 6
@@ -1432,7 +1492,7 @@
       ],
       "choices": [
         {
-          "label": "Listen with undivided attention and treasure their timeless advice",
+          "label": "Listen closely and treasure advice",
           "statEffects": {
             "smarts": 4,
             "karma": 6,
@@ -1442,7 +1502,7 @@
           "resultText": "Their profound life experience gives you deep clarity on weathering life's storms with grace."
         },
         {
-          "label": "Record their voice and ancestral family histories for future generations",
+          "label": "Record their ancestral family stories",
           "statEffects": {
             "smarts": 3,
             "karma": 5,
@@ -1452,7 +1512,7 @@
           "resultText": "The precious audio recordings preserve lineage lore and dialect memories that will endure for centuries."
         },
         {
-          "label": "Brew a fresh pot of herbal tea and serve them with warm respect",
+          "label": "Brew herbal tea and serve with respect",
           "statEffects": {
             "karma": 5,
             "happiness": 4
@@ -1473,7 +1533,7 @@
       ],
       "choices": [
         {
-          "label": "Partner with them as equal co-founders and draft a fair business agreement",
+          "label": "Co-found as equal partners on contract",
           "statEffects": {
             "money": -8000,
             "smarts": 3,
@@ -1483,7 +1543,7 @@
           "resultText": "The commuter café becomes an instant morning hit, filling with fresh coffee aromas and loyal customers."
         },
         {
-          "label": "Provide seed funding via {moneyApp} as a silent supportive investor",
+          "label": "Send seed backing via {moneyApp}",
           "statEffects": {
             "money": -5000,
             "karma": 5,
@@ -1493,7 +1553,7 @@
           "resultText": "Your sibling thrives as independent manager, sending regular dividend returns to your {moneyApp}."
         },
         {
-          "label": "Advise them on pricing and marketing while keeping your finances separate",
+          "label": "Advise pricing but keep money separate",
           "statEffects": {
             "smarts": 2,
             "happiness": 2
@@ -1516,7 +1576,7 @@
       ],
       "choices": [
         {
-          "label": "Rehearse their lines every evening and help sew their stage costume",
+          "label": "Rehearse lines nightly and sew costume",
           "statEffects": {
             "happiness": 8,
             "karma": 5
@@ -1525,7 +1585,7 @@
           "resultText": "Opening night is a triumph! Your child delivers their lines flawlessly, waving proudly at you from the stage."
         },
         {
-          "label": "Treat the entire drama cast to celebratory ice cream after rehearsals via {moneyApp}",
+          "label": "Buy cast ice cream via {moneyApp}",
           "statEffects": {
             "money": -1500,
             "karma": 4,
@@ -1535,7 +1595,7 @@
           "resultText": "The kids cheered your arrival with ice cream tubs, making rehearsals the highlight of their term."
         },
         {
-          "label": "Sit in the front row with a bouquet of flowers and cheer thunderously",
+          "label": "Cheer from front row with flowers",
           "statEffects": {
             "happiness": 7
           },
@@ -1558,7 +1618,7 @@
       ],
       "choices": [
         {
-          "label": "Dance in the centre of the avenue surrounded by cheering generations",
+          "label": "Dance surrounded by cheering family",
           "statEffects": {
             "happiness": 14,
             "health": 4,
@@ -1569,7 +1629,7 @@
           "resultText": "Holding your partner's hand after decades together, you danced with the boundless joy of true soulmates."
         },
         {
-          "label": "Give an emotional speech thanking your community for fifty years of love and support",
+          "label": "Give emotional fifty-year thank speech",
           "statEffects": {
             "karma": 8,
             "happiness": 10
@@ -1579,13 +1639,49 @@
           "resultText": "Your heartfelt tribute moved neighbours to tears, celebrating a love story that anchored the whole block."
         },
         {
-          "label": "Feast quietly with your closest circle and cherish the sunset",
+          "label": "Dine quietly with closest loved ones",
           "statEffects": {
             "happiness": 8,
             "health": 2
           },
           "spouseRelationshipEffect": 10,
           "resultText": "A warm plate of holiday delicacies and peaceful contentment rounded out an unforgettable milestone."
+        }
+      ]
+    },
+    {
+      "id": "consequence_friend_loyalty",
+      "minAge": 14,
+      "maxAge": 90,
+      "target": "bestFriend",
+      "text": "{npcName} surprises you in {city}: \"Remember when I trusted you with everything? Now I can repay you.\"",
+      "weight": 1,
+      "tags": [
+        "scheduled_only",
+        "one_time",
+        "requires_best_friend",
+        "relationship",
+        "positive"
+      ],
+      "choices": [
+        {
+          "label": "Accept their heartfelt boost",
+          "relationshipEffect": 10,
+          "karmaEffect": 4,
+          "statEffects": {
+            "money": 6000,
+            "happiness": 10
+          },
+          "resultText": "{npcName} passes a high-trust referral and lasting gratitude."
+        },
+        {
+          "label": "Say friendship alone was enough",
+          "relationshipEffect": 12,
+          "karmaEffect": 6,
+          "statEffects": {
+            "happiness": 8
+          },
+          "resultText": "{npcName} smiles warmly — a bond tested by time."
         }
       ]
     }

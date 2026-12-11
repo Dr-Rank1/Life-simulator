@@ -54,6 +54,7 @@ import com.maisha.game.data.model.LifestyleState
 import com.maisha.game.data.model.LivingStandard
 import com.maisha.game.data.model.MilestoneKind
 import com.maisha.game.data.model.PartTimeJob
+import com.maisha.game.data.model.PendingScheduledEvent
 import com.maisha.game.data.model.Person
 import com.maisha.game.data.model.PersonalFinanceState
 import com.maisha.game.data.model.Pet
@@ -222,6 +223,32 @@ class PersistenceHardeningTest {
     }
 
     @Test
+    fun migration30To31_opensRealV30DatabaseAndLoadsWithEmptyPendingEventsAndTraitsDefault() = runBlocking {
+        val dbFile = createTempDbFile("v30_migration")
+        createAndPopulateRealV30Database(dbFile)
+
+        val migratedDb = Room.databaseBuilder(
+            context,
+            MaishaDatabase::class.java,
+            dbFile.absolutePath
+        )
+            .addMigrations(*DatabaseMigrations.ALL)
+            .allowMainThreadQueries()
+            .build()
+        openDatabases += migratedDb
+
+        val repo = CharacterRepository(DirectDatabaseAccess(migratedDb))
+        val loadResult = repo.loadGame(0)
+        assertTrue(loadResult is SavedGameLoadResult.Success)
+        val saved = (loadResult as SavedGameLoadResult.Success).game
+
+        assertEquals("Kwame Mensah", saved.character.name)
+        assertEquals(1, saved.character.yearSnapshots.size)
+        assertEquals(emptyList<PendingScheduledEvent>(), saved.character.pendingEvents)
+        assertEquals(emptyList<String>(), saved.character.traits)
+    }
+
+    @Test
     fun yearSnapshotCap_keeps120MostRecentUniqueYearsAndPersistsRoundTrip() = runBlocking {
         val db = buildInMemoryV29Db()
         val repo = CharacterRepository(DirectDatabaseAccess(db))
@@ -324,7 +351,9 @@ class PersistenceHardeningTest {
             "doubleLife",
             "socialEcosystem",
             "finance",
-            "yearSnapshots"
+            "yearSnapshots",
+            "pendingEvents",
+            "traits"
         )
 
         val actualCharacterFields = Character::class.java.declaredFields
@@ -371,6 +400,8 @@ class PersistenceHardeningTest {
             "socialEcosystemJson",
             "financeJson",
             "yearSnapshotsJson",
+            "pendingEventsJson",
+            "traitsJson",
             "lastSavedAtMillis"
         ).forEach { col ->
             assertTrue("Missing CharacterEntity column '$col'", col in entityFields)
@@ -387,7 +418,9 @@ class PersistenceHardeningTest {
         val entity = db.characterDao().getCharacter(0)!!
         val partialCorrupt = entity.copy(
             financeJson = "{corrupted_finance",
-            yearSnapshotsJson = "{not_valid_list"
+            yearSnapshotsJson = "{not_valid_list",
+            pendingEventsJson = "{corrupted_pending",
+            traitsJson = "{corrupted_traits"
         )
 
         val loadedResult = CharacterSaveMapper.toSavedGame(partialCorrupt)
@@ -396,6 +429,8 @@ class PersistenceHardeningTest {
 
         assertEquals(PersonalFinanceState(), loadedChar.finance)
         assertEquals(emptyList<YearSnapshot>(), loadedChar.yearSnapshots)
+        assertEquals(emptyList<PendingScheduledEvent>(), loadedChar.pendingEvents)
+        assertEquals(emptyList<String>(), loadedChar.traits)
         assertEquals(populated.economicState, loadedChar.economicState)
         assertEquals(populated.doubleLife, loadedChar.doubleLife)
         assertEquals(populated.socialEcosystem, loadedChar.socialEcosystem)
@@ -982,6 +1017,32 @@ class PersistenceHardeningTest {
         helper.close()
     }
 
+    private fun createAndPopulateRealV30Database(dbFile: File) {
+        createAndPopulateRealV29Database(dbFile)
+        val upgradeCallback = object : SupportSQLiteOpenHelper.Callback(30) {
+            override fun onCreate(db: SupportSQLiteDatabase) = Unit
+            override fun onUpgrade(db: SupportSQLiteDatabase, oldVersion: Int, newVersion: Int) {
+                if (oldVersion < 30) {
+                    db.execSQL("ALTER TABLE character_save ADD COLUMN yearSnapshotsJson TEXT NOT NULL DEFAULT '[]'")
+                    db.execSQL(
+                        """
+                        UPDATE character_save SET yearSnapshotsJson = '[{"age":34,"netWorth":140000,"cash":92000,"health":85,"happiness":80,"smarts":82}]'
+                        WHERE slotId = 0
+                        """.trimIndent()
+                    )
+                }
+            }
+        }
+        val helper = FrameworkSQLiteOpenHelperFactory().create(
+            SupportSQLiteOpenHelper.Configuration.builder(context)
+                .name(dbFile.absolutePath)
+                .callback(upgradeCallback)
+                .build()
+        )
+        helper.writableDatabase.close()
+        helper.close()
+    }
+
     private fun buildInMemoryV29Db(): MaishaDatabase {
         val db = Room.inMemoryDatabaseBuilder(context, MaishaDatabase::class.java)
             .allowMainThreadQueries()
@@ -1476,7 +1537,17 @@ class PersistenceHardeningTest {
         yearSnapshots = listOf(
             YearSnapshot(age = 43, netWorth = 2_100_000, cash = 280_000, health = 86, happiness = 81, smarts = 90),
             YearSnapshot(age = 44, netWorth = 2_450_000, cash = 325_000, health = 84, happiness = 79, smarts = 91)
-        )
+        ),
+        pendingEvents = listOf(
+            PendingScheduledEvent(
+                eventId = "consequence_work_review",
+                triggerAge = 46,
+                sourceEventId = "wave4_workplace_missed_deadline",
+                probability = 0.85f,
+                hint = "Your supervisor remembers last quarter's review."
+            )
+        ),
+        traits = listOf("SMOOTH_TALKER", "QUICK_LEARNER")
     )
 
     private class DirectDatabaseAccess(private val db: MaishaDatabase) : GameDatabaseAccess {

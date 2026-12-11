@@ -2,6 +2,7 @@
 package com.maisha.game.data.model
 
 import androidx.compose.runtime.Immutable
+import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
 /**
@@ -17,7 +18,12 @@ data class LifeEvent(
     val choices: List<EventChoice>,
     val weight: Int = 1,
     val tags: List<String> = emptyList(),
-    val restrictedToCountry: String? = null
+    val restrictedToCountry: String? = null,
+    /** Optional NPC role binding (`parent`, `spouse`, `bestFriend`, `friend`, `sibling`, `boss`, `rival`, `child`). */
+    val target: String? = null,
+    /** Optional prerequisite event ID (in addition to `requires_event_<id>` tags). */
+    @SerialName("requires_event")
+    val requiresEvent: String? = null
 )
 
 @Serializable

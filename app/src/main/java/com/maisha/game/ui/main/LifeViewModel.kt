@@ -159,6 +159,7 @@ data class LifeUiState(
     val character: Character? = null,
     val pendingEvents: List<LifeEvent> = emptyList(),
     val currentEvent: LifeEvent? = null,
+    val triggeredEventIds: Set<String> = emptySet(),
     val isLoading: Boolean = true,
     val isAgingUp: Boolean = false,
     val selectedFamilyMember: Person? = null,
@@ -343,6 +344,7 @@ class LifeViewModel @Inject constructor(
                         it.copy(
                             character = character,
                             isLoading = false,
+                            triggeredEventIds = triggeredEventIds,
                             eligibleJobs = careerEngine.getEligibleJobs(character),
                             netWorth = financeEngine.calculateNetWorth(character),
                             navigateToLifeSummary = !character.alive,
@@ -639,9 +641,11 @@ class LifeViewModel @Inject constructor(
             }
             val updatedSeenTips = settingsRepository.getSeenTipsSnapshot()
             val statDeltas = buildStatDeltas(statsBefore, updatedCharacter.stats)
+            val updatedTriggeredIds = triggeredEventIds
             _uiState.update {
                 it.copy(
                     character = updatedCharacter,
+                    triggeredEventIds = updatedTriggeredIds,
                     seenTipIds = updatedSeenTips,
                     currentEvent = nextEvent,
                     pendingEvents = remaining,
@@ -5420,6 +5424,7 @@ class LifeViewModel @Inject constructor(
         _uiState.update {
             it.copy(
                 character = character,
+                triggeredEventIds = triggeredEventIds,
                 eligibleJobs = careerEngine.getEligibleJobs(character),
                 netWorth = financeEngine.calculateNetWorth(character),
                 navigateToLifeSummary = isDead,

@@ -21,5 +21,7 @@ data class CountryFlavor(
     /** Secondary-school year word: Form / Year / Grade / Class. */
     val secondaryGradeLabel: String = "Year",
     /** Soft guardian word for universal childhood events when localized. */
-    val guardianHonorific: String = "Mom"
+    val guardianHonorific: String = "Mom",
+    /** Representative major city used by `{city}` story event interpolation. */
+    val majorCity: String = "Capital City"
 )

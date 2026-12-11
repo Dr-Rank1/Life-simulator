@@ -38,6 +38,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -50,9 +51,16 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.maisha.game.R
+import com.maisha.game.data.CountryCatalog
+import com.maisha.game.data.FlavorInterpolator
 import com.maisha.game.data.model.Character
 import com.maisha.game.data.model.CreditRatingTier
 import com.maisha.game.domain.LifeArchetypeEngine
+import com.maisha.game.ui.kit.StatusPill
+import com.maisha.game.ui.theme.AppIcons
+import com.maisha.game.ui.theme.LightMaishaKitTokens
+import com.maisha.game.ui.theme.LocalKitTokens
+import com.maisha.game.ui.theme.Tone
 import com.maisha.game.ui.avatar.ExpressionResolver
 import com.maisha.game.ui.theme.BorderCardSlate
 import com.maisha.game.ui.theme.CoralNegative
@@ -381,7 +389,60 @@ fun CharacterDossierSheet(
                 }
             }
 
-            // Section 5: Consequence Flags
+            // Section 5: Loose Threads (spoiler-free delayed consequences pending future trigger)
+            if (character.pendingEvents.isNotEmpty()) {
+                val sortedThreads = remember(character.pendingEvents) {
+                    character.pendingEvents.sortedBy { it.triggerAge }
+                }
+                val flavor = remember(character.countryCode) {
+                    CountryCatalog.flavorFor(character.countryCode)
+                }
+                DossierSectionCard(
+                    title = stringResource(R.string.dossier_loose_threads_title),
+                    icon = AppIcons.Timeline,
+                    iconTint = GoldAccent
+                ) {
+                    Text(
+                        text = stringResource(R.string.dossier_loose_threads_subtitle),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = InkSecondary
+                    )
+                    sortedThreads.forEach { thread ->
+                        val rawHint = thread.hint?.takeIf { it.isNotBlank() }
+                        val resolvedHint = if (rawHint != null) {
+                            FlavorInterpolator.interpolate(rawHint, character, flavor = flavor)
+                        } else {
+                            stringResource(R.string.dossier_loose_thread_default_hint)
+                        }
+                        val yearsOut = (thread.triggerAge - character.age).coerceAtLeast(0)
+                        val horizonText = if (yearsOut <= 1) {
+                            stringResource(R.string.dossier_loose_thread_soon)
+                        } else {
+                            stringResource(R.string.dossier_loose_thread_years_fmt, yearsOut)
+                        }
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(10.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(
+                                text = resolvedHint,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = InkPrimary,
+                                modifier = Modifier.weight(1f)
+                            )
+                            CompositionLocalProvider(LocalKitTokens provides LightMaishaKitTokens) {
+                                StatusPill(
+                                    label = horizonText,
+                                    tone = Tone.WARM
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+
+            // Section 6: Consequence Flags
             if (character.education.consequenceFlags.isNotEmpty()) {
                 DossierSectionCard(
                     title = "Active Life Flags",

@@ -27,27 +27,27 @@ flowchart TD
 
 ---
 
-## 2. Event Pack Inventory (19 JSON Files, 613 Total Events)
+## 2. Event Pack Inventory (19 JSON Files, 664 Total Events)
 
-All narrative event packs reside in `app/src/main/assets/data/events/`:
+All narrative event packs reside in `app/src/main/assets/data/events/` (including 52 `_world` twins and 4 `scheduled_only` consequence events; see [`EVENT_COVERAGE.md`](EVENT_COVERAGE.md) for age/country/category breakdowns):
 
 | File | Scope / Theme | Event Count | Typical Age Range | Primary Gates & Tags |
 |---|---|:---:|:---:|---|
-| `starter_events.json` | Newborn, infant, and toddler moments | 28 | 0–5 | Baby milestones, parenting interactions |
+| `starter_events.json` | Newborn, infant, and toddler moments | 29 | 0–5 | Baby milestones, parenting interactions |
 | `education_events.json` | School life, exam preparations, homework dilemmas | 35 | 6–22 | `education`, `study_effort` |
 | `school_life_events.json` | Classmate secrets, study circles, cultural days, rockets, exam walks, relays | 24 | 6–18 | `education`, classmates roster interactions |
-| `career_events.json` | Workplace dilemmas, hackathons, whistleblower audits, exchange residencies, union pacts | 45 | 18–70 | `career`, `requires_job`, `work_effort` |
-| `wave4_workplace_events.json` | Advanced corporate politics, PIPs, boss interactions | 8 | 18–65 | `requires_job`, corporate tracks |
+| `career_events.json` | Workplace dilemmas, hackathons, whistleblower audits, exchange residencies, union pacts | 46 | 18–70 | `career`, `requires_job`, `work_effort` |
+| `wave4_workplace_events.json` | Advanced corporate politics, PIPs, boss interactions | 9 | 18–65 | `requires_job`, `target: "boss"`, corporate tracks |
 | `wave4_side_hustle_events.json`| Freelancing, streaming, craft businesses | 7 | 14–60 | Side hustle management |
-| `wave4_hobbies_events.json` | Creative pursuits, sports, gaming, outdoor activities | 7 | 8–80 | Leisure & hobbies |
-| `relationship_events.json` | Family pilgrimages, botanical picnics, ancestral proverbs, sibling ventures, golden banquets | 47 | 13–90 | `relationship`, `requires_spouse`, `requires_child`, `requires_parent` |
+| `wave4_hobbies_events.json` | Creative pursuits, sports, gaming, outdoor activities | 8 | 8–80 | Leisure, skill gates & consequences |
+| `relationship_events.json` | Family pilgrimages, botanical picnics, ancestral proverbs, sibling ventures, golden banquets | 48 | 13–90 | `relationship`, `target`, `requires_spouse`, `requires_child`, `requires_parent` |
 | `wave4_love_sex_events.json` | Intimate romance, relationship tests, proposals | 7 | 16–70 | `requires_spouse`, `requires_partner` |
-| `wave4_children_events.json` | Parenting dilemmas, child milestones, family drama | 8 | 18–80 | `requires_child` |
-| `finance_events.json` | Money windfalls, rotating credit payouts, green bonds, artisan credit, land syndicates, digital savings vaults | 51 | 18–85 | `finance`, wealth thresholds |
+| `wave4_children_events.json` | Parenting dilemmas, child milestones, family drama | 8 | 18–80 | `requires_child`, `target: "child"` |
+| `finance_events.json` | Money windfalls, rotating credit payouts, green bonds, artisan credit, land syndicates, digital savings vaults | 54 | 18–85 | `finance`, wealth thresholds |
 | `crime_events.json` | Street crime encounters, counterfeit transit passes, phishing alerts, pickpocket chases, wildlife trafficking | 22 | 14–70 | `crime`, law enforcement encounters |
 | `wave4_crime_events.json` | Underworld syndicates, heist planning, prison life | 7 | 16–70 | `crime`, `incarcerated` |
 | `midlife_events.json` | Midlife crises, career shifts, health warnings | 25 | 35–65 | Mature adulthood dilemmas |
-| `general_events.json` | Broad cross-cutting life moments (largest pool) | 146 | 6–90 | Universal human experiences |
+| `general_events.json` | Broad cross-cutting life moments (largest pool) | 189 | 6–90 | Universal + country/world twin experiences |
 | `holiday_events.json` | Country holiday celebrations, homecomings, midnight vigils, charity drives | 19 | 4–90 | `holiday`, holiday cooldowns |
 | `wave3_events.json` | Specialized medical, legal, and lifestyle dilemmas | 15 | 18–80 | Wave 3 system integrations |
 | `narrative_arcs_events.json` | Cohesive multi-year narrative story arcs and country-authentic life stage milestones | 67 | 5–95 | `one_time`, `requires_event_<id>`, `requires_flag_<flag>`, `education`, `requires_job`, `holiday` |
@@ -71,19 +71,29 @@ All narrative event packs reside in `app/src/main/assets/data/events/`:
 |---|---|:---:|:---:|---|
 | `id` | `String` | Yes | — | Globally unique identifier across all event files. |
 | `minAge` | `Int` | Yes | — | Minimum character age (inclusive) for eligibility. |
-| `maxAge` | `Int` | Yes | — | Maximum character age (inclusive) for eligibility. |
-| `text` | `String` | Yes | — | Narrative prompt shown to player. Supports flavor tokens. |
+| `maxAge` | `Int` | Yes | — | Maximum character age (inclusive) for eligibility (`>= minAge`). |
+| `text` | `String` | Yes | — | Narrative prompt shown to player (`<= 280` chars). Supports all 13 Schema 2.0 flavor tokens. |
 | `choices` | `EventChoice[]`| Yes | — | Array of at least one selectable choice. |
-| `weight` | `Int` | No | `1` | Relative weighting in `pickRandomEvent`. Higher = more frequent. |
-| `tags` | `String[]` | No | `[]` | Gating and classification tags (see Tags section). |
-| `restrictedToCountry` | `String` | No | `null` | ISO-3166-1 alpha-2 code (e.g. `"KE"`). Only triggers in that nation. |
+| `weight` | `Int` | No | `1` | Relative weighting in `pickRandomEvent`. Must be `>= 1` unless `scheduled_only`. |
+| `tags` | `String[]` | No | `[]` | Validated gating, safety comfort, and classification tags (see `EventTagRegistry`). |
+| `restrictedToCountry` | `String` | No | `null` | ISO-3166-1 alpha-2 code (e.g. `"KE"`). Requires an accompanying `<id>_world` twin. |
+| `target` | `String` | No | `null` | **Schema 2.0:** NPC role binding (`parent`, `spouse`, `bestFriend`, `friend`, `sibling`, `boss`, `rival`, `child`) powering `{npcName}`, portraits, and relationship deltas. |
+| `requires_event` | `String` | No | `null` | **Schema 2.0:** Optional prerequisite event ID (in addition to `requires_event_<id>` tags). |
 
 ### `EventChoice` Object
 | Field | Type | Default | Description |
-|---|---|:---:|---|
-| `label` | `String` | — | Text displayed on the choice button. |
-| `resultText` | `String` | — | Narrative recap prepended to the event journal log on selection. |
-| `statEffects` | `Map<String, Int>`| `{}` | Clamped deltas for: `health`, `happiness`, `smarts`, `looks`, `money`. |
+|---|---|---|---|
+| `label` | `String` | — | Choice button label (`<= 40` chars authored). |
+| `resultText` | `String` | — | Narrative recap prepended to event journal (or overridden by selected `EventOutcome`). |
+| `statEffects` | `Map<String, Int>`| `{}` | Clamped deltas for: `health`, `happiness`, `smarts`, `looks`, `money`, `karma`. |
+| `requires` | `String[]` | `[]` | **Schema 2.0:** Condition expressions (`skill:GUITAR>=3`, `trait:SMOOTH_TALKER`, `stat:smarts>=60`, `cash>=5000`, `flag:foo`, `asset:CAR`, `relation:spouse`, `age>=18`, `country:KE`, `!negated`). Locked choices remain visible with a formatted lock pill. |
+| `requires_event` | `String` | `null` | **Schema 2.0:** Per-choice prerequisite event ID gating unlock. |
+| `karmaEffect` | `Int` | `0` | **Schema 2.0:** Direct karma delta (`0..100` clamped). |
+| `skillXp` | `Map<String, Int>` | `{}` | **Schema 2.0:** Skill XP awards keyed by `SkillType` (`GUITAR`, `COOKING`, `MARTIAL_ARTS`, `PROGRAMMING`, `WRITING`). |
+| `outcomes` | `EventOutcome[]` | `[]` | **Schema 2.0:** Weighted outcomes with conditional weight modifiers (`"+10 if skill:PROGRAMMING>=2"`), rolled once per pick. |
+| `visibleOdds` | `Boolean` | `false` | **Schema 2.0:** Displays qualitative risk indicator (`Safe`, `Risky`, `Long shot`) computed from live character weights. |
+| `schedules` | `ScheduledEventSpec[]` | `[]` | **Schema 2.0:** Delayed consequences `{eventId, afterYears: [min, max], probability, hint}` persisted to `Character.pendingEvents`. |
+| `relationshipEffect` | `Int` | `0` | **Schema 2.0:** Relationship delta routed automatically to the NPC resolved by `event.target` (including `boss` / `bestFriend` / `rival`). |
 | `gpaEffect` | `Float` | `0.0` | Delta applied to student GPA (0.0 to 4.0 scale). |
 | `familyRelationshipEffect` | `Int` | `0` | Delta to parent relationship levels. |
 | `siblingRelationshipEffect` | `Int` | `0` | Delta to sibling relationship levels. |
@@ -112,6 +122,7 @@ Tags are evaluated by `EventRepository` against the active `Character` state:
 | Tag | Gate Evaluation Condition |
 |---|---|
 | `one_time` | Fires at most once per life. Tracked in `character.triggeredEventIds`. |
+| `scheduled_only` | **Schema 2.0:** Excluded from random annual draws; only fires when triggered from `Character.pendingEvents` via `choice.schedules`. |
 | `requires_event_<id>` | Prerequisite event gating. Only eligible if event `<id>` was triggered in this life (`id in triggeredEventIds`). Used to construct multi-year story arcs. |
 | `conflicts_with_event_<id>` | Mutually exclusive narrative branching. Ineligible if event `<id>` was triggered in this life. |
 | `requires_flag_<flag>` | Consequence flag gating. Character must possess consequence flag `<flag>` on `character.consequenceFlags`. |
@@ -148,9 +159,9 @@ Tags are evaluated by `EventRepository` against the active `Character` state:
 
 ---
 
-## 5. Country Flavor Placeholders
+## 5. Country Flavor & Schema 2.0 Placeholders
 
-Authors should avoid hardcoding nation-specific terms in universal events. Instead, use dynamic curly-brace tokens resolved at runtime by `FlavorInterpolator` via `CountryCatalog.flavorFor(countryCode)`:
+Authors should avoid hardcoding nation-specific terms in universal events. Instead, use dynamic curly-brace tokens resolved at runtime by `FlavorInterpolator` using `Character`, `TargetRoleResolver`, and `CountryCatalog.flavorFor(countryCode)`:
 
 | Placeholder | Token Source Field | Kenya (`KE`) | Nigeria (`NG`) | USA (`US`) | Philippines (`PH`) |
 |---|---|---|---|---|---|
@@ -161,6 +172,64 @@ Authors should avoid hardcoding nation-specific terms in universal events. Inste
 | `{greeting}` | `greetingPhrase` | Habari | Sannu | Hey | Kumusta |
 | `{holidayName}` | `HolidayFlavor.name` | Jamhuri Day | Independence Day | Thanksgiving | Independence Day |
 | `{holidayDescription}` | `HolidayFlavor.approxAgeRelevantDescription` | *(Resolved country holiday summary)* | *(Resolved country holiday summary)* | *(Resolved country holiday summary)* | *(Resolved country holiday summary)* |
+| `{city}` | `CountryFlavor.majorCity` | Nairobi | Lagos | New York | Manila |
+| `{currency}` | `Country.currency` | KES | NGN | USD | PHP |
+| `{name}` | `Character.name` | *(Player name)* | *(Player name)* | *(Player name)* | *(Player name)* |
+| `{npcName}` | `TargetRoleResolver` (`event.target`) | *(Bound NPC name)* | *(Bound NPC name)* | *(Bound NPC name)* | *(Bound NPC name)* |
+| `{partnerName}` | `Character.spouse()?.name` | *(Spouse name or partner fallback)* | *(Spouse name or partner fallback)* | *(Spouse name or partner fallback)* | *(Spouse name or partner fallback)* |
+| `{employer}` | `CareerState.companyName` | *(Current company or job title)* | *(Current company or job title)* | *(Current company or job title)* | *(Current company or job title)* |
+
+### Example Schema 2.0 Event (Conditions, Weighted Outcomes, Odds, Target & Delayed Consequence)
+```json
+{
+  "id": "boss_budget_pitch_example",
+  "minAge": 20,
+  "maxAge": 65,
+  "target": "boss",
+  "tags": ["career", "requires_job"],
+  "text": "{name} meets {npcName} at {employer} in {city} to pitch a {currency} budget shift.",
+  "choices": [
+    {
+      "label": "Pitch smooth talker deal",
+      "requires": ["trait:SMOOTH_TALKER", "cash>=5000"],
+      "relationshipEffect": 6,
+      "karmaEffect": 2,
+      "skillXp": { "WRITING": 5 },
+      "statEffects": { "money": 15000 },
+      "resultText": "{npcName} signs off immediately."
+    },
+    {
+      "label": "Audit system proposal",
+      "visibleOdds": true,
+      "outcomes": [
+        {
+          "id": "clean_approval",
+          "weight": 55,
+          "modifiers": ["+15 if skill:PROGRAMMING>=2", "+10 if stat:smarts>=60"],
+          "statEffects": { "money": 12000, "smarts": 3 },
+          "karmaEffect": 3,
+          "schedules": [
+            {
+              "eventId": "consequence_work_review",
+              "afterYears": [1, 2],
+              "probability": 0.9,
+              "hint": "{npcName} noted how you handled that review at {employer}."
+            }
+          ],
+          "resultText": "{npcName} praises your clear code audit in {city}."
+        },
+        {
+          "id": "needs_revision",
+          "weight": 45,
+          "statEffects": { "happiness": -3 },
+          "resultText": "{npcName} asks for another revision pass."
+        }
+      ],
+      "resultText": "You present the technical audit."
+    }
+  ]
+}
+```
 
 ### Example Universal Event
 ```json
@@ -192,11 +261,11 @@ Authors should avoid hardcoding nation-specific terms in universal events. Inste
 
 1. **Pick the Right Pack:** Place the event in the appropriate JSON file based on its theme across the 19 packs.
 2. **Globally Unique ID:** Ensure the `id` is unique across all 19 event packs.
-3. **Age Bounds:** Match `minAge` and `maxAge` to the intended life stage.
-4. **Appropriate Gating:** Add tags like `education` or `requires_job` to prevent nonsensical contexts (e.g. an unemployed infant getting a workplace event).
-5. **Universal Placeholders:** Use `{transportMode}`, `{secondaryExam}`, `{moneyApp}`, `{primaryExam}`, `{greeting}`, `{holidayName}`, `{holidayDescription}` instead of hardcoded terms.
-6. **Valid JSON Syntax:** No trailing commas or malformed quotes (Kotlinx Serialization requires strict JSON).
-7. **Verification Test:** Run `./gradlew :app:testDebugUnitTest --tests "com.maisha.game.data.GlobalContentCoverageTest" --tests "com.maisha.game.domain.ContentSafetyAuditTest"` to verify all 19 event packs parse cleanly, resolve placeholders for all 15 countries, carry required `content_*` comfort tags, and contain zero unsafe self-harm descriptions (see [`CONTENT_SAFETY.md`](CONTENT_SAFETY.md)).
+3. **Age & Length Bounds:** Keep `0 <= minAge <= maxAge <= 125`, event `text <= 280` chars, and every `choice.label <= 40` chars.
+4. **Appropriate Gating & World Twins:** Add tags like `education` or `requires_job` (or `target`) to prevent nonsensical contexts. Every `restrictedToCountry` event must have a `<id>_world` twin with `restrictedToCountry: null`.
+5. **Universal & Schema 2.0 Placeholders:** Use `{name}`, `{npcName}`, `{partnerName}`, `{employer}`, `{city}`, `{currency}`, `{transportMode}`, `{secondaryExam}`, `{moneyApp}`, `{primaryExam}`, `{greeting}`, `{holidayName}`, `{holidayDescription}` instead of hardcoded terms.
+6. **Valid Conditions, Effects & JSON:** Every choice must produce an effect or weighted outcome; condition strings (`requires`) and weighted modifiers (`outcome.modifiers`) must parse via `EventConditionEngine`; money effects stay within safe `EconomyScaler` bounds.
+7. **Linter & Safety Gates:** Run `.\gradlew.bat lintEvents` (runs `EventContentLintTest` + `ContentSafetyAuditTest`) and `GlobalContentCoverageTest` to verify all 19 event packs pass every Schema 2.0 check, resolve tokens for all 15 countries + `XX`, carry required `content_*` tags, and contain zero unsafe self-harm descriptions (see [`CONTENT_SAFETY.md`](CONTENT_SAFETY.md)).
 
 ---
 

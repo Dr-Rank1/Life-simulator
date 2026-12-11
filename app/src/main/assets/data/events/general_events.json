@@ -3839,7 +3839,7 @@
       "id": "vehicle_fender_bender",
       "minAge": 18,
       "maxAge": 70,
-      "text": "A minor fender bender at a junction. The other driver is already filming.",
+      "text": "Morning rush in {city}: traffic stalls and another bumper clips your ride at a crossing.",
       "weight": 4,
       "tags": [
         "general",
@@ -3855,7 +3855,11 @@
           },
           "conditionEffect": -12,
           "targetAssetType": "CAR",
-          "resultText": "Insurance will not cover everything. Your vehicle takes a hit."
+          "resultText": "Insurance will not cover everything. Your vehicle takes a hit.",
+          "requires": [
+            "asset:CAR"
+          ],
+          "karmaEffect": 3
         },
         {
           "label": "Drive off before they get your plate",
@@ -4202,6 +4206,1231 @@
             "smarts": 1
           },
           "resultText": "Applause feels hollow. Your colleague knows."
+        }
+      ]
+    },
+    {
+      "id": "teen_matatu_wash_world",
+      "minAge": 14,
+      "maxAge": 18,
+      "text": "A neighborhood {transportMode} driver offers pocket pay in {currency} to wash vehicles on Saturday.",
+      "weight": 4,
+      "tags": [
+        "general"
+      ],
+      "choices": [
+        {
+          "label": "Take the hustle",
+          "statEffects": {
+            "money": 800,
+            "happiness": 3,
+            "health": -2
+          },
+          "resultText": "Hard work, honest pay."
+        },
+        {
+          "label": "Focus on school instead",
+          "statEffects": {
+            "smarts": 2
+          },
+          "resultText": "You studied while others hustled."
+        }
+      ]
+    },
+    {
+      "id": "ng_nollywood_premiere_world",
+      "minAge": 16,
+      "maxAge": 40,
+      "text": "Friends invite you to a local film premiere night in {city}.",
+      "weight": 3,
+      "tags": [
+        "general",
+        "family"
+      ],
+      "choices": [
+        {
+          "label": "Dress up and go",
+          "statEffects": {
+            "money": -5000,
+            "happiness": 8,
+            "looks": 2
+          },
+          "resultText": "You spotted a famous actor on the red carpet."
+        },
+        {
+          "label": "Watch the stream at home",
+          "statEffects": {
+            "happiness": 3
+          },
+          "resultText": "Popcorn and group chat instead."
+        }
+      ]
+    },
+    {
+      "id": "za_braai_weekend_world",
+      "minAge": 18,
+      "maxAge": 55,
+      "text": "Your family plans a weekend backyard barbecue in {city}.",
+      "weight": 3,
+      "tags": [
+        "family"
+      ],
+      "choices": [
+        {
+          "label": "Help with the grill",
+          "statEffects": {
+            "happiness": 6
+          },
+          "familyRelationshipEffect": 5,
+          "resultText": "Stories and smoke filled the air."
+        },
+        {
+          "label": "Bring drinks only",
+          "statEffects": {
+            "money": -2000,
+            "happiness": 4
+          },
+          "resultText": "You still had a great time."
+        }
+      ]
+    },
+    {
+      "id": "in_festival_sweets_world",
+      "minAge": 8,
+      "maxAge": 25,
+      "text": "The neighbourhood celebrates a festival with sweets and music.",
+      "weight": 3,
+      "tags": [
+        "family"
+      ],
+      "choices": [
+        {
+          "label": "Join the dancing",
+          "statEffects": {
+            "happiness": 7
+          },
+          "familyRelationshipEffect": 4,
+          "resultText": "Your relatives cheered you on."
+        },
+        {
+          "label": "Stay home and study",
+          "statEffects": {
+            "smarts": 3,
+            "happiness": -2
+          },
+          "resultText": "You heard the drums from your window."
+        }
+      ]
+    },
+    {
+      "id": "us_student_loan_letter_world",
+      "minAge": 18,
+      "maxAge": 28,
+      "text": "A thick envelope arrives from your student loan servicer. The balance is larger than you expected.",
+      "weight": 4,
+      "tags": [
+        "finance",
+        "education"
+      ],
+      "choices": [
+        {
+          "label": "Set up auto-pay",
+          "statEffects": {
+            "money": -8000,
+            "smarts": 2
+          },
+          "resultText": "The payments hurt, but the interest stops climbing as fast."
+        },
+        {
+          "label": "Ignore it for now",
+          "statEffects": {
+            "happiness": -3,
+            "money": -2000
+          },
+          "resultText": "Late fees pile on. You regret waiting."
+        }
+      ]
+    },
+    {
+      "id": "us_prom_night_world",
+      "minAge": 16,
+      "maxAge": 18,
+      "text": "Prom is this weekend. Friends are renting a limo and debating corsages.",
+      "weight": 4,
+      "tags": [
+        "school",
+        "family"
+      ],
+      "choices": [
+        {
+          "label": "Go all out",
+          "statEffects": {
+            "money": -6000,
+            "happiness": 10,
+            "looks": 2
+          },
+          "resultText": "The photos are perfect. You dance until midnight."
+        },
+        {
+          "label": "Skip and hang out at home",
+          "statEffects": {
+            "happiness": 2,
+            "smarts": 1
+          },
+          "resultText": "Quiet night, no drama — and no dress code."
+        }
+      ]
+    },
+    {
+      "id": "us_car_culture_cruise_world",
+      "minAge": 17,
+      "maxAge": 35,
+      "text": "A Friday night cruise rolls through town — classic cars, neon lights, and loud stereos.",
+      "weight": 3,
+      "tags": [
+        "general"
+      ],
+      "choices": [
+        {
+          "label": "Join the cruise",
+          "statEffects": {
+            "money": -3000,
+            "happiness": 7
+          },
+          "resultText": "You wave at strangers and feel part of something big."
+        },
+        {
+          "label": "Watch from the sidewalk",
+          "statEffects": {
+            "happiness": 3
+          },
+          "resultText": "The engines roar past. You head home early."
+        }
+      ]
+    },
+    {
+      "id": "ca_hockey_night_world",
+      "minAge": 10,
+      "maxAge": 50,
+      "text": "A championship hockey game starts tonight. Friends text to watch together in {city}.",
+      "weight": 4,
+      "tags": [
+        "family",
+        "general"
+      ],
+      "choices": [
+        {
+          "label": "Host a watch party",
+          "statEffects": {
+            "money": -4000,
+            "happiness": 8
+          },
+          "familyRelationshipEffect": 4,
+          "resultText": "Cheers and groans fill the living room."
+        },
+        {
+          "label": "Catch the highlights later",
+          "statEffects": {
+            "happiness": 2
+          },
+          "resultText": "You scroll the recap and move on."
+        }
+      ]
+    },
+    {
+      "id": "ca_winter_storm_commute_world",
+      "minAge": 16,
+      "maxAge": 55,
+      "text": "A winter storm blankets the city. Transit is delayed and sidewalks are ice.",
+      "weight": 3,
+      "tags": [
+        "general"
+      ],
+      "choices": [
+        {
+          "label": "Bundle up and push through",
+          "statEffects": {
+            "health": -2,
+            "happiness": -1,
+            "smarts": 1
+          },
+          "resultText": "You arrive late, frozen, but proud."
+        },
+        {
+          "label": "Work from home if you can",
+          "statEffects": {
+            "happiness": 3,
+            "health": 1
+          },
+          "resultText": "Hot cocoa and a laptop. Smart call."
+        }
+      ]
+    },
+    {
+      "id": "ca_maple_festival_world",
+      "minAge": 8,
+      "maxAge": 40,
+      "text": "A harvest pancake festival opens near {city} with syrup stalls and music.",
+      "weight": 3,
+      "tags": [
+        "family"
+      ],
+      "choices": [
+        {
+          "label": "Go for the full stack",
+          "statEffects": {
+            "money": -2500,
+            "happiness": 7,
+            "health": -1
+          },
+          "resultText": "Sweet, sticky, unforgettable."
+        },
+        {
+          "label": "Skip the sugar rush",
+          "statEffects": {
+            "health": 1
+          },
+          "resultText": "You wave as others line up for pancakes."
+        }
+      ]
+    },
+    {
+      "id": "jp_juku_cram_school_world",
+      "minAge": 12,
+      "maxAge": 18,
+      "text": "Your parents enroll you in evening prep school ahead of {secondaryExam}. Classroom lights stay on late.",
+      "weight": 4,
+      "tags": [
+        "school",
+        "education"
+      ],
+      "choices": [
+        {
+          "label": "Study hard every night",
+          "statEffects": {
+            "smarts": 6,
+            "happiness": -3,
+            "health": -1
+          },
+          "resultText": "Your mock exam scores climb."
+        },
+        {
+          "label": "Do the minimum",
+          "statEffects": {
+            "smarts": 1,
+            "happiness": 2
+          },
+          "resultText": "You keep your evenings freer — for now."
+        }
+      ]
+    },
+    {
+      "id": "jp_golden_week_world",
+      "minAge": 18,
+      "maxAge": 50,
+      "text": "A long national break approaches. Trains pack out and hotel rates spike around {city}.",
+      "weight": 4,
+      "tags": [
+        "general",
+        "family"
+      ],
+      "choices": [
+        {
+          "label": "Travel despite the crowds",
+          "statEffects": {
+            "money": -15000,
+            "happiness": 9
+          },
+          "resultText": "Crowded, expensive, and somehow worth it."
+        },
+        {
+          "label": "Stay home and rest",
+          "statEffects": {
+            "happiness": 4,
+            "health": 2
+          },
+          "resultText": "Quiet streets near home feel like a secret holiday."
+        }
+      ]
+    },
+    {
+      "id": "jp_overtime_culture_world",
+      "minAge": 22,
+      "maxAge": 45,
+      "text": "Your team stays late again. Nobody wants to be the first to leave.",
+      "weight": 4,
+      "tags": [
+        "career"
+      ],
+      "choices": [
+        {
+          "label": "Stay until the boss leaves",
+          "statEffects": {
+            "money": 5000,
+            "happiness": -4,
+            "health": -2
+          },
+          "resultText": "You earn quiet respect — and a headache."
+        },
+        {
+          "label": "Leave on time politely",
+          "statEffects": {
+            "happiness": 3,
+            "health": 1
+          },
+          "resultText": "A few glances follow you out. You sleep better."
+        }
+      ]
+    },
+    {
+      "id": "br_carnival_block_world",
+      "minAge": 14,
+      "maxAge": 45,
+      "text": "A street parade winds past your neighborhood in {city} with drums and glitter.",
+      "weight": 4,
+      "tags": [
+        "general",
+        "family"
+      ],
+      "choices": [
+        {
+          "label": "Join the parade",
+          "statEffects": {
+            "money": -3000,
+            "happiness": 10,
+            "health": -1
+          },
+          "resultText": "You dance until your feet ache."
+        },
+        {
+          "label": "Watch from the balcony",
+          "statEffects": {
+            "happiness": 4
+          },
+          "resultText": "Music rises up. You film a few clips."
+        }
+      ]
+    },
+    {
+      "id": "br_street_food_night_world",
+      "minAge": 12,
+      "maxAge": 50,
+      "text": "Fresh street snacks sizzle on a corner grill as {city} commuters head home.",
+      "weight": 3,
+      "tags": [
+        "general"
+      ],
+      "choices": [
+        {
+          "label": "Order the full plate",
+          "statEffects": {
+            "money": -1500,
+            "happiness": 6,
+            "health": -1
+          },
+          "resultText": "Crispy, sweet, perfect."
+        },
+        {
+          "label": "Walk past hungry",
+          "statEffects": {
+            "health": 1
+          },
+          "resultText": "Your wallet thanks you. Your stomach does not."
+        }
+      ]
+    },
+    {
+      "id": "br_football_rivalry_world",
+      "minAge": 10,
+      "maxAge": 55,
+      "text": "Derby day in {city}. Half the city wears home colors; the other half wears the rival jersey.",
+      "weight": 4,
+      "tags": [
+        "family",
+        "general",
+        "content_substance_use"
+      ],
+      "choices": [
+        {
+          "label": "Go to the match",
+          "statEffects": {
+            "money": -5000,
+            "happiness": 9
+          },
+          "familyRelationshipEffect": 3,
+          "resultText": "The roar of the crowd stays with you for days."
+        },
+        {
+          "label": "Watch at a bar",
+          "statEffects": {
+            "money": -2000,
+            "happiness": 6
+          },
+          "resultText": "Cheers spill into the street."
+        }
+      ]
+    },
+    {
+      "id": "mx_dia_de_muertos_world",
+      "minAge": 8,
+      "maxAge": 60,
+      "text": "Candles, marigolds, and family remembrance tables fill homes across {city}.",
+      "weight": 4,
+      "tags": [
+        "family",
+        "content_death_self_harm"
+      ],
+      "choices": [
+        {
+          "label": "Help build the ofrenda",
+          "statEffects": {
+            "happiness": 7
+          },
+          "familyRelationshipEffect": 6,
+          "resultText": "Stories of grandparents fill the evening."
+        },
+        {
+          "label": "Visit the cemetery with family",
+          "statEffects": {
+            "happiness": 5,
+            "money": -1000
+          },
+          "familyRelationshipEffect": 5,
+          "resultText": "Candles flicker among the graves."
+        }
+      ]
+    },
+    {
+      "id": "mx_street_tacos_world",
+      "minAge": 10,
+      "maxAge": 50,
+      "text": "A late-night street food stand in {city} is packed and sizzling.",
+      "weight": 3,
+      "tags": [
+        "general"
+      ],
+      "choices": [
+        {
+          "label": "Order a full plate",
+          "statEffects": {
+            "money": -1200,
+            "happiness": 7,
+            "health": -1
+          },
+          "resultText": "Salsa, lime, perfection."
+        },
+        {
+          "label": "Just one bite",
+          "statEffects": {
+            "money": -400,
+            "happiness": 3
+          },
+          "resultText": "You leave wanting more."
+        }
+      ]
+    },
+    {
+      "id": "mx_lucha_libre_world",
+      "minAge": 12,
+      "maxAge": 45,
+      "text": "Friends invite you to a masked arena show in {city} full of drama and flying stunts.",
+      "weight": 3,
+      "tags": [
+        "general"
+      ],
+      "choices": [
+        {
+          "label": "Cheer from the front row",
+          "statEffects": {
+            "money": -3500,
+            "happiness": 9
+          },
+          "resultText": "You lose your voice cheering in the crowd."
+        },
+        {
+          "label": "Stay home",
+          "statEffects": {
+            "happiness": 1
+          },
+          "resultText": "You catch the highlights online later."
+        }
+      ]
+    },
+    {
+      "id": "gb_pub_quiz_world",
+      "minAge": 18,
+      "maxAge": 50,
+      "text": "A neighborhood tavern in {city} hosts trivia night. Top prize is a round of drinks.",
+      "weight": 4,
+      "tags": [
+        "general",
+        "content_substance_use"
+      ],
+      "choices": [
+        {
+          "label": "Join a team",
+          "statEffects": {
+            "money": -2000,
+            "happiness": 7,
+            "smarts": 2
+          },
+          "resultText": "You nail the music round. Nearly won."
+        },
+        {
+          "label": "Sit this one out",
+          "statEffects": {
+            "happiness": 1
+          },
+          "resultText": "You nurse a pint and listen in."
+        }
+      ]
+    },
+    {
+      "id": "gb_tube_delay_world",
+      "minAge": 16,
+      "maxAge": 55,
+      "text": "Your {transportMode} stalls in {city}. An operator apologizes politely for the delay — again.",
+      "weight": 3,
+      "tags": [
+        "general"
+      ],
+      "choices": [
+        {
+          "label": "Wait it out",
+          "statEffects": {
+            "happiness": -2
+          },
+          "resultText": "You arrive late, damp, and resigned."
+        },
+        {
+          "label": "Walk part of the way",
+          "statEffects": {
+            "health": 2,
+            "happiness": -1
+          },
+          "resultText": "Fresh air beats a packed carriage."
+        }
+      ]
+    },
+    {
+      "id": "gb_a_level_stress_world",
+      "minAge": 16,
+      "maxAge": 18,
+      "text": "{secondaryExam} exams loom. Revision flashcards cover every surface of your desk.",
+      "weight": 4,
+      "tags": [
+        "school",
+        "education"
+      ],
+      "choices": [
+        {
+          "label": "Lock in and revise",
+          "statEffects": {
+            "smarts": 6,
+            "happiness": -3
+          },
+          "resultText": "Flashcards until midnight."
+        },
+        {
+          "label": "Take a mental health day",
+          "statEffects": {
+            "happiness": 4,
+            "health": 2,
+            "smarts": -1
+          },
+          "resultText": "You come back clearer tomorrow."
+        }
+      ]
+    },
+    {
+      "id": "fr_bac_prep_world",
+      "minAge": 16,
+      "maxAge": 18,
+      "text": "{secondaryExam} approaches. Essay outlines and late-night revision pack your calendar.",
+      "weight": 4,
+      "tags": [
+        "school",
+        "education"
+      ],
+      "choices": [
+        {
+          "label": "Cram with classmates",
+          "statEffects": {
+            "smarts": 5,
+            "happiness": -2
+          },
+          "resultText": "Coffee and past papers until dawn."
+        },
+        {
+          "label": "Trust your notes",
+          "statEffects": {
+            "smarts": 2,
+            "happiness": 2
+          },
+          "resultText": "You sleep. Results will tell."
+        }
+      ]
+    },
+    {
+      "id": "fr_cafe_terrace_world",
+      "minAge": 18,
+      "maxAge": 50,
+      "text": "A sunny sidewalk cafe in {city} calls your name. People-watching beats hurrying inside.",
+      "weight": 3,
+      "tags": [
+        "general"
+      ],
+      "choices": [
+        {
+          "label": "Order a long coffee",
+          "statEffects": {
+            "money": -2000,
+            "happiness": 6
+          },
+          "resultText": "An hour disappears in the best way."
+        },
+        {
+          "label": "Keep walking",
+          "statEffects": {
+            "health": 1
+          },
+          "resultText": "You keep the {currency} in your pocket for later."
+        }
+      ]
+    },
+    {
+      "id": "fr_transit_strike_world",
+      "minAge": 18,
+      "maxAge": 55,
+      "text": "A transit strike freezes the city. Platforms are packed and tempers short.",
+      "weight": 3,
+      "tags": [
+        "general"
+      ],
+      "choices": [
+        {
+          "label": "Bike or walk",
+          "statEffects": {
+            "health": 3,
+            "happiness": -1
+          },
+          "resultText": "You arrive sweaty but on time."
+        },
+        {
+          "label": "Work remotely",
+          "statEffects": {
+            "happiness": 2
+          },
+          "resultText": "The city can wait."
+        }
+      ]
+    },
+    {
+      "id": "de_abitur_exams_world",
+      "minAge": 17,
+      "maxAge": 19,
+      "text": "{secondaryExam} exams are weeks away. Color-coded study sheets line your wall.",
+      "weight": 4,
+      "tags": [
+        "school",
+        "education"
+      ],
+      "choices": [
+        {
+          "label": "Study with a study group",
+          "statEffects": {
+            "smarts": 6,
+            "happiness": -2
+          },
+          "resultText": "Group notes save you on history."
+        },
+        {
+          "label": "Solo revision only",
+          "statEffects": {
+            "smarts": 3,
+            "happiness": 1
+          },
+          "resultText": "Quiet focus, fewer distractions."
+        }
+      ]
+    },
+    {
+      "id": "de_oktoberfest_visit_world",
+      "minAge": 18,
+      "maxAge": 45,
+      "text": "Autumn festival tents in {city} fill with brass bands, warm pretzels, and raised mugs.",
+      "weight": 3,
+      "tags": [
+        "general",
+        "content_substance_use"
+      ],
+      "choices": [
+        {
+          "label": "Join the festivities",
+          "statEffects": {
+            "money": -8000,
+            "happiness": 9,
+            "health": -2
+          },
+          "resultText": "You learn a drinking song by accident."
+        },
+        {
+          "label": "Skip the crowds",
+          "statEffects": {
+            "happiness": 2
+          },
+          "resultText": "You enjoy a quiet evening instead."
+        }
+      ]
+    },
+    {
+      "id": "de_autobahn_trip_world",
+      "minAge": 18,
+      "maxAge": 50,
+      "text": "An open stretch of expressway winds outside {city} with clear lanes ahead.",
+      "weight": 3,
+      "tags": [
+        "general"
+      ],
+      "choices": [
+        {
+          "label": "Drive carefully but fast",
+          "statEffects": {
+            "happiness": 6,
+            "health": -1
+          },
+          "resultText": "The landscape blurs. You feel alive."
+        },
+        {
+          "label": "Stick to the right lane",
+          "statEffects": {
+            "happiness": 2,
+            "health": 1
+          },
+          "resultText": "Steady and safe. Others fly past."
+        }
+      ]
+    },
+    {
+      "id": "ng_danfo_commute_world",
+      "minAge": 12,
+      "maxAge": 40,
+      "text": "Your {transportMode} conductor shouts stops down a busy avenue in {city}. Music thumps inside.",
+      "weight": 4,
+      "tags": [
+        "general"
+      ],
+      "choices": [
+        {
+          "label": "Squeeze in and ride",
+          "statEffects": {
+            "money": -500,
+            "happiness": 2
+          },
+          "resultText": "You arrive dusty but on time."
+        },
+        {
+          "label": "Wait for a less full one",
+          "statEffects": {
+            "happiness": 1
+          },
+          "resultText": "Patience pays. Slightly."
+        }
+      ]
+    },
+    {
+      "id": "ng_jollof_debate_world",
+      "minAge": 14,
+      "maxAge": 50,
+      "text": "A family dinner in {city} erupts into a lively debate over whose kitchen makes the best spiced rice.",
+      "weight": 3,
+      "tags": [
+        "family"
+      ],
+      "choices": [
+        {
+          "label": "Defend your side loudly",
+          "statEffects": {
+            "happiness": 6
+          },
+          "familyRelationshipEffect": 2,
+          "resultText": "Laughter wins. Nobody changes their mind."
+        },
+        {
+          "label": "Stay neutral and eat",
+          "statEffects": {
+            "happiness": 5,
+            "health": -1
+          },
+          "resultText": "The rice is excellent either way."
+        }
+      ]
+    },
+    {
+      "id": "za_minibus_taxi_world",
+      "minAge": 12,
+      "maxAge": 40,
+      "text": "You flag down a packed {transportMode} across {city} as the conductor calls destinations.",
+      "weight": 4,
+      "tags": [
+        "general"
+      ],
+      "choices": [
+        {
+          "label": "Ride along",
+          "statEffects": {
+            "money": -800,
+            "happiness": 2
+          },
+          "resultText": "You master the hand signals by the end."
+        },
+        {
+          "label": "Take a longer walk",
+          "statEffects": {
+            "health": 2
+          },
+          "resultText": "Slower, quieter, cheaper."
+        }
+      ]
+    },
+    {
+      "id": "za_heritage_day_world",
+      "minAge": 10,
+      "maxAge": 55,
+      "text": "Heritage celebration day — grill smoke and traditional dress fill the block in {city}.",
+      "weight": 3,
+      "tags": [
+        "family"
+      ],
+      "choices": [
+        {
+          "label": "Wear traditional attire",
+          "statEffects": {
+            "happiness": 7
+          },
+          "familyRelationshipEffect": 5,
+          "resultText": "Photos and pride all afternoon."
+        },
+        {
+          "label": "Focus on the food",
+          "statEffects": {
+            "money": -2000,
+            "happiness": 6
+          },
+          "resultText": "The grill does the talking."
+        }
+      ]
+    },
+    {
+      "id": "in_train_platform_world",
+      "minAge": 10,
+      "maxAge": 45,
+      "text": "The railway platform is a river of people. Your train is announced in three languages.",
+      "weight": 3,
+      "tags": [
+        "general"
+      ],
+      "choices": [
+        {
+          "label": "Push toward the door",
+          "statEffects": {
+            "happiness": -1,
+            "smarts": 1
+          },
+          "resultText": "You find a seat. Barely."
+        },
+        {
+          "label": "Wait for the next one",
+          "statEffects": {
+            "happiness": 1
+          },
+          "resultText": "Less chaos, more time."
+        }
+      ]
+    },
+    {
+      "id": "in_cricket_match_world",
+      "minAge": 10,
+      "maxAge": 50,
+      "text": "A championship stadium match grips {city}. Neighbors gather around every screen.",
+      "weight": 4,
+      "tags": [
+        "family",
+        "general"
+      ],
+      "choices": [
+        {
+          "label": "Watch with neighbours",
+          "statEffects": {
+            "happiness": 8
+          },
+          "familyRelationshipEffect": 3,
+          "resultText": "Every boundary is a celebration."
+        },
+        {
+          "label": "Study instead",
+          "statEffects": {
+            "smarts": 3,
+            "happiness": -2
+          },
+          "resultText": "You hear the cheers through the wall."
+        }
+      ]
+    },
+    {
+      "id": "eg_ramadan_iftar_world",
+      "minAge": 10,
+      "maxAge": 60,
+      "text": "Sunset hospitality fills {city} avenues as families lay out shared evening tables.",
+      "weight": 4,
+      "tags": [
+        "family"
+      ],
+      "choices": [
+        {
+          "label": "Share sunset meal with family",
+          "statEffects": {
+            "happiness": 8
+          },
+          "familyRelationshipEffect": 6,
+          "resultText": "Warm stews, sweet fruit, and laughter."
+        },
+        {
+          "label": "Volunteer at community table",
+          "statEffects": {
+            "happiness": 7,
+            "money": -1000
+          },
+          "resultText": "You serve neighbors and leave glowing."
+        }
+      ]
+    },
+    {
+      "id": "eg_nile_felucca_world",
+      "minAge": 12,
+      "maxAge": 50,
+      "text": "A harbor boatman offers a sunset sailboat ride along the waterfront near {city}.",
+      "weight": 3,
+      "tags": [
+        "general"
+      ],
+      "choices": [
+        {
+          "label": "Take the ride",
+          "statEffects": {
+            "money": -4000,
+            "happiness": 8
+          },
+          "resultText": "{city} glows gold along the evening water."
+        },
+        {
+          "label": "Watch from the corniche",
+          "statEffects": {
+            "happiness": 3
+          },
+          "resultText": "Free, and still beautiful."
+        }
+      ]
+    },
+    {
+      "id": "eg_thanaweya_stress_world",
+      "minAge": 16,
+      "maxAge": 18,
+      "text": "{secondaryExam} pressure mounts. Tutors and past papers fill every spare hour.",
+      "weight": 4,
+      "tags": [
+        "school",
+        "education"
+      ],
+      "choices": [
+        {
+          "label": "Double down on tutoring",
+          "statEffects": {
+            "money": -10000,
+            "smarts": 6,
+            "happiness": -3
+          },
+          "resultText": "Your scores improve. Sleep does not."
+        },
+        {
+          "label": "Balance study and rest",
+          "statEffects": {
+            "smarts": 3,
+            "happiness": 2,
+            "health": 1
+          },
+          "resultText": "Steady progress without burnout."
+        }
+      ]
+    },
+    {
+      "id": "ph_jeepney_ride_world",
+      "minAge": 10,
+      "maxAge": 40,
+      "text": "A painted {transportMode} slows in {city}. Fares pass hand to hand toward the driver.",
+      "weight": 4,
+      "tags": [
+        "general"
+      ],
+      "choices": [
+        {
+          "label": "Hop on",
+          "statEffects": {
+            "money": -300,
+            "happiness": 3
+          },
+          "resultText": "You master the coin pass."
+        },
+        {
+          "label": "Wait for a ride-hail",
+          "statEffects": {
+            "money": -1500,
+            "happiness": 2
+          },
+          "resultText": "Air-conditioning wins today."
+        }
+      ]
+    },
+    {
+      "id": "ph_barangay_fiesta_world",
+      "minAge": 8,
+      "maxAge": 50,
+      "text": "Your neighborhood street fiesta fills {city} with roast dishes, games, and karaoke.",
+      "weight": 4,
+      "tags": [
+        "family"
+      ],
+      "choices": [
+        {
+          "label": "Join the festivities",
+          "statEffects": {
+            "money": -2000,
+            "happiness": 9
+          },
+          "familyRelationshipEffect": 5,
+          "resultText": "You sing off-key and nobody minds."
+        },
+        {
+          "label": "Help in the kitchen",
+          "statEffects": {
+            "happiness": 6
+          },
+          "familyRelationshipEffect": 6,
+          "resultText": "Aunties put you to work — and feed you well."
+        }
+      ]
+    },
+    {
+      "id": "ph_ofw_video_call_world",
+      "minAge": 10,
+      "maxAge": 45,
+      "text": "A relative working abroad video-calls during a family meal.",
+      "weight": 3,
+      "tags": [
+        "family"
+      ],
+      "choices": [
+        {
+          "label": "Pass the phone around",
+          "statEffects": {
+            "happiness": 6
+          },
+          "familyRelationshipEffect": 7,
+          "resultText": "Everyone gets a turn. Tears and jokes mix."
+        },
+        {
+          "label": "Keep it short",
+          "statEffects": {
+            "happiness": 2
+          },
+          "familyRelationshipEffect": 2,
+          "resultText": "You wave and return to dinner."
+        }
+      ]
+    },
+    {
+      "id": "id_mudik_travel_world",
+      "minAge": 12,
+      "maxAge": 50,
+      "text": "Homecoming travel rush — stations around {city} jam as families head home together.",
+      "weight": 4,
+      "tags": [
+        "family"
+      ],
+      "choices": [
+        {
+          "label": "Make the journey home",
+          "statEffects": {
+            "money": -12000,
+            "happiness": 9
+          },
+          "familyRelationshipEffect": 8,
+          "resultText": "Crowded, long, and full of love."
+        },
+        {
+          "label": "Stay in the city",
+          "statEffects": {
+            "happiness": 2,
+            "money": 2000
+          },
+          "resultText": "Quiet streets. You miss home a little."
+        }
+      ]
+    },
+    {
+      "id": "id_warung_meal_world",
+      "minAge": 10,
+      "maxAge": 50,
+      "text": "A friendly corner street stall serves steaming fried rice for less than a cafe.",
+      "weight": 3,
+      "tags": [
+        "general"
+      ],
+      "choices": [
+        {
+          "label": "Eat there",
+          "statEffects": {
+            "money": -800,
+            "happiness": 6
+          },
+          "resultText": "Simple, spicy, perfect."
+        },
+        {
+          "label": "Cook at home",
+          "statEffects": {
+            "money": -300,
+            "happiness": 2
+          },
+          "resultText": "Not quite the same, but fine."
+        }
+      ]
+    },
+    {
+      "id": "id_batik_market_world",
+      "minAge": 14,
+      "maxAge": 45,
+      "text": "A craft textile market in {city} displays hand-dyed cloth patterns from distant towns.",
+      "weight": 3,
+      "tags": [
+        "general"
+      ],
+      "choices": [
+        {
+          "label": "Buy a piece",
+          "statEffects": {
+            "money": -5000,
+            "happiness": 7,
+            "looks": 1
+          },
+          "resultText": "You wear it proudly."
+        },
+        {
+          "label": "Browse only",
+          "statEffects": {
+            "happiness": 2,
+            "smarts": 1
+          },
+          "resultText": "You learn the motifs without spending."
         }
       ]
     }

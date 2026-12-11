@@ -20,7 +20,7 @@
           "resultText": "The conversation was awkward but honest. A path forward emerged."
         },
         {
-          "label": "Accept the plateau and focus on stability",
+          "label": "Accept plateau and focus on stability",
           "statEffects": {
             "happiness": 2
           },
@@ -79,7 +79,7 @@
       "id": "aging_parent_visit",
       "minAge": 26,
       "maxAge": 59,
-      "text": "You visit your aging parent and notice they're slower, frailer, and forgetting small things.",
+      "text": "You visit {npcName}, who greets you softly: \"{name}, it means everything that you came.\"",
       "weight": 6,
       "tags": [
         "relationship",
@@ -93,7 +93,12 @@
             "happiness": -2
           },
           "familyRelationshipEffect": 10,
-          "resultText": "The doctor had answers. You felt less helpless."
+          "resultText": "The doctor had answers. You felt less helpless.",
+          "requires": [
+            "cash>=5000"
+          ],
+          "relationshipEffect": 8,
+          "karmaEffect": 6
         },
         {
           "label": "Spend the day reminiscing",
@@ -101,7 +106,9 @@
             "happiness": 5
           },
           "familyRelationshipEffect": 8,
-          "resultText": "Old photos and stories. Time felt precious."
+          "resultText": "Old photos and stories. Time felt precious.",
+          "relationshipEffect": 6,
+          "karmaEffect": 3
         },
         {
           "label": "Cut the visit short — it's too hard",
@@ -109,9 +116,12 @@
             "happiness": -5
           },
           "familyRelationshipEffect": -6,
-          "resultText": "You drove away guilty. Avoidance doesn't slow the clock."
+          "resultText": "You drove away guilty. Avoidance doesn't slow the clock.",
+          "relationshipEffect": -8,
+          "karmaEffect": -3
         }
-      ]
+      ],
+      "target": "parent"
     },
     {
       "id": "health_scare_checkup",
@@ -334,7 +344,7 @@
           "resultText": "Pleasant hour, careful topics. Trust rebuilt slowly."
         },
         {
-          "label": "Decline — too much water under the bridge",
+          "label": "Decline — too much water under bridge",
           "statEffects": {
             "happiness": -3
           },

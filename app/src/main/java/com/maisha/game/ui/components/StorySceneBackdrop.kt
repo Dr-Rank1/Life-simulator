@@ -166,6 +166,7 @@ internal fun feedbackCueForChoiceOutcome(choice: EventChoice): FeedbackCue {
 }
 
 internal fun isGambleChoice(choice: EventChoice): Boolean {
+    if (choice.outcomes.isNotEmpty()) return true
     val lower = choice.label.lowercase()
     val explicitRefusal = "refuse to gamble" in lower || "avoid " in lower || "stay disciplined" in lower
     val keywordGamble = !explicitRefusal && (
@@ -190,7 +191,7 @@ internal fun resolveChoiceRiskLevel(choice: EventChoice): ActivityRiskLevel {
     val lower = choice.label.lowercase()
     val healthDelta = choice.statEffects["health"] ?: 0
     val happinessDelta = choice.statEffects["happiness"] ?: 0
-    val karmaDelta = choice.statEffects["karma"] ?: 0
+    val karmaDelta = (choice.statEffects["karma"] ?: 0) + choice.karmaEffect
     val moneyDelta = choice.statEffects["money"] ?: 0
 
     return when {
@@ -229,17 +230,20 @@ internal fun buildNonMoneyChoiceStatHints(choice: EventChoice): List<ChoiceStatH
         if (delta != 0) hints += ChoiceStatHint(type = type, delta = delta)
     }
 
+    var karmaTotal = choice.karmaEffect
     choice.statEffects.forEach { (key, delta) ->
         when (key.lowercase()) {
             "health" -> add(StatType.HEALTH, delta)
             "happiness" -> add(StatType.HAPPINESS, delta)
             "smarts" -> add(StatType.SMARTS, delta)
             "looks" -> add(StatType.LOOKS, delta)
-            "karma" -> add(StatType.KARMA, delta)
+            "karma" -> karmaTotal += delta
         }
     }
+    if (karmaTotal != 0) add(StatType.KARMA, karmaTotal)
 
     val relDelta = listOf(
+        choice.relationshipEffect,
         choice.familyRelationshipEffect,
         choice.spouseRelationshipEffect,
         choice.childRelationshipEffect,

@@ -261,7 +261,7 @@
         {
           "label": "Drop the idea",
           "statEffects": {
-            "happiness": 0
+            "happiness": -1
           },
           "resultText": "Maybe next year when cash flow is easier."
         }
@@ -288,7 +288,7 @@
         {
           "label": "Stay the course",
           "statEffects": {
-            "happiness": 0
+            "smarts": 1
           },
           "resultText": "Markets move in cycles. You kept your plan."
         }

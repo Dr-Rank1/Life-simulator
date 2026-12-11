@@ -21,6 +21,7 @@ import com.maisha.game.data.model.LifestyleOption
 import com.maisha.game.data.model.LifeEvent
 import com.maisha.game.data.model.Achievement
 import com.maisha.game.data.model.MilestoneKind
+import com.maisha.game.data.model.PendingScheduledEvent
 import com.maisha.game.data.model.Person
 import com.maisha.game.data.model.RelationType
 import com.maisha.game.data.model.RelationshipMilestone
@@ -206,8 +207,22 @@ class GameEngine @Inject constructor(
             updatedCharacter = crimeEngine.serveYear(updatedCharacter)
         }
 
+        val (characterWithScheduleTick, dueScheduledEvents) = consumeDuePendingEvents(
+            character = updatedCharacter,
+            triggeredEventIds = triggeredEventIds,
+            contentComfort = contentComfort
+        )
+        updatedCharacter = characterWithScheduleTick
+
         val (characterAfterEvents, result) = if (governanceTick.impeachmentEvent != null) {
             updatedCharacter to AgeUpResult.SingleEvent(governanceTick.impeachmentEvent)
+        } else if (dueScheduledEvents.isNotEmpty()) {
+            val extra = if (!incarceratedAtYearStart && dueScheduledEvents.size == 1 && Random.nextFloat() < 0.35f) {
+                rollEvents(updatedCharacter, triggeredEventIds + dueScheduledEvents.map { it.id }, contentComfort).take(1)
+            } else {
+                emptyList()
+            }
+            updatedCharacter to (dueScheduledEvents + extra).toAgeUpResult()
         } else if (incarceratedAtYearStart) {
             updatedCharacter to rollEvents(updatedCharacter, triggeredEventIds, contentComfort).toAgeUpResult()
         } else {
@@ -420,7 +435,28 @@ class GameEngine @Inject constructor(
      * relocation, assets, GPA, university enrollment, and flat stat effects.
      */
     fun applyChoice(character: Character, choice: EventChoice, event: LifeEvent): Character {
+        val effectiveChoice = if (choice.outcomes.isNotEmpty()) {
+            EventOutcomeResolver.materializeChoice(choice, character)
+        } else {
+            choice
+        }
+        return applyResolvedChoice(character, effectiveChoice, event)
+    }
+
+    private fun applyResolvedChoice(
+        character: Character,
+        choice: EventChoice,
+        event: LifeEvent
+    ): Character {
         var updatedCharacter = character
+
+        if (choice.relationshipEffect != 0) {
+            updatedCharacter = applyTargetRelationshipEffect(
+                updatedCharacter,
+                event,
+                choice.relationshipEffect
+            )
+        }
 
         if (EventRepository.STUDY_EFFORT_TAG in event.tags) {
             val effort = studyEffortFromChoice(choice)
@@ -736,9 +772,129 @@ class GameEngine @Inject constructor(
             }
         }
 
-        val updatedStats = updatedCharacter.stats.applyEffects(choice.statEffects)
-        val updatedLog = EventLogCap.prepend(updatedCharacter.eventLog, choice.resultText)
+        if (choice.skillXp.isNotEmpty()) {
+            updatedCharacter = skillEngine.grantSkillXpMap(updatedCharacter, choice.skillXp)
+        }
+
+        if (choice.schedules.isNotEmpty()) {
+            updatedCharacter = enqueueScheduledEvents(updatedCharacter, event.id, choice.schedules)
+        }
+
+        val combinedStatEffects = if (choice.karmaEffect == 0) {
+            choice.statEffects
+        } else {
+            choice.statEffects.toMutableMap().apply {
+                this["karma"] = (this["karma"] ?: 0) + choice.karmaEffect
+            }
+        }
+        val resolvedLogText = FlavorInterpolator.interpolate(choice.resultText, updatedCharacter, event)
+        val updatedStats = updatedCharacter.stats.applyEffects(combinedStatEffects)
+        val updatedLog = EventLogCap.prepend(updatedCharacter.eventLog, resolvedLogText)
         return updatedCharacter.copy(stats = updatedStats, eventLog = updatedLog)
+    }
+
+    private fun consumeDuePendingEvents(
+        character: Character,
+        triggeredEventIds: Set<String>,
+        contentComfort: ContentComfortSettings
+    ): Pair<Character, List<LifeEvent>> {
+        if (character.pendingEvents.isEmpty()) return character to emptyList()
+        val (dueSpecs, remaining) = character.pendingEvents.partition { it.triggerAge <= character.age }
+        if (dueSpecs.isEmpty()) return character to emptyList()
+
+        val triggered = dueSpecs.mapNotNull { spec ->
+            val p = spec.probability.coerceIn(0f, 1f)
+            if (p < 1f && Random.nextFloat() > p) {
+                null
+            } else {
+                eventRepository.resolveScheduledEvent(
+                    pending = spec,
+                    character = character,
+                    usedIds = triggeredEventIds,
+                    contentComfort = contentComfort
+                )
+            }
+        }
+        return character.copy(pendingEvents = remaining) to triggered
+    }
+
+    private fun enqueueScheduledEvents(
+        character: Character,
+        sourceEventId: String,
+        specs: List<com.maisha.game.data.model.ScheduledEventSpec>
+    ): Character {
+        if (specs.isEmpty()) return character
+        val nextList = character.pendingEvents.toMutableList()
+        for (spec in specs) {
+            val minDelay = spec.minYears
+            val maxDelay = spec.maxYears
+            val delay = if (minDelay >= maxDelay) {
+                minDelay
+            } else {
+                Random.nextInt(minDelay, maxDelay + 1)
+            }
+            val candidate = PendingScheduledEvent(
+                eventId = spec.eventId,
+                triggerAge = character.age + delay,
+                sourceEventId = sourceEventId,
+                probability = spec.probability.coerceIn(0f, 1f),
+                hint = spec.hint
+            )
+            nextList.removeAll { it.eventId == candidate.eventId && it.sourceEventId == candidate.sourceEventId }
+            nextList += candidate
+        }
+        return character.copy(pendingEvents = nextList)
+    }
+
+    private fun applyTargetRelationshipEffect(
+        character: Character,
+        event: LifeEvent,
+        delta: Int
+    ): Character {
+        if (delta == 0) return character
+        val resolved = TargetRoleResolver.resolveForEvent(character, event) ?: return character
+        resolved.person?.let { targetPerson ->
+            val index = character.family.indexOfFirst { it.id == targetPerson.id }
+            if (index >= 0) {
+                val updated = targetPerson.copy(
+                    relationshipLevel = clampRelationshipLevel(targetPerson.relationshipLevel + delta)
+                ).coerceRelationship()
+                return character.copy(family = character.family.replaceAt(index, updated))
+            }
+        }
+        if (resolved.canonicalRole == TargetRoleResolver.ROLE_BOSS) {
+            val updatedBossRel = clampRelationshipLevel(character.career.bossRelationship + delta)
+            val updatedRoster = character.career.workplaceRoster.map { member ->
+                if (member.isSupervisor) {
+                    member.copy(relationshipLevel = clampRelationshipLevel(member.relationshipLevel + delta))
+                } else {
+                    member
+                }
+            }
+            return character.copy(
+                career = character.career.copy(
+                    bossRelationship = updatedBossRel,
+                    workplaceRoster = updatedRoster
+                )
+            )
+        }
+        resolved.workplacePerson?.let { coworker ->
+            val updatedRoster = character.career.workplaceRoster.map { member ->
+                if (member.id == coworker.id) {
+                    member.copy(relationshipLevel = clampRelationshipLevel(member.relationshipLevel + delta))
+                } else {
+                    member
+                }
+            }
+            return character.copy(career = character.career.copy(workplaceRoster = updatedRoster))
+        }
+        if (resolved.canonicalRole == TargetRoleResolver.ROLE_RIVAL && character.socialEcosystem.activeFeuds.isNotEmpty()) {
+            val feuds = character.socialEcosystem.activeFeuds.mapIndexed { idx, feud ->
+                if (idx == 0) feud.copy(intensity = (feud.intensity - delta).coerceIn(0, 100)) else feud
+            }
+            return character.copy(socialEcosystem = character.socialEcosystem.copy(activeFeuds = feuds))
+        }
+        return character
     }
 
     /** Delegates to [CareerEngine]; rejects immediately if incarcerated. */

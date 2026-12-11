@@ -226,7 +226,7 @@
       "id": "school_life_club_showcase",
       "minAge": 12,
       "maxAge": 17,
-      "text": "Your school club has a showcase night. Parents, teachers, and half the student body will be watching.",
+      "text": "Club showcase night in {city}. Parents, teachers, and classmates pack the hall.",
       "weight": 4,
       "tags": [
         "education",
@@ -240,7 +240,10 @@
             "smarts": 2,
             "looks": 1
           },
-          "resultText": "You shine. A teacher suggests you keep going with this outside school."
+          "resultText": "You shine. A teacher suggests you keep going with this outside school.",
+          "skillXp": {
+            "WRITING": 4
+          }
         },
         {
           "label": "Help backstage and support the team",
@@ -248,7 +251,8 @@
             "happiness": 3,
             "karma": 2
           },
-          "resultText": "Nobody cheers your name, but the club runs smoothly because of you."
+          "resultText": "Nobody cheers your name, but the club runs smoothly because of you.",
+          "karmaEffect": 3
         },
         {
           "label": "Skip it and hang out elsewhere",
@@ -257,6 +261,21 @@
             "karma": -1
           },
           "resultText": "You miss the night. The group notices — and so does your club advisor."
+        },
+        {
+          "label": "Play original guitar showcase solo",
+          "requires": [
+            "skill:GUITAR>=3"
+          ],
+          "skillXp": {
+            "GUITAR": 8
+          },
+          "karmaEffect": 3,
+          "statEffects": {
+            "happiness": 8,
+            "looks": 3
+          },
+          "resultText": "Your practiced chords fill the hall cleanly, earning loud applause."
         }
       ]
     },
@@ -294,6 +313,23 @@
             "smarts": -2
           },
           "resultText": "Freedom feels good until the first question. Then it doesn't."
+        },
+        {
+          "label": "Lead peer crash seminar",
+          "requires": [
+            "stat:smarts>=60"
+          ],
+          "skillXp": {
+            "WRITING": 6,
+            "PROGRAMMING": 4
+          },
+          "karmaEffect": 4,
+          "statEffects": {
+            "smarts": 5,
+            "happiness": 4
+          },
+          "gpaEffect": 0.12,
+          "resultText": "Teaching key concepts locks them into memory for your whole study table."
         }
       ]
     },
@@ -382,7 +418,7 @@
       ],
       "choices": [
         {
-          "label": "Quiz your seatmate and share summary mnemonic charts",
+          "label": "Quiz seatmate using memory charts",
           "statEffects": {
             "smarts": 2,
             "karma": 3,
@@ -391,7 +427,7 @@
           "resultText": "Studying together calms everyone's nerves. Your seatmate aced the revision quiz thanks to your charts."
         },
         {
-          "label": "Reassure a visibly crying classmate and offer them your water bottle",
+          "label": "Comfort crying peer and share water",
           "statEffects": {
             "karma": 4,
             "happiness": 3
@@ -399,7 +435,7 @@
           "resultText": "They wipe their tears with a grateful sniffle. Kind gestures on tough exam mornings are never forgotten."
         },
         {
-          "label": "Put in earplugs and review your own notes in isolation",
+          "label": "Put earplugs in and study solo",
           "statEffects": {
             "smarts": 2
           },
@@ -418,7 +454,7 @@
       ],
       "choices": [
         {
-          "label": "Treat your close friend group to warm pastries and sodas",
+          "label": "Treat close friends to warm pastries",
           "statEffects": {
             "money": -1500,
             "happiness": 4,
@@ -427,7 +463,7 @@
           "resultText": "Laughter echoes around the snack bench as friends praise your generosity and celebrate your quiz score."
         },
         {
-          "label": "Save the cash to buy recommended {secondaryExam} study guides",
+          "label": "Save cash for {secondaryExam} guides",
           "statEffects": {
             "smarts": 3,
             "happiness": 1
@@ -435,7 +471,7 @@
           "resultText": "You bought annotated revision handbooks. Your preparation for the {secondaryExam} takes a major leap forward."
         },
         {
-          "label": "Donate the allowance to the school library computer fund",
+          "label": "Donate cash to school library computers",
           "statEffects": {
             "money": -1000,
             "karma": 5,
@@ -457,7 +493,7 @@
       ],
       "choices": [
         {
-          "label": "Greet them respectfully with a bright \"{greeting}!\" and buy fruit",
+          "label": "Say '{greeting}!' warmly and buy fruit",
           "statEffects": {
             "money": -200,
             "karma": 3,
@@ -466,7 +502,7 @@
           "resultText": "The vendor beams and slips an extra sweet orange into your school bag. Your morning starts on a golden note."
         },
         {
-          "label": "Help them sweep clean their fruit stall before the bell rings",
+          "label": "Help sweep their stall before school",
           "statEffects": {
             "karma": 4,
             "happiness": 2
@@ -474,7 +510,7 @@
           "resultText": "Their wrinkled eyes crinkle with warmth. Fellow students take notice of your courteous manners."
         },
         {
-          "label": "Nod politely and hurry onward to beat the morning roll call",
+          "label": "Nod politely and hurry to morning bell",
           "statEffects": {
             "happiness": 1
           },
@@ -493,7 +529,7 @@
       ],
       "choices": [
         {
-          "label": "Form a human chain with older students to help younger pupils cross safely",
+          "label": "Form safety line helping younger kids",
           "statEffects": {
             "karma": 5,
             "happiness": 4,
@@ -502,7 +538,7 @@
           "resultText": "Soaked to the knees, you safely guided every single younger child across the muddy torrent."
         },
         {
-          "label": "Share your umbrella with a stranded classmate holding paper textbooks",
+          "label": "Share umbrella with stranded peer",
           "statEffects": {
             "karma": 3,
             "happiness": 3
@@ -510,7 +546,7 @@
           "resultText": "You saved their homework notebooks from destruction. They become a steadfast lunchroom companion."
         },
         {
-          "label": "Wait sheltered under the store awning until the cloudburst passes",
+          "label": "Wait under store awning until storm ends",
           "statEffects": {
             "health": 1
           },
@@ -530,7 +566,7 @@
       ],
       "choices": [
         {
-          "label": "Organize an evening study circle to tutor struggling peers",
+          "label": "Run evening study group for peers",
           "statEffects": {
             "smarts": 3,
             "karma": 5,
@@ -539,7 +575,7 @@
           "resultText": "Classmates flock to your study circle. Teaching the material cements your own mastery for the real exam."
         },
         {
-          "label": "Celebrate with family over a special dinner",
+          "label": "Celebrate with a special family dinner",
           "statEffects": {
             "happiness": 5
           },
@@ -547,7 +583,7 @@
           "resultText": "Your guardians celebrate your stellar marks, cooking your favorite feast and praising your dedication."
         },
         {
-          "label": "Stay modest and quietly double down on weak subjects",
+          "label": "Stay modest and drill weak subjects",
           "statEffects": {
             "smarts": 3
           },
@@ -566,7 +602,7 @@
       ],
       "choices": [
         {
-          "label": "Quickly activate the emergency ventilation fan and switch off gas burners",
+          "label": "Flip vent fan on and shut gas valves",
           "statEffects": {
             "smarts": 3,
             "karma": 4,
@@ -575,7 +611,7 @@
           "resultText": "Your quick thinking clears the air before the fire alarms trip. The science teacher commends your safety instincts."
         },
         {
-          "label": "Calmly guide coughing lab partners toward the open courtyard",
+          "label": "Lead coughing lab mates out to air",
           "statEffects": {
             "karma": 3,
             "happiness": 2
@@ -583,7 +619,7 @@
           "resultText": "You ensured everyone exited safely. The fresh air revives your classmates immediately."
         },
         {
-          "label": "Laugh off the colorful purple mess with your lab partner",
+          "label": "Laugh off the purple mess together",
           "statEffects": {
             "happiness": 3,
             "smarts": -1
@@ -603,7 +639,7 @@
       ],
       "choices": [
         {
-          "label": "Deliver a razor-sharp evidence-based counter-argument",
+          "label": "Deliver sharp evidence-based rebuttal",
           "statEffects": {
             "smarts": 4,
             "looks": 2,
@@ -612,7 +648,7 @@
           "resultText": "The judges lean forward, captivated by your logical precision. Your school takes home the regional trophy!"
         },
         {
-          "label": "Appeal to the audience's emotional empathy with a stirring story",
+          "label": "Win empathy with a stirring true story",
           "statEffects": {
             "looks": 3,
             "karma": 3,
@@ -621,7 +657,7 @@
           "resultText": "The auditorium erupts into applause. Even the rival captain shakes your hand with sincere respect."
         },
         {
-          "label": "Stick strictly to prepared team speaking notes",
+          "label": "Stick closely to prepared team notes",
           "statEffects": {
             "smarts": 2,
             "happiness": 2
@@ -642,7 +678,7 @@
       ],
       "choices": [
         {
-          "label": "Write heartfelt personalized notes to teachers and friends",
+          "label": "Write heartfelt notes to peers and staff",
           "statEffects": {
             "karma": 4,
             "happiness": 5
@@ -650,7 +686,7 @@
           "resultText": "Your kind words bring smiles and tears. Yearbooks capture a bond that distance will never erase."
         },
         {
-          "label": "Organize a group commemorative photo beside the school crest",
+          "label": "Snap group photo beside school crest",
           "statEffects": {
             "looks": 2,
             "happiness": 4
@@ -658,7 +694,7 @@
           "resultText": "Dozens of smiling faces crowd into the frame. The snapshot becomes a cherished memento for years to come."
         },
         {
-          "label": "Exchange contact details and promise to meet after {secondaryExam} results",
+          "label": "Swap numbers for {secondaryExam} day",
           "statEffects": {
             "smarts": 1,
             "happiness": 3
@@ -679,7 +715,7 @@
       ],
       "choices": [
         {
-          "label": "Join the commuter study group and master difficult math formulas",
+          "label": "Join bus study group for math drills",
           "statEffects": {
             "smarts": 4,
             "happiness": 3
@@ -688,7 +724,7 @@
           "resultText": "Daily peer quizzing turns commute time into pure academic advantage, boosting your test readiness."
         },
         {
-          "label": "Organize flashcards and share revision notes via {moneyApp}",
+          "label": "Share flashcards via {moneyApp} link",
           "statEffects": {
             "smarts": 3,
             "karma": 3,
@@ -697,7 +733,7 @@
           "resultText": "Your organized study summaries become the most requested revision material in your homeroom."
         },
         {
-          "label": "Listen to music and recharge your mind before classes begin",
+          "label": "Listen to music and rest before class",
           "statEffects": {
             "happiness": 2
           },
@@ -718,7 +754,7 @@
       ],
       "choices": [
         {
-          "label": "Wear beautifully embroidered traditional family attire with pride",
+          "label": "Wear embroidered family heritage attire",
           "statEffects": {
             "looks": 3,
             "happiness": 6
@@ -727,7 +763,7 @@
           "resultText": "Your vibrant heritage fabrics and patterns win glowing praise from classmates and teachers alike."
         },
         {
-          "label": "Present a short traditional folk tale on stage for morning assembly",
+          "label": "Tell a traditional tale on stage",
           "statEffects": {
             "smarts": 2,
             "looks": 2,
@@ -736,7 +772,7 @@
           "resultText": "Your animated storytelling captivates the hall, earning loud applause and high marks."
         },
         {
-          "label": "Help photograph and document the vibrant classroom celebrations",
+          "label": "Photograph classroom cultural displays",
           "statEffects": {
             "smarts": 2,
             "karma": 3,
@@ -758,7 +794,7 @@
       ],
       "choices": [
         {
-          "label": "Engineer aerodynamic balsa fins and optimize the parachute deployment timer",
+          "label": "Refine fins and parachute drop timer",
           "statEffects": {
             "smarts": 4,
             "happiness": 5
@@ -766,7 +802,7 @@
           "resultText": "Your rocket arches gracefully two hundred meters into the sky, touching down gently on target."
         },
         {
-          "label": "Paint your team's rocket in striking neon flames",
+          "label": "Paint team rocket in bright neon",
           "statEffects": {
             "looks": 2,
             "happiness": 3
@@ -774,7 +810,7 @@
           "resultText": "It was undoubtedly the most stylish projectile on the field, drawing cheers from the entire class."
         },
         {
-          "label": "Serve as launch safety warden and range tracker",
+          "label": "Act as launch safety range warden",
           "statEffects": {
             "karma": 3,
             "smarts": 2,
@@ -795,7 +831,7 @@
       ],
       "choices": [
         {
-          "label": "Run the snack cooperative discreetly between classes",
+          "label": "Run snack co-op quietly between classes",
           "statEffects": {
             "money": 2000,
             "smarts": 3,
@@ -804,7 +840,7 @@
           "resultText": "Your fresh, fair-priced snacks make you the most popular entrepreneur in your year."
         },
         {
-          "label": "Donate surplus fruit and buns to hungry younger students",
+          "label": "Share spare fruit with younger kids",
           "statEffects": {
             "karma": 6,
             "happiness": 5
@@ -812,7 +848,7 @@
           "resultText": "Your quiet generosity warms hearts and keeps younger classmates energized through long afternoons."
         },
         {
-          "label": "Liquidate remaining stock at cost and shut down before prefects investigate",
+          "label": "Sell off stock before prefects check",
           "statEffects": {
             "smarts": 2,
             "happiness": 1
@@ -833,7 +869,7 @@
       ],
       "choices": [
         {
-          "label": "Take deep breaths of cool morning air and visualize calm success",
+          "label": "Breathe cool air and visualize calm",
           "statEffects": {
             "health": 3,
             "smarts": 2,
@@ -842,7 +878,7 @@
           "resultText": "Exam anxiety melts away into quiet confidence. You enter the examination hall completely focused."
         },
         {
-          "label": "Thank your teacher with a heartfelt handwritten thank-you note",
+          "label": "Give teacher a heartfelt thank-you note",
           "statEffects": {
             "karma": 5,
             "happiness": 4
@@ -850,7 +886,7 @@
           "resultText": "Your teacher touches their heart with tears in their eyes, wishing you grand blessings on the {primaryExam}."
         },
         {
-          "label": "Share motivational jokes with anxious classmates to lighten the mood",
+          "label": "Crack light jokes to ease classmates",
           "statEffects": {
             "karma": 4,
             "happiness": 5
@@ -871,7 +907,7 @@
       ],
       "choices": [
         {
-          "label": "Receive the baton cleanly and sprint like lightning down the final straight",
+          "label": "Take baton and sprint down final stretch",
           "statEffects": {
             "health": 5,
             "looks": 2,
@@ -880,7 +916,7 @@
           "resultText": "You lunge across the finish line first by half a shoe length! Your team hoists you onto their shoulders."
         },
         {
-          "label": "Cheer tirelessly for all your school's field athletes from the stands",
+          "label": "Cheer every school athlete from stands",
           "statEffects": {
             "karma": 4,
             "happiness": 4
@@ -888,7 +924,7 @@
           "resultText": "Your booming school spirit lifts teammates to personal bests in javelin and long jump."
         },
         {
-          "label": "Congratulate your fierce rivals warmly after the race",
+          "label": "Congratulate rivals warmly after race",
           "statEffects": {
             "karma": 5,
             "smarts": 1,

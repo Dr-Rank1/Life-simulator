@@ -84,7 +84,11 @@ data class Character(
     val socialEcosystem: SocialEcosystemState = SocialEcosystemState(),
     val finance: PersonalFinanceState = PersonalFinanceState(),
     /** Annual end-of-year checkpoints recorded once per age-up (capped at 120 entries). */
-    val yearSnapshots: List<YearSnapshot> = emptyList()
+    val yearSnapshots: List<YearSnapshot> = emptyList(),
+    /** Delayed consequences scheduled by Schema 2.0 choices (`choice.schedules`). */
+    val pendingEvents: List<PendingScheduledEvent> = emptyList(),
+    /** Personality / life traits active on this character (used by `trait:` conditions & TraitEngine). */
+    val traits: List<String> = emptyList()
 ) {
     /** Passports held; falls back to birth country for pre-immigration saves. */
     fun passportsHeld(): List<String> =
@@ -98,4 +102,20 @@ data class Character(
     fun hasConsequenceFlag(flag: String): Boolean = education.hasConsequenceFlag(flag)
     fun addConsequenceFlag(flag: String): Character = copy(education = education.addConsequenceFlag(flag))
     fun removeConsequenceFlag(flag: String): Character = copy(education = education.removeConsequenceFlag(flag))
+
+    fun hasTrait(traitId: String): Boolean {
+        val target = traitId.trim()
+        return traits.any { it.equals(target, ignoreCase = true) }
+    }
+
+    fun addTrait(traitId: String): Character {
+        val normalized = traitId.trim().uppercase()
+        if (normalized.isEmpty() || hasTrait(normalized)) return this
+        return copy(traits = traits + normalized)
+    }
+
+    fun removeTrait(traitId: String): Character {
+        val normalized = traitId.trim()
+        return copy(traits = traits.filterNot { it.equals(normalized, ignoreCase = true) })
+    }
 }

@@ -205,13 +205,13 @@ object TestFixtures {
         avatarConfig = avatarConfig
     )
 
-    fun gameEngine(): GameEngine {
+    fun gameEngine(eventRepository: EventRepository? = null): GameEngine {
         val financeEngine = FinanceEngine()
         val healthEngine = HealthEngine()
         val relocationEngine = RelocationEngine()
-        val eventRepository = EventRepository.forTesting(financeEngine)
+        val resolvedRepo = eventRepository ?: EventRepository.forTesting(financeEngine)
         return GameEngine(
-            eventRepository = eventRepository,
+            eventRepository = resolvedRepo,
             educationEngine = EducationEngine(relocationEngine),
             careerEngine = CareerEngine(healthEngine, relocationEngine),
             financeEngine = financeEngine,

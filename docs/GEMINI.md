@@ -73,13 +73,13 @@ Players create a custom character and guide them year-by-year from birth to deat
 | **UI Framework** | Jetpack Compose + Material 3 | Daylight light-theme redesign via MaterialKolor (`RoyalIndigo #2563EB` seed), warm-sunrise Light/Dark `Tone` tokens + reusable `ui/kit/` ([`UI_KIT.md`](UI_KIT.md)), Fredoka typography (`tnum`), `material-icons-core` + compact vector subset, `PerformanceTier`-gated Haze glass/solid fallback, and cached Canvas portraits (`AvatarBitmapCache`). See [`PERF.md`](PERF.md). |
 | **Architecture** | MVVM + Clean Architecture | Strict separation between pure domain rules and Android UI. |
 | **Dependency Injection** | Dagger Hilt `2.52` | `@HiltAndroidApp`, `@HiltViewModel`, modular DI structure. |
-| **Persistence** | Room v30 (`exportSchema = true`) + DataStore | Room for 3 character save slots (`character_save` incl. `yearSnapshotsJson`), rolling age-up backups (`character_save_backup`), debounced/`onStop` transactional autosave (`SlotAutosaveCoordinator`), SAF `.maisha` export/import (`MaishaSaveCodec`), offline flavor cache; DataStore for preferences & meta bonuses. See [`PERSISTENCE_AUDIT.md`](PERSISTENCE_AUDIT.md). |
-| **Serialization** | Kotlinx Serialization `1.7.3` | JSON parser for 19 narrative event packs (613 events) and deep state serialization. |
+| **Persistence** | Room v31 (`exportSchema = true`) + DataStore | Room for 3 character save slots (`character_save` incl. `yearSnapshotsJson`, `pendingEventsJson`, `traitsJson`), rolling age-up backups (`character_save_backup`), debounced/`onStop` transactional autosave (`SlotAutosaveCoordinator`), SAF `.maisha` export/import (`MaishaSaveCodec`), offline flavor cache; DataStore for preferences & meta bonuses. See [`PERSISTENCE_AUDIT.md`](PERSISTENCE_AUDIT.md). |
+| **Serialization** | Kotlinx Serialization `1.7.3` | JSON parser for 19 narrative event packs (664 events incl. `_world` twins & Schema 2.0 conditional/weighted/scheduled consequences) and deep state serialization. See [`EVENTS_SYSTEM.md`](EVENTS_SYSTEM.md) & [`EVENT_COVERAGE.md`](EVENT_COVERAGE.md). |
 | **Concurrency** | Kotlin Coroutines & Flow | Asynchronous event processing and reactive `StateFlow` state streams. |
 | **Background Tasks** | AndroidX WorkManager `2.10.0` | Contextual daily notifications, retention nudges, and flavor cache sync. |
 | **Cloud & Social** | Google Play Games Services v2 | Cloud save snapshots (`SnapshotsClient`) and global leaderboards. |
 | **Monetization** | Unity Ads `4.21.0` & Play Billing `8.0.0` | Interstitials every 5 age-ups, banners on summary, rewarded Second Wind revive, country-scaled cash vouchers, and permanent unlocks (`unlock_ad_free`, `unlock_creator_pass`). |
-| **Unit Testing** | JUnit 4, Robolectric `4.14.1` | 117 XML suites / 704 tests covering domain engines, content coverage, benchmarks, soak, UI stage gating, and Low-tier screenshots (`app/src/test/`). LeakCanary `2.14` enabled in `debugImplementation` only. |
+| **Unit Testing** | JUnit 4, Robolectric `4.14.1` | 133 XML suites / 796 tests covering domain engines, Schema 2.0 event linting, content coverage, benchmarks, soak, UI stage gating, and Low-tier screenshots (`app/src/test/`). LeakCanary `2.14` enabled in `debugImplementation` only. |
 
 ---
 

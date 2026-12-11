@@ -351,6 +351,8 @@ class CharacterRepository(
             socialEcosystemJson = json.encodeToString(socialEcosystem),
             financeJson = json.encodeToString(finance),
             yearSnapshotsJson = json.encodeToString(YearSnapshotCap.trim(yearSnapshots)),
+            pendingEventsJson = json.encodeToString(pendingEvents),
+            traitsJson = json.encodeToString(traits),
             lastSavedAtMillis = savedAtMillis
         )
     }

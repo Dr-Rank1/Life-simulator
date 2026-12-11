@@ -68,6 +68,49 @@ class SkillEngine @Inject constructor() {
         return SkillResult.Success(updated, skillType, actualGain, tierUp = tierUp.second)
     }
 
+    /**
+     * Grants [xp] directly to [skillType] (used by Schema 2.0 `choice.skillXp` event rewards) and
+     * checks tier-crossing rewards without charging cash or practice energy.
+     */
+    fun grantXp(
+        character: Character,
+        skillType: SkillType,
+        xp: Int,
+        logMessage: String? = null
+    ): SkillResult {
+        if (xp == 0) return SkillResult.Success(character, skillType, 0)
+        val current = skillLevel(character, skillType)
+        val newLevel = (current + xp).coerceIn(0, MAX_SKILL_LEVEL)
+        val actualDelta = newLevel - current
+        var updated = withSkillLevel(character, skillType, newLevel)
+        if (!logMessage.isNullOrBlank()) {
+            updated = updated.copy(eventLog = EventLogCap.prepend(updated.eventLog, logMessage))
+        }
+        val tierUp = if (actualDelta > 0) {
+            applyTierCrossing(updated, skillType, current, newLevel)
+        } else {
+            updated to null
+        }
+        return SkillResult.Success(tierUp.first, skillType, actualDelta, tierUp = tierUp.second)
+    }
+
+    /** Applies all `[skillTypeName -> xp]` entries from a Schema 2.0 event choice/outcome. */
+    fun grantSkillXpMap(character: Character, skillXp: Map<String, Int>): Character {
+        if (skillXp.isEmpty()) return character
+        var current = character
+        for ((rawKey, xp) in skillXp) {
+            if (xp == 0) continue
+            val skillType = SkillType.entries.firstOrNull {
+                it.name.equals(rawKey.trim(), ignoreCase = true)
+            } ?: continue
+            val res = grantXp(current, skillType, xp)
+            if (res is SkillResult.Success) {
+                current = res.character
+            }
+        }
+        return current
+    }
+
     fun takeMasterclass(character: Character, skillType: SkillType): SkillResult {
         if (!canPractice(character)) {
             return SkillResult.Failed(SkillFailure.INELIGIBLE)

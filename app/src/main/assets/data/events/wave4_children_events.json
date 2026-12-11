@@ -162,7 +162,7 @@
       "id": "wave4_child_teen_rebellion",
       "minAge": 18,
       "maxAge": 60,
-      "text": "Your teenager pushes back. They want freedom now, but freedom without boundaries turns into mistakes fast.",
+      "text": "Your teen {npcName} tests curfew rules again, arguing you still treat them like a child.",
       "weight": 4,
       "tags": [
         "requires_child_teen",
@@ -177,7 +177,9 @@
             "karma": 1
           },
           "childRelationshipEffect": 12,
-          "resultText": "You keep the peace and earn respect. They test you less next time."
+          "resultText": "You keep the peace and earn respect. They test you less next time.",
+          "relationshipEffect": 6,
+          "karmaEffect": 3
         },
         {
           "label": "Punish harshly to prove you are serious",
@@ -187,7 +189,8 @@
             "karma": -3
           },
           "childRelationshipEffect": -14,
-          "resultText": "They resent you. If something goes wrong later, they will hide it."
+          "resultText": "They resent you. If something goes wrong later, they will hide it.",
+          "relationshipEffect": -7
         },
         {
           "label": "Ignore it and hope they grow out of it",
@@ -196,9 +199,11 @@
             "health": -1
           },
           "childRelationshipEffect": -8,
-          "resultText": "The rebellion fades in the short term, but trust weakens in the long run."
+          "resultText": "The rebellion fades in the short term, but trust weakens in the long run.",
+          "relationshipEffect": -4
         }
-      ]
+      ],
+      "target": "child"
     },
     {
       "id": "wave4_child_sick_night",
@@ -299,7 +304,7 @@
       "text": "You find your teenager still on their phone at 2 a.m. Grades have been slipping in small, deniable ways.",
       "choices": [
         {
-          "label": "Set a charging station outside the bedroom",
+          "label": "Put a phone charger outside bedroom",
           "statEffects": {
             "happiness": 1,
             "smarts": 1,

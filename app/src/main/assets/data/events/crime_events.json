@@ -505,7 +505,7 @@
       ],
       "choices": [
         {
-          "label": "Check your own {moneyApp} balance and call them out on the spot",
+          "label": "Check {moneyApp} and call out the scam",
           "statEffects": {
             "smarts": 3,
             "happiness": 3,
@@ -514,7 +514,7 @@
           "resultText": "You refused to release the device until your account reflected the transfer. Caught red-handed, the fraudster sprinted away."
         },
         {
-          "label": "Insist on waiting for the official SMS notification before releasing the device",
+          "label": "Wait for the official confirmation text",
           "statEffects": {
             "smarts": 2,
             "happiness": 2
@@ -522,7 +522,7 @@
           "resultText": "Your patient firmness protected your belongings. The buyer made up a lame excuse and vanished."
         },
         {
-          "label": "Raise an alarm and report the scammer to market security",
+          "label": "Sound alarm and alert market security",
           "statEffects": {
             "karma": 5,
             "happiness": 2
@@ -543,7 +543,7 @@
       ],
       "choices": [
         {
-          "label": "Grab the thief's wrist firmly and demand they let go",
+          "label": "Grab the thief's wrist and hold firm",
           "statEffects": {
             "smarts": 2,
             "happiness": 3,
@@ -552,7 +552,7 @@
           "resultText": "You clamped your hand down with fierce resolve. Shocked, the pickpocket dropped your phone and sheepishly backed away."
         },
         {
-          "label": "Loudly alert fellow passengers to corner the culprit",
+          "label": "Alert passengers to corner the thief",
           "statEffects": {
             "karma": 4,
             "happiness": 3
@@ -560,7 +560,7 @@
           "resultText": "Commuters surrounded the thief and held them until the next transit security checkpoint."
         },
         {
-          "label": "Step backward into the aisle and secure your belongings safely",
+          "label": "Step back and secure your belongings",
           "statEffects": {
             "smarts": 1,
             "happiness": 1
@@ -582,7 +582,7 @@
       ],
       "choices": [
         {
-          "label": "Volunteer for weekend patrol shifts with neighbours",
+          "label": "Volunteer for weekend patrol shifts",
           "statEffects": {
             "karma": 6,
             "health": 1,
@@ -591,7 +591,7 @@
           "resultText": "Walking the lanes with heavy flashlights and whistles deters prowlers, restoring safety and solidarity to the street."
         },
         {
-          "label": "Contribute towards community street lighting and security cameras via {moneyApp}",
+          "label": "Fund street lights via {moneyApp}",
           "statEffects": {
             "money": -1500,
             "karma": 4,
@@ -600,7 +600,7 @@
           "resultText": "Bright solar floodlights illuminate dark alleys, making the entire neighborhood hostile to burglars."
         },
         {
-          "label": "Keep your porch lights on and doors deadbolted",
+          "label": "Keep porch lights on and doors locked",
           "statEffects": {
             "happiness": 1
           },
@@ -621,7 +621,7 @@
       ],
       "choices": [
         {
-          "label": "Discreetly deliver the card to the journalist's lockbox",
+          "label": "Drop the card in the reporter's lockbox",
           "statEffects": {
             "karma": 8,
             "smarts": 3,
@@ -630,7 +630,7 @@
           "resultText": "The investigative exposé hits front pages the next morning. Corrupt contracts are frozen and civic leaders praise the anonymous drop."
         },
         {
-          "label": "Hand the memory card over to independent anti-corruption authorities",
+          "label": "Turn the card over to investigators",
           "statEffects": {
             "karma": 6,
             "smarts": 2,
@@ -639,7 +639,7 @@
           "resultText": "State investigators launch official audits, citing the evidence as critical to prosecuting corrupt officials."
         },
         {
-          "label": "Refuse to get entangled in dangerous political feuds",
+          "label": "Walk away from political feuds",
           "statEffects": {
             "happiness": 1
           },
@@ -659,7 +659,7 @@
       ],
       "choices": [
         {
-          "label": "Refuse and report the fraudster to station security officers",
+          "label": "Report fraudster to station security",
           "statEffects": {
             "karma": 5,
             "happiness": 2
@@ -667,7 +667,7 @@
           "resultText": "Transit police apprehend the scammer on the spot, confiscating dozens of fake magnetic cards."
         },
         {
-          "label": "Buy a counterfeit card to save commuting costs",
+          "label": "Buy the fake pass to save cash",
           "statEffects": {
             "money": -1000,
             "karma": -6
@@ -676,7 +676,7 @@
           "resultText": "The card buzzer flashed red at the turnstile. You had to run to avoid security officers."
         },
         {
-          "label": "Ignore the whisper completely and walk briskly to your platform",
+          "label": "Ignore them and head to your platform",
           "statEffects": {
             "happiness": 1
           },
@@ -696,7 +696,7 @@
       ],
       "choices": [
         {
-          "label": "Recognize the cyber-phishing scam, block the number, and report it to the provider",
+          "label": "Spot the phishing scam and report it",
           "statEffects": {
             "smarts": 4,
             "karma": 3,
@@ -705,7 +705,7 @@
           "resultText": "Your prompt reporting leads to the scam domain being blacklisted, protecting hundreds of users."
         },
         {
-          "label": "Forward the alert to elderly family members with a warning about digital scams",
+          "label": "Warn older relatives about the scam",
           "statEffects": {
             "smarts": 2,
             "karma": 6,
@@ -715,7 +715,7 @@
           "resultText": "Your relatives thank you warmly for keeping their mobile savings safe from digital predators."
         },
         {
-          "label": "Delete the message and verify your account balance directly in the official app",
+          "label": "Delete message and check the real app",
           "statEffects": {
             "smarts": 2,
             "happiness": 1
@@ -737,7 +737,7 @@
       ],
       "choices": [
         {
-          "label": "Sprint after the thief and corner them with nearby market traders",
+          "label": "Chase thief with help from traders",
           "statEffects": {
             "health": 2,
             "karma": 8,
@@ -746,7 +746,7 @@
           "resultText": "You tackled the thief and recovered the purse. The grandmother kisses your forehead with tearful blessings."
         },
         {
-          "label": "Raise a loud alarm and help comfort the shaken elderly victim",
+          "label": "Sound alarm and comfort the victim",
           "statEffects": {
             "karma": 5,
             "happiness": 3
@@ -754,7 +754,7 @@
           "resultText": "Traders rallied around the elder, offering tea and reporting the incident to nearby patrols."
         },
         {
-          "label": "Chip in cash to replace the stolen market money via {moneyApp}",
+          "label": "Send cash to help victim via {moneyApp}",
           "statEffects": {
             "money": -1500,
             "karma": 7,
@@ -776,7 +776,7 @@
       ],
       "choices": [
         {
-          "label": "Discreetly photograph the shipping manifest and alert wildlife enforcement",
+          "label": "Log cargo bill and tip game wardens",
           "statEffects": {
             "smarts": 4,
             "karma": 9,
@@ -785,7 +785,7 @@
           "resultText": "Rangers raid the depot within hours, rescuing dozens of endangered parrots and arresting smugglers."
         },
         {
-          "label": "Tip off an environmental investigative journalist anonymously",
+          "label": "Tip off an investigative journalist",
           "statEffects": {
             "karma": 6,
             "smarts": 3,
@@ -794,7 +794,7 @@
           "resultText": "Front-page newspaper coverage exposes the international trafficking route, shuttering the depot."
         },
         {
-          "label": "Hurry out of the depot immediately to avoid dangerous smugglers",
+          "label": "Leave depot fast to avoid smugglers",
           "statEffects": {
             "happiness": 1
           },
@@ -815,7 +815,7 @@
       ],
       "choices": [
         {
-          "label": "Slip through the kitchen exit calmly before officers cordon the alley",
+          "label": "Slip out the kitchen before the cordon",
           "statEffects": {
             "smarts": 3,
             "happiness": 3
@@ -823,7 +823,7 @@
           "resultText": "You melted into the commuter crowd near the {transportMode} stop, swearing off shady dens forever."
         },
         {
-          "label": "Cooperate peacefully with the raiding officers and pay a municipal administrative fine",
+          "label": "Cooperate with officers and pay fine",
           "statEffects": {
             "money": -3000,
             "karma": 2,
@@ -832,7 +832,7 @@
           "resultText": "You settled the fine with clean hands, grateful to avoid formal charges on your record."
         },
         {
-          "label": "Try to grab chips off the gaming table during the scramble",
+          "label": "Grab chips off the table in the chaos",
           "statEffects": {
             "karma": -6,
             "happiness": -4

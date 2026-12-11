@@ -51,7 +51,8 @@ object CountryCatalog {
             ),
             privateHospitalName = "Nairobi Hospital",
             secondaryGradeLabel = "Form",
-            guardianHonorific = "Mama"
+            guardianHonorific = "Mama",
+            majorCity = "Nairobi"
         ),
         CountryFlavor(
             countryCode = "NG",
@@ -66,7 +67,8 @@ object CountryCatalog {
             ),
             privateHospitalName = "Lagoon Hospitals",
             secondaryGradeLabel = "Form",
-            guardianHonorific = "Mama"
+            guardianHonorific = "Mama",
+            majorCity = "Lagos"
         ),
         CountryFlavor(
             countryCode = "ZA",
@@ -81,7 +83,8 @@ object CountryCatalog {
             ),
             privateHospitalName = "Netcare Hospital",
             secondaryGradeLabel = "Form",
-            guardianHonorific = "Mom"
+            guardianHonorific = "Mom",
+            majorCity = "Johannesburg"
         ),
         CountryFlavor(
             countryCode = "EG",
@@ -96,7 +99,8 @@ object CountryCatalog {
             ),
             privateHospitalName = "Cleopatra Hospital",
             secondaryGradeLabel = "Year",
-            guardianHonorific = "Mama"
+            guardianHonorific = "Mama",
+            majorCity = "Cairo"
         ),
         CountryFlavor(
             countryCode = "US",
@@ -111,7 +115,8 @@ object CountryCatalog {
             ),
             privateHospitalName = "Mayo Clinic",
             secondaryGradeLabel = "Grade",
-            guardianHonorific = "Mom"
+            guardianHonorific = "Mom",
+            majorCity = "New York"
         ),
         CountryFlavor(
             countryCode = "CA",
@@ -126,7 +131,8 @@ object CountryCatalog {
             ),
             privateHospitalName = "Toronto General Hospital",
             secondaryGradeLabel = "Grade",
-            guardianHonorific = "Mom"
+            guardianHonorific = "Mom",
+            majorCity = "Toronto"
         ),
         CountryFlavor(
             countryCode = "GB",
@@ -141,7 +147,8 @@ object CountryCatalog {
             ),
             privateHospitalName = "The London Clinic",
             secondaryGradeLabel = "Year",
-            guardianHonorific = "Mum"
+            guardianHonorific = "Mum",
+            majorCity = "London"
         ),
         CountryFlavor(
             countryCode = "FR",
@@ -156,7 +163,8 @@ object CountryCatalog {
             ),
             privateHospitalName = "Hôpital Américain de Paris",
             secondaryGradeLabel = "Year",
-            guardianHonorific = "Maman"
+            guardianHonorific = "Maman",
+            majorCity = "Paris"
         ),
         CountryFlavor(
             countryCode = "DE",
@@ -171,7 +179,8 @@ object CountryCatalog {
             ),
             privateHospitalName = "Helios Klinikum Berlin",
             secondaryGradeLabel = "Year",
-            guardianHonorific = "Mama"
+            guardianHonorific = "Mama",
+            majorCity = "Berlin"
         ),
         CountryFlavor(
             countryCode = "IN",
@@ -186,7 +195,8 @@ object CountryCatalog {
             ),
             privateHospitalName = "Apollo Hospital",
             secondaryGradeLabel = "Class",
-            guardianHonorific = "Mum"
+            guardianHonorific = "Mum",
+            majorCity = "Mumbai"
         ),
         CountryFlavor(
             countryCode = "JP",
@@ -201,7 +211,8 @@ object CountryCatalog {
             ),
             privateHospitalName = "St. Luke's International Hospital",
             secondaryGradeLabel = "Year",
-            guardianHonorific = "Okaa-san"
+            guardianHonorific = "Okaa-san",
+            majorCity = "Tokyo"
         ),
         CountryFlavor(
             countryCode = "PH",
@@ -216,7 +227,8 @@ object CountryCatalog {
             ),
             privateHospitalName = "St. Luke's Medical Center",
             secondaryGradeLabel = "Grade",
-            guardianHonorific = "Nanay"
+            guardianHonorific = "Nanay",
+            majorCity = "Manila"
         ),
         CountryFlavor(
             countryCode = "ID",
@@ -231,7 +243,8 @@ object CountryCatalog {
             ),
             privateHospitalName = "Siloam Hospital",
             secondaryGradeLabel = "Year",
-            guardianHonorific = "Ibu"
+            guardianHonorific = "Ibu",
+            majorCity = "Jakarta"
         ),
         CountryFlavor(
             countryCode = "BR",
@@ -246,7 +259,8 @@ object CountryCatalog {
             ),
             privateHospitalName = "Hospital Albert Einstein",
             secondaryGradeLabel = "Year",
-            guardianHonorific = "Mãe"
+            guardianHonorific = "Mãe",
+            majorCity = "São Paulo"
         ),
         CountryFlavor(
             countryCode = "MX",
@@ -261,7 +275,8 @@ object CountryCatalog {
             ),
             privateHospitalName = "Centro Médico ABC",
             secondaryGradeLabel = "Year",
-            guardianHonorific = "Mamá"
+            guardianHonorific = "Mamá",
+            majorCity = "Mexico City"
         )
     ).associateBy { it.countryCode }
 
@@ -275,7 +290,8 @@ object CountryCatalog {
         notableHolidays = emptyList(),
         privateHospitalName = "Private Hospital",
         secondaryGradeLabel = "Year",
-        guardianHonorific = "Mom"
+        guardianHonorific = "Mom",
+        majorCity = "Capital City"
     )
 
     private val financeProfiles: Map<String, CountryFinanceProfile> = listOf(

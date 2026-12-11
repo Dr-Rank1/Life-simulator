@@ -231,7 +231,7 @@
       "id": "side_hustle_delivery",
       "minAge": 20,
       "maxAge": 40,
-      "text": "A friend offers you a chance to invest in a {transportMode} route. It could pay off — or flop.",
+      "text": "A courier friend offers an express {transportMode} route across {city}. High upside or flop.",
       "weight": 3,
       "tags": [
         "one_time",
@@ -239,12 +239,34 @@
       ],
       "choices": [
         {
-          "label": "Invest heavily",
-          "statEffects": {
-            "money": 120000,
-            "happiness": 5
-          },
-          "resultText": "The route was profitable. {moneyApp} alerts kept buzzing on your phone."
+          "label": "Back express fleet slot (Visible odds)",
+          "visibleOdds": true,
+          "outcomes": [
+            {
+              "id": "boom_route",
+              "weight": 45,
+              "modifiers": [
+                "+20 if trait:HUSTLER",
+                "+10 if skill:PROGRAMMING>=2"
+              ],
+              "statEffects": {
+                "money": 95000,
+                "happiness": 7
+              },
+              "karmaEffect": 2,
+              "resultText": "Peak commuter demand turns your {transportMode} line into gold."
+            },
+            {
+              "id": "route_stall",
+              "weight": 55,
+              "statEffects": {
+                "money": -15000,
+                "happiness": -4
+              },
+              "resultText": "Roadworks and fuel costs shrink margins until you exit at a loss."
+            }
+          ],
+          "resultText": "You wire seed capital into the express route."
         },
         {
           "label": "Invest cautiously",
@@ -1254,7 +1276,7 @@
       ],
       "choices": [
         {
-          "label": "Coordinate remote video collaboration for your team from home",
+          "label": "Lead remote video collab from home",
           "statEffects": {
             "smarts": 4,
             "happiness": 4
@@ -1263,7 +1285,7 @@
           "resultText": "Your leadership keeps operations seamless, winning praise from senior management."
         },
         {
-          "label": "Lace up your walking boots and hike through the city to open the office",
+          "label": "Walk across the city to open the office",
           "statEffects": {
             "health": 2,
             "happiness": 2
@@ -1272,7 +1294,7 @@
           "resultText": "Your grit and punctuality impress colleagues who struggled through traffic."
         },
         {
-          "label": "Take the day off to rest and read a career development book",
+          "label": "Take the day off to rest and read",
           "statEffects": {
             "smarts": 2,
             "happiness": 3
@@ -1295,7 +1317,7 @@
       ],
       "choices": [
         {
-          "label": "Lead the product demo and pitch the prototype to executive judges",
+          "label": "Lead the prototype pitch to executives",
           "statEffects": {
             "money": 10000,
             "smarts": 5,
@@ -1306,7 +1328,7 @@
           "resultText": "Your team takes first place! Executives commit to deploying your project enterprise-wide."
         },
         {
-          "label": "Code the core logic overnight and ensure flawless execution",
+          "label": "Code core logic overnight to polish it",
           "statEffects": {
             "money": 5000,
             "smarts": 6,
@@ -1317,7 +1339,7 @@
           "resultText": "Your clean, robust code was the bedrock that powered your team's victory."
         },
         {
-          "label": "Provide moral support, coffee, and slide deck formatting",
+          "label": "Support the team with coffee and slides",
           "statEffects": {
             "karma": 4,
             "happiness": 4
@@ -1339,7 +1361,7 @@
       ],
       "choices": [
         {
-          "label": "Refuse to certify the materials and formally flag the safety hazard",
+          "label": "Refuse sign-off and flag the hazard",
           "statEffects": {
             "smarts": 4,
             "karma": 10,
@@ -1349,7 +1371,7 @@
           "resultText": "Your courage prevents a catastrophic structural failure, earning commendation from state inspectors."
         },
         {
-          "label": "Demand the supplier replace all materials with certified grade steel at their cost",
+          "label": "Demand certified steel at supplier cost",
           "statEffects": {
             "smarts": 5,
             "karma": 7,
@@ -1359,7 +1381,7 @@
           "resultText": "The supplier complies immediately, grateful to avert public exposure and blacklisting."
         },
         {
-          "label": "Consult discreetly with senior mentors on how to report without career backlash",
+          "label": "Ask mentors how to report safely",
           "statEffects": {
             "smarts": 3,
             "karma": 3,
@@ -1383,7 +1405,7 @@
       ],
       "choices": [
         {
-          "label": "Embrace the overseas placement and absorb global best practices",
+          "label": "Take the overseas placement to learn",
           "statEffects": {
             "money": 15000,
             "smarts": 6,
@@ -1394,7 +1416,7 @@
           "resultText": "The international exposure broadens your horizons, returning home as an indispensable subject matter expert."
         },
         {
-          "label": "Collaborate remotely with the international team while staying close to family",
+          "label": "Collaborate remotely to stay with family",
           "statEffects": {
             "money": 8000,
             "smarts": 4,
@@ -1405,7 +1427,7 @@
           "resultText": "You balanced professional advancement with strong family roots."
         },
         {
-          "label": "Nominate a talented junior colleague who dreams of traveling abroad",
+          "label": "Nominate a junior colleague to go abroad",
           "statEffects": {
             "karma": 8,
             "happiness": 6
@@ -1428,7 +1450,7 @@
       ],
       "choices": [
         {
-          "label": "Take them under your wing, share office wisdom, and coach their presentations",
+          "label": "Mentor them and coach presentations",
           "statEffects": {
             "karma": 7,
             "smarts": 2,
@@ -1438,7 +1460,7 @@
           "resultText": "With your encouraging guidance, the intern blossoms into one of the top performers in the firm."
         },
         {
-          "label": "Help them secure a permanent full-time position on your team",
+          "label": "Help them earn a full-time team offer",
           "statEffects": {
             "karma": 8,
             "happiness": 7
@@ -1447,7 +1469,7 @@
           "resultText": "They receive a full-time offer with tears of joy, transforming their family's economic outlook."
         },
         {
-          "label": "Give them challenging projects and evaluate them with fair objectivity",
+          "label": "Give stretch tasks and fair feedback",
           "statEffects": {
             "smarts": 2,
             "happiness": 3
@@ -1470,7 +1492,7 @@
       ],
       "choices": [
         {
-          "label": "Present compelling economic productivity data to reach a win-win agreement",
+          "label": "Pitch data for a win-win settlement",
           "statEffects": {
             "money": 6000,
             "smarts": 5,
@@ -1481,7 +1503,7 @@
           "resultText": "Management signs the landmark collective agreement, elevating livelihoods for hundreds of workers."
         },
         {
-          "label": "Rally coworkers in peaceful solidarity until reasonable terms are met",
+          "label": "Rally peers calmly for fair terms",
           "statEffects": {
             "karma": 6,
             "happiness": 5
@@ -1490,7 +1512,7 @@
           "resultText": "Unified worker solidarity secures essential healthcare coverage and fair shift scheduling."
         },
         {
-          "label": "Focus negotiations on worker health clinics and mental wellness days",
+          "label": "Push for worker clinics and rest days",
           "statEffects": {
             "health": 4,
             "karma": 7,
@@ -1498,6 +1520,42 @@
           },
           "performanceEffect": 4,
           "resultText": "New wellness policies dramatically reduce workplace burnout and employee sick days."
+        }
+      ]
+    },
+    {
+      "id": "side_hustle_matatu_world",
+      "minAge": 20,
+      "maxAge": 40,
+      "text": "A cousin offers a chance to invest in a local {transportMode} route in {city}. It could pay off or flop.",
+      "weight": 3,
+      "tags": [
+        "one_time",
+        "career"
+      ],
+      "choices": [
+        {
+          "label": "Invest heavily",
+          "statEffects": {
+            "money": 120000,
+            "happiness": 5
+          },
+          "resultText": "The route thrived. {moneyApp} buzzes with payouts."
+        },
+        {
+          "label": "Invest cautiously",
+          "statEffects": {
+            "money": 15000,
+            "happiness": 1
+          },
+          "resultText": "Modest returns, but you kept most of your savings safe."
+        },
+        {
+          "label": "Pass on the opportunity",
+          "statEffects": {
+            "happiness": -1
+          },
+          "resultText": "You heard later the route struggled. Dodged a bullet, maybe."
         }
       ]
     }

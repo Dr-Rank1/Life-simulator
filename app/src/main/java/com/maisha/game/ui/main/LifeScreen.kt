@@ -562,6 +562,7 @@ fun LifeScreen(
             expression = uiState.headerExpression,
             eventQueueIndex = queueIndex,
             eventQueueTotal = queueTotal,
+            triggeredEventIds = uiState.triggeredEventIds,
             showFirstEventCoachMark = uiState.tipsLoaded && OnboardingTips.TOUR_FIRST_EVENT !in uiState.seenTipIds,
             onDismissFirstEventCoachMark = { onDismissTourStep(OnboardingTips.TOUR_FIRST_EVENT) },
             onSkipGuidedTour = onSkipGuidedTour,

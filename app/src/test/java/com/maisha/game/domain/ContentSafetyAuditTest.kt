@@ -54,9 +54,12 @@ class ContentSafetyAuditTest {
     }
 
     @Test
-    fun `all 613 asset events with sensitive keywords carry required content comfort tags`() {
+    fun `all authored and twin asset events with sensitive keywords carry required content comfort tags`() {
         val allEvents = loadAllAssetEvents()
-        assertEquals("Expected all 613 authored events to be audited", 613, allEvents.size)
+        assertTrue(
+            "Expected all >= 613 authored events (plus _world twins and scheduled consequences) to be audited, found ${allEvents.size}",
+            allEvents.size >= 613
+        )
 
         val failures = mutableListOf<String>()
         allEvents.forEach { (assetPath, event) ->

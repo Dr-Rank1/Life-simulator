@@ -13,6 +13,7 @@ import com.maisha.game.data.model.EducationState
 import com.maisha.game.data.model.Gender
 import com.maisha.game.data.model.HealthCondition
 import com.maisha.game.data.model.LifestyleState
+import com.maisha.game.data.model.PendingScheduledEvent
 import com.maisha.game.data.model.Person
 import com.maisha.game.data.model.PersonalFinanceState
 import com.maisha.game.data.model.Pet
@@ -193,6 +194,18 @@ internal object CharacterSaveMapper {
                 default = emptyList<YearSnapshot>(),
                 slotId = slotId
             )
+            val pendingEvents = SerializationUtils.safeDeserialize(
+                entity.pendingEventsJson,
+                fieldName = "pendingEvents",
+                default = emptyList<PendingScheduledEvent>(),
+                slotId = slotId
+            )
+            val traits = SerializationUtils.safeDeserialize(
+                entity.traitsJson,
+                fieldName = "traits",
+                default = emptyList<String>(),
+                slotId = slotId
+            )
             val will = entity.willJson?.let { json ->
                 SerializationUtils.safeDeserialize(
                     json,
@@ -269,7 +282,9 @@ internal object CharacterSaveMapper {
                         doubleLife = doubleLife,
                         socialEcosystem = socialEcosystem,
                         finance = finance,
-                        yearSnapshots = yearSnapshots
+                        yearSnapshots = yearSnapshots,
+                        pendingEvents = pendingEvents,
+                        traits = traits
                     ),
                     triggeredEventIds = triggeredIds.toSet(),
                     lastSavedAtMillis = entity.lastSavedAtMillis

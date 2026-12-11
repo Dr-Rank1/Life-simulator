@@ -4,7 +4,7 @@
       "id": "wave4_hobby_guitar_open_mic",
       "minAge": 14,
       "maxAge": 70,
-      "text": "You get invited to an open-mic night. If you do well, people start asking for your number instead of your name.",
+      "text": "An open-mic stage in {city} invites local players to claim a live spotlight slot.",
       "weight": 4,
       "tags": [
         "requires_skill_guitar_30",
@@ -20,12 +20,41 @@
           "resultText": "You nail the rhythm and earn small tips. Someone nearby says, 'You should really be charging for this.'"
         },
         {
-          "label": "Try something risky and new",
-          "statEffects": {
-            "happiness": 2,
-            "smarts": 2
+          "label": "Improvise an encore acoustic piece",
+          "requires": [
+            "skill:GUITAR>=3"
+          ],
+          "visibleOdds": true,
+          "skillXp": {
+            "GUITAR": 7
           },
-          "resultText": "It is not perfect, but it is memorable. Your confidence grows even if the crowd is split."
+          "outcomes": [
+            {
+              "id": "ovation",
+              "weight": 60,
+              "modifiers": [
+                "+12 if skill:GUITAR>=30",
+                "+8 if trait:SMOOTH_TALKER"
+              ],
+              "statEffects": {
+                "money": 1800,
+                "happiness": 7,
+                "looks": 2
+              },
+              "karmaEffect": 2,
+              "resultText": "The room falls silent mid-chorus and erupts into cheers at the final note."
+            },
+            {
+              "id": "missed_fret",
+              "weight": 40,
+              "statEffects": {
+                "happiness": -2,
+                "smarts": 1
+              },
+              "resultText": "A sharp string slip trips your bridge, yet the crowd respects the boldness."
+            }
+          ],
+          "resultText": "You step up and improvise under warm stage lights."
         },
         {
           "label": "Back out at the last second",
@@ -49,13 +78,37 @@
       ],
       "choices": [
         {
-          "label": "Offer your signature dish",
-          "statEffects": {
-            "happiness": 3,
-            "looks": 2,
-            "money": 700
+          "label": "Serve your bold chef taster batch",
+          "visibleOdds": true,
+          "skillXp": {
+            "COOKING": 8
           },
-          "resultText": "People line up for seconds. One regular tells the stall owner you 'cook like you care about flavor.'"
+          "outcomes": [
+            {
+              "id": "sold_out",
+              "weight": 65,
+              "modifiers": [
+                "+12 if skill:COOKING>=3"
+              ],
+              "statEffects": {
+                "money": 1600,
+                "happiness": 5,
+                "looks": 2
+              },
+              "karmaEffect": 2,
+              "resultText": "Shoppers clear every tray in {city} and ask where to find your kitchen."
+            },
+            {
+              "id": "mixed_reviews",
+              "weight": 35,
+              "statEffects": {
+                "money": 400,
+                "happiness": -1
+              },
+              "resultText": "Some tasters love the spice while others prefer mild flavors."
+            }
+          ],
+          "resultText": "You plate hot tasters cleanly for the weekend market crowd."
         },
         {
           "label": "Go cheaper and faster to avoid risk",
@@ -128,13 +181,38 @@
       ],
       "choices": [
         {
-          "label": "Debug patiently and explain your steps",
-          "statEffects": {
-            "smarts": 3,
-            "happiness": 2,
-            "money": 500
+          "label": "Debug live with community team",
+          "visibleOdds": true,
+          "skillXp": {
+            "PROGRAMMING": 10
           },
-          "resultText": "They do not just leave impressed - they remember you for future work."
+          "outcomes": [
+            {
+              "id": "clean_patch",
+              "weight": 55,
+              "modifiers": [
+                "+10 if skill:PROGRAMMING>=2",
+                "+8 if stat:smarts>=60"
+              ],
+              "statEffects": {
+                "money": 1500,
+                "smarts": 4,
+                "happiness": 4
+              },
+              "karmaEffect": 3,
+              "resultText": "Your clean patch rescues the app and earns glowing thank-yous."
+            },
+            {
+              "id": "partial_fix",
+              "weight": 45,
+              "statEffects": {
+                "smarts": 2,
+                "happiness": -2
+              },
+              "resultText": "You isolate the crash, though a full rewrite will wait until next week."
+            }
+          ],
+          "resultText": "You roll up your sleeves and trace the bug line by line."
         },
         {
           "label": "Rush the solution and hope it holds",
@@ -167,13 +245,27 @@
       ],
       "choices": [
         {
-          "label": "Revise once more before sending",
-          "statEffects": {
-            "smarts": 2,
-            "happiness": 2,
-            "money": 650
+          "label": "Polish draft and submit today",
+          "skillXp": {
+            "WRITING": 8
           },
-          "resultText": "The editor responds fast. They want another draft next month."
+          "karmaEffect": 2,
+          "statEffects": {
+            "smarts": 3,
+            "happiness": 3
+          },
+          "schedules": [
+            {
+              "eventId": "consequence_writing_anthology",
+              "afterYears": [
+                2,
+                4
+              ],
+              "probability": 0.9,
+              "hint": "An indie literary editor in {city} still has your manuscript on file."
+            }
+          ],
+          "resultText": "You tighten every paragraph and send your manuscript out into the world."
         },
         {
           "label": "Send it as-is and accept the risk",
@@ -267,6 +359,41 @@
           },
           "familyRelationshipEffect": -3,
           "resultText": "Later is a polite no. They do not offer twice."
+        }
+      ]
+    },
+    {
+      "id": "consequence_writing_anthology",
+      "minAge": 14,
+      "maxAge": 90,
+      "text": "The literary editor in {city} emails at last: your submission made their seasonal print anthology!",
+      "weight": 1,
+      "tags": [
+        "scheduled_only",
+        "one_time",
+        "positive"
+      ],
+      "choices": [
+        {
+          "label": "Accept contributor prize and read live",
+          "statEffects": {
+            "money": 8500,
+            "happiness": 8,
+            "smarts": 3
+          },
+          "skillXp": {
+            "WRITING": 8
+          },
+          "karmaEffect": 3,
+          "resultText": "Holding your printed piece in {city} validates every late-night draft."
+        },
+        {
+          "label": "Take royalty check quietly",
+          "statEffects": {
+            "money": 5500,
+            "happiness": 4
+          },
+          "resultText": "Steady extra {currency} settles quietly into savings."
         }
       ]
     }

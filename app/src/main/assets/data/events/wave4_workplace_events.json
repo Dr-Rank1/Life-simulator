@@ -4,7 +4,7 @@
       "id": "wave4_workplace_raise_request",
       "minAge": 18,
       "maxAge": 65,
-      "text": "At the office, your manager hints that performance will decide next quarter's raises. Everyone is watching who speaks up first.",
+      "text": "At {employer}, {npcName} hints quarterly budgets may reward standout performers who ask well.",
       "weight": 4,
       "tags": [
         "requires_job",
@@ -19,7 +19,8 @@
             "money": 1200
           },
           "performanceEffect": 10,
-          "resultText": "You calmly connect your work to results. The manager marks you as 'ready for more'."
+          "resultText": "You calmly connect your work to results. The manager marks you as 'ready for more'.",
+          "relationshipEffect": 3
         },
         {
           "label": "Ask indirectly with a friendly pitch",
@@ -28,7 +29,8 @@
             "money": 800
           },
           "performanceEffect": 6,
-          "resultText": "You keep it light and persuasive. It is not a promise yet, but the tone shifts in your favor."
+          "resultText": "You keep it light and persuasive. It is not a promise yet, but the tone shifts in your favor.",
+          "relationshipEffect": 2
         },
         {
           "label": "Push too hard and threaten to leave",
@@ -38,14 +40,28 @@
           },
           "performanceEffect": -10,
           "resultText": "Your message lands, but the office politics turn sour."
+        },
+        {
+          "label": "Pitch promotion value smoothly",
+          "requires": [
+            "trait:SMOOTH_TALKER"
+          ],
+          "relationshipEffect": 6,
+          "performanceEffect": 6,
+          "statEffects": {
+            "money": 2400,
+            "happiness": 4
+          },
+          "resultText": "{npcName} nods thoughtfully throughout your pitch and approves a generous bump."
         }
-      ]
+      ],
+      "target": "boss"
     },
     {
       "id": "wave4_workplace_missed_deadline",
       "minAge": 18,
       "maxAge": 65,
-      "text": "A project slips. Your team knows it is your area, but the client is already impatient.",
+      "text": "A deliverable slips at {employer}. {npcName} checks the dashboard while the client waits.",
       "weight": 4,
       "tags": [
         "requires_job",
@@ -53,14 +69,26 @@
       ],
       "choices": [
         {
-          "label": "Own the mistake and propose a recovery plan",
+          "label": "Own slip and pitch recovery plan",
+          "relationshipEffect": 4,
+          "karmaEffect": 4,
+          "performanceEffect": 3,
           "statEffects": {
             "smarts": 2,
-            "happiness": -1,
-            "karma": 2
+            "happiness": -1
           },
-          "performanceEffect": 7,
-          "resultText": "You lay out a realistic timeline and delegate the last-mile work. People start trusting you again."
+          "schedules": [
+            {
+              "eventId": "consequence_work_review",
+              "afterYears": [
+                1,
+                2
+              ],
+              "probability": 0.95,
+              "hint": "{npcName} noted how you handled that missed deadline at {employer}."
+            }
+          ],
+          "resultText": "{npcName} appreciates your accountability and gives your plan 48 hours."
         },
         {
           "label": "Blame delays on others",
@@ -69,7 +97,20 @@
             "karma": -3
           },
           "performanceEffect": -12,
-          "resultText": "The room goes quiet. Your credibility drops immediately."
+          "resultText": "The room goes quiet. Your credibility drops immediately.",
+          "relationshipEffect": -8,
+          "karmaEffect": -5,
+          "schedules": [
+            {
+              "eventId": "consequence_work_review",
+              "afterYears": [
+                1,
+                2
+              ],
+              "probability": 0.95,
+              "hint": "Rumors at {employer} about blame-shifting haven't quieted yet."
+            }
+          ]
         },
         {
           "label": "Work late to fix it now",
@@ -81,7 +122,8 @@
           "performanceEffect": 10,
           "resultText": "You sacrifice comfort to deliver. The client gets a clean handover."
         }
-      ]
+      ],
+      "target": "boss"
     },
     {
       "id": "wave4_workplace_team_tension",
@@ -95,7 +137,7 @@
       ],
       "choices": [
         {
-          "label": "De-escalate and split responsibility clearly",
+          "label": "De-escalate and clarify team roles",
           "statEffects": {
             "happiness": 2,
             "karma": 1
@@ -127,7 +169,7 @@
       "id": "wave4_workplace_promotion_opportunity",
       "minAge": 20,
       "maxAge": 70,
-      "text": "A senior role opens up. Your manager says the promotion will reward more than skill - it will reward reliability under pressure.",
+      "text": "A senior role opens at {employer}. {npcName} says reliability under pressure will decide.",
       "weight": 4,
       "tags": [
         "requires_job",
@@ -150,11 +192,18 @@
             "happiness": 0,
             "money": 900
           },
-          "performanceEffect": 10,
-          "resultText": "You make the role look manageable. People trust your plan."
+          "performanceEffect": 8,
+          "resultText": "Your structured briefing convinces {npcName} you're ready to lead.",
+          "requires": [
+            "stat:smarts>=60"
+          ],
+          "relationshipEffect": 5,
+          "skillXp": {
+            "WRITING": 5
+          }
         },
         {
-          "label": "Decline politely and protect your routine",
+          "label": "Decline kindly to protect routine",
           "statEffects": {
             "happiness": 2,
             "health": 1,
@@ -163,7 +212,8 @@
           "performanceEffect": -2,
           "resultText": "You keep your life stable, but you lose momentum for this cycle."
         }
-      ]
+      ],
+      "target": "boss"
     },
     {
       "id": "wave4_workplace_unexpected_recognition",
@@ -325,6 +375,64 @@
           },
           "performanceEffect": -8,
           "resultText": "Panic is contagious. Management notices the noise, not your work."
+        }
+      ]
+    },
+    {
+      "id": "consequence_work_review",
+      "minAge": 18,
+      "maxAge": 80,
+      "target": "boss",
+      "text": "{npcName} opens your annual performance review at {employer}, referencing that slipped deadline.",
+      "weight": 1,
+      "tags": [
+        "scheduled_only",
+        "one_time",
+        "requires_job",
+        "career"
+      ],
+      "choices": [
+        {
+          "label": "Present steady metrics since then",
+          "visibleOdds": true,
+          "outcomes": [
+            {
+              "id": "cleared_trust",
+              "weight": 65,
+              "modifiers": [
+                "+20 if stat:smarts>=60"
+              ],
+              "performanceEffect": 7,
+              "relationshipEffect": 6,
+              "statEffects": {
+                "money": 5000,
+                "happiness": 5
+              },
+              "resultText": "{npcName} praises your follow-through and removes any warning notes."
+            },
+            {
+              "id": "close_watch",
+              "weight": 35,
+              "performanceEffect": -3,
+              "relationshipEffect": -2,
+              "statEffects": {
+                "happiness": -3
+              },
+              "resultText": "{npcName} notes consistent progress but extends your check-ins."
+            }
+          ],
+          "resultText": "You review the past year's records candidly."
+        },
+        {
+          "label": "Acknowledge growth and set goals",
+          "performanceEffect": 4,
+          "relationshipEffect": 4,
+          "karmaEffect": 2,
+          "statEffects": {
+            "smarts": 2,
+            "happiness": 2
+          },
+          "resultText": "Honest reflection leaves both of you aligned for next quarter."
         }
       ]
     }

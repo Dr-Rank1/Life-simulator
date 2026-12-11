@@ -120,3 +120,11 @@ All nested types referenced inside `Character` were verified for `@Serializable`
 - Added `yearSnapshotsJson: String = "[]"` column to `CharacterEntity` (`Migration(29, 30)` in `DatabaseMigrations.kt`, exported schema [`30.json`](../app/schemas/com.maisha.game.data.local.MaishaDatabase/30.json)).
 - `CharacterRepository` bounds serialized snapshots via `YearSnapshotCap.trim` (`MAX_ENTRIES = 120` unique ages), and `CharacterSaveMapper.toSavedGame` deserializes with per-column `safeDeserialize(..., default = emptyList())` fallback.
 - Verified in `PersistenceHardeningTest`: `migration29To30_opensRealV29DatabaseAndLoadsWithEmptyYearSnapshotsDefault`, `yearSnapshotCap_keeps120MostRecentUniqueYearsAndPersistsRoundTrip`, corrupted `yearSnapshotsJson` resilience, and the updated `characterFieldsGuard`.
+
+---
+
+## 6. `MaishaDatabase` v31 Extension (`Migration(30, 31)`) — Event Schema 2.0 & Traits Foundation
+
+- Added `Character.pendingEvents: List<PendingScheduledEvent> = emptyList()` (`pendingEventsJson: String = "[]"` column) to store delayed consequences (`eventId`, `triggerAge`, `sourceEventId`, `probability`, spoiler-free `hint`) queued by `choice.schedules` / `outcome.schedules` and consumed on age-up in `GameEngine`.
+- Added `Character.traits: List<String> = emptyList()` (`traitsJson: String = "[]"` column) supporting Schema 2.0 `trait:<ID>` condition requirements and persisted across saves.
+- Non-destructive `Migration(30, 31)` in `DatabaseMigrations.kt`, exported schema [`31.json`](../app/schemas/com.maisha.game.data.local.MaishaDatabase/31.json), per-column `safeDeserialize(..., default = emptyList())` fallback, and Robolectric `migration30To31_opensRealV30DatabaseAndLoadsWithEmptyPendingEventsAndTraitsDefault` + `characterFieldsGuard` round-trip coverage in `PersistenceHardeningTest`.
