@@ -137,3 +137,11 @@ All nested types referenced inside `Character` were verified for `@Serializable`
 - Added `Person.traits: List<String> = emptyList()` inside `familyJson` (safe default when absent on pre-v32 JSON payloads) so NPCs retain rolled personality traits across reloads.
 - Added `EducationState.passionPracticedThisYear: Boolean = false` inside `educationJson` and unified `ChildhoodAptitude` + `aptitudeScore` into the lifelong `Passion` / `PassionTier` mastery ladder (`UNEXPLORED` -> `SPARK` -> `HOBBY` -> `DEDICATED` -> `VIRTUOSO` -> `MASTER`).
 - Non-destructive `Migration(31, 32)` in `DatabaseMigrations.kt`, exported schema [`32.json`](../app/schemas/com.maisha.game.data.local.MaishaDatabase/32.json), and Robolectric `migration31To32_opensRealV31DatabaseAndLoadsWithSafeRngDefaults` + `characterFieldsGuard` round-trip coverage in `PersistenceHardeningTest`.
+
+---
+
+## 8. `MaishaDatabase` v33 Extension (`Migration(32, 33)`) — `WorldEngine` Calendar & Headlines
+
+- Added `Character.worldState: WorldState = WorldState()` (`worldStateJson TEXT NOT NULL DEFAULT '{}'` on `CharacterEntity`), storing `enabled`, `eraPreset` (`BORN_1990`, `TODAY`, `NEAR_FUTURE`), `activeEraTitleKey`, `activeEventIds`, clamped `WorldModifiers`, and `recentHeadlines` (capped at `WorldStateCap.MAX_HEADLINES = 6` on write).
+- Safe `safeDeserialize` fallback in `CharacterSaveMapper.toSavedGame` preserves existing v32 rows seamlessly with default neutral `WorldState()`.
+- Non-destructive `Migration(32, 33)` in `DatabaseMigrations.kt`, exported schema [`33.json`](../app/schemas/com.maisha.game.data.local.MaishaDatabase/33.json), and Robolectric `migration32To33_opensRealV32DatabaseAndLoadsWithDefaultWorldState` + `characterFieldsGuard` round-trip coverage in `PersistenceHardeningTest`.

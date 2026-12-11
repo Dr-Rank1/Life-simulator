@@ -72,8 +72,8 @@ fun WealthShopAssetCard(
 ) {
     val tokens = MaishaKitTheme.tokens
     val countryCode = character.countryCode
-    val scaledPrice = remember(item.purchasePrice, countryCode) {
-        EconomyScaler.scaleAmount(item.purchasePrice, countryCode)
+    val scaledPrice = remember(item.purchasePrice, item.type, countryCode, character.worldState) {
+        financeEngine.effectivePurchasePrice(character, item)
     }
     val scaledUpkeep = remember(item.monthlyUpkeep, countryCode) {
         EconomyScaler.scaleAmount(item.monthlyUpkeep, countryCode)
@@ -233,8 +233,8 @@ fun MortgageConfiguratorSheet(
 ) {
     val tokens = MaishaKitTheme.tokens
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-    val scaledPrice = remember(item.purchasePrice, character.countryCode) {
-        EconomyScaler.scaleAmount(item.purchasePrice, character.countryCode)
+    val scaledPrice = remember(item.purchasePrice, item.type, character.countryCode, character.worldState) {
+        financeEngine.effectivePurchasePrice(character, item)
     }
     val minDown = remember(character.finance.creditScore) {
         financeEngine.minDownPaymentPercentForCredit(character.finance.creditScore)

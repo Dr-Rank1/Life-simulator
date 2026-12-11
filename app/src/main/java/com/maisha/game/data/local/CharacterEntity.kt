@@ -67,5 +67,6 @@ data class CharacterEntity(
     val traitsJson: String = "[]",
     val rngSeed: Long = 0L,
     val rngDrawCount: Long = 0L,
+    val worldStateJson: String = "{}",
     val lastSavedAtMillis: Long = 0L
 )

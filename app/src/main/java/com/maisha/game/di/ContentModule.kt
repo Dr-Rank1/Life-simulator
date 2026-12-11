@@ -20,6 +20,8 @@ import com.maisha.game.data.content.WantedCatalog
 import com.maisha.game.data.content.WantedRepository
 import com.maisha.game.data.content.ArtCatalog
 import com.maisha.game.data.content.ArtRepository
+import com.maisha.game.data.model.WorldModifierProvider
+import com.maisha.game.domain.WorldEngine
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
@@ -69,4 +71,8 @@ abstract class ContentModule {
     @Binds
     @Singleton
     abstract fun bindSpaceNewsCatalog(impl: SpaceNewsRepository): SpaceNewsCatalog
+
+    @Binds
+    @Singleton
+    abstract fun bindWorldModifierProvider(impl: WorldEngine): WorldModifierProvider
 }

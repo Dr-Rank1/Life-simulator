@@ -25,6 +25,7 @@ import com.maisha.game.data.model.SocialMediaState
 import com.maisha.game.data.model.Stats
 import com.maisha.game.data.model.PoliticalState
 import com.maisha.game.data.model.VisaType
+import com.maisha.game.data.model.WorldState
 import com.maisha.game.data.model.YearSnapshot
 import com.maisha.game.data.model.computeCharacterNetWorth
 import com.maisha.game.domain.YearQuest
@@ -206,6 +207,12 @@ internal object CharacterSaveMapper {
                 default = emptyList<String>(),
                 slotId = slotId
             )
+            val worldState = SerializationUtils.safeDeserialize(
+                entity.worldStateJson,
+                fieldName = "worldState",
+                default = WorldState(),
+                slotId = slotId
+            )
             val will = entity.willJson?.let { json ->
                 SerializationUtils.safeDeserialize(
                     json,
@@ -286,7 +293,8 @@ internal object CharacterSaveMapper {
                         pendingEvents = pendingEvents,
                         traits = traits,
                         rngSeed = entity.rngSeed,
-                        rngDrawCount = entity.rngDrawCount.coerceAtLeast(0L)
+                        rngDrawCount = entity.rngDrawCount.coerceAtLeast(0L),
+                        worldState = worldState
                     ),
                     triggeredEventIds = triggeredIds.toSet(),
                     lastSavedAtMillis = entity.lastSavedAtMillis

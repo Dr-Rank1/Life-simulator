@@ -92,8 +92,16 @@ data class Character(
     /** Deterministic per-life PRNG seed used by [com.maisha.game.domain.GameRandom]. */
     val rngSeed: Long = 0L,
     /** Number of PRNG draws already consumed in this life so reloads resume identically. */
-    val rngDrawCount: Long = 0L
+    val rngDrawCount: Long = 0L,
+    /** Persisted calendar era, active bounded world modifiers, and recent yearly headlines. */
+    val worldState: WorldState = WorldState()
 ) {
+    /** Current in-world calendar year derived deterministically from [birthYear] + [age]. */
+    fun currentCalendarYear(): Int = birthYear + age
+
+    /** Read-only active world modifiers, collapsing safely to [WorldModifiers.NEUTRAL] when toggled off. */
+    fun activeWorldModifiers(): WorldModifiersReadOnly =
+        if (worldState.enabled) worldState.modifiers else WorldModifiers.NEUTRAL
     /** Passports held; falls back to birth country for pre-immigration saves. */
     fun passportsHeld(): List<String> =
         citizenships.ifEmpty { listOf(birthCountryCode) }.distinct()

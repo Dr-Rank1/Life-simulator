@@ -213,6 +213,7 @@ fun MaishaNavHost(
                 onCycleAvatar = viewModel::onCycleAvatar,
                 onRandomizeLife = viewModel::onRandomizeLife,
                 onRerollTraits = viewModel::onRerollTraits,
+                onEraPresetSelected = viewModel::onEraPresetSelected,
                 onArchetypeSelected = viewModel::onArchetypeSelected,
                 onScenarioSelected = viewModel::onScenarioSelected,
                 onCircumstanceSelected = viewModel::onCircumstanceSelected,

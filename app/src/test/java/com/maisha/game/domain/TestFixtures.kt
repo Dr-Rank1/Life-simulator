@@ -205,18 +205,32 @@ object TestFixtures {
         avatarConfig = avatarConfig
     )
 
-    fun gameEngine(eventRepository: EventRepository? = null): GameEngine {
-        val financeEngine = FinanceEngine()
+    fun gameEngine(
+        eventRepository: EventRepository? = null,
+        worldEngine: WorldEngine = WorldEngine()
+    ): GameEngine {
+        val financeEngine = FinanceEngine(
+            com.maisha.game.data.content.FallbackCarMakeCatalog,
+            com.maisha.game.data.content.FallbackStreetCatalog,
+            worldEngine
+        )
         val healthEngine = HealthEngine()
         val relocationEngine = RelocationEngine()
         val resolvedRepo = eventRepository ?: EventRepository.forTesting(financeEngine)
         return GameEngine(
             eventRepository = resolvedRepo,
             educationEngine = EducationEngine(relocationEngine),
-            careerEngine = CareerEngine(healthEngine, relocationEngine),
+            careerEngine = CareerEngine(
+                healthEngine = healthEngine,
+                relocationEngine = relocationEngine,
+                insultCatalog = com.maisha.game.data.content.FallbackInsultCatalog,
+                wantedCatalog = com.maisha.game.data.content.FallbackWantedCatalog,
+                spaceNewsCatalog = com.maisha.game.data.content.FallbackSpaceNewsCatalog,
+                worldModifierProvider = worldEngine
+            ),
             financeEngine = financeEngine,
-            relationshipEngine = RelationshipEngine(FinanceEngine()),
-            mortalityEngine = MortalityEngine(),
+            relationshipEngine = RelationshipEngine(financeEngine),
+            mortalityEngine = MortalityEngine(worldEngine),
             crimeEngine = CrimeEngine(),
             healthEngine = healthEngine,
             achievementEngine = AchievementEngine(financeEngine),
@@ -226,13 +240,14 @@ object TestFixtures {
             skillEngine = SkillEngine(),
             businessEngine = BusinessEngine(financeEngine),
             politicsEngine = PoliticsEngine(financeEngine),
-            legacyEngine = LegacyEngine(MortalityEngine(), financeEngine),
+            legacyEngine = LegacyEngine(MortalityEngine(worldEngine), financeEngine, SocialEcosystemEngine(financeEngine), worldEngine),
             milestoneEngine = MilestoneEngine(),
             bucketListEngine = BucketListEngine(),
             leisureEngine = LeisureEngine(),
             miniChallengeEngine = MiniChallengeEngine(CrimeEngine()),
             doubleLifeEngine = DoubleLifeEngine(CrimeEngine()),
-            socialEcosystemEngine = SocialEcosystemEngine(financeEngine)
+            socialEcosystemEngine = SocialEcosystemEngine(financeEngine),
+            worldEngine = worldEngine
         )
     }
 }

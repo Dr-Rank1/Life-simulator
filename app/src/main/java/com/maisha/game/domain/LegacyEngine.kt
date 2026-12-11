@@ -14,7 +14,6 @@ import com.maisha.game.data.model.RelationshipMilestone
 import com.maisha.game.data.model.SchoolStage
 import com.maisha.game.data.model.SocialEcosystemState
 import com.maisha.game.util.clampRelationshipLevel
-import java.util.Calendar
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -45,11 +44,18 @@ data class HeirCandidatePreview(
 class LegacyEngine @Inject constructor(
     private val mortalityEngine: MortalityEngine,
     private val financeEngine: FinanceEngine,
-    private val socialEcosystemEngine: SocialEcosystemEngine
+    private val socialEcosystemEngine: SocialEcosystemEngine,
+    private val worldEngine: WorldEngine
 ) {
 
     constructor(mortalityEngine: MortalityEngine, financeEngine: FinanceEngine) :
-        this(mortalityEngine, financeEngine, SocialEcosystemEngine(financeEngine))
+        this(mortalityEngine, financeEngine, SocialEcosystemEngine(financeEngine), WorldEngine())
+
+    constructor(
+        mortalityEngine: MortalityEngine,
+        financeEngine: FinanceEngine,
+        socialEcosystemEngine: SocialEcosystemEngine
+    ) : this(mortalityEngine, financeEngine, socialEcosystemEngine, WorldEngine())
 
     /**
      * Living children aged [MIN_HEIR_AGE]+, sorted oldest first — candidates for legacy continuation.
@@ -181,7 +187,7 @@ class LegacyEngine @Inject constructor(
             addAll(friends)
         }
 
-        val currentYear = Calendar.getInstance().get(Calendar.YEAR)
+        val currentYear = deceased.currentCalendarYear().coerceAtLeast(1900)
         val deceasedEntry = buildAncestryEntry(deceased)
         val carriedHistory = AncestryHistoryCap.trim(deceased.ancestryHistory + deceasedEntry)
 
@@ -234,6 +240,14 @@ class LegacyEngine @Inject constructor(
             add("Continued the family legacy as ${deceased.name}'s heir at age ${heir.age}.")
         }
 
+        val inheritedWorldState = worldEngine.initialWorldState(
+            birthYear = (currentYear - heir.age).coerceAtLeast(1900),
+            countryCode = heir.countryCode,
+            eraPreset = deceased.worldState.eraPreset,
+            rng = GameRandom.seeded(childSeed),
+            enabledOverride = deceased.worldState.enabled
+        )
+
         return Character(
             name = heir.name,
             age = heir.age,
@@ -267,7 +281,8 @@ class LegacyEngine @Inject constructor(
             socialEcosystem = inheritedSocial,
             traits = heirTraits,
             rngSeed = childSeed,
-            rngDrawCount = 0L
+            rngDrawCount = 0L,
+            worldState = inheritedWorldState
         )
     }
 

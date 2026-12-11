@@ -82,12 +82,14 @@ import com.maisha.game.data.model.Country
 import com.maisha.game.data.model.Expression
 import com.maisha.game.data.model.Gender
 import com.maisha.game.data.model.Stats
+import com.maisha.game.data.model.WorldEraPreset
 import com.maisha.game.domain.ScenarioPreset
 import com.maisha.game.domain.StartingStatArchetype
 import com.maisha.game.feedback.HapticType
 import com.maisha.game.ui.avatar.ProceduralAvatarPortrait
 import com.maisha.game.ui.components.CountryFlag
 import com.maisha.game.ui.components.TraitUiHelper
+import com.maisha.game.ui.components.WorldUiHelper
 import com.maisha.game.ui.feedback.LocalFeedbackManager
 import com.maisha.game.ui.kit.LedgeButton
 import com.maisha.game.ui.kit.LedgeButtonSize
@@ -131,6 +133,7 @@ fun CharacterCreationScreen(
     onCycleAvatar: () -> Unit = {},
     onRandomizeLife: () -> Unit = {},
     onRerollTraits: () -> Unit = {},
+    onEraPresetSelected: (WorldEraPreset) -> Unit = {},
     onArchetypeSelected: (StartingStatArchetype) -> Unit = {},
     onScenarioSelected: (ScenarioPreset) -> Unit = {},
     onCircumstanceSelected: (FamilyCircumstance) -> Unit = {},
@@ -156,7 +159,7 @@ fun CharacterCreationScreen(
     var showStatsSheet by remember { mutableStateOf(false) }
     var showAdvancedChallenges by remember { mutableStateOf(false) }
 
-    val birthYear = remember { Calendar.getInstance().get(Calendar.YEAR) }
+    val birthYear = uiState.birthYear
     val firstName = uiState.name.trim().split(" ").firstOrNull()?.ifBlank { null }
     val startLabel = if (firstName != null) {
         stringResource(R.string.btn_start_named_life, firstName)
@@ -594,6 +597,56 @@ fun CharacterCreationScreen(
                         modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)
                     )
                 }
+            }
+
+            // -- Calendar Era Preset Card ('Born in 1990', 'Today', 'Near future') --
+            LedgeCard(
+                variant = LedgeCardVariant.FLAT,
+                tone = Tone.NEUTRAL,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = stringResource(R.string.label_world_era_preset),
+                        style = MaterialTheme.typography.titleSmall,
+                        fontFamily = MaishaFontFamily,
+                        fontWeight = FontWeight.Bold,
+                        color = tokens.inkPrimary
+                    )
+                    StatusPill(
+                        label = "$birthYear",
+                        tone = Tone.BRAND,
+                        leadingIcon = AppIcons.Sunrise
+                    )
+                }
+                Spacer(modifier = Modifier.height(8.dp))
+                FlowRow(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    WorldEraPreset.entries.forEach { preset ->
+                        TagChip(
+                            label = stringResource(WorldUiHelper.eraPresetTitleRes(preset)),
+                            tone = Tone.INFO,
+                            selected = uiState.selectedEraPreset == preset,
+                            onClick = {
+                                feedbackManager?.triggerHaptic(view, HapticType.LIGHT_TAP)
+                                onEraPresetSelected(preset)
+                            }
+                        )
+                    }
+                }
+                Spacer(modifier = Modifier.height(8.dp))
+                Text(
+                    text = stringResource(WorldUiHelper.eraPresetDescRes(uiState.selectedEraPreset)),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = tokens.inkSecondary
+                )
             }
 
             // -- 'Born under...' Starting Traits Reveal + 1 Free Reroll -----

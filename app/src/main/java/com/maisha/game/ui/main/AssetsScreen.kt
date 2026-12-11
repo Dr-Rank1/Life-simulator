@@ -247,7 +247,7 @@ fun AssetsScreen(
         state = pendingPurchase,
         onConfirmed = { item -> onPurchaseAsset(item.id) }
     ) { item, onConfirm, onDismiss ->
-        val scaledPrice = EconomyScaler.scaleAmount(item.purchasePrice, character.countryCode)
+        val scaledPrice = financeEngine.effectivePurchasePrice(character, item)
         val scaledUpkeep = EconomyScaler.scaleAmount(item.monthlyUpkeep, character.countryCode)
         ConfirmActionDialog(
             title = stringResource(R.string.dialog_confirm_purchase_title),

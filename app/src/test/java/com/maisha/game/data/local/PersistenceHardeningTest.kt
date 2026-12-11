@@ -89,6 +89,13 @@ import com.maisha.game.data.model.UniversityMajor
 import com.maisha.game.data.model.VisaType
 import com.maisha.game.data.model.WorkEffort
 import com.maisha.game.data.model.WorkplacePerson
+import com.maisha.game.data.model.WorldCategory
+import com.maisha.game.data.model.WorldEraPreset
+import com.maisha.game.data.model.WorldHeadline
+import com.maisha.game.data.model.WorldJobSector
+import com.maisha.game.data.model.WorldModifiers
+import com.maisha.game.data.model.WorldScope
+import com.maisha.game.data.model.WorldState
 import com.maisha.game.data.model.YearSnapshot
 import com.maisha.game.domain.CareerEngine
 import com.maisha.game.domain.FinanceEngine
@@ -272,6 +279,33 @@ class PersistenceHardeningTest {
         assertEquals(listOf("QUICK_LEARNER"), saved.character.traits)
         assertEquals(0L, saved.character.rngSeed)
         assertEquals(0L, saved.character.rngDrawCount)
+        assertEquals(WorldState(), saved.character.worldState)
+    }
+
+    @Test
+    fun migration32To33_opensRealV32DatabaseAndLoadsWithDefaultWorldState() = runBlocking {
+        val dbFile = createTempDbFile("v32_migration")
+        createAndPopulateRealV32Database(dbFile)
+
+        val migratedDb = Room.databaseBuilder(
+            context,
+            MaishaDatabase::class.java,
+            dbFile.absolutePath
+        )
+            .addMigrations(*DatabaseMigrations.ALL)
+            .allowMainThreadQueries()
+            .build()
+        openDatabases += migratedDb
+
+        val repo = CharacterRepository(DirectDatabaseAccess(migratedDb))
+        val loadResult = repo.loadGame(0)
+        assertTrue(loadResult is SavedGameLoadResult.Success)
+        val saved = (loadResult as SavedGameLoadResult.Success).game
+
+        assertEquals("Kwame Mensah", saved.character.name)
+        assertEquals(99_001L, saved.character.rngSeed)
+        assertEquals(17L, saved.character.rngDrawCount)
+        assertEquals(WorldState(), saved.character.worldState)
     }
 
     @Test
@@ -381,7 +415,8 @@ class PersistenceHardeningTest {
             "pendingEvents",
             "traits",
             "rngSeed",
-            "rngDrawCount"
+            "rngDrawCount",
+            "worldState"
         )
 
         val actualCharacterFields = Character::class.java.declaredFields
@@ -1098,6 +1133,33 @@ class PersistenceHardeningTest {
         helper.close()
     }
 
+    private fun createAndPopulateRealV32Database(dbFile: File) {
+        createAndPopulateRealV31Database(dbFile)
+        val upgradeCallback = object : SupportSQLiteOpenHelper.Callback(32) {
+            override fun onCreate(db: SupportSQLiteDatabase) = Unit
+            override fun onUpgrade(db: SupportSQLiteDatabase, oldVersion: Int, newVersion: Int) {
+                if (oldVersion < 32) {
+                    db.execSQL("ALTER TABLE character_save ADD COLUMN rngSeed INTEGER NOT NULL DEFAULT 0")
+                    db.execSQL("ALTER TABLE character_save ADD COLUMN rngDrawCount INTEGER NOT NULL DEFAULT 0")
+                    db.execSQL(
+                        """
+                        UPDATE character_save SET rngSeed = 99001, rngDrawCount = 17
+                        WHERE slotId = 0
+                        """.trimIndent()
+                    )
+                }
+            }
+        }
+        val helper = FrameworkSQLiteOpenHelperFactory().create(
+            SupportSQLiteOpenHelper.Configuration.builder(context)
+                .name(dbFile.absolutePath)
+                .callback(upgradeCallback)
+                .build()
+        )
+        helper.writableDatabase.close()
+        helper.close()
+    }
+
     private fun buildInMemoryV29Db(): MaishaDatabase {
         val db = Room.inMemoryDatabaseBuilder(context, MaishaDatabase::class.java)
             .allowMainThreadQueries()
@@ -1606,7 +1668,40 @@ class PersistenceHardeningTest {
         ),
         traits = listOf("SMOOTH_TALKER", "QUICK_LEARNER"),
         rngSeed = 987_654_321L,
-        rngDrawCount = 142L
+        rngDrawCount = 142L,
+        worldState = WorldState(
+            enabled = true,
+            eraPreset = WorldEraPreset.BORN_1990,
+            activeEraTitleKey = "world_era_mobile_money_boom",
+            activeEventIds = listOf("ce_mobile_money_boom_af"),
+            modifiers = WorldModifiers(
+                inflationIndex = 1.07f,
+                sectorJobBias = mapOf(WorldJobSector.FINANCE to 0.14f, WorldJobSector.TECH to 0.08f),
+                healthRiskMultiplier = 0.96f,
+                moodDelta = 2,
+                propertyPriceMultiplier = 1.12f,
+                vehiclePriceMultiplier = 0.94f
+            ),
+            recentHeadlines = listOf(
+                WorldHeadline(
+                    id = "ce_mobile_money_boom_af",
+                    year = 2026,
+                    countryCode = "NG",
+                    scope = WorldScope.COUNTRY,
+                    category = WorldCategory.TECH_ERA,
+                    headlineKey = "world_h_ce_mobile_money_boom",
+                    detailKey = "world_d_ce_mobile_money_boom",
+                    eraTitleKey = "world_era_mobile_money_boom",
+                    enrichmentLine = "Regional fintech rails hit record transaction throughput.",
+                    inflationIndex = 1.07f,
+                    propertyPriceMultiplier = 1.12f,
+                    vehiclePriceMultiplier = 0.94f,
+                    healthRiskMultiplier = 0.96f,
+                    moodDelta = 2,
+                    sectorJobBias = mapOf(WorldJobSector.FINANCE to 0.14f)
+                )
+            )
+        )
     )
 
     private class DirectDatabaseAccess(private val db: MaishaDatabase) : GameDatabaseAccess {

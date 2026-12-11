@@ -18,6 +18,7 @@ import com.maisha.game.data.model.Character
 import com.maisha.game.data.model.FamilyHeritageTag
 import com.maisha.game.data.model.Gender
 import com.maisha.game.data.model.Stats
+import com.maisha.game.data.model.WorldEraPreset
 import com.maisha.game.data.remote.RandomNameService
 import com.maisha.game.domain.FamilyGenerator
 import com.maisha.game.domain.GameRandom
@@ -25,6 +26,7 @@ import com.maisha.game.domain.LifeArchetypeEngine
 import com.maisha.game.domain.ScenarioPreset
 import com.maisha.game.domain.StartingStatArchetype
 import com.maisha.game.domain.TraitEngine
+import com.maisha.game.domain.WorldEngine
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -67,6 +69,8 @@ data class CharacterCreationUiState(
     val selectedCircumstance: FamilyCircumstance = FamilyCircumstance.COMFORTABLE,
     val isCircumstanceRandom: Boolean = false,
     val selectedStats: Stats = StartingStatArchetype.BALANCED.buildInitialStats(),
+    val selectedEraPreset: WorldEraPreset = WorldEraPreset.TODAY,
+    val birthYear: Int = Calendar.getInstance().get(Calendar.YEAR),
     val creationRngSeed: Long = 0L,
     val creationRngDrawCount: Long = 0L,
     val startingTraits: List<String> = emptyList(),
@@ -87,8 +91,28 @@ class CharacterCreationViewModel @Inject constructor(
     private val autosaveCoordinator: SlotAutosaveCoordinator,
     private val familyGenerator: FamilyGenerator,
     private val metaBonusRepository: MetaBonusRepository,
-    private val randomNameService: RandomNameService
+    private val randomNameService: RandomNameService,
+    private val worldEngine: WorldEngine
 ) : ViewModel() {
+
+    constructor(
+        context: Context,
+        savedStateHandle: SavedStateHandle,
+        characterRepository: CharacterRepository,
+        autosaveCoordinator: SlotAutosaveCoordinator,
+        familyGenerator: FamilyGenerator,
+        metaBonusRepository: MetaBonusRepository,
+        randomNameService: RandomNameService
+    ) : this(
+        context = context,
+        savedStateHandle = savedStateHandle,
+        characterRepository = characterRepository,
+        autosaveCoordinator = autosaveCoordinator,
+        familyGenerator = familyGenerator,
+        metaBonusRepository = metaBonusRepository,
+        randomNameService = randomNameService,
+        worldEngine = WorldEngine()
+    )
 
     private val slotId: Int = savedStateHandle.get<Int>("slotId")
         ?.takeIf { it in 0 until MAX_SLOTS }
@@ -374,6 +398,16 @@ class CharacterCreationViewModel @Inject constructor(
         _uiState.update { it.copy(selectedScenario = scenario) }
     }
 
+    fun onEraPresetSelected(preset: WorldEraPreset) {
+        val baseYear = Calendar.getInstance().get(Calendar.YEAR)
+        _uiState.update {
+            it.copy(
+                selectedEraPreset = preset,
+                birthYear = preset.resolveBirthYear(baseYear)
+            )
+        }
+    }
+
     fun onStartLife() {
         val state = _uiState.value
         val trimmedName = state.name.trim().ifEmpty {
@@ -398,12 +432,18 @@ class CharacterCreationViewModel @Inject constructor(
             } else {
                 state.selectedCircumstance
             }
+            val initialWorld = worldEngine.initialWorldState(
+                birthYear = state.birthYear,
+                countryCode = state.selectedCountryCode,
+                eraPreset = state.selectedEraPreset,
+                rng = birthRng
+            )
             val rawCharacter = Character(
                 name = trimmedName,
                 age = 0,
                 gender = state.selectedGender,
                 stats = stats,
-                birthYear = Calendar.getInstance().get(Calendar.YEAR),
+                birthYear = state.birthYear,
                 alive = true,
                 countryCode = state.selectedCountryCode,
                 birthCountryCode = state.selectedCountryCode,
@@ -417,7 +457,8 @@ class CharacterCreationViewModel @Inject constructor(
                 ),
                 traits = initialTraits,
                 rngSeed = birthRng.seed,
-                rngDrawCount = birthRng.drawCount
+                rngDrawCount = birthRng.drawCount,
+                worldState = initialWorld
             )
             val withCircumstance = applyFamilyCircumstance(resolvedCircumstance, rawCharacter)
             val character = LifeArchetypeEngine.applyScenarioPreset(state.selectedScenario, withCircumstance)

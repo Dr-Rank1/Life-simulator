@@ -8,6 +8,7 @@ import com.maisha.game.data.model.computeCharacterNetWorth
 import com.maisha.game.domain.AncestryHistoryCap
 import com.maisha.game.domain.EventLogCap
 import com.maisha.game.domain.RelationshipMilestoneCap
+import com.maisha.game.domain.WorldStateCap
 import com.maisha.game.domain.YearSnapshotCap
 import com.maisha.game.util.SerializationUtils
 import kotlinx.coroutines.flow.Flow
@@ -355,6 +356,11 @@ class CharacterRepository(
             traitsJson = json.encodeToString(traits),
             rngSeed = rngSeed,
             rngDrawCount = rngDrawCount.coerceAtLeast(0L),
+            worldStateJson = json.encodeToString(
+                worldState.copy(
+                    recentHeadlines = worldState.recentHeadlines.take(WorldStateCap.MAX_HEADLINES)
+                )
+            ),
             lastSavedAtMillis = savedAtMillis
         )
     }

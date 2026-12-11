@@ -101,6 +101,7 @@ import com.maisha.game.performance.PerformanceTier
 import com.maisha.game.ui.components.CountryFlag
 import com.maisha.game.ui.components.FloatingStatDeltaPill
 import com.maisha.game.ui.components.LifeArchetypeStrings
+import com.maisha.game.ui.components.WorldUiHelper
 import com.maisha.game.ui.components.MainTab
 import com.maisha.game.ui.components.PersonAvatar
 import com.maisha.game.ui.components.StageBackdropCanvas
@@ -853,6 +854,16 @@ internal fun CompactLifeHeroScene(
         LifeArchetypeEngine.resolveChapterKey(character, netWorth)
     }
     val chapterTitle = stringResource(LifeArchetypeStrings.chapterStringRes(chapterKey))
+    val eraLabel = if (character.worldState.enabled) {
+        WorldUiHelper.eraLabel(character.worldState.activeEraTitleKey)
+    } else {
+        null
+    }
+    val displayChapterTitle = if (eraLabel != null) {
+        stringResource(R.string.world_chapter_with_era_fmt, chapterTitle, eraLabel)
+    } else {
+        chapterTitle
+    }
     val occupationText = resolveLocalizedOccupation(character)
     val incarcerated = character.criminalRecord.currentlyIncarcerated
     val heroAvatarCd = stringResource(R.string.life_hero_avatar_cd, character.name)
@@ -955,7 +966,7 @@ internal fun CompactLifeHeroScene(
                             leadingIcon = if (incarcerated) AppIcons.Lock else AppIcons.Sunrise
                         )
                         Text(
-                            text = chapterTitle,
+                            text = displayChapterTitle,
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Black,
                             color = tokens.inkPrimary,
@@ -1026,6 +1037,16 @@ internal fun WideLifeHeroPane(
         LifeArchetypeEngine.resolveChapterKey(character, netWorth)
     }
     val chapterTitle = stringResource(LifeArchetypeStrings.chapterStringRes(chapterKey))
+    val eraLabel = if (character.worldState.enabled) {
+        WorldUiHelper.eraLabel(character.worldState.activeEraTitleKey)
+    } else {
+        null
+    }
+    val displayChapterTitle = if (eraLabel != null) {
+        stringResource(R.string.world_chapter_with_era_fmt, chapterTitle, eraLabel)
+    } else {
+        chapterTitle
+    }
     val occupationText = resolveLocalizedOccupation(character)
     val incarcerated = character.criminalRecord.currentlyIncarcerated
     val orbItems = buildHeroOrbItems(
@@ -1115,7 +1136,7 @@ internal fun WideLifeHeroPane(
                     leadingIcon = if (incarcerated) AppIcons.Lock else AppIcons.Sunrise
                 )
                 Text(
-                    text = chapterTitle,
+                    text = displayChapterTitle,
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Black,
                     color = tokens.inkPrimary,

@@ -94,8 +94,57 @@ class GameEngine @Inject constructor(
     private val leisureEngine: LeisureEngine,
     private val miniChallengeEngine: MiniChallengeEngine,
     private val doubleLifeEngine: DoubleLifeEngine,
-    private val socialEcosystemEngine: SocialEcosystemEngine
+    private val socialEcosystemEngine: SocialEcosystemEngine,
+    private val worldEngine: WorldEngine = WorldEngine()
 ) {
+    constructor(
+        eventRepository: EventRepository,
+        educationEngine: EducationEngine,
+        careerEngine: CareerEngine,
+        financeEngine: FinanceEngine,
+        relationshipEngine: RelationshipEngine,
+        mortalityEngine: MortalityEngine,
+        crimeEngine: CrimeEngine,
+        healthEngine: HealthEngine,
+        achievementEngine: AchievementEngine,
+        notificationScheduler: NotificationScheduler,
+        relocationEngine: RelocationEngine,
+        socialMediaEngine: SocialMediaEngine,
+        skillEngine: SkillEngine,
+        businessEngine: BusinessEngine,
+        politicsEngine: PoliticsEngine,
+        legacyEngine: LegacyEngine,
+        milestoneEngine: MilestoneEngine,
+        bucketListEngine: BucketListEngine,
+        leisureEngine: LeisureEngine,
+        miniChallengeEngine: MiniChallengeEngine,
+        doubleLifeEngine: DoubleLifeEngine,
+        socialEcosystemEngine: SocialEcosystemEngine
+    ) : this(
+        eventRepository,
+        educationEngine,
+        careerEngine,
+        financeEngine,
+        relationshipEngine,
+        mortalityEngine,
+        crimeEngine,
+        healthEngine,
+        achievementEngine,
+        notificationScheduler,
+        relocationEngine,
+        socialMediaEngine,
+        skillEngine,
+        businessEngine,
+        politicsEngine,
+        legacyEngine,
+        milestoneEngine,
+        bucketListEngine,
+        leisureEngine,
+        miniChallengeEngine,
+        doubleLifeEngine,
+        socialEcosystemEngine,
+        WorldEngine()
+    )
 
     suspend fun ensureEventsLoaded() {
         eventRepository.ensureLoaded()
@@ -114,7 +163,8 @@ class GameEngine @Inject constructor(
         triggeredEventIds: Set<String>,
         achievementProgress: List<AchievementProgress>,
         slotId: Int,
-        contentComfort: ContentComfortSettings = ContentComfortSettings()
+        contentComfort: ContentComfortSettings = ContentComfortSettings(),
+        worldEnabled: Boolean? = null
     ): AgeUpOutcome {
         if (!character.alive) {
             return AgeUpOutcome(character, AgeUpResult.NoEvent)
@@ -167,7 +217,7 @@ class GameEngine @Inject constructor(
             }
         }
 
-        updatedCharacter = processFinanceProgression(updatedCharacter, rng)
+        updatedCharacter = processFinanceProgression(updatedCharacter, rng, worldEnabled)
         updatedCharacter = businessEngine.processBusinessYear(updatedCharacter, rng)
         val governanceTick = politicsEngine.tickGovernance(updatedCharacter, rng)
         updatedCharacter = governanceTick.character
@@ -1846,9 +1896,20 @@ class GameEngine @Inject constructor(
 
     private fun processFinanceProgression(
         character: Character,
-        rng: GameRandom
+        rng: GameRandom,
+        worldEnabledOverride: Boolean? = null
     ): Character {
-        var updated = financeEngine.applyEconomicShift(character, rng = rng).character
+        val withWorld = worldEngine.tickYear(
+            character = character,
+            rng = rng,
+            worldEnabledOverride = worldEnabledOverride
+        )
+        val climateHint = worldEngine.resolveClimateBias(withWorld, rng)
+        var updated = financeEngine.applyEconomicShift(
+            character = withWorld,
+            rng = rng,
+            worldClimateBias = climateHint
+        ).character
         updated = financeEngine.applyPortfolioMarketTick(updated, rng)
         updated = financeEngine.applySavingsInterest(updated, rng)
         updated = financeEngine.tickCountryInstrument(updated)

@@ -37,6 +37,8 @@ import com.maisha.game.data.model.VisaType
 import com.maisha.game.data.model.WorkEffort
 import com.maisha.game.data.model.WorkplaceAction
 import com.maisha.game.data.model.WorkplacePerson
+import com.maisha.game.data.model.DefaultWorldModifierProvider
+import com.maisha.game.data.model.WorldModifierProvider
 import com.maisha.game.util.clampPerformanceScore
 import com.maisha.game.util.clampStat
 import com.maisha.game.util.formatMoney
@@ -160,7 +162,8 @@ class CareerEngine @Inject constructor(
     private val relocationEngine: RelocationEngine,
     private val insultCatalog: com.maisha.game.data.content.InsultCatalog,
     private val wantedCatalog: com.maisha.game.data.content.WantedCatalog,
-    private val spaceNewsCatalog: com.maisha.game.data.content.SpaceNewsCatalog
+    private val spaceNewsCatalog: com.maisha.game.data.content.SpaceNewsCatalog,
+    private val worldModifierProvider: WorldModifierProvider
 ) {
     constructor(
         healthEngine: HealthEngine,
@@ -170,7 +173,8 @@ class CareerEngine @Inject constructor(
         relocationEngine,
         com.maisha.game.data.content.FallbackInsultCatalog,
         com.maisha.game.data.content.FallbackWantedCatalog,
-        com.maisha.game.data.content.FallbackSpaceNewsCatalog
+        com.maisha.game.data.content.FallbackSpaceNewsCatalog,
+        DefaultWorldModifierProvider
     )
 
     constructor(
@@ -182,7 +186,23 @@ class CareerEngine @Inject constructor(
         relocationEngine,
         insultCatalog,
         com.maisha.game.data.content.FallbackWantedCatalog,
-        com.maisha.game.data.content.FallbackSpaceNewsCatalog
+        com.maisha.game.data.content.FallbackSpaceNewsCatalog,
+        DefaultWorldModifierProvider
+    )
+
+    constructor(
+        healthEngine: HealthEngine,
+        relocationEngine: RelocationEngine,
+        insultCatalog: com.maisha.game.data.content.InsultCatalog,
+        wantedCatalog: com.maisha.game.data.content.WantedCatalog,
+        spaceNewsCatalog: com.maisha.game.data.content.SpaceNewsCatalog
+    ) : this(
+        healthEngine,
+        relocationEngine,
+        insultCatalog,
+        wantedCatalog,
+        spaceNewsCatalog,
+        DefaultWorldModifierProvider
     )
 
     /** Minimum age and completed-or-enrolled secondary+ education; rejects expelled and incomplete dropouts. */
@@ -293,7 +313,7 @@ class CareerEngine @Inject constructor(
         }
 
         val activeRng = rng ?: GameRandom.forCharacter(character)
-        val successChance = calculateHireChance(character)
+        val successChance = calculateHireChance(character, baseJobId)
         if (activeRng.nextFloat() > successChance) {
             return (if (rng == null) GameRandom.stamp(character, activeRng) else character) to CareerResult.Rejected
         }
@@ -2509,7 +2529,8 @@ class CareerEngine @Inject constructor(
             character.yearsInCurrentCountry < CULTURE_SHOCK_YEARS
 
     /** Exposed for tests and UI hire previews. */
-    fun hireSuccessChance(character: Character): Float = calculateHireChance(character)
+    fun hireSuccessChance(character: Character, jobId: String? = null): Float =
+        calculateHireChance(character, jobId)
 
     /** Annual gross pay equals [Job.baseSalary] (already economy-scaled at hire). */
     fun calculateAnnualSalary(job: Job): Int = job.baseSalary
@@ -2519,7 +2540,7 @@ class CareerEngine @Inject constructor(
         pensionRate: Double
     ): Int = (annualSalary * pensionRate).roundToInt()
 
-    private fun calculateHireChance(character: Character): Float {
+    private fun calculateHireChance(character: Character, jobId: String? = null): Float {
         val smartsFactor = character.stats.smarts / 100f * 0.35f
         val gpaFactor = (character.education.gpa / 4f).coerceIn(0f, 1f) * 0.25f
         val looksFactor = character.stats.looks / 100f * LOOKS_HIRE_WEIGHT
@@ -2539,8 +2560,11 @@ class CareerEngine @Inject constructor(
         }
         val traitHireDelta = TraitEngine.modifiersFor(character).hireChanceDelta
         val passionHireBonus = character.education.passion().careerHireBonus()
+        val worldSectorBias = jobId?.let { id ->
+            worldModifierProvider.modifiersFor(character).sectorBias(WorldSectorCatalog.sectorFor(id))
+        } ?: 0f
         val base = 0.35f
-        return (base + smartsFactor + gpaFactor + looksFactor + healthFactor - recordPenalty - cultureShockPenalty + standingModifier + traitHireDelta + passionHireBonus)
+        return (base + smartsFactor + gpaFactor + looksFactor + healthFactor - recordPenalty - cultureShockPenalty + standingModifier + traitHireDelta + passionHireBonus + worldSectorBias)
             .coerceIn(0.1f, 0.95f)
     }
 

@@ -2,6 +2,8 @@
 package com.maisha.game.domain
 
 import com.maisha.game.data.model.Character
+import com.maisha.game.data.model.DefaultWorldModifierProvider
+import com.maisha.game.data.model.WorldModifierProvider
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -18,7 +20,10 @@ sealed class DeathResult {
 }
 
 @Singleton
-class MortalityEngine @Inject constructor() {
+class MortalityEngine @Inject constructor(
+    private val worldModifierProvider: WorldModifierProvider
+) {
+    constructor() : this(DefaultWorldModifierProvider)
 
     /**
      * Rolls death for a living character. Evaluated in order: accident → critical health → low health illness
@@ -36,20 +41,22 @@ class MortalityEngine @Inject constructor() {
         val health = character.stats.health
         val deployed = character.career.isDeployed
         val traitScale = TraitEngine.modifiersFor(character).mortalityRiskMultiplier
+        val worldHealthScale = worldModifierProvider.modifiersFor(character).healthRiskMultiplier
+        val healthScale = (traitScale * worldHealthScale).coerceIn(0.75f, 1.45f)
 
         if (rng.nextFloat() < accidentChance(character, traitScale)) {
             return DeathResult.Died(DeathCause.ACCIDENT, age)
         }
 
         if (health < CRITICAL_HEALTH_THRESHOLD) {
-            val healthDeathChance = (healthFailureChance(health, deployed) * traitScale).coerceIn(0f, 0.99f)
+            val healthDeathChance = (healthFailureChance(health, deployed) * healthScale).coerceIn(0f, 0.99f)
             if (rng.nextFloat() < healthDeathChance && !tryKarmaMiracle(character, rng)) {
                 return DeathResult.Died(DeathCause.HEALTH_FAILURE, age)
             }
         }
 
         if (health < LOW_HEALTH_THRESHOLD &&
-            rng.nextFloat() < illnessChance(character, traitScale) &&
+            rng.nextFloat() < illnessChance(character, healthScale) &&
             !tryKarmaMiracle(character, rng)
         ) {
             return DeathResult.Died(DeathCause.ILLNESS, age)
@@ -59,7 +66,7 @@ class MortalityEngine @Inject constructor() {
             !it.treated && it.severity >= 2 && it.yearsUntreated >= 3
         }
         if (chronicUntreated &&
-            rng.nextFloat() < chronicIllnessChance(character, traitScale) &&
+            rng.nextFloat() < chronicIllnessChance(character, healthScale) &&
             !tryKarmaMiracle(character, rng)
         ) {
             return DeathResult.Died(DeathCause.ILLNESS, age)
@@ -103,7 +110,11 @@ class MortalityEngine @Inject constructor() {
         return (base * traitScale).coerceIn(0f, 0.99f)
     }
 
-    fun illnessChance(character: Character, traitScale: Float = TraitEngine.modifiersFor(character).mortalityRiskMultiplier): Float {
+    fun illnessChance(
+        character: Character,
+        traitScale: Float = (TraitEngine.modifiersFor(character).mortalityRiskMultiplier *
+            worldModifierProvider.modifiersFor(character).healthRiskMultiplier).coerceIn(0.75f, 1.45f)
+    ): Float {
         val base = if (character.career.isDeployed) {
             ILLNESS_CHANCE * DEPLOYMENT_MORTALITY_MULTIPLIER
         } else {
@@ -112,7 +123,11 @@ class MortalityEngine @Inject constructor() {
         return (base * traitScale).coerceIn(0f, 0.99f)
     }
 
-    fun chronicIllnessChance(character: Character, traitScale: Float = TraitEngine.modifiersFor(character).mortalityRiskMultiplier): Float {
+    fun chronicIllnessChance(
+        character: Character,
+        traitScale: Float = (TraitEngine.modifiersFor(character).mortalityRiskMultiplier *
+            worldModifierProvider.modifiersFor(character).healthRiskMultiplier).coerceIn(0.75f, 1.45f)
+    ): Float {
         val base = if (character.career.isDeployed) {
             CHRONIC_ILLNESS_DEATH_CHANCE * DEPLOYMENT_MORTALITY_MULTIPLIER
         } else {

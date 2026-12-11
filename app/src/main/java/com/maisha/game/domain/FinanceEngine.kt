@@ -2,6 +2,7 @@
 package com.maisha.game.domain
 
 import com.maisha.game.data.AssetCatalog
+import com.maisha.game.data.CatalogAsset
 import com.maisha.game.data.CountryCatalog
 import com.maisha.game.data.EconomyScaler
 import com.maisha.game.data.PetCatalog
@@ -14,6 +15,7 @@ import com.maisha.game.data.model.Asset
 import com.maisha.game.data.model.AssetType
 import com.maisha.game.data.model.Character
 import com.maisha.game.data.model.CreditRatingTier
+import com.maisha.game.data.model.DefaultWorldModifierProvider
 import com.maisha.game.data.model.EconomicClimate
 import com.maisha.game.data.model.EconomicState
 import com.maisha.game.data.model.FinancialRiskLevel
@@ -24,6 +26,9 @@ import com.maisha.game.data.model.RelationType
 import com.maisha.game.data.model.StudentFinance
 import com.maisha.game.data.model.StudentLiabilitySnapshot
 import com.maisha.game.data.model.TaxPolicyType
+import com.maisha.game.data.model.WorldModifierProvider
+import com.maisha.game.data.model.WorldModifiers
+import com.maisha.game.data.model.WorldModifiersReadOnly
 import com.maisha.game.util.formatMoney
 import com.maisha.game.util.clampCondition
 import com.maisha.game.util.clampStat
@@ -57,10 +62,28 @@ data class EconomicShiftResult(
 @Singleton
 class FinanceEngine @Inject constructor(
     private val carMakeCatalog: CarMakeCatalog,
-    private val streetCatalog: StreetCatalog
+    private val streetCatalog: StreetCatalog,
+    private val worldModifierProvider: WorldModifierProvider
 ) {
-    constructor(carMakeCatalog: CarMakeCatalog) : this(carMakeCatalog, FallbackStreetCatalog)
-    constructor() : this(FallbackCarMakeCatalog, FallbackStreetCatalog)
+    constructor(
+        carMakeCatalog: CarMakeCatalog,
+        streetCatalog: StreetCatalog
+    ) : this(carMakeCatalog, streetCatalog, DefaultWorldModifierProvider)
+
+    constructor(carMakeCatalog: CarMakeCatalog) : this(carMakeCatalog, FallbackStreetCatalog, DefaultWorldModifierProvider)
+    constructor() : this(FallbackCarMakeCatalog, FallbackStreetCatalog, DefaultWorldModifierProvider)
+
+    /** Returns country-scaled asset price adjusted by active world property/vehicle price multipliers. */
+    fun effectivePurchasePrice(character: Character, catalogItem: CatalogAsset): Int {
+        val baseScaled = EconomyScaler.scaleAmount(catalogItem.purchasePrice, character.countryCode)
+        val mods = worldModifierProvider.modifiersFor(character)
+        val worldMult = when (catalogItem.type) {
+            AssetType.HOUSE -> mods.propertyPriceMultiplier
+            AssetType.CAR, AssetType.MOTORBIKE, AssetType.BOAT, AssetType.PRIVATE_JET -> mods.vehiclePriceMultiplier
+            AssetType.HEIRLOOM -> 1.0f
+        }
+        return (baseScaled * worldMult).roundToInt().coerceAtLeast(1)
+    }
 
     /**
      * Buys a catalog asset scaled to [Character.countryCode]; deducts scaled price from money.
@@ -78,7 +101,7 @@ class FinanceEngine @Inject constructor(
             return PurchaseResult.InsufficientFunds
         }
 
-        val purchasePrice = EconomyScaler.scaleAmount(catalogItem.purchasePrice, character.countryCode)
+        val purchasePrice = effectivePurchasePrice(character, catalogItem)
         val monthlyUpkeep = EconomyScaler.scaleAmount(catalogItem.monthlyUpkeep, character.countryCode)
 
         if (character.stats.money < purchasePrice) {
@@ -257,7 +280,7 @@ class FinanceEngine @Inject constructor(
         if (character.finance.creditScore < 500) {
             return MortgagePurchaseResult.RejectedCredit(character.finance.creditScore)
         }
-        val purchasePrice = EconomyScaler.scaleAmount(catalogItem.purchasePrice, character.countryCode)
+        val purchasePrice = effectivePurchasePrice(character, catalogItem)
         val quote = calculateMortgageQuote(
             character = character,
             scaledPurchasePrice = purchasePrice,
@@ -1158,8 +1181,9 @@ class FinanceEngine @Inject constructor(
             EconomicClimate.INFLATION_SURGE -> 1.30
             EconomicClimate.RECESSION -> 0.95
         }
+        val worldInflation = worldModifierProvider.modifiersFor(character).inflationIndex
         val traitMult = TraitEngine.modifiersFor(character).livingExpenseMultiplier
-        val raw = ((ageBase * standardMult * housingMult * climateCostMult) + dependentCost) * traitMult
+        val raw = ((ageBase * standardMult * housingMult * climateCostMult * worldInflation) + dependentCost) * traitMult
         return EconomyScaler.scaleAmount(raw.toInt().coerceAtLeast(1), character.countryCode)
     }
 
@@ -1627,13 +1651,19 @@ class FinanceEngine @Inject constructor(
     fun applyEconomicShift(
         character: Character,
         forced: String? = null,
-        rng: GameRandom? = null
+        rng: GameRandom? = null,
+        worldClimateBias: EconomicClimate? = null
     ): EconomicShiftResult {
         val activeRng = rng ?: GameRandom.forCharacter(character)
-        val climate = resolveClimate(forced, activeRng)
+        val climate = when {
+            forced != null -> resolveClimate(forced, activeRng)
+            worldClimateBias != null -> worldClimateBias
+            else -> resolveClimate(null, activeRng)
+        }
         val modifier = marketModifierFor(climate)
         val logEntry = economicLogFor(climate)
-        val updatedAssets = character.assets.map { recalculateValue(it, modifier, activeRng) }
+        val worldMods = worldModifierProvider.modifiersFor(character)
+        val updatedAssets = character.assets.map { recalculateValue(it, modifier, activeRng, worldMods) }
         val updated = character.copy(
             economicState = EconomicState(climate = climate, marketModifier = modifier),
             assets = updatedAssets,
@@ -1732,13 +1762,15 @@ class FinanceEngine @Inject constructor(
     fun recalculateValue(
         asset: Asset,
         marketModifier: Float = 1.0f,
-        rng: GameRandom = GameRandom.unseeded()
+        rng: GameRandom = GameRandom.unseeded(),
+        worldModifiers: WorldModifiersReadOnly = WorldModifiers.NEUTRAL
     ): Asset {
         val conditionFactor = asset.condition / 100f
         val value = when (asset.type) {
             AssetType.HOUSE -> {
                 val renovationBonus = 1f + asset.renovationLevel * RENOVATION_VALUE_MULTIPLIER_PER_LEVEL
-                val marketAdjusted = asset.purchasePrice * conditionFactor * marketModifier * renovationBonus
+                val marketAdjusted = asset.purchasePrice * conditionFactor * marketModifier * renovationBonus *
+                    worldModifiers.propertyPriceMultiplier
                 val appreciation = if (rng.nextFloat() < REAL_ESTATE_APPRECIATION_CHANCE) {
                     asset.purchasePrice * rng.nextFloat() * MAX_ANNUAL_APPRECIATION_RATE
                 } else {
@@ -1747,11 +1779,11 @@ class FinanceEngine @Inject constructor(
                 (marketAdjusted + appreciation).toInt()
             }
             AssetType.CAR, AssetType.MOTORBIKE -> {
-                (asset.purchasePrice * conditionFactor).toInt()
+                (asset.purchasePrice * conditionFactor * worldModifiers.vehiclePriceMultiplier).toInt()
             }
             AssetType.BOAT, AssetType.PRIVATE_JET -> {
                 // Luxury vehicles depreciate slower — retain 70% value at 100% condition
-                (asset.purchasePrice * (0.70f + conditionFactor * 0.30f)).toInt()
+                (asset.purchasePrice * (0.70f + conditionFactor * 0.30f) * worldModifiers.vehiclePriceMultiplier).toInt()
             }
             AssetType.HEIRLOOM -> {
                 val appreciation = asset.currentValue * HEIRLOOM_ANNUAL_APPRECIATION_RATE

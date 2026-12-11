@@ -143,6 +143,7 @@ import com.maisha.game.ui.theme.LocalPerformanceTier
 import com.maisha.game.data.model.SchoolStage
 import com.maisha.game.data.model.SecretIdentityType
 import com.maisha.game.data.model.Stats
+import com.maisha.game.data.model.WorldHeadline
 import com.maisha.game.domain.EventLogCategory
 import com.maisha.game.domain.EventLogClassifier
 import com.maisha.game.domain.EventLogTone
@@ -180,6 +181,8 @@ import com.maisha.game.ui.components.DismissibleTipCard
 import com.maisha.game.ui.components.EmptyStateCard
 import com.maisha.game.ui.components.WeeklyChallengeCard
 import com.maisha.game.ui.components.WeeklyChallengeSheet
+import com.maisha.game.ui.components.WorldHeadlineDetailSheet
+import com.maisha.game.ui.components.WorldHeadlinesStrip
 import com.maisha.game.ui.components.FloatingStatChangeLayer
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.HorizontalDivider
@@ -600,6 +603,7 @@ fun LifeScreen(
     var showQuestsSheet by rememberSaveable { mutableStateOf(false) }
     var showDossierSheet by rememberSaveable { mutableStateOf(false) }
     var showFinancialBreakdown by rememberSaveable { mutableStateOf(false) }
+    var selectedWorldHeadline by remember { mutableStateOf<WorldHeadline?>(null) }
 
     val incarcerated = character.criminalRecord.currentlyIncarcerated
     val disabledTabs = remember(incarcerated) {
@@ -700,6 +704,13 @@ fun LifeScreen(
             netWorth = uiState.netWorth,
             projectedCashFlow = uiState.projectedCashFlow,
             onDismiss = onDismissFinancialSheet
+        )
+    }
+
+    selectedWorldHeadline?.let { headline ->
+        WorldHeadlineDetailSheet(
+            headline = headline,
+            onDismiss = { selectedWorldHeadline = null }
         )
     }
 
@@ -1019,6 +1030,7 @@ fun LifeScreen(
                         onTabSelected = onSelectTab,
                         onOpenQuests = onOpenQuestsSheet,
                         onExpandFinances = onOpenFinancialSheet,
+                        onSelectWorldHeadline = { selectedWorldHeadline = it },
                         showStatOrbsCoachMark = activeTourStep == GuidedTourStep.STAT_ORBS,
                         onDismissStatOrbsCoachMark = { onDismissTourStep(OnboardingTips.TOUR_STAT_ORBS) },
                         onSkipGuidedTour = onSkipGuidedTour,
@@ -1469,6 +1481,7 @@ private fun LifeTabContent(
     onTabSelected: (MainTab) -> Unit = {},
     onOpenQuests: () -> Unit = {},
     onExpandFinances: () -> Unit = {},
+    onSelectWorldHeadline: (WorldHeadline) -> Unit = {},
     showStatOrbsCoachMark: Boolean = false,
     onDismissStatOrbsCoachMark: () -> Unit = {},
     onSkipGuidedTour: () -> Unit = {},
@@ -1553,6 +1566,7 @@ private fun LifeTabContent(
         if (showStatOrbsCoachMark) idx++
         if (recapImm.isNotEmpty() || recapFactsImm.isNotEmpty()) idx++
         if (uiState.weeklyChallengeProgress != null || questsImm.isNotEmpty() || activeGoal != null || totalBucketCount > 0) idx++
+        if (character.worldState.enabled && character.worldState.recentHeadlines.isNotEmpty()) idx++
         idx++ // this_year_priorities slot (keep conservative or mirror exact condition below)
         idx++ // story_feed_section_header
         if (jumpAges.isNotEmpty()) idx++
@@ -1696,6 +1710,17 @@ private fun LifeTabContent(
                             onOpenWeeklyChallenge = onOpenWeeklyChallenge,
                             onOpenQuests = onOpenQuests,
                             onOpenBucketList = onOpenActionsTab,
+                            modifier = Modifier.padding(bottom = 10.dp)
+                        )
+                    }
+                }
+
+                if (character.worldState.enabled && character.worldState.recentHeadlines.isNotEmpty()) {
+                    item(key = "world_headlines_row") {
+                        WorldHeadlinesStrip(
+                            headlines = character.worldState.recentHeadlines,
+                            currentYear = character.currentCalendarYear(),
+                            onSelectHeadline = onSelectWorldHeadline,
                             modifier = Modifier.padding(bottom = 10.dp)
                         )
                     }

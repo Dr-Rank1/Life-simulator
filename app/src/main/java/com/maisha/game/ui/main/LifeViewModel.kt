@@ -13,6 +13,8 @@ import com.maisha.game.billing.BillingManager
 import com.maisha.game.billing.BillingProducts
 import com.maisha.game.billing.BillingPurchaseEvent
 import com.maisha.game.data.content.CarMakeCatalog
+import com.maisha.game.data.content.FallbackSpaceNewsCatalog
+import com.maisha.game.data.content.SpaceNewsCatalog
 import com.maisha.game.data.content.StreetCatalog
 import com.maisha.game.data.AchievementRepository
 import com.maisha.game.data.EconomyScaler
@@ -240,8 +242,50 @@ class LifeViewModel @Inject constructor(
     private val routineDilemmaEngine: com.maisha.game.domain.RoutineDilemmaEngine,
     val billingManager: BillingManager,
     val carMakeCatalog: CarMakeCatalog,
-    val streetCatalog: StreetCatalog
+    val streetCatalog: StreetCatalog,
+    private val spaceNewsCatalog: SpaceNewsCatalog
 ) : ViewModel() {
+
+    constructor(
+        context: Context,
+        savedStateHandle: SavedStateHandle,
+        characterRepository: CharacterRepository,
+        autosaveCoordinator: SlotAutosaveCoordinator,
+        settingsRepository: SettingsRepository,
+        achievementRepository: AchievementRepository,
+        gameEngine: GameEngine,
+        achievementEngine: AchievementEngine,
+        careerEngine: CareerEngine,
+        financeEngine: FinanceEngine,
+        yearQuestEngine: YearQuestEngine,
+        weeklyChallengeEngine: WeeklyChallengeEngine,
+        adFrequencyController: AdFrequencyController,
+        notificationScheduler: NotificationScheduler,
+        routineDilemmaEngine: com.maisha.game.domain.RoutineDilemmaEngine,
+        billingManager: BillingManager,
+        carMakeCatalog: CarMakeCatalog,
+        streetCatalog: StreetCatalog
+    ) : this(
+        context = context,
+        savedStateHandle = savedStateHandle,
+        characterRepository = characterRepository,
+        autosaveCoordinator = autosaveCoordinator,
+        settingsRepository = settingsRepository,
+        achievementRepository = achievementRepository,
+        gameEngine = gameEngine,
+        achievementEngine = achievementEngine,
+        careerEngine = careerEngine,
+        financeEngine = financeEngine,
+        yearQuestEngine = yearQuestEngine,
+        weeklyChallengeEngine = weeklyChallengeEngine,
+        adFrequencyController = adFrequencyController,
+        notificationScheduler = notificationScheduler,
+        routineDilemmaEngine = routineDilemmaEngine,
+        billingManager = billingManager,
+        carMakeCatalog = carMakeCatalog,
+        streetCatalog = streetCatalog,
+        spaceNewsCatalog = FallbackSpaceNewsCatalog
+    )
 
     private val slotId: Int = savedStateHandle.get<Int>("slotId")
         ?.takeIf { it in 0 until MAX_SLOTS }
@@ -405,6 +449,7 @@ class LifeViewModel @Inject constructor(
             rewardedCharacter = yearQuestEngine.applyStreak(rewardedCharacter, activeQuests, questProgress)
             val nextQuests = yearQuestEngine.generate(rewardedCharacter)
             rewardedCharacter = rewardedCharacter.copy(activeYearQuests = nextQuests)
+            rewardedCharacter = enrichCurrentWorldHeadline(rewardedCharacter)
             if (outcome.newlyUnlockedAchievements.isNotEmpty()) {
                 achievementRepository.unlockAchievements(outcome.newlyUnlockedAchievements)
                 enqueueAchievementDialogs(outcome.newlyUnlockedAchievements)
@@ -536,6 +581,25 @@ class LifeViewModel @Inject constructor(
             }
             maybePromptNotificationPermissionAfterFirstAgeUp()
         }
+    }
+
+    private fun enrichCurrentWorldHeadline(character: Character): Character {
+        if (!character.worldState.enabled || character.worldState.recentHeadlines.isEmpty()) return character
+        val currentYear = character.currentCalendarYear()
+        val idx = character.worldState.recentHeadlines.indexOfFirst {
+            it.year == currentYear && it.enrichmentLine.isNullOrBlank()
+        }
+        if (idx < 0) return character
+        val wireLine = runCatching {
+            spaceNewsCatalog.nextHeadline(
+                kotlin.random.Random(character.rngSeed xor currentYear.toLong())
+            ).trim()
+        }.getOrNull()?.takeIf { it.isNotBlank() } ?: return character
+        val updated = character.worldState.recentHeadlines.toMutableList()
+        updated[idx] = updated[idx].copy(enrichmentLine = wireLine)
+        return character.copy(
+            worldState = character.worldState.copy(recentHeadlines = updated)
+        )
     }
 
     fun onNotificationPermissionResult(granted: Boolean) {
