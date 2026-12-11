@@ -3,6 +3,7 @@ package com.maisha.game.domain
 
 import com.maisha.game.data.CountryCatalog
 import com.maisha.game.data.EconomyScaler
+import com.maisha.game.data.HeirloomLoreCatalog
 import com.maisha.game.data.JobPool
 import com.maisha.game.data.NamePool
 import com.maisha.game.data.model.AssetType
@@ -815,7 +816,9 @@ class CareerEngine @Inject constructor(
     ): Float {
         val base = if (hasMentorAdvocate) 80f else PROMOTION_OPPORTUNITY_PERFORMANCE
         val traitShiftPts = TraitEngine.modifiersFor(character).promotionOddsDelta * 100f
-        return (base - traitShiftPts).coerceIn(65f, 95f)
+        val heirloomShiftPts = HeirloomLoreCatalog.modifiersFor(character).careerBonus * 50f
+        val perkShiftPts = FamilyPerkCatalog.modifiersFor(character).careerBonus * 50f
+        return (base - traitShiftPts - heirloomShiftPts - perkShiftPts).coerceIn(65f, 95f)
     }
 
     /**
@@ -2559,12 +2562,14 @@ class CareerEngine @Inject constructor(
             com.maisha.game.data.model.CommunityStandingTier.RESPECTABLE -> 0f
         }
         val traitHireDelta = TraitEngine.modifiersFor(character).hireChanceDelta
+        val heirloomCareerBonus = HeirloomLoreCatalog.modifiersFor(character).careerBonus
+        val perkCareerBonus = FamilyPerkCatalog.modifiersFor(character).careerBonus
         val passionHireBonus = character.education.passion().careerHireBonus()
         val worldSectorBias = jobId?.let { id ->
             worldModifierProvider.modifiersFor(character).sectorBias(WorldSectorCatalog.sectorFor(id))
         } ?: 0f
         val base = 0.35f
-        return (base + smartsFactor + gpaFactor + looksFactor + healthFactor - recordPenalty - cultureShockPenalty + standingModifier + traitHireDelta + passionHireBonus + worldSectorBias)
+        return (base + smartsFactor + gpaFactor + looksFactor + healthFactor - recordPenalty - cultureShockPenalty + standingModifier + traitHireDelta + heirloomCareerBonus + perkCareerBonus + passionHireBonus + worldSectorBias)
             .coerceIn(0.1f, 0.95f)
     }
 

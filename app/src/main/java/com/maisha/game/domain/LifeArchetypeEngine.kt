@@ -888,6 +888,7 @@ object LifeArchetypeEngine {
                     AssetType.PRIVATE_JET -> 4_000_000
                     AssetType.BOAT -> 2_000_000
                     AssetType.HOUSE -> 1_000_000
+                    AssetType.LAND -> 900_000
                     AssetType.HEIRLOOM -> 500_000
                     AssetType.CAR, AssetType.MOTORBIKE -> 0
                 }
@@ -899,6 +900,7 @@ object LifeArchetypeEngine {
                 AssetType.PRIVATE_JET -> 90
                 AssetType.BOAT -> 86
                 AssetType.HOUSE -> 82
+                AssetType.LAND -> 80
                 AssetType.HEIRLOOM -> 78
                 AssetType.CAR, AssetType.MOTORBIKE -> 72
             }

@@ -176,6 +176,137 @@ object AssetCatalog {
             monthlyUpkeep = 0,
             isHeirloom = true,
             isPurchasable = false
+        ),
+        CatalogAsset(
+            id = "heirloom_bronze_compass",
+            type = AssetType.HEIRLOOM,
+            name = "Navigator's Brass Compass",
+            purchasePrice = 140_000,
+            monthlyUpkeep = 0,
+            isHeirloom = true,
+            isPurchasable = true
+        ),
+        CatalogAsset(
+            id = "heirloom_master_violin",
+            type = AssetType.HEIRLOOM,
+            name = "Aged Cedar Concert Violin",
+            purchasePrice = 280_000,
+            monthlyUpkeep = 0,
+            isHeirloom = true,
+            isPurchasable = true
+        ),
+        CatalogAsset(
+            id = "heirloom_calligraphy_set",
+            type = AssetType.HEIRLOOM,
+            name = "Scholar's Lacquer Inkstone",
+            purchasePrice = 110_000,
+            monthlyUpkeep = 0,
+            isHeirloom = true,
+            isPurchasable = true
+        ),
+        CatalogAsset(
+            id = "heirloom_spiced_tea_chest",
+            type = AssetType.HEIRLOOM,
+            name = "Hand-Hammered Brass Tea Service",
+            purchasePrice = 95_000,
+            monthlyUpkeep = 0,
+            isHeirloom = true,
+            isPurchasable = true
+        ),
+        CatalogAsset(
+            id = "heirloom_mariner_spyglass",
+            type = AssetType.HEIRLOOM,
+            name = "Gilded Harbor Spyglass",
+            purchasePrice = 190_000,
+            monthlyUpkeep = 0,
+            isHeirloom = true,
+            isPurchasable = true
+        ),
+        CatalogAsset(
+            id = "heirloom_astronomer_astrolabe",
+            type = AssetType.HEIRLOOM,
+            name = "Brass Sundial Astrolabe",
+            purchasePrice = 310_000,
+            monthlyUpkeep = 0,
+            isHeirloom = true,
+            isPurchasable = true
+        ),
+        CatalogAsset(
+            id = "heirloom_weaver_tapestry",
+            type = AssetType.HEIRLOOM,
+            name = "Hand-Loomed Ceremonial Cloth",
+            purchasePrice = 165_000,
+            monthlyUpkeep = 0,
+            isHeirloom = true,
+            isPurchasable = true
+        ),
+        CatalogAsset(
+            id = "heirloom_ceramic_vessel",
+            type = AssetType.HEIRLOOM,
+            name = "Glazed Kiln Amphora",
+            purchasePrice = 210_000,
+            monthlyUpkeep = 0,
+            isHeirloom = true,
+            isPurchasable = true
+        ),
+        CatalogAsset(
+            id = "heirloom_foundry_typebox",
+            type = AssetType.HEIRLOOM,
+            name = "Foundry Letterpress Block Set",
+            purchasePrice = 155_000,
+            monthlyUpkeep = 0,
+            isHeirloom = true,
+            isPurchasable = true
+        ),
+        CatalogAsset(
+            id = "heirloom_silver_locket",
+            type = AssetType.HEIRLOOM,
+            name = "Filigree Portrait Locket",
+            purchasePrice = 125_000,
+            monthlyUpkeep = 0,
+            isHeirloom = true,
+            isPurchasable = true
+        ),
+        CatalogAsset(
+            id = "heirloom_obsidian_chess",
+            type = AssetType.HEIRLOOM,
+            name = "Carved Stone Strategy Board",
+            purchasePrice = 240_000,
+            monthlyUpkeep = 0,
+            isHeirloom = true,
+            isPurchasable = true
+        )
+    )
+
+    /** Shared or personal land parcels eligible for Family Estate designation and lease yields. */
+    private val landAssets: List<CatalogAsset> = listOf(
+        CatalogAsset(
+            id = "land_small_plot",
+            type = AssetType.LAND,
+            name = "Suburban Garden Plot",
+            purchasePrice = 950_000,
+            monthlyUpkeep = 1_500
+        ),
+        CatalogAsset(
+            id = "land_heritage_farm",
+            type = AssetType.LAND,
+            name = "Heritage Family Homestead",
+            purchasePrice = 2_400_000,
+            monthlyUpkeep = 3_500
+        ),
+        CatalogAsset(
+            id = "land_timber_acreage",
+            type = AssetType.LAND,
+            name = "Timberland & Orchard Acreage",
+            purchasePrice = 5_200_000,
+            monthlyUpkeep = 6_500
+        ),
+        CatalogAsset(
+            id = "land_estate_compound",
+            type = AssetType.LAND,
+            name = "Generational Manor Grounds",
+            purchasePrice = 12_000_000,
+            monthlyUpkeep = 14_000
         )
     )
 
@@ -367,6 +498,7 @@ object AssetCatalog {
             kenyaAssets +
                 universalAssets +
                 luxuryVehicleAssets +
+                landAssets +
                 heirloomAssets +
                 countryExclusiveAssets.values.flatten()
             ).distinctBy { it.id }
@@ -378,7 +510,7 @@ object AssetCatalog {
     fun getPurchasableAssetsForCountry(countryCode: String): List<CatalogAsset> {
         val nameOverrides = (housingNameOverrides[countryCode].orEmpty() +
             vehicleNameOverrides[countryCode].orEmpty())
-        val base = (universalAssets + luxuryVehicleAssets).map { asset ->
+        val base = (universalAssets + luxuryVehicleAssets + landAssets + heirloomAssets).map { asset ->
             nameOverrides[asset.id]?.let { localizedName -> asset.copy(name = localizedName) } ?: asset
         }
         val exclusive = countryExclusiveAssets[countryCode].orEmpty()

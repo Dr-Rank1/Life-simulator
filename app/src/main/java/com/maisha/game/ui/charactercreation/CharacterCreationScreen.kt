@@ -78,18 +78,22 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.maisha.game.R
 import com.maisha.game.data.CountryCatalog
+import com.maisha.game.data.local.MetaBonusRepository.LegacyPerksSnapshot
 import com.maisha.game.data.model.Country
 import com.maisha.game.data.model.Expression
 import com.maisha.game.data.model.Gender
 import com.maisha.game.data.model.Stats
 import com.maisha.game.data.model.WorldEraPreset
+import com.maisha.game.domain.FamilyPerkCatalog
 import com.maisha.game.domain.ScenarioPreset
 import com.maisha.game.domain.StartingStatArchetype
 import com.maisha.game.feedback.HapticType
 import com.maisha.game.ui.avatar.ProceduralAvatarPortrait
 import com.maisha.game.ui.components.CountryFlag
+import com.maisha.game.ui.components.FamilyPerksSheet
 import com.maisha.game.ui.components.TraitUiHelper
 import com.maisha.game.ui.components.WorldUiHelper
+import com.maisha.game.ui.components.familyPerkNameRes
 import com.maisha.game.ui.feedback.LocalFeedbackManager
 import com.maisha.game.ui.kit.LedgeButton
 import com.maisha.game.ui.kit.LedgeButtonSize
@@ -139,6 +143,9 @@ fun CharacterCreationScreen(
     onCircumstanceSelected: (FamilyCircumstance) -> Unit = {},
     onCircumstanceRandomSelected: () -> Unit = {},
     onStatsChange: (Stats) -> Unit = {},
+    legacyPerksSnapshot: LegacyPerksSnapshot = LegacyPerksSnapshot(),
+    onUnlockFamilyPerk: (String) -> Unit = {},
+    onToggleFamilyPerk: (String) -> Unit = {},
     onStartLife: () -> Unit = {},
     onContinueToAvatar: () -> Unit = {},
     onBack: (() -> Unit)? = null
@@ -158,6 +165,7 @@ fun CharacterCreationScreen(
     var showCountrySheet by remember { mutableStateOf(false) }
     var showStatsSheet by remember { mutableStateOf(false) }
     var showAdvancedChallenges by remember { mutableStateOf(false) }
+    var showFamilyPerksSheet by remember { mutableStateOf(false) }
 
     val birthYear = uiState.birthYear
     val firstName = uiState.name.trim().split(" ").firstOrNull()?.ifBlank { null }
@@ -729,6 +737,62 @@ fun CharacterCreationScreen(
                 }
             }
 
+            // -- Dynasty Perks Preview & Picker Trigger ----------------------
+            if (legacyPerksSnapshot.legacyPoints > 0 || legacyPerksSnapshot.unlockedPerkIds.isNotEmpty()) {
+                LedgeCard(
+                    variant = LedgeCardVariant.TINTED,
+                    tone = Tone.WARM,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = stringResource(R.string.family_perks_title),
+                                style = MaterialTheme.typography.titleSmall,
+                                fontFamily = MaishaFontFamily,
+                                fontWeight = FontWeight.Bold,
+                                color = tokens.inkPrimary
+                            )
+                            Text(
+                                text = "${stringResource(R.string.family_perks_lp_fmt, legacyPerksSnapshot.legacyPoints)} · ${stringResource(R.string.family_perks_active_cap_fmt, legacyPerksSnapshot.activePerkIds.size)}",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = tokens.warm.accent
+                            )
+                        }
+                        LedgeButton(
+                            text = stringResource(R.string.family_perks_open_btn),
+                            onClick = { showFamilyPerksSheet = true },
+                            variant = LedgeButtonVariant.SECONDARY,
+                            size = LedgeButtonSize.SMALL,
+                            tone = Tone.WARM,
+                            leadingIcon = AppIcons.HeirCrown
+                        )
+                    }
+                    if (legacyPerksSnapshot.activePerkIds.isNotEmpty()) {
+                        Spacer(modifier = Modifier.height(8.dp))
+                        FlowRow(
+                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                            verticalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
+                            legacyPerksSnapshot.activePerkIds.forEach { id ->
+                                val perk = FamilyPerkCatalog.find(id)
+                                if (perk != null) {
+                                    TagChip(
+                                        label = stringResource(familyPerkNameRes(perk.nameKey)),
+                                        tone = Tone.WARM,
+                                        leadingIcon = AppIcons.HeirCrown
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
             // -- Starting Archetype Pills + Live Newborn Stat Orbs -----------
             LedgeCard(
                 variant = LedgeCardVariant.FLAT,
@@ -904,6 +968,15 @@ fun CharacterCreationScreen(
     }
 
     // -- Country Picker Sheet using SheetScaffold (Standing Rule 8: Column + verticalScroll) --
+    if (showFamilyPerksSheet) {
+        FamilyPerksSheet(
+            snapshot = legacyPerksSnapshot,
+            onUnlockPerk = onUnlockFamilyPerk,
+            onToggleActivePerk = onToggleFamilyPerk,
+            onDismiss = { showFamilyPerksSheet = false }
+        )
+    }
+
     if (showCountrySheet) {
         SheetScaffold(
             title = stringResource(R.string.select_country_title),

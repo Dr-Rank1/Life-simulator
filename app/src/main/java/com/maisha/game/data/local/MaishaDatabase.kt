@@ -11,7 +11,7 @@ import androidx.room.RoomDatabase
         AchievementEntity::class,
         ProceduralCacheEntity::class
     ],
-    version = 33,
+    version = 34,
     exportSchema = true
 )
 abstract class MaishaDatabase : RoomDatabase() {

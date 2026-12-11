@@ -87,7 +87,12 @@ class BusinessEngine @Inject constructor(
             equityShare = 100,
             teamMorale = 80,
             productQuality = (50 + (character.stats.smarts / 4)).coerceIn(50, 90),
-            actionDoneThisYear = false
+            actionDoneThisYear = false,
+            founderName = character.name,
+            founderGeneration = character.generationNumber,
+            lineageHistory = listOf(
+                "${character.name} (Gen ${character.generationNumber}) founded the enterprise in ${character.currentCalendarYear()}"
+            )
         )
 
         val withCash = financeEngine.applyBusinessInvestment(character, initialInvestment)

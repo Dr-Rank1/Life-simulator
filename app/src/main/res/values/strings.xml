@@ -4670,4 +4670,121 @@
     <string name="world_d_ce_parliament_election">Generic parliamentary campaigns debate housing and clinics while civic newsrooms hire.</string>
     <string name="world_h_ce_national_vote">National Civic Ballot Focuses on Infrastructure</string>
     <string name="world_d_ce_national_vote">Regional ballot drives boost public-service coordination, media outreach, and local construction.</string>
+
+    <!-- Dynasty & Legacy Deepening (Land, 16 Heirlooms, Family Crest, Perks, Hall of Generations, Will Depth) -->
+    <string name="asset_short_land">Land</string>
+    <string name="chip_shop_land">Land</string>
+    <string name="estate_badge_preserved">Family Estate</string>
+    <string name="estate_badge_land">Land Parcel</string>
+    <string name="estate_btn_designate">Designate as Family Estate</string>
+    <string name="estate_btn_remove_designate">Remove Family Estate Protection</string>
+    <string name="estate_designate_hint">Family Estate homes and land pass directly to your heir rather than being sold on death.</string>
+    <string name="estate_provenance_title">Generational Provenance</string>
+    <string name="estate_provenance_row_fmt">Gen %1$d · %2$s (%3$d) — %4$s</string>
+    <string name="estate_story_title">Item Story</string>
+    <string name="estate_buff_title">Passive Legacy Bonus</string>
+    <string name="estate_business_founder_fmt">Founded Gen %1$d by %2$s</string>
+
+    <string name="will_charity_label">Civic Charity Bequest</string>
+    <string name="will_disinherit_action">Disinherit</string>
+    <string name="will_tax_preview_fmt">Est. %1$s Estate Duty (%2$d%% above %3$s exemption): -%4$s</string>
+    <string name="will_tax_exempt_note_fmt">Tax-free in %1$s below %2$s exemption threshold.</string>
+    <string name="will_charity_preview_fmt">Civic Charity Pledge (%1$d%%, tax-exempt): %2$s</string>
+    <string name="will_net_heirs_preview_fmt">Net cash estimated for heirs: %1$s</string>
+    <string name="will_estate_preserved_fmt">%1$d preserved holding(s) pass directly intact.</string>
+
+    <string name="crest_tier_1">Founding Signet</string>
+    <string name="crest_tier_2">Steward Crest</string>
+    <string name="crest_tier_3">Lineage Arms</string>
+    <string name="crest_tier_4">House Heraldry</string>
+    <string name="crest_tier_5">Sovereign Dynasty</string>
+    <string name="crest_title_fmt">House %1$s</string>
+    <string name="crest_subtitle_fmt">%1$s</string>
+    <string name="crest_cd_fmt">Family crest of House %1$s, generation %2$d, tier %3$s</string>
+
+    <string name="ancestry_hall_title">Hall of Generations</string>
+    <string name="ancestry_hall_records_title">Dynasty Records</string>
+    <string name="ancestry_record_richest">Richest Ancestor</string>
+    <string name="ancestry_record_longest_lived">Longest-Lived</string>
+    <string name="ancestry_record_most_children">Most Children</string>
+    <string name="ancestry_record_age_fmt">%1$d yrs</string>
+    <string name="ancestry_record_children_fmt">%1$d children</string>
+    <string name="ancestry_hall_vault_title">Family Estate &amp; Heirloom Vault</string>
+    <string name="ancestry_hall_vault_empty">Acquire heirlooms or mark property as a Family Estate to build an enduring vault.</string>
+    <string name="ancestry_hall_gen_stats_fmt">Age %1$d · %2$d children · Peak %3$s</string>
+    <string name="ancestry_hall_open_btn">Hall of Generations</string>
+    <string name="ancestry_hall_era_fmt">%1$d–%2$d</string>
+    <string name="ancestry_hall_vault_counts_fmt">%1$d heirloom(s) · %2$d estate holding(s)</string>
+
+    <string name="family_perks_title">Family Perks</string>
+    <string name="family_perks_subtitle">Spend Legacy Points earned from finished lives. Up to 3 perks carry forward per generation.</string>
+    <string name="family_perks_lp_fmt">%1$d LP</string>
+    <string name="family_perks_active_cap_fmt">%1$d / 3 Active</string>
+    <string name="family_perks_unlock_fmt">Unlock · %1$d LP</string>
+    <string name="family_perks_unlocked_badge">Unlocked</string>
+    <string name="family_perks_equip">Equip</string>
+    <string name="family_perks_equipped">Active</string>
+    <string name="family_perks_unequip">Unequip</string>
+    <string name="family_perks_max_reached">Unequip one active perk first (3 max).</string>
+    <string name="family_perks_open_btn">Perks &amp; Lineage</string>
+    <string name="family_perks_active_chip_fmt">%1$d/3 Perks</string>
+    <string name="family_perks_lp_earned_fmt">Dynasty Earned +%1$d Legacy Points</string>
+
+    <string name="perk_old_money_name">Old Money Cushion</string>
+    <string name="perk_old_money_desc">Founders open with modest household savings, a funded Junior Trust, and stronger standing.</string>
+    <string name="perk_old_money_summary">+Trust &amp; +8 Standing</string>
+    <string name="perk_scholarly_name">Scholarly Lineage</string>
+    <string name="perk_scholarly_desc">Tutors and quiet study habits nudge intellect and annual GPA slightly upward.</string>
+    <string name="perk_scholarly_summary">+5 Smarts &amp; +0.04 GPA</string>
+    <string name="perk_vital_name">Vital Constitution</string>
+    <string name="perk_vital_desc">Strong family wellness traditions start health higher and gently trim illness odds.</string>
+    <string name="perk_vital_summary">+6 Health &amp; -5% Health Risk</string>
+    <string name="perk_charming_name">Warm Hospitality</string>
+    <string name="perk_charming_desc">Charisma and family gatherings soften annual bond drift and start happiness warmer.</string>
+    <string name="perk_charming_summary">+5 Joy/Looks &amp; Slower Bond Drift</string>
+    <string name="perk_estate_stewards_name">Estate Stewards</string>
+    <string name="perk_estate_stewards_desc">Disciplined property caretakers reduce yearly asset upkeep and trim estate duty.</string>
+    <string name="perk_estate_stewards_summary" formatted="false">-15% Upkeep &amp; -2% Estate Duty</string>
+    <string name="perk_artisan_patronage_name">Artisan Curators</string>
+    <string name="perk_artisan_patronage_desc">Archival preservation helps stored family heirlooms appreciate slightly faster each year.</string>
+    <string name="perk_artisan_patronage_summary">+1.5% Annual Heirloom Appreciation</string>
+    <string name="perk_civic_name_name">Civic Reputation</string>
+    <string name="perk_civic_name_desc">Known community service adds modest starting goodwill and career hiring credibility.</string>
+    <string name="perk_civic_name_summary">+6 Standing &amp; +4% Career Boost</string>
+    <string name="perk_scholarship_name">Family Bursary</string>
+    <string name="perk_scholarship_desc">A dedicated study fund trims university tuition costs by one fifth across generations.</string>
+    <string name="perk_scholarship_summary">-20% Tuition &amp; +0.02 GPA</string>
+
+    <string name="heirloom_story_pocket_watch">A silver-cased timepiece whose steady escapement survived three harvests and two sea crossings.</string>
+    <string name="heirloom_buff_pocket_watch">+2% Luck nudge &amp; calmer odds</string>
+    <string name="heirloom_story_rare_gemstone">Uncut river crystal set in hand-twisted wire, shown only when elders gather to witness oaths.</string>
+    <string name="heirloom_buff_rare_gemstone">+4 Community Standing bonus</string>
+    <string name="heirloom_story_ancient_manuscript">Stitched rag-paper folios full of margin recipes, crop almanacs, and family proverbs.</string>
+    <string name="heirloom_buff_ancient_manuscript">+1 Study Smarts per effort</string>
+    <string name="heirloom_story_ivory_comb">Passed quietly from eldest elder to caregiver, carved with woven knotwork along its spine.</string>
+    <string name="heirloom_buff_ivory_comb">Softens annual family bond drift</string>
+    <string name="heirloom_story_gold_signet">Heavy plain-band ring worn by tradespeople and clerks sealing letters before modern stamps.</string>
+    <string name="heirloom_buff_gold_signet">+2% Career hire &amp; promotion nudge</string>
+    <string name="heirloom_story_bronze_compass">Gimballed brass pocket needle calibrated for long rail journeys and coastal ferries.</string>
+    <string name="heirloom_buff_bronze_compass" formatted="false">+1.5% Luck &amp; -2% Living Expenses</string>
+    <string name="heirloom_story_master_violin">Warm resin-scented spruce violin gifted after an unforgettable community recital.</string>
+    <string name="heirloom_buff_master_violin">Slower bond decay &amp; +0.015 GPA</string>
+    <string name="heirloom_story_calligraphy_set">Smooth slate slab and cedar brush rest used for neat ledgers and scholarship essays.</string>
+    <string name="heirloom_buff_calligraphy_set">+0.025 Annual GPA bonus</string>
+    <string name="heirloom_story_spiced_tea_chest">Lined cedar chest keeping loose leaf dry whenever neighbors gather to mend old quarrels.</string>
+    <string name="heirloom_buff_spiced_tea_chest">Softens annual family bond drift</string>
+    <string name="heirloom_story_mariner_spyglass">Collapsing brass lens tube that spotted harbor beacons far ahead of the tide.</string>
+    <string name="heirloom_buff_mariner_spyglass">+2% Luck nudge</string>
+    <string name="heirloom_story_astronomer_astrolabe">Engraved celestial wheel aligning noon shadows with planting seasons and budgets alike.</string>
+    <string name="heirloom_buff_astronomer_astrolabe">+1 Study Smarts &amp; +1% Luck</string>
+    <string name="heirloom_story_weaver_tapestry">Geometric natural-dyed hanging woven over four winters to celebrate the household\'s endurance.</string>
+    <string name="heirloom_buff_weaver_tapestry">+3 Standing &amp; -2% Living Expenses</string>
+    <string name="heirloom_story_ceramic_vessel">Wood-fired terracotta amphora prized for keeping spring water cool and herbal tonics potent.</string>
+    <string name="heirloom_buff_ceramic_vessel">-3% Annual Health Risk</string>
+    <string name="heirloom_story_foundry_typebox">Oak tray of crisp metal letter sorts from an independent neighborhood broadsheet press.</string>
+    <string name="heirloom_buff_foundry_typebox">+2.5% Career hire &amp; promotion nudge</string>
+    <string name="heirloom_story_silver_locket">Hinged silver pendant holding a miniature lock of hair and a folded blessing note.</string>
+    <string name="heirloom_buff_silver_locket">Slower bond drift &amp; -2% Health Risk</string>
+    <string name="heirloom_story_obsidian_chess">Cool basalt chess pieces carved by hand to teach heirs patience, foresight, and poise.</string>
+    <string name="heirloom_buff_obsidian_chess">+2% Career boost &amp; +0.02 GPA</string>
 </resources>

@@ -1,6 +1,7 @@
 // app/src/main/java/com/maisha/game/ui/summary/LifeSummaryViewModel.kt (modified — share card data)
 package com.maisha.game.ui.summary
 
+import android.app.Activity
 import android.content.Context
 import androidx.compose.runtime.Immutable
 import androidx.lifecycle.SavedStateHandle
@@ -15,6 +16,7 @@ import com.maisha.game.data.local.CharacterRepository
 import com.maisha.game.data.local.SavedGameLoadResult
 import com.maisha.game.data.local.MAX_SLOTS
 import com.maisha.game.data.local.MetaBonusRepository
+import com.maisha.game.data.local.MetaBonusRepository.LegacyPerksSnapshot
 import com.maisha.game.data.local.OnboardingTips
 import com.maisha.game.data.local.SettingsRepository
 import com.maisha.game.data.local.SlotAutosaveCoordinator
@@ -22,8 +24,12 @@ import com.maisha.game.data.model.Character
 import com.maisha.game.data.model.RelationType
 import com.maisha.game.data.model.relationshipTierFor
 import com.maisha.game.data.model.RelationshipTier
+import com.maisha.game.data.remote.LeaderboardIds
+import com.maisha.game.data.remote.PlayGamesService
 import com.maisha.game.domain.AchievementEngine
 import com.maisha.game.domain.DeathCause
+import com.maisha.game.domain.FamilyCrestResolver
+import com.maisha.game.domain.FamilyPerkCatalog
 import com.maisha.game.domain.FinanceEngine
 import com.maisha.game.domain.GameEngine
 import com.maisha.game.domain.LegacyEngine
@@ -100,7 +106,9 @@ data class LifeSummaryUiState(
     val showLegacyConfirmation: Boolean = false,
     val navigateToLife: Boolean = false,
     val slotId: Int = 0,
-    val isAdFree: Boolean = false
+    val isAdFree: Boolean = false,
+    val legacyPointsEarned: Int = 0,
+    val legacyPerksSnapshot: LegacyPerksSnapshot = LegacyPerksSnapshot()
 )
 
 @HiltViewModel
@@ -117,8 +125,40 @@ class LifeSummaryViewModel @Inject constructor(
     private val achievementRepository: AchievementRepository,
     private val legacyEngine: LegacyEngine,
     private val achievementEngine: AchievementEngine,
-    private val gameEngine: GameEngine
+    private val gameEngine: GameEngine,
+    private val playGamesService: PlayGamesService
 ) : ViewModel() {
+
+    constructor(
+        context: Context,
+        savedStateHandle: SavedStateHandle,
+        characterRepository: CharacterRepository,
+        autosaveCoordinator: SlotAutosaveCoordinator,
+        financeEngine: FinanceEngine,
+        mortalityEngine: MortalityEngine,
+        sessionAdTracker: SessionAdTracker,
+        metaBonusRepository: MetaBonusRepository,
+        settingsRepository: SettingsRepository,
+        achievementRepository: AchievementRepository,
+        legacyEngine: LegacyEngine,
+        achievementEngine: AchievementEngine,
+        gameEngine: GameEngine
+    ) : this(
+        context = context,
+        savedStateHandle = savedStateHandle,
+        characterRepository = characterRepository,
+        autosaveCoordinator = autosaveCoordinator,
+        financeEngine = financeEngine,
+        mortalityEngine = mortalityEngine,
+        sessionAdTracker = sessionAdTracker,
+        metaBonusRepository = metaBonusRepository,
+        settingsRepository = settingsRepository,
+        achievementRepository = achievementRepository,
+        legacyEngine = legacyEngine,
+        achievementEngine = achievementEngine,
+        gameEngine = gameEngine,
+        playGamesService = PlayGamesService()
+    )
 
     private val slotId: Int = savedStateHandle.get<Int>("slotId")
         ?.takeIf { it in 0 until MAX_SLOTS }
@@ -126,11 +166,17 @@ class LifeSummaryViewModel @Inject constructor(
 
     private val _uiState = MutableStateFlow(LifeSummaryUiState())
     val uiState: StateFlow<LifeSummaryUiState> = _uiState.asStateFlow()
+    private var submittedLeaderboardForLife = false
 
     init {
         viewModelScope.launch {
             settingsRepository.isAdFree.collect { adFree ->
                 _uiState.update { it.copy(isAdFree = adFree) }
+            }
+        }
+        viewModelScope.launch {
+            metaBonusRepository.legacyPerksFlow.collect { perks ->
+                _uiState.update { it.copy(legacyPerksSnapshot = perks) }
             }
         }
         viewModelScope.launch {
@@ -192,12 +238,22 @@ class LifeSummaryViewModel @Inject constructor(
                         milestonesCount = character.unlockedMilestoneIds.size,
                         achievementsUnlocked = unlockedIds.size
                     )
+                    val earnedLp = FamilyPerkCatalog.calculateLegacyPointsEarned(character, netWorth)
+                    val deathSignature = "${character.name}:${character.birthYear}:${character.generationNumber}:${character.age}"
+                    metaBonusRepository.recordDeathLegacyProgress(
+                        deathAwardKey = deathSignature,
+                        pointsEarned = earnedLp,
+                        generationsSustained = legacyEngine.generationsSustainedScore(character)
+                    )
+                    val updatedPerks = metaBonusRepository.getLegacyPerksSnapshot()
 
                     _uiState.update {
                         it.copy(
                             isLoading = false,
                             slotId = slotId,
                             character = character,
+                            legacyPointsEarned = earnedLp,
+                            legacyPerksSnapshot = updatedPerks,
                             deathCauseLabel = deathLabel,
                             deathFlavorText = mortalityEngine.deathFlavorText(character),
                             epitaphText = epitaphText,
@@ -362,11 +418,33 @@ class LifeSummaryViewModel @Inject constructor(
         }
     }
 
+    fun onUnlockFamilyPerk(perkId: String) {
+        viewModelScope.launch {
+            metaBonusRepository.unlockPerk(perkId)
+        }
+    }
+
+    fun onToggleFamilyPerk(perkId: String) {
+        viewModelScope.launch {
+            metaBonusRepository.toggleActivePerk(perkId)
+        }
+    }
+
+    fun submitGenerationsLeaderboardScore(activity: Activity) {
+        if (submittedLeaderboardForLife) return
+        val character = _uiState.value.character ?: return
+        submittedLeaderboardForLife = true
+        val score = legacyEngine.generationsSustainedScore(character).toLong()
+        playGamesService.submitScore(activity, LeaderboardIds.GENERATIONS, score)
+    }
+
     fun onConfirmLegacyContinuation() {
         val deceased = _uiState.value.character ?: return
         val heir = _uiState.value.selectedHeir ?: return
         viewModelScope.launch {
-            var legacyCharacter = legacyEngine.createLegacyCharacter(deceased, heir)
+            val activePerks = _uiState.value.legacyPerksSnapshot.activePerkIds
+            val deceasedWithPerks = deceased.copy(activeFamilyPerkIds = activePerks)
+            var legacyCharacter = legacyEngine.createLegacyCharacter(deceasedWithPerks, heir)
             legacyCharacter = gameEngine.applyLegacyFamilyMilestones(legacyCharacter)
             val progress = achievementRepository.getProgressSnapshot()
             val newlyUnlocked = achievementEngine.checkAchievements(legacyCharacter, progress)
@@ -459,7 +537,8 @@ class LifeSummaryViewModel @Inject constructor(
             milestonePins = milestonePins,
             highlights = highlights,
             ancestryHistory = character.ancestryHistory,
-            keyFamilyMembers = keyFamily
+            keyFamilyMembers = keyFamily,
+            crestSpec = FamilyCrestResolver.resolveForCharacter(character)
         )
     }
 

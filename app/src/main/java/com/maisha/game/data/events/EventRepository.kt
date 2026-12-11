@@ -127,9 +127,10 @@ class EventRepository private constructor(
         val schoolLife = loadEventsFromAsset(context, "data/events/school_life_events.json")
         val narrativeArcs = loadEventsFromAsset(context, "data/events/narrative_arcs_events.json")
         val wildcardTwists = loadEventsFromAsset(context, "data/events/wildcard_twists_events.json")
+        val legacy = loadEventsFromAsset(context, "data/events/legacy_events.json")
 
         return starter + education + career + finance + relationship + general + midlife + holidays + crime + wave3 +
-            wave4Workplace + wave4Hobbies + wave4SideHustles + wave4Love + wave4Children + wave4Crime + schoolLife + narrativeArcs + wildcardTwists
+            wave4Workplace + wave4Hobbies + wave4SideHustles + wave4Love + wave4Children + wave4Crime + schoolLife + narrativeArcs + wildcardTwists + legacy
     }
 
     private fun loadEventsFromAsset(context: Context, path: String): List<LifeEvent> {

@@ -145,3 +145,15 @@ All nested types referenced inside `Character` were verified for `@Serializable`
 - Added `Character.worldState: WorldState = WorldState()` (`worldStateJson TEXT NOT NULL DEFAULT '{}'` on `CharacterEntity`), storing `enabled`, `eraPreset` (`BORN_1990`, `TODAY`, `NEAR_FUTURE`), `activeEraTitleKey`, `activeEventIds`, clamped `WorldModifiers`, and `recentHeadlines` (capped at `WorldStateCap.MAX_HEADLINES = 6` on write).
 - Safe `safeDeserialize` fallback in `CharacterSaveMapper.toSavedGame` preserves existing v32 rows seamlessly with default neutral `WorldState()`.
 - Non-destructive `Migration(32, 33)` in `DatabaseMigrations.kt`, exported schema [`33.json`](../app/schemas/com.maisha.game.data.local.MaishaDatabase/33.json), and Robolectric `migration32To33_opensRealV32DatabaseAndLoadsWithDefaultWorldState` + `characterFieldsGuard` round-trip coverage in `PersistenceHardeningTest`.
+
+---
+
+## 9. `MaishaDatabase` v34 Extension (`Migration(33, 34)`) — Family Legacy Estate, Heirlooms, Business Lineage & Perks
+
+- Added `Character.activeFamilyPerkIds: List<String> = emptyList()` (`activeFamilyPerkIdsJson TEXT NOT NULL DEFAULT '[]'` on `CharacterEntity`), storing up to 3 equipped `FamilyPerkCatalog` perk IDs carried into new lives and heir continuations.
+- Extended existing `@Serializable` models with backwards-compatible defaults (so all pre-v34 JSON payloads deserialize cleanly):
+  - `Asset` (21 constructor fields in `assetsJson`): added `catalogId: String? = null`, `generationAcquired: Int = 1`, `isFamilyEstate: Boolean = false`, `familyHistoryNote: String = ""`, and `provenance: List<ProvenanceEntry> = emptyList()` (`ProvenanceCap.MAX_ENTRIES = 20`) plus `AssetType.LAND`.
+  - `Business` (16 constructor fields in `businessesJson`): added `founderName: String = ""`, `founderGeneration: Int = 1`, and `lineageHistory: List<String> = emptyList()`.
+  - `AncestryEntry` (16 constructor fields in `ancestryHistoryJson`): added `birthYear`, `deathYear`, `peakNetWorth`, `finalNetWorth`, `childrenCount`, `headlineOccupation`, `dominantTraits`, `ribbonName`, `heirloomsHeldCount`, and `estateAssetsHeldCount`.
+- Persistent DataStore state in `MetaBonusRepository.LegacyPerksSnapshot`: stores cumulative Legacy Points (`legacy_points`), unlocked perk IDs (`unlocked_family_perks`), and equipped active perk IDs (`active_family_perks`, capped at `3`).
+- Non-destructive `Migration(33, 34)` in `DatabaseMigrations.kt`, exported schema [`34.json`](../app/schemas/com.maisha.game.data.local.MaishaDatabase/34.json), per-column `safeDeserialize(..., default = emptyList())` fallback in `CharacterSaveMapper.toSavedGame`, Robolectric `migration33To34_opensRealV33DatabaseAndLoadsWithEmptyActiveFamilyPerksDefault`, corrupt `activeFamilyPerkIdsJson` resilience, `characterFieldsGuard`, and 4-generation integration coverage in `LegacyDeepeningTest`.

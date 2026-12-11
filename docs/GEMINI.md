@@ -1,6 +1,6 @@
 # Maisha (Life Simulator) — Project Overview & Gemini Context
 
-> **Last Updated:** 2026-12-08 (See also root [`CLAUDE.md`](../CLAUDE.md))  
+> **Last Updated:** 2026-12-12 (See also root [`CLAUDE.md`](../CLAUDE.md); note repo keeps this guide at `docs/GEMINI.md`)  
 > **Package:** `com.maisha.game`  
 > **Repository:** `https://github.com/Dr-Rank1/Life-simulator` (`origin/main`)  
 > **Target Platform:** Android (`minSdk 26`, `targetSdk` / `compileSdk 36`)  
@@ -69,17 +69,17 @@ Players create a custom character and guide them year-by-year from birth to deat
 ### Languages & Frameworks
 | Layer | Technologies | Details |
 |---|---|---|
-| **Language** | Kotlin 2.0.21 | 100% Kotlin codebase (280 main files), targeting Java 17 bytecode. |
+| **Language** | Kotlin 2.0.21 | 100% Kotlin codebase (336 main files), targeting Java 17 bytecode. |
 | **UI Framework** | Jetpack Compose + Material 3 | Daylight light-theme redesign via MaterialKolor (`RoyalIndigo #2563EB` seed), warm-sunrise Light/Dark `Tone` tokens + reusable `ui/kit/` ([`UI_KIT.md`](UI_KIT.md)), Fredoka typography (`tnum`), `material-icons-core` + compact vector subset, `PerformanceTier`-gated Haze glass/solid fallback, and cached Canvas portraits (`AvatarBitmapCache`). See [`PERF.md`](PERF.md). |
 | **Architecture** | MVVM + Clean Architecture | Strict separation between pure domain rules and Android UI. |
 | **Dependency Injection** | Dagger Hilt `2.52` | `@HiltAndroidApp`, `@HiltViewModel`, modular DI structure. |
-| **Persistence** | Room v33 (`exportSchema = true`) + DataStore | Room for 3 character save slots (`character_save` incl. `yearSnapshotsJson`, `pendingEventsJson`, `traitsJson`, `rngSeed`, `rngDrawCount`, `worldStateJson`), rolling age-up backups (`character_save_backup`), debounced/`onStop` transactional autosave (`SlotAutosaveCoordinator`), SAF `.maisha` export/import (`MaishaSaveCodec`), offline flavor cache; DataStore for preferences & meta bonuses. See [`PERSISTENCE_AUDIT.md`](PERSISTENCE_AUDIT.md). |
-| **Serialization** | Kotlinx Serialization `1.7.3` | JSON parser for 19 narrative event packs (664 events incl. `_world` twins & Schema 2.0 conditional/weighted/scheduled consequences) and deep state serialization. See [`EVENTS_SYSTEM.md`](EVENTS_SYSTEM.md) & [`EVENT_COVERAGE.md`](EVENT_COVERAGE.md). |
+| **Persistence** | Room v34 (`exportSchema = true`) + DataStore | Room for 3 character save slots (`character_save` incl. `yearSnapshotsJson`, `pendingEventsJson`, `traitsJson`, `rngSeed`, `rngDrawCount`, `worldStateJson`, `activeFamilyPerkIdsJson`), rolling age-up backups (`character_save_backup`), debounced/`onStop` transactional autosave (`SlotAutosaveCoordinator`), SAF `.maisha` export/import (`MaishaSaveCodec`), offline flavor cache; DataStore for preferences, Legacy Points & `FamilyPerksSheet` snapshots (`MetaBonusRepository.LegacyPerksSnapshot`). See [`PERSISTENCE_AUDIT.md`](PERSISTENCE_AUDIT.md). |
+| **Serialization** | Kotlinx Serialization `1.7.3` | JSON parser for 20 narrative event packs (674 events incl. `_world` twins, `scheduled_only` consequences & Schema 2.0 conditional/weighted/scheduled consequences) and deep state serialization. See [`EVENTS_SYSTEM.md`](EVENTS_SYSTEM.md) & [`EVENT_COVERAGE.md`](EVENT_COVERAGE.md). |
 | **Concurrency** | Kotlin Coroutines & Flow | Asynchronous event processing and reactive `StateFlow` state streams. |
 | **Background Tasks** | AndroidX WorkManager `2.10.0` | Contextual daily notifications, retention nudges, and flavor cache sync. |
 | **Cloud & Social** | Google Play Games Services v2 | Cloud save snapshots (`SnapshotsClient`) and global leaderboards. |
 | **Monetization** | Unity Ads `4.21.0` & Play Billing `8.0.0` | Interstitials every 5 age-ups, banners on summary, rewarded Second Wind revive, country-scaled cash vouchers, and permanent unlocks (`unlock_ad_free`, `unlock_creator_pass`). |
-| **Unit Testing** | JUnit 4, Robolectric `4.14.1` | 133 XML suites / 796 tests covering domain engines, Schema 2.0 event linting, content coverage, benchmarks, soak, UI stage gating, and Low-tier screenshots (`app/src/test/`). LeakCanary `2.14` enabled in `debugImplementation` only. |
+| **Unit Testing** | JUnit 4, Robolectric `4.14.1` | 139 XML suites / 823 tests covering domain engines, Schema 2.0 event linting, content coverage, benchmarks, soak, UI stage gating, persistence migrations, and Light/Dark Low-tier screenshots (`app/src/test/`). LeakCanary `2.14` enabled in `debugImplementation` only. |
 
 ---
 
@@ -120,9 +120,9 @@ All business rules live in `app/src/main/java/com/maisha/game/domain/`.
    - Relationship progression: Casual &rarr; Exclusive &rarr; Engaged &rarr; Married; prenups driven by partner Crazy/Karma.
    - Anti-farming protection (`interactedTypesThisYear`).
    - Pet adoption, veterinary care, feeding, training, and mortality.
-6. **`SocialEcosystemEngine` & `LegacyEngine`**:
+6. **`SocialEcosystemEngine`, `LegacyEngine` & `DynastyLegacySystems`**:
    - Recurring rivals, mentors, benefactors, family feuds, and alliances that persist across decades and pass to designated heirs.
-   - Neighborhood reputation and multi-generational family memory shaping opportunities and NPC reactions.
+   - Multi-generation Family Estate (`HOUSE` + `AssetType.LAND` preserved across generations with `ProvenanceEntry` logs & `Business` lineage), 16 cataloged heirlooms (`HeirloomLoreCatalog` passive buffs + lore), percentage/charity (`__CHARITY__`)/disinheritance wills w/ progressive country duty (`EstateTaxCatalog`) and 3-step contested-will events (`legacy_events.json`), evolved 5-tier Canvas `FamilyCrestCanvas`, **Hall of Generations** (`AncestryScreen`), and Legacy Points / `FamilyPerkCatalog` (`FamilyPerksSheet`, up to `3` active perks) plus `LeaderboardIds.GENERATIONS` Play Games sync.
 7. **`RoutineDilemmaEngine`**:
    - Fast-resolving snap decisions during everyday routines (commute via `{transportMode}`, study crams, work crunch, weekend splurges).
 8. **`HealthEngine`**:

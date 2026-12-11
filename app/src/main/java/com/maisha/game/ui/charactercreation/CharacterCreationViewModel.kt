@@ -12,6 +12,7 @@ import com.maisha.game.data.NamePool
 import com.maisha.game.data.local.CharacterRepository
 import com.maisha.game.data.local.MAX_SLOTS
 import com.maisha.game.data.local.MetaBonusRepository
+import com.maisha.game.data.local.MetaBonusRepository.LegacyPerksSnapshot
 import com.maisha.game.data.local.SlotAutosaveCoordinator
 import com.maisha.game.data.model.AvatarConfig
 import com.maisha.game.data.model.Character
@@ -21,6 +22,7 @@ import com.maisha.game.data.model.Stats
 import com.maisha.game.data.model.WorldEraPreset
 import com.maisha.game.data.remote.RandomNameService
 import com.maisha.game.domain.FamilyGenerator
+import com.maisha.game.domain.FamilyPerkCatalog
 import com.maisha.game.domain.GameRandom
 import com.maisha.game.domain.LifeArchetypeEngine
 import com.maisha.game.domain.ScenarioPreset
@@ -80,7 +82,8 @@ data class CharacterCreationUiState(
     val navigateToAvatarPicker: Boolean = false,
     val navigateToStatsPicker: Boolean = false,
     val navigateToLife: Boolean = false,
-    val secondWindBonusLabel: String? = null
+    val secondWindBonusLabel: String? = null,
+    val legacyPerksSnapshot: LegacyPerksSnapshot = LegacyPerksSnapshot()
 )
 
 @HiltViewModel
@@ -151,12 +154,29 @@ class CharacterCreationViewModel @Inject constructor(
 
     init {
         viewModelScope.launch {
+            metaBonusRepository.legacyPerksFlow.collect { perks ->
+                _uiState.update { it.copy(legacyPerksSnapshot = perks) }
+            }
+        }
+        viewModelScope.launch {
             val pendingBonus = metaBonusRepository.peekSecondWindBonus()
             if (pendingBonus != null) {
                 _uiState.update {
                     it.copy(secondWindBonusLabel = secondWindBonusLabel(pendingBonus))
                 }
             }
+        }
+    }
+
+    fun onUnlockFamilyPerk(perkId: String) {
+        viewModelScope.launch {
+            metaBonusRepository.unlockPerk(perkId)
+        }
+    }
+
+    fun onToggleFamilyPerk(perkId: String) {
+        viewModelScope.launch {
+            metaBonusRepository.toggleActivePerk(perkId)
         }
     }
 
@@ -461,7 +481,12 @@ class CharacterCreationViewModel @Inject constructor(
                 worldState = initialWorld
             )
             val withCircumstance = applyFamilyCircumstance(resolvedCircumstance, rawCharacter)
-            val character = LifeArchetypeEngine.applyScenarioPreset(state.selectedScenario, withCircumstance)
+            val withScenario = LifeArchetypeEngine.applyScenarioPreset(state.selectedScenario, withCircumstance)
+            val character = FamilyPerkCatalog.applyStartingPerks(
+                character = withScenario,
+                perkIds = _uiState.value.legacyPerksSnapshot.activePerkIds,
+                isNewFounderLife = true
+            )
             autosaveCoordinator.saveImmediately(
                 slotId = slotId,
                 character = character,

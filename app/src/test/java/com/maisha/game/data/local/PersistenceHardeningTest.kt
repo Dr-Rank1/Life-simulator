@@ -64,6 +64,7 @@ import com.maisha.game.data.model.PoliticalState
 import com.maisha.game.data.model.PortfolioAllocation
 import com.maisha.game.data.model.PortfolioStrategy
 import com.maisha.game.data.model.PrisonGang
+import com.maisha.game.data.model.ProvenanceEntry
 import com.maisha.game.data.model.RelationType
 import com.maisha.game.data.model.RelationshipMilestone
 import com.maisha.game.data.model.RelationshipStage
@@ -309,6 +310,30 @@ class PersistenceHardeningTest {
     }
 
     @Test
+    fun migration33To34_opensRealV33DatabaseAndLoadsWithDefaultFamilyPerks() = runBlocking {
+        val dbFile = createTempDbFile("v33_migration")
+        createAndPopulateRealV33Database(dbFile)
+
+        val migratedDb = Room.databaseBuilder(
+            context,
+            MaishaDatabase::class.java,
+            dbFile.absolutePath
+        )
+            .addMigrations(*DatabaseMigrations.ALL)
+            .allowMainThreadQueries()
+            .build()
+        openDatabases += migratedDb
+
+        val repo = CharacterRepository(DirectDatabaseAccess(migratedDb))
+        val loadResult = repo.loadGame(0)
+        assertTrue(loadResult is SavedGameLoadResult.Success)
+        val saved = (loadResult as SavedGameLoadResult.Success).game
+
+        assertEquals("Kwame Mensah", saved.character.name)
+        assertEquals(emptyList<String>(), saved.character.activeFamilyPerkIds)
+    }
+
+    @Test
     fun yearSnapshotCap_keeps120MostRecentUniqueYearsAndPersistsRoundTrip() = runBlocking {
         val db = buildInMemoryV29Db()
         val repo = CharacterRepository(DirectDatabaseAccess(db))
@@ -416,7 +441,8 @@ class PersistenceHardeningTest {
             "traits",
             "rngSeed",
             "rngDrawCount",
-            "worldState"
+            "worldState",
+            "activeFamilyPerkIds"
         )
 
         val actualCharacterFields = Character::class.java.declaredFields
@@ -465,6 +491,7 @@ class PersistenceHardeningTest {
             "yearSnapshotsJson",
             "pendingEventsJson",
             "traitsJson",
+            "activeFamilyPerkIdsJson",
             "lastSavedAtMillis"
         ).forEach { col ->
             assertTrue("Missing CharacterEntity column '$col'", col in entityFields)
@@ -483,7 +510,8 @@ class PersistenceHardeningTest {
             financeJson = "{corrupted_finance",
             yearSnapshotsJson = "{not_valid_list",
             pendingEventsJson = "{corrupted_pending",
-            traitsJson = "{corrupted_traits"
+            traitsJson = "{corrupted_traits",
+            activeFamilyPerkIdsJson = "{corrupted_perks"
         )
 
         val loadedResult = CharacterSaveMapper.toSavedGame(partialCorrupt)
@@ -494,6 +522,7 @@ class PersistenceHardeningTest {
         assertEquals(emptyList<YearSnapshot>(), loadedChar.yearSnapshots)
         assertEquals(emptyList<PendingScheduledEvent>(), loadedChar.pendingEvents)
         assertEquals(emptyList<String>(), loadedChar.traits)
+        assertEquals(emptyList<String>(), loadedChar.activeFamilyPerkIds)
         assertEquals(populated.economicState, loadedChar.economicState)
         assertEquals(populated.doubleLife, loadedChar.doubleLife)
         assertEquals(populated.socialEcosystem, loadedChar.socialEcosystem)
@@ -1160,6 +1189,26 @@ class PersistenceHardeningTest {
         helper.close()
     }
 
+    private fun createAndPopulateRealV33Database(dbFile: File) {
+        createAndPopulateRealV32Database(dbFile)
+        val upgradeCallback = object : SupportSQLiteOpenHelper.Callback(33) {
+            override fun onCreate(db: SupportSQLiteDatabase) = Unit
+            override fun onUpgrade(db: SupportSQLiteDatabase, oldVersion: Int, newVersion: Int) {
+                if (oldVersion < 33) {
+                    db.execSQL("ALTER TABLE character_save ADD COLUMN worldStateJson TEXT NOT NULL DEFAULT '{}'")
+                }
+            }
+        }
+        val helper = FrameworkSQLiteOpenHelperFactory().create(
+            SupportSQLiteOpenHelper.Configuration.builder(context)
+                .name(dbFile.absolutePath)
+                .callback(upgradeCallback)
+                .build()
+        )
+        helper.writableDatabase.close()
+        helper.close()
+    }
+
     private fun buildInMemoryV29Db(): MaishaDatabase {
         val db = Room.inMemoryDatabaseBuilder(context, MaishaDatabase::class.java)
             .allowMainThreadQueries()
@@ -1195,7 +1244,17 @@ class PersistenceHardeningTest {
                 countryCode = "KE",
                 relocatedTo = listOf("NG"),
                 ageAtDeath = 81,
-                cause = "Peaceful sleep"
+                cause = "Peaceful sleep",
+                birthYear = 1901,
+                deathYear = 1982,
+                peakNetWorth = 980_000,
+                finalNetWorth = 840_000,
+                childrenCount = 3,
+                headlineOccupation = "Civil Engineer",
+                dominantTraits = listOf("PERFECTIONIST", "FRUGAL"),
+                ribbonName = "BUILDER",
+                heirloomsHeldCount = 2,
+                estateAssetsHeldCount = 1
             )
         ),
         avatarConfig = AvatarConfig(
@@ -1418,7 +1477,18 @@ class PersistenceHardeningTest {
                 mortgageBalance = 240_000,
                 annualMortgagePayment = 26_000,
                 mortgageInterestRate = 0.065,
-                servicedThisYear = true
+                servicedThisYear = true,
+                isFamilyEstate = true,
+                familyHistoryNote = "Built by Grandfather Otieno.",
+                provenance = listOf(
+                    ProvenanceEntry(
+                        generation = 1,
+                        ownerName = "Otieno Adebayo",
+                        year = 1978,
+                        countryCode = "NG",
+                        note = "Built family home"
+                    )
+                )
             )
         ),
         pets = listOf(
@@ -1521,7 +1591,10 @@ class PersistenceHardeningTest {
                 teamMorale = 84,
                 productQuality = 88,
                 actionDoneThisYear = true,
-                familyEmployeeIds = listOf("spouse_1")
+                familyEmployeeIds = listOf("spouse_1"),
+                founderName = "Otieno Adebayo",
+                founderGeneration = 1,
+                lineageHistory = listOf("Founded in Lagos (Gen 1)", "Inherited by Zuri (Gen 3)")
             )
         ),
         politics = PoliticalState(
@@ -1701,7 +1774,8 @@ class PersistenceHardeningTest {
                     sectorJobBias = mapOf(WorldJobSector.FINANCE to 0.14f)
                 )
             )
-        )
+        ),
+        activeFamilyPerkIds = listOf("perk_old_money", "perk_estate_stewards")
     )
 
     private class DirectDatabaseAccess(private val db: MaishaDatabase) : GameDatabaseAccess {

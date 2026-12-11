@@ -140,6 +140,7 @@ fun FamilyScreen(
     onResolveFeudAction: (String, FeudAction) -> Unit = { _, _ -> },
     onCallInBenefactorFavor: (String, BenefactorFavorType) -> Unit = { _, _ -> },
     onReconcileRivalry: (String) -> Unit = {},
+    onOpenAncestry: (() -> Unit)? = null,
     modifier: Modifier = Modifier
 ) {
     val tokens = MaishaKitTheme.tokens
@@ -503,7 +504,8 @@ fun FamilyScreen(
                                 onFeudActionClick = { activeFeudToManage = it },
                                 onAllianceActionClick = { activeAllianceToManage = it },
                                 onRivalActionClick = { onReconcileRivalry(it.id) },
-                                onMentorActionClick = onMemberClick
+                                onMentorActionClick = onMemberClick,
+                                onOpenAncestry = onOpenAncestry
                             )
                         }
                     }
@@ -936,6 +938,7 @@ fun SocialEcosystemPanel(
     onAllianceActionClick: (FamilyAlliance) -> Unit,
     onRivalActionClick: (Person) -> Unit,
     onMentorActionClick: (Person) -> Unit,
+    onOpenAncestry: (() -> Unit)? = null,
     modifier: Modifier = Modifier
 ) {
     val tokens = MaishaKitTheme.tokens
@@ -978,6 +981,18 @@ fun SocialEcosystemPanel(
                 icon = AppIcons.Achievements,
                 tone = standingTone
             )
+
+            if (onOpenAncestry != null) {
+                LedgeButton(
+                    text = stringResource(R.string.ancestry_hall_open_btn),
+                    onClick = onOpenAncestry,
+                    variant = LedgeButtonVariant.SECONDARY,
+                    size = LedgeButtonSize.SMALL,
+                    tone = Tone.WARM,
+                    leadingIcon = AppIcons.Timeline,
+                    fillMaxWidth = true
+                )
+            }
 
             val hasDynamics = rivals.isNotEmpty() ||
                 mentors.isNotEmpty() ||

@@ -135,9 +135,15 @@ fun BusinessProgressionCard(
                             overflow = TextOverflow.Ellipsis
                         )
                         Text(
-                            text = businessIndustryText(business.industry),
+                            text = if (business.founderName.isNotBlank()) {
+                                "${businessIndustryText(business.industry)} · ${stringResource(R.string.estate_business_founder_fmt, business.founderGeneration, business.founderName)}"
+                            } else {
+                                businessIndustryText(business.industry)
+                            },
                             style = MaterialTheme.typography.labelSmall,
-                            color = InkTertiary
+                            color = InkTertiary,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
                         )
                     }
                 }

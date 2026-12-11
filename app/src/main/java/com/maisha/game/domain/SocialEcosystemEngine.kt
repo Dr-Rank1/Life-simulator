@@ -1,6 +1,7 @@
 package com.maisha.game.domain
 
 import com.maisha.game.data.EconomyScaler
+import com.maisha.game.data.HeirloomLoreCatalog
 import com.maisha.game.data.model.BenefactorFavorType
 import com.maisha.game.data.model.Character
 import com.maisha.game.data.model.CommunityStandingTier
@@ -77,9 +78,13 @@ class SocialEcosystemEngine @Inject constructor(
             }
         }
 
-        // Political bonus
+        // Political & heirloom standing boosts
         if (character.politics.currentOffice != null) {
             standingScore = (standingScore + 4).coerceAtMost(100)
+        }
+        val heirloomStanding = HeirloomLoreCatalog.modifiersFor(character).standingBonus
+        if (heirloomStanding > 0) {
+            standingScore = (standingScore + (heirloomStanding / 2).coerceAtLeast(1)).coerceAtMost(100)
         }
 
         // 2. Feuds progression

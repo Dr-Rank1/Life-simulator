@@ -71,6 +71,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import com.maisha.game.R
+import com.maisha.game.data.local.MetaBonusRepository.LegacyPerksSnapshot
 import com.maisha.game.data.local.SaveSlotMetadata
 import com.maisha.game.data.local.SlotSummary
 import com.maisha.game.data.model.AvatarConfig
@@ -81,6 +82,7 @@ import com.maisha.game.ui.components.AppLoadingIndicator
 import com.maisha.game.ui.components.ConfirmActionDialog
 import com.maisha.game.ui.components.ConfirmSeverity
 import com.maisha.game.ui.components.CountryFlag
+import com.maisha.game.ui.components.FamilyPerksSheet
 import com.maisha.game.ui.components.StageBackdropCanvas
 import com.maisha.game.ui.components.StageBackdropType
 import com.maisha.game.ui.components.countryDisplayName
@@ -132,11 +134,15 @@ fun SlotPickerScreen(
     onDismissDeleteSlot: () -> Unit = {},
     suggestedExportFileName: (Int) -> String = { "maisha_slot_${it + 1}.maisha" },
     onExportSlotToUri: (Int, Uri) -> Unit = { _, _ -> },
+    legacyPerksSnapshot: LegacyPerksSnapshot = LegacyPerksSnapshot(),
+    onUnlockFamilyPerk: (String) -> Unit = {},
+    onToggleFamilyPerk: (String) -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val tokens = MaishaKitTheme.tokens
     var pendingExportSlotId by remember { mutableStateOf<Int?>(null) }
     var inspectedAliveSummarySlot by remember { mutableStateOf<SlotSummary?>(null) }
+    var showFamilyPerksSheet by remember { mutableStateOf(false) }
 
     val exportLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.CreateDocument("application/octet-stream")
@@ -237,6 +243,16 @@ fun SlotPickerScreen(
                             tint = tokens.inkPrimary
                         )
                     }
+                }
+                IconButton(
+                    onClick = { showFamilyPerksSheet = true },
+                    modifier = Modifier.size(48.dp)
+                ) {
+                    Icon(
+                        imageVector = AppIcons.HeirCrown,
+                        contentDescription = stringResource(R.string.family_perks_title),
+                        tint = tokens.warm.accent
+                    )
                 }
                 IconButton(
                     onClick = onOpenSettings,
@@ -414,6 +430,15 @@ fun SlotPickerScreen(
             onKeepDevice = onKeepDeviceSaveConflict,
             onUseCloud = onUseCloudSaveConflict,
             onDismiss = onDismissCloudConflict
+        )
+    }
+
+    if (showFamilyPerksSheet) {
+        FamilyPerksSheet(
+            snapshot = legacyPerksSnapshot,
+            onUnlockPerk = onUnlockFamilyPerk,
+            onToggleActivePerk = onToggleFamilyPerk,
+            onDismiss = { showFamilyPerksSheet = false }
         )
     }
 }

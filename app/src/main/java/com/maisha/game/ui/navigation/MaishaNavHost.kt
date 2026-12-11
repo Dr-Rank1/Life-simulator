@@ -173,7 +173,10 @@ fun MaishaNavHost(
                 onConfirmDeleteSlot = viewModel::onConfirmDeleteSlot,
                 onDismissDeleteSlot = viewModel::onDismissDeleteSlot,
                 suggestedExportFileName = viewModel::suggestedExportFileName,
-                onExportSlotToUri = viewModel::onExportSlotToUri
+                onExportSlotToUri = viewModel::onExportSlotToUri,
+                legacyPerksSnapshot = uiState.legacyPerksSnapshot,
+                onUnlockFamilyPerk = viewModel::onUnlockFamilyPerk,
+                onToggleFamilyPerk = viewModel::onToggleFamilyPerk
             )
         }
 
@@ -219,6 +222,9 @@ fun MaishaNavHost(
                 onCircumstanceSelected = viewModel::onCircumstanceSelected,
                 onCircumstanceRandomSelected = viewModel::onCircumstanceRandomSelected,
                 onStatsChange = viewModel::onStatsChange,
+                legacyPerksSnapshot = uiState.legacyPerksSnapshot,
+                onUnlockFamilyPerk = viewModel::onUnlockFamilyPerk,
+                onToggleFamilyPerk = viewModel::onToggleFamilyPerk,
                 onStartLife = viewModel::onStartLife,
                 onContinueToAvatar = viewModel::onContinueToAvatarPicker,
                 onBack = if (canGoBack) ({ navController.popBackStack() }) else null
@@ -395,6 +401,8 @@ fun MaishaNavHost(
                 onRenovateAsset = viewModel::onRenovateAsset,
                 onRentOutProperty = viewModel::onRentOutProperty,
                 onEvictTenant = viewModel::onEvictTenant,
+                onDesignateFamilyEstate = viewModel::onDesignateFamilyEstate,
+                onOpenAncestry = { navController.navigate(Routes.ancestry(slotId)) },
                 onSaveWill = viewModel::onSaveWill,
                 willBeneficiaries = viewModel.willBeneficiaries(),
                 onInvestFunds = viewModel::onInvestFunds,
@@ -689,6 +697,12 @@ fun MaishaNavHost(
                 adManager.preloadRewarded()
             }
 
+            LaunchedEffect(uiState.character, activity) {
+                if (uiState.character != null && activity != null) {
+                    viewModel.submitGenerationsLeaderboardScore(activity)
+                }
+            }
+
             LaunchedEffect(uiState.navigateToSlotPicker) {
                 if (uiState.navigateToSlotPicker) {
                     navController.navigate(Routes.SLOT_PICKER) {
@@ -742,7 +756,9 @@ fun MaishaNavHost(
                 onShareFailed = viewModel::onShareFailed,
                 onDismissShareError = viewModel::onDismissShareError,
                 onSelectShareTemplate = viewModel::onSelectShareTemplate,
-                onToggleShareDarkTheme = viewModel::onToggleShareDarkTheme
+                onToggleShareDarkTheme = viewModel::onToggleShareDarkTheme,
+                onUnlockFamilyPerk = viewModel::onUnlockFamilyPerk,
+                onToggleFamilyPerk = viewModel::onToggleFamilyPerk
             )
         }
     }

@@ -49,5 +49,9 @@ data class Business(
     /** Whether an executive action has been taken this in-game year. */
     val actionDoneThisYear: Boolean = false,
     /** IDs of living family or trusted allies formally employed in this company. */
-    val familyEmployeeIds: List<String> = emptyList()
+    val familyEmployeeIds: List<String> = emptyList(),
+    /** Founding family ancestor name and generation for multi-generation succession logs. */
+    val founderName: String = "",
+    val founderGeneration: Int = 1,
+    val lineageHistory: List<String> = emptyList()
 )

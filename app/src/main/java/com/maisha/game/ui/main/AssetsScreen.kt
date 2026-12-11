@@ -83,8 +83,10 @@ import com.maisha.game.data.model.Person
 import com.maisha.game.data.model.PortfolioAllocation
 import com.maisha.game.data.model.PortfolioStrategy
 import com.maisha.game.data.model.RelationType
+import com.maisha.game.domain.EstateTaxCatalog
 import com.maisha.game.domain.FinanceEngine
 import com.maisha.game.domain.GameEngine
+import com.maisha.game.domain.LegacyEngine
 import com.maisha.game.domain.LeisureActivity
 import com.maisha.game.ui.components.AllocationDonutCard
 import com.maisha.game.ui.components.AssetHeroImage
@@ -144,6 +146,7 @@ fun AssetsScreen(
     onRenovateAsset: (String) -> Unit,
     onRentOutProperty: (String) -> Unit,
     onEvictTenant: (String) -> Unit,
+    onDesignateFamilyEstate: (String) -> Unit = {},
     onSaveWill: (Map<String, Int>?) -> Unit,
     willBeneficiaries: List<Person>,
     onInvestFunds: (Int) -> Unit,
@@ -227,6 +230,7 @@ fun AssetsScreen(
         ).filter { item ->
             when (shopTypeFilter) {
                 "HOUSE" -> item.type == AssetType.HOUSE
+                "LAND" -> item.type == AssetType.LAND
                 "CAR" -> item.type == AssetType.CAR
                 "MOTORBIKE" -> item.type == AssetType.MOTORBIKE
                 "HEIRLOOM" -> item.type == AssetType.HEIRLOOM
@@ -926,6 +930,7 @@ fun AssetsScreen(
                                 listOf(
                                     "ALL" to R.string.chip_shop_all,
                                     "HOUSE" to R.string.chip_shop_house,
+                                    "LAND" to R.string.chip_shop_land,
                                     "CAR" to R.string.chip_shop_car,
                                     "MOTORBIKE" to R.string.chip_shop_motorbike,
                                     "HEIRLOOM" to R.string.chip_shop_heirloom
@@ -1038,6 +1043,8 @@ fun AssetsScreen(
             initialWill = character.will,
             netWorth = netWorth,
             countryCode = character.countryCode,
+            activePerkIds = character.activeFamilyPerkIds,
+            preservedAssetsCount = character.assets.count { it.isPreservedAcrossGenerations() },
             onDismiss = { showWillEditor = false },
             onSave = { will ->
                 onSaveWill(will)
@@ -1217,6 +1224,7 @@ fun AssetsScreen(
             onRequestRepair = { pendingRepair.request(it) },
             onPerformLeisure = onPerformLeisure,
             onSellAsset = onSellAsset,
+            onDesignateFamilyEstate = onDesignateFamilyEstate,
             onDismiss = { selectedAssetForAction = null }
         )
     }
@@ -1602,11 +1610,13 @@ private fun PortfolioTransferDialog(
 }
 
 @Composable
-private fun WillEditorDialog(
+internal fun WillEditorDialog(
     beneficiaries: List<Person>,
     initialWill: Map<String, Int>?,
     netWorth: Int,
     countryCode: String,
+    activePerkIds: List<String> = emptyList(),
+    preservedAssetsCount: Int = 0,
     onDismiss: () -> Unit,
     onSave: (Map<String, Int>) -> Unit,
     onClear: () -> Unit
@@ -1617,6 +1627,7 @@ private fun WillEditorDialog(
             beneficiaries.forEach { person ->
                 put(person.id, initialWill?.get(person.id) ?: 0)
             }
+            put(LegacyEngine.WILL_CHARITY_KEY, initialWill?.get(LegacyEngine.WILL_CHARITY_KEY) ?: 0)
             if (initialWill == null && beneficiaries.isNotEmpty()) {
                 val even = 100 / beneficiaries.size
                 val remainder = 100 - even * beneficiaries.size
@@ -1628,6 +1639,15 @@ private fun WillEditorDialog(
     }
     val total = shares.values.sum()
     val canSave = total == 100
+    val charityPct = (shares[LegacyEngine.WILL_CHARITY_KEY] ?: 0).coerceIn(0, 100)
+    val grossEstateCash = netWorth.coerceAtLeast(0)
+    val estCharity = ((grossEstateCash.toLong() * charityPct) / 100L).toInt().coerceIn(0, grossEstateCash)
+    val taxableBase = (grossEstateCash - estCharity).coerceAtLeast(0)
+    val exemption = EstateTaxCatalog.scaledExemption(countryCode)
+    val effectiveRate = EstateTaxCatalog.effectiveRatePercent(countryCode, activePerkIds)
+    val estTax = EstateTaxCatalog.calculateTax(taxableBase, countryCode, activePerkIds)
+    val estNetHeirs = (taxableBase - estTax).coerceAtLeast(0)
+    val countryName = CountryCatalog.getCountry(countryCode).displayName
     val grudgeThreshold = EconomyScaler.scaleAmount(GameEngine.WILL_GRUDGE_MIN_NET_WORTH_KENYA, countryCode)
     val hasExcludedAdultHeir = netWorth >= grudgeThreshold && beneficiaries.any { person ->
         (person.relation == RelationType.SPOUSE || (person.relation == RelationType.CHILD && person.age >= 18)) &&
@@ -1649,51 +1669,172 @@ private fun WillEditorDialog(
                 )
                 beneficiaries.forEach { person ->
                     val share = shares[person.id] ?: 0
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(
-                                text = person.name,
-                                style = MaterialTheme.typography.titleSmall,
-                                fontWeight = FontWeight.SemiBold,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                                color = tokens.inkPrimary
-                            )
-                            Text(
-                                text = willRelationLabel(person),
-                                style = MaterialTheme.typography.labelSmall,
-                                color = tokens.inkTertiary
-                            )
+                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = person.name,
+                                    style = MaterialTheme.typography.titleSmall,
+                                    fontWeight = FontWeight.SemiBold,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                    color = tokens.inkPrimary
+                                )
+                                Text(
+                                    text = willRelationLabel(person),
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = tokens.inkTertiary
+                                )
+                            }
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                TextButton(
+                                    onClick = { shares[person.id] = (share - 5).coerceAtLeast(0) },
+                                    enabled = share > 0
+                                ) { Text("−") }
+                                Text(
+                                    text = stringResource(R.string.format_will_percent, share),
+                                    style = MaterialTheme.typography.titleSmall,
+                                    fontWeight = FontWeight.Bold,
+                                    color = tokens.inkPrimary,
+                                    modifier = Modifier.padding(horizontal = 4.dp)
+                                )
+                                TextButton(
+                                    onClick = { shares[person.id] = (share + 5).coerceAtMost(100) },
+                                    enabled = share < 100
+                                ) { Text("+") }
+                            }
                         }
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            TextButton(
-                                onClick = { shares[person.id] = (share - 5).coerceAtLeast(0) },
-                                enabled = share > 0
-                            ) { Text("−") }
-                            Text(
-                                text = stringResource(R.string.format_will_percent, share),
-                                style = MaterialTheme.typography.titleSmall,
-                                fontWeight = FontWeight.Bold,
-                                color = tokens.inkPrimary,
-                                modifier = Modifier.padding(horizontal = 4.dp)
-                            )
-                            TextButton(
-                                onClick = { shares[person.id] = (share + 5).coerceAtMost(100) },
-                                enabled = share < 100
-                            ) { Text("+") }
+                        if (share > 0 && beneficiaries.size > 1) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.End
+                            ) {
+                                TextButton(
+                                    onClick = { shares[person.id] = 0 },
+                                    contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp)
+                                ) {
+                                    Text(
+                                        text = stringResource(R.string.will_disinherit_action),
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = tokens.danger.accent
+                                    )
+                                }
+                            }
                         }
                     }
                 }
+
+                // Civic Philanthropy Charity Row (tax-exempt bequest)
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Row(
+                        modifier = Modifier.weight(1f),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        Icon(
+                            imageVector = AppIcons.Philanthropy,
+                            contentDescription = null,
+                            tint = tokens.positive.accent,
+                            modifier = Modifier.size(16.dp)
+                        )
+                        Text(
+                            text = stringResource(R.string.will_charity_label),
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.SemiBold,
+                            color = tokens.positive.accent,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        TextButton(
+                            onClick = {
+                                shares[LegacyEngine.WILL_CHARITY_KEY] = (charityPct - 5).coerceAtLeast(0)
+                            },
+                            enabled = charityPct > 0
+                        ) { Text("−") }
+                        Text(
+                            text = stringResource(R.string.format_will_percent, charityPct),
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.Bold,
+                            color = tokens.positive.accent,
+                            modifier = Modifier.padding(horizontal = 4.dp)
+                        )
+                        TextButton(
+                            onClick = {
+                                shares[LegacyEngine.WILL_CHARITY_KEY] = (charityPct + 5).coerceAtMost(100)
+                            },
+                            enabled = charityPct < 100
+                        ) { Text("+") }
+                    }
+                }
+
                 Text(
                     text = stringResource(R.string.format_will_total, total),
                     style = MaterialTheme.typography.labelLarge,
                     fontWeight = FontWeight.SemiBold,
                     color = if (canSave) tokens.positive.accent else tokens.danger.accent
                 )
+
+                LedgeCard(variant = LedgeCardVariant.SUNKEN, tone = Tone.NEUTRAL) {
+                    Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                        if (estCharity > 0) {
+                            Text(
+                                text = stringResource(
+                                    R.string.will_charity_preview_fmt,
+                                    charityPct,
+                                    formatMoney(estCharity, countryCode)
+                                ),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = tokens.positive.accent
+                            )
+                        }
+                        Text(
+                            text = if (estTax > 0) {
+                                stringResource(
+                                    R.string.will_tax_preview_fmt,
+                                    countryName,
+                                    effectiveRate,
+                                    formatMoney(exemption, countryCode),
+                                    formatMoney(estTax, countryCode)
+                                )
+                            } else {
+                                stringResource(
+                                    R.string.will_tax_exempt_note_fmt,
+                                    countryName,
+                                    formatMoney(exemption, countryCode)
+                                )
+                            },
+                            style = MaterialTheme.typography.labelSmall,
+                            color = if (estTax > 0) tokens.warning.accent else tokens.inkSecondary
+                        )
+                        Text(
+                            text = stringResource(
+                                R.string.will_net_heirs_preview_fmt,
+                                formatMoney(estNetHeirs, countryCode)
+                            ),
+                            style = MaterialTheme.typography.labelSmall,
+                            fontWeight = FontWeight.Bold,
+                            color = tokens.inkPrimary
+                        )
+                        if (preservedAssetsCount > 0) {
+                            Text(
+                                text = stringResource(R.string.will_estate_preserved_fmt, preservedAssetsCount),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = tokens.warm.accent
+                            )
+                        }
+                    }
+                }
+
                 if (hasExcludedAdultHeir) {
                     InlineBanner(
                         message = stringResource(R.string.will_disinherit_warning),
@@ -1855,6 +1996,19 @@ private fun OwnedAssetCard(
                         tone = Tone.POSITIVE
                     )
                 }
+                if (asset.type == AssetType.LAND) {
+                    StatusPill(
+                        label = stringResource(R.string.estate_badge_land),
+                        tone = Tone.POSITIVE
+                    )
+                }
+                if (asset.isFamilyEstate && !isHeirloom) {
+                    StatusPill(
+                        label = stringResource(R.string.estate_badge_preserved),
+                        tone = Tone.WARM,
+                        leadingIcon = AppIcons.HeirCrown
+                    )
+                }
                 if (delta != 0) {
                     val isGain = delta > 0
                     val pillText = if (isGain) {
@@ -1941,7 +2095,7 @@ private fun OwnedAssetCard(
                         fillMaxWidth = true
                     )
                 }
-                if (asset.type == AssetType.HOUSE) {
+                if (asset.type == AssetType.HOUSE || asset.type == AssetType.LAND) {
                     if (asset.isRentedOut) {
                         StatusPill(
                             label = stringResource(R.string.format_yearly_yield, formatMoney(yearlyYield, countryCode)),

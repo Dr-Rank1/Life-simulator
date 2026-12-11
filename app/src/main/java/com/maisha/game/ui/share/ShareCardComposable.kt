@@ -60,6 +60,9 @@ import com.maisha.game.domain.MilestoneEngine
 import com.maisha.game.domain.MilestonePin
 import com.maisha.game.ui.avatar.AvatarImage
 import com.maisha.game.ui.components.CountryFlag
+import com.maisha.game.ui.components.FamilyCrestCanvas
+import com.maisha.game.ui.components.FamilyCrestHeaderCard
+import com.maisha.game.ui.components.crestTierLabelRes
 import com.maisha.game.ui.components.IllustrationImage
 import com.maisha.game.ui.splash.MaishaSunriseMark
 import com.maisha.game.ui.summary.LifeCurveCanvas
@@ -365,21 +368,40 @@ private fun TombstonePosterBody(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
-                Box(
-                    modifier = Modifier
-                        .size(134.dp)
-                        .clip(CircleShape)
-                        .background(tokens.surfaceElevated)
-                        .border(3.dp, tokens.warm.accent, CircleShape),
-                    contentAlignment = Alignment.Center
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    AvatarImage(
-                        config = data.avatarConfig,
-                        size = 126.dp,
-                        age = data.ageAtDeath,
-                        seed = data.characterName,
-                        useCachedBitmap = false
-                    )
+                    Box(
+                        modifier = Modifier
+                            .size(126.dp)
+                            .clip(CircleShape)
+                            .background(tokens.surfaceElevated)
+                            .border(3.dp, tokens.warm.accent, CircleShape),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        AvatarImage(
+                            config = data.avatarConfig,
+                            size = 118.dp,
+                            age = data.ageAtDeath,
+                            seed = data.characterName,
+                            useCachedBitmap = false
+                        )
+                    }
+                    data.crestSpec?.let { crest ->
+                        Column(
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.spacedBy(4.dp)
+                        ) {
+                            FamilyCrestCanvas(spec = crest, size = 84.dp)
+                            Text(
+                                text = stringResource(crestTierLabelRes(crest.evolutionTier)),
+                                color = tokens.warm.accent,
+                                fontSize = 11.sp,
+                                fontWeight = FontWeight.Bold
+                            )
+                        }
+                    }
                 }
 
                 Text(
@@ -857,6 +879,9 @@ private fun DynastyTreePosterBody(
                         fontSize = 14.sp,
                         fontWeight = FontWeight.SemiBold
                     )
+                }
+                data.crestSpec?.let { crest ->
+                    FamilyCrestCanvas(spec = crest, size = 64.dp)
                 }
             }
 

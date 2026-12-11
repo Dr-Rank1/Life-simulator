@@ -360,6 +360,8 @@ fun LifeScreen(
     onRenovateAsset: (String) -> Unit,
     onRentOutProperty: (String) -> Unit,
     onEvictTenant: (String) -> Unit,
+    onDesignateFamilyEstate: (String) -> Unit = {},
+    onOpenAncestry: (() -> Unit)? = null,
     onSaveWill: (Map<String, Int>?) -> Unit,
     willBeneficiaries: List<com.maisha.game.data.model.Person>,
     onInvestFunds: (Int) -> Unit,
@@ -1065,6 +1067,7 @@ fun LifeScreen(
                 onResolveFeudAction = onResolveFeudAction,
                 onCallInBenefactorFavor = onCallInBenefactorFavor,
                 onReconcileRivalry = onReconcileRivalry,
+                onOpenAncestry = onOpenAncestry,
                 modifier = Modifier.fillMaxSize()
             )
             MainTab.CAREER -> CareerScreen(
@@ -1169,6 +1172,7 @@ fun LifeScreen(
                 onRenovateAsset = onRenovateAsset,
                 onRentOutProperty = onRentOutProperty,
                 onEvictTenant = onEvictTenant,
+                onDesignateFamilyEstate = onDesignateFamilyEstate,
                 onSaveWill = onSaveWill,
                 willBeneficiaries = willBeneficiaries,
                 onInvestFunds = onInvestFunds,

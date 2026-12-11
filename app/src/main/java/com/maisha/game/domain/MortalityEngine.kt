@@ -1,6 +1,7 @@
 // app/src/main/java/com/maisha/game/domain/MortalityEngine.kt
 package com.maisha.game.domain
 
+import com.maisha.game.data.HeirloomLoreCatalog
 import com.maisha.game.data.model.Character
 import com.maisha.game.data.model.DefaultWorldModifierProvider
 import com.maisha.game.data.model.WorldModifierProvider
@@ -41,10 +42,14 @@ class MortalityEngine @Inject constructor(
         val health = character.stats.health
         val deployed = character.career.isDeployed
         val traitScale = TraitEngine.modifiersFor(character).mortalityRiskMultiplier
+        val heirloomBuff = HeirloomLoreCatalog.modifiersFor(character)
+        val perkMods = FamilyPerkCatalog.modifiersFor(character)
+        val legacyScale = (1.0f + heirloomBuff.healthRiskDelta + perkMods.healthRiskDelta - heirloomBuff.luckNudge * 0.25f)
+            .coerceIn(0.85f, 1.05f)
         val worldHealthScale = worldModifierProvider.modifiersFor(character).healthRiskMultiplier
-        val healthScale = (traitScale * worldHealthScale).coerceIn(0.75f, 1.45f)
+        val healthScale = (traitScale * worldHealthScale * legacyScale).coerceIn(0.70f, 1.45f)
 
-        if (rng.nextFloat() < accidentChance(character, traitScale)) {
+        if (rng.nextFloat() < accidentChance(character, (traitScale * legacyScale).coerceIn(0.75f, 1.35f))) {
             return DeathResult.Died(DeathCause.ACCIDENT, age)
         }
 
@@ -149,7 +154,12 @@ class MortalityEngine @Inject constructor(
     /** Combined one-year death probability estimate for tests (independent rolls approximated). */
     fun estimatedDeathProbability(character: Character): Float {
         if (!character.alive) return 0f
-        val traitScale = TraitEngine.modifiersFor(character).mortalityRiskMultiplier
+        val heirloomBuff = HeirloomLoreCatalog.modifiersFor(character)
+        val perkMods = FamilyPerkCatalog.modifiersFor(character)
+        val legacyScale = (1.0f + heirloomBuff.healthRiskDelta + perkMods.healthRiskDelta - heirloomBuff.luckNudge * 0.25f)
+            .coerceIn(0.85f, 1.05f)
+        val traitScale = (TraitEngine.modifiersFor(character).mortalityRiskMultiplier * legacyScale)
+            .coerceIn(0.70f, 1.45f)
         val accident = accidentChance(character, traitScale)
         val health = character.stats.health
         val healthFail = if (health < CRITICAL_HEALTH_THRESHOLD) {

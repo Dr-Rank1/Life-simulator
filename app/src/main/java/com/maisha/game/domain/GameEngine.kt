@@ -1495,12 +1495,24 @@ class GameEngine @Inject constructor(
             return character.copy(will = null)
         }
         require(legacyEngine.isValidWill(character, will)) {
-            "Will shares must total exactly 100% among living spouse and children."
+            "Will shares must total exactly 100% among living beneficiaries and optional charity."
         }
         val estateNetWorth = calculateNetWorth(character)
         val grudgeThreshold = EconomyScaler.scaleAmount(WILL_GRUDGE_MIN_NET_WORTH_KENYA, character.countryCode)
+        val charityPct = (will[LegacyEngine.WILL_CHARITY_KEY] ?: 0).coerceIn(0, 100)
         if (estateNetWorth < grudgeThreshold) {
-            return character.copy(will = will)
+            val withCharityLog = if (charityPct > 0) {
+                character.copy(
+                    will = will,
+                    eventLog = EventLogCap.prepend(
+                        character.eventLog,
+                        "Updated your will: pledged $charityPct% to civic charity."
+                    )
+                )
+            } else {
+                character.copy(will = will)
+            }
+            return withCharityLog
         }
 
         val disinheritedNames = mutableListOf<String>()
@@ -1548,6 +1560,14 @@ class GameEngine @Inject constructor(
     fun sellAsset(character: Character, assetId: String): Character {
         return financeEngine.sellAsset(character, assetId)
     }
+
+    /** Marks or unmarks a home or land parcel as preserved ancestral Family Estate. */
+    fun designateFamilyEstate(character: Character, assetId: String): Character =
+        financeEngine.designateFamilyEstate(character, assetId)
+
+    /** Pure-Kotlin Generations Sustained score used for leaderboard updates. */
+    fun generationsSustainedScore(character: Character): Int =
+        legacyEngine.generationsSustainedScore(character)
 
     /** Delegates to [FinanceEngine.repairAsset]. */
     fun repairAsset(character: Character, assetId: String): RepairResult {

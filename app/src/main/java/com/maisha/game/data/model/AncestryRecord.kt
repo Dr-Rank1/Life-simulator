@@ -18,5 +18,15 @@ data class AncestryEntry(
     val countryCode: String,
     val relocatedTo: List<String> = emptyList(),
     val ageAtDeath: Int? = null,
-    val cause: String? = null
+    val cause: String? = null,
+    val birthYear: Int = 0,
+    val deathYear: Int = 0,
+    val peakNetWorth: Int = 0,
+    val finalNetWorth: Int = 0,
+    val childrenCount: Int = 0,
+    val headlineOccupation: String? = null,
+    val dominantTraits: List<String> = emptyList(),
+    val ribbonName: String? = null,
+    val heirloomsHeldCount: Int = 0,
+    val estateAssetsHeldCount: Int = 0
 )

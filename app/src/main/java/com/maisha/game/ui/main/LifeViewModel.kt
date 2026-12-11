@@ -1197,6 +1197,26 @@ class LifeViewModel @Inject constructor(
         }
     }
 
+    fun onDesignateFamilyEstate(assetId: String) {
+        val character = _uiState.value.character ?: return
+        if (!character.alive) return
+        viewModelScope.launch {
+            val updatedCharacter = gameEngine.designateFamilyEstate(character, assetId)
+            if (updatedCharacter == character) return@launch
+            persist(updatedCharacter)
+            val isNowEstate = updatedCharacter.assets.find { it.id == assetId }?.isFamilyEstate == true
+            _uiState.update {
+                it.copy(
+                    character = updatedCharacter,
+                    assetsMessage = updatedCharacter.eventLog.firstOrNull(),
+                    lifePulseMessage = if (isNowEstate) {
+                        context.getString(R.string.estate_badge_preserved)
+                    } else null
+                )
+            }
+        }
+    }
+
     fun onPayMortgage(assetId: String) {
         val character = _uiState.value.character ?: return
         if (!character.alive) return

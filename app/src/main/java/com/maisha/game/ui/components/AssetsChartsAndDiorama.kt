@@ -398,7 +398,9 @@ fun AllocationDonutCard(
             character.finance.juniorTrustBalance +
             character.finance.countryInstrumentBalance).coerceAtLeast(0)
         val portfolio = character.investmentPortfolioValue.coerceAtLeast(0)
-        val property = character.assets.filter { it.type == AssetType.HOUSE }.sumOf { it.currentValue.coerceAtLeast(0) }
+        val property = character.assets
+            .filter { it.type == AssetType.HOUSE || it.type == AssetType.LAND }
+            .sumOf { it.currentValue.coerceAtLeast(0) }
         val vehicles = character.assets.filter {
             it.type == AssetType.CAR || it.type == AssetType.MOTORBIKE ||
                 it.type == AssetType.BOAT || it.type == AssetType.PRIVATE_JET
@@ -1026,6 +1028,9 @@ fun MyPlaceDioramaCard(
     }
 
     val primaryHouse = houses.firstOrNull()
+    val primaryLand = remember(character.assets) {
+        character.assets.filter { it.type == AssetType.LAND }.sortedByDescending { it.currentValue }.firstOrNull()
+    }
     val primaryVehicle = vehicles.firstOrNull()
     val primaryBoat = boats.firstOrNull()
     val primaryJet = jets.firstOrNull()
@@ -1426,9 +1431,9 @@ fun MyPlaceDioramaCard(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
-                    listOfNotNull(primaryHouse, primaryVehicle, primaryBoat, primaryJet).forEach { asset ->
+                    listOfNotNull(primaryHouse, primaryLand, primaryVehicle, primaryBoat, primaryJet).forEach { asset ->
                         val icon = when (asset.type) {
-                            AssetType.HOUSE -> AppIcons.forAssetCategory(AssetCategoryIcon.REAL_ESTATE)
+                            AssetType.HOUSE, AssetType.LAND -> AppIcons.forAssetCategory(AssetCategoryIcon.REAL_ESTATE)
                             AssetType.BOAT -> AppIcons.forAssetCategory(AssetCategoryIcon.WATERCRAFT)
                             AssetType.PRIVATE_JET -> AppIcons.forAssetCategory(AssetCategoryIcon.AIRCRAFT)
                             else -> AppIcons.forAssetCategory(AssetCategoryIcon.VEHICLES)

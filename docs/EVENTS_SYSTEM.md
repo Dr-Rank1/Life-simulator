@@ -9,11 +9,11 @@
 
 Narrative **life events** are the storytelling backbone of Maisha. Each turn (calendar year), after domain engines update character stats, the `EventRepository` queries the merged pool of authored events. Eligible events are filtered by age, career status, education level, relationship gates, and country restrictions, then interpolated with authentic local tokens (transport, exams, banking apps) before being presented in the full-screen `StoryScene` (`EventDialogStyled` + `StorySceneBackdrop`) with 8 category Canvas scenes, typewriter reveal, sticky numbered `LedgeCard` choices, and an in-screen Result card morph.
 
-System-generated mechanical events (such as national exam results, corporate promotions, firings, corporate downsizing, and relocation job offers) are generated directly in domain engines (`EducationEngine`, `CareerEngine`, `RelocationEngine`). Narrative events live in 19 specialized JSON asset packs.
+System-generated mechanical events (such as national exam results, corporate promotions, firings, corporate downsizing, and relocation job offers) are generated directly in domain engines (`EducationEngine`, `CareerEngine`, `RelocationEngine`, `LegacyEngine`). Narrative events live in 20 specialized JSON asset packs.
 
 ```mermaid
 flowchart TD
-    JSON[19 JSON Event Packs in assets] --> Repo[EventRepository.loadAllFromAssets]
+    JSON[20 JSON Event Packs in assets] --> Repo[EventRepository.loadAllFromAssets]
     Repo --> Filter{getEligibleEvents}
     Filter -->|Check Age Range| G1[Age Gating]
     Filter -->|Check Tags: requires_job, education, etc.| G2[State & Career Gating]
@@ -27,9 +27,9 @@ flowchart TD
 
 ---
 
-## 2. Event Pack Inventory (19 JSON Files, 664 Total Events)
+## 2. Event Pack Inventory (20 JSON Files, 674 Total Events)
 
-All narrative event packs reside in `app/src/main/assets/data/events/` (including 52 `_world` twins and 4 `scheduled_only` consequence events; see [`EVENT_COVERAGE.md`](EVENT_COVERAGE.md) for age/country/category breakdowns):
+All narrative event packs reside in `app/src/main/assets/data/events/` (including 52 `_world` twins and 6 `scheduled_only` consequence events; see [`EVENT_COVERAGE.md`](EVENT_COVERAGE.md) for age/country/category breakdowns):
 
 | File | Scope / Theme | Event Count | Typical Age Range | Primary Gates & Tags |
 |---|---|:---:|:---:|---|
@@ -49,6 +49,7 @@ All narrative event packs reside in `app/src/main/assets/data/events/` (includin
 | `midlife_events.json` | Midlife crises, career shifts, health warnings | 25 | 35–65 | Mature adulthood dilemmas |
 | `general_events.json` | Broad cross-cutting life moments (largest pool) | 189 | 6–90 | Universal + country/world twin experiences |
 | `holiday_events.json` | Country holiday celebrations, homecomings, midnight vigils, charity drives | 19 | 4–90 | `holiday`, holiday cooldowns |
+| `legacy_events.json` | Contested will summons/mediation/verdict chain, heirloom discoveries & auctions, estate boundary/restoration | 10 | 12–120 | `family`, `finance`, `scheduled_only`, `requires_flag_contested_will_dispute` |
 | `wave3_events.json` | Specialized medical, legal, and lifestyle dilemmas | 15 | 18–80 | Wave 3 system integrations |
 | `narrative_arcs_events.json` | Cohesive multi-year narrative story arcs and country-authentic life stage milestones | 67 | 5–95 | `one_time`, `requires_event_<id>`, `requires_flag_<flag>`, `education`, `requires_job`, `holiday` |
 | `wildcard_twists_events.json` | Bizarre inheritances, vintage scooters, raptor rescues, seed vaults, submarines, geodes, street murals | 45 | 8–95 | `one_time`, `requires_event_<id>`, `requires_flag_<flag>`, `education`, `holiday` |
@@ -259,13 +260,13 @@ Authors should avoid hardcoding nation-specific terms in universal events. Inste
 
 ## 6. Authoring & Verification Checklist
 
-1. **Pick the Right Pack:** Place the event in the appropriate JSON file based on its theme across the 19 packs.
-2. **Globally Unique ID:** Ensure the `id` is unique across all 19 event packs.
+1. **Pick the Right Pack:** Place the event in the appropriate JSON file based on its theme across the 20 packs.
+2. **Globally Unique ID:** Ensure the `id` is unique across all 20 event packs.
 3. **Age & Length Bounds:** Keep `0 <= minAge <= maxAge <= 125`, event `text <= 280` chars, and every `choice.label <= 40` chars.
 4. **Appropriate Gating & World Twins:** Add tags like `education` or `requires_job` (or `target`) to prevent nonsensical contexts. Every `restrictedToCountry` event must have a `<id>_world` twin with `restrictedToCountry: null`.
 5. **Universal & Schema 2.0 Placeholders:** Use `{name}`, `{npcName}`, `{partnerName}`, `{employer}`, `{city}`, `{currency}`, `{transportMode}`, `{secondaryExam}`, `{moneyApp}`, `{primaryExam}`, `{greeting}`, `{holidayName}`, `{holidayDescription}` instead of hardcoded terms.
 6. **Valid Conditions, Effects & JSON:** Every choice must produce an effect or weighted outcome; condition strings (`requires`) and weighted modifiers (`outcome.modifiers`) must parse via `EventConditionEngine`; money effects stay within safe `EconomyScaler` bounds.
-7. **Linter & Safety Gates:** Run `.\gradlew.bat lintEvents` (runs `EventContentLintTest` + `ContentSafetyAuditTest`) and `GlobalContentCoverageTest` to verify all 19 event packs pass every Schema 2.0 check, resolve tokens for all 15 countries + `XX`, carry required `content_*` tags, and contain zero unsafe self-harm descriptions (see [`CONTENT_SAFETY.md`](CONTENT_SAFETY.md)).
+7. **Linter & Safety Gates:** Run `.\gradlew.bat lintEvents` (runs `EventContentLintTest` + `ContentSafetyAuditTest`) and `GlobalContentCoverageTest` to verify all 20 event packs pass every Schema 2.0 check, resolve tokens for all 15 countries + `XX`, carry required `content_*` tags, and contain zero unsafe self-harm descriptions (see [`CONTENT_SAFETY.md`](CONTENT_SAFETY.md)).
 
 ---
 
@@ -324,3 +325,5 @@ The narrative engine features cohesive 2- and 3-step storyline arcs and conseque
     - Dormant bank safe deposit boxes containing vintage gold sovereigns and historic surveys (`twist_mystery_safe_deposit_1..2`).
     - Viral street food recipes recorded during {holidayName} scaling into boutique kiosk franchises (`twist_viral_holiday_street_food_1..2`).
     - Vintage two-stroke scooter restorations (`twist_vintage_scooter_restoration`), injured balcony raptor rehabilitation (`twist_injured_hawk_balcony`), transit blitz chess hustles (`twist_plaza_chess_grandmaster_hustle`), 80-year-old heirloom crop seed vaults (`twist_ancestral_heirloom_seed_vault`), homemade river submersibles (`twist_backyard_submersible_river_run`), creek crystal geodes (`twist_rare_geode_creek_discovery`), lost commuter wallet rescues (`twist_lost_commuter_wallet_good_samaritan`), neighborhood artisan sourdough chains (`twist_artisan_sourdough_neighborhood_exchange`), underpass civic murals (`twist_underpass_mural_crowdfund`), and brass rooftop telescopes (`twist_brass_telescope_lunar_eclipse`).
+15. **Generational Legacy, Contested Wills & Heirloom Vault (`legacy_events.json`):**
+    - Scheduled 3-step contested-will chain triggered on uneven/disinherited succession (`legacy_contested_will_1_summons` &rarr; `legacy_contested_will_2_mediation` &rarr; `legacy_contested_will_3_verdict`, with the latter two marked `scheduled_only`), alongside heirloom acquisitions (`legacy_heirloom_compass_attic`, `legacy_heirloom_astrolabe_auction`, `legacy_heirloom_violin_tutor`, `legacy_heirloom_locket_letter`, `legacy_heirloom_chess_club`) and estate land stewardship (`legacy_estate_boundary_survey`, `legacy_estate_heritage_restoration`).

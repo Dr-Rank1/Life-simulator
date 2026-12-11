@@ -3,6 +3,7 @@ package com.maisha.game.domain
 
 import com.maisha.game.data.CountryCatalog
 import com.maisha.game.data.EconomyScaler
+import com.maisha.game.data.HeirloomLoreCatalog
 import com.maisha.game.data.NamePool
 import com.maisha.game.data.content.FallbackTriviaCatalog
 import com.maisha.game.data.content.FallbackInsultCatalog
@@ -251,6 +252,8 @@ class EducationEngine @Inject constructor(
         val smartsDelta = EffortResolver.studySmartsDelta(studyChoice)
         val happinessDelta = EffortResolver.studyHappinessDelta(studyChoice)
         val traitMod = TraitEngine.modifiersFor(character)
+        val heirloomBuff = HeirloomLoreCatalog.modifiersFor(character)
+        val perkMods = FamilyPerkCatalog.modifiersFor(character)
         val healthStudyPenalty = when (studyChoice) {
             StudyEffort.HARD -> if (character.stats.health < 45) -2 else -1
             StudyEffort.NORMAL -> 0
@@ -262,8 +265,9 @@ class EducationEngine @Inject constructor(
             smartsDelta
         }
         val effectiveSmartsDelta = baseSmartsDelta +
-            if (studyChoice != StudyEffort.SLACK) traitMod.studySmartsDelta else 0
+            if (studyChoice != StudyEffort.SLACK) traitMod.studySmartsDelta + heirloomBuff.studySmartsBonus else 0
         val effectiveGpaDelta = gpaDelta + traitMod.studyGpaDelta +
+            heirloomBuff.studyGpaBonus + perkMods.gpaBonus +
             if (character.stats.health < 35) -0.08f else 0f
 
         val newGpa = clampGpa(education.gpa + effectiveGpaDelta)
@@ -1372,9 +1376,12 @@ class EducationEngine @Inject constructor(
         val happinessDelta = EffortResolver.studyHappinessDelta(effort)
         val gpaDelta = EffortResolver.studyGpaDelta(effort, rng)
         val traitMod = TraitEngine.modifiersFor(character)
+        val heirloomBuff = HeirloomLoreCatalog.modifiersFor(character)
+        val perkMods = FamilyPerkCatalog.modifiersFor(character)
         val effectiveSmartsDelta = smartsDelta +
-            if (effort != StudyEffort.SLACK) traitMod.studySmartsDelta else 0
-        val effectiveGpaDelta = gpaDelta + traitMod.studyGpaDelta
+            if (effort != StudyEffort.SLACK) traitMod.studySmartsDelta + heirloomBuff.studySmartsBonus else 0
+        val effectiveGpaDelta = gpaDelta + traitMod.studyGpaDelta +
+            heirloomBuff.studyGpaBonus + perkMods.gpaBonus
         val withEffort = character.copy(
             stats = character.stats.copy(
                 smarts = clampStat(character.stats.smarts + effectiveSmartsDelta),
@@ -1712,7 +1719,10 @@ class EducationEngine @Inject constructor(
             )
         }
 
-        val tuition = tuitionForMajor(major, working.countryCode)
+        val baseTuition = tuitionForMajor(major, working.countryCode)
+        val tuition = (baseTuition * FamilyPerkCatalog.modifiersFor(working).tuitionMultiplier)
+            .roundToInt()
+            .coerceAtLeast(1)
         var fundingMode = funding
         var scholarship = false
         var loan = working.education.studentLoanBalance

@@ -13,6 +13,8 @@ import com.maisha.game.data.local.CharacterRepository
 import com.maisha.game.data.local.MAX_SLOTS
 import com.maisha.game.data.local.MaishaSaveCodec
 import com.maisha.game.data.local.MaishaSaveDocument
+import com.maisha.game.data.local.MetaBonusRepository
+import com.maisha.game.data.local.MetaBonusRepository.LegacyPerksSnapshot
 import com.maisha.game.data.local.RestoreBackupResult
 import com.maisha.game.data.local.SaveSlotMetadata
 import com.maisha.game.data.local.SavedGameLoadResult
@@ -55,7 +57,8 @@ data class SlotPickerUiState(
     val statusMessage: String? = null,
     val navigateToLife: Int? = null,
     val navigateToCreation: Int? = null,
-    val navigateToSummary: Int? = null
+    val navigateToSummary: Int? = null,
+    val legacyPerksSnapshot: LegacyPerksSnapshot = LegacyPerksSnapshot()
 )
 
 @HiltViewModel
@@ -63,8 +66,22 @@ class SlotPickerViewModel @Inject constructor(
     @ApplicationContext private val context: Context,
     private val characterRepository: CharacterRepository,
     private val autosaveCoordinator: SlotAutosaveCoordinator,
-    private val cloudSaveGateway: CloudSaveGateway
+    private val cloudSaveGateway: CloudSaveGateway,
+    private val metaBonusRepository: MetaBonusRepository
 ) : ViewModel() {
+
+    constructor(
+        context: Context,
+        characterRepository: CharacterRepository,
+        autosaveCoordinator: SlotAutosaveCoordinator,
+        cloudSaveGateway: CloudSaveGateway
+    ) : this(
+        context = context,
+        characterRepository = characterRepository,
+        autosaveCoordinator = autosaveCoordinator,
+        cloudSaveGateway = cloudSaveGateway,
+        metaBonusRepository = MetaBonusRepository(context)
+    )
 
     private val _uiState = MutableStateFlow(SlotPickerUiState())
     val uiState: StateFlow<SlotPickerUiState> = _uiState.asStateFlow()
@@ -73,6 +90,11 @@ class SlotPickerViewModel @Inject constructor(
     private var launchSyncChecked = false
 
     init {
+        viewModelScope.launch {
+            metaBonusRepository.legacyPerksFlow.collect { perks ->
+                _uiState.update { it.copy(legacyPerksSnapshot = perks) }
+            }
+        }
         viewModelScope.launch {
             autosaveCoordinator.flushAllPending()
             if (!characterRepository.isDatabaseAvailable) {
@@ -84,6 +106,18 @@ class SlotPickerViewModel @Inject constructor(
             characterRepository.getAllSlots().collect { slots ->
                 _uiState.update { it.copy(slots = slots, isLoading = false) }
             }
+        }
+    }
+
+    fun onUnlockFamilyPerk(perkId: String) {
+        viewModelScope.launch {
+            metaBonusRepository.unlockPerk(perkId)
+        }
+    }
+
+    fun onToggleFamilyPerk(perkId: String) {
+        viewModelScope.launch {
+            metaBonusRepository.toggleActivePerk(perkId)
         }
     }
 

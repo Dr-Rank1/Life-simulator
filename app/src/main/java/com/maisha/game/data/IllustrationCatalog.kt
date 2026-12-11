@@ -19,6 +19,12 @@ object IllustrationCatalog {
         resourceName = resourceName
     )
 
+    private fun vector(id: String, resourceName: String) = IllustrationRef(
+        id = id,
+        resourceType = ResourceType.VECTOR_DRAWABLE,
+        resourceName = resourceName
+    )
+
     fun rasterNamed(resourceName: String): IllustrationRef =
         raster(resourceName, resourceName)
 
@@ -58,6 +64,7 @@ object IllustrationCatalog {
 
     private val assetTypeIllustrations: Map<AssetType, IllustrationRef> = mapOf(
         AssetType.HOUSE to raster("asset_house", "img_asset_house_suburban"),
+        AssetType.LAND to vector("asset_land", "img_asset_land"),
         AssetType.CAR to raster("asset_car", "img_asset_car_sedan"),
         AssetType.MOTORBIKE to raster("asset_motorbike", "img_asset_motorbike_used"),
         AssetType.HEIRLOOM to raster("asset_heirloom", "img_asset_heirloom_ring")
@@ -94,7 +101,22 @@ object IllustrationCatalog {
         "heirloom_rare_gemstone" to raster("asset_heirloom_gem", "img_asset_heirloom_gem"),
         "heirloom_ancient_manuscript" to raster("asset_heirloom_scroll", "img_asset_heirloom_scroll"),
         "heirloom_ivory_comb" to raster("asset_heirloom_comb", "img_asset_heirloom_comb"),
-        "heirloom_gold_signet" to raster("asset_heirloom_ring", "img_asset_heirloom_ring")
+        "heirloom_gold_signet" to raster("asset_heirloom_ring", "img_asset_heirloom_ring"),
+        "heirloom_bronze_compass" to vector("asset_heirloom_compass", "img_asset_heirloom_compass"),
+        "heirloom_master_violin" to vector("asset_heirloom_violin", "img_asset_heirloom_violin"),
+        "heirloom_calligraphy_set" to vector("asset_heirloom_calligraphy", "img_asset_heirloom_calligraphy"),
+        "heirloom_spiced_tea_chest" to vector("asset_heirloom_tea_chest", "img_asset_heirloom_tea_chest"),
+        "heirloom_mariner_spyglass" to vector("asset_heirloom_spyglass", "img_asset_heirloom_spyglass"),
+        "heirloom_astronomer_astrolabe" to vector("asset_heirloom_astrolabe", "img_asset_heirloom_astrolabe"),
+        "heirloom_weaver_tapestry" to vector("asset_heirloom_tapestry", "img_asset_heirloom_tapestry"),
+        "heirloom_ceramic_vessel" to vector("asset_heirloom_vessel", "img_asset_heirloom_vessel"),
+        "heirloom_foundry_typebox" to vector("asset_heirloom_typebox", "img_asset_heirloom_typebox"),
+        "heirloom_silver_locket" to vector("asset_heirloom_locket", "img_asset_heirloom_locket"),
+        "heirloom_obsidian_chess" to vector("asset_heirloom_chess", "img_asset_heirloom_chess"),
+        "land_small_plot" to vector("asset_land_plot", "img_asset_land_plot"),
+        "land_heritage_farm" to vector("asset_land_farm", "img_asset_land_farm"),
+        "land_timber_acreage" to vector("asset_land_timber", "img_asset_land_timber"),
+        "land_estate_compound" to vector("asset_land_manor", "img_asset_land_manor")
     )
 
     private val achievementIllustrations: Map<AchievementCategory, IllustrationRef> = mapOf(
@@ -210,7 +232,9 @@ object IllustrationCatalog {
     fun allRasterResourceNames(): Set<String> =
         buildSet {
             jobCategoryRaster.values.forEach { add(it.resourceName) }
-            catalogAssetIllustrations.values.forEach { add(it.resourceName) }
+            catalogAssetIllustrations.values
+                .filter { it.resourceType == ResourceType.RASTER }
+                .forEach { add(it.resourceName) }
             achievementIllustrations.values.forEach { add(it.resourceName) }
             addAll(
                 listOf(

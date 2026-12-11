@@ -33,7 +33,10 @@ import androidx.compose.ui.unit.dp
 import com.maisha.game.R
 import com.maisha.game.data.AssetCatalog
 import com.maisha.game.data.CatalogAsset
+import com.maisha.game.data.HeirloomLoreCatalog
 import com.maisha.game.data.IllustrationCatalog
+import com.maisha.game.ui.components.heirloomBuffRes
+import com.maisha.game.ui.components.heirloomStoryRes
 import com.maisha.game.data.model.AnnualCashFlow
 import com.maisha.game.data.model.Asset
 import com.maisha.game.data.model.AssetType
@@ -303,6 +306,7 @@ internal fun SelectedAssetDetailSheet(
     onRequestRepair: (Asset) -> Unit,
     onPerformLeisure: (LeisureActivity) -> Unit,
     onSellAsset: (String) -> Unit,
+    onDesignateFamilyEstate: (String) -> Unit = {},
     onDismiss: () -> Unit
 ) {
     val tokens = MaishaKitTheme.tokens
@@ -310,7 +314,7 @@ internal fun SelectedAssetDetailSheet(
         title = asset.name,
         subtitle = asset.type.name.lowercase().replaceFirstChar { it.uppercase() },
         leadingIcon = when (asset.type) {
-            AssetType.HOUSE -> AppIcons.forAssetCategory(AssetCategoryIcon.REAL_ESTATE)
+            AssetType.HOUSE, AssetType.LAND -> AppIcons.forAssetCategory(AssetCategoryIcon.REAL_ESTATE)
             AssetType.BOAT -> AppIcons.forAssetCategory(AssetCategoryIcon.WATERCRAFT)
             AssetType.PRIVATE_JET -> AppIcons.forAssetCategory(AssetCategoryIcon.AIRCRAFT)
             AssetType.HEIRLOOM -> AppIcons.forAssetCategory(AssetCategoryIcon.HEIRLOOMS)
@@ -362,6 +366,78 @@ internal fun SelectedAssetDetailSheet(
                     label = stringResource(R.string.my_place_mortgage_paid_badge),
                     tone = Tone.POSITIVE
                 )
+            }
+            if (asset.isFamilyEstate && !asset.isHeirloom) {
+                StatusPill(
+                    label = stringResource(R.string.estate_badge_preserved),
+                    tone = Tone.WARM,
+                    leadingIcon = AppIcons.HeirCrown
+                )
+            }
+        }
+
+        if (asset.isHeirloom) {
+            val heirloomSpec = remember(asset) { HeirloomLoreCatalog.specForAsset(asset) }
+            if (heirloomSpec != null) {
+                LedgeCard(variant = LedgeCardVariant.TINTED, tone = Tone.WARM, hasLedge = false) {
+                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Text(
+                            text = stringResource(R.string.estate_story_title),
+                            style = MaterialTheme.typography.labelSmall,
+                            fontWeight = FontWeight.Bold,
+                            color = tokens.warm.accent
+                        )
+                        Text(
+                            text = stringResource(heirloomStoryRes(heirloomSpec.storyKey)),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = tokens.inkPrimary
+                        )
+                        Text(
+                            text = stringResource(R.string.estate_buff_title),
+                            style = MaterialTheme.typography.labelSmall,
+                            fontWeight = FontWeight.Bold,
+                            color = tokens.positive.accent
+                        )
+                        StatusPill(
+                            label = stringResource(heirloomBuffRes(heirloomSpec.buffKey)),
+                            tone = Tone.POSITIVE,
+                            leadingIcon = AppIcons.HeirloomGem
+                        )
+                    }
+                }
+            }
+        }
+
+        if (asset.provenance.isNotEmpty() || asset.familyHistoryNote.isNotBlank()) {
+            LedgeCard(variant = LedgeCardVariant.SUNKEN, tone = Tone.NEUTRAL) {
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text(
+                        text = stringResource(R.string.estate_provenance_title),
+                        style = MaterialTheme.typography.labelSmall,
+                        fontWeight = FontWeight.Bold,
+                        color = tokens.brand.accent
+                    )
+                    if (asset.familyHistoryNote.isNotBlank()) {
+                        Text(
+                            text = asset.familyHistoryNote,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = tokens.inkSecondary
+                        )
+                    }
+                    asset.provenance.forEach { entry ->
+                        Text(
+                            text = stringResource(
+                                R.string.estate_provenance_row_fmt,
+                                entry.generation,
+                                entry.ownerName,
+                                entry.year,
+                                entry.note
+                            ),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = tokens.inkPrimary
+                        )
+                    }
+                }
             }
         }
 
@@ -415,20 +491,36 @@ internal fun SelectedAssetDetailSheet(
             )
         }
 
-        if (asset.type == AssetType.HOUSE) {
-            val renovationCost = financeEngine.calculateRenovationCost(asset, character.countryCode)
-            if (asset.renovationLevel < 3 && asset.condition >= FinanceEngine.RENOVATE_MIN_CONDITION) {
-                ListRow(
-                    title = stringResource(R.string.btn_renovate_with_cost, formatMoney(renovationCost, character.countryCode)),
-                    subtitle = stringResource(R.string.asset_action_renovate_upgrade_fmt, asset.renovationLevel + 1),
-                    icon = AppIcons.forAssetCategory(AssetCategoryIcon.REAL_ESTATE),
-                    tone = Tone.BRAND,
-                    enabled = character.stats.money >= renovationCost,
-                    onClick = {
-                        onDismiss()
-                        onRequestRenovate(asset)
-                    }
-                )
+        if (asset.type == AssetType.HOUSE || asset.type == AssetType.LAND) {
+            val isEstate = asset.isFamilyEstate
+            ListRow(
+                title = stringResource(
+                    if (isEstate) R.string.estate_btn_remove_designate else R.string.estate_btn_designate
+                ),
+                subtitle = stringResource(R.string.estate_designate_hint),
+                icon = AppIcons.HeirCrown,
+                tone = Tone.WARM,
+                onClick = {
+                    val id = asset.id
+                    onDismiss()
+                    onDesignateFamilyEstate(id)
+                }
+            )
+            if (asset.type == AssetType.HOUSE) {
+                val renovationCost = financeEngine.calculateRenovationCost(asset, character.countryCode)
+                if (asset.renovationLevel < 3 && asset.condition >= FinanceEngine.RENOVATE_MIN_CONDITION) {
+                    ListRow(
+                        title = stringResource(R.string.btn_renovate_with_cost, formatMoney(renovationCost, character.countryCode)),
+                        subtitle = stringResource(R.string.asset_action_renovate_upgrade_fmt, asset.renovationLevel + 1),
+                        icon = AppIcons.forAssetCategory(AssetCategoryIcon.REAL_ESTATE),
+                        tone = Tone.BRAND,
+                        enabled = character.stats.money >= renovationCost,
+                        onClick = {
+                            onDismiss()
+                            onRequestRenovate(asset)
+                        }
+                    )
+                }
             }
             if (asset.isRentedOut) {
                 ListRow(

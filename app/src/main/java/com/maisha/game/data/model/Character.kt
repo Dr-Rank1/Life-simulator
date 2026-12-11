@@ -94,7 +94,9 @@ data class Character(
     /** Number of PRNG draws already consumed in this life so reloads resume identically. */
     val rngDrawCount: Long = 0L,
     /** Persisted calendar era, active bounded world modifiers, and recent yearly headlines. */
-    val worldState: WorldState = WorldState()
+    val worldState: WorldState = WorldState(),
+    /** Equipped Legacy Family Perk IDs (max 3 active) carried into new lives & heirs. */
+    val activeFamilyPerkIds: List<String> = emptyList()
 ) {
     /** Current in-world calendar year derived deterministically from [birthYear] + [age]. */
     fun currentCalendarYear(): Int = birthYear + age

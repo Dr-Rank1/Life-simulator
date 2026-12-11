@@ -361,6 +361,7 @@ class CharacterRepository(
                     recentHeadlines = worldState.recentHeadlines.take(WorldStateCap.MAX_HEADLINES)
                 )
             ),
+            activeFamilyPerkIdsJson = json.encodeToString(activeFamilyPerkIds),
             lastSavedAtMillis = savedAtMillis
         )
     }

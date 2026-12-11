@@ -4,6 +4,7 @@ package com.maisha.game.domain
 import com.maisha.game.data.CountryCatalog
 import com.maisha.game.data.DatingPool
 import com.maisha.game.data.EconomyScaler
+import com.maisha.game.data.HeirloomLoreCatalog
 import com.maisha.game.data.NamePool
 import com.maisha.game.data.PetCatalog
 import com.maisha.game.data.content.AdviceCatalog
@@ -273,7 +274,9 @@ class RelationshipEngine @Inject constructor(
      */
     fun tickFamilyYear(character: Character, rng: GameRandom? = null): FamilyYearTickResult {
         val activeRng = rng ?: GameRandom.forCharacter(character)
-        val traitDecayDelta = TraitEngine.modifiersFor(character).relationshipDecayDelta
+        val traitDecayDelta = TraitEngine.modifiersFor(character).relationshipDecayDelta +
+            HeirloomLoreCatalog.modifiersFor(character).relationshipDecayDelta +
+            FamilyPerkCatalog.modifiersFor(character).relationshipDecayDelta
         val notices = mutableListOf<RelationshipDecayNotice>()
         val autonomousLogs = mutableListOf<String>()
         // Support costs use pre-tick ages (care for the year just lived).

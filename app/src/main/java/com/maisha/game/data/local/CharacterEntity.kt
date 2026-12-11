@@ -68,5 +68,6 @@ data class CharacterEntity(
     val rngSeed: Long = 0L,
     val rngDrawCount: Long = 0L,
     val worldStateJson: String = "{}",
+    val activeFamilyPerkIdsJson: String = "[]",
     val lastSavedAtMillis: Long = 0L
 )

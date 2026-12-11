@@ -92,6 +92,7 @@ import com.maisha.game.data.model.ageStageFor
 import com.maisha.game.domain.HighlightCategory
 import com.maisha.game.domain.LifeArchetypeEngine
 import com.maisha.game.domain.LifeCurvePoint
+import com.maisha.game.domain.FamilyCrestResolver
 import com.maisha.game.domain.LifeHighlight
 import com.maisha.game.domain.LifeRibbon
 import com.maisha.game.domain.MilestoneEngine
@@ -102,6 +103,9 @@ import com.maisha.game.ui.components.AdaptiveBannerAd
 import com.maisha.game.ui.components.AppLoadingIndicator
 import com.maisha.game.ui.components.CountryFlag
 import com.maisha.game.ui.components.DismissibleTipCard
+import com.maisha.game.ui.components.FamilyCrestCanvas
+import com.maisha.game.ui.components.FamilyPerksSheet
+import com.maisha.game.ui.components.crestTierLabelRes
 import com.maisha.game.ui.components.IllustrationImage
 import com.maisha.game.ui.components.StatBar
 import com.maisha.game.ui.components.StatType
@@ -168,6 +172,8 @@ fun LifeSummaryScreen(
     onDismissShareError: () -> Unit,
     onSelectShareTemplate: (ShareCardTemplate) -> Unit = {},
     onToggleShareDarkTheme: (Boolean) -> Unit = {},
+    onUnlockFamilyPerk: (String) -> Unit = {},
+    onToggleFamilyPerk: (String) -> Unit = {},
     initialBeat: Int = 0,
     initialShowAllChapters: Boolean = false
 ) {
@@ -195,6 +201,7 @@ fun LifeSummaryScreen(
     val scrollState = rememberScrollState()
     val shareCardData = uiState.shareCardData
     val isAppDark = LocalIsDarkTheme.current
+    var showFamilyPerksSheet by remember { mutableStateOf(false) }
 
     var currentBeat by remember(character.name, character.age) {
         mutableIntStateOf(initialBeat.coerceIn(0, DOCUMENTARY_BEAT_COUNT - 1))
@@ -446,9 +453,11 @@ fun LifeSummaryScreen(
                                         legacyStamp = uiState.legacyStamp,
                                         epitaphText = uiState.epitaphText,
                                         badges = shareCardData?.achievementBadges.orEmpty(),
+                                        legacyPointsEarned = uiState.legacyPointsEarned,
                                         showShareButton = shareCardData != null,
                                         isShareCapturing = uiState.isShareCapturing,
-                                        onShareMyLife = onShareMyLife
+                                        onShareMyLife = onShareMyLife,
+                                        onOpenFamilyPerks = { showFamilyPerksSheet = true }
                                     )
                                 }
 
@@ -527,9 +536,11 @@ fun LifeSummaryScreen(
                         legacyStamp = uiState.legacyStamp,
                         epitaphText = uiState.epitaphText,
                         badges = shareCardData?.achievementBadges.orEmpty(),
+                        legacyPointsEarned = uiState.legacyPointsEarned,
                         showShareButton = false,
                         isShareCapturing = uiState.isShareCapturing,
-                        onShareMyLife = onShareMyLife
+                        onShareMyLife = onShareMyLife,
+                        onOpenFamilyPerks = { showFamilyPerksSheet = true }
                     )
 
                     SummarySectionCard(title = stringResource(R.string.section_wealth_career)) {
@@ -725,6 +736,15 @@ fun LifeSummaryScreen(
             epitaphText = uiState.epitaphText
         )
     }
+
+    if (showFamilyPerksSheet) {
+        FamilyPerksSheet(
+            snapshot = uiState.legacyPerksSnapshot,
+            onUnlockPerk = onUnlockFamilyPerk,
+            onToggleActivePerk = onToggleFamilyPerk,
+            onDismiss = { showFamilyPerksSheet = false }
+        )
+    }
 }
 
 @Composable
@@ -735,9 +755,11 @@ private fun LegacyRibbonAndEpitaphBeat(
     legacyStamp: String,
     epitaphText: String,
     badges: List<ShareAchievementBadge>,
+    legacyPointsEarned: Int = 0,
     showShareButton: Boolean,
     isShareCapturing: Boolean,
-    onShareMyLife: () -> Unit
+    onShareMyLife: () -> Unit,
+    onOpenFamilyPerks: () -> Unit = {}
 ) {
     val tokens = MaishaKitTheme.tokens
     val col1 = Color(ribbon.primaryColorHex)
@@ -836,6 +858,49 @@ private fun LegacyRibbonAndEpitaphBeat(
 
         if (character.ancestryHistory.isNotEmpty() || character.generationNumber > 1) {
             AncestryTimelinePreview(character = character)
+        }
+
+        LedgeCard(
+            variant = LedgeCardVariant.TINTED,
+            tone = Tone.WARM,
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Column(modifier = Modifier.weight(1f)) {
+                    if (legacyPointsEarned > 0) {
+                        Text(
+                            text = stringResource(R.string.family_perks_lp_earned_fmt, legacyPointsEarned),
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.Bold,
+                            color = tokens.warm.accent
+                        )
+                    } else {
+                        Text(
+                            text = stringResource(R.string.family_perks_title),
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.Bold,
+                            color = tokens.inkPrimary
+                        )
+                    }
+                    Text(
+                        text = stringResource(R.string.family_perks_subtitle),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = tokens.inkSecondary
+                    )
+                }
+                LedgeButton(
+                    text = stringResource(R.string.family_perks_open_btn),
+                    onClick = onOpenFamilyPerks,
+                    variant = LedgeButtonVariant.SECONDARY,
+                    size = LedgeButtonSize.SMALL,
+                    tone = Tone.WARM,
+                    leadingIcon = AppIcons.HeirCrown
+                )
+            }
         }
 
         if (showShareButton) {
@@ -1088,25 +1153,45 @@ private fun MemorialHeader(
                 .padding(horizontal = 14.dp, vertical = 12.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            // Sunrise horizon motif framing the portrait medallion
-            Box(contentAlignment = Alignment.Center) {
-                MaishaSunriseMark(
-                    progressProvider = { 1f },
-                    modifier = Modifier.size(width = 112.dp, height = 70.dp)
-                )
-                Box(
-                    modifier = Modifier
-                        .size(66.dp)
-                        .clip(CircleShape)
-                        .background(tokens.surfaceElevated)
-                        .border(2.5.dp, tokens.warm.accent, CircleShape),
-                    contentAlignment = Alignment.Center
+            // Sunrise horizon motif framing the portrait medallion & evolving Family Crest
+            val crestSpec = remember(character.name, character.traits, character.generationNumber, character.ancestryHistory) {
+                FamilyCrestResolver.resolveForCharacter(character)
+            }
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                Box(contentAlignment = Alignment.Center) {
+                    MaishaSunriseMark(
+                        progressProvider = { 1f },
+                        modifier = Modifier.size(width = 112.dp, height = 70.dp)
+                    )
+                    Box(
+                        modifier = Modifier
+                            .size(66.dp)
+                            .clip(CircleShape)
+                            .background(tokens.surfaceElevated)
+                            .border(2.5.dp, tokens.warm.accent, CircleShape),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        ProceduralAvatarPortrait(
+                            config = character.avatarConfig,
+                            age = character.age,
+                            expression = Expression.NEUTRAL,
+                            modifier = Modifier.fillMaxSize()
+                        )
+                    }
+                }
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(2.dp)
                 ) {
-                    ProceduralAvatarPortrait(
-                        config = character.avatarConfig,
-                        age = character.age,
-                        expression = Expression.NEUTRAL,
-                        modifier = Modifier.fillMaxSize()
+                    FamilyCrestCanvas(spec = crestSpec, size = 56.dp)
+                    Text(
+                        text = stringResource(crestTierLabelRes(crestSpec.evolutionTier)),
+                        style = MaterialTheme.typography.labelSmall,
+                        fontWeight = FontWeight.Bold,
+                        color = tokens.warm.accent
                     )
                 }
             }

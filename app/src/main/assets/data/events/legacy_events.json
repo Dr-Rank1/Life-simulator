@@ -1,0 +1,439 @@
+{
+  "events": [
+    {
+      "id": "legacy_contested_will_1_summons",
+      "minAge": 18,
+      "maxAge": 110,
+      "text": "An envelope stamped by the probate registrar arrives: a relative excluded from your late parent's will claims the final distribution was unfair and demands a review.",
+      "weight": 1,
+      "tags": [
+        "family",
+        "finance",
+        "one_time",
+        "requires_flag_contested_will_dispute"
+      ],
+      "choices": [
+        {
+          "label": "Propose quiet family mediation",
+          "statEffects": {
+            "happiness": -2,
+            "money": -15000
+          },
+          "karmaEffect": 4,
+          "familyRelationshipEffect": 4,
+          "setsConsequenceFlag": "will_dispute_amicable",
+          "schedules": [
+            {
+              "eventId": "legacy_contested_will_2_mediation",
+              "afterYears": [1, 1],
+              "probability": 1.0,
+              "hint": "Probate mediation talks are set for next year."
+            }
+          ],
+          "resultText": "You invited your relatives to meet with a neutral arbiter so grievances might cool before court."
+        },
+        {
+          "label": "Hire counsel and contest the claim",
+          "statEffects": {
+            "money": -45000,
+            "happiness": -5
+          },
+          "karmaEffect": -2,
+          "familyRelationshipEffect": -10,
+          "setsConsequenceFlag": "will_dispute_litigated",
+          "schedules": [
+            {
+              "eventId": "legacy_contested_will_2_mediation",
+              "afterYears": [1, 1],
+              "probability": 1.0,
+              "hint": "Your probate lawyer awaits next year's hearing."
+            }
+          ],
+          "resultText": "You retained probate counsel to defend the signed document clause by clause."
+        },
+        {
+          "label": "Invite them over to inspect ledgers",
+          "statEffects": {
+            "happiness": -1,
+            "smarts": 1
+          },
+          "karmaEffect": 2,
+          "schedules": [
+            {
+              "eventId": "legacy_contested_will_2_mediation",
+              "afterYears": [1, 1],
+              "probability": 1.0,
+              "hint": "The ledger review raised follow-up questions."
+            }
+          ],
+          "resultText": "You laid the estate receipts on the kitchen table, walking through every tax and medical bill paid."
+        }
+      ]
+    },
+    {
+      "id": "legacy_contested_will_2_mediation",
+      "minAge": 18,
+      "maxAge": 115,
+      "text": "At the probate conference in {city}, the registrar asks whether the household will carve out a goodwill stipend or press straight for a formal binding decree.",
+      "weight": 0,
+      "tags": [
+        "family",
+        "finance",
+        "one_time",
+        "scheduled_only"
+      ],
+      "choices": [
+        {
+          "label": "Approve a modest goodwill stipend",
+          "statEffects": {
+            "money": -60000,
+            "happiness": 3
+          },
+          "karmaEffect": 6,
+          "familyRelationshipEffect": 12,
+          "schedules": [
+            {
+              "eventId": "legacy_contested_will_3_verdict",
+              "afterYears": [1, 1],
+              "probability": 1.0,
+              "hint": "The court will seal the settlement next year."
+            }
+          ],
+          "resultText": "A signed compromise thawed the room; everyone agreed to let the final registry order close."
+        },
+        {
+          "label": "Stand firm on every bequest",
+          "statEffects": {
+            "happiness": -3,
+            "smarts": 1
+          },
+          "karmaEffect": -2,
+          "familyRelationshipEffect": -8,
+          "schedules": [
+            {
+              "eventId": "legacy_contested_will_3_verdict",
+              "afterYears": [1, 1],
+              "probability": 1.0,
+              "hint": "Final probate judgment is scheduled next year."
+            }
+          ],
+          "resultText": "You refused any side deal, insisting the signed will stand or fall on legal merit alone."
+        }
+      ]
+    },
+    {
+      "id": "legacy_contested_will_3_verdict",
+      "minAge": 18,
+      "maxAge": 120,
+      "text": "The magistrate issues the final probate seal over your family's contested estate. Court clerks distribute copies of the ruling to every named relative.",
+      "weight": 0,
+      "tags": [
+        "family",
+        "finance",
+        "one_time",
+        "scheduled_only"
+      ],
+      "choices": [
+        {
+          "label": "Honor the final decree gracefully",
+          "statEffects": {
+            "happiness": 6
+          },
+          "karmaEffect": 5,
+          "familyRelationshipEffect": 8,
+          "clearsConsequenceFlag": "will_dispute_litigated",
+          "resultText": "With the estate docket closed at last, your family can move forward without lingering court summonses."
+        },
+        {
+          "label": "Counter-claim court costs",
+          "visibleOdds": true,
+          "resultText": "The clerk records your final cost-recovery motion.",
+          "outcomes": [
+            {
+              "weight": 55,
+              "modifiers": [
+                "+15 if stat:smarts>=70",
+                "+10 if trait:SMOOTH_TALKER"
+              ],
+              "statEffects": {
+                "money": 80000,
+                "happiness": 4
+              },
+              "karmaEffect": -2,
+              "clearsConsequenceFlag": "will_dispute_litigated",
+              "resultText": "The judge awarded legal fee reimbursement back to your household estate in {currency}."
+            },
+            {
+              "weight": 45,
+              "statEffects": {
+                "money": -45000,
+                "happiness": -6
+              },
+              "familyRelationshipEffect": -10,
+              "clearsConsequenceFlag": "will_dispute_litigated",
+              "resultText": "The magistrate dismissed your cost claim, leaving you to pay extra filing fees."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "legacy_heirloom_compass_attic",
+      "minAge": 16,
+      "maxAge": 80,
+      "text": "Clearing out an old timber trunk during spring cleaning in {city}, you find a velvet pouch stamped with your surname. Inside sits a heavy brass compass still pointing true.",
+      "weight": 2,
+      "tags": [
+        "family",
+        "finance",
+        "one_time",
+        "positive"
+      ],
+      "choices": [
+        {
+          "label": "Restore and catalog it as an heirloom",
+          "grantHeirloom": "heirloom_bronze_compass",
+          "statEffects": {
+            "happiness": 8,
+            "money": -4000
+          },
+          "karmaEffect": 2,
+          "resultText": "A local jeweler cleaned the brass bezel and engraved today's year beside your ancestors' initials."
+        },
+        {
+          "label": "Donate a replica sketch to the museum",
+          "statEffects": {
+            "smarts": 2,
+            "happiness": 4
+          },
+          "karmaEffect": 4,
+          "resultText": "City archivists photographed the compass markings for their maritime trade exhibit."
+        }
+      ]
+    },
+    {
+      "id": "legacy_heirloom_astrolabe_auction",
+      "minAge": 24,
+      "maxAge": 88,
+      "text": "At an estate curio auction in {city}, an engraved brass sundial astrolabe once pawned during hard times comes up for bidding.",
+      "weight": 2,
+      "tags": [
+        "finance",
+        "general",
+        "one_time"
+      ],
+      "choices": [
+        {
+          "label": "Win it back for the family vault",
+          "requires": [
+            "cash>=70000"
+          ],
+          "grantHeirloom": "heirloom_astronomer_astrolabe",
+          "statEffects": {
+            "money": -65000,
+            "happiness": 10,
+            "smarts": 2
+          },
+          "resultText": "Your paddle rose last. The gilded astrolabe returns to private family stewardship."
+        },
+        {
+          "label": "Sketch its star tables before leaving",
+          "statEffects": {
+            "smarts": 4,
+            "happiness": 2
+          },
+          "resultText": "You sketched the star engravings in your notebook and left the bidding floor to collectors."
+        }
+      ]
+    },
+    {
+      "id": "legacy_heirloom_violin_tutor",
+      "minAge": 12,
+      "maxAge": 70,
+      "target": "parent",
+      "text": "{npcName} opens a cedar instrument case at dusk: an aged concert violin handed down to your household when a conservatory elder retired.",
+      "weight": 2,
+      "tags": [
+        "family",
+        "one_time",
+        "requires_parent",
+        "positive"
+      ],
+      "choices": [
+        {
+          "label": "Keep and tune the heirloom violin",
+          "grantHeirloom": "heirloom_master_violin",
+          "statEffects": {
+            "happiness": 9,
+            "smarts": 1
+          },
+          "skillXp": {
+            "GUITAR": 15
+          },
+          "familyRelationshipEffect": 8,
+          "resultText": "Resin dusted the spruce top as warm harmonic notes filled {npcName}'s living room."
+        },
+        {
+          "label": "Thank them and fund a youth string class",
+          "statEffects": {
+            "happiness": 5,
+            "money": -5000
+          },
+          "karmaEffect": 6,
+          "familyRelationshipEffect": 6,
+          "resultText": "{npcName} beamed as your donation bought beginner bows for neighborhood students."
+        }
+      ]
+    },
+    {
+      "id": "legacy_heirloom_locket_letter",
+      "minAge": 16,
+      "maxAge": 88,
+      "text": "An archivist delivers a ribbon-tied parcel containing an older relative's silver filigree locket and handwritten family letters.",
+      "weight": 2,
+      "tags": [
+        "family",
+        "relationship",
+        "one_time",
+        "positive"
+      ],
+      "choices": [
+        {
+          "label": "Wear the locket and preserve the notes",
+          "grantHeirloom": "heirloom_silver_locket",
+          "statEffects": {
+            "happiness": 8
+          },
+          "familyRelationshipEffect": 10,
+          "resultText": "Inside the clasp sits a faded portrait and the motto that carried your kin through lean years."
+        },
+        {
+          "label": "Frame the letters for the hallway",
+          "statEffects": {
+            "happiness": 5,
+            "money": -2500
+          },
+          "karmaEffect": 3,
+          "familyRelationshipEffect": 6,
+          "resultText": "Archival glass keeps the ink crisp for visitors across future generations."
+        }
+      ]
+    },
+    {
+      "id": "legacy_heirloom_chess_club",
+      "minAge": 18,
+      "maxAge": 85,
+      "text": "In the shaded pavilion in {city}, a retired municipal champion challenges passersby: beat him once, and he will bequeath his carved stone strategy board.",
+      "weight": 2,
+      "tags": [
+        "career",
+        "general",
+        "one_time"
+      ],
+      "choices": [
+        {
+          "label": "Accept the match for the heirloom board",
+          "visibleOdds": true,
+          "resultText": "Pieces clicked across inlaid stone.",
+          "outcomes": [
+            {
+              "weight": 50,
+              "modifiers": [
+                "+20 if stat:smarts>=70",
+                "+10 if trait:PERFECTIONIST"
+              ],
+              "grantHeirloom": "heirloom_obsidian_chess",
+              "statEffects": {
+                "happiness": 10,
+                "smarts": 3
+              },
+              "resultText": "A quiet knight sacrifice sealed checkmate! He shook your hand and placed the carved board in your satchel."
+            },
+            {
+              "weight": 50,
+              "statEffects": {
+                "smarts": 2,
+                "happiness": 1
+              },
+              "resultText": "He countered your endgame briskly, then bought you tea and explained three sharper openings."
+            }
+          ]
+        },
+        {
+          "label": "Watch the match and take notes",
+          "statEffects": {
+            "smarts": 3,
+            "happiness": 2
+          },
+          "resultText": "Observing a master's tempo sharpened your foresight for long-term planning."
+        }
+      ]
+    },
+    {
+      "id": "legacy_estate_boundary_survey",
+      "minAge": 25,
+      "maxAge": 92,
+      "text": "Land surveyors near your district uncover an unrecorded footpath bordering your family's holdings. Neighbors ask whether to deed a shared walkway or close the border.",
+      "weight": 2,
+      "tags": [
+        "family",
+        "finance",
+        "one_time"
+      ],
+      "choices": [
+        {
+          "label": "Deed a shaded community footpath",
+          "statEffects": {
+            "money": -8000,
+            "happiness": 5
+          },
+          "karmaEffect": 6,
+          "familyRelationshipEffect": 5,
+          "resultText": "Neighbors planted flowering hedges beside the boundary stone, cementing lasting goodwill."
+        },
+        {
+          "label": "Fence and register private title",
+          "statEffects": {
+            "money": -12000,
+            "smarts": 2
+          },
+          "setsConsequenceFlag": "estate_surveyed_strict",
+          "resultText": "Stamped cadastral maps now lock every square meter cleanly in your family's name."
+        }
+      ]
+    },
+    {
+      "id": "legacy_estate_heritage_restoration",
+      "minAge": 26,
+      "maxAge": 95,
+      "text": "Master masons passing through {city} offer to stabilize the stonework and drainage of older family buildings before the heavy rains arrive.",
+      "weight": 2,
+      "tags": [
+        "family",
+        "finance",
+        "one_time"
+      ],
+      "choices": [
+        {
+          "label": "Sponsor full stone restoration",
+          "statEffects": {
+            "money": -28000,
+            "happiness": 7
+          },
+          "karmaEffect": 3,
+          "familyRelationshipEffect": 6,
+          "resultText": "Fresh lime mortar and timber eaves stand ready to weather decades of heirs to come."
+        },
+        {
+          "label": "Learn basic lime patching yourself",
+          "statEffects": {
+            "smarts": 3,
+            "health": 2,
+            "money": -4000
+          },
+          "resultText": "Your shoulders ached, yet patching the foundation beside the artisans saved plenty of {currency}."
+        }
+      ]
+    }
+  ]
+}

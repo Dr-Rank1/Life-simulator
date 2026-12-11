@@ -5,6 +5,7 @@ import com.maisha.game.data.AssetCatalog
 import com.maisha.game.data.CatalogAsset
 import com.maisha.game.data.CountryCatalog
 import com.maisha.game.data.EconomyScaler
+import com.maisha.game.data.HeirloomLoreCatalog
 import com.maisha.game.data.PetCatalog
 import com.maisha.game.data.content.CarMakeCatalog
 import com.maisha.game.data.content.FallbackCarMakeCatalog
@@ -22,6 +23,8 @@ import com.maisha.game.data.model.FinancialRiskLevel
 import com.maisha.game.data.model.PersonalFinanceState
 import com.maisha.game.data.model.PortfolioStrategy
 import com.maisha.game.data.model.PoliticalOffice
+import com.maisha.game.data.model.ProvenanceCap
+import com.maisha.game.data.model.ProvenanceEntry
 import com.maisha.game.data.model.RelationType
 import com.maisha.game.data.model.StudentFinance
 import com.maisha.game.data.model.StudentLiabilitySnapshot
@@ -78,7 +81,7 @@ class FinanceEngine @Inject constructor(
         val baseScaled = EconomyScaler.scaleAmount(catalogItem.purchasePrice, character.countryCode)
         val mods = worldModifierProvider.modifiersFor(character)
         val worldMult = when (catalogItem.type) {
-            AssetType.HOUSE -> mods.propertyPriceMultiplier
+            AssetType.HOUSE, AssetType.LAND -> mods.propertyPriceMultiplier
             AssetType.CAR, AssetType.MOTORBIKE, AssetType.BOAT, AssetType.PRIVATE_JET -> mods.vehiclePriceMultiplier
             AssetType.HEIRLOOM -> 1.0f
         }
@@ -97,7 +100,7 @@ class FinanceEngine @Inject constructor(
     ): PurchaseResult {
         val catalogItem = AssetCatalog.findById(assetCatalogId)
             ?: return PurchaseResult.InsufficientFunds
-        if (!catalogItem.isPurchasable || catalogItem.isHeirloom) {
+        if (!catalogItem.isPurchasable) {
             return PurchaseResult.InsufficientFunds
         }
 
@@ -114,6 +117,19 @@ class FinanceEngine @Inject constructor(
             carMakeCatalog,
             streetCatalog
         ).find { it.id == catalogItem.id }?.name ?: catalogItem.name
+        val initialProvenance = if (catalogItem.isHeirloom || catalogItem.type == AssetType.LAND) {
+            listOf(
+                ProvenanceEntry(
+                    generation = character.generationNumber,
+                    ownerName = character.name,
+                    year = character.currentCalendarYear(),
+                    countryCode = character.countryCode,
+                    note = if (catalogItem.isHeirloom) "Acquired from antique estate" else "Deeded family land parcel"
+                )
+            )
+        } else {
+            emptyList()
+        }
         val asset = Asset(
             id = activeRng.nextUuid(),
             catalogId = catalogItem.id,
@@ -122,14 +138,23 @@ class FinanceEngine @Inject constructor(
             purchasePrice = purchasePrice,
             currentValue = purchasePrice,
             condition = 100,
-            monthlyUpkeep = monthlyUpkeep
+            monthlyUpkeep = monthlyUpkeep,
+            isHeirloom = catalogItem.isHeirloom,
+            generationAcquired = character.generationNumber,
+            provenance = initialProvenance
         )
 
+        val logMessage = when {
+            catalogItem.isHeirloom -> "Acquired family heirloom: ${asset.name}."
+            catalogItem.type == AssetType.LAND -> "Purchased land parcel: ${asset.name}."
+            else -> null
+        }
         val updatedCharacter = character.copy(
             stats = character.stats.copy(
                 money = character.stats.money - purchasePrice
             ),
-            assets = character.assets + asset
+            assets = character.assets + asset,
+            eventLog = if (logMessage != null) EventLogCap.prepend(character.eventLog, logMessage) else character.eventLog
         )
         return PurchaseResult.Success(
             if (rng == null) GameRandom.stamp(updatedCharacter, activeRng) else updatedCharacter
@@ -480,7 +505,8 @@ class FinanceEngine @Inject constructor(
             else -> 0.85
         }
         val climateMultiplier = upkeepMultiplier(character.economicState.climate)
-        val annualUpkeep = (rawAnnual * stackDiscount * climateMultiplier).toInt()
+        val perkUpkeepMultiplier = FamilyPerkCatalog.modifiersFor(character).assetUpkeepMultiplier
+        val annualUpkeep = (rawAnnual * stackDiscount * climateMultiplier * perkUpkeepMultiplier).toInt()
         val newMoney = character.stats.money - annualUpkeep
 
         return if (newMoney < 0) {
@@ -615,7 +641,16 @@ class FinanceEngine @Inject constructor(
             condition = 100,
             monthlyUpkeep = 0,
             isHeirloom = true,
-            generationAcquired = character.generationNumber
+            generationAcquired = character.generationNumber,
+            provenance = listOf(
+                ProvenanceEntry(
+                    generation = character.generationNumber,
+                    ownerName = character.name,
+                    year = character.currentCalendarYear(),
+                    countryCode = character.countryCode,
+                    note = "Entered family vault"
+                )
+            )
         )
 
         val updated = character.copy(
@@ -628,11 +663,69 @@ class FinanceEngine @Inject constructor(
         return if (rng == null) GameRandom.stamp(updated, activeRng) else updated
     }
 
+    /** Marks or unmarks an owned home or land parcel as preserved ancestral [Asset.isFamilyEstate]. */
+    fun designateFamilyEstate(character: Character, assetId: String): Character {
+        val target = character.assets.find { it.id == assetId } ?: return character
+        if (target.isHeirloom || (target.type != AssetType.HOUSE && target.type != AssetType.LAND)) {
+            return character
+        }
+        val nextEstateFlag = !target.isFamilyEstate
+        val updatedAssets = character.assets.map { asset ->
+            if (asset.id != assetId) asset else {
+                val nextProvenance = if (nextEstateFlag) {
+                    val base = asset.provenance.ifEmpty {
+                        listOf(
+                            ProvenanceEntry(
+                                generation = asset.generationAcquired.coerceAtLeast(1),
+                                ownerName = character.name,
+                                year = character.currentCalendarYear(),
+                                countryCode = character.countryCode,
+                                note = "Acquired property"
+                            )
+                        )
+                    }
+                    ProvenanceCap.append(
+                        base,
+                        ProvenanceEntry(
+                            generation = character.generationNumber,
+                            ownerName = character.name,
+                            year = character.currentCalendarYear(),
+                            countryCode = character.countryCode,
+                            note = "Designated as preserved family estate"
+                        )
+                    )
+                } else {
+                    asset.provenance
+                }
+                asset.copy(
+                    isFamilyEstate = nextEstateFlag,
+                    familyHistoryNote = if (nextEstateFlag && asset.familyHistoryNote.isBlank()) {
+                        "Established under ${character.name}'s stewardship (Gen ${character.generationNumber})."
+                    } else {
+                        asset.familyHistoryNote
+                    },
+                    provenance = nextProvenance
+                )
+            }
+        }
+        val logMsg = if (nextEstateFlag) {
+            "Designated ${target.name} as a preserved Family Estate holding."
+        } else {
+            "Removed Family Estate protection from ${target.name}."
+        }
+        return character.copy(
+            assets = updatedAssets,
+            eventLog = EventLogCap.prepend(character.eventLog, logMsg)
+        )
+    }
+
     private fun appreciateHeirlooms(character: Character): Character {
         if (character.assets.none { it.isHeirloom }) return character
+        val perkBonus = FamilyPerkCatalog.modifiersFor(character).heirloomAppreciationBonus
+        val rate = HEIRLOOM_ANNUAL_APPRECIATION_RATE + perkBonus
         val appreciated = character.assets.map { asset ->
             if (!asset.isHeirloom) asset else {
-                val boosted = (asset.currentValue * (1f + HEIRLOOM_ANNUAL_APPRECIATION_RATE)).toInt()
+                val boosted = (asset.currentValue * (1f + rate)).toInt()
                     .coerceAtLeast(asset.currentValue + 1)
                 asset.copy(currentValue = boosted, condition = 100)
             }
@@ -661,9 +754,9 @@ class FinanceEngine @Inject constructor(
         return if (rng == null) GameRandom.stamp(updated, activeRng) else updated
     }
 
-    /** Houses that can be leased (non-heirloom real estate). */
+    /** Homes and land parcels that can be leased (non-heirloom real estate). */
     fun isRentable(asset: Asset): Boolean =
-        asset.type == AssetType.HOUSE && !asset.isHeirloom
+        (asset.type == AssetType.HOUSE || asset.type == AssetType.LAND) && !asset.isHeirloom
 
     /** Yearly rent for a leased property (5–8% of current valuation). */
     fun calculateYearlyRent(asset: Asset, rng: GameRandom = GameRandom.unseeded()): Int {
@@ -1183,7 +1276,8 @@ class FinanceEngine @Inject constructor(
         }
         val worldInflation = worldModifierProvider.modifiersFor(character).inflationIndex
         val traitMult = TraitEngine.modifiersFor(character).livingExpenseMultiplier
-        val raw = ((ageBase * standardMult * housingMult * climateCostMult * worldInflation) + dependentCost) * traitMult
+        val heirloomExpenseMult = (1.0 + HeirloomLoreCatalog.modifiersFor(character).livingExpenseDelta).coerceIn(0.85, 1.0)
+        val raw = ((ageBase * standardMult * housingMult * climateCostMult * worldInflation) + dependentCost) * traitMult * heirloomExpenseMult
         return EconomyScaler.scaleAmount(raw.toInt().coerceAtLeast(1), character.countryCode)
     }
 
@@ -1778,6 +1872,16 @@ class FinanceEngine @Inject constructor(
                 }
                 (marketAdjusted + appreciation).toInt()
             }
+            AssetType.LAND -> {
+                val marketAdjusted = asset.purchasePrice * (0.85f + conditionFactor * 0.15f) *
+                    marketModifier * worldModifiers.propertyPriceMultiplier
+                val appreciation = if (rng.nextFloat() < REAL_ESTATE_APPRECIATION_CHANCE) {
+                    asset.purchasePrice * rng.nextFloat() * MAX_ANNUAL_APPRECIATION_RATE
+                } else {
+                    0f
+                }
+                (marketAdjusted + appreciation).toInt()
+            }
             AssetType.CAR, AssetType.MOTORBIKE -> {
                 (asset.purchasePrice * conditionFactor * worldModifiers.vehiclePriceMultiplier).toInt()
             }
@@ -1857,6 +1961,7 @@ class FinanceEngine @Inject constructor(
 
     private fun criticalFailureLog(asset: Asset): String = when (asset.type) {
         AssetType.HOUSE -> "Critical failure: ${asset.name} suffered major damage — the roof collapsed."
+        AssetType.LAND -> "Critical failure: ${asset.name} suffered flood erosion and fencing collapse."
         AssetType.CAR -> "Critical failure: ${asset.name}'s engine blew out completely."
         AssetType.MOTORBIKE -> "Critical failure: ${asset.name}'s engine seized on the road."
         AssetType.BOAT -> "Critical failure: ${asset.name}'s hull developed a serious leak."

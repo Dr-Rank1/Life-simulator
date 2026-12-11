@@ -1,18 +1,24 @@
 // app/src/main/java/com/maisha/game/domain/LegacyEngine.kt
 package com.maisha.game.domain
 
+import com.maisha.game.data.EconomyScaler
+import com.maisha.game.data.HeirloomLoreCatalog
 import com.maisha.game.data.model.AncestryEntry
+import com.maisha.game.data.model.Asset
+import com.maisha.game.data.model.AssetType
 import com.maisha.game.data.model.CareerState
 import com.maisha.game.data.model.Character
 import com.maisha.game.data.model.CriminalRecord
 import com.maisha.game.data.model.EducationState
 import com.maisha.game.data.model.Gender
 import com.maisha.game.data.model.MilestoneKind
+import com.maisha.game.data.model.PendingScheduledEvent
 import com.maisha.game.data.model.Person
+import com.maisha.game.data.model.ProvenanceCap
+import com.maisha.game.data.model.ProvenanceEntry
 import com.maisha.game.data.model.RelationType
 import com.maisha.game.data.model.RelationshipMilestone
 import com.maisha.game.data.model.SchoolStage
-import com.maisha.game.data.model.SocialEcosystemState
 import com.maisha.game.util.clampRelationshipLevel
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -20,7 +26,10 @@ import javax.inject.Singleton
 data class EstateSettlement(
     val distributableCash: Int,
     val totalDeductions: Int,
-    val logLines: List<String>
+    val logLines: List<String>,
+    val charityAmount: Int = 0,
+    val estateTaxAmount: Int = 0,
+    val preservedEstateValue: Int = 0
 )
 
 data class WillValidationResult(
@@ -37,7 +46,9 @@ data class HeirCandidatePreview(
     val isEldest: Boolean = false,
     val isPrimaryBeneficiary: Boolean = false,
     val dominantTraitKey: String? = null,
-    val inheritedBusinessesCount: Int = 0
+    val inheritedBusinessesCount: Int = 0,
+    val preservedHeirloomsCount: Int = 0,
+    val preservedEstateAssetsCount: Int = 0
 )
 
 @Singleton
@@ -78,7 +89,12 @@ class LegacyEngine @Inject constructor(
         val distributable = settlement.distributableCash
         val oldestAge = eligible.maxOfOrNull { it.age } ?: 0
         val will = deceased.will?.takeIf { isValidWill(deceased, it) }
-        val maxWillShareId = will?.maxByOrNull { it.value }?.key
+        val maxWillShareId = will
+            ?.filterKeys { it != WILL_CHARITY_KEY }
+            ?.maxByOrNull { it.value }
+            ?.key
+        val heirloomsCount = deceased.assets.count { it.isHeirloom || it.type == AssetType.HEIRLOOM }
+        val estateAssetsCount = deceased.assets.count { it.isFamilyEstate && !it.isHeirloom }
 
         return eligible.map { heir ->
             val cash = calculateMoneyInheritance(deceased, distributable, heir)
@@ -92,6 +108,7 @@ class LegacyEngine @Inject constructor(
             val trait = resolveHeirTraitKey(heir, isEldest)
             val getsBusinesses = deceased.businesses.isNotEmpty() &&
                 (isPrimaryBeneficiary || (will == null && isEldest))
+            val getsPreserved = isPrimaryBeneficiary || (will == null && isEldest) || heir == eligible.first()
             HeirCandidatePreview(
                 heir = heir,
                 inheritanceCash = cash,
@@ -100,7 +117,9 @@ class LegacyEngine @Inject constructor(
                 isEldest = isEldest,
                 isPrimaryBeneficiary = isPrimaryBeneficiary,
                 dominantTraitKey = trait,
-                inheritedBusinessesCount = if (getsBusinesses) deceased.businesses.size else 0
+                inheritedBusinessesCount = if (getsBusinesses) deceased.businesses.size else 0,
+                preservedHeirloomsCount = if (getsPreserved) heirloomsCount else 0,
+                preservedEstateAssetsCount = if (getsPreserved) estateAssetsCount else 0
             )
         }
     }
@@ -128,14 +147,16 @@ class LegacyEngine @Inject constructor(
         }
 
     /**
-     * Validates a will map: percentages 0–100, total exactly 100, only known beneficiary ids.
+     * Validates a will map: percentages 0–100, total exactly 100, only known beneficiary ids
+     * plus optional [WILL_CHARITY_KEY] civic philanthropy allocation.
      */
     fun validateWill(character: Character, will: Map<String, Int>): WillValidationResult {
         val beneficiaries = willBeneficiaries(character).map { it.id }.toSet()
         if (beneficiaries.isEmpty()) {
             return WillValidationResult(false, 0, "No living spouse or children to inherit.")
         }
-        if (will.keys.any { it !in beneficiaries }) {
+        val allowedKeys = beneficiaries + WILL_CHARITY_KEY
+        if (will.keys.any { it !in allowedKeys }) {
             return WillValidationResult(false, will.values.sum(), "Will includes unknown beneficiaries.")
         }
         if (will.values.any { it < 0 || it > 100 }) {
@@ -164,9 +185,15 @@ class LegacyEngine @Inject constructor(
             "Legacy heir must be a living child of the deceased character."
         }
 
+        val currentYear = deceased.currentCalendarYear().coerceAtLeast(1900)
+        val nextGeneration = deceased.generationNumber + 1
         val settlement = calculateEstateSettlement(deceased)
         val inheritedMoney = calculateMoneyInheritance(deceased, settlement.distributableCash, heir)
-        val heirlooms = deceased.assets.filter { it.isHeirloom }
+        val preservedAssets = deceased.assets
+            .filter { it.isPreservedAcrossGenerations() }
+            .map { asset -> transferPreservedAsset(asset, deceased, heir, nextGeneration, currentYear) }
+        val heirlooms = preservedAssets.filter { it.isHeirloom }
+        val ancestralEstates = preservedAssets.filter { it.isFamilyEstate && !it.isHeirloom }
         val survivingParent = mapSurvivingParent(deceased.gender, deceased.family)
         val customWill = deceased.will?.takeIf { isValidWill(deceased, it) }
         val siblings = deceased.family
@@ -187,7 +214,6 @@ class LegacyEngine @Inject constructor(
             addAll(friends)
         }
 
-        val currentYear = deceased.currentCalendarYear().coerceAtLeast(1900)
         val deceasedEntry = buildAncestryEntry(deceased)
         val carriedHistory = AncestryHistoryCap.trim(deceased.ancestryHistory + deceasedEntry)
 
@@ -214,7 +240,19 @@ class LegacyEngine @Inject constructor(
                 add("The ${ally.allyFamilyName} family affirmed their ancestral bond of solidarity.")
             }
         }
-        val inheritedBusinesses = deceased.businesses.map { it.copy(actionDoneThisYear = false) }
+        val inheritedBusinesses = deceased.businesses.map { business ->
+            val founderName = business.founderName.ifBlank { deceased.name }
+            val founderGen = if (business.founderName.isBlank()) deceased.generationNumber else business.founderGeneration
+            val nextLineage = (business.lineageHistory +
+                "${heir.name} (Gen $nextGeneration) assumed stewardship")
+                .takeLast(10)
+            business.copy(
+                actionDoneThisYear = false,
+                founderName = founderName,
+                founderGeneration = founderGen,
+                lineageHistory = nextLineage
+            )
+        }
         val inheritedCreditScore = maxOf(620, (deceased.finance.creditScore * 0.90f).toInt().coerceIn(580, 780))
         val heirTraits = TraitEngine.inheritHeirTraits(
             parentTraits = deceased.traits,
@@ -223,6 +261,13 @@ class LegacyEngine @Inject constructor(
         )
         val carriedTrait = heirTraits.firstOrNull { it in deceased.traits }
         val childSeed = rng.nextLong().takeIf { it != 0L } ?: 1L
+        val contestedWillEvents = buildContestedWillSchedule(
+            deceased = deceased,
+            heir = heir,
+            siblings = siblings,
+            customWill = customWill,
+            settlement = settlement
+        )
         val legacyLog = buildList {
             addAll(settlementLog)
             addAll(willLog)
@@ -233,6 +278,9 @@ class LegacyEngine @Inject constructor(
             }
             if (heirlooms.isNotEmpty()) {
                 add("Family heirlooms passed down: ${heirlooms.joinToString { it.name }}.")
+            }
+            if (ancestralEstates.isNotEmpty()) {
+                add("Family estate holdings preserved: ${ancestralEstates.joinToString { it.name }}.")
             }
             if (inheritedBusinesses.isNotEmpty()) {
                 add("Assumed leadership of family businesses: ${inheritedBusinesses.joinToString { it.name }}.")
@@ -248,7 +296,8 @@ class LegacyEngine @Inject constructor(
             enabledOverride = deceased.worldState.enabled
         )
 
-        return Character(
+        val cleanPerks = FamilyPerkCatalog.sanitizeActive(deceased.activeFamilyPerkIds)
+        val baseHeir = Character(
             name = heir.name,
             age = heir.age,
             gender = heir.gender,
@@ -259,12 +308,12 @@ class LegacyEngine @Inject constructor(
             birthCountryCode = heir.countryCode,
             citizenships = listOf(heir.countryCode),
             avatarConfig = heir.avatarConfig,
-            generationNumber = deceased.generationNumber + 1,
+            generationNumber = nextGeneration,
             ancestryHistory = carriedHistory,
             family = newFamily,
             education = educationForAge(heir.age),
             career = CareerState(),
-            assets = heirlooms,
+            assets = preservedAssets,
             businesses = inheritedBusinesses,
             finance = deceased.finance.copy(
                 creditScore = inheritedCreditScore,
@@ -282,17 +331,28 @@ class LegacyEngine @Inject constructor(
             traits = heirTraits,
             rngSeed = childSeed,
             rngDrawCount = 0L,
-            worldState = inheritedWorldState
+            worldState = inheritedWorldState,
+            pendingEvents = contestedWillEvents,
+            activeFamilyPerkIds = cleanPerks
+        )
+        return FamilyPerkCatalog.applyStartingPerks(
+            character = baseHeir,
+            perkIds = cleanPerks,
+            isNewFounderLife = false
         )
     }
 
     /**
-     * Deducts final expenses (medical bills, legal fees, outstanding debts) from the deceased's
-     * cash before heirs receive their share. The distributable pool never goes below zero.
+     * Deducts final expenses (medical bills, legal fees, outstanding debts), optional charitable
+     * bequest, and country-specific progressive estate tax before heirs receive their share.
+     * Assets marked [Asset.isPreservedAcrossGenerations] bypass liquidation and pass directly to the heir.
      */
     fun calculateEstateSettlement(deceased: Character): EstateSettlement {
         val liquidatedAssetValue = deceased.assets
-            .filter { !it.isHeirloom }
+            .filter { !it.isPreservedAcrossGenerations() }
+            .sumOf { it.currentValue }
+        val preservedEstateValue = deceased.assets
+            .filter { it.isFamilyEstate && !it.isHeirloom }
             .sumOf { it.currentValue }
         val portfolioValue = deceased.investmentPortfolioValue.coerceAtLeast(0)
         val savingsValue = deceased.savingsBalance.coerceAtLeast(0)
@@ -303,6 +363,9 @@ class LegacyEngine @Inject constructor(
 
         if (liquidatedAssetValue > 0) {
             logLines += "Standard assets were sold to settle the estate."
+        }
+        if (preservedEstateValue > 0) {
+            logLines += "Ancestral estate properties passed directly into family stewardship."
         }
 
         val untreated = deceased.activeConditions.filter { !it.treated }
@@ -330,28 +393,139 @@ class LegacyEngine @Inject constructor(
             }
         }
 
-        val distributable = (grossCash - deductions).coerceAtLeast(0)
-        if (deductions > 0 && distributable == 0) {
+        val preTaxPool = (grossCash - deductions).coerceAtLeast(0)
+        val customWill = deceased.will?.takeIf { isValidWill(deceased, it) }
+        val charityPct = (customWill?.get(WILL_CHARITY_KEY) ?: 0).coerceIn(0, 100)
+        val charityAmount = ((preTaxPool.toLong() * charityPct) / 100L).toInt().coerceIn(0, preTaxPool)
+        if (charityAmount > 0) {
+            logLines += "A charitable bequest ($charityPct%) honored your civic pledge."
+        }
+
+        val taxableBase = (preTaxPool - charityAmount).coerceAtLeast(0)
+        val estateTaxAmount = EstateTaxCatalog.calculateTax(
+            taxableAfterCharity = taxableBase,
+            countryCode = deceased.countryCode,
+            activePerks = deceased.activeFamilyPerkIds
+        )
+        if (estateTaxAmount > 0) {
+            val effectiveRate = EstateTaxCatalog.effectiveRatePercent(
+                countryCode = deceased.countryCode,
+                activePerks = deceased.activeFamilyPerkIds
+            )
+            logLines += "National estate duty ($effectiveRate% above exemption) was settled."
+        }
+
+        val distributable = (taxableBase - estateTaxAmount).coerceAtLeast(0)
+        val totalDeductions = deductions + estateTaxAmount
+        if (totalDeductions > 0 && distributable == 0 && charityAmount == 0) {
             logLines += "The estate covered its obligations; little was left to pass on."
         }
 
         return EstateSettlement(
             distributableCash = distributable,
-            totalDeductions = deductions,
-            logLines = logLines
+            totalDeductions = totalDeductions,
+            logLines = logLines,
+            charityAmount = charityAmount,
+            estateTaxAmount = estateTaxAmount,
+            preservedEstateValue = preservedEstateValue
         )
     }
 
     /** Snapshot of a finished life for [Character.ancestryHistory], using [MortalityEngine] for cause text. */
     fun buildAncestryEntry(deceased: Character): AncestryEntry {
         val cause = mortalityEngine.parseDeathCause(deceased) ?: DeathCause.OLD_AGE
+        val finalNetWorth = financeEngine.calculateNetWorth(deceased)
+        val peakNetWorth = maxOf(
+            finalNetWorth,
+            deceased.yearSnapshots.maxOfOrNull { it.netWorth } ?: finalNetWorth
+        )
+        val ribbonName = runCatching {
+            LifeArchetypeEngine.evaluateRibbon(deceased, finalNetWorth).name
+        }.getOrNull()
+        val occupation = deceased.career.currentJob?.title
+            ?: if (deceased.career.isRetired) "Retired" else null
         return AncestryEntry(
             generationNumber = deceased.generationNumber,
             characterName = deceased.name,
             countryCode = deceased.birthCountryCode,
             relocatedTo = deceased.relocationHistory,
             ageAtDeath = deceased.age,
-            cause = mortalityEngine.gentleCauseLabel(cause)
+            cause = mortalityEngine.gentleCauseLabel(cause),
+            birthYear = deceased.birthYear,
+            deathYear = deceased.currentCalendarYear(),
+            peakNetWorth = peakNetWorth,
+            finalNetWorth = finalNetWorth,
+            childrenCount = deceased.family.count { it.relation == RelationType.CHILD },
+            headlineOccupation = occupation,
+            dominantTraits = deceased.traits.take(3),
+            ribbonName = ribbonName,
+            heirloomsHeldCount = deceased.assets.count { it.isHeirloom || it.type == AssetType.HEIRLOOM },
+            estateAssetsHeldCount = deceased.assets.count { it.isFamilyEstate && !it.isHeirloom }
+        )
+    }
+
+    /** Authoritative Generations Sustained leaderboard score for Play Games / profile display. */
+    fun generationsSustainedScore(character: Character): Int = maxOf(
+        character.generationNumber,
+        character.ancestryHistory.maxOfOrNull { it.generationNumber } ?: 0,
+        character.ancestryHistory.size
+    ).coerceAtLeast(1)
+
+    private fun transferPreservedAsset(
+        asset: Asset,
+        deceased: Character,
+        heir: Person,
+        nextGeneration: Int,
+        currentYear: Int
+    ): Asset {
+        val seededOrigin = if (asset.provenance.isEmpty()) {
+            listOf(
+                HeirloomLoreCatalog.fallbackOriginEntry(asset).let { entry ->
+                    if (entry.ownerName.isBlank()) entry.copy(ownerName = deceased.name) else entry
+                }
+            )
+        } else {
+            asset.provenance
+        }
+        val transferEntry = ProvenanceEntry(
+            generation = nextGeneration,
+            ownerName = heir.name,
+            year = currentYear,
+            countryCode = heir.countryCode,
+            note = if (asset.isHeirloom) "Inherited family heirloom" else "Stewarded family estate"
+        )
+        return asset.copy(
+            provenance = ProvenanceCap.append(seededOrigin, transferEntry),
+            servicedThisYear = false
+        )
+    }
+
+    private fun buildContestedWillSchedule(
+        deceased: Character,
+        heir: Person,
+        siblings: List<Person>,
+        customWill: Map<String, Int>?,
+        settlement: EstateSettlement
+    ): List<PendingScheduledEvent> {
+        if (customWill == null) return emptyList()
+        val threshold = EconomyScaler.scaleAmount(CONTESTED_WILL_MIN_ESTATE_KENYA, deceased.countryCode)
+        if (settlement.distributableCash < threshold) return emptyList()
+        val heirShare = customWill[heir.id] ?: 0
+        val hasDispute = siblings.any { sibling ->
+            sibling.alive && sibling.age >= 18 && (
+                (customWill[sibling.id] ?: 0) == 0 ||
+                    (heirShare - (customWill[sibling.id] ?: 0)) >= 40
+                )
+        }
+        if (!hasDispute) return emptyList()
+        return listOf(
+            PendingScheduledEvent(
+                eventId = CONTESTED_WILL_START_EVENT_ID,
+                triggerAge = (heir.age + 1).coerceAtLeast(18),
+                sourceEventId = "legacy_will_dispute",
+                probability = 1.0f,
+                hint = "An aggrieved relative may formally contest your parent's will."
+            )
         )
     }
 
@@ -382,8 +556,10 @@ class LegacyEngine @Inject constructor(
     ): Int {
         val will = deceased.will?.takeIf { isValidWill(deceased, it) }
         if (will != null) {
-            val percent = will[heir.id] ?: 0
-            return ((distributableCash.toLong() * percent) / 100L).toInt().coerceAtLeast(0)
+            val familyTotal = will.filterKeys { it != WILL_CHARITY_KEY }.values.sum()
+            if (familyTotal <= 0) return 0
+            val percent = (will[heir.id] ?: 0).coerceAtLeast(0)
+            return ((distributableCash.toLong() * percent) / familyTotal.toLong()).toInt().coerceAtLeast(0)
         }
         val livingChildren = deceased.family.count { person ->
             person.relation == RelationType.CHILD && person.alive
@@ -433,6 +609,9 @@ class LegacyEngine @Inject constructor(
     companion object {
         const val MIN_HEIR_AGE = 16
         const val GRUDGE_RELATIONSHIP_PENALTY = 35
+        const val WILL_CHARITY_KEY = "__CHARITY__"
+        const val CONTESTED_WILL_START_EVENT_ID = "legacy_contested_will_1_summons"
+        private const val CONTESTED_WILL_MIN_ESTATE_KENYA = 250_000
         private const val ESTATE_MEDICAL_BASE = 15_000
         private const val ESTATE_MEDICAL_PER_SEVERITY = 8_000
         private const val ESTATE_LEGAL_BASE = 20_000

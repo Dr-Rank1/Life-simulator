@@ -213,6 +213,12 @@ internal object CharacterSaveMapper {
                 default = WorldState(),
                 slotId = slotId
             )
+            val activeFamilyPerkIds = SerializationUtils.safeDeserialize(
+                entity.activeFamilyPerkIdsJson,
+                fieldName = "activeFamilyPerkIds",
+                default = emptyList<String>(),
+                slotId = slotId
+            )
             val will = entity.willJson?.let { json ->
                 SerializationUtils.safeDeserialize(
                     json,
@@ -294,7 +300,8 @@ internal object CharacterSaveMapper {
                         traits = traits,
                         rngSeed = entity.rngSeed,
                         rngDrawCount = entity.rngDrawCount.coerceAtLeast(0L),
-                        worldState = worldState
+                        worldState = worldState,
+                        activeFamilyPerkIds = activeFamilyPerkIds
                     ),
                     triggeredEventIds = triggeredIds.toSet(),
                     lastSavedAtMillis = entity.lastSavedAtMillis

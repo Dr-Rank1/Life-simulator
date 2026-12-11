@@ -1352,6 +1352,7 @@ private fun assetDisplayName(assetType: AssetType): String = when (assetType) {
     AssetType.MOTORBIKE -> stringResource(R.string.asset_short_motorbike)
     AssetType.BOAT -> stringResource(R.string.asset_short_boat)
     AssetType.PRIVATE_JET -> stringResource(R.string.asset_short_private_jet)
+    AssetType.LAND -> stringResource(R.string.asset_short_land)
     AssetType.HEIRLOOM -> stringResource(R.string.asset_short_heirloom)
 }
 
