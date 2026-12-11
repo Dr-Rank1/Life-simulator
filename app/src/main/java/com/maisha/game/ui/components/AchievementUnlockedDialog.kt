@@ -61,7 +61,10 @@ import com.maisha.game.util.achievementDescription
 import com.maisha.game.ui.theme.CardHoneyBg
 import com.maisha.game.ui.theme.CardHoneyBorder
 import com.maisha.game.ui.theme.EmeraldCash
+import com.maisha.game.performance.PerformanceTier
 import com.maisha.game.ui.theme.GoldAccent
+import com.maisha.game.ui.theme.LocalPerformanceTier
+import com.maisha.game.ui.theme.rememberShouldRunIdleAnimation
 import com.maisha.game.ui.theme.InkPrimary
 import com.maisha.game.ui.theme.InkSecondary
 import com.maisha.game.ui.theme.TealPrimary
@@ -221,25 +224,41 @@ fun AchievementUnlockedDialog(
 
 @Composable
 private fun AchievementSparkleBurst(modifier: Modifier = Modifier) {
-    val transition = rememberInfiniteTransition(label = "achievementSparkle")
-    val rotation by transition.animateFloat(
-        initialValue = 0f,
-        targetValue = 360f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 4_000, easing = LinearEasing),
-            repeatMode = RepeatMode.Restart
-        ),
-        label = "sparkleRotation"
-    )
-    val pulse by transition.animateFloat(
-        initialValue = 0.55f,
-        targetValue = 1f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 900),
-            repeatMode = RepeatMode.Reverse
-        ),
-        label = "sparklePulse"
-    )
+    val shouldAnimateIdle = rememberShouldRunIdleAnimation(layerKey = "achievement_sparkle_burst")
+    val tier = LocalPerformanceTier.current
+
+    val rotation: Float
+    val pulse: Float
+    if (shouldAnimateIdle) {
+        val transition = rememberInfiniteTransition(label = "achievementSparkle")
+        val animatedRot by transition.animateFloat(
+            initialValue = 0f,
+            targetValue = 360f,
+            animationSpec = infiniteRepeatable(
+                animation = tween(durationMillis = 4_000, easing = LinearEasing),
+                repeatMode = RepeatMode.Restart
+            ),
+            label = "sparkleRotation"
+        )
+        rotation = animatedRot
+        pulse = if (tier == PerformanceTier.LOW) {
+            0.85f
+        } else {
+            val animatedPulse by transition.animateFloat(
+                initialValue = 0.55f,
+                targetValue = 1f,
+                animationSpec = infiniteRepeatable(
+                    animation = tween(durationMillis = 900),
+                    repeatMode = RepeatMode.Reverse
+                ),
+                label = "sparklePulse"
+            )
+            animatedPulse
+        }
+    } else {
+        rotation = 0f
+        pulse = 0.85f
+    }
 
     Canvas(modifier = modifier) {
         val center = Offset(size.width / 2f, size.height / 2f)

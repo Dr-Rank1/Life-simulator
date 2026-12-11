@@ -1,6 +1,7 @@
 package com.maisha.game.ui.theme
 
 import android.app.Activity
+import android.content.Context
 import android.provider.Settings
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -21,6 +22,15 @@ import com.materialkolor.PaletteStyle
 import com.materialkolor.rememberDynamicColorScheme
 
 val LocalPerformanceTier = staticCompositionLocalOf { PerformanceTier.HIGH }
+
+/** Returns true when system Developer Options animator duration scale is set to `0x`. */
+fun isSystemReducedMotionEnabled(context: Context): Boolean = runCatching {
+    Settings.Global.getFloat(
+        context.contentResolver,
+        Settings.Global.ANIMATOR_DURATION_SCALE,
+        1f
+    ) == 0f
+}.getOrDefault(false)
 
 /** Consistent spacing scale — prefer these over ad-hoc dp in new UI. */
 object MaishaSpacing {
@@ -59,19 +69,14 @@ fun MaishaTheme(
     darkTheme: Boolean = false,
     performanceTier: PerformanceTier = PerformanceTier.HIGH,
     reducedMotion: Boolean? = null,
+    idleAnimationRegistry: IdleAnimationRegistry? = null,
     content: @Composable () -> Unit
 ) {
     val context = LocalContext.current
     val view = LocalView.current
-    val resolvedReducedMotion = reducedMotion ?: remember(context) {
-        runCatching {
-            Settings.Global.getFloat(
-                context.contentResolver,
-                Settings.Global.ANIMATOR_DURATION_SCALE,
-                1f
-            ) == 0f
-        }.getOrDefault(false)
-    }
+    val systemAnimatorOff = remember(context) { isSystemReducedMotionEnabled(context) }
+    val resolvedReducedMotion = (reducedMotion == true) || systemAnimatorOff
+    val idleRegistry = idleAnimationRegistry ?: remember { IdleAnimationRegistry() }
     val kitTokens = if (darkTheme) DarkMaishaKitTokens else LightMaishaKitTokens
 
     if (!view.isInEditMode) {
@@ -155,6 +160,7 @@ fun MaishaTheme(
             LocalKitTokens provides kitTokens,
             LocalIsDarkTheme provides darkTheme,
             LocalReducedMotion provides resolvedReducedMotion,
+            LocalIdleAnimationRegistry provides idleRegistry,
             content = content
         )
     }

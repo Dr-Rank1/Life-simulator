@@ -121,8 +121,16 @@ class SettingsRepository @Inject constructor(
         PerformanceTierSetting.fromStorageKey(prefs[VISUAL_QUALITY_KEY])
     }
 
+    val reduceMotion: Flow<Boolean> = preferencesFlow().map { prefs ->
+        prefs[REDUCE_MOTION_KEY] ?: false
+    }
+
     suspend fun setPerformanceTierSetting(setting: PerformanceTierSetting) {
         dataStore.edit { it[VISUAL_QUALITY_KEY] = setting.storageKey }
+    }
+
+    suspend fun setReduceMotion(enabled: Boolean) {
+        dataStore.edit { it[REDUCE_MOTION_KEY] = enabled }
     }
 
     suspend fun setAdFree(enabled: Boolean) {
@@ -268,6 +276,7 @@ class SettingsRepository @Inject constructor(
             prefs.remove(EARNED_RIBBONS_KEY)
             prefs.remove(CLAIMED_CHALLENGES_KEY)
             prefs.remove(VISUAL_QUALITY_KEY)
+            prefs.remove(REDUCE_MOTION_KEY)
         }
         LocaleManager.applyLocale(LocaleManager.systemDefaultLanguage())
     }
@@ -289,5 +298,6 @@ class SettingsRepository @Inject constructor(
         private val AD_FREE_KEY = booleanPreferencesKey("dynasty_ad_free")
         private val CREATOR_PASS_KEY = booleanPreferencesKey("dynasty_creator_pass")
         private val VISUAL_QUALITY_KEY = stringPreferencesKey("visual_quality_mode")
+        private val REDUCE_MOTION_KEY = booleanPreferencesKey("reduce_motion_enabled")
     }
 }

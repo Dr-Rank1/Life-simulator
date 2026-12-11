@@ -36,6 +36,7 @@ import com.maisha.game.ui.legacy.AncestryScreen
 import com.maisha.game.ui.summary.CharacterStatsScreen
 import com.maisha.game.ui.summary.LifeSummaryScreen
 import com.maisha.game.ui.summary.LifeSummaryViewModel
+import com.maisha.game.ui.theme.LocalReducedMotion
 
 object Routes {
     const val ONBOARDING = "onboarding"
@@ -70,6 +71,7 @@ fun MaishaNavHost(
     deepLinkSlotId: Int? = null
 ) {
     val activity = LocalContext.current as? Activity
+    val reducedMotion = LocalReducedMotion.current
 
     LaunchedEffect(deepLinkSlotId) {
         deepLinkSlotId?.let { slotId ->
@@ -82,12 +84,16 @@ fun MaishaNavHost(
     NavHost(
         navController = navController,
         startDestination = startDestination,
-        enterTransition = { NavAnimations.enterForward },
-        exitTransition = { NavAnimations.exitForward },
-        popEnterTransition = { NavAnimations.enterBack },
-        popExitTransition = { NavAnimations.exitBack }
+        enterTransition = { NavAnimations.enterForward(reducedMotion) },
+        exitTransition = { NavAnimations.exitForward(reducedMotion) },
+        popEnterTransition = { NavAnimations.enterBack(reducedMotion) },
+        popExitTransition = { NavAnimations.exitBack(reducedMotion) }
     ) {
-        composable(Routes.ONBOARDING) {
+        composable(
+            route = Routes.ONBOARDING,
+            enterTransition = { NavAnimations.fadeThroughEnter(reducedMotion) },
+            exitTransition = { NavAnimations.fadeThroughExit(reducedMotion) }
+        ) {
             val viewModel: OnboardingViewModel = hiltViewModel()
             val onboardingState by viewModel.uiState.collectAsStateWithLifecycle()
 
@@ -111,7 +117,13 @@ fun MaishaNavHost(
             )
         }
 
-        composable(Routes.SLOT_PICKER) {
+        composable(
+            route = Routes.SLOT_PICKER,
+            enterTransition = { NavAnimations.fadeThroughEnter(reducedMotion) },
+            exitTransition = { NavAnimations.fadeThroughExit(reducedMotion) },
+            popEnterTransition = { NavAnimations.fadeThroughEnter(reducedMotion) },
+            popExitTransition = { NavAnimations.fadeThroughExit(reducedMotion) }
+        ) {
             val viewModel: SlotPickerViewModel = hiltViewModel()
             val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
@@ -267,7 +279,11 @@ fun MaishaNavHost(
 
         composable(
             route = Routes.LIFE,
-            arguments = listOf(slotIdArgument)
+            arguments = listOf(slotIdArgument),
+            enterTransition = { NavAnimations.fadeThroughEnter(reducedMotion) },
+            exitTransition = { NavAnimations.fadeThroughExit(reducedMotion) },
+            popEnterTransition = { NavAnimations.fadeThroughEnter(reducedMotion) },
+            popExitTransition = { NavAnimations.fadeThroughExit(reducedMotion) }
         ) {
             val slotId = it.arguments?.getInt("slotId") ?: 0
             val viewModel: LifeViewModel = hiltViewModel()
@@ -522,7 +538,13 @@ fun MaishaNavHost(
             )
         }
 
-        composable(Routes.SETTINGS) {
+        composable(
+            route = Routes.SETTINGS,
+            enterTransition = { NavAnimations.fadeThroughEnter(reducedMotion) },
+            exitTransition = { NavAnimations.fadeThroughExit(reducedMotion) },
+            popEnterTransition = { NavAnimations.fadeThroughEnter(reducedMotion) },
+            popExitTransition = { NavAnimations.fadeThroughExit(reducedMotion) }
+        ) {
             val viewModel: SettingsViewModel = hiltViewModel()
             val settingsState by viewModel.uiState.collectAsStateWithLifecycle()
 
@@ -564,6 +586,7 @@ fun MaishaNavHost(
                 onDismissImportConfirm = viewModel::onDismissImportConfirm,
                 onDataTransferStatusDismissed = viewModel::onDataTransferStatusDismissed,
                 onPerformanceTierSelected = viewModel::onPerformanceTierSettingSelected,
+                onReduceMotionChanged = viewModel::onReduceMotionChanged,
                 onReplayGuidedTour = viewModel::onReplayGuidedTour,
                 onOpenKitGallery = if (BuildConfig.DEBUG) {
                     { navController.navigate(Routes.KIT_GALLERY) }
@@ -624,7 +647,13 @@ fun MaishaNavHost(
             }
         }
 
-        composable(Routes.ACHIEVEMENTS) {
+        composable(
+            route = Routes.ACHIEVEMENTS,
+            enterTransition = { NavAnimations.fadeThroughEnter(reducedMotion) },
+            exitTransition = { NavAnimations.fadeThroughExit(reducedMotion) },
+            popEnterTransition = { NavAnimations.fadeThroughEnter(reducedMotion) },
+            popExitTransition = { NavAnimations.fadeThroughExit(reducedMotion) }
+        ) {
             val viewModel: AchievementsViewModel = hiltViewModel()
             val achievementsState by viewModel.uiState.collectAsStateWithLifecycle()
 
@@ -637,7 +666,11 @@ fun MaishaNavHost(
 
         composable(
             route = Routes.LIFE_SUMMARY,
-            arguments = listOf(slotIdArgument)
+            arguments = listOf(slotIdArgument),
+            enterTransition = { NavAnimations.fadeThroughEnter(reducedMotion) },
+            exitTransition = { NavAnimations.fadeThroughExit(reducedMotion) },
+            popEnterTransition = { NavAnimations.fadeThroughEnter(reducedMotion) },
+            popExitTransition = { NavAnimations.fadeThroughExit(reducedMotion) }
         ) {
             val viewModel: LifeSummaryViewModel = hiltViewModel()
             val uiState by viewModel.uiState.collectAsStateWithLifecycle()

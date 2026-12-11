@@ -31,6 +31,11 @@ import androidx.compose.material3.SheetState
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -43,9 +48,11 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.maisha.game.R
+import com.maisha.game.ui.theme.LocalReducedMotion
 import com.maisha.game.ui.theme.MaishaKitTheme
 import com.maisha.game.ui.theme.MaishaRadius
 import com.maisha.game.ui.theme.Tone
+import com.maisha.game.ui.theme.containerTransformSheetEntrance
 
 /**
  * Standard [ModalBottomSheet] wrapper for all two-level drill-down sheets in Maisha.
@@ -118,10 +125,16 @@ fun SheetScaffoldContent(
     val toneColors = tokens.resolve(tone)
     val scrollState = rememberScrollState()
     val closeCd = stringResource(R.string.btn_close)
+    val reducedMotion = LocalReducedMotion.current
+    var entered by remember { mutableStateOf(reducedMotion) }
+    LaunchedEffect(reducedMotion) {
+        entered = true
+    }
 
     Column(
         modifier = modifier
             .fillMaxWidth()
+            .containerTransformSheetEntrance(visible = entered)
             .background(tokens.surface)
             .heightIn(max = 640.dp)
             .imePadding()

@@ -594,7 +594,7 @@ class LifeRedesignUiAndScreenshotTest {
 }
 
 @androidx.compose.runtime.Composable
-private fun LifeScreenTestHost(
+internal fun LifeScreenTestHost(
     uiState: LifeUiState,
     onAgeUp: () -> Unit = {},
     onOpenSettings: () -> Unit = {},

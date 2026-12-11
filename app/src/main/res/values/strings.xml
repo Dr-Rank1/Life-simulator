@@ -4332,4 +4332,8 @@
     <string name="share_card_ancestry_empty">Founding Generation · Start of a new line</string>
     <string name="share_card_current_chapter">Final Chapter</string>
     <string name="label_legacy">Legacy</string>
+    <string name="settings_reduce_motion_title">Reduce motion</string>
+    <string name="settings_reduce_motion_desc">Minimize screen transitions, confetti, and idle motion.</string>
+    <string name="settings_reduce_motion_system_desc">System animator duration scale is set to 0x — reduced motion is active automatically.</string>
+    <string name="celebration_stat_milestone">Stat Milestone Reached!</string>
 </resources>

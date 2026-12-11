@@ -36,6 +36,7 @@ import com.maisha.game.ui.navigation.Routes
 import com.maisha.game.ui.splash.MaishaSplash
 import com.maisha.game.ui.splash.MaishaSunriseSplashOverlay
 import com.maisha.game.ui.theme.MaishaTheme
+import com.maisha.game.ui.theme.isSystemReducedMotionEnabled
 import com.maisha.game.util.LocaleManager
 import dagger.hilt.android.AndroidEntryPoint
 import java.util.concurrent.atomic.AtomicBoolean
@@ -70,6 +71,7 @@ class MainActivity : ComponentActivity() {
     lateinit var billingManager: com.maisha.game.billing.BillingManager
 
     private var deepLinkSlotId by mutableIntStateOf(-1)
+    private var systemReducedMotion by mutableStateOf(false)
     private val keepSplashOnScreen = AtomicBoolean(true)
     private val coldStartTraceActive = AtomicBoolean(true)
     private var frameMetricsHandle: PerformanceTierMonitor.FrameMetricsHandle? = null
@@ -115,13 +117,15 @@ class MainActivity : ComponentActivity() {
         setContent {
             if (!appReady) return@setContent
             val performanceTier by performanceTierMonitor.resolvedTier.collectAsStateWithLifecycle()
+            val reduceMotionPref by settingsRepository.reduceMotion.collectAsStateWithLifecycle(initialValue = false)
             val isDark = isSystemInDarkTheme()
             var showSunriseSplash by rememberSaveable {
                 mutableStateOf(deepLinkSlotId < 0)
             }
             MaishaTheme(
                 darkTheme = isDark,
-                performanceTier = performanceTier
+                performanceTier = performanceTier,
+                reducedMotion = reduceMotionPref || systemReducedMotion
             ) {
                 CompositionLocalProvider(LocalFeedbackManager provides feedbackManager) {
                     Box(modifier = Modifier.fillMaxSize()) {
@@ -170,6 +174,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume()
+        systemReducedMotion = isSystemReducedMotionEnabled(this)
         billingManager.refreshPurchases()
         lifecycleScope.launch {
             settingsRepository.updateLastOpenedTimestamp()

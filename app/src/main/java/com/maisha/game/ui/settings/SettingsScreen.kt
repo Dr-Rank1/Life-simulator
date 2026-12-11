@@ -23,6 +23,7 @@ import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -54,6 +55,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -113,6 +115,7 @@ fun SettingsScreen(
     onDismissImportConfirm: () -> Unit = {},
     onDataTransferStatusDismissed: () -> Unit = {},
     onPerformanceTierSelected: (PerformanceTierSetting) -> Unit = {},
+    onReduceMotionChanged: (Boolean) -> Unit = {},
     onReplayGuidedTour: () -> Unit = {},
     onOpenKitGallery: (() -> Unit)? = null,
     modifier: Modifier = Modifier
@@ -283,6 +286,22 @@ fun SettingsScreen(
                         }
                     ),
                     tone = if (uiState.resolvedPerformanceTier == PerformanceTier.LOW) Tone.INFO else Tone.BRAND
+                )
+
+                HorizontalDivider(color = tokens.hairline, modifier = Modifier.padding(vertical = 4.dp))
+
+                SettingsToggleRow(
+                    label = stringResource(R.string.settings_reduce_motion_title),
+                    description = stringResource(
+                        if (uiState.systemAnimatorScaleZero) {
+                            R.string.settings_reduce_motion_system_desc
+                        } else {
+                            R.string.settings_reduce_motion_desc
+                        }
+                    ),
+                    checked = uiState.reduceMotion || uiState.systemAnimatorScaleZero,
+                    onCheckedChange = onReduceMotionChanged,
+                    thumbIcon = AppIcons.Sunrise
                 )
 
                 HorizontalDivider(color = tokens.hairline, modifier = Modifier.padding(vertical = 4.dp))
@@ -658,7 +677,12 @@ private fun SettingsToggleRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .heightIn(min = 56.dp),
+            .heightIn(min = 56.dp)
+            .toggleable(
+                value = checked,
+                role = Role.Switch,
+                onValueChange = onCheckedChange
+            ),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -686,7 +710,7 @@ private fun SettingsToggleRow(
         }
         Switch(
             checked = checked,
-            onCheckedChange = onCheckedChange,
+            onCheckedChange = null,
             colors = SwitchDefaults.colors(
                 checkedThumbColor = tokens.brand.onAccent,
                 checkedTrackColor = tokens.brand.accent

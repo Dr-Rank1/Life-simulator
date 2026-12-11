@@ -28,6 +28,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -106,6 +107,7 @@ import com.maisha.game.ui.kit.LedgeCard
 import com.maisha.game.ui.kit.LedgeCardVariant
 import com.maisha.game.ui.kit.ListRow
 import com.maisha.game.ui.kit.MiniStatOrb
+import com.maisha.game.ui.kit.RollingMoneyText
 import com.maisha.game.ui.kit.SectionHeader
 import com.maisha.game.ui.kit.StatOrb
 import com.maisha.game.ui.kit.StatOrbData
@@ -116,6 +118,7 @@ import com.maisha.game.ui.theme.AppIcons
 import com.maisha.game.ui.theme.LocalPerformanceTier
 import com.maisha.game.ui.theme.LocalReducedMotion
 import com.maisha.game.ui.theme.MaishaKitTheme
+import com.maisha.game.ui.theme.MaishaMotion
 import com.maisha.game.ui.theme.TabularFigures
 import com.maisha.game.ui.theme.Tone
 import com.maisha.game.ui.theme.icons.filled.ChevronRight
@@ -341,14 +344,8 @@ internal fun LifeTopBar(
     val tokens = MaishaKitTheme.tokens
     val reducedMotion = LocalReducedMotion.current
     val incarcerated = character.criminalRecord.currentlyIncarcerated
-
-    val animatedMoney by animateIntAsState(
-        targetValue = character.stats.money,
-        animationSpec = if (reducedMotion) snap() else tween(durationMillis = 360),
-        label = "topBarMoney"
-    )
     val occupationText = resolveLocalizedOccupation(character)
-    val formattedCash = formatMoney(animatedMoney, character.countryCode)
+    val formattedCash = formatMoney(character.stats.money, character.countryCode)
 
     val containerBg = if (incarcerated) {
         lerp(tokens.surface, tokens.danger.container, 0.72f)
@@ -442,19 +439,25 @@ internal fun LifeTopBar(
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.weight(1f, fill = false)
                     )
-                    Text(
-                        text = stringResource(R.string.format_age, character.age),
-                        style = MaterialTheme.typography.labelSmall.copy(
-                            fontFeatureSettings = "tnum"
-                        ),
-                        fontWeight = FontWeight.Bold,
-                        color = if (incarcerated) tokens.danger.onContainer else tokens.brand.onContainer,
-                        maxLines = 1,
-                        modifier = Modifier
-                            .clip(RoundedCornerShape(6.dp))
-                            .background(if (incarcerated) tokens.danger.container else tokens.brand.container)
-                            .padding(horizontal = 5.dp, vertical = 1.dp)
-                    )
+                    AnimatedContent(
+                        targetState = character.age,
+                        transitionSpec = { MaishaMotion.ageFlipTransition(reducedMotion) },
+                        label = "topBarAgeFlip"
+                    ) { displayAge ->
+                        Text(
+                            text = stringResource(R.string.format_age, displayAge),
+                            style = MaterialTheme.typography.labelSmall.copy(
+                                fontFeatureSettings = "tnum"
+                            ),
+                            fontWeight = FontWeight.Bold,
+                            color = if (incarcerated) tokens.danger.onContainer else tokens.brand.onContainer,
+                            maxLines = 1,
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(6.dp))
+                                .background(if (incarcerated) tokens.danger.container else tokens.brand.container)
+                                .padding(horizontal = 5.dp, vertical = 1.dp)
+                        )
+                    }
                     CountryFlag(countryCode = character.countryCode, size = 12.dp)
                 }
 
@@ -517,10 +520,10 @@ internal fun LifeTopBar(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(2.dp)
                     ) {
-                        Text(
-                            text = formattedCash,
-                            style = TabularFigures,
-                            fontSize = 11.sp,
+                        RollingMoneyText(
+                            amount = character.stats.money,
+                            countryCode = character.countryCode,
+                            style = TabularFigures.copy(fontSize = 11.sp),
                             fontWeight = FontWeight.ExtraBold,
                             color = tokens.positive.onContainer,
                             maxLines = 1,
@@ -540,7 +543,11 @@ internal fun LifeTopBar(
                     val onCashFinished = remember(cashDelta.id, onDeltaFinished) {
                         { onDeltaFinished(cashDelta.id) }
                     }
-                    Box(modifier = Modifier.align(Alignment.BottomCenter)) {
+                    Box(
+                        modifier = Modifier
+                            .align(Alignment.BottomCenter)
+                            .offset(y = 12.dp)
+                    ) {
                         FloatingStatDeltaPill(
                             event = cashDelta,
                             onFinished = onCashFinished
@@ -571,7 +578,9 @@ private fun statDeltaOverlay(
     statType: StatType,
     pendingDeltas: ImmutableList<StatDeltaEvent>,
     onDeltaFinished: (Long) -> Unit,
-    enabled: Boolean = true
+    enabled: Boolean = true,
+    staggerDelayMs: Int = 0,
+    skipAnimation: Boolean = false
 ): (@Composable androidx.compose.foundation.layout.BoxScope.() -> Unit)? {
     if (!enabled) return null
     val event = remember(pendingDeltas, statType) {
@@ -579,7 +588,12 @@ private fun statDeltaOverlay(
     } ?: return null
     val onDone = remember(event.id, onDeltaFinished) { { onDeltaFinished(event.id) } }
     return {
-        FloatingStatDeltaPill(event = event, onFinished = onDone)
+        FloatingStatDeltaPill(
+            event = event,
+            onFinished = onDone,
+            staggerDelayMs = staggerDelayMs,
+            skipAnimation = skipAnimation
+        )
     }
 }
 
@@ -654,7 +668,8 @@ internal fun buildHeroOrbItems(
     pendingDeltas: ImmutableList<StatDeltaEvent>,
     onDeltaFinished: (Long) -> Unit,
     showFloatingPills: Boolean,
-    onOrbClick: () -> Unit
+    onOrbClick: () -> Unit,
+    skipAgeUpAnimation: Boolean = false
 ): ImmutableList<StatOrbData> {
     val healthDelta = remember(pendingDeltas) { pendingDeltas.find { it.type == StatType.HEALTH }?.delta ?: 0 }
     val happyDelta = remember(pendingDeltas) { pendingDeltas.find { it.type == StatType.HAPPINESS }?.delta ?: 0 }
@@ -670,7 +685,14 @@ internal fun buildHeroOrbItems(
             icon = AppIcons.Health,
             delta = healthDelta,
             onClick = onOrbClick,
-            floatingDeltaOverlay = statDeltaOverlay(StatType.HEALTH, pendingDeltas, onDeltaFinished, showFloatingPills)
+            floatingDeltaOverlay = statDeltaOverlay(
+                statType = StatType.HEALTH,
+                pendingDeltas = pendingDeltas,
+                onDeltaFinished = onDeltaFinished,
+                enabled = showFloatingPills,
+                staggerDelayMs = 0,
+                skipAnimation = skipAgeUpAnimation
+            )
         )
     )
     list.add(
@@ -681,7 +703,14 @@ internal fun buildHeroOrbItems(
             icon = AppIcons.Happiness,
             delta = happyDelta,
             onClick = onOrbClick,
-            floatingDeltaOverlay = statDeltaOverlay(StatType.HAPPINESS, pendingDeltas, onDeltaFinished, showFloatingPills)
+            floatingDeltaOverlay = statDeltaOverlay(
+                statType = StatType.HAPPINESS,
+                pendingDeltas = pendingDeltas,
+                onDeltaFinished = onDeltaFinished,
+                enabled = showFloatingPills,
+                staggerDelayMs = MaishaMotion.AGE_UP_ORB_STAGGER_MS,
+                skipAnimation = skipAgeUpAnimation
+            )
         )
     )
     list.add(
@@ -692,7 +721,14 @@ internal fun buildHeroOrbItems(
             icon = AppIcons.Smarts,
             delta = smartsDelta,
             onClick = onOrbClick,
-            floatingDeltaOverlay = statDeltaOverlay(StatType.SMARTS, pendingDeltas, onDeltaFinished, showFloatingPills)
+            floatingDeltaOverlay = statDeltaOverlay(
+                statType = StatType.SMARTS,
+                pendingDeltas = pendingDeltas,
+                onDeltaFinished = onDeltaFinished,
+                enabled = showFloatingPills,
+                staggerDelayMs = MaishaMotion.AGE_UP_ORB_STAGGER_MS * 2,
+                skipAnimation = skipAgeUpAnimation
+            )
         )
     )
     list.add(
@@ -703,7 +739,14 @@ internal fun buildHeroOrbItems(
             icon = AppIcons.Looks,
             delta = looksDelta,
             onClick = onOrbClick,
-            floatingDeltaOverlay = statDeltaOverlay(StatType.LOOKS, pendingDeltas, onDeltaFinished, showFloatingPills)
+            floatingDeltaOverlay = statDeltaOverlay(
+                statType = StatType.LOOKS,
+                pendingDeltas = pendingDeltas,
+                onDeltaFinished = onDeltaFinished,
+                enabled = showFloatingPills,
+                staggerDelayMs = MaishaMotion.AGE_UP_ORB_STAGGER_MS * 3,
+                skipAnimation = skipAgeUpAnimation
+            )
         )
     )
     if (activeEnergy != null) {
@@ -716,7 +759,14 @@ internal fun buildHeroOrbItems(
                 icon = AppIcons.NavActions,
                 delta = energyDelta,
                 onClick = onOrbClick,
-                floatingDeltaOverlay = statDeltaOverlay(StatType.ENERGY, pendingDeltas, onDeltaFinished, showFloatingPills)
+                floatingDeltaOverlay = statDeltaOverlay(
+                    statType = StatType.ENERGY,
+                    pendingDeltas = pendingDeltas,
+                    onDeltaFinished = onDeltaFinished,
+                    enabled = showFloatingPills,
+                    staggerDelayMs = MaishaMotion.AGE_UP_ORB_STAGGER_MS * 4,
+                    skipAnimation = skipAgeUpAnimation
+                )
             )
         )
     } else if (activeStress != null) {
@@ -730,7 +780,14 @@ internal fun buildHeroOrbItems(
                 delta = stressDelta,
                 invertPolarity = true,
                 onClick = onOrbClick,
-                floatingDeltaOverlay = statDeltaOverlay(StatType.STRESS, pendingDeltas, onDeltaFinished, showFloatingPills)
+                floatingDeltaOverlay = statDeltaOverlay(
+                    statType = StatType.STRESS,
+                    pendingDeltas = pendingDeltas,
+                    onDeltaFinished = onDeltaFinished,
+                    enabled = showFloatingPills,
+                    staggerDelayMs = MaishaMotion.AGE_UP_ORB_STAGGER_MS * 4,
+                    skipAnimation = skipAgeUpAnimation
+                )
             )
         )
     }
@@ -755,7 +812,8 @@ internal fun CompactLifeHeroScene(
     heroHeightDp: Dp,
     collapseFraction: Float,
     onOpenDossier: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    skipAgeUpAnimation: Boolean = false
 ) {
     if (heroHeightDp <= 0.5.dp) return
     val tokens = MaishaKitTheme.tokens
@@ -782,7 +840,8 @@ internal fun CompactLifeHeroScene(
         pendingDeltas = pendingDeltas,
         onDeltaFinished = onDeltaFinished,
         showFloatingPills = collapseFraction < 0.5f,
-        onOrbClick = onOpenDossier
+        onOrbClick = onOpenDossier,
+        skipAgeUpAnimation = skipAgeUpAnimation
     )
 
     val fadeBg = tokens.canvas
@@ -877,11 +936,14 @@ internal fun CompactLifeHeroScene(
                     }
                 }
 
-                Surface(
-                    shape = RoundedCornerShape(18.dp),
-                    color = tokens.surface.copy(alpha = if (useGlass) 0.88f else 0.96f),
-                    border = BorderStroke(1.dp, tokens.hairline),
-                    modifier = Modifier.fillMaxWidth()
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(
+                            color = tokens.surface.copy(alpha = if (useGlass) 0.88f else 0.96f),
+                            shape = RoundedCornerShape(18.dp)
+                        )
+                        .border(1.dp, tokens.hairline, RoundedCornerShape(18.dp))
                 ) {
                     StatOrbRow(
                         items = orbItems,
@@ -915,9 +977,16 @@ internal fun WideLifeHeroPane(
     onDeltaFinished: (Long) -> Unit,
     onOpenDossier: () -> Unit,
     onExpandFinances: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    skipAgeUpAnimation: Boolean = false
 ) {
     val tokens = MaishaKitTheme.tokens
+    val reducedMotion = LocalReducedMotion.current
+    val animatedNetWorth by animateIntAsState(
+        targetValue = netWorth,
+        animationSpec = MaishaMotion.tweenSpec(reducedMotion = reducedMotion || skipAgeUpAnimation),
+        label = "wideHeroNetWorth"
+    )
     val stageType = remember(
         character.criminalRecord.currentlyIncarcerated,
         character.stats.health,
@@ -937,7 +1006,8 @@ internal fun WideLifeHeroPane(
         pendingDeltas = pendingDeltas,
         onDeltaFinished = onDeltaFinished,
         showFloatingPills = true,
-        onOrbClick = onOpenDossier
+        onOrbClick = onOpenDossier,
+        skipAgeUpAnimation = skipAgeUpAnimation
     )
 
     Box(
@@ -1055,7 +1125,7 @@ internal fun WideLifeHeroPane(
 
             ListRow(
                 title = stringResource(R.string.label_net_worth),
-                subtitle = formatMoney(netWorth, character.countryCode),
+                subtitle = formatMoney(animatedNetWorth, character.countryCode),
                 icon = AppIcons.MarketsChart,
                 tone = if (netWorth >= 0) Tone.POSITIVE else Tone.DANGER,
                 variant = LedgeCardVariant.FLAT,
@@ -1076,7 +1146,8 @@ internal fun YearRecapFeedCard(
     facts: ImmutableList<YearRecapBuilder.Fact>,
     lines: ImmutableList<String>,
     onDismiss: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    skipAnimation: Boolean = false
 ) {
     val tokens = MaishaKitTheme.tokens
     val dismissLabel = stringResource(R.string.btn_dismiss_year_recap)
@@ -1142,14 +1213,16 @@ internal fun YearRecapFeedCard(
                     AnimatedYearRecapFactRow(
                         ageKey = age,
                         fact = fact,
-                        countryCode = countryCode
+                        countryCode = countryCode,
+                        skipAnimation = skipAnimation
                     )
                 }
             } else {
                 lines.forEach { line ->
                     AnimatedYearRecapTextRow(
                         ageKey = age,
-                        rawLine = line
+                        rawLine = line,
+                        skipAnimation = skipAnimation
                     )
                 }
             }
@@ -1161,21 +1234,23 @@ internal fun YearRecapFeedCard(
 private fun AnimatedYearRecapFactRow(
     ageKey: Int,
     fact: YearRecapBuilder.Fact,
-    countryCode: String
+    countryCode: String,
+    skipAnimation: Boolean = false
 ) {
     val tokens = MaishaKitTheme.tokens
     val reducedMotion = LocalReducedMotion.current
+    val instant = reducedMotion || skipAnimation
     val animValue = remember(ageKey, fact.type, fact.value) {
         androidx.compose.animation.core.Animatable(
-            if (reducedMotion || fact.value <= 0) fact.value.toFloat() else 0f
+            if (instant || fact.value <= 0) fact.value.toFloat() else 0f
         )
     }
-    androidx.compose.runtime.LaunchedEffect(ageKey, fact.type, fact.value, reducedMotion) {
-        if (!reducedMotion && fact.value > 0) {
+    androidx.compose.runtime.LaunchedEffect(ageKey, fact.type, fact.value, instant) {
+        if (!instant && fact.value > 0) {
             animValue.snapTo(0f)
             animValue.animateTo(
                 targetValue = fact.value.toFloat(),
-                animationSpec = tween(durationMillis = 620, easing = FastOutSlowInEasing)
+                animationSpec = tween(durationMillis = 420, easing = FastOutSlowInEasing)
             )
         } else {
             animValue.snapTo(fact.value.toFloat())
@@ -1229,25 +1304,27 @@ private fun AnimatedYearRecapFactRow(
 @Composable
 private fun AnimatedYearRecapTextRow(
     ageKey: Int,
-    rawLine: String
+    rawLine: String,
+    skipAnimation: Boolean = false
 ) {
     val tokens = MaishaKitTheme.tokens
     val reducedMotion = LocalReducedMotion.current
+    val instant = reducedMotion || skipAnimation
     val match = remember(rawLine) { FIRST_NUMBER_REGEX.find(rawLine) }
     val targetInt = remember(match) {
         match?.value?.replace(",", "")?.toIntOrNull() ?: 0
     }
     val animValue = remember(ageKey, rawLine) {
         androidx.compose.animation.core.Animatable(
-            if (reducedMotion || targetInt <= 0) targetInt.toFloat() else 0f
+            if (instant || targetInt <= 0) targetInt.toFloat() else 0f
         )
     }
-    androidx.compose.runtime.LaunchedEffect(ageKey, rawLine, reducedMotion) {
-        if (!reducedMotion && targetInt > 0) {
+    androidx.compose.runtime.LaunchedEffect(ageKey, rawLine, instant) {
+        if (!instant && targetInt > 0) {
             animValue.snapTo(0f)
             animValue.animateTo(
                 targetValue = targetInt.toFloat(),
-                animationSpec = tween(durationMillis = 600, easing = FastOutSlowInEasing)
+                animationSpec = tween(durationMillis = 420, easing = FastOutSlowInEasing)
             )
         } else {
             animValue.snapTo(targetInt.toFloat())

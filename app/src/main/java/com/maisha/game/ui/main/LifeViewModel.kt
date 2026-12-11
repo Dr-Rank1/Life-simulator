@@ -132,6 +132,8 @@ import com.maisha.game.data.model.SkillType
 import com.maisha.game.domain.TrialResult
 import com.maisha.game.domain.hasSpouse
 import com.maisha.game.feedback.FeedbackCue
+import com.maisha.game.feedback.FeedbackManager
+import com.maisha.game.feedback.GameFeedbackEvent
 import com.maisha.game.ui.avatar.EventOutcome
 import com.maisha.game.ui.avatar.ExpressionResolver
 import com.maisha.game.ui.celebration.CelebrationType
@@ -371,7 +373,7 @@ class LifeViewModel @Inject constructor(
         if (character.criminalRecord.awaitingTrial) return
         if (_uiState.value.isAgingUp || _uiState.value.currentEvent != null) return
 
-        enqueueFeedback(FeedbackCue(sound = SoundEffect.AGE_UP, haptic = HapticType.LIGHT_TAP))
+        enqueueFeedback(FeedbackManager.feedbackCueFor(GameFeedbackEvent.PRIMARY_AGE_UP))
 
         viewModelScope.launch {
             _uiState.update { it.copy(isAgingUp = true) }

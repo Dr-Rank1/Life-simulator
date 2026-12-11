@@ -23,6 +23,7 @@ import com.maisha.game.notifications.NotificationScheduler
 import com.maisha.game.performance.PerformanceTier
 import com.maisha.game.performance.PerformanceTierMonitor
 import com.maisha.game.performance.PerformanceTierSetting
+import com.maisha.game.ui.theme.isSystemReducedMotionEnabled
 import com.maisha.game.util.LocaleManager
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -60,7 +61,9 @@ data class SettingsUiState(
     val dataTransferStatus: String? = null,
     val pendingImportPreview: PendingImportPreview? = null,
     val performanceTierSetting: PerformanceTierSetting = PerformanceTierSetting.AUTO,
-    val resolvedPerformanceTier: PerformanceTier = PerformanceTier.HIGH
+    val resolvedPerformanceTier: PerformanceTier = PerformanceTier.HIGH,
+    val reduceMotion: Boolean = false,
+    val systemAnimatorScaleZero: Boolean = false
 )
 
 @HiltViewModel
@@ -76,6 +79,7 @@ class SettingsViewModel @Inject constructor(
 
     private val _uiState = MutableStateFlow(SettingsUiState())
     private val systemNotificationsEnabled = MutableStateFlow(true)
+    private val systemAnimatorZeroFlow = MutableStateFlow(isSystemReducedMotionEnabled(context))
 
     private data class SettingsPrefsSnapshot(
         val sound: Boolean,
@@ -83,7 +87,9 @@ class SettingsViewModel @Inject constructor(
         val notificationsPref: Boolean,
         val language: String,
         val systemEnabled: Boolean,
-        val flagFallback: Boolean
+        val flagFallback: Boolean,
+        val reduceMotion: Boolean,
+        val systemAnimatorZero: Boolean
     )
 
     val uiState: StateFlow<SettingsUiState> = combine(
@@ -96,15 +102,19 @@ class SettingsViewModel @Inject constructor(
             Quadruple(sound, haptics, notificationsPref, language)
         },
         settingsRepository.flagEmojiFallbackPreferred,
-        systemNotificationsEnabled
-    ) { quad, flagFallback, systemEnabled ->
+        systemNotificationsEnabled,
+        settingsRepository.reduceMotion,
+        systemAnimatorZeroFlow
+    ) { quad, flagFallback, systemEnabled, reduceMotion, systemAnimatorZero ->
         SettingsPrefsSnapshot(
             sound = quad.first,
             haptics = quad.second,
             notificationsPref = quad.third,
             language = quad.fourth,
             systemEnabled = systemEnabled,
-            flagFallback = flagFallback
+            flagFallback = flagFallback,
+            reduceMotion = reduceMotion,
+            systemAnimatorZero = systemAnimatorZero
         )
     }.combine(_uiState) { prefs, local ->
         local.copy(
@@ -112,7 +122,9 @@ class SettingsViewModel @Inject constructor(
             hapticsEnabled = prefs.haptics,
             notificationsEnabled = prefs.notificationsPref && prefs.systemEnabled,
             language = prefs.language,
-            preferIsoFlagFallback = prefs.flagFallback
+            preferIsoFlagFallback = prefs.flagFallback,
+            reduceMotion = prefs.reduceMotion,
+            systemAnimatorScaleZero = prefs.systemAnimatorZero
         )
     }.combine(characterRepository.getAllSlots()) { state, slots ->
         state.copy(slots = slots)
@@ -134,6 +146,11 @@ class SettingsViewModel @Inject constructor(
 
     fun refreshSystemNotificationState() {
         systemNotificationsEnabled.value = settingsRepository.areSystemNotificationsEnabled()
+        systemAnimatorZeroFlow.value = isSystemReducedMotionEnabled(context)
+    }
+
+    fun onReduceMotionChanged(enabled: Boolean) {
+        viewModelScope.launch { settingsRepository.setReduceMotion(enabled) }
     }
 
     fun onSoundChanged(enabled: Boolean) {

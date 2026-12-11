@@ -50,7 +50,9 @@ import androidx.compose.ui.unit.sp
 import com.maisha.game.R
 import com.maisha.game.ui.theme.LocalReducedMotion
 import com.maisha.game.ui.theme.MaishaKitTheme
+import com.maisha.game.ui.theme.MaishaMotion
 import com.maisha.game.ui.theme.Tone
+import com.maisha.game.util.formatMoney
 import kotlinx.collections.immutable.ImmutableList
 
 /**
@@ -128,12 +130,18 @@ fun StatOrb(
 
     val animatedValue by animateIntAsState(
         targetValue = clamped,
-        animationSpec = if (reducedMotion) snap() else tween(durationMillis = 360, easing = FastOutSlowInEasing),
+        animationSpec = MaishaMotion.tweenSpec(
+            durationMs = MaishaMotion.DURATION_STANDARD_MS,
+            reducedMotion = reducedMotion
+        ),
         label = "statOrbValue"
     )
     val animatedSweep by animateFloatAsState(
         targetValue = (clamped / 100f) * 360f,
-        animationSpec = if (reducedMotion) snap() else tween(durationMillis = 400, easing = FastOutSlowInEasing),
+        animationSpec = MaishaMotion.tweenSpec(
+            durationMs = MaishaMotion.DURATION_EMPHASIS_MS,
+            reducedMotion = reducedMotion
+        ),
         label = "statOrbSweep"
     )
 
@@ -501,4 +509,72 @@ fun StatBar(
             )
         }
     }
+}
+
+/**
+ * Animated integer roll rendering localized currency with tabular numerals (`tnum`)
+ * so rolling digits never shift horizontal layout width. Obeys [LocalReducedMotion].
+ */
+@Composable
+fun RollingMoneyText(
+    amount: Int,
+    countryCode: String,
+    modifier: Modifier = Modifier,
+    style: androidx.compose.ui.text.TextStyle = MaterialTheme.typography.bodyMedium,
+    color: androidx.compose.ui.graphics.Color = androidx.compose.ui.graphics.Color.Unspecified,
+    fontWeight: FontWeight? = null,
+    maxLines: Int = 1,
+    overflow: TextOverflow = TextOverflow.Ellipsis,
+    formatter: (Int, String) -> String = { value, code -> formatMoney(value, code) }
+) {
+    val reducedMotion = LocalReducedMotion.current
+    val animatedAmount by animateIntAsState(
+        targetValue = amount,
+        animationSpec = MaishaMotion.tweenSpec(
+            durationMs = MaishaMotion.DURATION_STANDARD_MS,
+            reducedMotion = reducedMotion
+        ),
+        label = "rollingMoneyAmount"
+    )
+    Text(
+        text = formatter(animatedAmount, countryCode),
+        style = style.copy(fontFeatureSettings = "tnum"),
+        color = color,
+        fontWeight = fontWeight,
+        maxLines = maxLines,
+        overflow = overflow,
+        modifier = modifier
+    )
+}
+
+/**
+ * Animated integer counter rendered with tabular numerals (`tnum`), obeying [LocalReducedMotion].
+ */
+@Composable
+fun RollingIntText(
+    value: Int,
+    modifier: Modifier = Modifier,
+    prefix: String = "",
+    suffix: String = "",
+    style: androidx.compose.ui.text.TextStyle = MaterialTheme.typography.bodyMedium,
+    color: androidx.compose.ui.graphics.Color = androidx.compose.ui.graphics.Color.Unspecified,
+    fontWeight: FontWeight? = null
+) {
+    val reducedMotion = LocalReducedMotion.current
+    val animated by animateIntAsState(
+        targetValue = value,
+        animationSpec = MaishaMotion.tweenSpec(
+            durationMs = MaishaMotion.DURATION_STANDARD_MS,
+            reducedMotion = reducedMotion
+        ),
+        label = "rollingIntValue"
+    )
+    Text(
+        text = "$prefix$animated$suffix",
+        style = style.copy(fontFeatureSettings = "tnum"),
+        color = color,
+        fontWeight = fontWeight,
+        maxLines = 1,
+        modifier = modifier
+    )
 }

@@ -51,7 +51,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
+import com.maisha.game.feedback.GameFeedbackEvent
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -251,6 +253,9 @@ private fun DockActionTab(
     val tokens = MaishaKitTheme.tokens
     val toneColors = tokens.resolve(tab.semanticTone())
     val showBadge = !disabled && badgeCount > 0
+    val feedbackManager = runCatching { LocalFeedbackManager.current }.getOrNull()
+    val context = LocalContext.current
+    val view = LocalView.current
 
     val pillBg = when {
         disabled -> tokens.surfaceSunken.copy(alpha = 0.65f)
@@ -298,7 +303,10 @@ private fun DockActionTab(
                 interactionSource = remember { MutableInteractionSource() },
                 indication = null,
                 enabled = !disabled,
-                onClick = onSelect
+                onClick = {
+                    feedbackManager?.trigger(GameFeedbackEvent.TAB_SWITCH, context, view)
+                    onSelect()
+                }
             )
             .padding(vertical = 6.dp, horizontal = 3.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -455,7 +463,7 @@ fun CenterAgeUpTrigger(
                 awaitEachGesture {
                     awaitFirstDown(requireUnconsumed = false)
                     pressed = true
-                    feedbackManager?.triggerHaptic(view, HapticType.SUCCESS)
+                    feedbackManager?.triggerHaptic(view, HapticType.LIGHT_TAP)
                     try {
                         val up = waitForUpOrCancellation()
                         if (up != null) {

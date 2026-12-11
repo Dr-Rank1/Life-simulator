@@ -4,8 +4,15 @@ package com.maisha.game.ui.main
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.core.animate
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -42,7 +49,10 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
+import kotlinx.coroutines.delay
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccountCircle
 import com.maisha.game.ui.theme.icons.filled.ChevronRight
@@ -90,6 +100,7 @@ import com.maisha.game.ui.kit.LedgeButtonVariant
 import com.maisha.game.ui.kit.SectionHeader
 import com.maisha.game.ui.theme.LocalReducedMotion
 import com.maisha.game.ui.theme.MaishaKitTheme
+import com.maisha.game.ui.theme.MaishaMotion
 import com.maisha.game.ui.theme.Tone
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.hazeEffect
@@ -792,6 +803,30 @@ fun LifeScreen(
 
     val kitTokens = MaishaKitTheme.tokens
     val reducedMotion = LocalReducedMotion.current
+    var previousAge by rememberSaveable { mutableIntStateOf(character.age) }
+    var ageUpSequenceActive by remember { mutableStateOf(false) }
+    var ageUpRecapVisible by remember { mutableStateOf(true) }
+    var ageUpSkipped by remember { mutableStateOf(false) }
+
+    LaunchedEffect(character.age, reducedMotion) {
+        val steppedUp = character.age == previousAge + 1
+        previousAge = character.age
+        if (!steppedUp || reducedMotion) {
+            ageUpSequenceActive = false
+            ageUpSkipped = false
+            ageUpRecapVisible = true
+        } else {
+            ageUpSkipped = false
+            ageUpSequenceActive = true
+            ageUpRecapVisible = false
+            delay(300L)
+            if (!ageUpSkipped) {
+                ageUpRecapVisible = true
+            }
+            delay(MaishaMotion.AGE_UP_MAX_DURATION_MS - 300L)
+            ageUpSequenceActive = false
+        }
+    }
     val screenBackground = if (incarcerated) {
         lerp(kitTokens.canvas, kitTokens.danger.container, 0.35f)
     } else {
@@ -860,6 +895,15 @@ fun LifeScreen(
             .fillMaxSize()
             .windowInsetsPadding(WindowInsets.safeDrawing)
             .background(screenBackground)
+            .pointerInput(ageUpSequenceActive) {
+                if (!ageUpSequenceActive) return@pointerInput
+                awaitEachGesture {
+                    awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+                    ageUpSkipped = true
+                    ageUpRecapVisible = true
+                    ageUpSequenceActive = false
+                }
+            }
     ) {
         val isWideLayout = maxWidth >= 600.dp
         val pendingDeltasImm = remember(uiState.pendingStatDeltas) { uiState.pendingStatDeltas.toImmutableList() }
@@ -932,9 +976,12 @@ fun LifeScreen(
                 AnimatedContent(
                     targetState = selectedTab,
                     transitionSpec = {
-                        NavAnimations.tabEnter togetherWith NavAnimations.tabExit
+                        NavAnimations.sharedAxisTabTransition(
+                            direction = targetState.ordinal - initialState.ordinal,
+                            reducedMotion = reducedMotion
+                        )
                     },
-                    label = "mainTabCrossfade"
+                    label = "mainTabSharedAxis"
                 ) { tab ->
                     when (tab) {
                     MainTab.LIFE -> LifeTabContent(
@@ -966,6 +1013,8 @@ fun LifeScreen(
                         showStatOrbsCoachMark = activeTourStep == GuidedTourStep.STAT_ORBS,
                         onDismissStatOrbsCoachMark = { onDismissTourStep(OnboardingTips.TOUR_STAT_ORBS) },
                         onSkipGuidedTour = onSkipGuidedTour,
+                        ageUpRecapVisible = ageUpRecapVisible,
+                        skipAgeUpAnimation = ageUpSkipped,
                         modifier = Modifier.fillMaxSize()
                     )
             MainTab.FAMILY -> FamilyScreen(
@@ -1219,6 +1268,7 @@ fun LifeScreen(
                                 onDeltaFinished = onStatDeltaFinished,
                                 onOpenDossier = onOpenDossierSheet,
                                 onExpandFinances = onOpenFinancialSheet,
+                                skipAgeUpAnimation = ageUpSkipped,
                                 modifier = Modifier
                                     .weight(0.42f)
                                     .widthIn(min = 240.dp, max = 320.dp)
@@ -1408,9 +1458,12 @@ private fun LifeTabContent(
     showStatOrbsCoachMark: Boolean = false,
     onDismissStatOrbsCoachMark: () -> Unit = {},
     onSkipGuidedTour: () -> Unit = {},
+    ageUpRecapVisible: Boolean = true,
+    skipAgeUpAnimation: Boolean = false,
     modifier: Modifier = Modifier
 ) {
     val tokens = MaishaKitTheme.tokens
+    val reducedMotion = LocalReducedMotion.current
     val journalEntries = remember(character.eventLog) {
         character.eventLog.filterNot { it.startsWith("::DEATH:") }
     }
@@ -1482,7 +1535,7 @@ private fun LifeTabContent(
         jumpAges,
         yearBlocks
     ) {
-        var idx = 0
+        var idx = 1 // account for pinned top feed_top_anchor
         if (showStatOrbsCoachMark) idx++
         if (recapImm.isNotEmpty() || recapFactsImm.isNotEmpty()) idx++
         if (uiState.weeklyChallengeProgress != null || questsImm.isNotEmpty() || activeGoal != null || totalBucketCount > 0) idx++
@@ -1497,9 +1550,13 @@ private fun LifeTabContent(
         map
     }
 
-    LaunchedEffect(character.age, recapImm.size, recapFactsImm.size) {
+    LaunchedEffect(character.age, recapImm.size, recapFactsImm.size, reducedMotion, skipAgeUpAnimation) {
         if (character.age > 0 || recapImm.isNotEmpty() || recapFactsImm.isNotEmpty() || character.eventLog.isNotEmpty()) {
-            listState.animateScrollToItem(0)
+            if (reducedMotion || skipAgeUpAnimation) {
+                listState.scrollToItem(0)
+            } else {
+                listState.animateScrollToItem(0)
+            }
         }
     }
 
@@ -1542,7 +1599,8 @@ private fun LifeTabContent(
                 onDeltaFinished = onStatDeltaFinished,
                 heroHeightDp = heroHeightDp,
                 collapseFraction = collapseFraction,
-                onOpenDossier = onViewCharacterStats
+                onOpenDossier = onViewCharacterStats,
+                skipAgeUpAnimation = skipAgeUpAnimation
             )
         }
 
@@ -1556,6 +1614,10 @@ private fun LifeTabContent(
                 modifier = Modifier.fillMaxSize(),
                 contentPadding = PaddingValues(top = 10.dp, bottom = 28.dp, start = 14.dp, end = 14.dp)
             ) {
+                item(key = "feed_top_anchor") {
+                    Spacer(modifier = Modifier.height(0.dp))
+                }
+
                 if (showStatOrbsCoachMark) {
                     item(key = "tour_stat_orbs_coach") {
                         GuidedTourCoachCard(
@@ -1569,14 +1631,36 @@ private fun LifeTabContent(
 
                 if (recapImm.isNotEmpty() || recapFactsImm.isNotEmpty()) {
                     item(key = "year_recap_top_card") {
-                        YearRecapFeedCard(
-                            age = character.age,
-                            countryCode = character.countryCode,
-                            facts = recapFactsImm,
-                            lines = recapImm,
-                            onDismiss = onYearRecapDismissed,
-                            modifier = Modifier.padding(bottom = 10.dp)
-                        )
+                        androidx.compose.animation.AnimatedVisibility(
+                            visible = ageUpRecapVisible,
+                            enter = if (reducedMotion || skipAgeUpAnimation) {
+                                EnterTransition.None
+                            } else {
+                                slideInVertically(
+                                    animationSpec = tween(
+                                        durationMillis = MaishaMotion.DURATION_EMPHASIS_MS,
+                                        easing = MaishaMotion.EasingEmphasized
+                                    ),
+                                    initialOffsetY = { -it / 3 }
+                                ) + fadeIn(
+                                    tween(
+                                        durationMillis = MaishaMotion.DURATION_STANDARD_MS,
+                                        easing = MaishaMotion.EasingStandard
+                                    )
+                                )
+                            },
+                            exit = ExitTransition.None
+                        ) {
+                            YearRecapFeedCard(
+                                age = character.age,
+                                countryCode = character.countryCode,
+                                facts = recapFactsImm,
+                                lines = recapImm,
+                                onDismiss = onYearRecapDismissed,
+                                skipAnimation = skipAgeUpAnimation,
+                                modifier = Modifier.padding(bottom = 10.dp)
+                            )
+                        }
                     }
                 }
 

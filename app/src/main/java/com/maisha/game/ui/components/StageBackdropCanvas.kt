@@ -24,6 +24,8 @@ import com.maisha.game.data.model.Character
 import com.maisha.game.performance.PerformanceTier
 import com.maisha.game.ui.theme.LocalIsDarkTheme
 import com.maisha.game.ui.theme.LocalPerformanceTier
+import com.maisha.game.ui.theme.MaishaMotion
+import com.maisha.game.ui.theme.rememberShouldRunIdleAnimation
 
 /**
  * Procedural life-stage and status backdrop types for the hero header.
@@ -346,8 +348,9 @@ fun EdgeGlowOverlay(
 
     val performanceTier = LocalPerformanceTier.current
     val baseColor = if (isCriticalWarning) Color(0xFFEF4444) else Color(0xFFF59E0B)
+    val shouldAnimateIdle = rememberShouldRunIdleAnimation(layerKey = "edge_glow_overlay")
 
-    val alphaPulse = if (performanceTier == PerformanceTier.LOW) {
+    val alphaPulse = if (performanceTier == PerformanceTier.LOW || !shouldAnimateIdle) {
         0.65f
     } else {
         val infiniteTransition = rememberInfiniteTransition(label = "edgeGlowPulse")
@@ -355,7 +358,7 @@ fun EdgeGlowOverlay(
             initialValue = 0.45f,
             targetValue = 0.85f,
             animationSpec = infiniteRepeatable(
-                animation = tween(durationMillis = 900, easing = FastOutSlowInEasing),
+                animation = tween(durationMillis = 900, easing = MaishaMotion.EasingStandard),
                 repeatMode = RepeatMode.Reverse
             ),
             label = "glowAlpha"

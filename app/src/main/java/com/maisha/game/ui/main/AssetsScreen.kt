@@ -62,6 +62,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.maisha.game.R
 import com.maisha.game.data.AssetCatalog
+import com.maisha.game.ui.kit.RollingMoneyText
 import com.maisha.game.data.CatalogAsset
 import com.maisha.game.data.CountryCatalog
 import com.maisha.game.data.EconomyScaler
@@ -2065,8 +2066,9 @@ private fun FinanceSummaryCard(
                         color = tokens.inkSecondary,
                         letterSpacing = 0.8.sp
                     )
-                    Text(
-                        text = formatMoney(netWorth, character.countryCode),
+                    RollingMoneyText(
+                        amount = netWorth,
+                        countryCode = character.countryCode,
                         style = MaterialTheme.typography.headlineMedium,
                         fontWeight = FontWeight.ExtraBold,
                         color = tokens.inkPrimary
@@ -2090,8 +2092,9 @@ private fun FinanceSummaryCard(
                         style = MaterialTheme.typography.labelSmall,
                         color = tokens.inkTertiary
                     )
-                    Text(
-                        text = formatMoney(character.stats.money, character.countryCode),
+                    RollingMoneyText(
+                        amount = character.stats.money,
+                        countryCode = character.countryCode,
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
                         color = tokens.inkPrimary

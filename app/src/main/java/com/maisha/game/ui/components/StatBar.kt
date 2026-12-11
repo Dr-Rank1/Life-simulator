@@ -54,6 +54,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import com.maisha.game.ui.theme.MaishaMotion
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.launch
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -565,7 +568,9 @@ private fun DockedStatBarItem(
 fun FloatingStatDeltaPill(
     event: StatDeltaEvent,
     onFinished: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    staggerDelayMs: Int = 0,
+    skipAnimation: Boolean = false
 ) {
     val tokens = MaishaKitTheme.tokens
     val reducedMotion = LocalReducedMotion.current
@@ -573,17 +578,34 @@ fun FloatingStatDeltaPill(
     val alpha = remember(event.id) { Animatable(0f) }
     val scale = remember(event.id) { Animatable(0.86f) }
 
-    LaunchedEffect(event.id, reducedMotion) {
-        alpha.snapTo(1f)
-        offsetY.snapTo(0f)
-        scale.snapTo(if (reducedMotion) 1f else 0.86f)
-
+    LaunchedEffect(event.id, reducedMotion, skipAnimation) {
+        if (skipAnimation) {
+            alpha.snapTo(0f)
+            onFinished()
+            return@LaunchedEffect
+        }
         if (reducedMotion) {
-            delay(850)
+            alpha.snapTo(1f)
+            offsetY.snapTo(-14f)
+            scale.snapTo(1f)
+            delay(280)
+            alpha.snapTo(0f)
         } else {
-            scale.animateTo(1f, animationSpec = tween(140, easing = EaseOutBack))
-            offsetY.animateTo(-28f, animationSpec = tween(720, easing = EaseOutCubic))
-            alpha.animateTo(0f, animationSpec = tween(200))
+            if (staggerDelayMs > 0) {
+                delay(staggerDelayMs.toLong())
+            }
+            alpha.snapTo(1f)
+            offsetY.snapTo(0f)
+            scale.snapTo(0.86f)
+            coroutineScope {
+                launch {
+                    scale.animateTo(1f, animationSpec = tween(110, easing = EaseOutBack))
+                }
+                launch {
+                    offsetY.animateTo(-26f, animationSpec = tween(360, easing = EaseOutCubic))
+                }
+            }
+            alpha.animateTo(0f, animationSpec = tween(MaishaMotion.DURATION_MICRO_MS))
         }
         onFinished()
     }

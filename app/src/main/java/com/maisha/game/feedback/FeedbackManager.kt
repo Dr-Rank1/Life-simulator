@@ -74,6 +74,22 @@ class FeedbackManager private constructor(
     internal var lastSoundPlayExecuted: Boolean = false
         private set
 
+    @VisibleForTesting
+    internal var lastFeedbackEvent: GameFeedbackEvent? = null
+        private set
+
+    @VisibleForTesting
+    internal var lastPredefinedEffectId: Int? = null
+        private set
+
+    @VisibleForTesting
+    internal var lastHapticTypeTriggered: HapticType? = null
+        private set
+
+    @VisibleForTesting
+    internal var lastTriggerHadSound: Boolean = false
+        private set
+
     init {
         scope.launch {
             soundEnabledFlow.collect { soundEnabled = it }
@@ -88,11 +104,24 @@ class FeedbackManager private constructor(
         }
     }
 
+    /**
+     * Triggers coordinated audio + haptic feedback for a semantic [GameFeedbackEvent] as
+     * defined in `docs/FEEDBACK_MAP.md`. Primary actions play audio; secondary UI taps keep audio silent.
+     */
+    fun trigger(event: GameFeedbackEvent, context: Context, view: View? = null) {
+        val cue = feedbackCueFor(event)
+        lastFeedbackEvent = event
+        lastTriggerHadSound = cue.sound != null
+        playCue(context = context, cue = cue, view = view)
+    }
+
     /** Consumes a [FeedbackCue] queued by ViewModels; played from Compose via [FeedbackEffect]. */
     fun playCue(context: Context, cue: FeedbackCue, view: View? = null) {
         cue.sound?.let { playSound(context, it) }
         if (view != null) {
             cue.haptic?.let { triggerHaptic(view, it) }
+        } else {
+            cue.haptic?.let { triggerSystemHaptic(context, it) }
         }
     }
 
@@ -113,38 +142,81 @@ class FeedbackManager private constructor(
 
     fun triggerHaptic(view: View, type: HapticType) {
         if (!hapticsEnabled) return
+        lastHapticTypeTriggered = type
         try {
+            if (triggerPredefinedIfAvailable(view.context, type)) {
+                return
+            }
             when (type) {
                 HapticType.LIGHT_TAP -> {
                     if (!view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)) {
-                        vibrateOneShot(view, durationMs = 12, amplitude = 40)
+                        vibrateOneShot(view.context, durationMs = 12, amplitude = 40)
+                    }
+                }
+                HapticType.CONFIRM -> {
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                        if (!view.performHapticFeedback(HapticFeedbackConstants.CONFIRM)) {
+                            vibrateOneShot(view.context, durationMs = 18, amplitude = 90)
+                        }
+                    } else {
+                        vibrateOneShot(view.context, durationMs = 18, amplitude = 90)
                     }
                 }
                 HapticType.SUCCESS -> {
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
                         if (!view.performHapticFeedback(HapticFeedbackConstants.CONFIRM)) {
-                            vibratePattern(view, timings = longArrayOf(0, 18, 40, 22), amplitudes = intArrayOf(0, 70, 0, 110))
+                            vibratePattern(view.context, timings = longArrayOf(0, 18, 40, 22), amplitudes = intArrayOf(0, 70, 0, 110))
                         }
                     } else {
-                        vibratePattern(view, timings = longArrayOf(0, 18, 40, 22), amplitudes = intArrayOf(0, 70, 0, 110))
+                        vibratePattern(view.context, timings = longArrayOf(0, 18, 40, 22), amplitudes = intArrayOf(0, 70, 0, 110))
                     }
                 }
                 HapticType.WARNING -> {
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
                         if (!view.performHapticFeedback(HapticFeedbackConstants.REJECT)) {
-                            vibratePattern(view, timings = longArrayOf(0, 30, 35, 45), amplitudes = intArrayOf(0, 100, 0, 140))
+                            vibratePattern(view.context, timings = longArrayOf(0, 30, 35, 45), amplitudes = intArrayOf(0, 100, 0, 140))
                         }
                     } else {
-                        vibratePattern(view, timings = longArrayOf(0, 30, 35, 45), amplitudes = intArrayOf(0, 100, 0, 140))
+                        vibratePattern(view.context, timings = longArrayOf(0, 30, 35, 45), amplitudes = intArrayOf(0, 100, 0, 140))
                     }
                 }
                 HapticType.ERROR -> {
-                    vibratePattern(view, timings = longArrayOf(0, 45, 30, 55), amplitudes = intArrayOf(0, 160, 0, 220))
+                    vibratePattern(view.context, timings = longArrayOf(0, 45, 30, 55), amplitudes = intArrayOf(0, 160, 0, 220))
                 }
             }
         } catch (error: Exception) {
             Log.w(TAG, "triggerHaptic failed for ${type.name}", error)
         }
+    }
+
+    private fun triggerSystemHaptic(context: Context, type: HapticType) {
+        if (!hapticsEnabled) return
+        lastHapticTypeTriggered = type
+        try {
+            if (triggerPredefinedIfAvailable(context, type)) return
+            when (type) {
+                HapticType.LIGHT_TAP -> vibrateOneShot(context, durationMs = 12, amplitude = 40)
+                HapticType.CONFIRM -> vibrateOneShot(context, durationMs = 18, amplitude = 90)
+                HapticType.SUCCESS -> vibratePattern(context, timings = longArrayOf(0, 18, 40, 22), amplitudes = intArrayOf(0, 70, 0, 110))
+                HapticType.WARNING -> vibratePattern(context, timings = longArrayOf(0, 30, 35, 45), amplitudes = intArrayOf(0, 100, 0, 140))
+                HapticType.ERROR -> vibratePattern(context, timings = longArrayOf(0, 45, 30, 55), amplitudes = intArrayOf(0, 160, 0, 220))
+            }
+        } catch (error: Exception) {
+            Log.w(TAG, "triggerSystemHaptic failed for ${type.name}", error)
+        }
+    }
+
+    /**
+     * Uses Android 10 (API 29+) predefined hardware [VibrationEffect] waveforms for crisp
+     * tactile differentiation; returns `false` on older APIs or when error alerts need custom waveforms.
+     */
+    private fun triggerPredefinedIfAvailable(context: Context, type: HapticType): Boolean {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return false
+        val predefinedId = predefinedEffectIdFor(type) ?: return false
+        lastPredefinedEffectId = predefinedId
+        val vibrator = resolveVibrator(context) ?: return true
+        vibrator.vibrate(VibrationEffect.createPredefined(predefinedId))
+        return true
     }
 
     /** Releases native audio resources when the process is torn down. */
@@ -200,8 +272,8 @@ class FeedbackManager private constructor(
         }
     }
 
-    private fun vibrateOneShot(view: View, durationMs: Long, amplitude: Int) {
-        val vibrator = resolveVibrator(view.context) ?: return
+    private fun vibrateOneShot(context: Context, durationMs: Long, amplitude: Int) {
+        val vibrator = resolveVibrator(context) ?: return
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             vibrator.vibrate(
                 VibrationEffect.createOneShot(
@@ -215,8 +287,8 @@ class FeedbackManager private constructor(
         }
     }
 
-    private fun vibratePattern(view: View, timings: LongArray, amplitudes: IntArray) {
-        val vibrator = resolveVibrator(view.context) ?: return
+    private fun vibratePattern(context: Context, timings: LongArray, amplitudes: IntArray) {
+        val vibrator = resolveVibrator(context) ?: return
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val clampedAmplitudes = amplitudes.map { it.coerceIn(0, 255) }.toIntArray()
             vibrator.vibrate(
@@ -247,10 +319,66 @@ class FeedbackManager private constructor(
     internal fun resetPlayTrackingForTest() {
         lastSoundPlayAttempted = false
         lastSoundPlayExecuted = false
+        lastFeedbackEvent = null
+        lastPredefinedEffectId = null
+        lastHapticTypeTriggered = null
+        lastTriggerHadSound = false
     }
 
     companion object {
         private const val TAG = "FeedbackManager"
+
+        /**
+         * Canonical event -> audio/haptic mapping implementing `docs/FEEDBACK_MAP.md`.
+         * Secondary taps keep `sound = null` to avoid audio fatigue.
+         */
+        fun feedbackCueFor(event: GameFeedbackEvent): FeedbackCue = when (event) {
+            GameFeedbackEvent.PRIMARY_AGE_UP ->
+                FeedbackCue(sound = SoundEffect.AGE_UP, haptic = HapticType.SUCCESS)
+            GameFeedbackEvent.PRIMARY_ACTION_COMMIT ->
+                FeedbackCue(sound = SoundEffect.EVENT_POSITIVE, haptic = HapticType.CONFIRM)
+            GameFeedbackEvent.SECONDARY_TAP ->
+                FeedbackCue(sound = null, haptic = HapticType.LIGHT_TAP)
+            GameFeedbackEvent.TAB_SWITCH ->
+                FeedbackCue(sound = null, haptic = HapticType.LIGHT_TAP)
+            GameFeedbackEvent.SHEET_OPEN ->
+                FeedbackCue(sound = null, haptic = HapticType.LIGHT_TAP)
+            GameFeedbackEvent.CHOICE_SELECT ->
+                FeedbackCue(sound = SoundEffect.BUTTON_TAP, haptic = HapticType.CONFIRM)
+            GameFeedbackEvent.EVENT_POSITIVE_OUTCOME ->
+                FeedbackCue(sound = SoundEffect.EVENT_POSITIVE, haptic = HapticType.SUCCESS)
+            GameFeedbackEvent.EVENT_NEGATIVE_OUTCOME ->
+                FeedbackCue(sound = SoundEffect.EVENT_NEGATIVE, haptic = HapticType.WARNING)
+            GameFeedbackEvent.MONEY_GAIN ->
+                FeedbackCue(sound = SoundEffect.MONEY_GAIN, haptic = HapticType.SUCCESS)
+            GameFeedbackEvent.PURCHASE ->
+                FeedbackCue(sound = SoundEffect.PURCHASE, haptic = HapticType.CONFIRM)
+            GameFeedbackEvent.STAT_MILESTONE ->
+                FeedbackCue(sound = null, haptic = HapticType.CONFIRM)
+            GameFeedbackEvent.CAREER_PROMOTION ->
+                FeedbackCue(sound = SoundEffect.EVENT_POSITIVE, haptic = HapticType.CONFIRM)
+            GameFeedbackEvent.LIFE_MILESTONE ->
+                FeedbackCue(sound = SoundEffect.ACHIEVEMENT_UNLOCK, haptic = HapticType.SUCCESS)
+            GameFeedbackEvent.ACHIEVEMENT_UNLOCK ->
+                FeedbackCue(sound = SoundEffect.ACHIEVEMENT_UNLOCK, haptic = HapticType.SUCCESS)
+            GameFeedbackEvent.ARREST_OR_CRISIS ->
+                FeedbackCue(sound = SoundEffect.EVENT_NEGATIVE, haptic = HapticType.ERROR)
+            GameFeedbackEvent.CHARACTER_DEATH ->
+                FeedbackCue(sound = SoundEffect.DEATH, haptic = HapticType.WARNING)
+        }
+
+        internal fun predefinedEffectIdFor(type: HapticType): Int? =
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                when (type) {
+                    HapticType.LIGHT_TAP -> VibrationEffect.EFFECT_TICK
+                    HapticType.CONFIRM -> VibrationEffect.EFFECT_CLICK
+                    HapticType.SUCCESS -> VibrationEffect.EFFECT_DOUBLE_CLICK
+                    HapticType.WARNING -> VibrationEffect.EFFECT_HEAVY_CLICK
+                    HapticType.ERROR -> null
+                }
+            } else {
+                null
+            }
 
         private fun initialEnabled(flow: Flow<Boolean>, default: Boolean): Boolean =
             (flow as? StateFlow<Boolean>)?.value ?: default
@@ -264,10 +392,7 @@ class FeedbackManager private constructor(
             context,
             soundEnabledFlow,
             hapticsEnabledFlow,
-            // Skip SoundPool under Robolectric — async load callbacks leak uncaught
-            // exceptions into subsequent coroutine tests.
             preloadSounds = false,
-            // Unconfined so StateFlow toggles apply before assertions in runTest.
             collectorDispatcher = Dispatchers.Unconfined
         )
     }

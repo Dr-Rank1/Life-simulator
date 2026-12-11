@@ -33,6 +33,10 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalView
+import com.maisha.game.feedback.GameFeedbackEvent
+import com.maisha.game.ui.feedback.LocalFeedbackManager
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -118,7 +122,15 @@ fun LeftNavRail(
                 label
             }
 
-            val onTabClick = remember(item.tab, onTabSelected) { { onTabSelected(item.tab) } }
+            val feedbackManager = runCatching { LocalFeedbackManager.current }.getOrNull()
+            val context = LocalContext.current
+            val view = LocalView.current
+            val onTabClick = remember(item.tab, onTabSelected, feedbackManager, context, view) {
+                {
+                    feedbackManager?.trigger(GameFeedbackEvent.TAB_SWITCH, context, view)
+                    onTabSelected(item.tab)
+                }
+            }
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
