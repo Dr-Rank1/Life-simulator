@@ -6,152 +6,146 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import com.maisha.game.ui.theme.icons.automirrored.rounded.TrendingUp
-import com.maisha.game.ui.theme.icons.rounded.AccountBalance
-import com.maisha.game.ui.theme.icons.rounded.Badge
-import com.maisha.game.ui.theme.icons.rounded.Code
-import com.maisha.game.ui.theme.icons.rounded.CorporateFare
-import com.maisha.game.ui.theme.icons.rounded.Gavel
-import com.maisha.game.ui.theme.icons.rounded.LocalHospital
-import com.maisha.game.ui.theme.icons.rounded.MilitaryTech
-import androidx.compose.material.icons.rounded.Star
-import androidx.compose.material.icons.rounded.Warning
-import com.maisha.game.ui.theme.icons.rounded.Work
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
+import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material3.Icon
+import com.maisha.game.ui.theme.icons.rounded.RadioButtonUnchecked
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.maisha.game.R
 import com.maisha.game.data.model.Character
 import com.maisha.game.data.model.Job
+import com.maisha.game.data.model.JobLadder
 import com.maisha.game.data.model.WorkEffort
-import com.maisha.game.ui.theme.CardAzureBg
-import com.maisha.game.ui.theme.CardAzureBorder
-import com.maisha.game.ui.theme.CardMintBg
-import com.maisha.game.ui.theme.CardMintBorder
-import com.maisha.game.ui.theme.BorderCardSlate
-import com.maisha.game.ui.theme.CoralNegative
-import com.maisha.game.ui.theme.CreamBg
-import com.maisha.game.ui.theme.GoldAccent
-import com.maisha.game.ui.theme.InkPrimary
-import com.maisha.game.ui.theme.InkSecondary
-import com.maisha.game.ui.theme.InkTertiary
-import com.maisha.game.ui.theme.PaperWhite
-import com.maisha.game.ui.theme.SuccessGreen
-import com.maisha.game.ui.theme.TealPrimary
+import com.maisha.game.domain.CareerEngine
+import com.maisha.game.domain.HealthEngine
+import com.maisha.game.domain.PromotionOddsProjection
+import com.maisha.game.domain.RelocationEngine
+import com.maisha.game.ui.kit.LedgeCard
+import com.maisha.game.ui.kit.LedgeCardVariant
+import com.maisha.game.ui.kit.StatBar
+import com.maisha.game.ui.kit.StatusPill
+import com.maisha.game.ui.theme.AppIcons
+import com.maisha.game.ui.theme.MaishaKitTheme
+import com.maisha.game.ui.theme.TabularFigures
+import com.maisha.game.ui.theme.Tone
 import com.maisha.game.util.formatMoney
 
+/**
+ * Corporate / Active Career Hero Card displaying:
+ * - Role medallion, job title, company name & tenure badge
+ * - Current salary in tabular Fredoka numerals + effort trajectory chip
+ * - [CareerSixRankRoad] across Entry -> Mid -> Senior -> Lead -> Director -> Executive
+ * - [SalarySparkline] trajectory across progression rungs
+ * - Next-rank requirements checklist chips & live Promotion Odds meter
+ * - Performance & Workplace Stress linear [StatBar]s with semantic thresholds
+ */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun CareerHeroCard(
     character: Character,
     job: Job,
     promoReady: Boolean,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    projection: PromotionOddsProjection? = null
 ) {
+    val tokens = MaishaKitTheme.tokens
+    val resolvedProjection = projection ?: remember(
+        character.career,
+        character.education.stage,
+        character.stats.smarts
+    ) {
+        CareerEngine(HealthEngine(), RelocationEngine()).projectPromotionOdds(character)
+    }
+
     val companyName = character.career.companyName ?: stringResource(R.string.career_company_unknown)
     val performance = character.career.performance.toInt().coerceIn(0, 100)
     val stress = character.career.stress.toInt().coerceIn(0, 100)
+    val maxLevel = JobLadder.maxLevel(job.id).coerceAtLeast(1)
 
-    // Role vector badge configuration
-    val (roleIcon, roleColor) = resolveRoleBadge(job)
+    val (roleIcon, roleTone) = resolveRoleBadge(job)
+    val heroTone = if (promoReady) Tone.WARM else roleTone
+    val heroColors = tokens.resolve(heroTone)
 
-    // Corporate Tier (1 = Entry, 2 = Mid, 3 = Senior, 4 = Lead, 5 = Director, 6+ = Executive)
-    val tierIndex = job.level.coerceIn(1, 6) - 1
-
-    // Raise projection label
-    val raiseProjectionLabel = when {
-        promoReady -> stringResource(R.string.career_projected_raise_promo)
-        character.career.plannedWorkEffort == WorkEffort.GRIND -> stringResource(R.string.career_projected_raise_grind)
-        character.career.plannedWorkEffort == WorkEffort.COAST -> stringResource(R.string.career_projected_raise_coast)
-        else -> stringResource(R.string.career_projected_raise_normal)
+    val effortPill = when {
+        promoReady -> stringResource(R.string.career_projected_raise_promo) to Tone.WARM
+        character.career.plannedWorkEffort == WorkEffort.GRIND ->
+            stringResource(R.string.career_projected_raise_grind) to Tone.WARNING
+        character.career.plannedWorkEffort == WorkEffort.COAST ->
+            stringResource(R.string.career_projected_raise_coast) to Tone.MUTED
+        else -> stringResource(R.string.career_projected_raise_normal) to Tone.BRAND
     }
 
-    // Performance state
-    val (perfStateRes, perfColor) = when {
-        performance >= 85 -> R.string.performance_state_stellar to SuccessGreen
-        performance >= 65 -> R.string.performance_state_strong to TealPrimary
-        performance >= 35 -> R.string.performance_state_satisfactory to GoldAccent
-        else -> R.string.performance_state_at_risk to CoralNegative
+    val perfLabel = when {
+        performance >= 85 -> stringResource(R.string.performance_state_stellar)
+        performance >= 65 -> stringResource(R.string.performance_state_strong)
+        performance >= 40 -> stringResource(R.string.performance_state_satisfactory)
+        else -> stringResource(R.string.performance_state_at_risk)
+    }
+    val stressLabel = when {
+        stress >= 80 -> stringResource(R.string.burnout_warning_critical)
+        stress >= 55 -> stringResource(R.string.burnout_warning_elevated)
+        else -> stringResource(R.string.burnout_warning_calm)
     }
 
-    // Burnout & Stress state
-    val isBurnoutCritical = stress >= 75
-    val (burnoutRes, burnoutColor) = when {
-        isBurnoutCritical -> R.string.burnout_warning_critical to CoralNegative
-        stress >= 50 -> R.string.burnout_warning_elevated to GoldAccent
-        else -> R.string.burnout_warning_calm to TealPrimary
+    val activeTierIndex = if (maxLevel <= 1) {
+        0
+    } else if (job.level >= maxLevel && maxLevel >= 5) {
+        5
+    } else {
+        (((job.level - 1) * 5) / (maxLevel - 1)).coerceIn(0, 5)
     }
 
-    Card(
+    LedgeCard(
         modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(20.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = if (promoReady) CardMintBg else CardAzureBg
-        ),
-        border = BorderStroke(
-            1.dp,
-            if (promoReady) CardMintBorder else CardAzureBorder
-        ),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+        variant = LedgeCardVariant.RAISED,
+        tone = heroTone,
+        hasLedge = true,
+        cornerRadius = 20.dp,
+        contentPadding = PaddingValues(16.dp)
     ) {
-        Box(modifier = Modifier.fillMaxWidth()) {
-            FadingCardArtwork(
-                drawableName = "img_nav_career",
-                maxAlpha = 0.20f,
-                scale = 1.12f,
-                leftFadeEndFraction = 0.44f,
-                modifier = Modifier
-                    .align(Alignment.TopEnd)
-                    .size(width = 132.dp, height = 104.dp)
-            )
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(16.dp)
-            ) {
-            // Header: Role Badge + Title + Company
+        Column(
+            modifier = Modifier.fillMaxWidth(),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            // Header row: role badge + job title/company + tenure
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(14.dp)
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 Box(
                     modifier = Modifier
-                        .size(54.dp)
-                        .clip(CircleShape)
-                        .background(roleColor.copy(alpha = 0.12f))
-                        .border(1.5.dp, roleColor.copy(alpha = 0.35f), CircleShape),
+                        .size(46.dp)
+                        .clip(RoundedCornerShape(14.dp))
+                        .background(heroColors.container)
+                        .border(BorderStroke(1.dp, heroColors.border), RoundedCornerShape(14.dp)),
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
                         imageVector = roleIcon,
                         contentDescription = null,
-                        tint = roleColor,
-                        modifier = Modifier.size(30.dp)
+                        tint = heroColors.accent,
+                        modifier = Modifier.size(24.dp)
                     )
                 }
 
@@ -160,285 +154,184 @@ fun CareerHeroCard(
                         text = job.title,
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
-                        color = InkPrimary,
+                        color = tokens.inkPrimary,
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis
                     )
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(6.dp)
-                    ) {
-                        Surface(
-                            shape = RoundedCornerShape(6.dp),
-                            color = TealPrimary.copy(alpha = 0.10f)
-                        ) {
-                            Text(
-                                text = companyName,
-                                style = MaterialTheme.typography.labelSmall,
-                                fontWeight = FontWeight.SemiBold,
-                                color = TealPrimary,
-                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
-                            )
-                        }
-
-                        Text(
-                            text = stringResource(R.string.format_tenure_years, character.career.yearsAtCurrentJob),
-                            style = MaterialTheme.typography.labelSmall,
-                            color = InkTertiary
-                        )
-                    }
+                    Text(
+                        text = companyName,
+                        style = MaterialTheme.typography.bodySmall,
+                        fontWeight = FontWeight.Medium,
+                        color = tokens.inkSecondary,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
                 }
+
+                StatusPill(
+                    label = stringResource(
+                        R.string.format_tenure_years,
+                        character.career.yearsAtCurrentJob.coerceAtLeast(1)
+                    ),
+                    tone = Tone.NEUTRAL
+                )
             }
 
-            Spacer(modifier = Modifier.height(14.dp))
-
-            // Corporate Tier Stepper
-            CorporateTierStepper(activeTier = tierIndex)
-
-            Spacer(modifier = Modifier.height(12.dp))
-
-            // Salary & Annual Raise Projection Pill
-            Surface(
+            // Annual Salary + Effort Trajectory Pill
+            FlowRow(
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(12.dp),
-                color = PaperWhite,
-                border = BorderStroke(1.dp, BorderCardSlate)
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalArrangement = Arrangement.spacedBy(6.dp)
             ) {
-                Row(
+                Text(
+                    text = stringResource(
+                        R.string.dating_salary_fmt,
+                        formatMoney(job.baseSalary, character.countryCode)
+                    ),
+                    style = TabularFigures.copy(
+                        fontSize = 21.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = tokens.positive.accent
+                    ),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.align(Alignment.CenterVertically)
+                )
+                StatusPill(
+                    label = effortPill.first,
+                    tone = effortPill.second,
+                    modifier = Modifier.align(Alignment.CenterVertically)
+                )
+            }
+
+            // 6-Rank Corporate Road
+            CareerSixRankRoad(
+                activeTierIndex = activeTierIndex,
+                currentLevel = job.level,
+                maxLevel = maxLevel
+            )
+
+            // Salary Sparkline across career levels / years
+            SalarySparkline(
+                job = job,
+                career = character.career,
+                countryCode = character.countryCode
+            )
+
+            // Next-Rank Requirements Checklist Chips + Promotion Odds Meter
+            if (!resolvedProjection.isAtTopRank) {
+                Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 12.dp, vertical = 10.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
+                        .clip(RoundedCornerShape(12.dp))
+                        .background(tokens.surfaceSunken.copy(alpha = 0.65f))
+                        .padding(10.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    Column {
-                        Text(
-                            text = "${formatMoney(job.baseSalary, character.countryCode)} / yr",
-                            style = MaterialTheme.typography.titleSmall,
-                            fontWeight = FontWeight.Bold,
-                            color = InkPrimary
-                        )
-                    }
+                    Text(
+                        text = stringResource(R.string.career_next_rank_header),
+                        style = MaterialTheme.typography.labelSmall,
+                        fontWeight = FontWeight.Bold,
+                        color = tokens.inkSecondary
+                    )
 
-                    Surface(
-                        shape = RoundedCornerShape(8.dp),
-                        color = if (promoReady) SuccessGreen.copy(alpha = 0.14f) else GoldAccent.copy(alpha = 0.14f)
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
-                        Row(
-                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(4.dp)
-                        ) {
-                            Icon(
-                                imageVector = Icons.AutoMirrored.Rounded.TrendingUp,
-                                contentDescription = null,
-                                tint = if (promoReady) SuccessGreen else GoldAccent,
-                                modifier = Modifier.size(14.dp)
-                            )
-                            Text(
-                                text = raiseProjectionLabel,
-                                style = MaterialTheme.typography.labelSmall,
-                                fontWeight = FontWeight.Bold,
-                                color = if (promoReady) SuccessGreen else GoldAccent
-                            )
-                        }
-                    }
-                }
-            }
-
-            Spacer(modifier = Modifier.height(12.dp))
-
-            // Performance Meter with Color States
-            Column(modifier = Modifier.fillMaxWidth()) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(
-                        text = stringResource(R.string.stat_performance),
-                        style = MaterialTheme.typography.labelSmall,
-                        fontWeight = FontWeight.Bold,
-                        color = InkSecondary
-                    )
-                    Text(
-                        text = "${stringResource(perfStateRes)} ($performance%)",
-                        style = MaterialTheme.typography.labelSmall,
-                        fontWeight = FontWeight.Bold,
-                        color = perfColor
-                    )
-                }
-
-                Spacer(modifier = Modifier.height(4.dp))
-
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(8.dp)
-                        .clip(RoundedCornerShape(4.dp))
-                        .background(CreamBg)
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth(fraction = (performance / 100f).coerceIn(0f, 1f))
-                            .height(8.dp)
-                            .clip(RoundedCornerShape(4.dp))
-                            .background(perfColor)
-                    )
-                }
-            }
-
-            Spacer(modifier = Modifier.height(10.dp))
-
-            // Burnout / Stress Warning Bar
-            Column(modifier = Modifier.fillMaxWidth()) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(4.dp)
-                    ) {
-                        if (isBurnoutCritical) {
-                            Icon(
-                                imageVector = Icons.Rounded.Warning,
-                                contentDescription = null,
-                                tint = CoralNegative,
-                                modifier = Modifier.size(13.dp)
-                            )
-                        }
-                        Text(
-                            text = stringResource(R.string.stat_workplace_stress),
-                            style = MaterialTheme.typography.labelSmall,
-                            fontWeight = FontWeight.Bold,
-                            color = if (isBurnoutCritical) CoralNegative else InkSecondary
-                        )
-                    }
-
-                    Text(
-                        text = "${stringResource(burnoutRes)} ($stress%)",
-                        style = MaterialTheme.typography.labelSmall,
-                        fontWeight = FontWeight.Bold,
-                        color = burnoutColor
-                    )
-                }
-
-                Spacer(modifier = Modifier.height(4.dp))
-
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(8.dp)
-                        .clip(RoundedCornerShape(4.dp))
-                        .background(CreamBg)
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth(fraction = (stress / 100f).coerceIn(0f, 1f))
-                            .height(8.dp)
-                            .clip(RoundedCornerShape(4.dp))
-                            .background(burnoutColor)
-                    )
-                }
-            }
-        }
-        }
-    }
-}
-
-@Composable
-private fun CorporateTierStepper(activeTier: Int) {
-    val tiers = listOf(
-        R.string.tier_entry,
-        R.string.tier_mid,
-        R.string.tier_senior,
-        R.string.tier_lead,
-        R.string.tier_director,
-        R.string.tier_executive
-    )
-
-    Column(modifier = Modifier.fillMaxWidth()) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            tiers.forEachIndexed { index, _ ->
-                val isPast = index < activeTier
-                val isCurrent = index == activeTier
-
-                Box(
-                    modifier = Modifier
-                        .size(if (isCurrent) 14.dp else 10.dp)
-                        .clip(CircleShape)
-                        .background(
-                            when {
-                                isCurrent -> GoldAccent
-                                isPast -> TealPrimary
-                                else -> CreamBg
+                        val perfReqTone = if (resolvedProjection.performanceMet) Tone.POSITIVE else Tone.NEUTRAL
+                        StatusPill(
+                            label = stringResource(
+                                R.string.career_req_perf_fmt,
+                                resolvedProjection.currentPerformance,
+                                resolvedProjection.effectivePerformanceThreshold
+                            ),
+                            tone = perfReqTone,
+                            leadingIcon = if (resolvedProjection.performanceMet) {
+                                Icons.Rounded.CheckCircle
+                            } else {
+                                Icons.Rounded.RadioButtonUnchecked
                             }
                         )
-                        .border(
-                            1.dp,
-                            if (isCurrent) GoldAccent else if (isPast) TealPrimary else BorderCardSlate,
-                            CircleShape
+                        StatusPill(
+                            label = stringResource(R.string.career_req_boss),
+                            tone = if (resolvedProjection.bossStandingMet) Tone.POSITIVE else Tone.DANGER,
+                            leadingIcon = if (resolvedProjection.bossStandingMet) {
+                                Icons.Rounded.CheckCircle
+                            } else {
+                                Icons.Rounded.RadioButtonUnchecked
+                            }
                         )
-                )
+                        StatusPill(
+                            label = stringResource(R.string.career_req_tenure),
+                            tone = if (resolvedProjection.tenureMet) Tone.POSITIVE else Tone.MUTED,
+                            leadingIcon = if (resolvedProjection.tenureMet) {
+                                Icons.Rounded.CheckCircle
+                            } else {
+                                Icons.Rounded.RadioButtonUnchecked
+                            }
+                        )
+                        if (resolvedProjection.hasMentorAdvocate) {
+                            StatusPill(
+                                label = stringResource(R.string.career_req_mentor_boost),
+                                tone = Tone.INFO,
+                                leadingIcon = AppIcons.Advice
+                            )
+                        }
+                    }
 
-                if (index < tiers.lastIndex) {
-                    Box(
-                        modifier = Modifier
-                            .weight(1f)
-                            .height(2.dp)
-                            .background(if (index < activeTier) TealPrimary else BorderCardSlate.copy(alpha = 0.5f))
+                    val promoOddsTone = when {
+                        resolvedProjection.oddsPercent >= 75 -> Tone.POSITIVE
+                        resolvedProjection.oddsPercent >= 40 -> Tone.WARM
+                        else -> Tone.BRAND
+                    }
+                    StatBar(
+                        label = stringResource(R.string.career_promo_odds_label),
+                        value = resolvedProjection.oddsPercent,
+                        icon = AppIcons.Career,
+                        tone = promoOddsTone
                     )
                 }
+            } else {
+                StatusPill(
+                    label = stringResource(R.string.career_req_top_rank),
+                    tone = Tone.WARM,
+                    leadingIcon = AppIcons.HeirCrown
+                )
             }
-        }
 
-        Spacer(modifier = Modifier.height(4.dp))
-
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween
-        ) {
-            tiers.forEachIndexed { index, nameRes ->
-                val isCurrent = index == activeTier
-                Text(
-                    text = stringResource(nameRes),
-                    style = MaterialTheme.typography.labelSmall,
-                    fontSize = if (isCurrent) 10.sp else 9.sp,
-                    fontWeight = if (isCurrent) FontWeight.Bold else FontWeight.Normal,
-                    color = when {
-                        isCurrent -> GoldAccent
-                        index < activeTier -> TealPrimary
-                        else -> InkTertiary
-                    },
-                    textAlign = TextAlign.Center
+            // Performance & Workplace Stress Meters
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                StatBar(
+                    label = "${stringResource(R.string.stat_performance)} · $perfLabel",
+                    value = performance,
+                    icon = AppIcons.Performance,
+                    tone = when {
+                        performance >= 75 -> Tone.POSITIVE
+                        performance >= 45 -> Tone.BRAND
+                        else -> Tone.DANGER
+                    }
+                )
+                StatBar(
+                    label = "${stringResource(R.string.stat_workplace_stress)} · $stressLabel",
+                    value = stress,
+                    icon = AppIcons.Condition,
+                    invertPolarity = true
                 )
             }
         }
     }
 }
 
-private fun resolveRoleBadge(job: Job): Pair<ImageVector, Color> {
-    return when {
-        job.isMilitary -> Icons.Rounded.MilitaryTech to Color(0xFF556B2F)
-        job.id.contains("developer", ignoreCase = true) || job.id.contains("engineer", ignoreCase = true) || job.id.contains("tech", ignoreCase = true) ->
-            Icons.Rounded.Code to TealPrimary
-        job.id.contains("doctor", ignoreCase = true) || job.id.contains("nurse", ignoreCase = true) || job.id.contains("medical", ignoreCase = true) ->
-            Icons.Rounded.LocalHospital to Color(0xFF00897B)
-        job.id.contains("lawyer", ignoreCase = true) || job.id.contains("legal", ignoreCase = true) ->
-            Icons.Rounded.Gavel to Color(0xFF3949AB)
-        job.id.contains("director", ignoreCase = true) || job.id.contains("executive", ignoreCase = true) || job.id.contains("manager", ignoreCase = true) ->
-            Icons.Rounded.CorporateFare to GoldAccent
-        job.id.contains("bank", ignoreCase = true) || job.id.contains("finance", ignoreCase = true) || job.id.contains("accountant", ignoreCase = true) ->
-            Icons.Rounded.AccountBalance to Color(0xFF1E88E5)
-        job.id.contains("actor", ignoreCase = true) || job.id.contains("singer", ignoreCase = true) || job.id.contains("artist", ignoreCase = true) || job.id.contains("media", ignoreCase = true) ->
-            Icons.Rounded.Star to Color(0xFF8E24AA)
-        else -> Icons.Rounded.Badge to TealPrimary
-    }
+private fun resolveRoleBadge(job: Job): Pair<ImageVector, Tone> = when {
+    job.isMilitary -> AppIcons.MilitaryShield to Tone.POSITIVE
+    job.id.contains("doctor", ignoreCase = true) ||
+        job.id.contains("nurse", ignoreCase = true) ||
+        job.id.contains("surgeon", ignoreCase = true) -> AppIcons.HealthHospital to Tone.INFO
+    job.id.contains("dev", ignoreCase = true) ||
+        job.id.contains("engineer", ignoreCase = true) ||
+        job.id.contains("tech", ignoreCase = true) -> AppIcons.Performance to Tone.BRAND
+    job.id.contains("law", ignoreCase = true) ||
+        job.id.contains("judge", ignoreCase = true) -> AppIcons.CourtGavel to Tone.WARM
+    else -> AppIcons.Career to Tone.BRAND
 }

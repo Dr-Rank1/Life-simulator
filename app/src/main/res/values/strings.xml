@@ -3942,4 +3942,92 @@
     <string name="dating_compat_cautious">Opposite wavelengths — takes patient effort to mesh.</string>
     <string name="dating_occupation_unemployed">Between Roles</string>
     <string name="dating_salary_fmt">%1$s / yr</string>
+
+    <!-- Career & Education Visual Overhaul -->
+    <string name="school_path_header">Academic Journey</string>
+    <string name="school_path_primary_label">Primary Path</string>
+    <string name="school_path_secondary_label">Secondary Path</string>
+    <string name="school_path_university_label">University Path</string>
+    <string name="school_path_grade_fmt">Grade %1$d/%2$d</string>
+    <string name="school_path_form_fmt">Form %1$d/%2$d</string>
+    <string name="school_path_year_fmt">Year %1$d/%2$d</string>
+    <string name="school_path_exam_gate_fmt">%1$s Gate</string>
+    <string name="school_path_exam_passed_fmt">%1$s Passed</string>
+    <string name="school_path_grade_short_fmt">G%1$d</string>
+    <string name="school_path_form_short_fmt">F%1$d</string>
+    <string name="school_path_year_short_fmt">Y%1$d</string>
+    <string name="school_path_cd_fmt">%1$s, step %2$d of %3$d, next milestone %4$s</string>
+    <string name="school_gpa_ring_cd_fmt">Grade point average %1$.2f out of 4.0, %2$s</string>
+    <string name="school_gpa_value_fmt">%1$.2f</string>
+    <string name="school_gpa_label">GPA</string>
+
+    <string name="uni_progress_ring_title">Degree Progress</string>
+    <string name="uni_progress_pct_fmt">%1$d%%</string>
+    <string name="uni_progress_cd_fmt">Degree progress %1$d percent, year %2$d of %3$d</string>
+    <string name="uni_gpa_trend_rising">GPA Rising</string>
+    <string name="uni_gpa_trend_steady">GPA Steady</string>
+    <string name="uni_gpa_trend_dipping">GPA At Risk</string>
+    <string name="uni_loan_status_debt_free">Debt-Free</string>
+    <string name="uni_loan_status_scholarship">Full Scholarship</string>
+    <string name="uni_loan_status_deferred">Loan Deferred</string>
+    <string name="uni_loan_status_active_fmt">Loan %1$s</string>
+    <string name="uni_loan_status_default">Loan Active</string>
+    <string name="uni_target_honors_fmt">Target: %1$s</string>
+
+    <string name="club_track_header">Rank Progress Track</string>
+    <string name="club_track_next_officer_fmt">Skill %1$d/40 for Officer</string>
+    <string name="club_track_next_captain_fmt">Skill %1$d/70 for Captain</string>
+    <string name="club_track_max_rank">Peak Leadership Reached</string>
+    <string name="club_letter_jacket_earned">Varsity Jacket Earned</string>
+    <string name="club_letter_jacket_locked_fmt">Reach %1$d/%2$d skill to earn</string>
+    <string name="club_rival_match_title">Next Rival Match</string>
+    <string name="club_rival_match_ready">Ready to face %1$s</string>
+    <string name="club_rival_match_done">Matched this year · Next clash next year</string>
+    <string name="club_rival_match_locked">Train to 25 skill to qualify</string>
+
+    <string name="career_rank_road_header">6-Rank Career Road</string>
+    <string name="career_tier_entry">Entry</string>
+    <string name="career_tier_mid">Mid</string>
+    <string name="career_tier_senior">Senior</string>
+    <string name="career_tier_lead">Lead</string>
+    <string name="career_tier_director">Director</string>
+    <string name="career_tier_exec">Executive</string>
+    <string name="career_rank_rung_fmt">Rung %1$d/%2$d</string>
+    <string name="career_next_rank_header">Next Rank Requirements</string>
+    <string name="career_req_perf_fmt">Perf %1$d/%2$d%%</string>
+    <string name="career_req_boss">Boss &gt; 0</string>
+    <string name="career_req_tenure">1+ yr tenure</string>
+    <string name="career_req_mentor_boost">Mentor Boost (-10%)</string>
+    <string name="career_req_top_rank">Executive Peak</string>
+    <string name="career_promo_odds_label">Promotion Odds</string>
+    <string name="career_promo_odds_cd_fmt">Projected promotion odds %1$d percent</string>
+    <string name="career_sparkline_header">Salary Trajectory</string>
+    <string name="career_sparkline_next_fmt">Next ~%1$s/yr</string>
+    <string name="career_sparkline_peak">Top bracket</string>
+    <string name="career_sparkline_cd_fmt">Annual salary trajectory from %1$s to %2$s</string>
+    <string name="career_advisor_header">What should I do this year?</string>
+    <string name="career_advisor_ask_promo">Ask for promotion (%1$d%%)</string>
+    <string name="career_advisor_work_hard_fmt">Work hard: odds +%1$d%%</string>
+    <string name="career_advisor_kiss_up_fmt">Schmooze boss: +%1$d%%</string>
+    <string name="career_advisor_set_grind_fmt">Set effort to Grind: +%1$d%%</string>
+    <string name="career_advisor_seek_mentor_fmt">Ask mentor to advocate: +%1$d%%</string>
+    <string name="career_advisor_on_track">Keep building performance &amp; rapport</string>
+    <string name="pip_active_badge">PIP ACTIVE</string>
+
+    <string name="workplace_org_chart_subtitle">Reporting line &amp; peers</string>
+    <string name="workplace_org_supervisor">Supervisor</string>
+    <string name="workplace_org_you">You</string>
+    <string name="workplace_org_coworkers">Coworkers</string>
+    <string name="workplace_org_empty_team">No team members assigned here yet.</string>
+    <string name="workplace_org_cd_fmt">%1$s, %2$s, rapport %3$d percent</string>
+
+    <string name="retired_dashboard_subtitle">Annual pension payout &amp; career legacy</string>
+    <string name="retired_annual_pension_label">Annual Pension Payout</string>
+    <string name="retired_monthly_pension_fmt">~%1$s / mo</string>
+    <string name="retired_lifetime_roles_label">Career Roles</string>
+    <string name="retired_years_enjoyed_fmt">Age %1$d</string>
+    <string name="retired_pension_empty">State &amp; savings baseline</string>
+
+    <string name="early_childhood_milestones_chip">Play &amp; Milestones</string>
+    <string name="incarcerated_lock_chip">Access Locked</string>
 </resources>

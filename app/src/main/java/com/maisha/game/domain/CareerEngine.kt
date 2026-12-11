@@ -56,6 +56,37 @@ sealed class RetirementResult {
     data object Ineligible : RetirementResult()
 }
 
+enum class PromotionAdvisorAction {
+    ASK_PROMOTION_NOW,
+    WORK_HARDER,
+    KISS_UP_BOSS,
+    SET_EFFORT_GRIND,
+    SEEK_MENTOR_ADVOCACY
+}
+
+data class PromotionAdvisorChip(
+    val action: PromotionAdvisorAction,
+    val currentOddsPercent: Int,
+    val projectedOddsPercent: Int,
+    val deltaOddsPercent: Int,
+    val availableThisYear: Boolean
+)
+
+data class PromotionOddsProjection(
+    val oddsPercent: Int,
+    val isAtTopRank: Boolean,
+    val effectivePerformanceThreshold: Int,
+    val currentPerformance: Int,
+    val bossRelationship: Int,
+    val yearsAtCurrentJob: Int,
+    val performanceMet: Boolean,
+    val bossStandingMet: Boolean,
+    val tenureMet: Boolean,
+    val hasMentorAdvocate: Boolean,
+    val isIntervalReviewNextYear: Boolean,
+    val advisorOptions: List<PromotionAdvisorChip>
+)
+
 sealed class SideHustleResult {
     data class Success(val character: Character, val payout: Int) : SideHustleResult()
     data class Failed(val reason: SideHustleFailure) : SideHustleResult()
@@ -722,6 +753,227 @@ class CareerEngine @Inject constructor(
         if (!strongCase && !legacyInterval) return character to false
 
         return promoteJob(character, resetPerformance = strongCase) to true
+    }
+
+    /**
+     * Read-only promotion likelihood and counterfactual `"What should I do this year?"` advisor
+     * derived directly from [evaluatePromotion], [workYear], and [EffortResolver] rules.
+     */
+    fun projectPromotionOdds(character: Character): PromotionOddsProjection {
+        val job = character.career.currentJob
+        if (job == null || !character.alive || character.career.isRetired) {
+            return PromotionOddsProjection(
+                oddsPercent = 0,
+                isAtTopRank = false,
+                effectivePerformanceThreshold = PROMOTION_OPPORTUNITY_PERFORMANCE.toInt(),
+                currentPerformance = 0,
+                bossRelationship = character.career.bossRelationship,
+                yearsAtCurrentJob = character.career.yearsAtCurrentJob,
+                performanceMet = false,
+                bossStandingMet = false,
+                tenureMet = false,
+                hasMentorAdvocate = false,
+                isIntervalReviewNextYear = false,
+                advisorOptions = emptyList()
+            )
+        }
+        val maxLevel = JobLadder.maxLevel(job.id)
+        val isAtTop = job.level >= maxLevel
+        val hasMentor = character.career.workplaceRoster.any { it.isMentor && it.relationshipLevel >= 60 }
+        val threshold = if (hasMentor) 80 else PROMOTION_OPPORTUNITY_PERFORMANCE.toInt()
+        val perfNow = maxOf(character.career.performance, job.performanceScore.toFloat()).roundToInt().coerceIn(0, 100)
+        val bossNow = character.career.bossRelationship
+        val yearsNow = character.career.yearsAtCurrentJob
+        val nextYears = yearsNow + 1
+        val isIntervalNext = nextYears > 0 && nextYears % PROMOTION_INTERVAL_YEARS == 0
+
+        if (isAtTop) {
+            return PromotionOddsProjection(
+                oddsPercent = 0,
+                isAtTopRank = true,
+                effectivePerformanceThreshold = threshold,
+                currentPerformance = perfNow,
+                bossRelationship = bossNow,
+                yearsAtCurrentJob = yearsNow,
+                performanceMet = true,
+                bossStandingMet = bossNow > 0,
+                tenureMet = true,
+                hasMentorAdvocate = hasMentor,
+                isIntervalReviewNextYear = false,
+                advisorOptions = emptyList()
+            )
+        }
+
+        val currentScore = computePromotionOddsPercent(character)
+        val options = buildList {
+            if (canAskForPromotion(character) && isPromotionReady(character)) {
+                add(
+                    PromotionAdvisorChip(
+                        action = PromotionAdvisorAction.ASK_PROMOTION_NOW,
+                        currentOddsPercent = currentScore,
+                        projectedOddsPercent = 100,
+                        deltaOddsPercent = (100 - currentScore).coerceAtLeast(1),
+                        availableThisYear = true
+                    )
+                )
+            }
+            if (!character.career.officeWorkActionDoneThisYear) {
+                val hardSim = withPerformance(character, perfNow + 12f).let {
+                    it.copy(
+                        career = it.career.copy(
+                            bossRelationship = clampBoss(bossNow + 3),
+                            plannedWorkEffort = WorkEffort.GRIND
+                        )
+                    )
+                }
+                val hardOdds = computePromotionOddsPercent(hardSim)
+                val hardDelta = (hardOdds - currentScore).coerceAtLeast(0)
+                if (hardDelta > 0 || currentScore < 100) {
+                    add(
+                        PromotionAdvisorChip(
+                            action = PromotionAdvisorAction.WORK_HARDER,
+                            currentOddsPercent = currentScore,
+                            projectedOddsPercent = hardOdds,
+                            deltaOddsPercent = hardDelta,
+                            availableThisYear = true
+                        )
+                    )
+                }
+            }
+            if (character.career.plannedWorkEffort != WorkEffort.GRIND) {
+                val grindSim = character.copy(
+                    career = character.career.copy(plannedWorkEffort = WorkEffort.GRIND)
+                )
+                val grindOdds = computePromotionOddsPercent(grindSim)
+                val grindDelta = (grindOdds - currentScore).coerceAtLeast(0)
+                if (grindDelta > 0) {
+                    add(
+                        PromotionAdvisorChip(
+                            action = PromotionAdvisorAction.SET_EFFORT_GRIND,
+                            currentOddsPercent = currentScore,
+                            projectedOddsPercent = grindOdds,
+                            deltaOddsPercent = grindDelta,
+                            availableThisYear = true
+                        )
+                    )
+                }
+            }
+            if (!character.career.kissUpDoneThisYear) {
+                val kissSim = character.copy(
+                    career = character.career.copy(bossRelationship = clampBoss(bossNow + 12))
+                )
+                val kissOdds = computePromotionOddsPercent(kissSim)
+                val kissDelta = (kissOdds - currentScore).coerceAtLeast(0)
+                if (kissDelta > 0 || bossNow <= 0) {
+                    add(
+                        PromotionAdvisorChip(
+                            action = PromotionAdvisorAction.KISS_UP_BOSS,
+                            currentOddsPercent = currentScore,
+                            projectedOddsPercent = kissOdds,
+                            deltaOddsPercent = kissDelta,
+                            availableThisYear = true
+                        )
+                    )
+                }
+            }
+            val mentorCandidate = character.career.workplaceRoster.firstOrNull {
+                !it.isMentor && (it.isSupervisor || it.competence >= 60) && !it.interactedThisYear
+            }
+            if (!hasMentor && mentorCandidate != null) {
+                val updatedRoster = character.career.workplaceRoster.map {
+                    if (it.id == mentorCandidate.id) it.copy(isMentor = true, relationshipLevel = maxOf(it.relationshipLevel, 75)) else it
+                }
+                val mentorSim = character.copy(
+                    career = character.career.copy(workplaceRoster = updatedRoster)
+                )
+                val mentorOdds = computePromotionOddsPercent(mentorSim)
+                val mentorDelta = (mentorOdds - currentScore).coerceAtLeast(0)
+                if (mentorDelta > 0) {
+                    add(
+                        PromotionAdvisorChip(
+                            action = PromotionAdvisorAction.SEEK_MENTOR_ADVOCACY,
+                            currentOddsPercent = currentScore,
+                            projectedOddsPercent = mentorOdds,
+                            deltaOddsPercent = mentorDelta,
+                            availableThisYear = true
+                        )
+                    )
+                }
+            }
+        }
+            .sortedWith(
+                compareByDescending<PromotionAdvisorChip> { it.action == PromotionAdvisorAction.ASK_PROMOTION_NOW }
+                    .thenByDescending { it.deltaOddsPercent }
+            )
+            .take(3)
+
+        return PromotionOddsProjection(
+            oddsPercent = currentScore,
+            isAtTopRank = false,
+            effectivePerformanceThreshold = threshold,
+            currentPerformance = perfNow,
+            bossRelationship = bossNow,
+            yearsAtCurrentJob = yearsNow,
+            performanceMet = perfNow >= threshold,
+            bossStandingMet = bossNow > 0,
+            tenureMet = yearsNow >= 1,
+            hasMentorAdvocate = hasMentor,
+            isIntervalReviewNextYear = isIntervalNext,
+            advisorOptions = options
+        )
+    }
+
+    private fun computePromotionOddsPercent(candidate: Character): Int {
+        val job = candidate.career.currentJob ?: return 0
+        if (!candidate.alive || candidate.career.isRetired || job.level >= JobLadder.maxLevel(job.id)) return 0
+
+        val perfNow = maxOf(candidate.career.performance, job.performanceScore.toFloat())
+        val perfMod = workPerformanceModifier(candidate)
+        val effort = candidate.career.plannedWorkEffort
+        val deltaRange = when (effort) {
+            WorkEffort.COAST -> -15..-5
+            WorkEffort.NORMAL -> -2..5
+            WorkEffort.GRIND -> 5..15
+        }
+        val bossDelta = when (effort) {
+            WorkEffort.GRIND -> 2
+            WorkEffort.COAST -> -3
+            WorkEffort.NORMAL -> 0
+        }
+        val nextBoss = clampBoss(candidate.career.bossRelationship + bossDelta)
+        val nextYears = candidate.career.yearsAtCurrentJob + 1
+        val hasMentor = candidate.career.workplaceRoster.any { it.isMentor && it.relationshipLevel >= 60 }
+        val promoThreshold = if (hasMentor) 80f else PROMOTION_OPPORTUNITY_PERFORMANCE
+
+        val rollCount = deltaRange.count().coerceAtLeast(1)
+        val wins = deltaRange.count { d ->
+            val afterPerf = clampPerformance(perfNow + d + perfMod)
+            val strongCase = afterPerf >= promoThreshold && nextBoss > 0 && nextYears >= 1
+            val legacyInterval = nextYears > 0 &&
+                nextYears % PROMOTION_INTERVAL_YEARS == 0 &&
+                afterPerf >= PROMOTION_THRESHOLD.toFloat()
+            strongCase || legacyInterval
+        }
+        val exactWinPct = ((wins * 100f) / rollCount).roundToInt()
+
+        val meanDelta = (deltaRange.first + deltaRange.last) / 2f
+        val expectedPerf = clampPerformance(perfNow + meanDelta + perfMod)
+        val perfFraction = (expectedPerf / promoThreshold).coerceIn(0f, 1f)
+        val bossFactor = if (nextBoss > 0) 1f else ((nextBoss + 35f) / 40f).coerceIn(0.10f, 0.72f)
+        val cycleProgress = when {
+            nextYears % PROMOTION_INTERVAL_YEARS == 0 -> 9
+            nextYears % PROMOTION_INTERVAL_YEARS == 2 -> 5
+            else -> 2
+        }
+        val readiness = (perfFraction * 66f * bossFactor + cycleProgress + if (hasMentor) 6 else 0)
+            .roundToInt()
+            .coerceIn(2, 82)
+
+        return when {
+            exactWinPct >= 100 -> 100
+            exactWinPct > 0 -> maxOf(exactWinPct, readiness).coerceIn(0, 99)
+            else -> readiness
+        }
     }
 
     /** Fires employee when performance falls below threshold; title moves to [CareerState.jobHistory]. */

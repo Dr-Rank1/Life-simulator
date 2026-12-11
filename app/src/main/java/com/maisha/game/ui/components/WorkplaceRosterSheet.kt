@@ -3,12 +3,12 @@ package com.maisha.game.ui.components
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -16,28 +16,16 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import com.maisha.game.ui.theme.icons.filled.ChevronRight
-import androidx.compose.material.icons.filled.Favorite
-import com.maisha.game.ui.theme.icons.filled.MilitaryTech
-import androidx.compose.material.icons.filled.Person
-import com.maisha.game.ui.theme.icons.filled.Report
-import androidx.compose.material.icons.filled.ThumbUp
-import com.maisha.game.ui.theme.icons.filled.Work
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
+import androidx.compose.material.icons.rounded.Favorite
+import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material3.ExperimentalMaterial3Api
+import com.maisha.game.ui.theme.icons.rounded.ChevronRight
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
@@ -47,28 +35,50 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.maisha.game.R
 import com.maisha.game.data.model.Character
+import com.maisha.game.data.model.Expression
 import com.maisha.game.data.model.WorkplaceAction
 import com.maisha.game.data.model.WorkplacePerson
-import com.maisha.game.ui.theme.CoralNegative
-import com.maisha.game.ui.theme.GoldAccent
-import com.maisha.game.ui.theme.Hairline
-import com.maisha.game.ui.theme.InkSecondary
-import com.maisha.game.ui.theme.LifeGreen
-import com.maisha.game.ui.theme.PaperWhite
-import com.maisha.game.ui.theme.SurfaceMuted
-import com.maisha.game.ui.theme.TealPrimary
+import com.maisha.game.ui.kit.EmptyState
+import com.maisha.game.ui.kit.InlineBanner
+import com.maisha.game.ui.kit.BannerSeverity
+import com.maisha.game.ui.kit.LedgeCard
+import com.maisha.game.ui.kit.LedgeCardVariant
+import com.maisha.game.ui.kit.SheetScaffold
+import com.maisha.game.ui.kit.SheetScaffoldContent
+import com.maisha.game.ui.kit.StatusPill
+import com.maisha.game.ui.theme.AppIcons
+import com.maisha.game.ui.theme.MaishaKitTheme
+import com.maisha.game.ui.theme.TabularFigures
+import com.maisha.game.ui.theme.Tone
 
+/**
+ * Interactive Workplace Org-Chart sheet backed by [SheetScaffoldContent] (`Column` + `verticalScroll`,
+ * zero nested `LazyColumn`s).
+ *
+ * Hierarchy:
+ * 1. Direct Supervisor card anchored at top
+ * 2. Reporting line down to the player ("You") node
+ * 3. Branching crossbar down to Coworkers grid with mood-synced cached portraits
+ *
+ * Tapping any node opens [WorkplacePersonActionSheet] built with [SheetScaffold].
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun WorkplaceRosterSheet(
@@ -77,463 +87,539 @@ fun WorkplaceRosterSheet(
     onWorkplaceAction: (String, WorkplaceAction) -> Unit,
     onDismiss: () -> Unit
 ) {
+    val tokens = MaishaKitTheme.tokens
     var selectedPerson by remember { mutableStateOf<WorkplacePerson?>(null) }
 
     val supervisor = roster.firstOrNull { it.isSupervisor }
     val coworkers = roster.filter { !it.isSupervisor }
+    val companyName = character.career.companyName ?: stringResource(R.string.career_company_unknown)
+    val subtitleText = "$companyName · ${stringResource(R.string.workplace_roster_count, roster.size)}"
 
-    LazyColumn(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 20.dp, vertical = 12.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp)
+    val lineColor = tokens.hairline
+
+    SheetScaffoldContent(
+        title = stringResource(R.string.workplace_roster_title),
+        subtitle = subtitleText,
+        leadingIcon = AppIcons.Career,
+        tone = Tone.BRAND,
+        onDismiss = onDismiss
     ) {
-        item(key = "roster_header") {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Column {
-                    Text(
-                        text = stringResource(R.string.workplace_roster_title),
-                        style = MaterialTheme.typography.titleLarge,
-                        fontWeight = FontWeight.Bold
-                    )
-                    Text(
-                        text = character.career.companyName ?: stringResource(R.string.career_company_unknown),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-                Surface(
-                    shape = RoundedCornerShape(10.dp),
-                    color = MaterialTheme.colorScheme.primaryContainer
-                ) {
-                    Text(
-                        text = stringResource(R.string.workplace_roster_count, roster.size),
-                        style = MaterialTheme.typography.labelSmall,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onPrimaryContainer,
-                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
-                    )
-                }
-            }
+        if (roster.isEmpty()) {
+            EmptyState(
+                title = stringResource(R.string.workplace_roster_title),
+                body = stringResource(R.string.workplace_org_empty_team),
+                icon = AppIcons.Career,
+                tone = Tone.NEUTRAL
+            )
+            return@SheetScaffoldContent
         }
 
-        // Supervisor Section
+        // Tier 1: Direct Supervisor anchored above
         if (supervisor != null) {
-            item(key = "supervisor_card") {
-                Text(
-                    text = stringResource(R.string.section_direct_manager),
-                    style = MaterialTheme.typography.labelMedium,
-                    fontWeight = FontWeight.Bold,
-                    color = GoldAccent
-                )
-                Spacer(modifier = Modifier.height(6.dp))
-                WorkplacePersonCard(
+            Box(
+                modifier = Modifier.fillMaxWidth(),
+                contentAlignment = Alignment.Center
+            ) {
+                OrgChartPersonCard(
                     person = supervisor,
                     isSupervisor = true,
-                    onClick = { selectedPerson = supervisor }
+                    onClick = { selectedPerson = supervisor },
+                    modifier = Modifier.fillMaxWidth(0.92f)
                 )
             }
+
+            // Vertical reporting stem down to You / Team
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(20.dp)
+                    .drawWithCache {
+                        onDrawBehind {
+                            val cx = size.width / 2f
+                            drawLine(
+                                color = lineColor,
+                                start = Offset(cx, 0f),
+                                end = Offset(cx, size.height),
+                                strokeWidth = 2.dp.toPx(),
+                                cap = StrokeCap.Round
+                            )
+                        }
+                    }
+            )
         }
 
-        // Coworkers Section
+        // Tier 2: Player anchor badge ("You · Current Role")
+        Box(
+            modifier = Modifier.fillMaxWidth(),
+            contentAlignment = Alignment.Center
+        ) {
+            OrgPlayerAnchorNode(character = character)
+        }
+
+        // Branching org connectors + Tier 3: Coworkers around
         if (coworkers.isNotEmpty()) {
-            item(key = "coworkers_header") {
-                Spacer(modifier = Modifier.height(4.dp))
-                Text(
-                    text = stringResource(R.string.section_coworkers),
-                    style = MaterialTheme.typography.labelMedium,
-                    fontWeight = FontWeight.Bold,
-                    color = TealPrimary
-                )
-                Spacer(modifier = Modifier.height(6.dp))
-            }
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(24.dp)
+                    .drawWithCache {
+                        onDrawBehind {
+                            val cx = size.width / 2f
+                            val leftX = size.width * 0.25f
+                            val rightX = size.width * 0.75f
+                            val midY = size.height * 0.5f
+                            val strokeW = 2.dp.toPx()
 
-            itemsIndexed(coworkers, key = { idx, coworker -> "${coworker.id}_$idx" }) { _, coworker ->
-                WorkplacePersonCard(
-                    person = coworker,
-                    isSupervisor = false,
-                    onClick = { selectedPerson = coworker }
-                )
+                            drawLine(
+                                color = lineColor,
+                                start = Offset(cx, 0f),
+                                end = Offset(cx, midY),
+                                strokeWidth = strokeW,
+                                cap = StrokeCap.Round
+                            )
+                            if (coworkers.size == 1) {
+                                drawLine(
+                                    color = lineColor,
+                                    start = Offset(cx, midY),
+                                    end = Offset(cx, size.height),
+                                    strokeWidth = strokeW,
+                                    cap = StrokeCap.Round
+                                )
+                            } else {
+                                drawLine(
+                                    color = lineColor,
+                                    start = Offset(leftX, midY),
+                                    end = Offset(rightX, midY),
+                                    strokeWidth = strokeW,
+                                    cap = StrokeCap.Round
+                                )
+                                drawLine(
+                                    color = lineColor,
+                                    start = Offset(leftX, midY),
+                                    end = Offset(leftX, size.height),
+                                    strokeWidth = strokeW,
+                                    cap = StrokeCap.Round
+                                )
+                                drawLine(
+                                    color = lineColor,
+                                    start = Offset(rightX, midY),
+                                    end = Offset(rightX, size.height),
+                                    strokeWidth = strokeW,
+                                    cap = StrokeCap.Round
+                                )
+                            }
+                        }
+                    }
+            )
+
+            Text(
+                text = stringResource(R.string.section_coworkers),
+                style = MaterialTheme.typography.labelSmall,
+                fontWeight = FontWeight.Bold,
+                color = tokens.inkSecondary,
+                modifier = Modifier.padding(bottom = 6.dp)
+            )
+
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                coworkers.chunked(2).forEach { pair ->
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        pair.forEach { coworker ->
+                            OrgChartPersonCard(
+                                person = coworker,
+                                isSupervisor = false,
+                                onClick = { selectedPerson = coworker },
+                                modifier = Modifier.weight(1f)
+                            )
+                        }
+                        if (pair.size == 1) {
+                            Spacer(modifier = Modifier.weight(1f))
+                        }
+                    }
+                }
             }
         }
 
-        item(key = "roster_bottom_spacer") {
-            Spacer(modifier = Modifier.height(24.dp))
-        }
+        Spacer(modifier = Modifier.height(12.dp))
     }
 
-    // Modal Sub-Sheet for Person Interaction
+    // Level-2 modal action sheet for tapped coworker / supervisor
     selectedPerson?.let { person ->
-        val subSheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-        ModalBottomSheet(
-            onDismissRequest = { selectedPerson = null },
-            sheetState = subSheetState,
-            containerColor = com.maisha.game.ui.theme.PaperWhite
+        val actionSheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+        SheetScaffold(
+            title = person.name,
+            subtitle = person.role,
+            tone = when {
+                person.isRival -> Tone.DANGER
+                person.isMentor -> Tone.INFO
+                person.isSupervisor -> Tone.WARM
+                else -> Tone.BRAND
+            },
+            sheetState = actionSheetState,
+            onDismiss = { selectedPerson = null }
         ) {
-            WorkplacePersonActionSheet(
-                character = character,
+            WorkplacePersonActionSheetBody(
                 person = person,
                 onAction = { action ->
-                    selectedPerson = null
                     onWorkplaceAction(person.id, action)
-                },
-                onDismiss = { selectedPerson = null }
+                    selectedPerson = null
+                }
             )
         }
     }
 }
 
 @Composable
-private fun WorkplacePersonCard(
+private fun OrgPlayerAnchorNode(
+    character: Character,
+    modifier: Modifier = Modifier
+) {
+    val tokens = MaishaKitTheme.tokens
+    val brandColors = tokens.resolve(Tone.BRAND)
+    val playerExpr = when {
+        character.career.stress >= 75f -> Expression.SAD
+        character.career.performance >= 70f -> Expression.HAPPY
+        else -> Expression.NEUTRAL
+    }
+
+    Row(
+        modifier = modifier
+            .clip(RoundedCornerShape(99.dp))
+            .background(brandColors.container)
+            .border(BorderStroke(1.5.dp, brandColors.accent), RoundedCornerShape(99.dp))
+            .padding(start = 6.dp, end = 14.dp, top = 5.dp, bottom = 5.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        Box(
+            modifier = Modifier
+                .size(30.dp)
+                .clip(CircleShape)
+                .background(tokens.surfaceElevated),
+            contentAlignment = Alignment.Center
+        ) {
+            PersonAvatar(
+                avatarConfig = character.avatarConfig,
+                size = 28,
+                age = character.age,
+                expression = playerExpr,
+                forPlayerCharacter = true,
+                useCachedBitmap = true,
+                seed = character.name
+            )
+        }
+        Column {
+            Text(
+                text = "${stringResource(R.string.workplace_org_you)} · ${
+                    character.career.currentJob?.title.orEmpty()
+                }",
+                style = MaterialTheme.typography.labelMedium,
+                fontWeight = FontWeight.Bold,
+                color = brandColors.onContainer,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+        }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun OrgChartPersonCard(
     person: WorkplacePerson,
     isSupervisor: Boolean,
-    onClick: () -> Unit
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
 ) {
-    Card(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable(onClick = onClick),
-        shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = if (isSupervisor) com.maisha.game.ui.theme.CardHoneyBg else com.maisha.game.ui.theme.CardAzureBg
-        ),
-        border = androidx.compose.foundation.BorderStroke(
-            1.dp,
-            if (isSupervisor) com.maisha.game.ui.theme.CardHoneyBorder else com.maisha.game.ui.theme.CardAzureBorder
-        ),
-        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(14.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            Box(
-                modifier = Modifier
-                    .size(48.dp)
-                    .clip(CircleShape)
-                    .background(if (isSupervisor) GoldAccent.copy(alpha = 0.2f) else SurfaceMuted),
-                contentAlignment = Alignment.Center
-            ) {
-                PersonAvatar(
-                    avatarConfig = person.avatarConfig,
-                    size = 44,
-                    age = 35,
-                    seed = person.id
-                )
-            }
+    val tokens = MaishaKitTheme.tokens
+    val moodExpression = rememberWorkplaceMood(person)
+    val cardTone = when {
+        person.isRival -> Tone.DANGER
+        person.isMentor -> Tone.INFO
+        isSupervisor -> Tone.WARM
+        person.relationshipLevel >= 65 -> Tone.POSITIVE
+        else -> Tone.NEUTRAL
+    }
+    val bondColor = when {
+        person.relationshipLevel >= 65 -> tokens.positive.accent
+        person.relationshipLevel <= 30 -> tokens.danger.accent
+        else -> tokens.brand.accent
+    }
+    val cardCd = stringResource(
+        R.string.workplace_org_cd_fmt,
+        person.name,
+        person.role,
+        person.relationshipLevel
+    )
 
-            Column(modifier = Modifier.weight(1f)) {
+    LedgeCard(
+        modifier = modifier.alpha(if (person.interactedThisYear) 0.78f else 1f),
+        variant = if (isSupervisor || person.isMentor || person.isRival) {
+            LedgeCardVariant.TINTED
+        } else {
+            LedgeCardVariant.RAISED
+        },
+        tone = cardTone,
+        hasLedge = !person.interactedThisYear,
+        cornerRadius = 14.dp,
+        contentPadding = PaddingValues(10.dp),
+        onClick = onClick,
+        contentDescription = cardCd
+    ) {
+        Column(
+            modifier = Modifier.fillMaxWidth(),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            if (isSupervisor) {
                 Row(
+                    modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
+                    Box(
+                        modifier = Modifier
+                            .size(46.dp)
+                            .clip(CircleShape)
+                            .background(tokens.surfaceSunken)
+                            .border(BorderStroke(1.5.dp, bondColor), CircleShape),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        PersonAvatar(
+                            avatarConfig = person.avatarConfig,
+                            size = 42,
+                            age = 42,
+                            expression = moodExpression,
+                            useCachedBitmap = true,
+                            seed = person.id
+                        )
+                    }
+
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = person.name,
+                            style = MaterialTheme.typography.labelLarge,
+                            fontWeight = FontWeight.Bold,
+                            color = tokens.inkPrimary,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                        Text(
+                            text = "${stringResource(R.string.workplace_org_supervisor)} · ${person.role}",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = tokens.inkSecondary,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
+
+                    if (person.interactedThisYear) {
+                        Icon(
+                            imageVector = AppIcons.CooldownRing,
+                            contentDescription = stringResource(R.string.badge_interacted_this_year),
+                            tint = tokens.inkTertiary,
+                            modifier = Modifier.size(16.dp)
+                        )
+                    }
+                }
+            } else {
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    Box(modifier = Modifier.fillMaxWidth()) {
+                        Box(
+                            modifier = Modifier
+                                .size(44.dp)
+                                .align(Alignment.Center)
+                                .clip(CircleShape)
+                                .background(tokens.surfaceSunken)
+                                .border(BorderStroke(1.5.dp, bondColor), CircleShape),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            PersonAvatar(
+                                avatarConfig = person.avatarConfig,
+                                size = 40,
+                                age = 30,
+                                expression = moodExpression,
+                                useCachedBitmap = true,
+                                seed = person.id
+                            )
+                        }
+                        if (person.interactedThisYear) {
+                            Icon(
+                                imageVector = AppIcons.CooldownRing,
+                                contentDescription = stringResource(R.string.badge_interacted_this_year),
+                                tint = tokens.inkTertiary,
+                                modifier = Modifier
+                                    .size(15.dp)
+                                    .align(Alignment.TopEnd)
+                            )
+                        }
+                    }
+
                     Text(
                         text = person.name,
-                        style = MaterialTheme.typography.titleMedium,
+                        style = MaterialTheme.typography.labelLarge,
                         fontWeight = FontWeight.Bold,
+                        color = tokens.inkPrimary,
+                        textAlign = TextAlign.Center,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
-                    if (isSupervisor) {
-                        Surface(
-                            shape = RoundedCornerShape(6.dp),
-                            color = GoldAccent
-                        ) {
-                            Text(
-                                text = stringResource(R.string.badge_boss),
-                                style = MaterialTheme.typography.labelSmall,
-                                fontWeight = FontWeight.Bold,
-                                color = Color.White,
-                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
-                            )
-                        }
-                    }
-                    if (person.isRival) {
-                        Surface(
-                            shape = RoundedCornerShape(6.dp),
-                            color = CoralNegative
-                        ) {
-                            Text(
-                                text = stringResource(R.string.badge_rival).uppercase(),
-                                style = MaterialTheme.typography.labelSmall,
-                                fontWeight = FontWeight.Bold,
-                                color = Color.White,
-                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
-                            )
-                        }
-                    } else if (person.isMentor) {
-                        Surface(
-                            shape = RoundedCornerShape(6.dp),
-                            color = TealPrimary
-                        ) {
-                            Text(
-                                text = stringResource(R.string.badge_mentor).uppercase(),
-                                style = MaterialTheme.typography.labelSmall,
-                                fontWeight = FontWeight.Bold,
-                                color = Color.White,
-                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
-                            )
-                        }
-                    }
-                    if (person.interactedThisYear) {
-                        Surface(
-                            shape = RoundedCornerShape(6.dp),
-                            color = MaterialTheme.colorScheme.surfaceVariant
-                        ) {
-                            Text(
-                                text = stringResource(R.string.badge_interacted_this_year),
-                                style = MaterialTheme.typography.labelSmall,
-                                fontWeight = FontWeight.Medium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
-                            )
-                        }
-                    }
-                }
-
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(6.dp)
-                ) {
                     Text(
                         text = person.role,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    val personaTagRes = if (isSupervisor) {
-                        when {
-                            person.strictness >= 70 -> R.string.npc_tag_strict_mgr
-                            person.relationshipLevel >= 65 -> R.string.npc_tag_supportive_mgr
-                            else -> R.string.npc_tag_chill_mgr
-                        }
-                    } else {
-                        when {
-                            person.competence >= 75 -> R.string.npc_tag_ambitious_coworker
-                            person.relationshipLevel >= 50 -> R.string.npc_tag_reliable_coworker
-                            else -> R.string.npc_tag_slacker_coworker
-                        }
-                    }
-                    Surface(
-                        shape = RoundedCornerShape(4.dp),
-                        color = MaterialTheme.colorScheme.surfaceVariant
-                    ) {
-                        Text(
-                            text = stringResource(personaTagRes),
-                            style = MaterialTheme.typography.labelSmall,
-                            fontWeight = FontWeight.Medium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            fontSize = 10.sp,
-                            modifier = Modifier.padding(horizontal = 5.dp, vertical = 1.dp)
-                        )
-                    }
-                }
-
-                Spacer(modifier = Modifier.height(6.dp))
-
-                // Competence & Strictness Meters
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    MiniMeter(
-                        label = stringResource(R.string.stat_competence),
-                        value = person.competence,
-                        color = TealPrimary,
-                        modifier = Modifier.weight(1f)
-                    )
-                    if (isSupervisor) {
-                        MiniMeter(
-                            label = stringResource(R.string.stat_strictness),
-                            value = person.strictness,
-                            color = if (person.strictness > 65) CoralNegative else GoldAccent,
-                            modifier = Modifier.weight(1f)
-                        )
-                    }
-                }
-
-                Spacer(modifier = Modifier.height(4.dp))
-
-                // Relationship Bar
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(6.dp)
-                ) {
-                    Text(
-                        text = stringResource(R.string.stat_relationship),
                         style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    Box(
-                        modifier = Modifier
-                            .weight(1f)
-                            .height(6.dp)
-                            .clip(RoundedCornerShape(3.dp))
-                            .background(SurfaceMuted)
-                    ) {
-                        Box(
-                            modifier = Modifier
-                                .fillMaxWidth(fraction = (person.relationshipLevel / 100f).coerceIn(0f, 1f))
-                                .height(6.dp)
-                                .clip(RoundedCornerShape(3.dp))
-                                .background(LifeGreen)
-                        )
-                    }
-                    Text(
-                        text = "${person.relationshipLevel}%",
-                        style = MaterialTheme.typography.labelSmall,
-                        fontWeight = FontWeight.Bold,
-                        color = LifeGreen
+                        color = tokens.inkSecondary,
+                        textAlign = TextAlign.Center,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
                     )
                 }
             }
 
-            Icon(
-                imageVector = Icons.Default.ChevronRight,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.size(20.dp)
-            )
+            // Role / Persona / Status Badges
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
+                if (isSupervisor) {
+                    StatusPill(
+                        label = stringResource(R.string.badge_boss),
+                        tone = Tone.WARM
+                    )
+                }
+                if (person.isRival) {
+                    StatusPill(
+                        label = stringResource(R.string.badge_rival),
+                        tone = Tone.DANGER
+                    )
+                }
+                if (person.isMentor) {
+                    StatusPill(
+                        label = stringResource(R.string.badge_mentor),
+                        tone = Tone.INFO
+                    )
+                }
+                if (!isSupervisor && !person.isRival && !person.isMentor) {
+                    StatusPill(
+                        label = stringResource(personaTagRes(person)),
+                        tone = Tone.NEUTRAL
+                    )
+                }
+            }
+
+            // Bond meter
+            Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Text(
+                        text = stringResource(R.string.stat_relationship),
+                        style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp),
+                        color = tokens.inkSecondary
+                    )
+                    Text(
+                        text = "${person.relationshipLevel}%",
+                        style = TabularFigures.copy(
+                            fontSize = 10.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = bondColor
+                        )
+                    )
+                }
+                LinearProgressIndicator(
+                    progress = { person.relationshipLevel.coerceIn(0, 100) / 100f },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(5.dp)
+                        .clip(RoundedCornerShape(3.dp)),
+                    color = bondColor,
+                    trackColor = tokens.surfaceSunken
+                )
+            }
         }
     }
 }
 
 @Composable
-private fun WorkplacePersonActionSheet(
-    character: Character,
+private fun WorkplacePersonActionSheetBody(
     person: WorkplacePerson,
-    onAction: (WorkplaceAction) -> Unit,
-    onDismiss: () -> Unit
+    onAction: (WorkplaceAction) -> Unit
 ) {
+    val tokens = MaishaKitTheme.tokens
+    val moodExpression = rememberWorkplaceMood(person)
+
     Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .verticalScroll(rememberScrollState())
-            .padding(horizontal = 20.dp, vertical = 12.dp),
+        modifier = Modifier.fillMaxWidth(),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
-        // Person Header
         Box(
             modifier = Modifier
-                .size(68.dp)
+                .size(72.dp)
                 .clip(CircleShape)
-                .background(SurfaceMuted),
+                .background(tokens.surfaceSunken)
+                .border(BorderStroke(2.dp, tokens.brand.border), CircleShape),
             contentAlignment = Alignment.Center
         ) {
             PersonAvatar(
                 avatarConfig = person.avatarConfig,
-                size = 64,
-                age = 35,
+                size = 68,
+                age = if (person.isSupervisor) 42 else 32,
+                expression = moodExpression,
+                useCachedBitmap = true,
                 seed = person.id
             )
         }
 
-        Text(
-            text = person.name,
-            style = MaterialTheme.typography.titleLarge,
-            fontWeight = FontWeight.Bold
-        )
-        Text(
-            text = person.role,
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-
-        Spacer(modifier = Modifier.height(4.dp))
-
-        if (person.isRival || person.isMentor) {
-            val (badgeText, badgeColor, contextText) = if (person.isRival) {
-                Triple(
-                    stringResource(R.string.badge_rival).uppercase(),
-                    CoralNegative,
-                    stringResource(R.string.reactive_rival_desc)
-                )
-            } else {
-                Triple(
-                    stringResource(R.string.badge_mentor).uppercase(),
-                    TealPrimary,
-                    stringResource(R.string.reactive_mentor_desc)
-                )
-            }
-            Surface(
-                shape = RoundedCornerShape(8.dp),
-                color = badgeColor.copy(alpha = 0.12f),
-                border = BorderStroke(1.dp, badgeColor.copy(alpha = 0.35f)),
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Row(
-                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    Surface(
-                        shape = RoundedCornerShape(4.dp),
-                        color = badgeColor
-                    ) {
-                        Text(
-                            text = badgeText,
-                            style = MaterialTheme.typography.labelSmall,
-                            fontWeight = FontWeight.Bold,
-                            color = Color.White,
-                            modifier = Modifier.padding(horizontal = 5.dp, vertical = 2.dp),
-                            fontSize = 10.sp
-                        )
-                    }
-                    Text(
-                        text = contextText,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = InkSecondary,
-                        maxLines = 2
-                    )
-                }
-            }
-            Spacer(modifier = Modifier.height(4.dp))
+        if (person.isRival) {
+            InlineBanner(
+                message = stringResource(R.string.reactive_rival_desc),
+                title = stringResource(R.string.badge_rival),
+                severity = BannerSeverity.ERROR
+            )
+        } else if (person.isMentor) {
+            InlineBanner(
+                message = stringResource(R.string.reactive_mentor_desc),
+                title = stringResource(R.string.badge_mentor),
+                severity = BannerSeverity.INFO
+            )
         }
 
-        // Mini Stats
+        // Relationship / Competence / Strictness readouts
         Row(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceEvenly
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            StatPill(
+            OrgMetricPill(
                 label = stringResource(R.string.stat_relationship),
                 value = "${person.relationshipLevel}%",
-                color = LifeGreen
+                tone = Tone.POSITIVE,
+                modifier = Modifier.weight(1f)
             )
-            StatPill(
+            OrgMetricPill(
                 label = stringResource(R.string.stat_competence),
                 value = "${person.competence}%",
-                color = TealPrimary
+                tone = Tone.BRAND,
+                modifier = Modifier.weight(1f)
             )
-            StatPill(
+            OrgMetricPill(
                 label = stringResource(R.string.stat_strictness),
                 value = "${person.strictness}%",
-                color = if (person.strictness > 65) CoralNegative else GoldAccent
+                tone = if (person.strictness > 65) Tone.DANGER else Tone.WARM,
+                modifier = Modifier.weight(1f)
             )
         }
 
-        val isSupervisor = person.role == "Supervisor" || person.role == "Boss"
-        val personaTagRes = if (isSupervisor) {
-            when {
-                person.strictness >= 70 -> R.string.npc_tag_strict_mgr
-                person.relationshipLevel >= 65 -> R.string.npc_tag_supportive_mgr
-                else -> R.string.npc_tag_chill_mgr
-            }
-        } else {
-            when {
-                person.competence >= 75 -> R.string.npc_tag_ambitious_coworker
-                person.relationshipLevel >= 50 -> R.string.npc_tag_reliable_coworker
-                else -> R.string.npc_tag_slacker_coworker
-            }
-        }
-        val dialogueRes = if (isSupervisor) {
+        // Persona quote card
+        val dialogueRes = if (person.isSupervisor) {
             when {
                 person.relationshipLevel >= 65 -> R.string.npc_dialogue_mgr_pleased
                 person.relationshipLevel <= 35 -> R.string.npc_dialogue_mgr_critical
@@ -547,74 +633,46 @@ private fun WorkplacePersonActionSheet(
             }
         }
 
-        Surface(
-            modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(10.dp),
-            color = SurfaceMuted.copy(alpha = 0.6f),
-            border = BorderStroke(0.5.dp, Hairline)
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(12.dp))
+                .background(tokens.surfaceSunken)
+                .border(BorderStroke(0.5.dp, tokens.hairline), RoundedCornerShape(12.dp))
+                .padding(horizontal = 12.dp, vertical = 10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 10.dp, vertical = 8.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                Surface(
-                    shape = RoundedCornerShape(4.dp),
-                    color = MaterialTheme.colorScheme.surfaceVariant
-                ) {
-                    Text(
-                        text = stringResource(personaTagRes),
-                        style = MaterialTheme.typography.labelSmall,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        fontSize = 10.sp,
-                        modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
-                    )
-                }
-                Text(
-                    text = stringResource(dialogueRes),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = InkSecondary,
-                    fontStyle = FontStyle.Italic,
-                    modifier = Modifier.weight(1f)
-                )
-            }
+            StatusPill(
+                label = stringResource(personaTagRes(person)),
+                tone = Tone.NEUTRAL
+            )
+            Text(
+                text = stringResource(dialogueRes),
+                style = MaterialTheme.typography.bodySmall,
+                color = tokens.inkSecondary,
+                fontStyle = FontStyle.Italic,
+                modifier = Modifier.weight(1f)
+            )
         }
-
-        Spacer(modifier = Modifier.height(8.dp))
 
         if (person.interactedThisYear) {
-            Surface(
-                shape = RoundedCornerShape(12.dp),
-                color = CoralNegative.copy(alpha = 0.12f),
-                border = androidx.compose.foundation.BorderStroke(1.dp, CoralNegative.copy(alpha = 0.35f)),
-                modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)
-            ) {
-                Text(
-                    text = stringResource(R.string.msg_already_interacted_this_year, person.name),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = CoralNegative,
-                    fontWeight = FontWeight.Medium,
-                    modifier = Modifier.padding(12.dp)
-                )
-            }
+            InlineBanner(
+                message = stringResource(R.string.msg_already_interacted_this_year, person.name),
+                severity = BannerSeverity.WARNING
+            )
         }
-
-        Spacer(modifier = Modifier.height(8.dp))
 
         val canInteract = !person.interactedThisYear
 
-        // Action Buttons
         WorkplaceActionButton(
             label = stringResource(R.string.action_schmooze),
             subtitle = stringResource(R.string.action_schmooze_desc),
-            icon = Icons.Default.ThumbUp,
-            tint = LifeGreen,
-            riskBadge = stringResource(R.string.badge_risk_low),
-            riskColor = LifeGreen,
-            cooldownBadge = stringResource(R.string.badge_cooldown_yearly),
+            icon = AppIcons.Compliment,
+            tone = Tone.POSITIVE,
+            riskLabel = stringResource(R.string.badge_risk_low),
+            riskTone = Tone.POSITIVE,
+            extraBadge = stringResource(R.string.badge_cooldown_yearly),
             enabled = canInteract,
             onClick = { onAction(WorkplaceAction.SCHMOOZE) }
         )
@@ -622,10 +680,10 @@ private fun WorkplacePersonActionSheet(
         WorkplaceActionButton(
             label = stringResource(R.string.action_mentor_request),
             subtitle = stringResource(R.string.action_mentor_request_desc),
-            icon = Icons.Default.MilitaryTech,
-            tint = GoldAccent,
-            riskBadge = stringResource(R.string.badge_risk_low),
-            riskColor = LifeGreen,
+            icon = AppIcons.Advice,
+            tone = Tone.WARM,
+            riskLabel = stringResource(R.string.badge_risk_low),
+            riskTone = Tone.POSITIVE,
             enabled = canInteract,
             onClick = { onAction(WorkplaceAction.MENTOR_REQUEST) }
         )
@@ -633,10 +691,10 @@ private fun WorkplacePersonActionSheet(
         WorkplaceActionButton(
             label = stringResource(R.string.action_pitch_project),
             subtitle = stringResource(R.string.action_pitch_project_desc),
-            icon = Icons.Default.Work,
-            tint = TealPrimary,
-            riskBadge = stringResource(R.string.badge_risk_med),
-            riskColor = GoldAccent,
+            icon = AppIcons.Career,
+            tone = Tone.BRAND,
+            riskLabel = stringResource(R.string.badge_risk_med),
+            riskTone = Tone.WARM,
             enabled = canInteract,
             onClick = { onAction(WorkplaceAction.PITCH_PROJECT) }
         )
@@ -645,11 +703,11 @@ private fun WorkplacePersonActionSheet(
             WorkplaceActionButton(
                 label = stringResource(R.string.action_ask_raise),
                 subtitle = stringResource(R.string.action_ask_raise_desc),
-                icon = Icons.Default.Work,
-                tint = GoldAccent,
-                riskBadge = stringResource(R.string.badge_risk_med),
-                riskColor = GoldAccent,
-                cooldownBadge = stringResource(R.string.badge_req_rapport),
+                icon = AppIcons.Money,
+                tone = Tone.WARM,
+                riskLabel = stringResource(R.string.badge_risk_med),
+                riskTone = Tone.WARM,
+                extraBadge = stringResource(R.string.badge_req_rapport),
                 enabled = canInteract,
                 onClick = { onAction(WorkplaceAction.ASK_RAISE) }
             )
@@ -657,11 +715,11 @@ private fun WorkplacePersonActionSheet(
             WorkplaceActionButton(
                 label = stringResource(R.string.action_ask_promotion),
                 subtitle = stringResource(R.string.action_ask_promotion_desc),
-                icon = Icons.Default.MilitaryTech,
-                tint = TealPrimary,
-                riskBadge = stringResource(R.string.badge_risk_high),
-                riskColor = CoralNegative,
-                cooldownBadge = stringResource(R.string.badge_req_performance),
+                icon = AppIcons.HeirCrown,
+                tone = Tone.BRAND,
+                riskLabel = stringResource(R.string.badge_risk_high),
+                riskTone = Tone.DANGER,
+                extraBadge = stringResource(R.string.badge_req_performance),
                 enabled = canInteract,
                 onClick = { onAction(WorkplaceAction.ASK_PROMOTION) }
             )
@@ -669,10 +727,10 @@ private fun WorkplacePersonActionSheet(
             WorkplaceActionButton(
                 label = stringResource(R.string.action_collaborate),
                 subtitle = stringResource(R.string.action_collaborate_desc),
-                icon = Icons.Default.Work,
-                tint = TealPrimary,
-                riskBadge = stringResource(R.string.badge_risk_low),
-                riskColor = LifeGreen,
+                icon = AppIcons.Career,
+                tone = Tone.BRAND,
+                riskLabel = stringResource(R.string.badge_risk_low),
+                riskTone = Tone.POSITIVE,
                 enabled = canInteract,
                 onClick = { onAction(WorkplaceAction.COLLABORATE) }
             )
@@ -680,10 +738,10 @@ private fun WorkplacePersonActionSheet(
             WorkplaceActionButton(
                 label = stringResource(R.string.action_office_romance),
                 subtitle = stringResource(R.string.action_office_romance_desc),
-                icon = Icons.Default.Favorite,
-                tint = CoralNegative,
-                riskBadge = stringResource(R.string.badge_risk_med),
-                riskColor = GoldAccent,
+                icon = Icons.Rounded.Favorite,
+                tone = Tone.DANGER,
+                riskLabel = stringResource(R.string.badge_risk_med),
+                riskTone = Tone.WARM,
                 enabled = canInteract,
                 onClick = { onAction(WorkplaceAction.OFFICE_ROMANCE) }
             )
@@ -692,10 +750,10 @@ private fun WorkplacePersonActionSheet(
         WorkplaceActionButton(
             label = stringResource(R.string.action_office_prank),
             subtitle = stringResource(R.string.action_office_prank_desc),
-            icon = Icons.Default.Person,
-            tint = GoldAccent,
-            riskBadge = stringResource(R.string.badge_risk_high),
-            riskColor = CoralNegative,
+            icon = Icons.Rounded.Person,
+            tone = Tone.WARNING,
+            riskLabel = stringResource(R.string.badge_risk_high),
+            riskTone = Tone.DANGER,
             enabled = canInteract,
             onClick = { onAction(WorkplaceAction.PRANK) }
         )
@@ -703,88 +761,52 @@ private fun WorkplacePersonActionSheet(
         WorkplaceActionButton(
             label = stringResource(R.string.action_report_hr),
             subtitle = stringResource(R.string.action_report_hr_desc),
-            icon = Icons.Default.Report,
-            tint = CoralNegative,
-            riskBadge = stringResource(R.string.badge_risk_high),
-            riskColor = CoralNegative,
+            icon = AppIcons.UnderworldHeat,
+            tone = Tone.DANGER,
+            riskLabel = stringResource(R.string.badge_risk_high),
+            riskTone = Tone.DANGER,
             enabled = canInteract,
             onClick = { onAction(WorkplaceAction.REPORT_HR) }
         )
 
-        Spacer(modifier = Modifier.height(32.dp))
+        Spacer(modifier = Modifier.height(12.dp))
     }
 }
 
 @Composable
-private fun MiniMeter(
-    label: String,
-    value: Int,
-    color: Color,
-    modifier: Modifier = Modifier
-) {
-    Column(modifier = modifier) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween
-        ) {
-            Text(
-                text = label,
-                style = MaterialTheme.typography.labelSmall,
-                fontSize = 9.sp,
-                color = InkSecondary
-            )
-            Text(
-                text = "$value%",
-                style = MaterialTheme.typography.labelSmall,
-                fontSize = 9.sp,
-                fontWeight = FontWeight.Bold,
-                color = color
-            )
-        }
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(4.dp)
-                .clip(RoundedCornerShape(2.dp))
-                .background(SurfaceMuted)
-        ) {
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth(fraction = (value / 100f).coerceIn(0f, 1f))
-                    .height(4.dp)
-                    .clip(RoundedCornerShape(2.dp))
-                    .background(color)
-            )
-        }
-    }
-}
-
-@Composable
-private fun StatPill(
+private fun OrgMetricPill(
     label: String,
     value: String,
-    color: Color
+    tone: Tone,
+    modifier: Modifier = Modifier
 ) {
-    Surface(
-        shape = RoundedCornerShape(10.dp),
-        color = color.copy(alpha = 0.12f)
+    val tokens = MaishaKitTheme.tokens
+    val colors = tokens.resolve(tone)
+    Column(
+        modifier = modifier
+            .clip(RoundedCornerShape(10.dp))
+            .background(colors.container)
+            .border(BorderStroke(1.dp, colors.border), RoundedCornerShape(10.dp))
+            .padding(horizontal = 8.dp, vertical = 6.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Column(
-            modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-            Text(
-                text = label,
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-            Text(
-                text = value,
-                style = MaterialTheme.typography.titleSmall,
+        Text(
+            text = value,
+            style = TabularFigures.copy(
+                fontSize = 14.sp,
                 fontWeight = FontWeight.Bold,
-                color = color
-            )
-        }
+                color = colors.accent
+            ),
+            maxLines = 1
+        )
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp),
+            color = tokens.inkSecondary,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            textAlign = TextAlign.Center
+        )
     }
 }
 
@@ -793,46 +815,51 @@ private fun WorkplaceActionButton(
     label: String,
     subtitle: String,
     icon: ImageVector,
-    tint: Color,
-    riskBadge: String? = null,
-    riskColor: Color = GoldAccent,
-    cooldownBadge: String? = null,
-    enabled: Boolean = true,
-    onClick: () -> Unit
+    tone: Tone,
+    riskLabel: String,
+    riskTone: Tone,
+    enabled: Boolean,
+    onClick: () -> Unit,
+    extraBadge: String? = null
 ) {
-    Card(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable(enabled = enabled, onClick = onClick),
-        shape = RoundedCornerShape(12.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = if (enabled) PaperWhite else SurfaceMuted.copy(alpha = 0.5f)
-        ),
-        border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+    val tokens = MaishaKitTheme.tokens
+    val toneColors = tokens.resolve(if (enabled) tone else Tone.MUTED)
+
+    LedgeCard(
+        variant = if (enabled) LedgeCardVariant.RAISED else LedgeCardVariant.FLAT,
+        tone = if (enabled) Tone.NEUTRAL else Tone.MUTED,
+        hasLedge = enabled,
+        cornerRadius = 14.dp,
+        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 10.dp),
+        onClick = onClick,
+        enabled = enabled,
+        contentDescription = "$label. $subtitle"
     ) {
         Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 14.dp, vertical = 10.dp),
+            modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp)
+            horizontalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             Box(
                 modifier = Modifier
                     .size(38.dp)
-                    .clip(CircleShape)
-                    .background(tint.copy(alpha = 0.14f)),
+                    .clip(RoundedCornerShape(10.dp))
+                    .background(toneColors.container)
+                    .border(BorderStroke(1.dp, toneColors.border), RoundedCornerShape(10.dp)),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
                     imageVector = icon,
                     contentDescription = null,
-                    tint = tint,
+                    tint = toneColors.accent,
                     modifier = Modifier.size(20.dp)
                 )
             }
 
-            Column(modifier = Modifier.weight(1f)) {
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(3.dp)
+            ) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(6.dp)
@@ -840,52 +867,59 @@ private fun WorkplaceActionButton(
                     Text(
                         text = label,
                         style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.Bold
+                        fontWeight = FontWeight.Bold,
+                        color = if (enabled) tokens.inkPrimary else tokens.inkTertiary,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f, fill = false)
                     )
-                    riskBadge?.let { badge ->
-                        Surface(
-                            shape = RoundedCornerShape(4.dp),
-                            color = riskColor.copy(alpha = 0.14f)
-                        ) {
-                            Text(
-                                text = badge,
-                                style = MaterialTheme.typography.labelSmall,
-                                fontSize = 9.sp,
-                                fontWeight = FontWeight.Bold,
-                                color = riskColor,
-                                modifier = Modifier.padding(horizontal = 4.dp, vertical = 1.dp)
-                            )
-                        }
-                    }
-                    cooldownBadge?.let { cooldown ->
-                        Surface(
-                            shape = RoundedCornerShape(4.dp),
-                            color = TealPrimary.copy(alpha = 0.10f)
-                        ) {
-                            Text(
-                                text = cooldown,
-                                style = MaterialTheme.typography.labelSmall,
-                                fontSize = 9.sp,
-                                fontWeight = FontWeight.Medium,
-                                color = TealPrimary,
-                                modifier = Modifier.padding(horizontal = 4.dp, vertical = 1.dp)
-                            )
-                        }
-                    }
+                    StatusPill(
+                        label = riskLabel,
+                        tone = riskTone
+                    )
                 }
                 Text(
                     text = subtitle,
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    color = if (enabled) tokens.inkSecondary else tokens.inkTertiary,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis
                 )
+                if (!extraBadge.isNullOrBlank()) {
+                    StatusPill(
+                        label = extraBadge,
+                        tone = Tone.INFO
+                    )
+                }
             }
 
             Icon(
-                imageVector = Icons.Default.ChevronRight,
+                imageVector = Icons.Rounded.ChevronRight,
                 contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                tint = tokens.inkTertiary,
                 modifier = Modifier.size(18.dp)
             )
         }
+    }
+}
+
+private fun rememberWorkplaceMood(person: WorkplacePerson): Expression = when {
+    person.isRival || person.relationshipLevel <= 25 -> Expression.ANGRY
+    person.relationshipLevel <= 40 -> Expression.SAD
+    person.relationshipLevel >= 65 -> Expression.HAPPY
+    else -> Expression.NEUTRAL
+}
+
+private fun personaTagRes(person: WorkplacePerson): Int = if (person.isSupervisor) {
+    when {
+        person.strictness >= 70 -> R.string.npc_tag_strict_mgr
+        person.relationshipLevel >= 65 -> R.string.npc_tag_supportive_mgr
+        else -> R.string.npc_tag_chill_mgr
+    }
+} else {
+    when {
+        person.competence >= 75 -> R.string.npc_tag_ambitious_coworker
+        person.relationshipLevel >= 50 -> R.string.npc_tag_reliable_coworker
+        else -> R.string.npc_tag_slacker_coworker
     }
 }

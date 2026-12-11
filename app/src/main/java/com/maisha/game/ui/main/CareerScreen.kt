@@ -121,14 +121,17 @@ import com.maisha.game.domain.EducationEngine
 import com.maisha.game.domain.FinanceEngine
 import com.maisha.game.domain.HealthEngine
 import com.maisha.game.domain.PoliticsEngine
+import com.maisha.game.domain.PromotionAdvisorAction
 import com.maisha.game.domain.RelocationEngine
 import com.maisha.game.ui.avatar.AvatarImage
 import com.maisha.game.data.model.InterviewChoice
 import com.maisha.game.data.model.CampaignAgenda
 import com.maisha.game.ui.components.AcademicDossierCard
 import com.maisha.game.ui.components.BusinessProgressionCard
+import com.maisha.game.ui.components.CareerAdvisorPanel
 import com.maisha.game.ui.components.CareerHeroCard
 import com.maisha.game.ui.components.CategoryFilterChipRow
+import com.maisha.game.ui.components.ClubProgressAndRivalPanel
 import com.maisha.game.ui.components.ConfirmActionDialog
 import com.maisha.game.ui.components.ConfirmSeverity
 import com.maisha.game.ui.components.ConfirmableActionHost
@@ -142,13 +145,16 @@ import com.maisha.game.ui.components.JobInterviewDialog
 import com.maisha.game.ui.components.JobOpportunityCard
 import com.maisha.game.ui.components.PoliticalCampaignBoard
 import com.maisha.game.ui.components.RecordBadge
+import com.maisha.game.ui.components.RetiredPensionDashboardCard
 import com.maisha.game.ui.components.StatBar
 import com.maisha.game.ui.components.StatType
 import com.maisha.game.ui.components.TabPageHero
+import com.maisha.game.ui.components.UniversityProgressOverview
 import com.maisha.game.ui.components.WorkplaceRosterSheet
 import com.maisha.game.ui.components.rememberConfirmableAction
 import com.maisha.game.ui.illustrations.EmptyStateIllustration
 import com.maisha.game.ui.illustrations.EmptyStateIllustrationView
+import com.maisha.game.ui.kit.EmptyState
 import com.maisha.game.ui.theme.AppIcons
 import com.maisha.game.ui.theme.BorderCardSlate
 import com.maisha.game.ui.theme.CardMintBg
@@ -161,6 +167,7 @@ import com.maisha.game.ui.theme.InkPrimary
 import com.maisha.game.ui.theme.InkSecondary
 import com.maisha.game.ui.theme.InkTertiary
 import com.maisha.game.ui.theme.LifeGreen
+import com.maisha.game.ui.theme.MaishaKitTheme
 import com.maisha.game.ui.theme.MaishaRadius
 import com.maisha.game.ui.theme.MaishaSpacing
 import com.maisha.game.ui.theme.NavyDeep
@@ -168,6 +175,7 @@ import com.maisha.game.ui.theme.PaperWhite
 import com.maisha.game.ui.theme.RoyalIndigo
 import com.maisha.game.ui.theme.SuccessGreen
 import com.maisha.game.ui.theme.TealPrimary
+import com.maisha.game.ui.theme.Tone
 import com.maisha.game.util.formatMoney
 import kotlin.math.roundToInt
 
@@ -672,7 +680,7 @@ fun CareerScreen(
     Column(
         modifier = modifier
             .fillMaxSize()
-            .background(CreamBg)
+            .background(MaishaKitTheme.tokens.canvas)
             .padding(horizontal = 12.dp, vertical = 6.dp)
     ) {
         if (character.age >= 6 && visibleCategories.size > 1) {
@@ -730,9 +738,9 @@ fun CareerScreen(
                             .fillMaxWidth()
                             .padding(vertical = 12.dp),
                         shape = MaishaRadius.cardShape,
-                        colors = CardDefaults.cardColors(containerColor = PaperWhite),
+                        colors = CardDefaults.cardColors(containerColor = MaishaKitTheme.tokens.surface),
                         elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
-                        border = androidx.compose.foundation.BorderStroke(1.dp, com.maisha.game.ui.theme.Hairline)
+                        border = androidx.compose.foundation.BorderStroke(1.dp, MaishaKitTheme.tokens.hairline)
                     ) {
                         Column(
                             modifier = Modifier
@@ -759,13 +767,13 @@ fun CareerScreen(
                                 text = stringResource(R.string.early_childhood_career_title),
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.Bold,
-                                color = InkPrimary,
+                                color = MaishaKitTheme.tokens.inkPrimary,
                                 textAlign = TextAlign.Center
                             )
                             Text(
                                 text = stringResource(R.string.early_childhood_career_desc),
                                 style = MaterialTheme.typography.bodyMedium,
-                                color = InkTertiary,
+                                color = MaishaKitTheme.tokens.inkSecondary,
                                 textAlign = TextAlign.Center
                             )
                         }
@@ -781,10 +789,11 @@ fun CareerScreen(
                 }
             } else if (isIncarcerated) {
                 item(key = "prison_career_notice") {
-                    EmptyStateCard(
-                        illustration = EmptyStateIllustration.ACTIONS,
+                    EmptyState(
                         title = stringResource(R.string.career_prison_suspended_title),
-                        message = stringResource(R.string.career_prison_suspended_desc),
+                        body = stringResource(R.string.career_prison_suspended_desc),
+                        icon = AppIcons.PrisonBars,
+                        tone = Tone.DANGER,
                         modifier = Modifier.padding(vertical = 8.dp)
                     )
                 }
@@ -892,6 +901,43 @@ fun CareerScreen(
                     }
                 }
 
+                if (show(CareerCategory.WORK)) {
+                    when {
+                        isRetired -> {
+                            item(
+                                key = "retired",
+                                contentType = CareerListContentType.WorkState
+                            ) {
+                                RetiredStateCard(
+                                    pensionAmount = character.career.pensionAmount,
+                                    countryCode = character.countryCode,
+                                    age = character.age,
+                                    jobHistoryCount = character.career.jobHistory.size
+                                )
+                            }
+                        }
+                        currentJob != null -> {
+                            item(
+                                key = "current_job",
+                                contentType = CareerListContentType.WorkState
+                            ) {
+                                CurrentJobCard(
+                                    character = character,
+                                    canRetire = character.age >= MIN_RETIREMENT_AGE,
+                                    retirementPensionEstimate = retirementPensionEstimate,
+                                    onQuitJob = onQuitJob,
+                                    onRetire = { retireConfirm.request(Unit) },
+                                    onSetWorkEffort = onSetWorkEffort,
+                                    onOfficeAction = onOfficeAction,
+                                    onWorkplaceAction = onWorkplaceAction,
+                                    onWorkPipDeliverable = onWorkPipDeliverable,
+                                    onRebutPipWithHR = onRebutPipWithHR
+                                )
+                            }
+                        }
+                    }
+                }
+
                 if (show(CareerCategory.POLITICS) &&
                     (category == CareerCategory.POLITICS ||
                         politicsEligible ||
@@ -920,39 +966,6 @@ fun CareerScreen(
                 }
 
                 if (show(CareerCategory.WORK)) {
-                    when {
-                        isRetired -> {
-                            item(
-                                key = "retired",
-                                contentType = CareerListContentType.WorkState
-                            ) {
-                                RetiredStateCard(
-                                    pensionAmount = character.career.pensionAmount,
-                                    countryCode = character.countryCode
-                                )
-                            }
-                        }
-                        currentJob != null -> {
-                            item(
-                                key = "current_job",
-                                contentType = CareerListContentType.WorkState
-                            ) {
-                                CurrentJobCard(
-                                    character = character,
-                                    canRetire = character.age >= MIN_RETIREMENT_AGE,
-                                    retirementPensionEstimate = retirementPensionEstimate,
-                                    onQuitJob = onQuitJob,
-                                    onRetire = { retireConfirm.request(Unit) },
-                                    onSetWorkEffort = onSetWorkEffort,
-                                    onOfficeAction = onOfficeAction,
-                                    onWorkplaceAction = onWorkplaceAction,
-                                    onWorkPipDeliverable = onWorkPipDeliverable,
-                                    onRebutPipWithHR = onRebutPipWithHR
-                                )
-                            }
-                        }
-                    }
-
                     val showWorkGroupRows = !isRetired ||
                         character.age >= CareerEngine.MIN_TALENT_TRAINING_AGE ||
                         character.career.acquiredLicenses.isNotEmpty()
@@ -1167,7 +1180,7 @@ fun CareerScreen(
                 ModalBottomSheet(
                     onDismissRequest = { activeCareerSheet = CareerSheet.NONE },
                     sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-                    containerColor = PaperWhite,
+                    containerColor = MaishaKitTheme.tokens.surface,
                     shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp)
                 ) {
                     Box(
@@ -1191,7 +1204,7 @@ fun CareerScreen(
                 ModalBottomSheet(
                     onDismissRequest = { activeCareerSheet = CareerSheet.NONE },
                     sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-                    containerColor = PaperWhite,
+                    containerColor = MaishaKitTheme.tokens.surface,
                     shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp)
                 ) {
                     Box(
@@ -1218,7 +1231,7 @@ fun CareerScreen(
                 ModalBottomSheet(
                     onDismissRequest = { activeCareerSheet = CareerSheet.NONE },
                     sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-                    containerColor = PaperWhite,
+                    containerColor = MaishaKitTheme.tokens.surface,
                     shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp)
                 ) {
                     Box(
@@ -1247,7 +1260,7 @@ fun CareerScreen(
                 ModalBottomSheet(
                     onDismissRequest = { activeCareerSheet = CareerSheet.NONE },
                     sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-                    containerColor = PaperWhite,
+                    containerColor = MaishaKitTheme.tokens.surface,
                     shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp)
                 ) {
                     Box(
@@ -1280,7 +1293,7 @@ fun CareerScreen(
                 ModalBottomSheet(
                     onDismissRequest = { activeCareerSheet = CareerSheet.NONE },
                     sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-                    containerColor = PaperWhite,
+                    containerColor = MaishaKitTheme.tokens.surface,
                     shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp)
                 ) {
                     Box(
@@ -1304,7 +1317,7 @@ fun CareerScreen(
                 ModalBottomSheet(
                     onDismissRequest = { activeCareerSheet = CareerSheet.NONE },
                     sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-                    containerColor = PaperWhite,
+                    containerColor = MaishaKitTheme.tokens.surface,
                     shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp)
                 ) {
                     Column(
@@ -1358,7 +1371,7 @@ fun CareerScreen(
                 ModalBottomSheet(
                     onDismissRequest = { activeCareerSheet = CareerSheet.NONE },
                     sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-                    containerColor = PaperWhite,
+                    containerColor = MaishaKitTheme.tokens.surface,
                     shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp)
                 ) {
                     Column(
@@ -1455,7 +1468,7 @@ fun CareerScreen(
                 ModalBottomSheet(
                     onDismissRequest = { activeCareerSheet = CareerSheet.NONE },
                     sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-                    containerColor = PaperWhite,
+                    containerColor = MaishaKitTheme.tokens.surface,
                     shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp)
                 ) {
                     Column(
@@ -1831,55 +1844,16 @@ private fun businessIndustryLabel(industry: BusinessIndustry): String = when (in
 @Composable
 private fun RetiredStateCard(
     pensionAmount: Int,
-    countryCode: String
+    countryCode: String,
+    age: Int = 65,
+    jobHistoryCount: Int = 0
 ) {
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        shape = MaishaRadius.cardShape,
-        colors = CardDefaults.cardColors(
-            containerColor = GoldAccent.copy(alpha = 0.12f)
-        )
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(20.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            EmptyStateIllustrationView(
-                type = EmptyStateIllustration.RETIRED,
-                size = 96.dp
-            )
-            Text(
-                text = stringResource(R.string.label_retired),
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold,
-                color = GoldAccent
-            )
-            Text(
-                text = stringResource(R.string.empty_retired_message),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-            if (pensionAmount > 0) {
-                Text(
-                    text = stringResource(R.string.label_annual_pension),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-                Text(
-                    text = stringResource(
-                        R.string.format_annual_pension,
-                        formatMoney(pensionAmount, countryCode)
-                    ),
-                    style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.Bold,
-                    color = TealPrimary
-                )
-            }
-        }
-    }
+    RetiredPensionDashboardCard(
+        pensionAmount = pensionAmount,
+        countryCode = countryCode,
+        age = age,
+        jobHistoryCount = jobHistoryCount
+    )
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -1965,29 +1939,13 @@ private fun UniversityDashboardCard(
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
-                Spacer(modifier = Modifier.height(8.dp))
-                Text(
-                    text = stringResource(R.string.university_progress_label),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                Spacer(modifier = Modifier.height(10.dp))
+                UniversityProgressOverview(
+                    character = character,
+                    progressPercent = progressPercent,
+                    programYears = programYears
                 )
-                Spacer(modifier = Modifier.height(4.dp))
-                LinearProgressIndicator(
-                    progress = { progressPercent / 100f },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(8.dp),
-                    color = TealPrimary,
-                    trackColor = CreamBg,
-                )
-                Spacer(modifier = Modifier.height(8.dp))
-                if (education.gpa > 0f) {
-                    Text(
-                        text = stringResource(R.string.university_standing_gpa, education.gpa),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = TealPrimary
-                    )
-                }
+                Spacer(modifier = Modifier.height(6.dp))
                 if (education.internshipYearsCompleted > 0) {
                     Text(
                         text = stringResource(
@@ -3789,9 +3747,9 @@ private fun ChildhoodAptitudeCard(
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = MaishaRadius.cardShape,
-        colors = CardDefaults.cardColors(containerColor = com.maisha.game.ui.theme.CardHoneyBg),
+        colors = CardDefaults.cardColors(containerColor = MaishaKitTheme.tokens.resolve(Tone.WARM).container),
         elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
-        border = androidx.compose.foundation.BorderStroke(1.dp, com.maisha.game.ui.theme.CardHoneyBorder)
+        border = androidx.compose.foundation.BorderStroke(1.dp, MaishaKitTheme.tokens.resolve(Tone.WARM).border)
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Row(
@@ -3808,14 +3766,14 @@ private fun ChildhoodAptitudeCard(
                     text = stringResource(R.string.card_childhood_aptitude_title),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
-                    color = InkPrimary
+                    color = MaishaKitTheme.tokens.inkPrimary
                 )
             }
             Spacer(modifier = Modifier.height(4.dp))
             Text(
                 text = stringResource(R.string.card_childhood_aptitude_desc),
                 style = MaterialTheme.typography.bodySmall,
-                color = InkTertiary
+                color = MaishaKitTheme.tokens.inkSecondary
             )
             Spacer(modifier = Modifier.height(10.dp))
             Text(
@@ -3835,7 +3793,7 @@ private fun ChildhoodAptitudeCard(
                 Text(
                     text = "Pick an Interest to Explore:",
                     style = MaterialTheme.typography.labelSmall,
-                    color = InkSecondary,
+                    color = MaishaKitTheme.tokens.inkSecondary,
                     fontWeight = FontWeight.Medium
                 )
                 Spacer(modifier = Modifier.height(6.dp))
@@ -3909,9 +3867,9 @@ private fun SchoolSocialStandingCard(
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = MaishaRadius.cardShape,
-        colors = CardDefaults.cardColors(containerColor = com.maisha.game.ui.theme.CardHoneyBg),
+        colors = CardDefaults.cardColors(containerColor = MaishaKitTheme.tokens.resolve(Tone.WARM).container),
         elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
-        border = androidx.compose.foundation.BorderStroke(1.dp, com.maisha.game.ui.theme.CardHoneyBorder)
+        border = androidx.compose.foundation.BorderStroke(1.dp, MaishaKitTheme.tokens.resolve(Tone.WARM).border)
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Row(
@@ -3928,7 +3886,7 @@ private fun SchoolSocialStandingCard(
                     text = stringResource(R.string.card_school_clique_title),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
-                    color = InkPrimary
+                    color = MaishaKitTheme.tokens.inkPrimary
                 )
             }
             Spacer(modifier = Modifier.height(4.dp))
@@ -3962,7 +3920,7 @@ private fun SchoolSocialStandingCard(
                 Text(
                     text = "Interact with classmates in School Life to join their clique.",
                     style = MaterialTheme.typography.bodySmall,
-                    color = InkTertiary
+                    color = MaishaKitTheme.tokens.inkSecondary
                 )
             }
         }
@@ -3981,9 +3939,9 @@ private fun ParentalTrustCurfewCard(
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = MaishaRadius.cardShape,
-        colors = CardDefaults.cardColors(containerColor = com.maisha.game.ui.theme.CardHoneyBg),
+        colors = CardDefaults.cardColors(containerColor = MaishaKitTheme.tokens.resolve(Tone.WARM).container),
         elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
-        border = androidx.compose.foundation.BorderStroke(1.dp, com.maisha.game.ui.theme.CardHoneyBorder)
+        border = androidx.compose.foundation.BorderStroke(1.dp, MaishaKitTheme.tokens.resolve(Tone.WARM).border)
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Row(
@@ -4000,7 +3958,7 @@ private fun ParentalTrustCurfewCard(
                     text = stringResource(R.string.card_curfew_trust_title),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
-                    color = InkPrimary
+                    color = MaishaKitTheme.tokens.inkPrimary
                 )
             }
             Spacer(modifier = Modifier.height(6.dp))
@@ -4012,7 +3970,7 @@ private fun ParentalTrustCurfewCard(
                 },
                 style = MaterialTheme.typography.titleSmall,
                 fontWeight = FontWeight.SemiBold,
-                color = InkPrimary
+                color = MaishaKitTheme.tokens.inkPrimary
             )
             Spacer(modifier = Modifier.height(6.dp))
             StatBar(
@@ -4086,8 +4044,8 @@ private fun SchoolClubSectionCard(
                 Card(
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(14.dp),
-                    colors = CardDefaults.cardColors(containerColor = PaperWhite),
-                    border = BorderStroke(1.dp, BorderCardSlate)
+                    colors = CardDefaults.cardColors(containerColor = MaishaKitTheme.tokens.surfaceElevated),
+                    border = BorderStroke(1.dp, MaishaKitTheme.tokens.hairline)
                 ) {
                     Column(modifier = Modifier.padding(14.dp)) {
                         Row(
@@ -4172,6 +4130,17 @@ private fun SchoolClubSectionCard(
                                 }
                             }
                         }
+
+                        Spacer(modifier = Modifier.height(12.dp))
+
+                        ClubProgressAndRivalPanel(
+                            rank = character.education.clubRank,
+                            skill = character.education.clubSkill,
+                            hasLetterJacket = character.education.clubLetterJacket,
+                            rivalryDoneThisYear = character.education.clubRivalryDoneThisYear,
+                            rivalMatchTitle = schoolUiEngine.clubRivalryTitle(activeClub),
+                            onChallengeRival = onChallengeRivalSchool
+                        )
 
                         Spacer(modifier = Modifier.height(12.dp))
 
@@ -4933,7 +4902,21 @@ private fun CurrentJobCard(
         ?: stringResource(R.string.career_company_unknown)
     val annualSalaryLabel = CareerFormatter.formatSalary(job, resources, character.countryCode)
     val promoReady = careerEngine.canAskForPromotion(character)
-    val burnoutRisk = stressValue >= 80
+    val promotionProjection = remember(
+        character.career,
+        character.education.stage,
+        character.stats.smarts
+    ) {
+        careerEngine.projectPromotionOdds(character)
+    }
+    var showRosterSheet by remember { mutableStateOf(false) }
+    val activeRoster = if (character.career.workplaceRoster.isNotEmpty()) {
+        character.career.workplaceRoster
+    } else {
+        remember(character.career.currentJob) {
+            careerEngine.ensureWorkplaceRoster(character).career.workplaceRoster
+        }
+    }
 
     Column(
         modifier = Modifier.fillMaxWidth(),
@@ -4942,7 +4925,28 @@ private fun CurrentJobCard(
         CareerHeroCard(
             character = character,
             job = job,
-            promoReady = promoReady
+            promoReady = promoReady,
+            projection = promotionProjection
+        )
+
+        CareerAdvisorPanel(
+            projection = promotionProjection,
+            onAdvisorAction = { action ->
+                when (action) {
+                    PromotionAdvisorAction.ASK_PROMOTION_NOW -> {
+                        val boss = activeRoster.firstOrNull { it.isSupervisor }
+                        if (boss != null && !boss.interactedThisYear) {
+                            onWorkplaceAction(boss.id, WorkplaceAction.ASK_PROMOTION)
+                        } else {
+                            showRosterSheet = true
+                        }
+                    }
+                    PromotionAdvisorAction.WORK_HARDER -> onOfficeAction(OfficeAction.WORK_HARDER)
+                    PromotionAdvisorAction.KISS_UP_BOSS -> onOfficeAction(OfficeAction.KISS_UP)
+                    PromotionAdvisorAction.SET_EFFORT_GRIND -> onSetWorkEffort(WorkEffort.GRIND)
+                    PromotionAdvisorAction.SEEK_MENTOR_ADVOCACY -> showRosterSheet = true
+                }
+            }
         )
 
         Card(
@@ -4960,15 +4964,6 @@ private fun CurrentJobCard(
                     Spacer(modifier = Modifier.height(12.dp))
                 }
 
-            var showRosterSheet by remember { mutableStateOf(false) }
-            val activeRoster = if (character.career.workplaceRoster.isNotEmpty()) {
-                character.career.workplaceRoster
-            } else {
-                remember(character.career.currentJob) {
-                    careerEngine.ensureWorkplaceRoster(character).career.workplaceRoster
-                }
-            }
-
             DrillDownRow(
                 title = stringResource(R.string.workplace_roster_title),
                 subtitle = stringResource(R.string.workplace_roster_subtitle, activeRoster.size),
@@ -4979,9 +4974,14 @@ private fun CurrentJobCard(
 
             if (showRosterSheet) {
                 val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+                val modalTokens = MaishaKitTheme.tokens
                 ModalBottomSheet(
                     onDismissRequest = { showRosterSheet = false },
-                    sheetState = sheetState
+                    sheetState = sheetState,
+                    containerColor = modalTokens.surface,
+                    contentColor = modalTokens.inkPrimary,
+                    scrimColor = modalTokens.scrim,
+                    dragHandle = null
                 ) {
                     WorkplaceRosterSheet(
                         character = character,
@@ -5677,7 +5677,7 @@ private fun PipAlertCard(
                     color = CoralNegative
                 ) {
                     Text(
-                        text = "PIP ACTIVE",
+                        text = stringResource(R.string.pip_active_badge),
                         style = MaterialTheme.typography.labelSmall,
                         fontWeight = FontWeight.Bold,
                         color = androidx.compose.ui.graphics.Color.White,

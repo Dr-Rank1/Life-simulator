@@ -19,7 +19,7 @@ Players create a custom character and guide them year-by-year from birth to deat
    - **Life:** Character status header, cash/net worth, connected year journal timeline, live quests, tactile 3D Age Up primary button.
    - **Actions:** Activities categorized into childhood play, leisure, wellness, crime & underworld, lifestyle, finances, and international relocation.
    - **Family & Relationships:** Parents, siblings, romantic partners, spouses, children, friends, enemies, and pets with interactive candidate matchmaking (`DatingMatchSheet`).
-   - **Career & School:** Primary school, secondary school, school clubs (ranks, rivalry matches, letter jackets), 7 university majors (loans, work-study, honors), student part-time jobs, side hustles, corporate career ladders with workplace agency (`WorkplaceRosterSheet`), fame/talent hubs, military, businesses, and politics.
+   - **Career & School:** Primary school, secondary school (`SchoolStagePath` stepping stones + circular GPA ring), school clubs (3-step `Member -> Officer -> Captain` track, rivalry matches, letter jackets), 7 university majors (degree progress ring, GPA trend, loans, work-study, honors), student part-time jobs, side hustles, corporate career ladders (`CareerHeroCard` 6-rank road, `SalarySparkline`, `CareerEngine.projectPromotionOdds`, `"What should I do this year?"` advisor chips, org-chart `WorkplaceRosterSheet`), retirement pension dashboard, fame/talent hubs, military, businesses, and politics.
    - **Assets:** Real estate (purchased cash or 30-year amortized mortgage), luxury vehicles (cars, speedboats, yachts, private jets), investments, living standards, and wills/testaments.
 4. **Mortality & Dynasty Legacy:** Characters die naturally or through misfortune. They receive BitLife-style silk-sash tombstone ribbons (*Loaded*, *Academic*, *Saint*, *Scandalous*, *Fame Icon*, *Cunning*, *Family Anchor*, *Workaholic*, *Mediocre*). Players can inherit accumulated wealth and continue the family dynasty as one of their surviving children.
 
@@ -99,8 +99,8 @@ All business rules live in `app/src/main/java/com/maisha/game/domain/`.
    - University system: 7 majors (CS, Law, Medicine, Business, Communications, Engineering, Nursing), funding methods (Cash, Loan, Scholarship), campus jobs, internships, honors, and post-grad career track offers.
 3. **`CareerEngine`**:
    - Country job pools, qualifications, hiring tests, promotions, and firings.
-   - Corporate ladder progression (Entry &rarr; Mid &rarr; Senior &rarr; Lead &rarr; Director &rarr; Executive).
-   - Workplace agency (`WorkplaceRosterSheet`): Supervisor (strictness & competence) and Coworkers; schmoozing, raises, promotions, collaborating, pranks (35% backfire risk), HR reporting.
+   - Corporate ladder progression (`JobLadder` stores 5 domain rungs per profession mapped visually onto the 6-tier `CareerSixRankRoad`: Entry &rarr; Mid &rarr; Senior &rarr; Lead &rarr; Director &rarr; Executive) plus read-only `CareerEngine.projectPromotionOdds(character)` and clickable `"What should I do this year?"` advisor recommendations (`WORK_HARDER`, `KISS_UP_BOSS`, `SET_EFFORT_GRIND`, `ASK_PROMOTION_NOW`, `SEEK_MENTOR_ADVOCACY`).
+   - Org-chart workplace agency (`WorkplaceRosterSheet`): Supervisor anchored above `You` &amp; Coworkers in `SheetScaffold`, with mood-synced avatars; schmoozing, raises, promotions, collaborating, pranks (35% backfire risk), HR reporting.
    - Office hazards: Performance Improvement Plans (PIP), credit-stealing, burnout, and networking.
    - Student part-time jobs (energy and study balance).
    - Youth and adult side hustles.

@@ -2,63 +2,59 @@ package com.maisha.game.ui.components
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.ArrowForward
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Lock
-import com.maisha.game.ui.theme.icons.rounded.Work
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.maisha.game.R
-import com.maisha.game.data.IllustrationCatalog
 import com.maisha.game.data.model.Character
 import com.maisha.game.data.model.Job
 import com.maisha.game.data.model.SchoolStage
-import com.maisha.game.ui.theme.BorderCardSlate
-import com.maisha.game.ui.theme.CardAzureBg
-import com.maisha.game.ui.theme.CardAzureBorder
-import com.maisha.game.ui.theme.CoralNegative
-import com.maisha.game.ui.theme.CreamBg
-import com.maisha.game.ui.theme.CreamMuted
-import com.maisha.game.ui.theme.GoldAccent
-import com.maisha.game.ui.theme.HeroForestStart
-import com.maisha.game.ui.theme.InkPrimary
-import com.maisha.game.ui.theme.InkSecondary
-import com.maisha.game.ui.theme.InkTertiary
-import com.maisha.game.ui.theme.PaperWhite
-import com.maisha.game.ui.theme.SuccessGreen
-import com.maisha.game.ui.theme.TealPrimary
+import com.maisha.game.ui.kit.LedgeButton
+import com.maisha.game.ui.kit.LedgeButtonSize
+import com.maisha.game.ui.kit.LedgeButtonVariant
+import com.maisha.game.ui.kit.LedgeCard
+import com.maisha.game.ui.kit.LedgeCardVariant
+import com.maisha.game.ui.kit.StatusPill
+import com.maisha.game.ui.theme.AppIcons
+import com.maisha.game.ui.theme.MaishaKitTheme
+import com.maisha.game.ui.theme.TabularFigures
+import com.maisha.game.ui.theme.Tone
 import com.maisha.game.util.formatMoney
 
+/**
+ * Job Board listing card built on [LedgeCard] & [MaishaKitTheme.tokens] with:
+ * - Bold arcade stamps (`HIRING NOW`, `COMPETITIVE`, `FAST TRACK`, `ON PROBATION`)
+ * - Tabular annual salary & role track icon medallion
+ * - Requirement checklist pills (Education, Smarts, Entry Tier)
+ * - Accessible [LedgeButton] Apply / Locked CTA (`>= 48dp` target)
+ */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun JobOpportunityCard(
     character: Character,
@@ -69,11 +65,20 @@ fun JobOpportunityCard(
     onApply: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    // Requirements evaluation
-    val degreeMet = character.education.stage.ordinal >= job.minEducation.ordinal
+    val tokens = MaishaKitTheme.tokens
+    val degreeMet = character.education.stage.ordinal >= job.minEducation.ordinal ||
+        job.isMilitary ||
+        (job.skillBypass != null &&
+            (character.skills.firstOrNull { it.type == job.skillBypass }?.level ?: 0) >= job.minSkillLevel)
     val degreeLabel = when (job.minEducation) {
-        SchoolStage.UNIVERSITY -> stringResource(R.string.job_opp_badge_degree, "University")
-        SchoolStage.SECONDARY -> stringResource(R.string.job_opp_badge_degree, "High School")
+        SchoolStage.UNIVERSITY -> stringResource(
+            R.string.job_opp_badge_degree,
+            stringResource(R.string.edu_req_university)
+        )
+        SchoolStage.SECONDARY -> stringResource(
+            R.string.job_opp_badge_degree,
+            stringResource(R.string.edu_req_secondary)
+        )
         else -> stringResource(R.string.job_opp_badge_degree_none)
     }
 
@@ -83,242 +88,195 @@ fun JobOpportunityCard(
         else -> 20
     }
     val smartsMet = character.stats.smarts >= minSmarts
+    val smartsLabel = stringResource(R.string.job_opp_badge_smarts, minSmarts)
 
-    // Estimated top-of-ladder salary ceiling (~2.2x base)
-    val maxSalary = (job.baseSalary * 2.2).toInt()
-    val salaryRangeLabel = "${formatMoney(job.baseSalary, countryCode)} – ${formatMoney(maxSalary, countryCode)} / yr"
+    val cardTone = if (isEligible) Tone.BRAND else Tone.MUTED
+    val iconColors = tokens.resolve(if (isEligible) Tone.BRAND else Tone.MUTED)
 
-    Card(
+    val (stampText, stampTone) = when {
+        !isEligible -> stringResource(R.string.stamp_probation) to Tone.DANGER
+        job.level >= 4 -> stringResource(R.string.stamp_competitive) to Tone.WARM
+        character.stats.smarts >= 75 -> stringResource(R.string.stamp_fast_track) to Tone.INFO
+        else -> stringResource(R.string.stamp_hiring_now) to Tone.POSITIVE
+    }
+
+    LedgeCard(
         modifier = modifier
             .fillMaxWidth()
-            .alpha(if (isEligible) 1f else 0.72f),
-        shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = if (isEligible) CardAzureBg else Color(0xFFF6F2EA)
-        ),
-        border = BorderStroke(
-            1.dp,
-            if (isEligible) CardAzureBorder else BorderCardSlate.copy(alpha = 0.55f)
-        ),
-        elevation = CardDefaults.cardElevation(defaultElevation = if (isEligible) 2.dp else 0.dp)
+            .alpha(if (isEligible) 1f else 0.78f),
+        variant = if (isEligible) LedgeCardVariant.RAISED else LedgeCardVariant.FLAT,
+        tone = cardTone,
+        hasLedge = isEligible,
+        cornerRadius = 16.dp,
+        contentPadding = PaddingValues(14.dp)
     ) {
-        Box(modifier = Modifier.fillMaxWidth()) {
-            FadingCardArtwork(
-                drawableName = if (job.isMilitary) "img_achievement_career" else "img_nav_career",
-                modifier = Modifier
-                    .align(Alignment.TopEnd)
-                    .size(width = 112.dp, height = 86.dp),
-                maxAlpha = if (isEligible) 0.22f else 0.10f,
-                scale = 1.12f
-            )
+        Column(
+            modifier = Modifier.fillMaxWidth(),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            // Header: Icon medallion, Title, Arcade Stamp + full-width Salary line
             Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(14.dp)
-            ) {
-            // Header Row: Illustration + Job Title + Level Badge
-            Row(
                 modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
+                verticalArrangement = Arrangement.spacedBy(6.dp)
             ) {
-                Box(
-                    modifier = Modifier
-                        .size(46.dp)
-                        .clip(RoundedCornerShape(10.dp))
-                        .background(CreamMuted),
-                    contentAlignment = Alignment.Center
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
-                    IllustrationImage(
-                        ref = IllustrationCatalog.getIllustrationForJob(job.id),
-                        size = 38.dp,
-                        contentDescription = job.title
-                    )
-                }
+                    Box(
+                        modifier = Modifier
+                            .size(44.dp)
+                            .clip(RoundedCornerShape(12.dp))
+                            .background(iconColors.container)
+                            .border(BorderStroke(1.dp, iconColors.border), RoundedCornerShape(12.dp)),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(
+                            imageVector = if (job.isMilitary) AppIcons.MilitaryShield else AppIcons.Career,
+                            contentDescription = null,
+                            tint = iconColors.accent,
+                            modifier = Modifier.size(22.dp)
+                        )
+                    }
 
-                Column(modifier = Modifier.weight(1f)) {
                     Text(
                         text = job.title,
                         style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.Bold,
-                        color = InkPrimary,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
+                        color = tokens.inkPrimary,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f)
                     )
-                    Text(
-                        text = salaryRangeLabel,
-                        style = MaterialTheme.typography.labelSmall,
-                        fontWeight = FontWeight.SemiBold,
-                        color = TealPrimary
+
+                    ArcadeStampPlate(
+                        text = stampText,
+                        tone = stampTone
                     )
                 }
 
-                val (stampText, stampColor) = when {
-                    !isEligible -> stringResource(R.string.stamp_probation) to CoralNegative
-                    job.level >= 4 -> stringResource(R.string.stamp_competitive) to GoldAccent
-                    character.stats.smarts >= 75 -> stringResource(R.string.stamp_fast_track) to TealPrimary
-                    else -> stringResource(R.string.stamp_hiring_now) to SuccessGreen
-                }
-
-                Column(
-                    horizontalAlignment = Alignment.End,
-                    verticalArrangement = Arrangement.spacedBy(3.dp)
-                ) {
-                    Surface(
-                        shape = RoundedCornerShape(4.dp),
-                        color = stampColor.copy(alpha = 0.14f),
-                        border = BorderStroke(1.dp, stampColor.copy(alpha = 0.5f))
-                    ) {
-                        Text(
-                            text = stampText,
-                            style = MaterialTheme.typography.labelSmall,
-                            fontWeight = FontWeight.ExtraBold,
-                            color = stampColor,
-                            modifier = Modifier.padding(horizontal = 5.dp, vertical = 2.dp),
-                            fontSize = 8.sp,
-                            letterSpacing = 0.4.sp
-                        )
-                    }
-
-                    Surface(
-                        shape = RoundedCornerShape(4.dp),
-                        color = if (job.isMilitary) Color(0xFF556B2F).copy(alpha = 0.15f) else CreamMuted
-                    ) {
-                        Text(
-                            text = if (job.isMilitary) "Military" else "Tier ${job.level}",
-                            style = MaterialTheme.typography.labelSmall,
-                            fontWeight = FontWeight.Bold,
-                            color = if (job.isMilitary) Color(0xFF556B2F) else InkSecondary,
-                            modifier = Modifier.padding(horizontal = 5.dp, vertical = 1.dp),
-                            fontSize = 8.sp
-                        )
-                    }
-                }
+                Text(
+                    text = stringResource(
+                        R.string.dating_salary_fmt,
+                        formatMoney(job.baseSalary, countryCode)
+                    ),
+                    style = TabularFigures.copy(
+                        fontSize = 15.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = if (isEligible) tokens.positive.accent else tokens.inkSecondary
+                    ),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.padding(start = 54.dp)
+                )
             }
 
-            Spacer(modifier = Modifier.height(10.dp))
-
-            // 4 Requirement Badges
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(6.dp)
+            // Requirements Checklist Row
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp)
             ) {
-                // Degree Badge
                 RequirementPill(
                     label = degreeLabel,
-                    met = degreeMet,
-                    modifier = Modifier.weight(1f)
+                    met = degreeMet
                 )
-
-                // Smarts Badge
                 RequirementPill(
-                    label = stringResource(R.string.job_opp_badge_smarts, minSmarts),
-                    met = smartsMet,
-                    modifier = Modifier.weight(1f)
+                    label = smartsLabel,
+                    met = smartsMet
                 )
-
-                // Experience Badge
                 RequirementPill(
-                    label = stringResource(R.string.job_opp_badge_exp, "Entry"),
-                    met = true,
-                    modifier = Modifier.weight(1f)
+                    label = stringResource(
+                        R.string.job_opp_badge_exp,
+                        stringResource(R.string.career_tier_entry)
+                    ),
+                    met = true
                 )
             }
 
-            // Ineligibility reason if not eligible
-            if (!isEligible && ineligibilityReason != null) {
-                Spacer(modifier = Modifier.height(8.dp))
+            // Optional ineligibility explanation
+            if (!isEligible && !ineligibilityReason.isNullOrBlank()) {
+                val dangerColors = tokens.resolve(Tone.DANGER)
                 Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(10.dp))
+                        .background(dangerColors.container)
+                        .border(BorderStroke(1.dp, dangerColors.border), RoundedCornerShape(10.dp))
+                        .padding(horizontal = 10.dp, vertical = 6.dp),
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(4.dp)
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
                     Icon(
                         imageVector = Icons.Rounded.Lock,
                         contentDescription = null,
-                        tint = CoralNegative,
-                        modifier = Modifier.size(13.dp)
+                        tint = dangerColors.accent,
+                        modifier = Modifier.size(14.dp)
                     )
                     Text(
                         text = ineligibilityReason,
                         style = MaterialTheme.typography.labelSmall,
-                        color = CoralNegative,
-                        fontWeight = FontWeight.Medium
+                        color = dangerColors.onContainer,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis
                     )
                 }
             }
 
-            Spacer(modifier = Modifier.height(10.dp))
-
-            // Action Button
-            Button(
+            // Apply / Locked CTA (>= 48dp touch target)
+            LedgeButton(
+                text = stringResource(
+                    if (isEligible) R.string.job_opp_apply_btn else R.string.job_opp_locked_btn
+                ),
                 onClick = onApply,
+                variant = if (isEligible) LedgeButtonVariant.PRIMARY else LedgeButtonVariant.SECONDARY,
+                size = LedgeButtonSize.MEDIUM,
+                tone = if (isEligible) Tone.POSITIVE else Tone.MUTED,
+                leadingIcon = if (isEligible) AppIcons.Career else Icons.Rounded.Lock,
                 enabled = isEligible,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(42.dp),
-                shape = RoundedCornerShape(10.dp),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = HeroForestStart,
-                    disabledContainerColor = CreamMuted
-                )
-            ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(6.dp)
-                ) {
-                    Text(
-                        text = if (isEligible) stringResource(R.string.job_opp_apply_btn) else stringResource(R.string.job_opp_locked_btn),
-                        style = MaterialTheme.typography.labelMedium,
-                        fontWeight = FontWeight.Bold,
-                        color = if (isEligible) Color.White else InkTertiary
-                    )
-                    if (isEligible) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Rounded.ArrowForward,
-                            contentDescription = null,
-                            tint = Color.White,
-                            modifier = Modifier.size(16.dp)
-                        )
-                    }
-                }
-            }
-            }
+                fillMaxWidth = true
+            )
         }
+    }
+}
+
+@Composable
+private fun ArcadeStampPlate(
+    text: String,
+    tone: Tone
+) {
+    val tokens = MaishaKitTheme.tokens
+    val colors = tokens.resolve(tone)
+    Box(
+        modifier = Modifier
+            .graphicsLayer { rotationZ = -3.5f }
+            .clip(RoundedCornerShape(6.dp))
+            .background(colors.container)
+            .border(BorderStroke(1.5.dp, colors.accent), RoundedCornerShape(6.dp))
+            .padding(horizontal = 7.dp, vertical = 4.dp)
+    ) {
+        Text(
+            text = text.uppercase(),
+            style = MaterialTheme.typography.labelSmall.copy(
+                fontSize = 9.5.sp,
+                letterSpacing = 0.6.sp
+            ),
+            fontWeight = FontWeight.ExtraBold,
+            color = colors.accent,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
     }
 }
 
 @Composable
 private fun RequirementPill(
     label: String,
-    met: Boolean,
-    modifier: Modifier = Modifier
+    met: Boolean
 ) {
-    Surface(
-        modifier = modifier,
-        shape = RoundedCornerShape(6.dp),
-        color = if (met) SuccessGreen.copy(alpha = 0.08f) else CoralNegative.copy(alpha = 0.08f),
-        border = BorderStroke(0.5.dp, if (met) SuccessGreen.copy(alpha = 0.3f) else CoralNegative.copy(alpha = 0.3f))
-    ) {
-        Row(
-            modifier = Modifier.padding(horizontal = 6.dp, vertical = 4.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(4.dp)
-        ) {
-            Icon(
-                imageVector = if (met) Icons.Rounded.CheckCircle else Icons.Rounded.Lock,
-                contentDescription = null,
-                tint = if (met) SuccessGreen else CoralNegative,
-                modifier = Modifier.size(11.dp)
-            )
-            Text(
-                text = label,
-                style = MaterialTheme.typography.labelSmall,
-                fontSize = 10.sp,
-                fontWeight = FontWeight.Medium,
-                color = if (met) InkPrimary else CoralNegative,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
-        }
-    }
+    StatusPill(
+        label = label,
+        tone = if (met) Tone.POSITIVE else Tone.DANGER,
+        leadingIcon = if (met) Icons.Rounded.CheckCircle else Icons.Rounded.Lock
+    )
 }
