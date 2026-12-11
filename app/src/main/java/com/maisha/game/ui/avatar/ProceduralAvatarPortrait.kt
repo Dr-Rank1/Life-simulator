@@ -127,6 +127,90 @@ object AvatarBitmapCache {
 }
 
 /**
+ * Pre-renders or retrieves a cached circular avatar [ImageBitmap] keyed by
+ * `(avatarConfig, expression, stage, sizePx)` from [AvatarBitmapCache].
+ * Canvas composables such as the family tree call this once per visible node so
+ * pan and scroll frames allocate zero bitmaps or paths.
+ */
+@Composable
+fun rememberCachedAvatarBitmap(
+    config: AvatarConfig,
+    age: Int,
+    expression: Expression,
+    sizePx: Int
+): ImageBitmap? {
+    val stage = remember(age) { ageStageFor(age) }
+    val safeConfig = remember(config) { AvatarAssetMapper.sanitize(config) }
+    val rawSkinColor = remember(safeConfig.skinTone) {
+        AvatarAssetMapper.skinTint(safeConfig.skinTone)
+    }
+    val rawHairColor = remember(safeConfig.hairColor, stage, safeConfig.agingDetails) {
+        AvatarAssetMapper.hairTint(safeConfig.hairColor, stage, safeConfig.agingDetails)
+    }
+    val rawOutfitColor = remember(safeConfig.outfitColor) {
+        AvatarAssetMapper.outfitTint(safeConfig.outfitColor)
+    }
+    val isSeniorOrGray = remember(stage, safeConfig.agingDetails, age) {
+        stage == AgeStage.SENIOR ||
+            safeConfig.agingDetails == AgingDetails.GRAYING ||
+            safeConfig.agingDetails == AgingDetails.WRINKLES_AND_GRAYING ||
+            age >= 60
+    }
+    val effectiveHairColor = remember(rawHairColor, isSeniorOrGray) {
+        if (isSeniorOrGray) lerpColor(rawHairColor, AvatarColors.SeniorSlate, 0.75f) else rawHairColor
+    }
+    val allowAdultFeatures = remember(age, stage) {
+        age >= 14 && stage != AgeStage.BABY && stage != AgeStage.CHILD
+    }
+    val allowGlasses = remember(stage, allowAdultFeatures, safeConfig.eyewear) {
+        stage != AgeStage.BABY &&
+            (allowAdultFeatures || safeConfig.eyewear != EyewearStyle.READING_GLASSES)
+    }
+    val palette = remember(rawSkinColor, effectiveHairColor, rawOutfitColor) {
+        ProceduralAvatarPalette.create(
+            skinColor = rawSkinColor,
+            hairColor = effectiveHairColor,
+            outfitColor = rawOutfitColor
+        )
+    }
+    val clampedPx = sizePx.coerceIn(32, 256)
+    val density = LocalDensity.current
+    val layoutDirection = LocalLayoutDirection.current
+    return remember(
+        safeConfig,
+        expression,
+        stage,
+        clampedPx,
+        palette,
+        isSeniorOrGray,
+        allowAdultFeatures,
+        allowGlasses
+    ) {
+        val key = AvatarBitmapCacheKey(
+            config = safeConfig,
+            expression = expression,
+            stage = stage,
+            sizePx = clampedPx
+        )
+        AvatarBitmapCache.getOrRender(key, density, layoutDirection) {
+            val sx = size.width / 100f
+            val sy = size.height / 100f
+            scale(scaleX = sx, scaleY = sy, pivot = Offset.Zero) {
+                drawProceduralAvatar(
+                    config = safeConfig,
+                    stage = stage,
+                    expression = expression,
+                    palette = palette,
+                    isSeniorOrGray = isSeniorOrGray,
+                    allowAdultFeatures = allowAdultFeatures,
+                    allowGlasses = allowGlasses
+                )
+            }
+        }
+    }
+}
+
+/**
  * High-fidelity, offline procedural 2D character portrait engine.
  *
  * When [useCachedBitmap] is true (list rows such as PersonCard, heir cards, slot cards),

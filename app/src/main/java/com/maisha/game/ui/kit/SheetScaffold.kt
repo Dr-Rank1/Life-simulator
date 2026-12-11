@@ -122,6 +122,7 @@ fun SheetScaffoldContent(
     Column(
         modifier = modifier
             .fillMaxWidth()
+            .background(tokens.surface)
             .heightIn(max = 640.dp)
             .imePadding()
             .navigationBarsPadding()

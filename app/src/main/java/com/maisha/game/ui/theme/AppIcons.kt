@@ -1497,6 +1497,95 @@ object AppIcons {
         InteractionType.SIBLING_COMPETE -> Prank
     }
 
+    // —— Family Redesign (Tree, Memory, Timeline, Cooldown, Match) ——
+    val ListView: ImageVector = strokeIcon("ListView") {
+        moveTo(4f, 6f)
+        lineTo(5f, 6f)
+        moveTo(8.5f, 6f)
+        lineTo(20f, 6f)
+        moveTo(4f, 12f)
+        lineTo(5f, 12f)
+        moveTo(8.5f, 12f)
+        lineTo(20f, 12f)
+        moveTo(4f, 18f)
+        lineTo(5f, 18f)
+        moveTo(8.5f, 18f)
+        lineTo(20f, 18f)
+    }
+
+    val TreeView: ImageVector = strokeIcon("TreeView") {
+        moveTo(9f, 4f)
+        lineTo(15f, 4f)
+        lineTo(15f, 8f)
+        lineTo(9f, 8f)
+        close()
+        moveTo(12f, 8f)
+        lineTo(12f, 12f)
+        moveTo(6f, 12f)
+        lineTo(18f, 12f)
+        moveTo(6f, 12f)
+        lineTo(6f, 16f)
+        moveTo(18f, 12f)
+        lineTo(18f, 16f)
+        moveTo(3.5f, 16f)
+        lineTo(8.5f, 16f)
+        lineTo(8.5f, 20f)
+        lineTo(3.5f, 20f)
+        close()
+        moveTo(15.5f, 16f)
+        lineTo(20.5f, 16f)
+        lineTo(20.5f, 20f)
+        lineTo(15.5f, 20f)
+        close()
+    }
+
+    val CooldownRing: ImageVector = strokeIcon("CooldownRing") {
+        moveTo(12f, 3.5f)
+        arcTo(8.5f, 8.5f, 0f, true, true, 5.2f, 6.9f)
+        moveTo(12f, 8f)
+        lineTo(12f, 12.2f)
+        lineTo(15f, 14f)
+    }
+
+    val Timeline: ImageVector = strokeIcon("Timeline") {
+        moveTo(6f, 5f)
+        arcTo(2f, 2f, 0f, true, true, 6f, 9f)
+        arcTo(2f, 2f, 0f, true, true, 6f, 5f)
+        close()
+        moveTo(6f, 9f)
+        lineTo(6f, 15f)
+        moveTo(6f, 15f)
+        arcTo(2f, 2f, 0f, true, true, 6f, 19f)
+        arcTo(2f, 2f, 0f, true, true, 6f, 15f)
+        close()
+        moveTo(11f, 7f)
+        lineTo(20f, 7f)
+        moveTo(11f, 17f)
+        lineTo(20f, 17f)
+    }
+
+    val PastMarker: ImageVector = strokeIcon("PastMarker") {
+        moveTo(12f, 4f)
+        lineTo(19f, 12f)
+        lineTo(12f, 20f)
+        lineTo(5f, 12f)
+        close()
+        moveTo(9.5f, 12f)
+        lineTo(14.5f, 12f)
+    }
+
+    val SparkMatch: ImageVector = strokeIcon("SparkMatch") {
+        moveTo(12f, 3f)
+        lineTo(14.2f, 9.8f)
+        lineTo(21f, 12f)
+        lineTo(14.2f, 14.2f)
+        lineTo(12f, 21f)
+        lineTo(9.8f, 14.2f)
+        lineTo(3f, 12f)
+        lineTo(9.8f, 9.8f)
+        close()
+    }
+
     private fun icon(name: String, block: androidx.compose.ui.graphics.vector.PathBuilder.() -> Unit): ImageVector {
         return ImageVector.Builder(
             name = name,

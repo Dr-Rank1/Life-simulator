@@ -11,20 +11,78 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Favorite
+import androidx.compose.material.icons.rounded.FavoriteBorder
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.maisha.game.R
+import com.maisha.game.data.EconomyScaler
+import com.maisha.game.data.model.Expression
+import com.maisha.game.data.model.MilestoneKind
+import com.maisha.game.data.model.Person
+import com.maisha.game.data.model.RelationType
+import com.maisha.game.data.model.RelationshipMilestone
+import com.maisha.game.data.model.RelationshipStage
+import com.maisha.game.data.model.SocialBondType
+import com.maisha.game.data.model.relationshipTierFor
+import com.maisha.game.domain.GiftTier
+import com.maisha.game.domain.InteractionType
+import com.maisha.game.domain.RelationshipEngine
+import com.maisha.game.ui.avatar.ProceduralAvatarPortrait
+import com.maisha.game.ui.kit.BannerSeverity
+import com.maisha.game.ui.kit.DeltaChip
+import com.maisha.game.ui.kit.EmptyState
+import com.maisha.game.ui.kit.InlineBanner
+import com.maisha.game.ui.kit.LedgeCard
+import com.maisha.game.ui.kit.LedgeCardVariant
+import com.maisha.game.ui.kit.SectionHeader
+import com.maisha.game.ui.kit.SheetScaffoldContent
+import com.maisha.game.ui.kit.StatBar
+import com.maisha.game.ui.kit.StatusPill
+import com.maisha.game.ui.kit.TagChip
+import com.maisha.game.ui.theme.AppIcons
+import com.maisha.game.ui.theme.MaishaKitTheme
+import com.maisha.game.ui.theme.Tone
 import com.maisha.game.ui.theme.icons.rounded.AutoFixHigh
 import com.maisha.game.ui.theme.icons.rounded.Campaign
 import com.maisha.game.ui.theme.icons.rounded.CardGiftcard
@@ -32,8 +90,6 @@ import com.maisha.game.ui.theme.icons.rounded.Celebration
 import com.maisha.game.ui.theme.icons.rounded.ChevronRight
 import com.maisha.game.ui.theme.icons.rounded.Coffee
 import com.maisha.game.ui.theme.icons.rounded.Diamond
-import androidx.compose.material.icons.rounded.Favorite
-import androidx.compose.material.icons.rounded.FavoriteBorder
 import com.maisha.game.ui.theme.icons.rounded.FlightTakeoff
 import com.maisha.game.ui.theme.icons.rounded.Gavel
 import com.maisha.game.ui.theme.icons.rounded.Handshake
@@ -45,66 +101,18 @@ import com.maisha.game.ui.theme.icons.rounded.School
 import com.maisha.game.ui.theme.icons.rounded.SpeakerNotesOff
 import com.maisha.game.ui.theme.icons.rounded.SportsEsports
 import com.maisha.game.ui.theme.icons.rounded.Stroller
-import androidx.compose.material.icons.rounded.Warning
-import androidx.compose.ui.graphics.lerp
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontStyle
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import com.maisha.game.R
-import com.maisha.game.data.EconomyScaler
-import com.maisha.game.data.model.Expression
-import com.maisha.game.data.model.Person
-import com.maisha.game.data.model.RelationType
-import com.maisha.game.data.model.RelationshipStage
-import com.maisha.game.data.model.relationshipTierFor
-import com.maisha.game.domain.GiftTier
-import com.maisha.game.domain.InteractionType
-import com.maisha.game.domain.RelationshipEngine
-import com.maisha.game.ui.avatar.ProceduralAvatarPortrait
-import com.maisha.game.ui.illustrations.EmptyStateIllustration
-import com.maisha.game.ui.theme.AccentPink
-import com.maisha.game.ui.theme.AmberWarning
-import com.maisha.game.ui.theme.CoralNegative
-import com.maisha.game.ui.theme.CrimsonDanger
-import com.maisha.game.ui.theme.EmeraldCash
-import com.maisha.game.ui.theme.GoldAccent
-import com.maisha.game.ui.theme.Hairline
-import com.maisha.game.ui.theme.HairlineBorder
-import com.maisha.game.ui.theme.InkPrimary
-import com.maisha.game.ui.theme.InkSecondary
-import com.maisha.game.ui.theme.InkTertiary
-import com.maisha.game.ui.theme.LifeGreen
-import com.maisha.game.ui.theme.OffWhitePrimary
-import com.maisha.game.ui.theme.PaperWhite
-import com.maisha.game.ui.theme.SlateNavyCard
-import com.maisha.game.ui.theme.SlateNavyMuted
-import com.maisha.game.ui.theme.StatKarma
-import com.maisha.game.ui.theme.SteelTertiary
-import com.maisha.game.ui.theme.SurfaceMuted
-import com.maisha.game.ui.theme.TabularFigures
-import com.maisha.game.ui.theme.TealPrimary
 import com.maisha.game.util.formatMoney
 import kotlin.math.roundToInt
 
+/**
+ * Full profile sheet for a person in the player's life.
+ *
+ * Renders inside [SheetScaffoldContent] with large mood-synced portrait, personality [TagChip]s,
+ * Bond & Drama [StatBar]s, concise `"Last time: ..."` memory line, 3 most recent shared milestones
+ * from [Person.milestones], per-person timeline chapters, and action tiles with Canvas cooldown
+ * rings for yearly anti-farming limits.
+ */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun PersonDetailSheet(
     member: Person,
@@ -123,8 +131,10 @@ fun PersonDetailSheet(
     onProposeWithPrenup: () -> Unit = onPropose,
     onBreakUp: () -> Unit,
     onHaveChild: () -> Unit,
-    onReconcileRivalry: (String) -> Unit = {}
+    onReconcileRivalry: (String) -> Unit = {},
+    onDismiss: () -> Unit = {}
 ) {
+    val tokens = MaishaKitTheme.tokens
     val isSpouse = member.relation == RelationType.SPOUSE
     val isChild = member.relation == RelationType.CHILD
     val isGrandchild = member.relation == RelationType.GRANDCHILD
@@ -136,7 +146,6 @@ fun PersonDetailSheet(
         member.relation == RelationType.FRIEND ||
         member.relation == RelationType.BEST_FRIEND
 
-    // Local delta & reactive speech tracker
     var prevLevel by remember(member.id) { mutableIntStateOf(member.relationshipLevel) }
     var deltaBond by remember(member.id) { mutableIntStateOf(0) }
     var recentInteraction by remember(member.id) { mutableStateOf<InteractionType?>(null) }
@@ -206,10 +215,12 @@ fun PersonDetailSheet(
         playerCountryCode
     )
     val tier = relationshipTierFor(member.relationshipLevel)
+    val roleTone = if (member.alive) relationSemanticTone(member.relation) else Tone.MUTED
+    val roleColors = tokens.resolve(roleTone)
 
-    // Expression synced to live relationship & temperament
-    val liveExpression = remember(member.relationshipLevel, member.crazy) {
+    val liveExpression = remember(member.relationshipLevel, member.crazy, member.alive) {
         when {
+            !member.alive -> Expression.NEUTRAL
             member.relationshipLevel < 25 -> Expression.ANGRY
             member.relationshipLevel < 45 -> Expression.SAD
             member.relationshipLevel >= 75 -> Expression.HAPPY
@@ -217,7 +228,7 @@ fun PersonDetailSheet(
             else -> Expression.NEUTRAL
         }
     }
-    val travelEnabled = RelationshipEngine.canTravelTogether(member) && !isIncarcerated
+    val travelEnabled = member.alive && RelationshipEngine.canTravelTogether(member) && !isIncarcerated
 
     fun giftCost(tier: GiftTier) = EconomyScaler.scaleRelationshipCost(
         tier.baseCostKenya,
@@ -233,7 +244,7 @@ fun PersonDetailSheet(
     ConfirmableActionHost(
         state = pendingGiftTier,
         onConfirmed = { giftTier -> handleInteraction(InteractionType.GIFT, giftTier) }
-    ) { giftTier, onConfirm, onDismiss ->
+    ) { giftTier, onConfirm, onDismissDialog ->
         ConfirmActionDialog(
             title = stringResource(R.string.confirm_gift_title),
             description = stringResource(
@@ -243,14 +254,14 @@ fun PersonDetailSheet(
             confirmLabel = stringResource(R.string.btn_confirm),
             severity = ConfirmSeverity.NEUTRAL,
             onConfirm = onConfirm,
-            onDismiss = onDismiss
+            onDismiss = onDismissDialog
         )
     }
 
     ConfirmableActionHost(
         state = pendingTravel,
         onConfirmed = { handleInteraction(InteractionType.TRAVEL_TOGETHER, null) }
-    ) { _, onConfirm, onDismiss ->
+    ) { _, onConfirm, onDismissDialog ->
         ConfirmActionDialog(
             title = stringResource(R.string.confirm_travel_title),
             description = stringResource(
@@ -260,14 +271,14 @@ fun PersonDetailSheet(
             confirmLabel = stringResource(R.string.btn_confirm),
             severity = ConfirmSeverity.NEUTRAL,
             onConfirm = onConfirm,
-            onDismiss = onDismiss
+            onDismiss = onDismissDialog
         )
     }
 
     ConfirmableActionHost(
         state = pendingAllowance,
         onConfirmed = { handleInteraction(InteractionType.PAY_ALLOWANCE, null) }
-    ) { _, onConfirm, onDismiss ->
+    ) { _, onConfirm, onDismissDialog ->
         ConfirmActionDialog(
             title = stringResource(R.string.confirm_allowance_title),
             description = stringResource(
@@ -278,14 +289,14 @@ fun PersonDetailSheet(
             confirmLabel = stringResource(R.string.btn_confirm),
             severity = ConfirmSeverity.NEUTRAL,
             onConfirm = onConfirm,
-            onDismiss = onDismiss
+            onDismiss = onDismissDialog
         )
     }
 
     ConfirmableActionHost(
         state = pendingDateNight,
         onConfirmed = { handleInteraction(InteractionType.DATE_NIGHT, null) }
-    ) { _, onConfirm, onDismiss ->
+    ) { _, onConfirm, onDismissDialog ->
         ConfirmActionDialog(
             title = stringResource(R.string.btn_date_night),
             description = stringResource(
@@ -295,14 +306,14 @@ fun PersonDetailSheet(
             confirmLabel = stringResource(R.string.btn_confirm),
             severity = ConfirmSeverity.NEUTRAL,
             onConfirm = onConfirm,
-            onDismiss = onDismiss
+            onDismiss = onDismissDialog
         )
     }
 
     ConfirmableActionHost(
         state = pendingHaveChild,
         onConfirmed = { onHaveChild() }
-    ) { _, onConfirm, onDismiss ->
+    ) { _, onConfirm, onDismissDialog ->
         ConfirmActionDialog(
             title = stringResource(R.string.confirm_have_child_title),
             description = stringResource(
@@ -312,14 +323,14 @@ fun PersonDetailSheet(
             confirmLabel = stringResource(R.string.btn_have_child),
             severity = ConfirmSeverity.NEUTRAL,
             onConfirm = onConfirm,
-            onDismiss = onDismiss
+            onDismiss = onDismissDialog
         )
     }
 
     ConfirmableActionHost(
         state = pendingCelebrateMilestone,
         onConfirmed = { handleInteraction(InteractionType.CELEBRATE_MILESTONE, null) }
-    ) { _, onConfirm, onDismiss ->
+    ) { _, onConfirm, onDismissDialog ->
         ConfirmActionDialog(
             title = stringResource(R.string.btn_celebrate_milestone, formatMoney(celebrateMilestoneCost, playerCountryCode)),
             description = stringResource(
@@ -329,14 +340,14 @@ fun PersonDetailSheet(
             confirmLabel = stringResource(R.string.btn_confirm),
             severity = ConfirmSeverity.NEUTRAL,
             onConfirm = onConfirm,
-            onDismiss = onDismiss
+            onDismiss = onDismissDialog
         )
     }
 
     ConfirmableActionHost(
         state = pendingFinancialSupport,
         onConfirmed = { handleInteraction(InteractionType.FINANCIAL_SUPPORT, null) }
-    ) { _, onConfirm, onDismiss ->
+    ) { _, onConfirm, onDismissDialog ->
         ConfirmActionDialog(
             title = stringResource(
                 R.string.btn_financial_support,
@@ -349,187 +360,95 @@ fun PersonDetailSheet(
             confirmLabel = stringResource(R.string.btn_confirm),
             severity = ConfirmSeverity.NEUTRAL,
             onConfirm = onConfirm,
-            onDismiss = onDismiss
+            onDismiss = onDismissDialog
         )
     }
 
-    if (isSpouse && !member.isMarried) {
-        ConfirmableActionHost(
-            state = pendingBreakUp,
-            onConfirmed = { onBreakUp() }
-        ) { _, onConfirm, onDismiss ->
-            ConfirmActionDialog(
-                title = stringResource(R.string.confirm_break_up_title),
-                description = stringResource(R.string.confirm_break_up_body, member.name),
-                confirmLabel = stringResource(R.string.btn_break_up),
-                severity = ConfirmSeverity.NEUTRAL,
-                onConfirm = onConfirm,
-                onDismiss = onDismiss
-            )
-        }
+    ConfirmableActionHost(
+        state = pendingBreakUp,
+        onConfirmed = { onBreakUp() }
+    ) { _, onConfirm, onDismissDialog ->
+        ConfirmActionDialog(
+            title = stringResource(R.string.confirm_break_up_title),
+            description = stringResource(R.string.confirm_break_up_body, member.name),
+            confirmLabel = stringResource(R.string.btn_break_up),
+            severity = ConfirmSeverity.WARNING,
+            onConfirm = onConfirm,
+            onDismiss = onDismissDialog
+        )
     }
 
-    if (isSpouse && member.isMarried) {
-        ConfirmableActionHost(
-            state = pendingDivorce,
-            onConfirmed = { onBreakUp() }
-        ) { _, onConfirm, onDismiss ->
-            ConfirmActionDialog(
-                title = stringResource(R.string.confirm_divorce_title),
-                description = stringResource(
-                    R.string.confirm_divorce_body,
-                    member.name,
-                    formatMoney(resolvedDivorceCost.coerceAtMost(playerMoney), playerCountryCode)
-                ),
-                confirmLabel = stringResource(R.string.btn_divorce),
-                severity = ConfirmSeverity.WARNING,
-                onConfirm = onConfirm,
-                onDismiss = onDismiss
-            )
-        }
+    ConfirmableActionHost(
+        state = pendingDivorce,
+        onConfirmed = { onBreakUp() }
+    ) { _, onConfirm, onDismissDialog ->
+        ConfirmActionDialog(
+            title = stringResource(R.string.confirm_divorce_title),
+            description = stringResource(
+                R.string.confirm_divorce_body,
+                member.name,
+                formatMoney(resolvedDivorceCost, playerCountryCode)
+            ),
+            confirmLabel = stringResource(R.string.btn_divorce, formatMoney(resolvedDivorceCost, playerCountryCode)),
+            severity = ConfirmSeverity.WARNING,
+            onConfirm = onConfirm,
+            onDismiss = onDismissDialog
+        )
     }
 
-    Column(modifier = Modifier.fillMaxWidth()) {
-        // Warm Pastel Character Header Card with fading illustration
-        val relColor = relationColor(member.relation)
-        val headerArtwork = when (member.relation) {
-            RelationType.SPOUSE -> "img_asset_heirloom_ring"
-            RelationType.CHILD, RelationType.GRANDCHILD -> "img_achievement_family"
-            RelationType.ENEMY -> "img_stat_karma"
-            RelationType.SIBLING -> "img_empty_actions"
-            RelationType.FRIEND -> "img_onboarding_choices"
-            RelationType.BEST_FRIEND -> "img_achievement_family"
-            else -> "img_empty_family"
-        }
-        Surface(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 6.dp),
-            shape = RoundedCornerShape(18.dp),
-            color = lerp(SlateNavyCard, relColor, 0.10f),
-            border = BorderStroke(1.dp, relColor.copy(alpha = 0.28f))
+    val ageAndRoleSubtitle = if (member.occupation.isNotBlank() && member.occupation != "Unemployed") {
+        "${stringResource(R.string.format_age, member.age)} · $relationLabel · ${member.occupation}"
+    } else {
+        "${stringResource(R.string.format_age, member.age)} · $relationLabel"
+    }
+
+    val personalityTags = personalityTagSpecs(member)
+    val recentMemoryLine = recentMemorySummaryLine(member, recentInteraction)
+    val topMemories = remember(member.milestones) { recentSharedMilestones(member, limit = 3) }
+    val earlierMemoryCount = (member.milestones.size - topMemories.size).coerceAtLeast(0)
+    val (timelineHeadline, timelineChapters) = buildPersonTimelineChapters(member, playerAge)
+
+    SheetScaffoldContent(
+        title = member.name,
+        subtitle = ageAndRoleSubtitle,
+        leadingIcon = AppIcons.forRelationType(member.relation),
+        tone = roleTone,
+        onDismiss = onDismiss
+    ) {
+        // 1. Profile Hero Card
+        LedgeCard(
+            variant = LedgeCardVariant.TINTED,
+            tone = roleTone,
+            hasLedge = true,
+            contentPadding = PaddingValues(14.dp)
         ) {
-            Box(modifier = Modifier.fillMaxWidth()) {
-                FadingCardArtwork(
-                    drawableName = headerArtwork,
-                    maxAlpha = 0.28f,
-                    scale = 1.12f,
-                    leftFadeEndFraction = 0.42f,
-                    modifier = Modifier
-                        .align(Alignment.TopEnd)
-                        .width(140.dp)
-                        .height(104.dp)
-                )
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(14.dp),
-                    verticalArrangement = Arrangement.spacedBy(10.dp)
-                ) {
-                // Top Row: 56dp Avatar + Role/Clique Badges + Name & Occupation
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(14.dp)
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(14.dp),
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
-                    val initials = getPersonInitials(member.name)
                     Box(
                         modifier = Modifier
-                            .size(56.dp)
-                            .clip(RoundedCornerShape(14.dp))
-                            .background(relColor.copy(alpha = 0.16f))
-                            .border(1.5.dp, relColor.copy(alpha = 0.45f), RoundedCornerShape(14.dp)),
+                            .size(84.dp)
+                            .clip(CircleShape)
+                            .background(roleColors.container)
+                            .border(2.5.dp, roleColors.accent, CircleShape)
+                            .alpha(if (member.alive) 1f else 0.62f),
                         contentAlignment = Alignment.Center
                     ) {
-                        Text(
-                            text = initials,
-                            style = com.maisha.game.ui.theme.TabularFigures.copy(
-                                fontSize = 20.sp,
-                                fontWeight = FontWeight.Bold,
-                                color = relColor
-                            )
+                        ProceduralAvatarPortrait(
+                            config = member.avatarConfig,
+                            age = member.age,
+                            expression = liveExpression,
+                            useCachedBitmap = false
                         )
                     }
 
                     Column(
                         modifier = Modifier.weight(1f),
-                        verticalArrangement = Arrangement.spacedBy(2.dp)
+                        verticalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
-                        // Role / Clique Badge Pill
-                        Row(
-                            horizontalArrangement = Arrangement.spacedBy(6.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            val roleBadgeColor = when (member.relation) {
-                                RelationType.SPOUSE -> AccentPink
-                                RelationType.MOTHER, RelationType.FATHER -> TealPrimary
-                                RelationType.SIBLING -> GoldAccent
-                                RelationType.CHILD, RelationType.GRANDCHILD -> LifeGreen
-                                RelationType.ENEMY -> CoralNegative
-                                RelationType.BEST_FRIEND -> GoldAccent
-                                else -> TealPrimary
-                            }
-
-                            Surface(
-                                shape = RoundedCornerShape(6.dp),
-                                color = roleBadgeColor.copy(alpha = 0.15f),
-                                border = BorderStroke(0.5.dp, roleBadgeColor.copy(alpha = 0.4f))
-                            ) {
-                                Text(
-                                    text = relationLabel.uppercase(),
-                                    style = MaterialTheme.typography.labelSmall,
-                                    fontWeight = FontWeight.Bold,
-                                    color = roleBadgeColor,
-                                    modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
-                                    fontSize = 10.sp
-                                )
-                            }
-
-                            if (isSpouse) {
-                                val stageLabel = when {
-                                    member.isMarried -> stringResource(R.string.stage_married)
-                                    member.stage == RelationshipStage.ENGAGED -> stringResource(R.string.stage_engaged)
-                                    member.stage == RelationshipStage.EXCLUSIVE -> stringResource(R.string.stage_exclusive)
-                                    else -> stringResource(R.string.stage_casual)
-                                }
-                                Surface(
-                                    shape = RoundedCornerShape(6.dp),
-                                    color = TealPrimary.copy(alpha = 0.12f)
-                                ) {
-                                    Text(
-                                        text = stageLabel,
-                                        style = MaterialTheme.typography.labelSmall,
-                                        fontWeight = FontWeight.SemiBold,
-                                        color = TealPrimary,
-                                        modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
-                                        fontSize = 10.sp
-                                    )
-                                }
-                                if (member.isMarried) {
-                                    val prenupTint = if (member.prenupSigned) LifeGreen else AmberWarning
-                                    Surface(
-                                        shape = RoundedCornerShape(6.dp),
-                                        color = prenupTint.copy(alpha = 0.14f)
-                                    ) {
-                                        Text(
-                                            text = stringResource(
-                                                if (member.prenupSigned) {
-                                                    R.string.badge_prenup_signed
-                                                } else {
-                                                    R.string.badge_prenup_none
-                                                }
-                                            ),
-                                            style = MaterialTheme.typography.labelSmall,
-                                            fontWeight = FontWeight.SemiBold,
-                                            color = prenupTint,
-                                            modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
-                                            fontSize = 10.sp
-                                        )
-                                    }
-                                }
-                            }
-                        }
-
-                        // Name with Flags
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(6.dp)
@@ -543,134 +462,79 @@ fun PersonDetailSheet(
                             } else if (member.countryCode != playerCountryCode) {
                                 CountryFlag(countryCode = member.countryCode, size = 16.dp)
                             }
-                            Text(
-                                text = member.name,
-                                style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.Bold,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
+                            StatusPill(
+                                label = relationshipTierLabel(tier),
+                                tone = when (member.relationshipLevel) {
+                                    in 70..100 -> Tone.POSITIVE
+                                    in 35..69 -> Tone.WARM
+                                    else -> Tone.DANGER
+                                }
                             )
                         }
 
-                        // Age & Occupation Subtitle
-                        val subtitleText = if (member.occupation.isNotBlank()) {
-                            "${stringResource(R.string.format_age, member.age)} · ${member.occupation}"
-                        } else {
-                            stringResource(R.string.format_age, member.age)
+                        FlowRow(
+                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                            verticalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
+                            if (!member.alive) {
+                                StatusPill(
+                                    label = stringResource(R.string.person_deceased_badge),
+                                    tone = Tone.MUTED,
+                                    leadingIcon = AppIcons.PastMarker
+                                )
+                            }
+                            if (isSpouse && !member.isMarried) {
+                                val stageLabel = when (member.stage) {
+                                    RelationshipStage.CASUAL -> stringResource(R.string.stage_casual)
+                                    RelationshipStage.EXCLUSIVE -> stringResource(R.string.stage_exclusive)
+                                    RelationshipStage.ENGAGED -> stringResource(R.string.stage_engaged)
+                                    RelationshipStage.MARRIED -> stringResource(R.string.stage_married)
+                                }
+                                StatusPill(label = stageLabel, tone = Tone.BRAND)
+                            }
+                            if (isSpouse && member.isMarried) {
+                                StatusPill(
+                                    label = if (member.prenupSigned) {
+                                        stringResource(R.string.badge_prenup_signed)
+                                    } else {
+                                        stringResource(R.string.badge_prenup_none)
+                                    },
+                                    tone = if (member.prenupSigned) Tone.INFO else Tone.WARNING
+                                )
+                            }
                         }
-                        Text(
-                            text = subtitleText,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = InkSecondary,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
+                    }
+                }
+
+                // Personality TagChips
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    personalityTags.forEach { spec ->
+                        TagChip(
+                            label = spec.label,
+                            tone = spec.tone,
+                            leadingIcon = spec.icon
                         )
                     }
                 }
 
-                // Dual Color-Coded Stat Bars: Relationship & Temperament
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp)
-                ) {
-                    // Relationship Meter
-                    Column(modifier = Modifier.weight(1f)) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Text(
-                                text = stringResource(R.string.stat_relationship),
-                                style = MaterialTheme.typography.labelSmall,
-                                fontWeight = FontWeight.SemiBold,
-                                color = InkSecondary
-                            )
-                            Text(
-                                text = "${member.relationshipLevel}%",
-                                style = MaterialTheme.typography.labelSmall,
-                                fontWeight = FontWeight.Bold,
-                                color = when {
-                                    member.relationshipLevel >= 70 -> TealPrimary
-                                    member.relationshipLevel < 35 -> CoralNegative
-                                    else -> GoldAccent
-                                }
-                            )
-                        }
-                        Spacer(modifier = Modifier.height(4.dp))
-                        Box(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(7.dp)
-                                .clip(RoundedCornerShape(3.5.dp))
-                                .background(Hairline)
-                        ) {
-                            Box(
-                                modifier = Modifier
-                                    .fillMaxWidth(fraction = (member.relationshipLevel / 100f).coerceIn(0f, 1f))
-                                    .fillMaxHeight()
-                                    .clip(RoundedCornerShape(3.5.dp))
-                                    .background(
-                                        when {
-                                            member.relationshipLevel >= 70 -> TealPrimary
-                                            member.relationshipLevel < 35 -> CoralNegative
-                                            else -> GoldAccent
-                                        }
-                                    )
-                            )
-                        }
-                    }
+                // Dual Bond & Drama StatBars
+                StatBar(
+                    label = stringResource(R.string.stat_relationship),
+                    value = member.relationshipLevel,
+                    icon = AppIcons.Relationship,
+                    delta = deltaBond
+                )
+                StatBar(
+                    label = stringResource(R.string.stat_temperament),
+                    value = member.crazy,
+                    icon = AppIcons.UnderworldHeat,
+                    invertPolarity = true
+                )
 
-                    // Temperament / Drama Meter
-                    Column(modifier = Modifier.weight(1f)) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Text(
-                                text = stringResource(R.string.stat_temperament),
-                                style = MaterialTheme.typography.labelSmall,
-                                fontWeight = FontWeight.SemiBold,
-                                color = InkSecondary
-                            )
-                            Text(
-                                text = "${member.crazy}%",
-                                style = MaterialTheme.typography.labelSmall,
-                                fontWeight = FontWeight.Bold,
-                                color = when {
-                                    member.crazy >= 70 -> CoralNegative
-                                    member.crazy <= 35 -> LifeGreen
-                                    else -> GoldAccent
-                                }
-                            )
-                        }
-                        Spacer(modifier = Modifier.height(4.dp))
-                        Box(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(7.dp)
-                                .clip(RoundedCornerShape(3.5.dp))
-                                .background(Hairline)
-                        ) {
-                            Box(
-                                modifier = Modifier
-                                    .fillMaxWidth(fraction = (member.crazy / 100f).coerceIn(0f, 1f))
-                                    .fillMaxHeight()
-                                    .clip(RoundedCornerShape(3.5.dp))
-                                    .background(
-                                        when {
-                                            member.crazy >= 70 -> CoralNegative
-                                            member.crazy <= 35 -> LifeGreen
-                                            else -> GoldAccent
-                                        }
-                                    )
-                            )
-                        }
-                    }
-                }
-
-                // Reactive Speech / Thought Banner + Floating Delta Feedback
+                // Concise One-Line Memory Line ("Last time: ...") + Live Quote
                 val reactiveThought = when (recentInteraction) {
                     InteractionType.COMPLIMENT -> stringResource(R.string.npc_thought_compliment)
                     InteractionType.GIFT -> stringResource(R.string.npc_thought_gift)
@@ -687,135 +551,156 @@ fun PersonDetailSheet(
                     }
                 }
 
-                Surface(
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(10.dp),
-                    color = PaperWhite,
-                    border = BorderStroke(0.5.dp, Hairline)
+                LedgeCard(
+                    variant = LedgeCardVariant.SUNKEN,
+                    tone = Tone.NEUTRAL,
+                    hasLedge = false,
+                    cornerRadius = 12.dp,
+                    contentPadding = PaddingValues(10.dp)
                 ) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 10.dp, vertical = 8.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween
-                    ) {
+                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            Text(
+                                text = recentMemoryLine,
+                                style = MaterialTheme.typography.labelMedium,
+                                fontWeight = FontWeight.SemiBold,
+                                color = tokens.inkPrimary,
+                                maxLines = 2,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.weight(1f)
+                            )
+                            AnimatedVisibility(
+                                visible = deltaBond != 0,
+                                enter = fadeIn() + slideInVertically(),
+                                exit = fadeOut()
+                            ) {
+                                DeltaChip(delta = deltaBond)
+                            }
+                        }
                         Text(
                             text = reactiveThought,
                             style = MaterialTheme.typography.bodySmall,
-                            color = InkPrimary,
                             fontStyle = FontStyle.Italic,
-                            modifier = Modifier.weight(1f)
+                            color = tokens.inkSecondary,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis
                         )
-
-                        AnimatedVisibility(
-                            visible = deltaBond != 0,
-                            enter = fadeIn() + slideInVertically(),
-                            exit = fadeOut()
-                        ) {
-                            Surface(
-                                shape = RoundedCornerShape(6.dp),
-                                color = if (deltaBond > 0) LifeGreen.copy(alpha = 0.15f) else CoralNegative.copy(alpha = 0.15f),
-                                border = BorderStroke(0.5.dp, if (deltaBond > 0) LifeGreen else CoralNegative)
-                            ) {
-                                Text(
-                                    text = if (deltaBond > 0) {
-                                        stringResource(R.string.feedback_relationship_up, deltaBond)
-                                    } else {
-                                        stringResource(R.string.feedback_relationship_down, deltaBond)
-                                    },
-                                    style = MaterialTheme.typography.labelSmall,
-                                    fontWeight = FontWeight.Bold,
-                                    color = if (deltaBond > 0) LifeGreen else CoralNegative,
-                                    modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
-                                    fontSize = 10.sp
-                                )
-                            }
-                        }
                     }
                 }
 
-                // Social Bond Feud/Ally Tag (if active)
-                if (member.socialBond != com.maisha.game.data.model.SocialBondType.NONE) {
-                    val (bondBadgeColor, bondBadgeText, bondDesc) = when (member.socialBond) {
-                        com.maisha.game.data.model.SocialBondType.RECURRING_RIVAL -> Triple(
-                            GoldAccent,
+                if (member.socialBond != SocialBondType.NONE) {
+                    val (bondTone, bondLabel, bondDesc) = when (member.socialBond) {
+                        SocialBondType.RECURRING_RIVAL -> Triple(
+                            Tone.WARNING,
                             stringResource(R.string.badge_rival),
                             stringResource(R.string.reactive_rival_desc)
                         )
-                        com.maisha.game.data.model.SocialBondType.BENEFACTOR_MENTOR -> Triple(
-                            TealPrimary,
+                        SocialBondType.BENEFACTOR_MENTOR -> Triple(
+                            Tone.INFO,
                             stringResource(R.string.badge_benefactor),
                             stringResource(R.string.reactive_benefactor_desc)
                         )
-                        com.maisha.game.data.model.SocialBondType.FAMILY_FEUD -> Triple(
-                            CoralNegative,
+                        SocialBondType.FAMILY_FEUD -> Triple(
+                            Tone.DANGER,
                             stringResource(R.string.badge_feud),
                             stringResource(R.string.reactive_feud_desc, member.feudFamilyName ?: "Rival", 65)
                         )
-                        com.maisha.game.data.model.SocialBondType.FAMILY_ALLY -> Triple(
-                            LifeGreen,
+                        SocialBondType.FAMILY_ALLY -> Triple(
+                            Tone.POSITIVE,
                             stringResource(R.string.badge_ally),
                             stringResource(R.string.reactive_ally_desc, member.feudFamilyName ?: "Allied", 75)
                         )
-                        com.maisha.game.data.model.SocialBondType.NONE -> Triple(Color.Transparent, "", "")
+                        SocialBondType.NONE -> Triple(Tone.NEUTRAL, "", "")
                     }
-
-                    Surface(
-                        shape = RoundedCornerShape(8.dp),
-                        color = bondBadgeColor.copy(alpha = 0.12f),
-                        border = BorderStroke(1.dp, bondBadgeColor.copy(alpha = 0.35f)),
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Row(
-                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            Surface(
-                                shape = RoundedCornerShape(4.dp),
-                                color = bondBadgeColor
-                            ) {
-                                Text(
-                                    text = bondBadgeText.uppercase(),
-                                    style = MaterialTheme.typography.labelSmall,
-                                    fontWeight = FontWeight.Bold,
-                                    color = PaperWhite,
-                                    modifier = Modifier.padding(horizontal = 5.dp, vertical = 2.dp),
-                                    fontSize = 10.sp
-                                )
-                            }
-                            Text(
-                                text = bondDesc,
-                                style = MaterialTheme.typography.bodySmall,
-                                color = InkPrimary,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
-                            )
+                    InlineBanner(
+                        title = bondLabel,
+                        message = bondDesc,
+                        severity = when (bondTone) {
+                            Tone.DANGER -> BannerSeverity.ERROR
+                            Tone.WARNING -> BannerSeverity.WARNING
+                            Tone.POSITIVE -> BannerSeverity.SUCCESS
+                            else -> BannerSeverity.INFO
                         }
-                    }
+                    )
                 }
-            }
             }
         }
 
-        // Tactile 2-Column Grid of Interaction Tiles
-        Column(
-            modifier = Modifier
-                .weight(1f, fill = false)
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = 16.dp, vertical = 6.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp)
-        ) {
-            // Milestone / Memories
-            if (member.milestones.isNotEmpty()) {
-                SheetSectionTitle(stringResource(R.string.person_memories_title))
-                MilestoneTimeline(milestones = member.milestones)
-            }
+        if (!member.alive) {
+            InlineBanner(
+                message = stringResource(R.string.person_deceased_notice),
+                severity = BannerSeverity.INFO
+            )
+        }
 
-            // Adult Child Actions
+        // 2. NPC Memory: Three Most Recent Shared Milestones (Read-Only)
+        SectionHeader(
+            title = stringResource(R.string.person_recent_memories_title),
+            subtitle = if (earlierMemoryCount > 0) {
+                stringResource(R.string.person_memories_earlier, earlierMemoryCount)
+            } else null,
+            icon = AppIcons.Gift,
+            tone = Tone.BRAND
+        )
+
+        if (topMemories.isEmpty()) {
+            EmptyState(
+                title = stringResource(R.string.person_recent_memories_title),
+                body = stringResource(R.string.empty_person_memories),
+                icon = AppIcons.Relationship,
+                tone = Tone.NEUTRAL
+            )
+        } else {
+            LedgeCard(
+                variant = LedgeCardVariant.FLAT,
+                tone = Tone.NEUTRAL,
+                hasLedge = false,
+                contentPadding = PaddingValues(12.dp)
+            ) {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    topMemories.forEach { milestone ->
+                        RecentMilestoneCardRow(milestone = milestone)
+                    }
+                }
+            }
+        }
+
+        // 3. Per-Person Timeline View ("Met at 14, first date at 19")
+        SectionHeader(
+            title = stringResource(R.string.person_timeline_title),
+            subtitle = timelineHeadline,
+            icon = AppIcons.Timeline,
+            tone = Tone.INFO
+        )
+
+        LedgeCard(
+            variant = LedgeCardVariant.SUNKEN,
+            tone = Tone.INFO,
+            hasLedge = false,
+            contentPadding = PaddingValues(12.dp)
+        ) {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                timelineChapters.forEachIndexed { idx, entry ->
+                    PersonTimelineChapterRow(
+                        entry = entry,
+                        isLast = idx == timelineChapters.lastIndex
+                    )
+                }
+            }
+        }
+
+        // 4. Relationship Actions with Cooldown Rings
+        if (member.alive) {
             if (isAdultChild) {
-                SheetSectionTitle(stringResource(R.string.section_adult_child_actions))
+                SectionHeader(
+                    title = stringResource(R.string.section_adult_child_actions),
+                    icon = AppIcons.Family,
+                    tone = Tone.POSITIVE
+                )
                 val visitDone = member.interactedTypesThisYear.contains(InteractionType.SPEND_TIME.name)
                 val discussDone = member.interactedTypesThisYear.contains(InteractionType.DISCUSS_LIFE_CHOICES.name)
 
@@ -824,8 +709,7 @@ fun PersonDetailSheet(
                         InteractionTile(
                             title = stringResource(R.string.tile_visit),
                             icon = Icons.Rounded.Coffee,
-                            iconTint = TealPrimary,
-                            artworkName = CardArtworkCatalog.forInteraction("visit"),
+                            tone = Tone.INFO,
                             isUsedThisYear = visitDone,
                             onClick = { handleInteraction(InteractionType.SPEND_TIME, null) }
                         )
@@ -834,8 +718,7 @@ fun PersonDetailSheet(
                         InteractionTile(
                             title = stringResource(R.string.tile_discuss_life),
                             icon = Icons.Rounded.Lightbulb,
-                            iconTint = GoldAccent,
-                            artworkName = CardArtworkCatalog.forInteraction("advice"),
+                            tone = Tone.WARM,
                             isUsedThisYear = discussDone,
                             onClick = { handleInteraction(InteractionType.DISCUSS_LIFE_CHOICES, null) }
                         )
@@ -847,8 +730,7 @@ fun PersonDetailSheet(
                         InteractionTile(
                             title = stringResource(R.string.tile_financial_support),
                             icon = Icons.Rounded.Payments,
-                            iconTint = LifeGreen,
-                            artworkName = CardArtworkCatalog.forInteraction("support"),
+                            tone = Tone.POSITIVE,
                             costLabel = formatMoney(financialSupportCost, playerCountryCode),
                             enabled = playerMoney >= financialSupportCost,
                             onClick = { pendingFinancialSupport.request(Unit) }
@@ -858,8 +740,7 @@ fun PersonDetailSheet(
                         InteractionTile(
                             title = stringResource(R.string.tile_celebrate),
                             icon = Icons.Rounded.Celebration,
-                            iconTint = AccentPink,
-                            artworkName = CardArtworkCatalog.forInteraction("celebrate"),
+                            tone = Tone.BRAND,
                             costLabel = formatMoney(celebrateMilestoneCost, playerCountryCode),
                             enabled = playerMoney >= celebrateMilestoneCost,
                             onClick = { pendingCelebrateMilestone.request(Unit) }
@@ -868,9 +749,12 @@ fun PersonDetailSheet(
                 )
             }
 
-            // Minor Child Actions
             if (isMinorChild) {
-                SheetSectionTitle(stringResource(R.string.section_parenting_actions))
+                SectionHeader(
+                    title = stringResource(R.string.section_parenting_actions),
+                    icon = AppIcons.Childhood,
+                    tone = Tone.POSITIVE
+                )
                 val playDone = member.interactedTypesThisYear.contains(InteractionType.SPEND_TIME.name)
                 val hwDone = member.interactedTypesThisYear.contains(InteractionType.HELP_WITH_HOMEWORK.name)
 
@@ -879,8 +763,7 @@ fun PersonDetailSheet(
                         InteractionTile(
                             title = stringResource(R.string.tile_play_together),
                             icon = Icons.Rounded.SportsEsports,
-                            iconTint = LifeGreen,
-                            artworkName = CardArtworkCatalog.forInteraction("spend_time"),
+                            tone = Tone.POSITIVE,
                             isUsedThisYear = playDone,
                             onClick = { handleInteraction(InteractionType.SPEND_TIME, null) }
                         )
@@ -889,8 +772,7 @@ fun PersonDetailSheet(
                         InteractionTile(
                             title = stringResource(R.string.tile_help_homework),
                             icon = Icons.Rounded.School,
-                            iconTint = TealPrimary,
-                            artworkName = "img_achievement_education",
+                            tone = Tone.INFO,
                             isUsedThisYear = hwDone,
                             onClick = { handleInteraction(InteractionType.HELP_WITH_HOMEWORK, null) }
                         )
@@ -902,8 +784,7 @@ fun PersonDetailSheet(
                         InteractionTile(
                             title = stringResource(R.string.tile_allowance),
                             icon = Icons.Rounded.Payments,
-                            iconTint = GoldAccent,
-                            artworkName = CardArtworkCatalog.forInteraction("allowance"),
+                            tone = Tone.WARM,
                             costLabel = formatMoney(allowanceCost, playerCountryCode),
                             enabled = playerMoney >= allowanceCost,
                             onClick = { pendingAllowance.request(Unit) }
@@ -913,8 +794,7 @@ fun PersonDetailSheet(
                         InteractionTile(
                             title = stringResource(R.string.tile_discipline),
                             icon = Icons.Rounded.Gavel,
-                            iconTint = CoralNegative,
-                            artworkName = CardArtworkCatalog.forInteraction("argue"),
+                            tone = Tone.DANGER,
                             onClick = { handleInteraction(InteractionType.DISCIPLINE, null) }
                         )
                     }
@@ -926,8 +806,7 @@ fun PersonDetailSheet(
                         InteractionTile(
                             title = stringResource(R.string.btn_gift_small),
                             icon = Icons.Rounded.CardGiftcard,
-                            iconTint = AccentPink,
-                            artworkName = "img_asset_heirloom_watch",
+                            tone = Tone.BRAND,
                             costLabel = formatMoney(giftSmallCost, playerCountryCode),
                             enabled = playerMoney >= giftSmallCost,
                             onClick = { pendingGiftTier.request(GiftTier.SMALL) }
@@ -938,8 +817,7 @@ fun PersonDetailSheet(
                         InteractionTile(
                             title = stringResource(R.string.btn_gift_medium),
                             icon = Icons.Rounded.CardGiftcard,
-                            iconTint = AccentPink,
-                            artworkName = CardArtworkCatalog.forInteraction("gift"),
+                            tone = Tone.BRAND,
                             costLabel = formatMoney(giftMedCost, playerCountryCode),
                             enabled = playerMoney >= giftMedCost,
                             onClick = { pendingGiftTier.request(GiftTier.MEDIUM) }
@@ -947,8 +825,11 @@ fun PersonDetailSheet(
                     }
                 )
             } else if (playerAge < 3) {
-                // Toddler / Infant Actions
-                SheetSectionTitle(stringResource(R.string.section_bond_actions))
+                SectionHeader(
+                    title = stringResource(R.string.section_bond_actions),
+                    icon = AppIcons.Childhood,
+                    tone = Tone.BRAND
+                )
                 val cuddleDone = member.interactedTypesThisYear.contains(InteractionType.SPEND_TIME.name)
                 val babbleDone = member.interactedTypesThisYear.contains(InteractionType.COMPLIMENT.name)
                 val tantrumDone = member.interactedTypesThisYear.contains(InteractionType.ARGUE.name)
@@ -958,8 +839,7 @@ fun PersonDetailSheet(
                         InteractionTile(
                             title = stringResource(R.string.tile_cuddle),
                             icon = Icons.Rounded.Favorite,
-                            iconTint = AccentPink,
-                            artworkName = CardArtworkCatalog.forInteraction("family"),
+                            tone = Tone.BRAND,
                             isUsedThisYear = cuddleDone,
                             onClick = { handleInteraction(InteractionType.SPEND_TIME, null) }
                         )
@@ -968,8 +848,7 @@ fun PersonDetailSheet(
                         InteractionTile(
                             title = stringResource(R.string.tile_babble),
                             icon = Icons.Rounded.RecordVoiceOver,
-                            iconTint = GoldAccent,
-                            artworkName = CardArtworkCatalog.forInteraction("toddler"),
+                            tone = Tone.WARM,
                             isUsedThisYear = babbleDone,
                             onClick = { handleInteraction(InteractionType.COMPLIMENT, null) }
                         )
@@ -981,16 +860,18 @@ fun PersonDetailSheet(
                         InteractionTile(
                             title = stringResource(R.string.tile_tantrum),
                             icon = Icons.Rounded.Campaign,
-                            iconTint = CoralNegative,
-                            artworkName = CardArtworkCatalog.forInteraction("conflict"),
+                            tone = Tone.DANGER,
                             isUsedThisYear = tantrumDone,
                             onClick = { handleInteraction(InteractionType.ARGUE, null) }
                         )
                     }
                 )
             } else if (playerAge in 3..5) {
-                // Young Child Actions
-                SheetSectionTitle(stringResource(R.string.section_bond_actions))
+                SectionHeader(
+                    title = stringResource(R.string.section_bond_actions),
+                    icon = AppIcons.Childhood,
+                    tone = Tone.BRAND
+                )
                 val playDone = member.interactedTypesThisYear.contains(InteractionType.SPEND_TIME.name)
                 val compDone = member.interactedTypesThisYear.contains(InteractionType.COMPLIMENT.name)
                 val tantrumDone = member.interactedTypesThisYear.contains(InteractionType.ARGUE.name)
@@ -1000,8 +881,7 @@ fun PersonDetailSheet(
                         InteractionTile(
                             title = stringResource(R.string.tile_play_together),
                             icon = Icons.Rounded.SportsEsports,
-                            iconTint = LifeGreen,
-                            artworkName = CardArtworkCatalog.forInteraction("spend_time"),
+                            tone = Tone.POSITIVE,
                             isUsedThisYear = playDone,
                             onClick = { handleInteraction(InteractionType.SPEND_TIME, null) }
                         )
@@ -1010,8 +890,7 @@ fun PersonDetailSheet(
                         InteractionTile(
                             title = stringResource(R.string.tile_compliment),
                             icon = Icons.Rounded.Favorite,
-                            iconTint = AccentPink,
-                            artworkName = CardArtworkCatalog.forInteraction("compliment"),
+                            tone = Tone.BRAND,
                             isUsedThisYear = compDone,
                             onClick = { handleInteraction(InteractionType.COMPLIMENT, null) }
                         )
@@ -1023,16 +902,18 @@ fun PersonDetailSheet(
                         InteractionTile(
                             title = stringResource(R.string.tile_tantrum),
                             icon = Icons.Rounded.Campaign,
-                            iconTint = CoralNegative,
-                            artworkName = CardArtworkCatalog.forInteraction("conflict"),
+                            tone = Tone.DANGER,
                             isUsedThisYear = tantrumDone,
                             onClick = { handleInteraction(InteractionType.ARGUE, null) }
                         )
                     }
                 )
             } else {
-                // Ages 6+: General Bond & Social Actions
-                SheetSectionTitle(stringResource(R.string.section_bond_actions))
+                SectionHeader(
+                    title = stringResource(R.string.section_bond_actions),
+                    icon = AppIcons.Relationship,
+                    tone = Tone.BRAND
+                )
                 val spendTimeDone = member.interactedTypesThisYear.contains(InteractionType.SPEND_TIME.name)
                 val compDone = member.interactedTypesThisYear.contains(InteractionType.COMPLIMENT.name)
                 val adviceDone = member.interactedTypesThisYear.contains(InteractionType.ASK_FOR_ADVICE.name)
@@ -1045,8 +926,7 @@ fun PersonDetailSheet(
                         InteractionTile(
                             title = if (playTogether) stringResource(R.string.tile_play_together) else stringResource(R.string.tile_spend_time),
                             icon = if (playTogether) Icons.Rounded.SportsEsports else Icons.Rounded.Coffee,
-                            iconTint = TealPrimary,
-                            artworkName = CardArtworkCatalog.forInteraction(if (playTogether) "spend_time" else "family"),
+                            tone = Tone.INFO,
                             isUsedThisYear = spendTimeDone,
                             onClick = { handleInteraction(InteractionType.SPEND_TIME, null) }
                         )
@@ -1055,8 +935,7 @@ fun PersonDetailSheet(
                         InteractionTile(
                             title = stringResource(R.string.tile_compliment),
                             icon = Icons.Rounded.Favorite,
-                            iconTint = AccentPink,
-                            artworkName = CardArtworkCatalog.forInteraction("compliment"),
+                            tone = Tone.BRAND,
                             isUsedThisYear = compDone,
                             onClick = { handleInteraction(InteractionType.COMPLIMENT, null) }
                         )
@@ -1068,8 +947,7 @@ fun PersonDetailSheet(
                         InteractionTile(
                             title = stringResource(R.string.tile_ask_advice),
                             icon = Icons.Rounded.Lightbulb,
-                            iconTint = GoldAccent,
-                            artworkName = CardArtworkCatalog.forInteraction("advice"),
+                            tone = Tone.WARM,
                             isUsedThisYear = adviceDone,
                             onClick = { handleInteraction(InteractionType.ASK_FOR_ADVICE, null) }
                         )
@@ -1079,8 +957,7 @@ fun PersonDetailSheet(
                             InteractionTile(
                                 title = stringResource(R.string.tile_ask_money),
                                 icon = Icons.Rounded.Payments,
-                                iconTint = LifeGreen,
-                                artworkName = CardArtworkCatalog.forInteraction("money"),
+                                tone = Tone.POSITIVE,
                                 isUsedThisYear = moneyDone,
                                 enabled = moneyUnlocked && !moneyDone,
                                 costLabel = if (!moneyUnlocked) stringResource(R.string.btn_ask_for_money_locked) else null,
@@ -1090,9 +967,12 @@ fun PersonDetailSheet(
                     } else null
                 )
 
-                // Gifts & Splurges (Ages 16+)
                 if (playerAge >= 16) {
-                    SheetSectionTitle(stringResource(R.string.section_spend_actions))
+                    SectionHeader(
+                        title = stringResource(R.string.section_spend_actions),
+                        icon = AppIcons.Gift,
+                        tone = Tone.WARM
+                    )
                     val giftSmallCost = giftCost(GiftTier.SMALL)
                     val giftMedCost = giftCost(GiftTier.MEDIUM)
                     val giftLargeCost = giftCost(GiftTier.LARGE)
@@ -1102,8 +982,7 @@ fun PersonDetailSheet(
                             InteractionTile(
                                 title = stringResource(R.string.btn_gift_small),
                                 icon = Icons.Rounded.CardGiftcard,
-                                iconTint = AccentPink,
-                                artworkName = "img_asset_heirloom_watch",
+                                tone = Tone.BRAND,
                                 costLabel = formatMoney(giftSmallCost, playerCountryCode),
                                 enabled = playerMoney >= giftSmallCost,
                                 onClick = { pendingGiftTier.request(GiftTier.SMALL) }
@@ -1113,8 +992,7 @@ fun PersonDetailSheet(
                             InteractionTile(
                                 title = stringResource(R.string.btn_gift_medium),
                                 icon = Icons.Rounded.CardGiftcard,
-                                iconTint = AccentPink,
-                                artworkName = "img_asset_heirloom_ring",
+                                tone = Tone.BRAND,
                                 costLabel = formatMoney(giftMedCost, playerCountryCode),
                                 enabled = playerMoney >= giftMedCost,
                                 onClick = { pendingGiftTier.request(GiftTier.MEDIUM) }
@@ -1127,8 +1005,7 @@ fun PersonDetailSheet(
                             InteractionTile(
                                 title = stringResource(R.string.btn_gift_large),
                                 icon = Icons.Rounded.Diamond,
-                                iconTint = StatKarma,
-                                artworkName = CardArtworkCatalog.forInteraction("jewelry"),
+                                tone = Tone.WARM,
                                 costLabel = formatMoney(giftLargeCost, playerCountryCode),
                                 enabled = playerMoney >= giftLargeCost,
                                 onClick = { pendingGiftTier.request(GiftTier.LARGE) }
@@ -1138,8 +1015,7 @@ fun PersonDetailSheet(
                             InteractionTile(
                                 title = stringResource(R.string.tile_vacation),
                                 icon = Icons.Rounded.FlightTakeoff,
-                                iconTint = TealPrimary,
-                                artworkName = CardArtworkCatalog.forInteraction("travel"),
+                                tone = Tone.INFO,
                                 costLabel = formatMoney(travelCost, playerCountryCode),
                                 enabled = travelEnabled && playerMoney >= travelCost,
                                 onClick = { pendingTravel.request(Unit) }
@@ -1148,9 +1024,12 @@ fun PersonDetailSheet(
                     )
                 }
 
-                // Sibling Specials
                 if (member.relation == RelationType.SIBLING && playerAge >= 3) {
-                    SheetSectionTitle(stringResource(R.string.section_fun_risk_actions))
+                    SectionHeader(
+                        title = stringResource(R.string.section_fun_risk_actions),
+                        icon = AppIcons.Prank,
+                        tone = Tone.WARNING
+                    )
                     val teamUpDone = member.interactedTypesThisYear.contains(InteractionType.SIBLING_TEAM_UP.name)
                     val borrowDone = member.interactedTypesThisYear.contains(InteractionType.SIBLING_BORROW_ITEM.name)
                     val competeDone = member.interactedTypesThisYear.contains(InteractionType.SIBLING_COMPETE.name)
@@ -1160,8 +1039,7 @@ fun PersonDetailSheet(
                             InteractionTile(
                                 title = stringResource(R.string.tile_sibling_team_up),
                                 icon = Icons.Rounded.Handshake,
-                                iconTint = LifeGreen,
-                                artworkName = CardArtworkCatalog.forInteraction("family"),
+                                tone = Tone.POSITIVE,
                                 isUsedThisYear = teamUpDone,
                                 onClick = { handleInteraction(InteractionType.SIBLING_TEAM_UP, null) }
                             )
@@ -1171,8 +1049,7 @@ fun PersonDetailSheet(
                                 InteractionTile(
                                     title = stringResource(R.string.tile_sibling_borrow),
                                     icon = Icons.Rounded.CardGiftcard,
-                                    iconTint = GoldAccent,
-                                    artworkName = "img_asset_heirloom_watch",
+                                    tone = Tone.WARM,
                                     isUsedThisYear = borrowDone,
                                     onClick = { handleInteraction(InteractionType.SIBLING_BORROW_ITEM, null) }
                                 )
@@ -1186,8 +1063,7 @@ fun PersonDetailSheet(
                                 InteractionTile(
                                     title = stringResource(R.string.tile_sibling_compete),
                                     icon = Icons.Rounded.SportsEsports,
-                                    iconTint = CoralNegative,
-                                    artworkName = CardArtworkCatalog.forInteraction("prank"),
+                                    tone = Tone.DANGER,
                                     isUsedThisYear = competeDone,
                                     onClick = { handleInteraction(InteractionType.SIBLING_COMPETE, null) }
                                 )
@@ -1196,17 +1072,17 @@ fun PersonDetailSheet(
                     }
                 }
 
-                // Fun, Mischief & Matchmaking
                 val prankDone = member.interactedTypesThisYear.contains(InteractionType.PRANK.name)
                 val dateDone = member.interactedTypesThisYear.contains(InteractionType.SET_UP_ON_DATE.name)
+                val argueDone = member.interactedTypesThisYear.contains(InteractionType.ARGUE.name)
+                val insultDone = member.interactedTypesThisYear.contains(InteractionType.INSULT.name)
 
                 InteractionGridRow(
                     tile1 = {
                         InteractionTile(
                             title = stringResource(R.string.tile_prank),
                             icon = Icons.Rounded.AutoFixHigh,
-                            iconTint = GoldAccent,
-                            artworkName = CardArtworkCatalog.forInteraction("prank"),
+                            tone = Tone.WARM,
                             isUsedThisYear = prankDone,
                             onClick = { handleInteraction(InteractionType.PRANK, null) }
                         )
@@ -1216,8 +1092,7 @@ fun PersonDetailSheet(
                             InteractionTile(
                                 title = stringResource(R.string.tile_set_up_date),
                                 icon = Icons.Rounded.FavoriteBorder,
-                                iconTint = AccentPink,
-                                artworkName = CardArtworkCatalog.forInteraction("date"),
+                                tone = Tone.BRAND,
                                 isUsedThisYear = dateDone,
                                 onClick = { handleInteraction(InteractionType.SET_UP_ON_DATE, null) }
                             )
@@ -1225,17 +1100,12 @@ fun PersonDetailSheet(
                     } else null
                 )
 
-                // Conflict: Argue & Insult
-                val argueDone = member.interactedTypesThisYear.contains(InteractionType.ARGUE.name)
-                val insultDone = member.interactedTypesThisYear.contains(InteractionType.INSULT.name)
-
                 InteractionGridRow(
                     tile1 = {
                         InteractionTile(
                             title = if (isChild) stringResource(R.string.btn_scold) else stringResource(R.string.tile_argue),
                             icon = Icons.Rounded.Campaign,
-                            iconTint = CoralNegative,
-                            artworkName = CardArtworkCatalog.forInteraction("argue"),
+                            tone = Tone.DANGER,
                             isUsedThisYear = argueDone,
                             onClick = { handleInteraction(InteractionType.ARGUE, null) }
                         )
@@ -1244,8 +1114,7 @@ fun PersonDetailSheet(
                         InteractionTile(
                             title = stringResource(R.string.tile_insult),
                             icon = Icons.Rounded.SpeakerNotesOff,
-                            iconTint = CoralNegative,
-                            artworkName = CardArtworkCatalog.forInteraction("insult"),
+                            tone = Tone.DANGER,
                             isUsedThisYear = insultDone,
                             onClick = { handleInteraction(InteractionType.INSULT, null) }
                         )
@@ -1253,25 +1122,30 @@ fun PersonDetailSheet(
                 )
             }
 
-            // Rival Actions
-            if (isEnemy || member.socialBond == com.maisha.game.data.model.SocialBondType.RECURRING_RIVAL) {
-                SheetSectionTitle(stringResource(R.string.section_rival_actions))
+            if (isEnemy || member.socialBond == SocialBondType.RECURRING_RIVAL) {
+                SectionHeader(
+                    title = stringResource(R.string.section_rival_actions),
+                    icon = AppIcons.Argue,
+                    tone = Tone.WARNING
+                )
                 InteractionGridRow(
                     tile1 = {
                         InteractionTile(
                             title = stringResource(R.string.tile_reconcile),
                             icon = Icons.Rounded.Handshake,
-                            iconTint = LifeGreen,
-                            artworkName = CardArtworkCatalog.forInteraction("family"),
+                            tone = Tone.POSITIVE,
                             onClick = { onReconcileRivalry(member.id) }
                         )
                     }
                 )
             }
 
-            // Spouse & Partner Romance Hub
             if (isSpouse) {
-                SheetSectionTitle(stringResource(R.string.section_life_together))
+                SectionHeader(
+                    title = stringResource(R.string.section_life_together),
+                    icon = AppIcons.HeirCrown,
+                    tone = Tone.WARM
+                )
 
                 if (!member.isMarried) {
                     if (member.stage == RelationshipStage.CASUAL) {
@@ -1280,8 +1154,7 @@ fun PersonDetailSheet(
                                 InteractionTile(
                                     title = stringResource(R.string.tile_make_exclusive),
                                     icon = Icons.Rounded.Favorite,
-                                    iconTint = AccentPink,
-                                    artworkName = CardArtworkCatalog.forInteraction("romance"),
+                                    tone = Tone.BRAND,
                                     enabled = member.relationshipLevel >= 40,
                                     onClick = onMakeExclusive
                                 )
@@ -1295,8 +1168,7 @@ fun PersonDetailSheet(
                             InteractionTile(
                                 title = stringResource(R.string.tile_propose),
                                 icon = Icons.Rounded.Diamond,
-                                iconTint = AccentPink,
-                                artworkName = CardArtworkCatalog.forInteraction("propose"),
+                                tone = Tone.BRAND,
                                 enabled = proposeUnlocked,
                                 costLabel = if (!proposeUnlocked) {
                                     stringResource(R.string.btn_propose_locked, RelationshipEngine.PROPOSAL_THRESHOLD)
@@ -1308,8 +1180,7 @@ fun PersonDetailSheet(
                             InteractionTile(
                                 title = stringResource(R.string.tile_propose_prenup),
                                 icon = Icons.Rounded.Handshake,
-                                iconTint = GoldAccent,
-                                artworkName = "img_asset_heirloom_scroll",
+                                tone = Tone.WARM,
                                 enabled = proposeUnlocked,
                                 costLabel = if (!proposeUnlocked) {
                                     stringResource(R.string.btn_propose_locked, RelationshipEngine.PROPOSAL_THRESHOLD)
@@ -1326,8 +1197,7 @@ fun PersonDetailSheet(
                             InteractionTile(
                                 title = stringResource(R.string.tile_date_night),
                                 icon = Icons.Rounded.Favorite,
-                                iconTint = AccentPink,
-                                artworkName = CardArtworkCatalog.forInteraction("date"),
+                                tone = Tone.BRAND,
                                 costLabel = formatMoney(resolvedDateNightCost, playerCountryCode),
                                 enabled = playerMoney >= resolvedDateNightCost,
                                 onClick = { pendingDateNight.request(Unit) }
@@ -1337,8 +1207,7 @@ fun PersonDetailSheet(
                             InteractionTile(
                                 title = stringResource(R.string.tile_have_baby),
                                 icon = Icons.Rounded.Stroller,
-                                iconTint = LifeGreen,
-                                artworkName = CardArtworkCatalog.forInteraction("toddler"),
+                                tone = Tone.POSITIVE,
                                 costLabel = formatMoney(resolvedChildCost, playerCountryCode),
                                 enabled = playerMoney >= resolvedChildCost,
                                 onClick = { pendingHaveChild.request(Unit) }
@@ -1347,14 +1216,12 @@ fun PersonDetailSheet(
                     )
                 }
 
-                // Break Up or Divorce
                 InteractionGridRow(
                     tile1 = {
                         InteractionTile(
                             title = if (member.isMarried) stringResource(R.string.tile_divorce) else stringResource(R.string.tile_break_up),
                             icon = Icons.Rounded.HeartBroken,
-                            iconTint = CoralNegative,
-                            artworkName = CardArtworkCatalog.forInteraction("divorce"),
+                            tone = Tone.DANGER,
                             costLabel = if (member.isMarried) {
                                 formatMoney(resolvedDivorceCost, playerCountryCode)
                             } else null,
@@ -1366,9 +1233,160 @@ fun PersonDetailSheet(
                     }
                 )
             }
-
-            Spacer(modifier = Modifier.height(32.dp))
         }
+
+        Spacer(modifier = Modifier.height(12.dp))
+    }
+}
+
+@Composable
+private fun RecentMilestoneCardRow(milestone: RelationshipMilestone) {
+    val tokens = MaishaKitTheme.tokens
+    val kind = milestone.kind?.let { runCatching { MilestoneKind.valueOf(it) }.getOrNull() }
+    val (tone, icon) = when (kind) {
+        MilestoneKind.BIG_ARGUMENT, MilestoneKind.INSULTED, MilestoneKind.GRUDGE -> Tone.DANGER to AppIcons.Argue
+        MilestoneKind.MARRIED, MilestoneKind.LEGACY_CONTINUED -> Tone.WARM to AppIcons.HeirCrown
+        MilestoneKind.STARTED_DATING, MilestoneKind.SET_UP_ON_DATE -> Tone.BRAND to AppIcons.SetUpDate
+        MilestoneKind.TRAVELED_TOGETHER -> Tone.INFO to AppIcons.Travel
+        else -> Tone.POSITIVE to AppIcons.Gift
+    }
+    val toneColors = tokens.resolve(tone)
+
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(10.dp)
+    ) {
+        Box(
+            modifier = Modifier
+                .size(34.dp)
+                .clip(RoundedCornerShape(10.dp))
+                .background(toneColors.container)
+                .border(1.dp, toneColors.border, RoundedCornerShape(10.dp)),
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(
+                imageVector = icon,
+                contentDescription = null,
+                tint = toneColors.accent,
+                modifier = Modifier.size(17.dp)
+            )
+        }
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = milestoneDescription(milestone),
+                style = MaterialTheme.typography.bodySmall,
+                fontWeight = FontWeight.SemiBold,
+                color = tokens.inkPrimary,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis
+            )
+        }
+        StatusPill(
+            label = stringResource(R.string.format_age, milestone.ageAtEvent),
+            tone = Tone.NEUTRAL
+        )
+    }
+}
+
+@Composable
+private fun PersonTimelineChapterRow(
+    entry: PersonTimelineEntry,
+    isLast: Boolean
+) {
+    val tokens = MaishaKitTheme.tokens
+    val toneColors = tokens.resolve(entry.tone)
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+        verticalAlignment = Alignment.Top
+    ) {
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            modifier = Modifier.width(18.dp)
+        ) {
+            Spacer(modifier = Modifier.height(4.dp))
+            Box(
+                modifier = Modifier
+                    .size(10.dp)
+                    .clip(CircleShape)
+                    .background(toneColors.accent)
+            )
+            if (!isLast) {
+                Box(
+                    modifier = Modifier
+                        .width(2.dp)
+                        .height(20.dp)
+                        .background(tokens.hairline)
+                )
+            }
+        }
+        Text(
+            text = entry.summary,
+            style = MaterialTheme.typography.bodySmall,
+            color = tokens.inkPrimary,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier
+                .weight(1f)
+                .padding(bottom = if (isLast) 0.dp else 4.dp)
+        )
+    }
+}
+
+/**
+ * Circular vector cooldown indicator replacing plain `"Used"` labels on relationship tiles.
+ * Renders via `drawWithCache` so list/sheet animations stay free of `DrawScope` allocations.
+ */
+@Composable
+private fun CooldownRingIndicator(
+    actionTitle: String,
+    modifier: Modifier = Modifier
+) {
+    val tokens = MaishaKitTheme.tokens
+    val trackColor = tokens.hairline
+    val arcColor = tokens.warning.accent
+    val cd = stringResource(R.string.person_action_cooldown_cd, actionTitle)
+
+    Box(
+        modifier = modifier
+            .size(24.dp)
+            .semantics { contentDescription = cd }
+            .drawWithCache {
+                val strokePx = 2.5.dp.toPx()
+                val inset = strokePx / 2f + 1f
+                val stroke = Stroke(width = strokePx, cap = StrokeCap.Round)
+                val arcSize = Size(size.width - inset * 2f, size.height - inset * 2f)
+                val arcTopLeft = Offset(inset, inset)
+                onDrawBehind {
+                    drawArc(
+                        color = trackColor,
+                        startAngle = 0f,
+                        sweepAngle = 360f,
+                        useCenter = false,
+                        topLeft = arcTopLeft,
+                        size = arcSize,
+                        style = stroke
+                    )
+                    drawArc(
+                        color = arcColor,
+                        startAngle = -90f,
+                        sweepAngle = 265f,
+                        useCenter = false,
+                        topLeft = arcTopLeft,
+                        size = arcSize,
+                        style = stroke
+                    )
+                }
+            },
+        contentAlignment = Alignment.Center
+    ) {
+        Icon(
+            imageVector = AppIcons.CooldownRing,
+            contentDescription = null,
+            tint = arcColor,
+            modifier = Modifier.size(12.dp)
+        )
     }
 }
 
@@ -1398,135 +1416,114 @@ private fun InteractionGridRow(
 private fun InteractionTile(
     title: String,
     icon: ImageVector,
-    iconTint: Color,
-    artworkName: String? = null,
+    tone: Tone,
     costLabel: String? = null,
     isUsedThisYear: Boolean = false,
     enabled: Boolean = true,
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val tokens = MaishaKitTheme.tokens
     val active = enabled && !isUsedThisYear
-    val cardBg = if (isUsedThisYear) {
-        SlateNavyMuted
-    } else if (!enabled) {
-        lerp(SlateNavyMuted, SlateNavyCard, 0.5f)
-    } else {
-        lerp(SlateNavyCard, iconTint, 0.095f)
+    val effectiveTone = when {
+        isUsedThisYear -> Tone.MUTED
+        !enabled -> Tone.MUTED
+        else -> tone
     }
-    val borderColor = if (!active) HairlineBorder else iconTint.copy(alpha = 0.28f)
+    val toneColors = tokens.resolve(effectiveTone)
 
-    Surface(
-        onClick = onClick,
-        enabled = active,
-        shape = RoundedCornerShape(14.dp),
-        color = cardBg,
-        border = BorderStroke(1.dp, borderColor),
-        shadowElevation = if (!active) 0.dp else 2.dp,
+    LedgeCard(
         modifier = modifier
             .fillMaxWidth()
-            .height(70.dp)
+            .heightIn(min = 76.dp),
+        variant = if (active) LedgeCardVariant.TINTED else LedgeCardVariant.SUNKEN,
+        tone = effectiveTone,
+        hasLedge = active,
+        cornerRadius = 14.dp,
+        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 10.dp),
+        onClick = onClick,
+        enabled = active,
+        contentDescription = if (isUsedThisYear) {
+            "$title · ${stringResource(R.string.person_action_cooldown)}"
+        } else {
+            title
+        }
     ) {
-        Box(modifier = Modifier.fillMaxSize()) {
-            if (!artworkName.isNullOrBlank()) {
-                FadingCardArtwork(
-                    drawableName = artworkName,
-                    maxAlpha = if (active) 0.34f else 0.10f,
-                    scale = 1.14f,
-                    leftFadeEndFraction = 0.46f,
-                    modifier = Modifier
-                        .align(Alignment.CenterEnd)
-                        .fillMaxHeight()
-                        .width(78.dp)
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = 48.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(30.dp)
+                    .clip(RoundedCornerShape(9.dp))
+                    .background(toneColors.container)
+                    .border(BorderStroke(1.dp, toneColors.border), RoundedCornerShape(9.dp)),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    imageVector = icon,
+                    contentDescription = null,
+                    tint = if (active) toneColors.accent else tokens.inkTertiary,
+                    modifier = Modifier.size(16.dp)
                 )
             }
 
-            Row(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(horizontal = 10.dp, vertical = 8.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(2.dp)
             ) {
-                Box(
-                    modifier = Modifier
-                        .size(36.dp)
-                        .clip(RoundedCornerShape(10.dp))
-                        .background(
-                            if (!active) SteelTertiary.copy(alpha = 0.12f)
-                            else iconTint.copy(alpha = 0.18f)
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.labelMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = if (active) tokens.inkPrimary else tokens.inkTertiary,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                    lineHeight = 15.sp
+                )
+                when {
+                    isUsedThisYear -> Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(5.dp)
+                    ) {
+                        CooldownRingIndicator(
+                            actionTitle = title,
+                            modifier = Modifier.size(16.dp)
                         )
-                        .border(
-                            1.dp,
-                            if (!active) SteelTertiary.copy(alpha = 0.24f)
-                            else iconTint.copy(alpha = 0.34f),
-                            RoundedCornerShape(10.dp)
-                        ),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(
-                        imageVector = icon,
-                        contentDescription = null,
-                        tint = if (!active) SteelTertiary else iconTint,
-                        modifier = Modifier.size(18.dp)
-                    )
-                }
-
-                Column(
-                    modifier = Modifier.weight(1f),
-                    verticalArrangement = Arrangement.Center
-                ) {
-                    Text(
-                        text = title,
-                        style = MaterialTheme.typography.bodyLarge,
-                        fontWeight = FontWeight.Bold,
-                        color = if (!active) SteelTertiary else OffWhitePrimary,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        fontSize = 13.5.sp
-                    )
-                    if (isUsedThisYear) {
                         Text(
-                            text = stringResource(R.string.tile_used_badge),
+                            text = stringResource(R.string.person_action_cooldown),
                             style = MaterialTheme.typography.labelSmall,
-                            color = SteelTertiary,
-                            fontWeight = FontWeight.Medium,
-                            fontSize = 11.sp
-                        )
-                    } else if (!costLabel.isNullOrBlank()) {
-                        Text(
-                            text = costLabel,
-                            style = TabularFigures.copy(
-                                fontSize = 11.sp,
-                                fontWeight = FontWeight.Bold,
-                                color = if (enabled) EmeraldCash else CrimsonDanger
-                            ),
+                            color = tokens.warning.onContainer,
+                            fontWeight = FontWeight.SemiBold,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
                         )
                     }
+                    !costLabel.isNullOrBlank() -> Text(
+                        text = costLabel,
+                        style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = "tnum"),
+                        fontWeight = FontWeight.Bold,
+                        color = if (enabled) tokens.positive.onContainer else tokens.danger.onContainer,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
                 }
+            }
 
+            if (!isUsedThisYear) {
                 Icon(
                     imageVector = Icons.Rounded.ChevronRight,
                     contentDescription = null,
-                    tint = if (!active) SteelTertiary.copy(alpha = 0.4f) else iconTint.copy(alpha = 0.85f),
-                    modifier = Modifier.size(18.dp)
+                    tint = if (active) toneColors.accent else tokens.inkTertiary,
+                    modifier = Modifier.size(16.dp)
                 )
             }
         }
     }
-}
-
-@Composable
-private fun SheetSectionTitle(title: String) {
-    Text(
-        text = title.uppercase(),
-        style = MaterialTheme.typography.labelMedium,
-        fontWeight = FontWeight.Bold,
-        color = InkTertiary,
-        modifier = Modifier.padding(top = 6.dp, bottom = 2.dp)
-    )
 }
 
 @Composable
@@ -1537,4 +1534,12 @@ fun relationshipTierLabel(tier: com.maisha.game.data.model.RelationshipTier): St
     com.maisha.game.data.model.RelationshipTier.FRIENDLY -> stringResource(R.string.tier_friendly)
     com.maisha.game.data.model.RelationshipTier.CLOSE -> stringResource(R.string.tier_close)
     com.maisha.game.data.model.RelationshipTier.INSEPARABLE -> stringResource(R.string.tier_inseparable)
+}
+
+@Composable
+private fun AppIcons.forRelationType(relation: RelationType): ImageVector = when (relation) {
+    RelationType.SPOUSE -> SetUpDate
+    RelationType.CHILD, RelationType.GRANDCHILD -> Childhood
+    RelationType.ENEMY -> Argue
+    else -> Family
 }
