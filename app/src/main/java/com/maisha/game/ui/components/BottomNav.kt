@@ -37,6 +37,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -52,7 +53,9 @@ import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.unit.Density
 import com.maisha.game.feedback.GameFeedbackEvent
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -63,6 +66,9 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.semantics.isTraversalGroup
+import androidx.compose.ui.semantics.traversalIndex
+import com.maisha.game.ui.kit.kitSwitchFocusTarget
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -149,14 +155,23 @@ fun ActionDockWithCenterAge(
             }
         }
 
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .navigationBarsPadding()
-                .padding(horizontal = 6.dp, vertical = 6.dp),
-            horizontalArrangement = Arrangement.spacedBy(4.dp),
-            verticalAlignment = Alignment.Bottom
-        ) {
+        val baseDensity = LocalDensity.current
+        val dockDensity = remember(baseDensity) {
+            Density(
+                density = baseDensity.density,
+                fontScale = baseDensity.fontScale.coerceAtMost(1.28f)
+            )
+        }
+        CompositionLocalProvider(LocalDensity provides dockDensity) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .navigationBarsPadding()
+                    .padding(horizontal = 6.dp, vertical = 6.dp)
+                    .semantics { isTraversalGroup = true },
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
+                verticalAlignment = Alignment.Bottom
+            ) {
             val onSelectCareer = remember(selectedTab, onTabSelected) {
                 {
                     if (selectedTab == MainTab.CAREER) onTabSelected(MainTab.LIFE)
@@ -197,7 +212,7 @@ fun ActionDockWithCenterAge(
                 isLoading = isAgingUp,
                 currentAge = currentAge,
                 modifier = Modifier
-                    .weight(1.22f)
+                    .weight(1.32f)
                     .padding(horizontal = 2.dp)
                     .offset(y = (-2).dp)
             )
@@ -235,6 +250,7 @@ fun ActionDockWithCenterAge(
                 onSelect = onSelectActions,
                 modifier = Modifier.weight(1f)
             )
+        }
         }
     }
 }
@@ -336,9 +352,10 @@ private fun DockActionTab(
         Text(
             text = label,
             maxLines = 1,
+            softWrap = false,
             overflow = TextOverflow.Ellipsis,
             fontWeight = if (selected) FontWeight.Bold else FontWeight.SemiBold,
-            style = MaterialTheme.typography.labelSmall,
+            style = MaterialTheme.typography.labelSmall.copy(lineHeight = 11.sp),
             fontSize = 10.sp,
             color = labelTintColor,
             textAlign = TextAlign.Center
@@ -406,6 +423,7 @@ fun CenterAgeUpTrigger(
     val view = LocalView.current
 
     var pressed by remember { mutableStateOf(false) }
+    var isFocused by remember { mutableStateOf(false) }
     val canPress = enabled && !isLoading
     val nextAge = currentAge + 1
     val nextAgeLabel = stringResource(R.string.life_dock_age_next_fmt, nextAge)
@@ -435,8 +453,8 @@ fun CenterAgeUpTrigger(
 
     Box(
         modifier = modifier
-            .widthIn(min = 66.dp, max = 96.dp)
-            .height(60.dp)
+            .widthIn(min = 72.dp, max = 108.dp)
+            .heightIn(min = 60.dp)
             .scale(scale)
             .shadow(
                 elevation = if (canPress && !pressed) 8.dp else 0.dp,
@@ -458,6 +476,11 @@ fun CenterAgeUpTrigger(
                     }
                 }
             }
+            .kitSwitchFocusTarget(
+                enabled = canPress,
+                onFocusedChanged = { isFocused = it },
+                onActivate = onClick
+            )
             .pointerInput(canPress, onClick) {
                 if (!canPress) return@pointerInput
                 awaitEachGesture {
@@ -478,16 +501,20 @@ fun CenterAgeUpTrigger(
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(55.dp)
+                .heightIn(min = 55.dp)
                 .padding(top = if (pressed && canPress) 3.dp else 0.dp)
                 .clip(RoundedCornerShape(18.dp))
                 .background(buttonBrush)
                 .border(
-                    width = 1.dp,
-                    color = if (canPress) Color.White.copy(alpha = 0.30f) else tokens.hairline,
+                    width = if (isFocused && canPress) 2.5.dp else 1.dp,
+                    color = when {
+                        isFocused && canPress -> tokens.inkPrimary
+                        canPress -> Color.White.copy(alpha = 0.30f)
+                        else -> tokens.hairline
+                    },
                     shape = RoundedCornerShape(18.dp)
                 )
-                .padding(horizontal = 6.dp),
+                .padding(horizontal = 6.dp, vertical = 4.dp),
             contentAlignment = Alignment.Center
         ) {
             if (isLoading) {

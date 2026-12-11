@@ -283,7 +283,8 @@
       "maxAge": 90,
       "weight": 3,
       "tags": [
-        "holiday"
+        "holiday",
+        "content_death_self_harm"
       ],
       "text": "An elder asks you to visit a grave or memorial during {holidayName}. The request is quiet and serious.",
       "choices": [

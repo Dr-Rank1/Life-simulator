@@ -42,6 +42,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -55,7 +56,10 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
@@ -863,10 +867,20 @@ private fun SharePreviewDialog(
     onShare: () -> Unit
 ) {
     val tokens = MaishaKitTheme.tokens
+    val context = LocalContext.current
+    val configuration = LocalConfiguration.current
+    val density = LocalDensity.current
+    val layoutDirection = LocalLayoutDirection.current
     Dialog(
         onDismissRequest = { if (!isCapturing) onDismiss() },
         properties = DialogProperties(usePlatformDefaultWidth = false)
     ) {
+        CompositionLocalProvider(
+            LocalContext provides context,
+            LocalConfiguration provides configuration,
+            LocalDensity provides density,
+            LocalLayoutDirection provides layoutDirection
+        ) {
         Box(
             modifier = Modifier
                 .fillMaxSize()
@@ -981,6 +995,7 @@ private fun SharePreviewDialog(
                     }
                 }
             }
+        }
         }
     }
 }
@@ -1104,7 +1119,7 @@ private fun MemorialHeader(
                 color = tokens.brand.accent,
                 fontWeight = FontWeight.SemiBold,
                 textAlign = TextAlign.Center,
-                maxLines = 2,
+                maxLines = 4,
                 overflow = TextOverflow.Ellipsis
             )
 
@@ -1208,7 +1223,7 @@ private fun MemorialHeader(
                             fontStyle = FontStyle.Italic,
                             color = tokens.inkSecondary,
                             textAlign = TextAlign.Center,
-                            maxLines = 2,
+                            maxLines = 4,
                             overflow = TextOverflow.Ellipsis,
                             modifier = Modifier.padding(top = 5.dp, start = 6.dp, end = 6.dp)
                         )

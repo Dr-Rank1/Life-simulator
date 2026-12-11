@@ -34,13 +34,16 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.unit.LayoutDirection
 import com.maisha.game.feedback.GameFeedbackEvent
 import com.maisha.game.ui.feedback.LocalFeedbackManager
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.disabled
+import androidx.compose.ui.semantics.isTraversalGroup
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
@@ -91,6 +94,7 @@ fun LeftNavRail(
 ) {
     val tokens = MaishaKitTheme.tokens
     val borderColor = tokens.hairline
+    val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
 
     Column(
         modifier = modifier
@@ -98,15 +102,18 @@ fun LeftNavRail(
             .fillMaxHeight()
             .background(tokens.surface)
             .drawBehind {
+                val strokePx = 1.dp.toPx()
+                val edgeX = if (isRtl) strokePx / 2f else size.width - strokePx / 2f
                 drawLine(
                     color = borderColor,
-                    start = Offset(size.width, 0f),
-                    end = Offset(size.width, size.height),
-                    strokeWidth = 1.dp.toPx()
+                    start = Offset(edgeX, 0f),
+                    end = Offset(edgeX, size.height),
+                    strokeWidth = strokePx
                 )
             }
             .verticalScroll(rememberScrollState())
-            .padding(vertical = 8.dp),
+            .padding(vertical = 8.dp)
+            .semantics { isTraversalGroup = true },
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(4.dp)
     ) {
@@ -197,8 +204,9 @@ fun LeftNavRail(
 
                     Text(
                         text = label,
-                        maxLines = 1,
+                        maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
+                        lineHeight = 11.sp,
                         fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
                         fontSize = 10.sp,
                         color = when {

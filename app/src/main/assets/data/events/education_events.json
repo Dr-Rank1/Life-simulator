@@ -36,7 +36,8 @@
       "text": "Older pupils mock your accent in the playground. A crowd gathers while you stand frozen.",
       "weight": 6,
       "tags": [
-        "education"
+        "education",
+        "content_violence_crime"
       ],
       "choices": [
         {
@@ -450,7 +451,8 @@
       "text": "A hallway argument with another pupil turns into a shove that knocks a teacher aside. Staff say they cannot tolerate this anymore.",
       "weight": 3,
       "tags": [
-        "education"
+        "education",
+        "content_violence_crime"
       ],
       "choices": [
         {
@@ -540,7 +542,8 @@
       "weight": 4,
       "tags": [
         "education",
-        "one_time"
+        "one_time",
+        "content_violence_crime"
       ],
       "choices": [
         {
@@ -1160,7 +1163,8 @@
       "weight": 3,
       "tags": [
         "education",
-        "teen"
+        "teen",
+        "content_violence_crime"
       ],
       "text": "A younger student is getting shoved near the lockers. Teachers are around the corner, not here yet.",
       "choices": [

@@ -6,10 +6,24 @@
       "maxAge": 12,
       "text": "A neighbour offers you a playful puppy. Your parents debate whether the house is ready for a pet.",
       "weight": 4,
-      "tags": ["general"],
+      "tags": [
+        "general"
+      ],
       "choices": [
-        { "label": "Beg to keep it", "statEffects": { "happiness": 8 }, "resultText": "The puppy becomes your best friend." },
-        { "label": "Let your parents decide", "statEffects": { "happiness": 2 }, "resultText": "They said maybe next year." }
+        {
+          "label": "Beg to keep it",
+          "statEffects": {
+            "happiness": 8
+          },
+          "resultText": "The puppy becomes your best friend."
+        },
+        {
+          "label": "Let your parents decide",
+          "statEffects": {
+            "happiness": 2
+          },
+          "resultText": "They said maybe next year."
+        }
       ]
     },
     {
@@ -18,10 +32,23 @@
       "maxAge": 14,
       "text": "You and your sibling fight over the TV remote during the championship final.",
       "weight": 4,
-      "tags": ["general"],
+      "tags": [
+        "general"
+      ],
       "choices": [
-        { "label": "Share peacefully", "siblingRelationshipEffect": 5, "resultText": "You compromised like grown-ups." },
-        { "label": "Argue loudly", "siblingRelationshipEffect": -8, "statEffects": { "happiness": -3 }, "resultText": "Mum confiscated the remote." }
+        {
+          "label": "Share peacefully",
+          "siblingRelationshipEffect": 5,
+          "resultText": "You compromised like grown-ups."
+        },
+        {
+          "label": "Argue loudly",
+          "siblingRelationshipEffect": -8,
+          "statEffects": {
+            "happiness": -3
+          },
+          "resultText": "Mum confiscated the remote."
+        }
       ]
     },
     {
@@ -30,10 +57,25 @@
       "maxAge": 16,
       "text": "Your family plans a road trip out of town to visit relatives.",
       "weight": 3,
-      "tags": ["general"],
+      "tags": [
+        "general"
+      ],
       "choices": [
-        { "label": "Help pack snacks", "statEffects": { "happiness": 5 }, "familyRelationshipEffect": 4, "resultText": "The journey was chaotic but fun." },
-        { "label": "Complain about the heat", "statEffects": { "happiness": -2 }, "resultText": "You survived the dusty ride anyway." }
+        {
+          "label": "Help pack snacks",
+          "statEffects": {
+            "happiness": 5
+          },
+          "familyRelationshipEffect": 4,
+          "resultText": "The journey was chaotic but fun."
+        },
+        {
+          "label": "Complain about the heat",
+          "statEffects": {
+            "happiness": -2
+          },
+          "resultText": "You survived the dusty ride anyway."
+        }
       ]
     },
     {
@@ -42,10 +84,25 @@
       "maxAge": 15,
       "text": "Your school starts a drama club. The teacher asks if anyone wants to audition.",
       "weight": 3,
-      "tags": ["general"],
+      "tags": [
+        "general"
+      ],
       "choices": [
-        { "label": "Audition", "statEffects": { "happiness": 6, "smarts": 2 }, "resultText": "You landed a small role and loved it." },
-        { "label": "Watch from the audience", "statEffects": { "happiness": 2 }, "resultText": "The show was surprisingly good." }
+        {
+          "label": "Audition",
+          "statEffects": {
+            "happiness": 6,
+            "smarts": 2
+          },
+          "resultText": "You landed a small role and loved it."
+        },
+        {
+          "label": "Watch from the audience",
+          "statEffects": {
+            "happiness": 2
+          },
+          "resultText": "The show was surprisingly good."
+        }
       ]
     },
     {
@@ -55,10 +112,26 @@
       "restrictedToCountry": "KE",
       "text": "A matatu conductor offers you a few shillings to help wash vehicles on a Saturday.",
       "weight": 4,
-      "tags": ["general"],
+      "tags": [
+        "general"
+      ],
       "choices": [
-        { "label": "Take the hustle", "statEffects": { "money": 800, "happiness": 3, "health": -2 }, "resultText": "Hard work, honest pay." },
-        { "label": "Focus on school instead", "statEffects": { "smarts": 2 }, "resultText": "You studied while others hustled." }
+        {
+          "label": "Take the hustle",
+          "statEffects": {
+            "money": 800,
+            "happiness": 3,
+            "health": -2
+          },
+          "resultText": "Hard work, honest pay."
+        },
+        {
+          "label": "Focus on school instead",
+          "statEffects": {
+            "smarts": 2
+          },
+          "resultText": "You studied while others hustled."
+        }
       ]
     },
     {
@@ -67,10 +140,26 @@
       "maxAge": 18,
       "text": "A local garage offers you pocket money to help wash cars on a Saturday — paid through {moneyApp}.",
       "weight": 4,
-      "tags": ["general"],
+      "tags": [
+        "general"
+      ],
       "choices": [
-        { "label": "Take the job", "statEffects": { "money": 800, "happiness": 3, "health": -2 }, "resultText": "Hard work, honest pay." },
-        { "label": "Focus on school instead", "statEffects": { "smarts": 2 }, "resultText": "You studied while others worked." }
+        {
+          "label": "Take the job",
+          "statEffects": {
+            "money": 800,
+            "happiness": 3,
+            "health": -2
+          },
+          "resultText": "Hard work, honest pay."
+        },
+        {
+          "label": "Focus on school instead",
+          "statEffects": {
+            "smarts": 2
+          },
+          "resultText": "You studied while others worked."
+        }
       ]
     },
     {
@@ -79,10 +168,25 @@
       "maxAge": 18,
       "text": "A friend suggests selling snacks outside school after classes — classmates pay with {moneyApp}.",
       "weight": 3,
-      "tags": ["general"],
+      "tags": [
+        "general"
+      ],
       "choices": [
-        { "label": "Try small vending", "statEffects": { "money": 1200, "smarts": 1 }, "resultText": "You sold out by dusk." },
-        { "label": "Pass", "statEffects": { "happiness": 1 }, "resultText": "You had a quiet afternoon." }
+        {
+          "label": "Try small vending",
+          "statEffects": {
+            "money": 1200,
+            "smarts": 1
+          },
+          "resultText": "You sold out by dusk."
+        },
+        {
+          "label": "Pass",
+          "statEffects": {
+            "happiness": 1
+          },
+          "resultText": "You had a quiet afternoon."
+        }
       ]
     },
     {
@@ -91,10 +195,26 @@
       "maxAge": 18,
       "text": "Friends pressure you to skip class and hang out downtown.",
       "weight": 5,
-      "tags": ["general"],
+      "tags": [
+        "general"
+      ],
       "choices": [
-        { "label": "Stay in school", "statEffects": { "smarts": 3, "happiness": -1 }, "resultText": "Your grades thanked you later." },
-        { "label": "Skip once", "statEffects": { "happiness": 4, "smarts": -3 }, "resultText": "Fun day, guilty conscience." }
+        {
+          "label": "Stay in school",
+          "statEffects": {
+            "smarts": 3,
+            "happiness": -1
+          },
+          "resultText": "Your grades thanked you later."
+        },
+        {
+          "label": "Skip once",
+          "statEffects": {
+            "happiness": 4,
+            "smarts": -3
+          },
+          "resultText": "Fun day, guilty conscience."
+        }
       ]
     },
     {
@@ -103,10 +223,25 @@
       "maxAge": 22,
       "text": "A post about you circulates on social media. People are talking.",
       "weight": 4,
-      "tags": ["general"],
+      "tags": [
+        "general"
+      ],
       "choices": [
-        { "label": "Laugh it off", "statEffects": { "happiness": -2 }, "resultText": "It blew over in a week." },
-        { "label": "Clap back online", "statEffects": { "happiness": -5, "looks": -1 }, "resultText": "The drama escalated briefly." }
+        {
+          "label": "Laugh it off",
+          "statEffects": {
+            "happiness": -2
+          },
+          "resultText": "It blew over in a week."
+        },
+        {
+          "label": "Clap back online",
+          "statEffects": {
+            "happiness": -5,
+            "looks": -1
+          },
+          "resultText": "The drama escalated briefly."
+        }
       ]
     },
     {
@@ -115,10 +250,24 @@
       "maxAge": 20,
       "text": "Someone you liked starts spending time with someone else. It stings.",
       "weight": 4,
-      "tags": ["general"],
+      "tags": [
+        "general"
+      ],
       "choices": [
-        { "label": "Talk to a friend", "statEffects": { "happiness": 3 }, "resultText": "A good chat helped you heal." },
-        { "label": "Bottle it up", "statEffects": { "happiness": -6 }, "resultText": "You moped for a while." }
+        {
+          "label": "Talk to a friend",
+          "statEffects": {
+            "happiness": 3
+          },
+          "resultText": "A good chat helped you heal."
+        },
+        {
+          "label": "Bottle it up",
+          "statEffects": {
+            "happiness": -6
+          },
+          "resultText": "You moped for a while."
+        }
       ]
     },
     {
@@ -127,10 +276,25 @@
       "maxAge": 50,
       "text": "You wonder if your current path is really what you wanted at 18.",
       "weight": 4,
-      "tags": ["general"],
+      "tags": [
+        "general"
+      ],
       "choices": [
-        { "label": "Take an evening course", "statEffects": { "smarts": 4, "money": -5000 }, "resultText": "Learning felt refreshing." },
-        { "label": "Push through", "statEffects": { "happiness": -2 }, "resultText": "Bills still need paying." }
+        {
+          "label": "Take an evening course",
+          "statEffects": {
+            "smarts": 4,
+            "money": -5000
+          },
+          "resultText": "Learning felt refreshing."
+        },
+        {
+          "label": "Push through",
+          "statEffects": {
+            "happiness": -2
+          },
+          "resultText": "Bills still need paying."
+        }
       ]
     },
     {
@@ -139,10 +303,25 @@
       "maxAge": 55,
       "text": "Neighbours organise a weekend cleanup of a local open space.",
       "weight": 3,
-      "tags": ["general"],
+      "tags": [
+        "general"
+      ],
       "choices": [
-        { "label": "Volunteer", "statEffects": { "happiness": 6 }, "resultText": "The place looked better by sunset." },
-        { "label": "Donate supplies", "statEffects": { "money": -2000, "happiness": 3 }, "resultText": "Every little bit helped." }
+        {
+          "label": "Volunteer",
+          "statEffects": {
+            "happiness": 6
+          },
+          "resultText": "The place looked better by sunset."
+        },
+        {
+          "label": "Donate supplies",
+          "statEffects": {
+            "money": -2000,
+            "happiness": 3
+          },
+          "resultText": "Every little bit helped."
+        }
       ]
     },
     {
@@ -151,10 +330,25 @@
       "maxAge": 45,
       "text": "You pick up photography as a weekend hobby.",
       "weight": 3,
-      "tags": ["general"],
+      "tags": [
+        "general"
+      ],
       "choices": [
-        { "label": "Buy a decent camera", "statEffects": { "money": -15000, "happiness": 7 }, "resultText": "Your shots improved fast." },
-        { "label": "Use your phone", "statEffects": { "happiness": 4 }, "resultText": "Creativity beats gear sometimes." }
+        {
+          "label": "Buy a decent camera",
+          "statEffects": {
+            "money": -15000,
+            "happiness": 7
+          },
+          "resultText": "Your shots improved fast."
+        },
+        {
+          "label": "Use your phone",
+          "statEffects": {
+            "happiness": 4
+          },
+          "resultText": "Creativity beats gear sometimes."
+        }
       ]
     },
     {
@@ -163,10 +357,25 @@
       "maxAge": 60,
       "text": "You return to your car to find a parking ticket tucked under the wiper.",
       "weight": 4,
-      "tags": ["general"],
+      "tags": [
+        "general"
+      ],
       "choices": [
-        { "label": "Pay the fine", "statEffects": { "money": -3000, "happiness": -2 }, "resultText": "Lesson learned about signage." },
-        { "label": "Appeal at the local office", "statEffects": { "happiness": -4 }, "resultText": "The queue was longer than the fine." }
+        {
+          "label": "Pay the fine",
+          "statEffects": {
+            "money": -3000,
+            "happiness": -2
+          },
+          "resultText": "Lesson learned about signage."
+        },
+        {
+          "label": "Appeal at the local office",
+          "statEffects": {
+            "happiness": -4
+          },
+          "resultText": "The queue was longer than the fine."
+        }
       ]
     },
     {
@@ -175,10 +384,25 @@
       "maxAge": 65,
       "text": "Extended family members disagree about a small plot of ancestral land.",
       "weight": 2,
-      "tags": ["general"],
+      "tags": [
+        "general"
+      ],
       "choices": [
-        { "label": "Mediate calmly", "statEffects": { "happiness": -3 }, "familyRelationshipEffect": 5, "resultText": "Tempers cooled for now." },
-        { "label": "Stay out of it", "statEffects": { "happiness": -1 }, "resultText": "The argument continued without you." }
+        {
+          "label": "Mediate calmly",
+          "statEffects": {
+            "happiness": -3
+          },
+          "familyRelationshipEffect": 5,
+          "resultText": "Tempers cooled for now."
+        },
+        {
+          "label": "Stay out of it",
+          "statEffects": {
+            "happiness": -1
+          },
+          "resultText": "The argument continued without you."
+        }
       ]
     },
     {
@@ -187,10 +411,24 @@
       "maxAge": 75,
       "text": "Colleagues throw a modest retirement send-off for you.",
       "weight": 3,
-      "tags": ["general"],
+      "tags": [
+        "general"
+      ],
       "choices": [
-        { "label": "Give a short speech", "statEffects": { "happiness": 8 }, "resultText": "There were tears and laughter." },
-        { "label": "Keep it brief", "statEffects": { "happiness": 5 }, "resultText": "You shook hands and headed home." }
+        {
+          "label": "Give a short speech",
+          "statEffects": {
+            "happiness": 8
+          },
+          "resultText": "There were tears and laughter."
+        },
+        {
+          "label": "Keep it brief",
+          "statEffects": {
+            "happiness": 5
+          },
+          "resultText": "You shook hands and headed home."
+        }
       ]
     },
     {
@@ -199,10 +437,25 @@
       "maxAge": 85,
       "text": "A young grandchild visits and asks you to tell stories about the old days.",
       "weight": 3,
-      "tags": ["general", "requires_child"],
+      "tags": [
+        "general",
+        "requires_child"
+      ],
       "choices": [
-        { "label": "Share your best tales", "statEffects": { "happiness": 10 }, "resultText": "Their eyes went wide with wonder." },
-        { "label": "Teach them a board game", "statEffects": { "happiness": 7 }, "resultText": "You lost on purpose twice." }
+        {
+          "label": "Share your best tales",
+          "statEffects": {
+            "happiness": 10
+          },
+          "resultText": "Their eyes went wide with wonder."
+        },
+        {
+          "label": "Teach them a board game",
+          "statEffects": {
+            "happiness": 7
+          },
+          "resultText": "You lost on purpose twice."
+        }
       ]
     },
     {
@@ -211,10 +464,26 @@
       "maxAge": 90,
       "text": "Your doctor suggests daily walks to keep your heart strong.",
       "weight": 4,
-      "tags": ["general", "health"],
+      "tags": [
+        "general",
+        "health"
+      ],
       "choices": [
-        { "label": "Walk every morning", "statEffects": { "health": 5, "happiness": 3 }, "resultText": "You feel lighter on your feet." },
-        { "label": "Ignore the advice", "statEffects": { "health": -3 }, "resultText": "The couch won again." }
+        {
+          "label": "Walk every morning",
+          "statEffects": {
+            "health": 5,
+            "happiness": 3
+          },
+          "resultText": "You feel lighter on your feet."
+        },
+        {
+          "label": "Ignore the advice",
+          "statEffects": {
+            "health": -3
+          },
+          "resultText": "The couch won again."
+        }
       ]
     },
     {
@@ -223,10 +492,24 @@
       "maxAge": 90,
       "text": "You sit on the veranda and reflect on the life you've lived so far.",
       "weight": 3,
-      "tags": ["general"],
+      "tags": [
+        "general"
+      ],
       "choices": [
-        { "label": "Feel grateful", "statEffects": { "happiness": 8 }, "resultText": "Not perfect, but yours." },
-        { "label": "Think about regrets", "statEffects": { "happiness": -4 }, "resultText": "Some chapters still sting." }
+        {
+          "label": "Feel grateful",
+          "statEffects": {
+            "happiness": 8
+          },
+          "resultText": "Not perfect, but yours."
+        },
+        {
+          "label": "Think about regrets",
+          "statEffects": {
+            "happiness": -4
+          },
+          "resultText": "Some chapters still sting."
+        }
       ]
     },
     {
@@ -235,10 +518,29 @@
       "maxAge": 85,
       "text": "Your grandchildren visit and you cannot resist buying them treats and small gifts.",
       "weight": 3,
-      "tags": ["general", "requires_child"],
+      "tags": [
+        "general",
+        "requires_child"
+      ],
       "choices": [
-        { "label": "Spoil them a little", "statEffects": { "happiness": 10, "money": -8000 }, "familyRelationshipEffect": 6, "resultText": "Their laughter filled the house." },
-        { "label": "Set a modest budget", "statEffects": { "happiness": 6, "money": -2000 }, "familyRelationshipEffect": 3, "resultText": "They appreciated the thought more than the price tag." }
+        {
+          "label": "Spoil them a little",
+          "statEffects": {
+            "happiness": 10,
+            "money": -8000
+          },
+          "familyRelationshipEffect": 6,
+          "resultText": "Their laughter filled the house."
+        },
+        {
+          "label": "Set a modest budget",
+          "statEffects": {
+            "happiness": 6,
+            "money": -2000
+          },
+          "familyRelationshipEffect": 3,
+          "resultText": "They appreciated the thought more than the price tag."
+        }
       ]
     },
     {
@@ -247,10 +549,28 @@
       "maxAge": 90,
       "text": "A caller claims you won a lottery you never entered and asks for your bank details.",
       "weight": 3,
-      "tags": ["general"],
+      "tags": [
+        "general",
+        "content_violence_crime"
+      ],
       "choices": [
-        { "label": "Hang up and report it", "statEffects": { "happiness": 3, "smarts": 2 }, "resultText": "Classic scam — you saw through it." },
-        { "label": "Share your account number", "statEffects": { "happiness": -12, "money": -25000, "smarts": -4 }, "resultText": "Money vanished before you realised it was fraud." }
+        {
+          "label": "Hang up and report it",
+          "statEffects": {
+            "happiness": 3,
+            "smarts": 2
+          },
+          "resultText": "Classic scam — you saw through it."
+        },
+        {
+          "label": "Share your account number",
+          "statEffects": {
+            "happiness": -12,
+            "money": -25000,
+            "smarts": -4
+          },
+          "resultText": "Money vanished before you realised it was fraud."
+        }
       ]
     },
     {
@@ -259,10 +579,25 @@
       "maxAge": 90,
       "text": "With more free time, you pick up a quiet hobby — gardening, chess, or knitting on the veranda.",
       "weight": 4,
-      "tags": ["general"],
+      "tags": [
+        "general"
+      ],
       "choices": [
-        { "label": "Commit to it daily", "statEffects": { "happiness": 9, "health": 2 }, "resultText": "Slow mornings became your favourite part of the day." },
-        { "label": "Dabble when you feel like it", "statEffects": { "happiness": 5 }, "resultText": "No pressure — just pleasant afternoons." }
+        {
+          "label": "Commit to it daily",
+          "statEffects": {
+            "happiness": 9,
+            "health": 2
+          },
+          "resultText": "Slow mornings became your favourite part of the day."
+        },
+        {
+          "label": "Dabble when you feel like it",
+          "statEffects": {
+            "happiness": 5
+          },
+          "resultText": "No pressure — just pleasant afternoons."
+        }
       ]
     },
     {
@@ -271,10 +606,25 @@
       "maxAge": 85,
       "text": "A local church or community group asks if you can help mentor young people once a week.",
       "weight": 3,
-      "tags": ["general"],
+      "tags": [
+        "general"
+      ],
       "choices": [
-        { "label": "Volunteer your time", "statEffects": { "happiness": 8, "health": 1 }, "resultText": "The youngsters listened to every story." },
-        { "label": "Politely decline", "statEffects": { "happiness": -1 }, "resultText": "You kept your evenings to yourself." }
+        {
+          "label": "Volunteer your time",
+          "statEffects": {
+            "happiness": 8,
+            "health": 1
+          },
+          "resultText": "The youngsters listened to every story."
+        },
+        {
+          "label": "Politely decline",
+          "statEffects": {
+            "happiness": -1
+          },
+          "resultText": "You kept your evenings to yourself."
+        }
       ]
     },
     {
@@ -283,10 +633,24 @@
       "maxAge": 90,
       "text": "An old friend you have not seen in years drops by for tea and reminiscing.",
       "weight": 3,
-      "tags": ["general"],
+      "tags": [
+        "general"
+      ],
       "choices": [
-        { "label": "Share stories all afternoon", "statEffects": { "happiness": 10 }, "resultText": "You laughed until your sides hurt." },
-        { "label": "Keep the visit short", "statEffects": { "happiness": 4 }, "resultText": "A warm hello was enough for today." }
+        {
+          "label": "Share stories all afternoon",
+          "statEffects": {
+            "happiness": 10
+          },
+          "resultText": "You laughed until your sides hurt."
+        },
+        {
+          "label": "Keep the visit short",
+          "statEffects": {
+            "happiness": 4
+          },
+          "resultText": "A warm hello was enough for today."
+        }
       ]
     },
     {
@@ -295,10 +659,24 @@
       "maxAge": 40,
       "text": "You're low on cash and spot an easy-looking wallet in a crowded market.",
       "weight": 2,
-      "tags": ["general", "crime"],
+      "tags": [
+        "general",
+        "crime",
+        "content_violence_crime"
+      ],
       "choices": [
-        { "label": "Try to lift it", "triggersCrime": "PICKPOCKET", "resultText": "You made a risky choice in the crowd." },
-        { "label": "Walk away", "statEffects": { "happiness": 2 }, "resultText": "Your conscience stayed clean." }
+        {
+          "label": "Try to lift it",
+          "triggersCrime": "PICKPOCKET",
+          "resultText": "You made a risky choice in the crowd."
+        },
+        {
+          "label": "Walk away",
+          "statEffects": {
+            "happiness": 2
+          },
+          "resultText": "Your conscience stayed clean."
+        }
       ]
     },
     {
@@ -307,10 +685,24 @@
       "maxAge": 35,
       "text": "A shop attendant is distracted. A small item sits near the counter.",
       "weight": 2,
-      "tags": ["general", "crime"],
+      "tags": [
+        "general",
+        "crime",
+        "content_violence_crime"
+      ],
       "choices": [
-        { "label": "Slip it into your bag", "triggersCrime": "SHOPLIFT", "resultText": "You tried your luck at the shop." },
-        { "label": "Pay like everyone else", "statEffects": { "happiness": 1 }, "resultText": "You left with a clear head." }
+        {
+          "label": "Slip it into your bag",
+          "triggersCrime": "SHOPLIFT",
+          "resultText": "You tried your luck at the shop."
+        },
+        {
+          "label": "Pay like everyone else",
+          "statEffects": {
+            "happiness": 1
+          },
+          "resultText": "You left with a clear head."
+        }
       ]
     },
     {
@@ -319,10 +711,26 @@
       "maxAge": 70,
       "text": "You're caught in a heavy downpour without an umbrella.",
       "weight": 4,
-      "tags": ["general", "health"],
+      "tags": [
+        "general",
+        "health"
+      ],
       "choices": [
-        { "label": "Run for shelter", "statEffects": { "health": -3 }, "triggersIllnessRoll": true, "resultText": "You got soaked to the bone." },
-        { "label": "Wait it out under an awning", "statEffects": { "happiness": -1 }, "resultText": "You stayed mostly dry." }
+        {
+          "label": "Run for shelter",
+          "statEffects": {
+            "health": -3
+          },
+          "triggersIllnessRoll": true,
+          "resultText": "You got soaked to the bone."
+        },
+        {
+          "label": "Wait it out under an awning",
+          "statEffects": {
+            "happiness": -1
+          },
+          "resultText": "You stayed mostly dry."
+        }
       ]
     },
     {
@@ -331,11 +739,29 @@
       "maxAge": 80,
       "text": "You've been feeling run-down for days. A fever creeps in.",
       "weight": 4,
-      "tags": ["general", "health"],
+      "tags": [
+        "general",
+        "health"
+      ],
       "choices": [
-        { "label": "Visit a public clinic", "doctorCareTier": "public", "resultText": "You queued at the local clinic." },
-        { "label": "Try home remedies", "statEffects": { "health": -4 }, "triggersIllnessRoll": true, "resultText": "Rest and tea only helped a little." },
-        { "label": "Book private hospital care", "doctorCareTier": "private", "resultText": "You sought private care without the long wait." }
+        {
+          "label": "Visit a public clinic",
+          "doctorCareTier": "public",
+          "resultText": "You queued at the local clinic."
+        },
+        {
+          "label": "Try home remedies",
+          "statEffects": {
+            "health": -4
+          },
+          "triggersIllnessRoll": true,
+          "resultText": "Rest and tea only helped a little."
+        },
+        {
+          "label": "Book private hospital care",
+          "doctorCareTier": "private",
+          "resultText": "You sought private care without the long wait."
+        }
       ]
     },
     {
@@ -344,10 +770,25 @@
       "maxAge": 9,
       "text": "You lose your favourite toy on the way home from the shops.",
       "weight": 3,
-      "tags": ["general"],
+      "tags": [
+        "general"
+      ],
       "choices": [
-        { "label": "Retrace your steps", "statEffects": { "happiness": 4 }, "resultText": "You found it near the gate!" },
-        { "label": "Cry to your parent", "statEffects": { "happiness": -3 }, "familyRelationshipEffect": 2, "resultText": "They promised to look tomorrow." }
+        {
+          "label": "Retrace your steps",
+          "statEffects": {
+            "happiness": 4
+          },
+          "resultText": "You found it near the gate!"
+        },
+        {
+          "label": "Cry to your parent",
+          "statEffects": {
+            "happiness": -3
+          },
+          "familyRelationshipEffect": 2,
+          "resultText": "They promised to look tomorrow."
+        }
       ]
     },
     {
@@ -356,10 +797,24 @@
       "maxAge": 55,
       "text": "An email promises easy money if you 'help process a transfer'.",
       "weight": 2,
-      "tags": ["general", "crime"],
+      "tags": [
+        "general",
+        "crime",
+        "content_violence_crime"
+      ],
       "choices": [
-        { "label": "Report it as spam", "statEffects": { "smarts": 2 }, "resultText": "Classic scam avoided." },
-        { "label": "See if you can flip it", "triggersCrime": "FRAUD", "resultText": "You waded into shady waters." }
+        {
+          "label": "Report it as spam",
+          "statEffects": {
+            "smarts": 2
+          },
+          "resultText": "Classic scam avoided."
+        },
+        {
+          "label": "See if you can flip it",
+          "triggersCrime": "FRAUD",
+          "resultText": "You waded into shady waters."
+        }
       ]
     },
     {
@@ -368,10 +823,27 @@
       "maxAge": 17,
       "text": "Sports day arrives at school. Will you enter the relay or try the long jump?",
       "weight": 3,
-      "tags": ["general"],
+      "tags": [
+        "general"
+      ],
       "choices": [
-        { "label": "Enter the relay", "statEffects": { "health": 3, "happiness": 5 }, "resultText": "Your team finished mid-pack but you ran your heart out." },
-        { "label": "Try the long jump", "statEffects": { "health": 2, "happiness": 4, "looks": 1 }, "resultText": "You stuck the landing on your best attempt." }
+        {
+          "label": "Enter the relay",
+          "statEffects": {
+            "health": 3,
+            "happiness": 5
+          },
+          "resultText": "Your team finished mid-pack but you ran your heart out."
+        },
+        {
+          "label": "Try the long jump",
+          "statEffects": {
+            "health": 2,
+            "happiness": 4,
+            "looks": 1
+          },
+          "resultText": "You stuck the landing on your best attempt."
+        }
       ]
     },
     {
@@ -380,10 +852,26 @@
       "maxAge": 50,
       "text": "A cousin invites you to a big wedding across town.",
       "weight": 3,
-      "tags": ["general"],
+      "tags": [
+        "general"
+      ],
       "choices": [
-        { "label": "Attend and gift generously", "statEffects": { "money": -8000, "happiness": 7 }, "resultText": "Dancing until midnight." },
-        { "label": "Send regrets and a card", "statEffects": { "money": -2000, "happiness": 2 }, "resultText": "They understood you were busy." }
+        {
+          "label": "Attend and gift generously",
+          "statEffects": {
+            "money": -8000,
+            "happiness": 7
+          },
+          "resultText": "Dancing until midnight."
+        },
+        {
+          "label": "Send regrets and a card",
+          "statEffects": {
+            "money": -2000,
+            "happiness": 2
+          },
+          "resultText": "They understood you were busy."
+        }
       ]
     },
     {
@@ -392,10 +880,26 @@
       "maxAge": 85,
       "text": "Your community gathers for a special service. Friends invite you along.",
       "weight": 3,
-      "tags": ["general"],
+      "tags": [
+        "general"
+      ],
       "choices": [
-        { "label": "Attend and contribute", "statEffects": { "money": -1500, "happiness": 6 }, "resultText": "A peaceful morning together." },
-        { "label": "Send a donation instead", "statEffects": { "money": -3000, "happiness": 4 }, "resultText": "You supported from afar." }
+        {
+          "label": "Attend and contribute",
+          "statEffects": {
+            "money": -1500,
+            "happiness": 6
+          },
+          "resultText": "A peaceful morning together."
+        },
+        {
+          "label": "Send a donation instead",
+          "statEffects": {
+            "money": -3000,
+            "happiness": 4
+          },
+          "resultText": "You supported from afar."
+        }
       ]
     },
     {
@@ -404,10 +908,27 @@
       "maxAge": 45,
       "text": "A gym near your workplace offers a discounted annual membership.",
       "weight": 3,
-      "tags": ["general", "health"],
+      "tags": [
+        "general",
+        "health"
+      ],
       "choices": [
-        { "label": "Sign up", "statEffects": { "money": -12000, "health": 6, "happiness": 3 }, "resultText": "Sore muscles, good progress." },
-        { "label": "Jog for free instead", "statEffects": { "health": 2 }, "resultText": "The road is always open." }
+        {
+          "label": "Sign up",
+          "statEffects": {
+            "money": -12000,
+            "health": 6,
+            "happiness": 3
+          },
+          "resultText": "Sore muscles, good progress."
+        },
+        {
+          "label": "Jog for free instead",
+          "statEffects": {
+            "health": 2
+          },
+          "resultText": "The road is always open."
+        }
       ]
     },
     {
@@ -417,10 +938,27 @@
       "text": "Friends invite you to a Nollywood premiere night in Lagos.",
       "weight": 3,
       "restrictedToCountry": "NG",
-      "tags": ["general", "family"],
+      "tags": [
+        "general",
+        "family"
+      ],
       "choices": [
-        { "label": "Dress up and go", "statEffects": { "money": -5000, "happiness": 8, "looks": 2 }, "resultText": "You spotted a famous actor on the red carpet." },
-        { "label": "Watch the stream at home", "statEffects": { "happiness": 3 }, "resultText": "Popcorn and group chat instead." }
+        {
+          "label": "Dress up and go",
+          "statEffects": {
+            "money": -5000,
+            "happiness": 8,
+            "looks": 2
+          },
+          "resultText": "You spotted a famous actor on the red carpet."
+        },
+        {
+          "label": "Watch the stream at home",
+          "statEffects": {
+            "happiness": 3
+          },
+          "resultText": "Popcorn and group chat instead."
+        }
       ]
     },
     {
@@ -430,10 +968,26 @@
       "text": "Your family plans a weekend braai in the backyard.",
       "weight": 3,
       "restrictedToCountry": "ZA",
-      "tags": ["family"],
+      "tags": [
+        "family"
+      ],
       "choices": [
-        { "label": "Help with the grill", "statEffects": { "happiness": 6 }, "familyRelationshipEffect": 5, "resultText": "Stories and smoke filled the air." },
-        { "label": "Bring drinks only", "statEffects": { "money": -2000, "happiness": 4 }, "resultText": "You still had a great time." }
+        {
+          "label": "Help with the grill",
+          "statEffects": {
+            "happiness": 6
+          },
+          "familyRelationshipEffect": 5,
+          "resultText": "Stories and smoke filled the air."
+        },
+        {
+          "label": "Bring drinks only",
+          "statEffects": {
+            "money": -2000,
+            "happiness": 4
+          },
+          "resultText": "You still had a great time."
+        }
       ]
     },
     {
@@ -443,10 +997,26 @@
       "text": "The neighbourhood celebrates a festival with sweets and music.",
       "weight": 3,
       "restrictedToCountry": "IN",
-      "tags": ["family"],
+      "tags": [
+        "family"
+      ],
       "choices": [
-        { "label": "Join the dancing", "statEffects": { "happiness": 7 }, "familyRelationshipEffect": 4, "resultText": "Your relatives cheered you on." },
-        { "label": "Stay home and study", "statEffects": { "smarts": 3, "happiness": -2 }, "resultText": "You heard the drums from your window." }
+        {
+          "label": "Join the dancing",
+          "statEffects": {
+            "happiness": 7
+          },
+          "familyRelationshipEffect": 4,
+          "resultText": "Your relatives cheered you on."
+        },
+        {
+          "label": "Stay home and study",
+          "statEffects": {
+            "smarts": 3,
+            "happiness": -2
+          },
+          "resultText": "You heard the drums from your window."
+        }
       ]
     },
     {
@@ -455,10 +1025,27 @@
       "maxAge": 55,
       "text": "You step into your new city for the first time. Shop signs greet you with {greeting}, and {transportMode} routes crisscross streets you do not yet know.",
       "weight": 5,
-      "tags": ["one_time", "requires_relocation"],
+      "tags": [
+        "one_time",
+        "requires_relocation"
+      ],
       "choices": [
-        { "label": "Explore the neighbourhood", "statEffects": { "happiness": 6, "smarts": 2 }, "resultText": "You found a corner café and a friendly face." },
-        { "label": "Unpack and rest", "statEffects": { "happiness": 3, "health": 2 }, "resultText": "Tomorrow you will figure out the commute." }
+        {
+          "label": "Explore the neighbourhood",
+          "statEffects": {
+            "happiness": 6,
+            "smarts": 2
+          },
+          "resultText": "You found a corner café and a friendly face."
+        },
+        {
+          "label": "Unpack and rest",
+          "statEffects": {
+            "happiness": 3,
+            "health": 2
+          },
+          "resultText": "Tomorrow you will figure out the commute."
+        }
       ]
     },
     {
@@ -467,10 +1054,26 @@
       "maxAge": 55,
       "text": "Small things feel different abroad — the pace of a {transportMode} ride, how people queue, even what counts as a normal lunch hour.",
       "weight": 4,
-      "tags": ["requires_relocation"],
+      "tags": [
+        "requires_relocation"
+      ],
       "choices": [
-        { "label": "Laugh it off and adapt", "statEffects": { "happiness": 4, "smarts": 2 }, "resultText": "You picked up a local habit or two." },
-        { "label": "Call family back home", "statEffects": { "happiness": 2 }, "familyRelationshipEffect": 6, "resultText": "Their voices steadied you." }
+        {
+          "label": "Laugh it off and adapt",
+          "statEffects": {
+            "happiness": 4,
+            "smarts": 2
+          },
+          "resultText": "You picked up a local habit or two."
+        },
+        {
+          "label": "Call family back home",
+          "statEffects": {
+            "happiness": 2
+          },
+          "familyRelationshipEffect": 6,
+          "resultText": "Their voices steadied you."
+        }
       ]
     },
     {
@@ -479,10 +1082,26 @@
       "maxAge": 60,
       "text": "Your family schedules a video call across time zones. Everyone wants to hear how the move is going.",
       "weight": 4,
-      "tags": ["requires_relocation"],
+      "tags": [
+        "requires_relocation"
+      ],
       "choices": [
-        { "label": "Share the highlights", "statEffects": { "happiness": 5 }, "familyRelationshipEffect": 8, "resultText": "They cheered your bravery." },
-        { "label": "Admit you miss home", "statEffects": { "happiness": 1 }, "familyRelationshipEffect": 10, "resultText": "They promised to visit when they can." }
+        {
+          "label": "Share the highlights",
+          "statEffects": {
+            "happiness": 5
+          },
+          "familyRelationshipEffect": 8,
+          "resultText": "They cheered your bravery."
+        },
+        {
+          "label": "Admit you miss home",
+          "statEffects": {
+            "happiness": 1
+          },
+          "familyRelationshipEffect": 10,
+          "resultText": "They promised to visit when they can."
+        }
       ]
     },
     {
@@ -491,10 +1110,27 @@
       "maxAge": 50,
       "text": "Your qualifications from back home need local paperwork. You start browsing job listings in your new country.",
       "weight": 5,
-      "tags": ["one_time", "requires_relocation"],
+      "tags": [
+        "one_time",
+        "requires_relocation"
+      ],
       "choices": [
-        { "label": "Apply widely", "statEffects": { "smarts": 3, "happiness": -2 }, "resultText": "Rejection emails arrived — but so did one interview." },
-        { "label": "Take a starter role to get established", "statEffects": { "happiness": 2, "money": 5000 }, "resultText": "It is not your dream job yet, but it pays the rent." }
+        {
+          "label": "Apply widely",
+          "statEffects": {
+            "smarts": 3,
+            "happiness": -2
+          },
+          "resultText": "Rejection emails arrived — but so did one interview."
+        },
+        {
+          "label": "Take a starter role to get established",
+          "statEffects": {
+            "happiness": 2,
+            "money": 5000
+          },
+          "resultText": "It is not your dream job yet, but it pays the rent."
+        }
       ]
     },
     {
@@ -503,10 +1139,27 @@
       "maxAge": 14,
       "text": "A parent teaches you cheerful phrases from both sides of your family. You love surprising relatives with them.",
       "weight": 4,
-      "tags": ["requires_mixed_heritage"],
+      "tags": [
+        "requires_mixed_heritage"
+      ],
       "choices": [
-        { "label": "Practice with siblings", "statEffects": { "happiness": 5, "smarts": 2 }, "familyRelationshipEffect": 5, "resultText": "Everyone giggled at your accent attempts." },
-        { "label": "Write them in your notebook", "statEffects": { "smarts": 3, "happiness": 3 }, "resultText": "A small treasure of words from two homes." }
+        {
+          "label": "Practice with siblings",
+          "statEffects": {
+            "happiness": 5,
+            "smarts": 2
+          },
+          "familyRelationshipEffect": 5,
+          "resultText": "Everyone giggled at your accent attempts."
+        },
+        {
+          "label": "Write them in your notebook",
+          "statEffects": {
+            "smarts": 3,
+            "happiness": 3
+          },
+          "resultText": "A small treasure of words from two homes."
+        }
       ]
     },
     {
@@ -515,10 +1168,26 @@
       "maxAge": 16,
       "text": "Someone in your family shows you a favourite dish from both sides of your heritage. The kitchen smells wonderful.",
       "weight": 3,
-      "tags": ["requires_mixed_heritage"],
+      "tags": [
+        "requires_mixed_heritage"
+      ],
       "choices": [
-        { "label": "Help cook together", "statEffects": { "happiness": 6 }, "familyRelationshipEffect": 6, "resultText": "You stirred, tasted, and told stories." },
-        { "label": "Take notes for later", "statEffects": { "smarts": 2, "happiness": 4 }, "resultText": "You promised to master the recipe someday." }
+        {
+          "label": "Help cook together",
+          "statEffects": {
+            "happiness": 6
+          },
+          "familyRelationshipEffect": 6,
+          "resultText": "You stirred, tasted, and told stories."
+        },
+        {
+          "label": "Take notes for later",
+          "statEffects": {
+            "smarts": 2,
+            "happiness": 4
+          },
+          "resultText": "You promised to master the recipe someday."
+        }
       ]
     },
     {
@@ -527,10 +1196,27 @@
       "maxAge": 60,
       "text": "Your child asks about traditions from both sides of their heritage. You smile — two cultures, one family.",
       "weight": 4,
-      "tags": ["requires_mixed_heritage_child"],
+      "tags": [
+        "requires_mixed_heritage_child"
+      ],
       "choices": [
-        { "label": "Share stories from both sides", "statEffects": { "happiness": 6 }, "familyRelationshipEffect": 8, "resultText": "Their eyes lit up with every detail." },
-        { "label": "Plan a celebration together", "statEffects": { "happiness": 5, "money": -2000 }, "familyRelationshipEffect": 6, "resultText": "You picked music and food from each heritage." }
+        {
+          "label": "Share stories from both sides",
+          "statEffects": {
+            "happiness": 6
+          },
+          "familyRelationshipEffect": 8,
+          "resultText": "Their eyes lit up with every detail."
+        },
+        {
+          "label": "Plan a celebration together",
+          "statEffects": {
+            "happiness": 5,
+            "money": -2000
+          },
+          "familyRelationshipEffect": 6,
+          "resultText": "You picked music and food from each heritage."
+        }
       ]
     },
     {
@@ -539,17 +1225,26 @@
       "maxAge": 22,
       "text": "A cousin offers to teach you a street hustle that pays more than school ever could. Classes feel slow compared to real money on {moneyApp}.",
       "weight": 5,
-      "tags": ["education"],
+      "tags": [
+        "education"
+      ],
       "choices": [
         {
           "label": "Leave school and join the hustle",
-          "statEffects": { "money": 8000, "happiness": 3, "smarts": -2 },
+          "statEffects": {
+            "money": 8000,
+            "happiness": 3,
+            "smarts": -2
+          },
           "triggersDropout": true,
           "resultText": "You walked out of the school gate and never looked back — for now."
         },
         {
           "label": "Stay in school and finish",
-          "statEffects": { "smarts": 2, "happiness": 1 },
+          "statEffects": {
+            "smarts": 2,
+            "happiness": 1
+          },
           "gpaEffect": 0.1,
           "resultText": "You told your cousin education comes first. The books stayed open."
         }
@@ -561,17 +1256,26 @@
       "maxAge": 19,
       "text": "Exam pressure and family expectations pile up until you cannot sleep. A friend whispers that plenty of people quit and still made something of themselves.",
       "weight": 4,
-      "tags": ["education"],
+      "tags": [
+        "education"
+      ],
       "choices": [
         {
           "label": "Drop out to clear your head",
-          "statEffects": { "happiness": 5, "health": 3, "smarts": -3 },
+          "statEffects": {
+            "happiness": 5,
+            "health": 3,
+            "smarts": -3
+          },
           "triggersDropout": true,
           "resultText": "You handed in your books. The relief was real — and so was the uncertainty."
         },
         {
           "label": "Talk to a teacher you trust",
-          "statEffects": { "happiness": 4, "smarts": 1 },
+          "statEffects": {
+            "happiness": 4,
+            "smarts": 1
+          },
           "gpaEffect": 0.05,
           "resultText": "They helped you make a study plan. The weight eased a little."
         }
@@ -583,10 +1287,26 @@
       "maxAge": 70,
       "text": "You find a thick wallet on a bench with no owner in sight. Cash and ID cards peek out from the fold.",
       "weight": 4,
-      "tags": ["general"],
+      "tags": [
+        "general"
+      ],
       "choices": [
-        { "label": "Hand it to the nearest shopkeeper", "statEffects": { "happiness": 5, "smarts": 1 }, "resultText": "The owner called later to thank you. Your conscience stayed clean." },
-        { "label": "Keep the cash and ditch the wallet", "statEffects": { "money": 3000, "happiness": -4 }, "resultText": "The money helped this month, but guilt nagged you for weeks." }
+        {
+          "label": "Hand it to the nearest shopkeeper",
+          "statEffects": {
+            "happiness": 5,
+            "smarts": 1
+          },
+          "resultText": "The owner called later to thank you. Your conscience stayed clean."
+        },
+        {
+          "label": "Keep the cash and ditch the wallet",
+          "statEffects": {
+            "money": 3000,
+            "happiness": -4
+          },
+          "resultText": "The money helped this month, but guilt nagged you for weeks."
+        }
       ]
     },
     {
@@ -595,10 +1315,25 @@
       "maxAge": 65,
       "text": "On a crowded street you see someone slip a phone from a stranger's pocket and melt into the crowd.",
       "weight": 3,
-      "tags": ["general"],
+      "tags": [
+        "general"
+      ],
       "choices": [
-        { "label": "Shout and point them out", "statEffects": { "happiness": 3, "health": -2 }, "resultText": "The thief bolted. The victim grabbed your arm in gratitude." },
-        { "label": "Pretend you saw nothing", "statEffects": { "happiness": -2 }, "resultText": "You kept walking. The moment replayed in your head all evening." }
+        {
+          "label": "Shout and point them out",
+          "statEffects": {
+            "happiness": 3,
+            "health": -2
+          },
+          "resultText": "The thief bolted. The victim grabbed your arm in gratitude."
+        },
+        {
+          "label": "Pretend you saw nothing",
+          "statEffects": {
+            "happiness": -2
+          },
+          "resultText": "You kept walking. The moment replayed in your head all evening."
+        }
       ]
     },
     {
@@ -607,10 +1342,27 @@
       "maxAge": 75,
       "text": "A tight ache flutters across your chest after climbing stairs. It fades, but the worry does not.",
       "weight": 4,
-      "tags": ["general"],
+      "tags": [
+        "general"
+      ],
       "choices": [
-        { "label": "Book a check-up", "statEffects": { "money": -5000, "happiness": 2 }, "doctorCareTier": "public", "resultText": "The nurse said watch your diet and rest. You slept easier that night." },
-        { "label": "Ignore it for now", "statEffects": { "happiness": -3 }, "triggersIllnessRoll": true, "resultText": "You told yourself it was nothing. Your body might disagree later." }
+        {
+          "label": "Book a check-up",
+          "statEffects": {
+            "money": -5000,
+            "happiness": 2
+          },
+          "doctorCareTier": "public",
+          "resultText": "The nurse said watch your diet and rest. You slept easier that night."
+        },
+        {
+          "label": "Ignore it for now",
+          "statEffects": {
+            "happiness": -3
+          },
+          "triggersIllnessRoll": true,
+          "resultText": "You told yourself it was nothing. Your body might disagree later."
+        }
       ]
     },
     {
@@ -619,10 +1371,25 @@
       "maxAge": 60,
       "text": "A friend lends you an old camera and suggests you try street photography on weekends.",
       "weight": 3,
-      "tags": ["general"],
+      "tags": [
+        "general"
+      ],
       "choices": [
-        { "label": "Shoot around the neighbourhood", "statEffects": { "happiness": 6, "smarts": 2 }, "resultText": "Golden-hour portraits of strangers became your new obsession." },
-        { "label": "Return the camera politely", "statEffects": { "happiness": 1 }, "resultText": "You thanked them but said your schedule was full." }
+        {
+          "label": "Shoot around the neighbourhood",
+          "statEffects": {
+            "happiness": 6,
+            "smarts": 2
+          },
+          "resultText": "Golden-hour portraits of strangers became your new obsession."
+        },
+        {
+          "label": "Return the camera politely",
+          "statEffects": {
+            "happiness": 1
+          },
+          "resultText": "You thanked them but said your schedule was full."
+        }
       ]
     },
     {
@@ -631,10 +1398,26 @@
       "maxAge": 80,
       "text": "A charity tin sits unattended near a market stall. A few notes already jingle inside when you walk past.",
       "weight": 3,
-      "tags": ["general"],
+      "tags": [
+        "general"
+      ],
       "choices": [
-        { "label": "Drop in spare change", "statEffects": { "money": -500, "happiness": 4 }, "resultText": "The volunteer smiled. Small kindness, small warmth." },
-        { "label": "Slide a note into your pocket", "statEffects": { "money": 2000, "happiness": -6 }, "resultText": "Nobody saw you. You wished they had." }
+        {
+          "label": "Drop in spare change",
+          "statEffects": {
+            "money": -500,
+            "happiness": 4
+          },
+          "resultText": "The volunteer smiled. Small kindness, small warmth."
+        },
+        {
+          "label": "Slide a note into your pocket",
+          "statEffects": {
+            "money": 2000,
+            "happiness": -6
+          },
+          "resultText": "Nobody saw you. You wished they had."
+        }
       ]
     },
     {
@@ -643,10 +1426,25 @@
       "maxAge": 70,
       "text": "A student on the {transportMode} realises their fare card is empty. The queue behind them grows restless.",
       "weight": 4,
-      "tags": ["general"],
+      "tags": [
+        "general"
+      ],
       "choices": [
-        { "label": "Cover their fare", "statEffects": { "money": -300, "happiness": 5 }, "resultText": "They thanked you twice before hopping off at the next stop." },
-        { "label": "Look away", "statEffects": { "happiness": -1 }, "resultText": "The conductor grumbled and waved them through anyway." }
+        {
+          "label": "Cover their fare",
+          "statEffects": {
+            "money": -300,
+            "happiness": 5
+          },
+          "resultText": "They thanked you twice before hopping off at the next stop."
+        },
+        {
+          "label": "Look away",
+          "statEffects": {
+            "happiness": -1
+          },
+          "resultText": "The conductor grumbled and waved them through anyway."
+        }
       ]
     },
     {
@@ -655,10 +1453,26 @@
       "maxAge": 65,
       "text": "Neighbours organise a Saturday cleanup along the drainage ditch and roadside verges.",
       "weight": 3,
-      "tags": ["general"],
+      "tags": [
+        "general"
+      ],
       "choices": [
-        { "label": "Join with gloves and a rake", "statEffects": { "happiness": 5, "health": 2 }, "familyRelationshipEffect": 3, "resultText": "Sweaty work, cleaner streets, nods from people you barely knew." },
-        { "label": "Skip and sleep in", "statEffects": { "happiness": 1 }, "resultText": "You heard praise for the team from your window." }
+        {
+          "label": "Join with gloves and a rake",
+          "statEffects": {
+            "happiness": 5,
+            "health": 2
+          },
+          "familyRelationshipEffect": 3,
+          "resultText": "Sweaty work, cleaner streets, nods from people you barely knew."
+        },
+        {
+          "label": "Skip and sleep in",
+          "statEffects": {
+            "happiness": 1
+          },
+          "resultText": "You heard praise for the team from your window."
+        }
       ]
     },
     {
@@ -667,10 +1481,26 @@
       "maxAge": 55,
       "text": "A neighbour knocks, frantic — their cat slipped out during a storm and has not returned.",
       "weight": 3,
-      "tags": ["general"],
+      "tags": [
+        "general"
+      ],
       "choices": [
-        { "label": "Help search the alleys", "statEffects": { "happiness": 4, "health": -1 }, "familyRelationshipEffect": 5, "resultText": "You found the shivering cat under a parked car. Relief all around." },
-        { "label": "Wish them luck and close the door", "statEffects": { "happiness": -1 }, "resultText": "You heard them calling its name long into the night." }
+        {
+          "label": "Help search the alleys",
+          "statEffects": {
+            "happiness": 4,
+            "health": -1
+          },
+          "familyRelationshipEffect": 5,
+          "resultText": "You found the shivering cat under a parked car. Relief all around."
+        },
+        {
+          "label": "Wish them luck and close the door",
+          "statEffects": {
+            "happiness": -1
+          },
+          "resultText": "You heard them calling its name long into the night."
+        }
       ]
     },
     {
@@ -679,10 +1509,25 @@
       "maxAge": 70,
       "text": "A street performer juggles for a small crowd. Their hat has only a few coins rattling inside.",
       "weight": 3,
-      "tags": ["general"],
+      "tags": [
+        "general"
+      ],
       "choices": [
-        { "label": "Toss in a generous tip", "statEffects": { "money": -800, "happiness": 4 }, "resultText": "They bowed mid-routine. The crowd clapped louder." },
-        { "label": "Enjoy the show for free", "statEffects": { "happiness": 2 }, "resultText": "You applauded with everyone else and moved on." }
+        {
+          "label": "Toss in a generous tip",
+          "statEffects": {
+            "money": -800,
+            "happiness": 4
+          },
+          "resultText": "They bowed mid-routine. The crowd clapped louder."
+        },
+        {
+          "label": "Enjoy the show for free",
+          "statEffects": {
+            "happiness": 2
+          },
+          "resultText": "You applauded with everyone else and moved on."
+        }
       ]
     },
     {
@@ -691,10 +1536,26 @@
       "maxAge": 60,
       "text": "A blackout plunges the house into darkness. Candles flicker and phones glow like fireflies.",
       "weight": 4,
-      "tags": ["general"],
+      "tags": [
+        "general"
+      ],
       "choices": [
-        { "label": "Tell stories by candlelight", "statEffects": { "happiness": 6 }, "familyRelationshipEffect": 5, "resultText": "Laughter replaced the hum of appliances for one evening." },
-        { "label": "Complain about the heat", "statEffects": { "happiness": -3 }, "familyRelationshipEffect": -2, "resultText": "Everyone snapped at each other until the lights returned." }
+        {
+          "label": "Tell stories by candlelight",
+          "statEffects": {
+            "happiness": 6
+          },
+          "familyRelationshipEffect": 5,
+          "resultText": "Laughter replaced the hum of appliances for one evening."
+        },
+        {
+          "label": "Complain about the heat",
+          "statEffects": {
+            "happiness": -3
+          },
+          "familyRelationshipEffect": -2,
+          "resultText": "Everyone snapped at each other until the lights returned."
+        }
       ]
     },
     {
@@ -703,10 +1564,25 @@
       "maxAge": 70,
       "text": "An old school friend messages you out of the blue. They want to catch up over coffee.",
       "weight": 4,
-      "tags": ["general"],
+      "tags": [
+        "general"
+      ],
       "choices": [
-        { "label": "Meet them this weekend", "statEffects": { "happiness": 6, "money": -1500 }, "resultText": "Inside jokes and embarrassing memories filled the afternoon." },
-        { "label": "Reply later when life calms down", "statEffects": { "happiness": -2 }, "resultText": "The chat went quiet. Maybe next year." }
+        {
+          "label": "Meet them this weekend",
+          "statEffects": {
+            "happiness": 6,
+            "money": -1500
+          },
+          "resultText": "Inside jokes and embarrassing memories filled the afternoon."
+        },
+        {
+          "label": "Reply later when life calms down",
+          "statEffects": {
+            "happiness": -2
+          },
+          "resultText": "The chat went quiet. Maybe next year."
+        }
       ]
     },
     {
@@ -715,10 +1591,28 @@
       "maxAge": 65,
       "text": "An email claims you won a lottery you never entered. All it needs is your bank details to release the prize.",
       "weight": 4,
-      "tags": ["general"],
+      "tags": [
+        "general",
+        "content_violence_crime"
+      ],
       "choices": [
-        { "label": "Delete and warn friends", "statEffects": { "smarts": 3, "happiness": 2 }, "resultText": "You spotted the scam instantly and shared a warning in the group chat." },
-        { "label": "Click the link just in case", "statEffects": { "money": -8000, "happiness": -5, "smarts": -2 }, "resultText": "Your account drained before you finished reading the fine print." }
+        {
+          "label": "Delete and warn friends",
+          "statEffects": {
+            "smarts": 3,
+            "happiness": 2
+          },
+          "resultText": "You spotted the scam instantly and shared a warning in the group chat."
+        },
+        {
+          "label": "Click the link just in case",
+          "statEffects": {
+            "money": -8000,
+            "happiness": -5,
+            "smarts": -2
+          },
+          "resultText": "Your account drained before you finished reading the fine print."
+        }
       ]
     },
     {
@@ -727,10 +1621,26 @@
       "maxAge": 55,
       "text": "A new gym offers a free week trial. Posters promise transformation by month end.",
       "weight": 3,
-      "tags": ["general"],
+      "tags": [
+        "general"
+      ],
       "choices": [
-        { "label": "Sign up and go daily", "statEffects": { "health": 6, "happiness": 3, "money": -2000 }, "resultText": "Sore muscles, better sleep, and a habit you almost kept." },
-        { "label": "Pass — too busy", "statEffects": { "happiness": 1 }, "resultText": "The flyers peeled off the wall before you thought twice." }
+        {
+          "label": "Sign up and go daily",
+          "statEffects": {
+            "health": 6,
+            "happiness": 3,
+            "money": -2000
+          },
+          "resultText": "Sore muscles, better sleep, and a habit you almost kept."
+        },
+        {
+          "label": "Pass — too busy",
+          "statEffects": {
+            "happiness": 1
+          },
+          "resultText": "The flyers peeled off the wall before you thought twice."
+        }
       ]
     },
     {
@@ -739,10 +1649,25 @@
       "maxAge": 70,
       "text": "Your neighbour blasts music past midnight again. Tomorrow is an early morning for you.",
       "weight": 4,
-      "tags": ["general"],
+      "tags": [
+        "general"
+      ],
       "choices": [
-        { "label": "Knock and ask calmly", "statEffects": { "happiness": 2 }, "resultText": "They apologised and turned it down. Peace restored." },
-        { "label": "Bang on the wall and shout", "statEffects": { "happiness": -4, "health": -1 }, "resultText": "The volume dropped, but so did goodwill on both sides." }
+        {
+          "label": "Knock and ask calmly",
+          "statEffects": {
+            "happiness": 2
+          },
+          "resultText": "They apologised and turned it down. Peace restored."
+        },
+        {
+          "label": "Bang on the wall and shout",
+          "statEffects": {
+            "happiness": -4,
+            "health": -1
+          },
+          "resultText": "The volume dropped, but so did goodwill on both sides."
+        }
       ]
     },
     {
@@ -751,10 +1676,26 @@
       "maxAge": 80,
       "text": "Rain hammers the roof all afternoon. A stack of unread books waits on your shelf.",
       "weight": 3,
-      "tags": ["general"],
+      "tags": [
+        "general"
+      ],
       "choices": [
-        { "label": "Curl up with a novel", "statEffects": { "happiness": 5, "smarts": 3 }, "resultText": "You finished a chapter you had postponed for months." },
-        { "label": "Scroll on your phone instead", "statEffects": { "happiness": 2, "smarts": -1 }, "resultText": "Hours vanished into short videos and group chats." }
+        {
+          "label": "Curl up with a novel",
+          "statEffects": {
+            "happiness": 5,
+            "smarts": 3
+          },
+          "resultText": "You finished a chapter you had postponed for months."
+        },
+        {
+          "label": "Scroll on your phone instead",
+          "statEffects": {
+            "happiness": 2,
+            "smarts": -1
+          },
+          "resultText": "Hours vanished into short videos and group chats."
+        }
       ]
     },
     {
@@ -763,10 +1704,26 @@
       "maxAge": 55,
       "text": "You order lunch using hand gestures and broken phrases. The waiter smiles politely — and brings something you did not expect.",
       "weight": 5,
-      "tags": ["general", "requires_expat"],
+      "tags": [
+        "general",
+        "requires_expat"
+      ],
       "choices": [
-        { "label": "Laugh it off and try again", "statEffects": { "happiness": -3, "smarts": 2 }, "resultText": "You wrote down three new words and ate something adventurous." },
-        { "label": "Feel embarrassed and leave", "statEffects": { "happiness": -8 }, "resultText": "You walked out hungry and frustrated." }
+        {
+          "label": "Laugh it off and try again",
+          "statEffects": {
+            "happiness": -3,
+            "smarts": 2
+          },
+          "resultText": "You wrote down three new words and ate something adventurous."
+        },
+        {
+          "label": "Feel embarrassed and leave",
+          "statEffects": {
+            "happiness": -8
+          },
+          "resultText": "You walked out hungry and frustrated."
+        }
       ]
     },
     {
@@ -775,10 +1732,26 @@
       "maxAge": 60,
       "text": "A song from home plays in a shop. You stand still in the aisle longer than you meant to.",
       "weight": 5,
-      "tags": ["general", "requires_expat"],
+      "tags": [
+        "general",
+        "requires_expat"
+      ],
       "choices": [
-        { "label": "Call family back home", "statEffects": { "happiness": 6, "money": -1500 }, "resultText": "Their voices grounded you for another month." },
-        { "label": "Push the feeling down", "statEffects": { "happiness": -10 }, "resultText": "The ache stayed with you all week." }
+        {
+          "label": "Call family back home",
+          "statEffects": {
+            "happiness": 6,
+            "money": -1500
+          },
+          "resultText": "Their voices grounded you for another month."
+        },
+        {
+          "label": "Push the feeling down",
+          "statEffects": {
+            "happiness": -10
+          },
+          "resultText": "The ache stayed with you all week."
+        }
       ]
     },
     {
@@ -787,10 +1760,26 @@
       "maxAge": 65,
       "text": "A coworker drags you to a hole-in-the-wall spot locals swear by. The menu has no English.",
       "weight": 4,
-      "tags": ["general", "requires_expat"],
+      "tags": [
+        "general",
+        "requires_expat"
+      ],
       "choices": [
-        { "label": "Order whatever they recommend", "statEffects": { "happiness": 8, "health": 2 }, "resultText": "You found a new favourite dish and a story to tell." },
-        { "label": "Stick to familiar food", "statEffects": { "happiness": 1 }, "resultText": "Safe, but you still feel like an outsider." }
+        {
+          "label": "Order whatever they recommend",
+          "statEffects": {
+            "happiness": 8,
+            "health": 2
+          },
+          "resultText": "You found a new favourite dish and a story to tell."
+        },
+        {
+          "label": "Stick to familiar food",
+          "statEffects": {
+            "happiness": 1
+          },
+          "resultText": "Safe, but you still feel like an outsider."
+        }
       ]
     },
     {
@@ -799,10 +1788,28 @@
       "maxAge": 55,
       "text": "Human resources says your qualifications need local certification before you can start. The process could take months.",
       "weight": 4,
-      "tags": ["general", "requires_expat"],
+      "tags": [
+        "general",
+        "requires_expat"
+      ],
       "choices": [
-        { "label": "Pay for the conversion course", "statEffects": { "money": -25000, "happiness": -2, "smarts": 3 }, "resultText": "Paperwork and exams, but doors finally open." },
-        { "label": "Take a lower-tier job for now", "statEffects": { "happiness": -6, "money": 5000 }, "resultText": "You swallow pride and start somewhere." }
+        {
+          "label": "Pay for the conversion course",
+          "statEffects": {
+            "money": -25000,
+            "happiness": -2,
+            "smarts": 3
+          },
+          "resultText": "Paperwork and exams, but doors finally open."
+        },
+        {
+          "label": "Take a lower-tier job for now",
+          "statEffects": {
+            "happiness": -6,
+            "money": 5000
+          },
+          "resultText": "You swallow pride and start somewhere."
+        }
       ]
     },
     {
@@ -811,10 +1818,25 @@
       "maxAge": 70,
       "text": "A neighbour knocks with a housewarming plate and slow, careful English. They ask where you are from.",
       "weight": 4,
-      "tags": ["general", "requires_expat"],
+      "tags": [
+        "general",
+        "requires_expat"
+      ],
       "choices": [
-        { "label": "Invite them in for tea", "statEffects": { "happiness": 10 }, "resultText": "You traded stories until midnight." },
-        { "label": "Thank them and keep the door closed", "statEffects": { "happiness": -2 }, "resultText": "Politeness without connection." }
+        {
+          "label": "Invite them in for tea",
+          "statEffects": {
+            "happiness": 10
+          },
+          "resultText": "You traded stories until midnight."
+        },
+        {
+          "label": "Thank them and keep the door closed",
+          "statEffects": {
+            "happiness": -2
+          },
+          "resultText": "Politeness without connection."
+        }
       ]
     },
     {
@@ -823,10 +1845,27 @@
       "maxAge": 70,
       "text": "You come home to find your dog has shredded the living room couch. Stuffing is everywhere.",
       "weight": 5,
-      "tags": ["general", "requires_pet"],
+      "tags": [
+        "general",
+        "requires_pet"
+      ],
       "choices": [
-        { "label": "Pay for professional cleaning", "statEffects": { "money": -12000, "happiness": -3 }, "resultText": "The couch survives, barely." },
-        { "label": "Train them harder", "statEffects": { "happiness": -5, "health": -2 }, "resultText": "Long walks and stern commands — progress is slow." }
+        {
+          "label": "Pay for professional cleaning",
+          "statEffects": {
+            "money": -12000,
+            "happiness": -3
+          },
+          "resultText": "The couch survives, barely."
+        },
+        {
+          "label": "Train them harder",
+          "statEffects": {
+            "happiness": -5,
+            "health": -2
+          },
+          "resultText": "Long walks and stern commands — progress is slow."
+        }
       ]
     },
     {
@@ -835,10 +1874,26 @@
       "maxAge": 70,
       "text": "Your cat drops a half-dead mouse at your feet and purrs proudly.",
       "weight": 5,
-      "tags": ["general", "requires_pet"],
+      "tags": [
+        "general",
+        "requires_pet",
+        "content_death_self_harm"
+      ],
       "choices": [
-        { "label": "Praise the hunter", "statEffects": { "happiness": 8 }, "resultText": "Your cat struts around the house all week." },
-        { "label": "Scold and dispose quickly", "statEffects": { "happiness": -4 }, "resultText": "The cat sulked on the windowsill for days." }
+        {
+          "label": "Praise the hunter",
+          "statEffects": {
+            "happiness": 8
+          },
+          "resultText": "Your cat struts around the house all week."
+        },
+        {
+          "label": "Scold and dispose quickly",
+          "statEffects": {
+            "happiness": -4
+          },
+          "resultText": "The cat sulked on the windowsill for days."
+        }
       ]
     },
     {
@@ -847,10 +1902,27 @@
       "maxAge": 65,
       "text": "Your exotic pet stops eating. The only specialist vet in town charges a premium.",
       "weight": 4,
-      "tags": ["general", "requires_pet"],
+      "tags": [
+        "general",
+        "requires_pet"
+      ],
       "choices": [
-        { "label": "Pay for the specialist", "statEffects": { "money": -35000, "happiness": 5 }, "resultText": "Expensive medicine, but your companion recovers." },
-        { "label": "Try home remedies", "statEffects": { "happiness": -12, "health": -3 }, "resultText": "You watch nervously as their condition wavers." }
+        {
+          "label": "Pay for the specialist",
+          "statEffects": {
+            "money": -35000,
+            "happiness": 5
+          },
+          "resultText": "Expensive medicine, but your companion recovers."
+        },
+        {
+          "label": "Try home remedies",
+          "statEffects": {
+            "happiness": -12,
+            "health": -3
+          },
+          "resultText": "You watch nervously as their condition wavers."
+        }
       ]
     },
     {
@@ -859,10 +1931,26 @@
       "maxAge": 65,
       "text": "Someone left the window open. Your bird is perched on the neighbour's roof, chirping defiantly.",
       "weight": 4,
-      "tags": ["general", "requires_pet"],
+      "tags": [
+        "general",
+        "requires_pet"
+      ],
       "choices": [
-        { "label": "Climb up and coax it down", "statEffects": { "happiness": 10, "health": -2 }, "resultText": "A heroic rescue — your bird nuzzles your cheek." },
-        { "label": "Leave food on the sill and wait", "statEffects": { "happiness": -6 }, "resultText": "It returns at dusk, hungry and smug." }
+        {
+          "label": "Climb up and coax it down",
+          "statEffects": {
+            "happiness": 10,
+            "health": -2
+          },
+          "resultText": "A heroic rescue — your bird nuzzles your cheek."
+        },
+        {
+          "label": "Leave food on the sill and wait",
+          "statEffects": {
+            "happiness": -6
+          },
+          "resultText": "It returns at dusk, hungry and smug."
+        }
       ]
     },
     {
@@ -871,10 +1959,27 @@
       "maxAge": 60,
       "text": "You notice a hairline crack in the fish tank. A slow leak spreads across the floor.",
       "weight": 4,
-      "tags": ["general", "requires_pet"],
+      "tags": [
+        "general",
+        "requires_pet"
+      ],
       "choices": [
-        { "label": "Buy a new tank immediately", "statEffects": { "money": -8000, "happiness": 3 }, "resultText": "Your fish swim safely in fresh water." },
-        { "label": "Patch it with sealant", "statEffects": { "happiness": -5, "money": -1500 }, "resultText": "It holds for now, but you check it daily." }
+        {
+          "label": "Buy a new tank immediately",
+          "statEffects": {
+            "money": -8000,
+            "happiness": 3
+          },
+          "resultText": "Your fish swim safely in fresh water."
+        },
+        {
+          "label": "Patch it with sealant",
+          "statEffects": {
+            "happiness": -5,
+            "money": -1500
+          },
+          "resultText": "It holds for now, but you check it daily."
+        }
       ]
     },
     {
@@ -883,10 +1988,26 @@
       "maxAge": 75,
       "text": "After a rough year, you spend an afternoon at the park with your pet. Strangers smile as you pass.",
       "weight": 5,
-      "tags": ["general", "requires_pet"],
+      "tags": [
+        "general",
+        "requires_pet"
+      ],
       "choices": [
-        { "label": "Stay until sunset", "statEffects": { "happiness": 15, "health": 3 }, "resultText": "You feel lighter than you have in months." },
-        { "label": "Head home early", "statEffects": { "happiness": 5 }, "resultText": "A brief comfort, but welcome." }
+        {
+          "label": "Stay until sunset",
+          "statEffects": {
+            "happiness": 15,
+            "health": 3
+          },
+          "resultText": "You feel lighter than you have in months."
+        },
+        {
+          "label": "Head home early",
+          "statEffects": {
+            "happiness": 5
+          },
+          "resultText": "A brief comfort, but welcome."
+        }
       ]
     },
     {
@@ -895,10 +2016,26 @@
       "maxAge": 55,
       "text": "Your dog performs tricks at the local park and a crowd gathers. Someone asks if you do parties.",
       "weight": 3,
-      "tags": ["general", "requires_pet"],
+      "tags": [
+        "general",
+        "requires_pet"
+      ],
       "choices": [
-        { "label": "Take the gig", "statEffects": { "money": 15000, "happiness": 8 }, "resultText": "Birthday parties and pocket money — your dog is a star." },
-        { "label": "Decline politely", "statEffects": { "happiness": 4 }, "resultText": "You keep the joy private." }
+        {
+          "label": "Take the gig",
+          "statEffects": {
+            "money": 15000,
+            "happiness": 8
+          },
+          "resultText": "Birthday parties and pocket money — your dog is a star."
+        },
+        {
+          "label": "Decline politely",
+          "statEffects": {
+            "happiness": 4
+          },
+          "resultText": "You keep the joy private."
+        }
       ]
     },
     {
@@ -907,10 +2044,28 @@
       "maxAge": 45,
       "text": "Someone turns your post into a meme template. Overnight, strangers are remixing your face across the internet.",
       "weight": 5,
-      "tags": ["general", "requires_social_media"],
+      "tags": [
+        "general",
+        "requires_social_media"
+      ],
       "choices": [
-        { "label": "Lean into the fame", "statEffects": { "happiness": 10, "looks": 2 }, "followerEffect": 45000, "resultText": "You rode the wave. Followers poured in." },
-        { "label": "Ask people to stop", "statEffects": { "happiness": -4 }, "followerEffect": 8000, "resultText": "The meme slowed down, but your name stuck around." }
+        {
+          "label": "Lean into the fame",
+          "statEffects": {
+            "happiness": 10,
+            "looks": 2
+          },
+          "followerEffect": 45000,
+          "resultText": "You rode the wave. Followers poured in."
+        },
+        {
+          "label": "Ask people to stop",
+          "statEffects": {
+            "happiness": -4
+          },
+          "followerEffect": 8000,
+          "resultText": "The meme slowed down, but your name stuck around."
+        }
       ]
     },
     {
@@ -919,10 +2074,29 @@
       "maxAge": 55,
       "text": "An old post resurfaces and a cancel-culture mob piles on. Brands and followers are watching.",
       "weight": 5,
-      "tags": ["general", "requires_social_media"],
+      "tags": [
+        "general",
+        "requires_social_media"
+      ],
       "choices": [
-        { "label": "Issue a careful apology", "statEffects": { "happiness": -8, "health": -2 }, "followerEffect": -25000, "resultText": "Some left. Some stayed. The storm eventually passed." },
-        { "label": "Double down and clap back", "statEffects": { "happiness": -12, "health": -3 }, "followerEffect": -60000, "resultText": "The pile-on intensified. Your metrics cratered." }
+        {
+          "label": "Issue a careful apology",
+          "statEffects": {
+            "happiness": -8,
+            "health": -2
+          },
+          "followerEffect": -25000,
+          "resultText": "Some left. Some stayed. The storm eventually passed."
+        },
+        {
+          "label": "Double down and clap back",
+          "statEffects": {
+            "happiness": -12,
+            "health": -3
+          },
+          "followerEffect": -60000,
+          "resultText": "The pile-on intensified. Your metrics cratered."
+        }
       ]
     },
     {
@@ -931,10 +2105,28 @@
       "maxAge": 50,
       "text": "A brand DMs you about a paid sponsorship. The product is fine — the contract is aggressive.",
       "weight": 5,
-      "tags": ["general", "requires_social_media"],
+      "tags": [
+        "general",
+        "requires_social_media"
+      ],
       "choices": [
-        { "label": "Take the deal", "statEffects": { "money": 45000, "happiness": 4 }, "followerEffect": 5000, "resultText": "Cash hit your account. Your feed looks a little more commercial." },
-        { "label": "Decline to protect your brand", "statEffects": { "happiness": 2 }, "followerEffect": 2000, "resultText": "You kept creative control. Followers noticed the authenticity." }
+        {
+          "label": "Take the deal",
+          "statEffects": {
+            "money": 45000,
+            "happiness": 4
+          },
+          "followerEffect": 5000,
+          "resultText": "Cash hit your account. Your feed looks a little more commercial."
+        },
+        {
+          "label": "Decline to protect your brand",
+          "statEffects": {
+            "happiness": 2
+          },
+          "followerEffect": 2000,
+          "resultText": "You kept creative control. Followers noticed the authenticity."
+        }
       ]
     },
     {
@@ -943,10 +2135,28 @@
       "maxAge": 40,
       "text": "The algorithm suddenly loves your content. Every post is getting pushed to strangers.",
       "weight": 4,
-      "tags": ["general", "requires_social_media"],
+      "tags": [
+        "general",
+        "requires_social_media"
+      ],
       "choices": [
-        { "label": "Post every day this week", "statEffects": { "happiness": 6, "health": -2 }, "followerEffect": 30000, "resultText": "Exhausting, but your numbers exploded." },
-        { "label": "Post carefully and rest", "statEffects": { "happiness": 3 }, "followerEffect": 10000, "resultText": "Steady growth without burning out." }
+        {
+          "label": "Post every day this week",
+          "statEffects": {
+            "happiness": 6,
+            "health": -2
+          },
+          "followerEffect": 30000,
+          "resultText": "Exhausting, but your numbers exploded."
+        },
+        {
+          "label": "Post carefully and rest",
+          "statEffects": {
+            "happiness": 3
+          },
+          "followerEffect": 10000,
+          "resultText": "Steady growth without burning out."
+        }
       ]
     },
     {
@@ -955,10 +2165,29 @@
       "maxAge": 45,
       "text": "A hostile account tries to leak your personal details. Your DMs fill with threats and concern.",
       "weight": 4,
-      "tags": ["general", "requires_social_media"],
+      "tags": [
+        "general",
+        "requires_social_media"
+      ],
       "choices": [
-        { "label": "Lock down privacy settings", "statEffects": { "happiness": -5, "health": -1 }, "followerEffect": -5000, "resultText": "You went quieter online. Safety first." },
-        { "label": "Go public and call it out", "statEffects": { "happiness": -3, "health": -2 }, "followerEffect": 12000, "resultText": "Support flooded in — and so did more attention." }
+        {
+          "label": "Lock down privacy settings",
+          "statEffects": {
+            "happiness": -5,
+            "health": -1
+          },
+          "followerEffect": -5000,
+          "resultText": "You went quieter online. Safety first."
+        },
+        {
+          "label": "Go public and call it out",
+          "statEffects": {
+            "happiness": -3,
+            "health": -2
+          },
+          "followerEffect": 12000,
+          "resultText": "Support flooded in — and so did more attention."
+        }
       ]
     },
     {
@@ -967,10 +2196,27 @@
       "maxAge": 40,
       "text": "A bigger creator invites you to collaborate on a live stream. Their audience is huge.",
       "weight": 4,
-      "tags": ["general", "requires_social_media"],
+      "tags": [
+        "general",
+        "requires_social_media"
+      ],
       "choices": [
-        { "label": "Jump on the collab", "statEffects": { "happiness": 8, "smarts": 1 }, "followerEffect": 35000, "resultText": "Their audience discovered you. Your follower count jumped." },
-        { "label": "Pass for now", "statEffects": { "happiness": -1 }, "resultText": "You stayed in your lane. Growth remained slow and steady." }
+        {
+          "label": "Jump on the collab",
+          "statEffects": {
+            "happiness": 8,
+            "smarts": 1
+          },
+          "followerEffect": 35000,
+          "resultText": "Their audience discovered you. Your follower count jumped."
+        },
+        {
+          "label": "Pass for now",
+          "statEffects": {
+            "happiness": -1
+          },
+          "resultText": "You stayed in your lane. Growth remained slow and steady."
+        }
       ]
     },
     {
@@ -979,10 +2225,28 @@
       "maxAge": 50,
       "text": "The platform flags your account for community guideline review. A ban would wipe years of work.",
       "weight": 3,
-      "tags": ["general", "requires_social_media"],
+      "tags": [
+        "general",
+        "requires_social_media"
+      ],
       "choices": [
-        { "label": "Appeal and clean up your feed", "statEffects": { "happiness": -4, "smarts": 1 }, "followerEffect": -8000, "resultText": "You survived the review, a little smaller and wiser." },
-        { "label": "Rage-post about the warning", "statEffects": { "happiness": -10 }, "followerEffect": -40000, "resultText": "The algorithm punished you. Recovery will take time." }
+        {
+          "label": "Appeal and clean up your feed",
+          "statEffects": {
+            "happiness": -4,
+            "smarts": 1
+          },
+          "followerEffect": -8000,
+          "resultText": "You survived the review, a little smaller and wiser."
+        },
+        {
+          "label": "Rage-post about the warning",
+          "statEffects": {
+            "happiness": -10
+          },
+          "followerEffect": -40000,
+          "resultText": "The algorithm punished you. Recovery will take time."
+        }
       ]
     },
     {
@@ -991,10 +2255,26 @@
       "maxAge": 40,
       "text": "A local battle of the bands is looking for entrants. Your guitar skills could steal the night.",
       "weight": 5,
-      "tags": ["general", "requires_skill_guitar_50"],
+      "tags": [
+        "general",
+        "requires_skill_guitar_50"
+      ],
       "choices": [
-        { "label": "Enter and give it everything", "statEffects": { "happiness": 12, "looks": 2 }, "resultText": "The crowd roared. Your name is on every flyer in town." },
-        { "label": "Watch from the back", "statEffects": { "happiness": 2 }, "resultText": "You studied the winners and filed ideas for next time." }
+        {
+          "label": "Enter and give it everything",
+          "statEffects": {
+            "happiness": 12,
+            "looks": 2
+          },
+          "resultText": "The crowd roared. Your name is on every flyer in town."
+        },
+        {
+          "label": "Watch from the back",
+          "statEffects": {
+            "happiness": 2
+          },
+          "resultText": "You studied the winners and filed ideas for next time."
+        }
       ]
     },
     {
@@ -1003,10 +2283,28 @@
       "maxAge": 60,
       "text": "An editor emails you about a publishing deal for your manuscript. The advance is modest but real.",
       "weight": 4,
-      "tags": ["general", "requires_skill_writing_80"],
+      "tags": [
+        "general",
+        "requires_skill_writing_80"
+      ],
       "choices": [
-        { "label": "Sign the deal", "statEffects": { "money": 40000, "happiness": 15, "smarts": 2 }, "resultText": "Your words are going to print. The advance hits your account." },
-        { "label": "Hold out for better terms", "statEffects": { "happiness": -2, "smarts": 1 }, "resultText": "You walked away proud — and still unpublished." }
+        {
+          "label": "Sign the deal",
+          "statEffects": {
+            "money": 40000,
+            "happiness": 15,
+            "smarts": 2
+          },
+          "resultText": "Your words are going to print. The advance hits your account."
+        },
+        {
+          "label": "Hold out for better terms",
+          "statEffects": {
+            "happiness": -2,
+            "smarts": 1
+          },
+          "resultText": "You walked away proud — and still unpublished."
+        }
       ]
     },
     {
@@ -1015,10 +2313,27 @@
       "maxAge": 55,
       "text": "A community cooking contest offers a cash prize and a restaurant internship. Your kitchen skills are ready.",
       "weight": 4,
-      "tags": ["general", "requires_skill_cooking_50"],
+      "tags": [
+        "general",
+        "requires_skill_cooking_50"
+      ],
       "choices": [
-        { "label": "Compete with your signature dish", "statEffects": { "money": 12000, "happiness": 10 }, "resultText": "Judges asked for seconds. You took home the prize." },
-        { "label": "Volunteer as a judge's assistant", "statEffects": { "happiness": 4, "smarts": 1 }, "resultText": "You learned plating tricks without the pressure." }
+        {
+          "label": "Compete with your signature dish",
+          "statEffects": {
+            "money": 12000,
+            "happiness": 10
+          },
+          "resultText": "Judges asked for seconds. You took home the prize."
+        },
+        {
+          "label": "Volunteer as a judge's assistant",
+          "statEffects": {
+            "happiness": 4,
+            "smarts": 1
+          },
+          "resultText": "You learned plating tricks without the pressure."
+        }
       ]
     },
     {
@@ -1027,10 +2342,29 @@
       "maxAge": 45,
       "text": "A weekend hackathon is offering sponsorships and job interviews. Your programming chops could win it.",
       "weight": 5,
-      "tags": ["general", "requires_skill_programming_60"],
+      "tags": [
+        "general",
+        "requires_skill_programming_60"
+      ],
       "choices": [
-        { "label": "Build the prototype", "statEffects": { "money": 20000, "happiness": 8, "smarts": 3, "health": -3 }, "resultText": "Your demo crashed once, then wowed the room." },
-        { "label": "Network and skip the all-nighter", "statEffects": { "happiness": 3, "smarts": 1 }, "resultText": "You collected contacts without burning out." }
+        {
+          "label": "Build the prototype",
+          "statEffects": {
+            "money": 20000,
+            "happiness": 8,
+            "smarts": 3,
+            "health": -3
+          },
+          "resultText": "Your demo crashed once, then wowed the room."
+        },
+        {
+          "label": "Network and skip the all-nighter",
+          "statEffects": {
+            "happiness": 3,
+            "smarts": 1
+          },
+          "resultText": "You collected contacts without burning out."
+        }
       ]
     },
     {
@@ -1039,10 +2373,28 @@
       "maxAge": 40,
       "text": "Your dojo enters a regional tournament. Sparring partners look serious.",
       "weight": 4,
-      "tags": ["general", "requires_skill_martial_arts_50"],
+      "tags": [
+        "general",
+        "requires_skill_martial_arts_50"
+      ],
       "choices": [
-        { "label": "Fight with discipline", "statEffects": { "happiness": 10, "health": -2, "looks": 1 }, "resultText": "You placed well and earned respect in the ring." },
-        { "label": "Sit this one out injured", "statEffects": { "happiness": -3, "health": 2 }, "resultText": "Rest now, train harder later." }
+        {
+          "label": "Fight with discipline",
+          "statEffects": {
+            "happiness": 10,
+            "health": -2,
+            "looks": 1
+          },
+          "resultText": "You placed well and earned respect in the ring."
+        },
+        {
+          "label": "Sit this one out injured",
+          "statEffects": {
+            "happiness": -3,
+            "health": 2
+          },
+          "resultText": "Rest now, train harder later."
+        }
       ]
     },
     {
@@ -1051,10 +2403,26 @@
       "maxAge": 50,
       "text": "An open mic night needs a last-minute act. Your writing and stage nerves are on the line.",
       "weight": 4,
-      "tags": ["general", "requires_skill_writing_40"],
+      "tags": [
+        "general",
+        "requires_skill_writing_40"
+      ],
       "choices": [
-        { "label": "Read your best piece", "statEffects": { "happiness": 9, "looks": 1 }, "resultText": "Silence, then applause. Someone asked for your handle." },
-        { "label": "Pass the mic", "statEffects": { "happiness": -1 }, "resultText": "You stayed in the audience and took notes." }
+        {
+          "label": "Read your best piece",
+          "statEffects": {
+            "happiness": 9,
+            "looks": 1
+          },
+          "resultText": "Silence, then applause. Someone asked for your handle."
+        },
+        {
+          "label": "Pass the mic",
+          "statEffects": {
+            "happiness": -1
+          },
+          "resultText": "You stayed in the audience and took notes."
+        }
       ]
     },
     {
@@ -1063,10 +2431,28 @@
       "maxAge": 55,
       "text": "A friend offers you a weekend stall at the market if you can cook for a crowd.",
       "weight": 3,
-      "tags": ["general", "requires_skill_cooking_70"],
+      "tags": [
+        "general",
+        "requires_skill_cooking_70"
+      ],
       "choices": [
-        { "label": "Run the stall", "statEffects": { "money": 18000, "happiness": 6, "health": -2 }, "resultText": "Sold out by afternoon. Your recipes have fans now." },
-        { "label": "Help prep only", "statEffects": { "money": 4000, "happiness": 2 }, "resultText": "Steady work without the chaos of service." }
+        {
+          "label": "Run the stall",
+          "statEffects": {
+            "money": 18000,
+            "happiness": 6,
+            "health": -2
+          },
+          "resultText": "Sold out by afternoon. Your recipes have fans now."
+        },
+        {
+          "label": "Help prep only",
+          "statEffects": {
+            "money": 4000,
+            "happiness": 2
+          },
+          "resultText": "Steady work without the chaos of service."
+        }
       ]
     },
     {
@@ -1075,10 +2461,26 @@
       "maxAge": 45,
       "text": "A producer invites you to lay down guitar tracks for a local artist. Studio time is expensive — and exciting.",
       "weight": 3,
-      "tags": ["general", "requires_skill_guitar_70"],
+      "tags": [
+        "general",
+        "requires_skill_guitar_70"
+      ],
       "choices": [
-        { "label": "Take the session", "statEffects": { "money": 25000, "happiness": 10 }, "resultText": "Your riffs made the final mix. Payment cleared." },
-        { "label": "Decline and keep practicing", "statEffects": { "happiness": 1 }, "resultText": "You stayed independent, for now." }
+        {
+          "label": "Take the session",
+          "statEffects": {
+            "money": 25000,
+            "happiness": 10
+          },
+          "resultText": "Your riffs made the final mix. Payment cleared."
+        },
+        {
+          "label": "Decline and keep practicing",
+          "statEffects": {
+            "happiness": 1
+          },
+          "resultText": "You stayed independent, for now."
+        }
       ]
     },
     {
@@ -1088,10 +2490,27 @@
       "restrictedToCountry": "US",
       "text": "A thick envelope arrives from your student loan servicer. The balance is larger than you expected.",
       "weight": 4,
-      "tags": ["finance", "education"],
+      "tags": [
+        "finance",
+        "education"
+      ],
       "choices": [
-        { "label": "Set up auto-pay", "statEffects": { "money": -8000, "smarts": 2 }, "resultText": "The payments hurt, but the interest stops climbing as fast." },
-        { "label": "Ignore it for now", "statEffects": { "happiness": -3, "money": -2000 }, "resultText": "Late fees pile on. You regret waiting." }
+        {
+          "label": "Set up auto-pay",
+          "statEffects": {
+            "money": -8000,
+            "smarts": 2
+          },
+          "resultText": "The payments hurt, but the interest stops climbing as fast."
+        },
+        {
+          "label": "Ignore it for now",
+          "statEffects": {
+            "happiness": -3,
+            "money": -2000
+          },
+          "resultText": "Late fees pile on. You regret waiting."
+        }
       ]
     },
     {
@@ -1101,10 +2520,28 @@
       "restrictedToCountry": "US",
       "text": "Prom is this weekend. Friends are renting a limo and debating corsages.",
       "weight": 4,
-      "tags": ["school", "family"],
+      "tags": [
+        "school",
+        "family"
+      ],
       "choices": [
-        { "label": "Go all out", "statEffects": { "money": -6000, "happiness": 10, "looks": 2 }, "resultText": "The photos are perfect. You dance until midnight." },
-        { "label": "Skip and hang out at home", "statEffects": { "happiness": 2, "smarts": 1 }, "resultText": "Quiet night, no drama — and no dress code." }
+        {
+          "label": "Go all out",
+          "statEffects": {
+            "money": -6000,
+            "happiness": 10,
+            "looks": 2
+          },
+          "resultText": "The photos are perfect. You dance until midnight."
+        },
+        {
+          "label": "Skip and hang out at home",
+          "statEffects": {
+            "happiness": 2,
+            "smarts": 1
+          },
+          "resultText": "Quiet night, no drama — and no dress code."
+        }
       ]
     },
     {
@@ -1114,10 +2551,25 @@
       "restrictedToCountry": "US",
       "text": "A Friday night cruise rolls through town — classic cars, neon lights, and loud stereos.",
       "weight": 3,
-      "tags": ["general"],
+      "tags": [
+        "general"
+      ],
       "choices": [
-        { "label": "Join the cruise", "statEffects": { "money": -3000, "happiness": 7 }, "resultText": "You wave at strangers and feel part of something big." },
-        { "label": "Watch from the sidewalk", "statEffects": { "happiness": 3 }, "resultText": "The engines roar past. You head home early." }
+        {
+          "label": "Join the cruise",
+          "statEffects": {
+            "money": -3000,
+            "happiness": 7
+          },
+          "resultText": "You wave at strangers and feel part of something big."
+        },
+        {
+          "label": "Watch from the sidewalk",
+          "statEffects": {
+            "happiness": 3
+          },
+          "resultText": "The engines roar past. You head home early."
+        }
       ]
     },
     {
@@ -1127,10 +2579,27 @@
       "restrictedToCountry": "CA",
       "text": "It's Hockey Night in Canada. Friends text you to watch the game together.",
       "weight": 4,
-      "tags": ["family", "general"],
+      "tags": [
+        "family",
+        "general"
+      ],
       "choices": [
-        { "label": "Host a watch party", "statEffects": { "money": -4000, "happiness": 8 }, "familyRelationshipEffect": 4, "resultText": "Cheers and groans fill the living room." },
-        { "label": "Catch the highlights later", "statEffects": { "happiness": 2 }, "resultText": "You scroll the recap and move on." }
+        {
+          "label": "Host a watch party",
+          "statEffects": {
+            "money": -4000,
+            "happiness": 8
+          },
+          "familyRelationshipEffect": 4,
+          "resultText": "Cheers and groans fill the living room."
+        },
+        {
+          "label": "Catch the highlights later",
+          "statEffects": {
+            "happiness": 2
+          },
+          "resultText": "You scroll the recap and move on."
+        }
       ]
     },
     {
@@ -1140,10 +2609,27 @@
       "restrictedToCountry": "CA",
       "text": "A winter storm blankets the city. Transit is delayed and sidewalks are ice.",
       "weight": 3,
-      "tags": ["general"],
+      "tags": [
+        "general"
+      ],
       "choices": [
-        { "label": "Bundle up and push through", "statEffects": { "health": -2, "happiness": -1, "smarts": 1 }, "resultText": "You arrive late, frozen, but proud." },
-        { "label": "Work from home if you can", "statEffects": { "happiness": 3, "health": 1 }, "resultText": "Hot cocoa and a laptop. Smart call." }
+        {
+          "label": "Bundle up and push through",
+          "statEffects": {
+            "health": -2,
+            "happiness": -1,
+            "smarts": 1
+          },
+          "resultText": "You arrive late, frozen, but proud."
+        },
+        {
+          "label": "Work from home if you can",
+          "statEffects": {
+            "happiness": 3,
+            "health": 1
+          },
+          "resultText": "Hot cocoa and a laptop. Smart call."
+        }
       ]
     },
     {
@@ -1153,10 +2639,26 @@
       "restrictedToCountry": "CA",
       "text": "A maple syrup festival opens nearby — pancakes, sugar shacks, and sticky fingers.",
       "weight": 3,
-      "tags": ["family"],
+      "tags": [
+        "family"
+      ],
       "choices": [
-        { "label": "Go for the full stack", "statEffects": { "money": -2500, "happiness": 7, "health": -1 }, "resultText": "Sweet, sticky, unforgettable." },
-        { "label": "Skip the sugar rush", "statEffects": { "health": 1 }, "resultText": "You wave as others line up for pancakes." }
+        {
+          "label": "Go for the full stack",
+          "statEffects": {
+            "money": -2500,
+            "happiness": 7,
+            "health": -1
+          },
+          "resultText": "Sweet, sticky, unforgettable."
+        },
+        {
+          "label": "Skip the sugar rush",
+          "statEffects": {
+            "health": 1
+          },
+          "resultText": "You wave as others line up for pancakes."
+        }
       ]
     },
     {
@@ -1166,10 +2668,28 @@
       "restrictedToCountry": "JP",
       "text": "Your parents enroll you in juku after school. The classroom lights stay on late.",
       "weight": 4,
-      "tags": ["school", "education"],
+      "tags": [
+        "school",
+        "education"
+      ],
       "choices": [
-        { "label": "Study hard every night", "statEffects": { "smarts": 6, "happiness": -3, "health": -1 }, "resultText": "Your mock exam scores climb." },
-        { "label": "Do the minimum", "statEffects": { "smarts": 1, "happiness": 2 }, "resultText": "You keep your evenings freer — for now." }
+        {
+          "label": "Study hard every night",
+          "statEffects": {
+            "smarts": 6,
+            "happiness": -3,
+            "health": -1
+          },
+          "resultText": "Your mock exam scores climb."
+        },
+        {
+          "label": "Do the minimum",
+          "statEffects": {
+            "smarts": 1,
+            "happiness": 2
+          },
+          "resultText": "You keep your evenings freer — for now."
+        }
       ]
     },
     {
@@ -1179,10 +2699,27 @@
       "restrictedToCountry": "JP",
       "text": "Golden Week approaches. Trains are packed and hotel prices spike.",
       "weight": 4,
-      "tags": ["general", "family"],
+      "tags": [
+        "general",
+        "family"
+      ],
       "choices": [
-        { "label": "Travel despite the crowds", "statEffects": { "money": -15000, "happiness": 9 }, "resultText": "Crowded, expensive, and somehow worth it." },
-        { "label": "Stay home and rest", "statEffects": { "happiness": 4, "health": 2 }, "resultText": "Quiet streets near home feel like a secret holiday." }
+        {
+          "label": "Travel despite the crowds",
+          "statEffects": {
+            "money": -15000,
+            "happiness": 9
+          },
+          "resultText": "Crowded, expensive, and somehow worth it."
+        },
+        {
+          "label": "Stay home and rest",
+          "statEffects": {
+            "happiness": 4,
+            "health": 2
+          },
+          "resultText": "Quiet streets near home feel like a secret holiday."
+        }
       ]
     },
     {
@@ -1192,10 +2729,27 @@
       "restrictedToCountry": "JP",
       "text": "Your team stays late again. Nobody wants to be the first to leave.",
       "weight": 4,
-      "tags": ["career"],
+      "tags": [
+        "career"
+      ],
       "choices": [
-        { "label": "Stay until the boss leaves", "statEffects": { "money": 5000, "happiness": -4, "health": -2 }, "resultText": "You earn quiet respect — and a headache." },
-        { "label": "Leave on time politely", "statEffects": { "happiness": 3, "health": 1 }, "resultText": "A few glances follow you out. You sleep better." }
+        {
+          "label": "Stay until the boss leaves",
+          "statEffects": {
+            "money": 5000,
+            "happiness": -4,
+            "health": -2
+          },
+          "resultText": "You earn quiet respect — and a headache."
+        },
+        {
+          "label": "Leave on time politely",
+          "statEffects": {
+            "happiness": 3,
+            "health": 1
+          },
+          "resultText": "A few glances follow you out. You sleep better."
+        }
       ]
     },
     {
@@ -1205,10 +2759,27 @@
       "restrictedToCountry": "BR",
       "text": "A street carnival bloco snakes past your neighbourhood with drums and glitter.",
       "weight": 4,
-      "tags": ["general", "family"],
+      "tags": [
+        "general",
+        "family"
+      ],
       "choices": [
-        { "label": "Join the parade", "statEffects": { "money": -3000, "happiness": 10, "health": -1 }, "resultText": "You dance until your feet ache." },
-        { "label": "Watch from the balcony", "statEffects": { "happiness": 4 }, "resultText": "Music rises up. You film a few clips." }
+        {
+          "label": "Join the parade",
+          "statEffects": {
+            "money": -3000,
+            "happiness": 10,
+            "health": -1
+          },
+          "resultText": "You dance until your feet ache."
+        },
+        {
+          "label": "Watch from the balcony",
+          "statEffects": {
+            "happiness": 4
+          },
+          "resultText": "Music rises up. You film a few clips."
+        }
       ]
     },
     {
@@ -1218,10 +2789,26 @@
       "restrictedToCountry": "BR",
       "text": "The smell of pastel and caldo de cana drifts from a street stall.",
       "weight": 3,
-      "tags": ["general"],
+      "tags": [
+        "general"
+      ],
       "choices": [
-        { "label": "Order the full plate", "statEffects": { "money": -1500, "happiness": 6, "health": -1 }, "resultText": "Crispy, sweet, perfect." },
-        { "label": "Walk past hungry", "statEffects": { "health": 1 }, "resultText": "Your wallet thanks you. Your stomach does not." }
+        {
+          "label": "Order the full plate",
+          "statEffects": {
+            "money": -1500,
+            "happiness": 6,
+            "health": -1
+          },
+          "resultText": "Crispy, sweet, perfect."
+        },
+        {
+          "label": "Walk past hungry",
+          "statEffects": {
+            "health": 1
+          },
+          "resultText": "Your wallet thanks you. Your stomach does not."
+        }
       ]
     },
     {
@@ -1231,10 +2818,29 @@
       "restrictedToCountry": "BR",
       "text": "Derby day. Half the city wears one jersey; the other half wears the rival's.",
       "weight": 4,
-      "tags": ["family", "general"],
+      "tags": [
+        "family",
+        "general",
+        "content_substance_use"
+      ],
       "choices": [
-        { "label": "Go to the match", "statEffects": { "money": -5000, "happiness": 9 }, "familyRelationshipEffect": 3, "resultText": "The roar of the crowd stays with you for days." },
-        { "label": "Watch at a bar", "statEffects": { "money": -2000, "happiness": 6 }, "resultText": "Cheers spill into the street." }
+        {
+          "label": "Go to the match",
+          "statEffects": {
+            "money": -5000,
+            "happiness": 9
+          },
+          "familyRelationshipEffect": 3,
+          "resultText": "The roar of the crowd stays with you for days."
+        },
+        {
+          "label": "Watch at a bar",
+          "statEffects": {
+            "money": -2000,
+            "happiness": 6
+          },
+          "resultText": "Cheers spill into the street."
+        }
       ]
     },
     {
@@ -1244,10 +2850,28 @@
       "restrictedToCountry": "MX",
       "text": "Día de Muertos arrives. Marigolds and ofrendas fill homes and plazas.",
       "weight": 4,
-      "tags": ["family"],
+      "tags": [
+        "family",
+        "content_death_self_harm"
+      ],
       "choices": [
-        { "label": "Help build the ofrenda", "statEffects": { "happiness": 7 }, "familyRelationshipEffect": 6, "resultText": "Stories of grandparents fill the evening." },
-        { "label": "Visit the cemetery with family", "statEffects": { "happiness": 5, "money": -1000 }, "familyRelationshipEffect": 5, "resultText": "Candles flicker among the graves." }
+        {
+          "label": "Help build the ofrenda",
+          "statEffects": {
+            "happiness": 7
+          },
+          "familyRelationshipEffect": 6,
+          "resultText": "Stories of grandparents fill the evening."
+        },
+        {
+          "label": "Visit the cemetery with family",
+          "statEffects": {
+            "happiness": 5,
+            "money": -1000
+          },
+          "familyRelationshipEffect": 5,
+          "resultText": "Candles flicker among the graves."
+        }
       ]
     },
     {
@@ -1257,10 +2881,27 @@
       "restrictedToCountry": "MX",
       "text": "A taquería on the corner is packed. Al pastor spins on the trompo.",
       "weight": 3,
-      "tags": ["general"],
+      "tags": [
+        "general"
+      ],
       "choices": [
-        { "label": "Order a full orden", "statEffects": { "money": -1200, "happiness": 7, "health": -1 }, "resultText": "Salsa, lime, perfection." },
-        { "label": "Just one taco", "statEffects": { "money": -400, "happiness": 3 }, "resultText": "You leave wanting more." }
+        {
+          "label": "Order a full orden",
+          "statEffects": {
+            "money": -1200,
+            "happiness": 7,
+            "health": -1
+          },
+          "resultText": "Salsa, lime, perfection."
+        },
+        {
+          "label": "Just one taco",
+          "statEffects": {
+            "money": -400,
+            "happiness": 3
+          },
+          "resultText": "You leave wanting more."
+        }
       ]
     },
     {
@@ -1270,10 +2911,25 @@
       "restrictedToCountry": "MX",
       "text": "Friends invite you to a lucha libre night. Masks, drama, and flying kicks.",
       "weight": 3,
-      "tags": ["general"],
+      "tags": [
+        "general"
+      ],
       "choices": [
-        { "label": "Cheer from the front row", "statEffects": { "money": -3500, "happiness": 9 }, "resultText": "You lose your voice yelling for the técnico." },
-        { "label": "Stay home", "statEffects": { "happiness": 1 }, "resultText": "You catch the highlights online later." }
+        {
+          "label": "Cheer from the front row",
+          "statEffects": {
+            "money": -3500,
+            "happiness": 9
+          },
+          "resultText": "You lose your voice yelling for the técnico."
+        },
+        {
+          "label": "Stay home",
+          "statEffects": {
+            "happiness": 1
+          },
+          "resultText": "You catch the highlights online later."
+        }
       ]
     },
     {
@@ -1283,10 +2939,27 @@
       "restrictedToCountry": "GB",
       "text": "Your local pub is hosting a quiz night. The prize is a round of drinks.",
       "weight": 4,
-      "tags": ["general"],
+      "tags": [
+        "general",
+        "content_substance_use"
+      ],
       "choices": [
-        { "label": "Join a team", "statEffects": { "money": -2000, "happiness": 7, "smarts": 2 }, "resultText": "You nail the music round. Nearly won." },
-        { "label": "Sit this one out", "statEffects": { "happiness": 1 }, "resultText": "You nurse a pint and listen in." }
+        {
+          "label": "Join a team",
+          "statEffects": {
+            "money": -2000,
+            "happiness": 7,
+            "smarts": 2
+          },
+          "resultText": "You nail the music round. Nearly won."
+        },
+        {
+          "label": "Sit this one out",
+          "statEffects": {
+            "happiness": 1
+          },
+          "resultText": "You nurse a pint and listen in."
+        }
       ]
     },
     {
@@ -1296,10 +2969,25 @@
       "restrictedToCountry": "GB",
       "text": "The Tube is delayed. A polite voice apologises for the inconvenience — again.",
       "weight": 3,
-      "tags": ["general"],
+      "tags": [
+        "general"
+      ],
       "choices": [
-        { "label": "Wait it out", "statEffects": { "happiness": -2 }, "resultText": "You arrive late, damp, and resigned." },
-        { "label": "Walk part of the way", "statEffects": { "health": 2, "happiness": -1 }, "resultText": "Fresh air beats a packed carriage." }
+        {
+          "label": "Wait it out",
+          "statEffects": {
+            "happiness": -2
+          },
+          "resultText": "You arrive late, damp, and resigned."
+        },
+        {
+          "label": "Walk part of the way",
+          "statEffects": {
+            "health": 2,
+            "happiness": -1
+          },
+          "resultText": "Fresh air beats a packed carriage."
+        }
       ]
     },
     {
@@ -1309,10 +2997,28 @@
       "restrictedToCountry": "GB",
       "text": "A-Level exams loom. Revision notes cover every surface of your room.",
       "weight": 4,
-      "tags": ["school", "education"],
+      "tags": [
+        "school",
+        "education"
+      ],
       "choices": [
-        { "label": "Lock in and revise", "statEffects": { "smarts": 6, "happiness": -3 }, "resultText": "Flashcards until midnight." },
-        { "label": "Take a mental health day", "statEffects": { "happiness": 4, "health": 2, "smarts": -1 }, "resultText": "You come back clearer tomorrow." }
+        {
+          "label": "Lock in and revise",
+          "statEffects": {
+            "smarts": 6,
+            "happiness": -3
+          },
+          "resultText": "Flashcards until midnight."
+        },
+        {
+          "label": "Take a mental health day",
+          "statEffects": {
+            "happiness": 4,
+            "health": 2,
+            "smarts": -1
+          },
+          "resultText": "You come back clearer tomorrow."
+        }
       ]
     },
     {
@@ -1322,10 +3028,27 @@
       "restrictedToCountry": "FR",
       "text": "Le bac approaches. Philosophy essays and late-night revision fill your calendar.",
       "weight": 4,
-      "tags": ["school", "education"],
+      "tags": [
+        "school",
+        "education"
+      ],
       "choices": [
-        { "label": "Cram with classmates", "statEffects": { "smarts": 5, "happiness": -2 }, "resultText": "Coffee and past papers until dawn." },
-        { "label": "Trust your notes", "statEffects": { "smarts": 2, "happiness": 2 }, "resultText": "You sleep. Results will tell." }
+        {
+          "label": "Cram with classmates",
+          "statEffects": {
+            "smarts": 5,
+            "happiness": -2
+          },
+          "resultText": "Coffee and past papers until dawn."
+        },
+        {
+          "label": "Trust your notes",
+          "statEffects": {
+            "smarts": 2,
+            "happiness": 2
+          },
+          "resultText": "You sleep. Results will tell."
+        }
       ]
     },
     {
@@ -1335,10 +3058,25 @@
       "restrictedToCountry": "FR",
       "text": "A sunny terrace café calls your name. People-watching is a national sport.",
       "weight": 3,
-      "tags": ["general"],
+      "tags": [
+        "general"
+      ],
       "choices": [
-        { "label": "Order a long coffee", "statEffects": { "money": -2000, "happiness": 6 }, "resultText": "An hour disappears in the best way." },
-        { "label": "Keep walking", "statEffects": { "health": 1 }, "resultText": "You save the euros for later." }
+        {
+          "label": "Order a long coffee",
+          "statEffects": {
+            "money": -2000,
+            "happiness": 6
+          },
+          "resultText": "An hour disappears in the best way."
+        },
+        {
+          "label": "Keep walking",
+          "statEffects": {
+            "health": 1
+          },
+          "resultText": "You save the euros for later."
+        }
       ]
     },
     {
@@ -1348,10 +3086,25 @@
       "restrictedToCountry": "FR",
       "text": "A transit strike freezes the city. Platforms are packed and tempers short.",
       "weight": 3,
-      "tags": ["general"],
+      "tags": [
+        "general"
+      ],
       "choices": [
-        { "label": "Bike or walk", "statEffects": { "health": 3, "happiness": -1 }, "resultText": "You arrive sweaty but on time." },
-        { "label": "Work remotely", "statEffects": { "happiness": 2 }, "resultText": "The city can wait." }
+        {
+          "label": "Bike or walk",
+          "statEffects": {
+            "health": 3,
+            "happiness": -1
+          },
+          "resultText": "You arrive sweaty but on time."
+        },
+        {
+          "label": "Work remotely",
+          "statEffects": {
+            "happiness": 2
+          },
+          "resultText": "The city can wait."
+        }
       ]
     },
     {
@@ -1361,10 +3114,27 @@
       "restrictedToCountry": "DE",
       "text": "Abitur exams are weeks away. Your timetable is a wall of colour-coded subjects.",
       "weight": 4,
-      "tags": ["school", "education"],
+      "tags": [
+        "school",
+        "education"
+      ],
       "choices": [
-        { "label": "Study with a Lerngruppe", "statEffects": { "smarts": 6, "happiness": -2 }, "resultText": "Group notes save you on history." },
-        { "label": "Solo revision only", "statEffects": { "smarts": 3, "happiness": 1 }, "resultText": "Quiet focus, fewer distractions." }
+        {
+          "label": "Study with a Lerngruppe",
+          "statEffects": {
+            "smarts": 6,
+            "happiness": -2
+          },
+          "resultText": "Group notes save you on history."
+        },
+        {
+          "label": "Solo revision only",
+          "statEffects": {
+            "smarts": 3,
+            "happiness": 1
+          },
+          "resultText": "Quiet focus, fewer distractions."
+        }
       ]
     },
     {
@@ -1374,10 +3144,27 @@
       "restrictedToCountry": "DE",
       "text": "Oktoberfest tents fill with music, pretzels, and raised Maß glasses.",
       "weight": 3,
-      "tags": ["general"],
+      "tags": [
+        "general",
+        "content_substance_use"
+      ],
       "choices": [
-        { "label": "Join the festivities", "statEffects": { "money": -8000, "happiness": 9, "health": -2 }, "resultText": "You learn a drinking song by accident." },
-        { "label": "Skip the crowds", "statEffects": { "happiness": 2 }, "resultText": "You enjoy a quiet evening instead." }
+        {
+          "label": "Join the festivities",
+          "statEffects": {
+            "money": -8000,
+            "happiness": 9,
+            "health": -2
+          },
+          "resultText": "You learn a drinking song by accident."
+        },
+        {
+          "label": "Skip the crowds",
+          "statEffects": {
+            "happiness": 2
+          },
+          "resultText": "You enjoy a quiet evening instead."
+        }
       ]
     },
     {
@@ -1387,10 +3174,26 @@
       "restrictedToCountry": "DE",
       "text": "A clear stretch of Autobahn opens ahead. No speed limit — and no excuses.",
       "weight": 3,
-      "tags": ["general"],
+      "tags": [
+        "general"
+      ],
       "choices": [
-        { "label": "Drive carefully but fast", "statEffects": { "happiness": 6, "health": -1 }, "resultText": "The landscape blurs. You feel alive." },
-        { "label": "Stick to the right lane", "statEffects": { "happiness": 2, "health": 1 }, "resultText": "Steady and safe. Others fly past." }
+        {
+          "label": "Drive carefully but fast",
+          "statEffects": {
+            "happiness": 6,
+            "health": -1
+          },
+          "resultText": "The landscape blurs. You feel alive."
+        },
+        {
+          "label": "Stick to the right lane",
+          "statEffects": {
+            "happiness": 2,
+            "health": 1
+          },
+          "resultText": "Steady and safe. Others fly past."
+        }
       ]
     },
     {
@@ -1400,10 +3203,25 @@
       "restrictedToCountry": "NG",
       "text": "A danfo conductor shouts your stop. The bus is packed and the music is loud.",
       "weight": 4,
-      "tags": ["general"],
+      "tags": [
+        "general"
+      ],
       "choices": [
-        { "label": "Squeeze in and ride", "statEffects": { "money": -500, "happiness": 2 }, "resultText": "You arrive dusty but on time." },
-        { "label": "Wait for a less full one", "statEffects": { "happiness": 1 }, "resultText": "Patience pays. Slightly." }
+        {
+          "label": "Squeeze in and ride",
+          "statEffects": {
+            "money": -500,
+            "happiness": 2
+          },
+          "resultText": "You arrive dusty but on time."
+        },
+        {
+          "label": "Wait for a less full one",
+          "statEffects": {
+            "happiness": 1
+          },
+          "resultText": "Patience pays. Slightly."
+        }
       ]
     },
     {
@@ -1413,10 +3231,26 @@
       "restrictedToCountry": "NG",
       "text": "A family gathering erupts into the eternal jollof rice debate.",
       "weight": 3,
-      "tags": ["family"],
+      "tags": [
+        "family"
+      ],
       "choices": [
-        { "label": "Defend your side loudly", "statEffects": { "happiness": 6 }, "familyRelationshipEffect": 2, "resultText": "Laughter wins. Nobody changes their mind." },
-        { "label": "Stay neutral and eat", "statEffects": { "happiness": 5, "health": -1 }, "resultText": "The rice is excellent either way." }
+        {
+          "label": "Defend your side loudly",
+          "statEffects": {
+            "happiness": 6
+          },
+          "familyRelationshipEffect": 2,
+          "resultText": "Laughter wins. Nobody changes their mind."
+        },
+        {
+          "label": "Stay neutral and eat",
+          "statEffects": {
+            "happiness": 5,
+            "health": -1
+          },
+          "resultText": "The rice is excellent either way."
+        }
       ]
     },
     {
@@ -1426,10 +3260,25 @@
       "restrictedToCountry": "ZA",
       "text": "You flag a minibus taxi. The guard shouts destinations as you climb in.",
       "weight": 4,
-      "tags": ["general"],
+      "tags": [
+        "general"
+      ],
       "choices": [
-        { "label": "Ride along", "statEffects": { "money": -800, "happiness": 2 }, "resultText": "You master the hand signals by the end." },
-        { "label": "Take a longer walk", "statEffects": { "health": 2 }, "resultText": "Slower, quieter, cheaper." }
+        {
+          "label": "Ride along",
+          "statEffects": {
+            "money": -800,
+            "happiness": 2
+          },
+          "resultText": "You master the hand signals by the end."
+        },
+        {
+          "label": "Take a longer walk",
+          "statEffects": {
+            "health": 2
+          },
+          "resultText": "Slower, quieter, cheaper."
+        }
       ]
     },
     {
@@ -1439,10 +3288,26 @@
       "restrictedToCountry": "ZA",
       "text": "Heritage Day — braai smoke and cultural dress fill the neighbourhood.",
       "weight": 3,
-      "tags": ["family"],
+      "tags": [
+        "family"
+      ],
       "choices": [
-        { "label": "Wear traditional attire", "statEffects": { "happiness": 7 }, "familyRelationshipEffect": 5, "resultText": "Photos and pride all afternoon." },
-        { "label": "Focus on the food", "statEffects": { "money": -2000, "happiness": 6 }, "resultText": "The grill does the talking." }
+        {
+          "label": "Wear traditional attire",
+          "statEffects": {
+            "happiness": 7
+          },
+          "familyRelationshipEffect": 5,
+          "resultText": "Photos and pride all afternoon."
+        },
+        {
+          "label": "Focus on the food",
+          "statEffects": {
+            "money": -2000,
+            "happiness": 6
+          },
+          "resultText": "The grill does the talking."
+        }
       ]
     },
     {
@@ -1452,10 +3317,25 @@
       "restrictedToCountry": "IN",
       "text": "The railway platform is a river of people. Your train is announced in three languages.",
       "weight": 3,
-      "tags": ["general"],
+      "tags": [
+        "general"
+      ],
       "choices": [
-        { "label": "Push toward the door", "statEffects": { "happiness": -1, "smarts": 1 }, "resultText": "You find a seat. Barely." },
-        { "label": "Wait for the next one", "statEffects": { "happiness": 1 }, "resultText": "Less chaos, more time." }
+        {
+          "label": "Push toward the door",
+          "statEffects": {
+            "happiness": -1,
+            "smarts": 1
+          },
+          "resultText": "You find a seat. Barely."
+        },
+        {
+          "label": "Wait for the next one",
+          "statEffects": {
+            "happiness": 1
+          },
+          "resultText": "Less chaos, more time."
+        }
       ]
     },
     {
@@ -1465,10 +3345,27 @@
       "restrictedToCountry": "IN",
       "text": "A big cricket match is on. The whole street seems to be watching.",
       "weight": 4,
-      "tags": ["family", "general"],
+      "tags": [
+        "family",
+        "general"
+      ],
       "choices": [
-        { "label": "Watch with neighbours", "statEffects": { "happiness": 8 }, "familyRelationshipEffect": 3, "resultText": "Every boundary is a celebration." },
-        { "label": "Study instead", "statEffects": { "smarts": 3, "happiness": -2 }, "resultText": "You hear the cheers through the wall." }
+        {
+          "label": "Watch with neighbours",
+          "statEffects": {
+            "happiness": 8
+          },
+          "familyRelationshipEffect": 3,
+          "resultText": "Every boundary is a celebration."
+        },
+        {
+          "label": "Study instead",
+          "statEffects": {
+            "smarts": 3,
+            "happiness": -2
+          },
+          "resultText": "You hear the cheers through the wall."
+        }
       ]
     },
     {
@@ -1478,10 +3375,26 @@
       "restrictedToCountry": "EG",
       "text": "Ramadan evenings fill the streets. Iftar tables appear as the call to prayer sounds.",
       "weight": 4,
-      "tags": ["family"],
+      "tags": [
+        "family"
+      ],
       "choices": [
-        { "label": "Share iftar with family", "statEffects": { "happiness": 8 }, "familyRelationshipEffect": 6, "resultText": "Dates, soup, and warmth." },
-        { "label": "Volunteer at a community table", "statEffects": { "happiness": 7, "money": -1000 }, "resultText": "You serve strangers and feel full." }
+        {
+          "label": "Share iftar with family",
+          "statEffects": {
+            "happiness": 8
+          },
+          "familyRelationshipEffect": 6,
+          "resultText": "Dates, soup, and warmth."
+        },
+        {
+          "label": "Volunteer at a community table",
+          "statEffects": {
+            "happiness": 7,
+            "money": -1000
+          },
+          "resultText": "You serve strangers and feel full."
+        }
       ]
     },
     {
@@ -1491,10 +3404,25 @@
       "restrictedToCountry": "EG",
       "text": "A felucca captain offers a sunset sail on the Nile.",
       "weight": 3,
-      "tags": ["general"],
+      "tags": [
+        "general"
+      ],
       "choices": [
-        { "label": "Take the ride", "statEffects": { "money": -4000, "happiness": 8 }, "resultText": "Cairo glows gold on the water." },
-        { "label": "Watch from the corniche", "statEffects": { "happiness": 3 }, "resultText": "Free, and still beautiful." }
+        {
+          "label": "Take the ride",
+          "statEffects": {
+            "money": -4000,
+            "happiness": 8
+          },
+          "resultText": "Cairo glows gold on the water."
+        },
+        {
+          "label": "Watch from the corniche",
+          "statEffects": {
+            "happiness": 3
+          },
+          "resultText": "Free, and still beautiful."
+        }
       ]
     },
     {
@@ -1504,10 +3432,29 @@
       "restrictedToCountry": "EG",
       "text": "Thanaweya Amma pressure mounts. Tutors and past papers fill every free hour.",
       "weight": 4,
-      "tags": ["school", "education"],
+      "tags": [
+        "school",
+        "education"
+      ],
       "choices": [
-        { "label": "Double down on tutoring", "statEffects": { "money": -10000, "smarts": 6, "happiness": -3 }, "resultText": "Your scores improve. Sleep does not." },
-        { "label": "Balance study and rest", "statEffects": { "smarts": 3, "happiness": 2, "health": 1 }, "resultText": "Steady progress without burnout." }
+        {
+          "label": "Double down on tutoring",
+          "statEffects": {
+            "money": -10000,
+            "smarts": 6,
+            "happiness": -3
+          },
+          "resultText": "Your scores improve. Sleep does not."
+        },
+        {
+          "label": "Balance study and rest",
+          "statEffects": {
+            "smarts": 3,
+            "happiness": 2,
+            "health": 1
+          },
+          "resultText": "Steady progress without burnout."
+        }
       ]
     },
     {
@@ -1517,10 +3464,26 @@
       "restrictedToCountry": "PH",
       "text": "A colourful jeepney slows for passengers. Coins pass hand to hand toward the driver.",
       "weight": 4,
-      "tags": ["general"],
+      "tags": [
+        "general"
+      ],
       "choices": [
-        { "label": "Hop on", "statEffects": { "money": -300, "happiness": 3 }, "resultText": "You master the coin pass." },
-        { "label": "Wait for a ride-hail", "statEffects": { "money": -1500, "happiness": 2 }, "resultText": "Air-conditioning wins today." }
+        {
+          "label": "Hop on",
+          "statEffects": {
+            "money": -300,
+            "happiness": 3
+          },
+          "resultText": "You master the coin pass."
+        },
+        {
+          "label": "Wait for a ride-hail",
+          "statEffects": {
+            "money": -1500,
+            "happiness": 2
+          },
+          "resultText": "Air-conditioning wins today."
+        }
       ]
     },
     {
@@ -1530,10 +3493,27 @@
       "restrictedToCountry": "PH",
       "text": "Your barangay fiesta fills the street with lechon, games, and karaoke.",
       "weight": 4,
-      "tags": ["family"],
+      "tags": [
+        "family"
+      ],
       "choices": [
-        { "label": "Join the festivities", "statEffects": { "money": -2000, "happiness": 9 }, "familyRelationshipEffect": 5, "resultText": "You sing off-key and nobody minds." },
-        { "label": "Help in the kitchen", "statEffects": { "happiness": 6 }, "familyRelationshipEffect": 6, "resultText": "Aunties put you to work — and feed you well." }
+        {
+          "label": "Join the festivities",
+          "statEffects": {
+            "money": -2000,
+            "happiness": 9
+          },
+          "familyRelationshipEffect": 5,
+          "resultText": "You sing off-key and nobody minds."
+        },
+        {
+          "label": "Help in the kitchen",
+          "statEffects": {
+            "happiness": 6
+          },
+          "familyRelationshipEffect": 6,
+          "resultText": "Aunties put you to work — and feed you well."
+        }
       ]
     },
     {
@@ -1543,10 +3523,26 @@
       "restrictedToCountry": "PH",
       "text": "A relative working abroad video-calls during a family meal.",
       "weight": 3,
-      "tags": ["family"],
+      "tags": [
+        "family"
+      ],
       "choices": [
-        { "label": "Pass the phone around", "statEffects": { "happiness": 6 }, "familyRelationshipEffect": 7, "resultText": "Everyone gets a turn. Tears and jokes mix." },
-        { "label": "Keep it short", "statEffects": { "happiness": 2 }, "familyRelationshipEffect": 2, "resultText": "You wave and return to dinner." }
+        {
+          "label": "Pass the phone around",
+          "statEffects": {
+            "happiness": 6
+          },
+          "familyRelationshipEffect": 7,
+          "resultText": "Everyone gets a turn. Tears and jokes mix."
+        },
+        {
+          "label": "Keep it short",
+          "statEffects": {
+            "happiness": 2
+          },
+          "familyRelationshipEffect": 2,
+          "resultText": "You wave and return to dinner."
+        }
       ]
     },
     {
@@ -1556,10 +3552,27 @@
       "restrictedToCountry": "ID",
       "text": "Mudik season — millions head home for the holiday. Tickets are scarce.",
       "weight": 4,
-      "tags": ["family"],
+      "tags": [
+        "family"
+      ],
       "choices": [
-        { "label": "Make the journey home", "statEffects": { "money": -12000, "happiness": 9 }, "familyRelationshipEffect": 8, "resultText": "Crowded, long, and full of love." },
-        { "label": "Stay in the city", "statEffects": { "happiness": 2, "money": 2000 }, "resultText": "Quiet streets. You miss home a little." }
+        {
+          "label": "Make the journey home",
+          "statEffects": {
+            "money": -12000,
+            "happiness": 9
+          },
+          "familyRelationshipEffect": 8,
+          "resultText": "Crowded, long, and full of love."
+        },
+        {
+          "label": "Stay in the city",
+          "statEffects": {
+            "happiness": 2,
+            "money": 2000
+          },
+          "resultText": "Quiet streets. You miss home a little."
+        }
       ]
     },
     {
@@ -1569,10 +3582,26 @@
       "restrictedToCountry": "ID",
       "text": "A warung serves steaming nasi goreng for less than a fancy café.",
       "weight": 3,
-      "tags": ["general"],
+      "tags": [
+        "general"
+      ],
       "choices": [
-        { "label": "Eat there", "statEffects": { "money": -800, "happiness": 6 }, "resultText": "Simple, spicy, perfect." },
-        { "label": "Cook at home", "statEffects": { "money": -300, "happiness": 2 }, "resultText": "Not quite the same, but fine." }
+        {
+          "label": "Eat there",
+          "statEffects": {
+            "money": -800,
+            "happiness": 6
+          },
+          "resultText": "Simple, spicy, perfect."
+        },
+        {
+          "label": "Cook at home",
+          "statEffects": {
+            "money": -300,
+            "happiness": 2
+          },
+          "resultText": "Not quite the same, but fine."
+        }
       ]
     },
     {
@@ -1582,10 +3611,27 @@
       "restrictedToCountry": "ID",
       "text": "A batik market displays patterns from across the islands.",
       "weight": 3,
-      "tags": ["general"],
+      "tags": [
+        "general"
+      ],
       "choices": [
-        { "label": "Buy a piece", "statEffects": { "money": -5000, "happiness": 7, "looks": 1 }, "resultText": "You wear it proudly." },
-        { "label": "Browse only", "statEffects": { "happiness": 2, "smarts": 1 }, "resultText": "You learn the motifs without spending." }
+        {
+          "label": "Buy a piece",
+          "statEffects": {
+            "money": -5000,
+            "happiness": 7,
+            "looks": 1
+          },
+          "resultText": "You wear it proudly."
+        },
+        {
+          "label": "Browse only",
+          "statEffects": {
+            "happiness": 2,
+            "smarts": 1
+          },
+          "resultText": "You learn the motifs without spending."
+        }
       ]
     },
     {
@@ -1594,10 +3640,26 @@
       "maxAge": 60,
       "text": "Officers stop you for a random visa check on the street. Your papers are in your bag.",
       "weight": 4,
-      "tags": ["general", "requires_non_citizen"],
+      "tags": [
+        "general",
+        "requires_non_citizen"
+      ],
       "choices": [
-        { "label": "Present documents calmly", "statEffects": { "happiness": -2, "smarts": 1 }, "resultText": "They stamp nothing and wave you on." },
-        { "label": "Argue about your rights", "statEffects": { "happiness": -5 }, "resultText": "A longer interview follows. You are late for everything." }
+        {
+          "label": "Present documents calmly",
+          "statEffects": {
+            "happiness": -2,
+            "smarts": 1
+          },
+          "resultText": "They stamp nothing and wave you on."
+        },
+        {
+          "label": "Argue about your rights",
+          "statEffects": {
+            "happiness": -5
+          },
+          "resultText": "A longer interview follows. You are late for everything."
+        }
       ]
     },
     {
@@ -1606,10 +3668,27 @@
       "maxAge": 55,
       "text": "A community centre offers free citizenship-test prep. The practice quiz is harder than you expected.",
       "weight": 3,
-      "tags": ["general", "requires_non_citizen", "education"],
+      "tags": [
+        "general",
+        "requires_non_citizen",
+        "education"
+      ],
       "choices": [
-        { "label": "Study every night", "statEffects": { "smarts": 5, "happiness": -2 }, "resultText": "History dates and civic facts stick." },
-        { "label": "Skip and wing it later", "statEffects": { "happiness": 2 }, "resultText": "You hope the real test is easier." }
+        {
+          "label": "Study every night",
+          "statEffects": {
+            "smarts": 5,
+            "happiness": -2
+          },
+          "resultText": "History dates and civic facts stick."
+        },
+        {
+          "label": "Skip and wing it later",
+          "statEffects": {
+            "happiness": 2
+          },
+          "resultText": "You hope the real test is easier."
+        }
       ]
     },
     {
@@ -1618,10 +3697,28 @@
       "maxAge": 50,
       "text": "At the airport border queue, a family speaking your mother tongue makes your chest ache with homesickness.",
       "weight": 4,
-      "tags": ["general", "requires_non_citizen", "family"],
+      "tags": [
+        "general",
+        "requires_non_citizen",
+        "family"
+      ],
       "choices": [
-        { "label": "Call family back home", "statEffects": { "happiness": 4 }, "familyRelationshipEffect": 5, "resultText": "Their voices steady you through passport control." },
-        { "label": "Push the feeling down", "statEffects": { "happiness": -3, "smarts": 1 }, "resultText": "You focus on the stamp and the next chapter." }
+        {
+          "label": "Call family back home",
+          "statEffects": {
+            "happiness": 4
+          },
+          "familyRelationshipEffect": 5,
+          "resultText": "Their voices steady you through passport control."
+        },
+        {
+          "label": "Push the feeling down",
+          "statEffects": {
+            "happiness": -3,
+            "smarts": 1
+          },
+          "resultText": "You focus on the stamp and the next chapter."
+        }
       ]
     },
     {
@@ -1630,10 +3727,26 @@
       "maxAge": 45,
       "text": "Your work-permit renewal is delayed. HR asks if you can wait another month without travel.",
       "weight": 3,
-      "tags": ["career", "requires_non_citizen"],
+      "tags": [
+        "career",
+        "requires_non_citizen"
+      ],
       "choices": [
-        { "label": "Pay for expedited processing", "statEffects": { "money": -12000, "happiness": 2 }, "resultText": "The stamp arrives just in time." },
-        { "label": "Wait it out", "statEffects": { "happiness": -4 }, "resultText": "Anxious weeks pass. You cancel a trip home." }
+        {
+          "label": "Pay for expedited processing",
+          "statEffects": {
+            "money": -12000,
+            "happiness": 2
+          },
+          "resultText": "The stamp arrives just in time."
+        },
+        {
+          "label": "Wait it out",
+          "statEffects": {
+            "happiness": -4
+          },
+          "resultText": "Anxious weeks pass. You cancel a trip home."
+        }
       ]
     },
     {
@@ -1642,10 +3755,26 @@
       "maxAge": 50,
       "text": "A free evening language class for newcomers opens at the library.",
       "weight": 3,
-      "tags": ["general", "requires_non_citizen"],
+      "tags": [
+        "general",
+        "requires_non_citizen"
+      ],
       "choices": [
-        { "label": "Enroll and practice", "statEffects": { "smarts": 4, "happiness": 3 }, "resultText": "You order coffee without pointing at the menu." },
-        { "label": "Rely on English only", "statEffects": { "happiness": 1 }, "resultText": "You get by — mostly." }
+        {
+          "label": "Enroll and practice",
+          "statEffects": {
+            "smarts": 4,
+            "happiness": 3
+          },
+          "resultText": "You order coffee without pointing at the menu."
+        },
+        {
+          "label": "Rely on English only",
+          "statEffects": {
+            "happiness": 1
+          },
+          "resultText": "You get by — mostly."
+        }
       ]
     },
     {
@@ -1654,10 +3783,27 @@
       "maxAge": 55,
       "text": "You spend a full day at your home-country embassy renewing documents. The queue snakes around the block.",
       "weight": 3,
-      "tags": ["general", "requires_non_citizen"],
+      "tags": [
+        "general",
+        "requires_non_citizen"
+      ],
       "choices": [
-        { "label": "Wait patiently", "statEffects": { "happiness": -2, "smarts": 1 }, "resultText": "You leave with stamps and a headache." },
-        { "label": "Pay a fixer fee", "statEffects": { "money": -8000, "happiness": 1 }, "resultText": "Faster line. Your wallet is lighter." }
+        {
+          "label": "Wait patiently",
+          "statEffects": {
+            "happiness": -2,
+            "smarts": 1
+          },
+          "resultText": "You leave with stamps and a headache."
+        },
+        {
+          "label": "Pay a fixer fee",
+          "statEffects": {
+            "money": -8000,
+            "happiness": 1
+          },
+          "resultText": "Faster line. Your wallet is lighter."
+        }
       ]
     },
     {
@@ -1666,10 +3812,27 @@
       "maxAge": 60,
       "text": "A neighbour invites you to a potluck for people new to the country.",
       "weight": 3,
-      "tags": ["general", "requires_non_citizen", "family"],
+      "tags": [
+        "general",
+        "requires_non_citizen",
+        "family"
+      ],
       "choices": [
-        { "label": "Bring a dish from home", "statEffects": { "money": -2000, "happiness": 8 }, "resultText": "Everyone asks for the recipe. You feel less alone." },
-        { "label": "Stay in", "statEffects": { "happiness": 1 }, "resultText": "Quiet night. The invitation sits on the fridge." }
+        {
+          "label": "Bring a dish from home",
+          "statEffects": {
+            "money": -2000,
+            "happiness": 8
+          },
+          "resultText": "Everyone asks for the recipe. You feel less alone."
+        },
+        {
+          "label": "Stay in",
+          "statEffects": {
+            "happiness": 1
+          },
+          "resultText": "Quiet night. The invitation sits on the fridge."
+        }
       ]
     },
     {
@@ -1678,18 +3841,27 @@
       "maxAge": 70,
       "text": "A minor fender bender at a junction. The other driver is already filming.",
       "weight": 4,
-      "tags": ["general", "requires_vehicle"],
+      "tags": [
+        "general",
+        "requires_vehicle",
+        "content_violence_crime"
+      ],
       "choices": [
         {
           "label": "Exchange details and pay for repairs",
-          "statEffects": { "money": -15000, "happiness": -3 },
+          "statEffects": {
+            "money": -15000,
+            "happiness": -3
+          },
           "conditionEffect": -12,
           "targetAssetType": "CAR",
           "resultText": "Insurance will not cover everything. Your vehicle takes a hit."
         },
         {
           "label": "Drive off before they get your plate",
-          "statEffects": { "happiness": -6 },
+          "statEffects": {
+            "happiness": -6
+          },
           "triggersCrime": "FRAUD",
           "resultText": "You floor it. Sirens may follow."
         }
@@ -1701,16 +3873,26 @@
       "maxAge": 65,
       "text": "Blue lights flash behind you. You were definitely over the limit.",
       "weight": 4,
-      "tags": ["general", "requires_vehicle"],
+      "tags": [
+        "general",
+        "requires_vehicle",
+        "content_violence_crime"
+      ],
       "choices": [
         {
           "label": "Pull over and pay the fine",
-          "statEffects": { "money": -8000, "happiness": -2 },
+          "statEffects": {
+            "money": -8000,
+            "happiness": -2
+          },
           "resultText": "A ticket and a lecture. Expensive lesson."
         },
         {
           "label": "Try to outrun them",
-          "statEffects": { "happiness": -8, "health": -2 },
+          "statEffects": {
+            "happiness": -8,
+            "health": -2
+          },
           "triggersCrime": "FRAUD",
           "resultText": "A chase is never worth it."
         }
@@ -1722,18 +3904,28 @@
       "maxAge": 70,
       "text": "A flat tire on the highway. Traffic blasts past as you stand on the shoulder.",
       "weight": 3,
-      "tags": ["general", "requires_vehicle"],
+      "tags": [
+        "general",
+        "requires_vehicle"
+      ],
       "choices": [
         {
           "label": "Call roadside assistance",
-          "statEffects": { "money": -6000, "happiness": -1 },
+          "statEffects": {
+            "money": -6000,
+            "happiness": -1
+          },
           "conditionEffect": -5,
           "targetAssetType": "CAR",
           "resultText": "Help arrives. Your wallet is lighter."
         },
         {
           "label": "Change it yourself",
-          "statEffects": { "health": -3, "happiness": -2, "smarts": 1 },
+          "statEffects": {
+            "health": -3,
+            "happiness": -2,
+            "smarts": 1
+          },
           "conditionEffect": -3,
           "targetAssetType": "CAR",
           "resultText": "Grease under your nails, but you are moving again."
@@ -1746,16 +3938,24 @@
       "maxAge": 60,
       "text": "You find a stack of parking tickets under your wiper. The city wants payment.",
       "weight": 3,
-      "tags": ["general", "requires_vehicle"],
+      "tags": [
+        "general",
+        "requires_vehicle"
+      ],
       "choices": [
         {
           "label": "Pay them all",
-          "statEffects": { "money": -10000, "happiness": -2 },
+          "statEffects": {
+            "money": -10000,
+            "happiness": -2
+          },
           "resultText": "Painful, but your record stays clean."
         },
         {
           "label": "Ignore them",
-          "statEffects": { "happiness": -1 },
+          "statEffects": {
+            "happiness": -1
+          },
           "resultText": "They will compound. Future-you will not thank you."
         }
       ]
@@ -1766,16 +3966,26 @@
       "maxAge": 35,
       "text": "Friends dare you to race another car on an empty stretch of road.",
       "weight": 3,
-      "tags": ["general", "requires_vehicle"],
+      "tags": [
+        "general",
+        "requires_vehicle",
+        "content_violence_crime"
+      ],
       "choices": [
         {
           "label": "Decline and drive home",
-          "statEffects": { "happiness": 1, "smarts": 2 },
+          "statEffects": {
+            "happiness": 1,
+            "smarts": 2
+          },
           "resultText": "You keep your license and your pride."
         },
         {
           "label": "Accept the race",
-          "statEffects": { "happiness": 4, "health": -2 },
+          "statEffects": {
+            "happiness": 4,
+            "health": -2
+          },
           "conditionEffect": -8,
           "targetAssetType": "CAR",
           "triggersCrime": "FRAUD",
@@ -1789,18 +3999,27 @@
       "maxAge": 50,
       "text": "Rain slicks the road. Your two-wheeler skids at a corner.",
       "weight": 3,
-      "tags": ["general", "requires_vehicle"],
+      "tags": [
+        "general",
+        "requires_vehicle"
+      ],
       "choices": [
         {
           "label": "Brake carefully and walk it off",
-          "statEffects": { "health": -4, "happiness": -2 },
+          "statEffects": {
+            "health": -4,
+            "happiness": -2
+          },
           "conditionEffect": -10,
           "targetAssetType": "MOTORBIKE",
           "resultText": "Scrapes and a bent mirror. You are lucky."
         },
         {
           "label": "Push through the skid",
-          "statEffects": { "health": -8, "happiness": -4 },
+          "statEffects": {
+            "health": -8,
+            "happiness": -4
+          },
           "conditionEffect": -18,
           "targetAssetType": "MOTORBIKE",
           "resultText": "You stay upright — barely. The bike needs work."
@@ -1813,16 +4032,24 @@
       "maxAge": 60,
       "text": "A police checkpoint stops traffic. Officers ask for papers and a breath test.",
       "weight": 3,
-      "tags": ["general", "requires_vehicle"],
+      "tags": [
+        "general",
+        "requires_vehicle",
+        "content_violence_crime"
+      ],
       "choices": [
         {
           "label": "Comply fully",
-          "statEffects": { "happiness": -1 },
+          "statEffects": {
+            "happiness": -1
+          },
           "resultText": "You are waved through after a few tense minutes."
         },
         {
           "label": "U-turn and leave",
-          "statEffects": { "happiness": -5 },
+          "statEffects": {
+            "happiness": -5
+          },
           "triggersCrime": "FRAUD",
           "resultText": "Fleeing a checkpoint is a bad look."
         }
@@ -1834,16 +4061,26 @@
       "maxAge": 70,
       "text": "You find a wallet on the sidewalk, thick with cash and an ID card.",
       "weight": 4,
-      "tags": ["general", "positive"],
+      "tags": [
+        "general",
+        "positive"
+      ],
       "choices": [
         {
           "label": "Return it to the owner",
-          "statEffects": { "karma": 8, "happiness": 5 },
+          "statEffects": {
+            "karma": 8,
+            "happiness": 5
+          },
           "resultText": "They almost cry with relief. You walk away lighter."
         },
         {
           "label": "Keep the cash, ditch the wallet",
-          "statEffects": { "money": 5000, "karma": -10, "happiness": -2 },
+          "statEffects": {
+            "money": 5000,
+            "karma": -10,
+            "happiness": -2
+          },
           "resultText": "Easy money. Your conscience is less easy."
         }
       ]
@@ -1854,16 +4091,26 @@
       "maxAge": 70,
       "text": "You witness a hit-and-run. The driver speeds away. A bystander is hurt.",
       "weight": 4,
-      "tags": ["general", "negative"],
+      "tags": [
+        "general",
+        "negative"
+      ],
       "choices": [
         {
           "label": "Call for help and give a statement",
-          "statEffects": { "karma": 10, "happiness": -1, "smarts": 1 },
+          "statEffects": {
+            "karma": 10,
+            "happiness": -1,
+            "smarts": 1
+          },
           "resultText": "You stay until help arrives. The truth matters."
         },
         {
           "label": "Look away and keep walking",
-          "statEffects": { "karma": -12, "happiness": -4 },
+          "statEffects": {
+            "karma": -12,
+            "happiness": -4
+          },
           "resultText": "You pretend you saw nothing. Sleep comes hard."
         }
       ]
@@ -1874,16 +4121,25 @@
       "maxAge": 70,
       "text": "A cashier gives you far too much change. They have not noticed.",
       "weight": 3,
-      "tags": ["general", "positive"],
+      "tags": [
+        "general",
+        "positive"
+      ],
       "choices": [
         {
           "label": "Point out the mistake",
-          "statEffects": { "karma": 6, "happiness": 3 },
+          "statEffects": {
+            "karma": 6,
+            "happiness": 3
+          },
           "resultText": "They thank you. Small honesty, big feeling."
         },
         {
           "label": "Pocket it and leave",
-          "statEffects": { "money": 2000, "karma": -6 },
+          "statEffects": {
+            "money": 2000,
+            "karma": -6
+          },
           "resultText": "Free money. A quiet guilt follows you out."
         }
       ]
@@ -1894,16 +4150,26 @@
       "maxAge": 70,
       "text": "Someone hungry asks for food at your door late at night.",
       "weight": 3,
-      "tags": ["general", "positive"],
+      "tags": [
+        "general",
+        "positive"
+      ],
       "choices": [
         {
           "label": "Share a meal",
-          "statEffects": { "money": -1500, "karma": 7, "happiness": 4 },
+          "statEffects": {
+            "money": -1500,
+            "karma": 7,
+            "happiness": 4
+          },
           "resultText": "They eat slowly. You both feel human."
         },
         {
           "label": "Close the door",
-          "statEffects": { "karma": -8, "happiness": -3 },
+          "statEffects": {
+            "karma": -8,
+            "happiness": -3
+          },
           "resultText": "The knock stops. Silence is heavy."
         }
       ]
@@ -1914,16 +4180,27 @@
       "maxAge": 60,
       "text": "A colleague's idea is about to be credited to you by mistake in a meeting.",
       "weight": 3,
-      "tags": ["general", "career", "negative"],
+      "tags": [
+        "general",
+        "career",
+        "negative"
+      ],
       "choices": [
         {
           "label": "Correct the record",
-          "statEffects": { "karma": 9, "happiness": 2 },
+          "statEffects": {
+            "karma": 9,
+            "happiness": 2
+          },
           "resultText": "You give credit where it is due. Respect follows."
         },
         {
           "label": "Stay silent and take the praise",
-          "statEffects": { "karma": -9, "happiness": 3, "smarts": 1 },
+          "statEffects": {
+            "karma": -9,
+            "happiness": 3,
+            "smarts": 1
+          },
           "resultText": "Applause feels hollow. Your colleague knows."
         }
       ]

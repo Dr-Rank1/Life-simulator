@@ -33,6 +33,7 @@ class FeedbackManager private constructor(
     private val appContext: Context,
     soundEnabledFlow: Flow<Boolean>,
     hapticsEnabledFlow: Flow<Boolean>,
+    hapticIntensityFlow: Flow<Float>,
     preloadSounds: Boolean,
     collectorDispatcher: CoroutineDispatcher
 ) {
@@ -44,6 +45,7 @@ class FeedbackManager private constructor(
         appContext,
         settingsRepository.soundEnabled,
         settingsRepository.hapticsEnabled,
+        settingsRepository.hapticIntensity,
         preloadSounds = true,
         collectorDispatcher = Dispatchers.Main.immediate
     )
@@ -61,6 +63,9 @@ class FeedbackManager private constructor(
 
     @Volatile
     private var hapticsEnabled: Boolean = initialEnabled(hapticsEnabledFlow, default = true)
+
+    @Volatile
+    private var hapticIntensity: Float = initialFloat(hapticIntensityFlow, default = 1f)
 
     private var soundPool: SoundPool? = null
     private val loadedSoundIds = ConcurrentHashMap<SoundEffect, Int>()
@@ -90,12 +95,19 @@ class FeedbackManager private constructor(
     internal var lastTriggerHadSound: Boolean = false
         private set
 
+    @VisibleForTesting
+    internal var lastEffectiveAmplitude: Int? = null
+        private set
+
     init {
         scope.launch {
             soundEnabledFlow.collect { soundEnabled = it }
         }
         scope.launch {
             hapticsEnabledFlow.collect { hapticsEnabled = it }
+        }
+        scope.launch {
+            hapticIntensityFlow.collect { hapticIntensity = it.coerceIn(0f, 1f) }
         }
         if (preloadSounds) {
             scope.launch(Dispatchers.IO) {
@@ -141,47 +153,67 @@ class FeedbackManager private constructor(
     }
 
     fun triggerHaptic(view: View, type: HapticType) {
-        if (!hapticsEnabled) return
+        val intensity = hapticIntensity.coerceIn(0f, 1f)
+        if (!hapticsEnabled || intensity <= 0.01f) return
         lastHapticTypeTriggered = type
         try {
-            if (triggerPredefinedIfAvailable(view.context, type)) {
+            if (intensity >= PREDEFINED_INTENSITY_THRESHOLD && triggerPredefinedIfAvailable(view.context, type)) {
                 return
             }
             when (type) {
                 HapticType.LIGHT_TAP -> {
-                    if (!view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)) {
-                        vibrateOneShot(view.context, durationMs = 12, amplitude = 40)
+                    if (intensity >= PREDEFINED_INTENSITY_THRESHOLD &&
+                        view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
+                    ) {
+                        lastEffectiveAmplitude = 40
+                    } else {
+                        vibrateOneShot(view.context, durationMs = 12, amplitude = scaleAmplitude(40, intensity))
                     }
                 }
                 HapticType.CONFIRM -> {
-                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-                        if (!view.performHapticFeedback(HapticFeedbackConstants.CONFIRM)) {
-                            vibrateOneShot(view.context, durationMs = 18, amplitude = 90)
-                        }
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R &&
+                        intensity >= PREDEFINED_INTENSITY_THRESHOLD &&
+                        view.performHapticFeedback(HapticFeedbackConstants.CONFIRM)
+                    ) {
+                        lastEffectiveAmplitude = 90
                     } else {
-                        vibrateOneShot(view.context, durationMs = 18, amplitude = 90)
+                        vibrateOneShot(view.context, durationMs = 18, amplitude = scaleAmplitude(90, intensity))
                     }
                 }
                 HapticType.SUCCESS -> {
-                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-                        if (!view.performHapticFeedback(HapticFeedbackConstants.CONFIRM)) {
-                            vibratePattern(view.context, timings = longArrayOf(0, 18, 40, 22), amplitudes = intArrayOf(0, 70, 0, 110))
-                        }
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R &&
+                        intensity >= PREDEFINED_INTENSITY_THRESHOLD &&
+                        view.performHapticFeedback(HapticFeedbackConstants.CONFIRM)
+                    ) {
+                        lastEffectiveAmplitude = 110
                     } else {
-                        vibratePattern(view.context, timings = longArrayOf(0, 18, 40, 22), amplitudes = intArrayOf(0, 70, 0, 110))
+                        vibratePattern(
+                            view.context,
+                            timings = longArrayOf(0, 18, 40, 22),
+                            amplitudes = intArrayOf(0, scaleAmplitude(70, intensity), 0, scaleAmplitude(110, intensity))
+                        )
                     }
                 }
                 HapticType.WARNING -> {
-                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-                        if (!view.performHapticFeedback(HapticFeedbackConstants.REJECT)) {
-                            vibratePattern(view.context, timings = longArrayOf(0, 30, 35, 45), amplitudes = intArrayOf(0, 100, 0, 140))
-                        }
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R &&
+                        intensity >= PREDEFINED_INTENSITY_THRESHOLD &&
+                        view.performHapticFeedback(HapticFeedbackConstants.REJECT)
+                    ) {
+                        lastEffectiveAmplitude = 140
                     } else {
-                        vibratePattern(view.context, timings = longArrayOf(0, 30, 35, 45), amplitudes = intArrayOf(0, 100, 0, 140))
+                        vibratePattern(
+                            view.context,
+                            timings = longArrayOf(0, 30, 35, 45),
+                            amplitudes = intArrayOf(0, scaleAmplitude(100, intensity), 0, scaleAmplitude(140, intensity))
+                        )
                     }
                 }
                 HapticType.ERROR -> {
-                    vibratePattern(view.context, timings = longArrayOf(0, 45, 30, 55), amplitudes = intArrayOf(0, 160, 0, 220))
+                    vibratePattern(
+                        view.context,
+                        timings = longArrayOf(0, 45, 30, 55),
+                        amplitudes = intArrayOf(0, scaleAmplitude(160, intensity), 0, scaleAmplitude(220, intensity))
+                    )
                 }
             }
         } catch (error: Exception) {
@@ -190,16 +222,29 @@ class FeedbackManager private constructor(
     }
 
     private fun triggerSystemHaptic(context: Context, type: HapticType) {
-        if (!hapticsEnabled) return
+        val intensity = hapticIntensity.coerceIn(0f, 1f)
+        if (!hapticsEnabled || intensity <= 0.01f) return
         lastHapticTypeTriggered = type
         try {
-            if (triggerPredefinedIfAvailable(context, type)) return
+            if (intensity >= PREDEFINED_INTENSITY_THRESHOLD && triggerPredefinedIfAvailable(context, type)) return
             when (type) {
-                HapticType.LIGHT_TAP -> vibrateOneShot(context, durationMs = 12, amplitude = 40)
-                HapticType.CONFIRM -> vibrateOneShot(context, durationMs = 18, amplitude = 90)
-                HapticType.SUCCESS -> vibratePattern(context, timings = longArrayOf(0, 18, 40, 22), amplitudes = intArrayOf(0, 70, 0, 110))
-                HapticType.WARNING -> vibratePattern(context, timings = longArrayOf(0, 30, 35, 45), amplitudes = intArrayOf(0, 100, 0, 140))
-                HapticType.ERROR -> vibratePattern(context, timings = longArrayOf(0, 45, 30, 55), amplitudes = intArrayOf(0, 160, 0, 220))
+                HapticType.LIGHT_TAP -> vibrateOneShot(context, durationMs = 12, amplitude = scaleAmplitude(40, intensity))
+                HapticType.CONFIRM -> vibrateOneShot(context, durationMs = 18, amplitude = scaleAmplitude(90, intensity))
+                HapticType.SUCCESS -> vibratePattern(
+                    context,
+                    timings = longArrayOf(0, 18, 40, 22),
+                    amplitudes = intArrayOf(0, scaleAmplitude(70, intensity), 0, scaleAmplitude(110, intensity))
+                )
+                HapticType.WARNING -> vibratePattern(
+                    context,
+                    timings = longArrayOf(0, 30, 35, 45),
+                    amplitudes = intArrayOf(0, scaleAmplitude(100, intensity), 0, scaleAmplitude(140, intensity))
+                )
+                HapticType.ERROR -> vibratePattern(
+                    context,
+                    timings = longArrayOf(0, 45, 30, 55),
+                    amplitudes = intArrayOf(0, scaleAmplitude(160, intensity), 0, scaleAmplitude(220, intensity))
+                )
             }
         } catch (error: Exception) {
             Log.w(TAG, "triggerSystemHaptic failed for ${type.name}", error)
@@ -214,6 +259,7 @@ class FeedbackManager private constructor(
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return false
         val predefinedId = predefinedEffectIdFor(type) ?: return false
         lastPredefinedEffectId = predefinedId
+        lastEffectiveAmplitude = 255
         val vibrator = resolveVibrator(context) ?: return true
         vibrator.vibrate(VibrationEffect.createPredefined(predefinedId))
         return true
@@ -273,12 +319,14 @@ class FeedbackManager private constructor(
     }
 
     private fun vibrateOneShot(context: Context, durationMs: Long, amplitude: Int) {
+        val clamped = amplitude.coerceIn(1, 255)
+        lastEffectiveAmplitude = clamped
         val vibrator = resolveVibrator(context) ?: return
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             vibrator.vibrate(
                 VibrationEffect.createOneShot(
                     durationMs,
-                    amplitude.coerceIn(1, 255)
+                    clamped
                 )
             )
         } else {
@@ -288,9 +336,10 @@ class FeedbackManager private constructor(
     }
 
     private fun vibratePattern(context: Context, timings: LongArray, amplitudes: IntArray) {
+        val clampedAmplitudes = amplitudes.map { it.coerceIn(0, 255) }.toIntArray()
+        lastEffectiveAmplitude = clampedAmplitudes.maxOrNull()
         val vibrator = resolveVibrator(context) ?: return
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            val clampedAmplitudes = amplitudes.map { it.coerceIn(0, 255) }.toIntArray()
             vibrator.vibrate(
                 VibrationEffect.createWaveform(timings, clampedAmplitudes, -1)
             )
@@ -323,10 +372,15 @@ class FeedbackManager private constructor(
         lastPredefinedEffectId = null
         lastHapticTypeTriggered = null
         lastTriggerHadSound = false
+        lastEffectiveAmplitude = null
     }
 
     companion object {
         private const val TAG = "FeedbackManager"
+        private const val PREDEFINED_INTENSITY_THRESHOLD = 0.85f
+
+        private fun scaleAmplitude(baseAmplitude: Int, intensity: Float): Int =
+            (baseAmplitude * intensity.coerceIn(0f, 1f)).toInt().coerceIn(1, 255)
 
         /**
          * Canonical event -> audio/haptic mapping implementing `docs/FEEDBACK_MAP.md`.
@@ -383,15 +437,20 @@ class FeedbackManager private constructor(
         private fun initialEnabled(flow: Flow<Boolean>, default: Boolean): Boolean =
             (flow as? StateFlow<Boolean>)?.value ?: default
 
+        private fun initialFloat(flow: Flow<Float>, default: Float): Float =
+            (flow as? StateFlow<Float>)?.value ?: default
+
         @VisibleForTesting
         internal fun forTest(
             context: Context,
             soundEnabledFlow: Flow<Boolean>,
-            hapticsEnabledFlow: Flow<Boolean> = flowOf(true)
+            hapticsEnabledFlow: Flow<Boolean> = flowOf(true),
+            hapticIntensityFlow: Flow<Float> = flowOf(1f)
         ): FeedbackManager = FeedbackManager(
             context,
             soundEnabledFlow,
             hapticsEnabledFlow,
+            hapticIntensityFlow,
             preloadSounds = false,
             collectorDispatcher = Dispatchers.Unconfined
         )

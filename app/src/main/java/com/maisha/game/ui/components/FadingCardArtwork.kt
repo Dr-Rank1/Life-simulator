@@ -16,7 +16,9 @@ import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.unit.LayoutDirection
 import com.maisha.game.performance.PerformanceTier
 import com.maisha.game.ui.theme.LocalPerformanceTier
 
@@ -40,6 +42,7 @@ fun FadingCardArtwork(
 ) {
     val performanceTier = LocalPerformanceTier.current
     if (performanceTier == PerformanceTier.LOW) return
+    val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     val context = LocalContext.current
     val resId = remember(drawableName, context) {
         runCatching {
@@ -61,20 +64,32 @@ fun FadingCardArtwork(
                 .matchParentSize()
                 .graphicsLayer {
                     compositingStrategy = CompositingStrategy.Offscreen
-                    scaleX = scale
+                    scaleX = if (isRtl) -scale else scale
                     scaleY = scale
                 }
                 .drawWithCache {
                         val width = size.width
                         val height = size.height
-                        val hBrush = Brush.horizontalGradient(
-                            0.0f to Color.Transparent,
-                            (leftFadeEndFraction * 0.45f).coerceIn(0.05f, 0.85f) to
-                                Color.White.copy(alpha = 0.25f),
-                            leftFadeEndFraction.coerceIn(0.15f, 0.92f) to Color.White,
-                            0.94f to Color.White.copy(alpha = 0.72f),
-                            1.0f to Color.Transparent
-                        )
+                        val fade = leftFadeEndFraction.coerceIn(0.15f, 0.92f)
+                        val hBrush = if (!isRtl) {
+                            Brush.horizontalGradient(
+                                0.0f to Color.Transparent,
+                                (fade * 0.45f).coerceIn(0.05f, 0.85f) to
+                                    Color.White.copy(alpha = 0.25f),
+                                fade to Color.White,
+                                0.94f to Color.White.copy(alpha = 0.72f),
+                                1.0f to Color.Transparent
+                            )
+                        } else {
+                            Brush.horizontalGradient(
+                                0.0f to Color.Transparent,
+                                0.06f to Color.White.copy(alpha = 0.72f),
+                                (1f - fade) to Color.White,
+                                (1f - fade * 0.45f).coerceIn(0.15f, 0.95f) to
+                                    Color.White.copy(alpha = 0.25f),
+                                1.0f to Color.Transparent
+                            )
+                        }
                         val vBrush = Brush.verticalGradient(
                             0.0f to Color.Transparent,
                             0.14f to Color.White.copy(alpha = 0.80f),
@@ -87,7 +102,7 @@ fun FadingCardArtwork(
                             0.62f to Color.White.copy(alpha = 0.88f),
                             0.88f to Color.White.copy(alpha = 0.30f),
                             1.0f to Color.Transparent,
-                            center = Offset(width * 0.56f, height * 0.50f),
+                            center = Offset(width * (if (isRtl) 0.44f else 0.56f), height * 0.50f),
                             radius = (size.maxDimension * 0.50f).coerceAtLeast(1f)
                         )
                         onDrawWithContent {

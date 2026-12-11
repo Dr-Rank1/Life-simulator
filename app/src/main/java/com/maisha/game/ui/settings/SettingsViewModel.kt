@@ -63,7 +63,13 @@ data class SettingsUiState(
     val performanceTierSetting: PerformanceTierSetting = PerformanceTierSetting.AUTO,
     val resolvedPerformanceTier: PerformanceTier = PerformanceTier.HIGH,
     val reduceMotion: Boolean = false,
-    val systemAnimatorScaleZero: Boolean = false
+    val systemAnimatorScaleZero: Boolean = false,
+    val textScaleMultiplier: Float = 1.0f,
+    val hapticIntensity: Float = 1.0f,
+    val allowViolenceAndCrime: Boolean = true,
+    val allowMatureRomance: Boolean = true,
+    val allowSubstanceUse: Boolean = true,
+    val allowDeathAndSelfHarm: Boolean = true
 )
 
 @HiltViewModel
@@ -138,6 +144,23 @@ class SettingsViewModel @Inject constructor(
             performanceTierSetting = setting,
             resolvedPerformanceTier = resolved
         )
+    }.combine(
+        combine(
+            settingsRepository.textScaleMultiplier,
+            settingsRepository.hapticIntensity,
+            settingsRepository.contentComfort
+        ) { textScale, hapticIntensity, comfort ->
+            Triple(textScale, hapticIntensity, comfort)
+        }
+    ) { state, (textScale, hapticIntensity, comfort) ->
+        state.copy(
+            textScaleMultiplier = textScale,
+            hapticIntensity = hapticIntensity,
+            allowViolenceAndCrime = comfort.allowViolenceAndCrime,
+            allowMatureRomance = comfort.allowMatureRomance,
+            allowSubstanceUse = comfort.allowSubstanceUse,
+            allowDeathAndSelfHarm = comfort.allowDeathAndSelfHarm
+        )
     }.stateIn(
         viewModelScope,
         SharingStarted.WhileSubscribed(5_000),
@@ -151,6 +174,30 @@ class SettingsViewModel @Inject constructor(
 
     fun onReduceMotionChanged(enabled: Boolean) {
         viewModelScope.launch { settingsRepository.setReduceMotion(enabled) }
+    }
+
+    fun onTextScaleSelected(multiplier: Float) {
+        viewModelScope.launch { settingsRepository.setTextScaleMultiplier(multiplier) }
+    }
+
+    fun onHapticIntensityChanged(intensity: Float) {
+        viewModelScope.launch { settingsRepository.setHapticIntensity(intensity) }
+    }
+
+    fun onAllowViolenceAndCrimeChanged(allowed: Boolean) {
+        viewModelScope.launch { settingsRepository.setAllowViolenceAndCrime(allowed) }
+    }
+
+    fun onAllowMatureRomanceChanged(allowed: Boolean) {
+        viewModelScope.launch { settingsRepository.setAllowMatureRomance(allowed) }
+    }
+
+    fun onAllowSubstanceUseChanged(allowed: Boolean) {
+        viewModelScope.launch { settingsRepository.setAllowSubstanceUse(allowed) }
+    }
+
+    fun onAllowDeathAndSelfHarmChanged(allowed: Boolean) {
+        viewModelScope.launch { settingsRepository.setAllowDeathAndSelfHarm(allowed) }
     }
 
     fun onSoundChanged(enabled: Boolean) {

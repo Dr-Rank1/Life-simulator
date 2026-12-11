@@ -118,6 +118,7 @@ class MainActivity : ComponentActivity() {
             if (!appReady) return@setContent
             val performanceTier by performanceTierMonitor.resolvedTier.collectAsStateWithLifecycle()
             val reduceMotionPref by settingsRepository.reduceMotion.collectAsStateWithLifecycle(initialValue = false)
+            val textScaleMultiplier by settingsRepository.textScaleMultiplier.collectAsStateWithLifecycle(initialValue = 1.0f)
             val isDark = isSystemInDarkTheme()
             var showSunriseSplash by rememberSaveable {
                 mutableStateOf(deepLinkSlotId < 0)
@@ -125,7 +126,8 @@ class MainActivity : ComponentActivity() {
             MaishaTheme(
                 darkTheme = isDark,
                 performanceTier = performanceTier,
-                reducedMotion = reduceMotionPref || systemReducedMotion
+                reducedMotion = reduceMotionPref || systemReducedMotion,
+                textScaleMultiplier = textScaleMultiplier
             ) {
                 CompositionLocalProvider(LocalFeedbackManager provides feedbackManager) {
                     Box(modifier = Modifier.fillMaxSize()) {

@@ -44,7 +44,7 @@ private var _filled_ChevronRight: ImageVector? = null
 val Icons.Filled.ChevronRight: ImageVector
     get() {
         _filled_ChevronRight?.let { return it }
-        return buildMaterialSubsetIcon("Filled.ChevronRight") {
+        return buildMaterialSubsetIcon("Filled.ChevronRight", autoMirror = true) {
             moveTo(10.0f, 6.0f)
             lineTo(8.59f, 7.41f)
             lineTo(13.17f, 12.0f)

@@ -7,6 +7,8 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -124,6 +126,7 @@ data class ActionConfirmSpec(
  * Illustrated pure-vector Canvas header tile for an action zone ([CARE], [EARN], [GROW], [LIVE], [RISK])
  * or the primary Prison Yard zone. Allocates all gradients and geometry inside `drawWithCache`.
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun ZoneHeaderTile(
     zone: ActionZoneType,
@@ -225,7 +228,7 @@ fun ZoneHeaderTile(
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
+            verticalAlignment = Alignment.Top,
             horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             Box(
@@ -246,34 +249,39 @@ fun ZoneHeaderTile(
 
             Column(
                 modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(2.dp)
+                verticalArrangement = Arrangement.spacedBy(4.dp)
             ) {
-                Text(
-                    text = title,
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.ExtraBold,
-                    color = tokens.inkPrimary,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis
-                )
+                FlowRow(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    Text(
+                        text = title,
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.ExtraBold,
+                        color = tokens.inkPrimary,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                    if (!highlightBadge.isNullOrBlank()) {
+                        StatusPill(
+                            label = highlightBadge,
+                            tone = zone.tone
+                        )
+                    } else if (optionCount > 0) {
+                        StatusPill(
+                            label = pluralStringResource(R.plurals.actions_zone_count, optionCount, optionCount),
+                            tone = Tone.NEUTRAL
+                        )
+                    }
+                }
                 Text(
                     text = subtitle,
                     style = MaterialTheme.typography.bodySmall,
                     color = tokens.inkSecondary,
-                    maxLines = 2,
+                    maxLines = 3,
                     overflow = TextOverflow.Ellipsis
-                )
-            }
-
-            if (!highlightBadge.isNullOrBlank()) {
-                StatusPill(
-                    label = highlightBadge,
-                    tone = zone.tone
-                )
-            } else if (optionCount > 0) {
-                StatusPill(
-                    label = pluralStringResource(R.plurals.actions_zone_count, optionCount, optionCount),
-                    tone = Tone.NEUTRAL
                 )
             }
         }

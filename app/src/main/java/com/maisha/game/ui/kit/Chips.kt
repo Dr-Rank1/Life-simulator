@@ -13,6 +13,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.KeyboardArrowDown
+import androidx.compose.material.icons.rounded.KeyboardArrowUp
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -21,6 +23,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -124,7 +127,7 @@ private fun KitChipBase(
                 ),
                 fontWeight = FontWeight.Bold,
                 color = foreground,
-                maxLines = 1,
+                maxLines = if (LocalDensity.current.fontScale >= 1.45f) 2 else 1,
                 overflow = TextOverflow.Ellipsis
             )
         }
@@ -230,9 +233,15 @@ fun DeltaChip(
         (!invertPolarity && delta > 0) || (invertPolarity && delta < 0) -> Tone.POSITIVE
         else -> Tone.DANGER
     }
+    val trendIcon = when {
+        delta > 0 -> Icons.Rounded.KeyboardArrowUp
+        delta < 0 -> Icons.Rounded.KeyboardArrowDown
+        else -> null
+    }
     KitChipBase(
         label = text,
         tone = tone,
+        leadingIcon = trendIcon,
         contentDescription = text,
         modifier = modifier
     )

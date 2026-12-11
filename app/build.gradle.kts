@@ -32,7 +32,7 @@ android {
             "PRIVACY_POLICY_URL",
             "\"https://github.com/Dr-Rank1/Life-simulator/blob/main/docs/PRIVACY_POLICY.md\""
         )
-        resourceConfigurations += listOf("en", "sw", "fr", "pt", "es", "hi")
+        resourceConfigurations += listOf("en", "sw", "fr", "pt", "es", "hi", "ar")
     }
 
     signingConfigs {
@@ -48,6 +48,7 @@ android {
 
     buildTypes {
         debug {
+            isPseudoLocalesEnabled = true
             val unityGameId = (project.findProperty("UNITY_GAME_ID") as String?)?.takeIf { it.isNotBlank() }
                 ?: "6237472"
             val interstitial = (project.findProperty("UNITY_INTERSTITIAL") as String?)?.takeIf { it.isNotBlank() }

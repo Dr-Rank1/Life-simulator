@@ -6,6 +6,8 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -108,6 +110,7 @@ fun personTrait(person: Person): Pair<String, Color> = when {
  * Uses [LedgeCard] + [MaishaKitTheme.tokens] for Light & Dark theme parity, cached list avatar
  * bitmaps via prompt 4's [AvatarBitmapCache], bond meter, and minimum 48dp accessible hit area.
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun PersonCard(
     person: Person,
@@ -202,7 +205,7 @@ fun PersonCard(
                         style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.Bold,
                         color = if (person.alive) tokens.inkPrimary else tokens.inkSecondary,
-                        maxLines = 1,
+                        maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.weight(1f, fill = false)
                     )
@@ -228,9 +231,9 @@ fun PersonCard(
                     }
                 }
 
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
                     StatusPill(
                         label = relationLabel,

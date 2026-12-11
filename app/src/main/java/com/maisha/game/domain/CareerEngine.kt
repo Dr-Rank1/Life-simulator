@@ -1145,7 +1145,7 @@ class CareerEngine @Inject constructor(
                     resultText = "You handed it off and stayed on your usual patrol."
                 )
             ),
-            tags = listOf(CAREER_SYSTEM_TAG, ONE_TIME_TAG, REQUIRES_JOB_TAG),
+            tags = listOf(CAREER_SYSTEM_TAG, ONE_TIME_TAG, REQUIRES_JOB_TAG, ContentSafetyCatalog.TAG_VIOLENCE_AND_CRIME),
             weight = 8
         )
     }
@@ -1168,7 +1168,7 @@ class CareerEngine @Inject constructor(
                     resultText = "You stayed on your own experiment."
                 )
             ),
-            tags = listOf(CAREER_SYSTEM_TAG, ONE_TIME_TAG, REQUIRES_JOB_TAG),
+            tags = listOf(CAREER_SYSTEM_TAG, ONE_TIME_TAG, REQUIRES_JOB_TAG, ContentSafetyCatalog.TAG_VIOLENCE_AND_CRIME),
             weight = 8
         )
     }
@@ -2187,7 +2187,7 @@ class CareerEngine @Inject constructor(
                     officePoliticsAction = OfficePoliticsAction.DECLINE_ROMANCE.name
                 )
             ),
-            tags = listOf(CAREER_SYSTEM_TAG, OFFICE_POLITICS_TAG, ONE_TIME_TAG, REQUIRES_JOB_TAG),
+            tags = listOf(CAREER_SYSTEM_TAG, OFFICE_POLITICS_TAG, ONE_TIME_TAG, REQUIRES_JOB_TAG, ContentSafetyCatalog.TAG_MATURE_ROMANCE),
             weight = 8
         )
     }
@@ -2218,7 +2218,7 @@ class CareerEngine @Inject constructor(
                     officePoliticsAction = OfficePoliticsAction.STAY_SILENT.name
                 )
             ),
-            tags = listOf(CAREER_SYSTEM_TAG, OFFICE_POLITICS_TAG, ONE_TIME_TAG, REQUIRES_JOB_TAG),
+            tags = listOf(CAREER_SYSTEM_TAG, OFFICE_POLITICS_TAG, ONE_TIME_TAG, REQUIRES_JOB_TAG, ContentSafetyCatalog.TAG_VIOLENCE_AND_CRIME),
             weight = 7
         )
     }
@@ -2271,7 +2271,7 @@ class CareerEngine @Inject constructor(
                     statEffects = mapOf("happiness" to -4)
                 )
             ),
-            tags = listOf(CAREER_SYSTEM_TAG, OFFICE_POLITICS_TAG, ONE_TIME_TAG, REQUIRES_JOB_TAG),
+            tags = listOf(CAREER_SYSTEM_TAG, OFFICE_POLITICS_TAG, ONE_TIME_TAG, REQUIRES_JOB_TAG, ContentSafetyCatalog.TAG_MATURE_ROMANCE),
             weight = 8
         )
     }

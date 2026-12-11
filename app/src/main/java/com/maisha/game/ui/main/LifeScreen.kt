@@ -111,7 +111,9 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.isTraversalGroup
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.traversalIndex
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -832,7 +834,9 @@ fun LifeScreen(
     } else {
         kitTokens.canvas
     }
-    val heroMaxHeightPx = with(LocalDensity.current) { COMPACT_HERO_MAX_HEIGHT.toPx() }
+    val density = LocalDensity.current
+    val compactHeroMaxHeight = compactHeroMaxHeightForFontScale(density.fontScale)
+    val heroMaxHeightPx = with(density) { compactHeroMaxHeight.toPx() }
     var heroOffsetPx by rememberSaveable(character.age) { mutableFloatStateOf(0f) }
     val collapseFraction by remember(heroMaxHeightPx) {
         derivedStateOf {
@@ -840,7 +844,7 @@ fun LifeScreen(
             else (-heroOffsetPx / heroMaxHeightPx).coerceIn(0f, 1f)
         }
     }
-    val heroCurrentHeightDp = with(LocalDensity.current) {
+    val heroCurrentHeightDp = with(density) {
         (heroMaxHeightPx + heroOffsetPx).coerceIn(0f, heroMaxHeightPx).toDp()
     }
     val expandScope = rememberCoroutineScope()
@@ -922,6 +926,7 @@ fun LifeScreen(
         val useGlassEffects = LocalPerformanceTier.current == PerformanceTier.HIGH
         val hazeState = if (useGlassEffects) remember { HazeState() } else null
         Scaffold(
+            modifier = Modifier.semantics { isTraversalGroup = true },
             contentWindowInsets = WindowInsets(0, 0, 0, 0),
             containerColor = screenBackground,
             snackbarHost = {},
@@ -937,13 +942,15 @@ fun LifeScreen(
                     onViewCharacterStats = onOpenDossierSheet,
                     onExpandFinances = onOpenFinancialSheet,
                     onOpenSettings = onOpenSettings,
-                    onExpandHero = if (!isWideLayout && selectedTab == MainTab.LIFE) onExpandHero else null
+                    onExpandHero = if (!isWideLayout && selectedTab == MainTab.LIFE) onExpandHero else null,
+                    modifier = Modifier.semantics { traversalIndex = 0f }
                 )
             },
             bottomBar = {
                 if (!isWideLayout && !eventActive) {
                     val dockModifier = Modifier
                         .fillMaxWidth()
+                        .semantics { traversalIndex = 3f }
                         .then(
                             if (hazeState != null) {
                                 Modifier.hazeEffect(
@@ -1249,7 +1256,8 @@ fun LifeScreen(
                             uiState.currentEvent == null &&
                             !character.criminalRecord.awaitingTrial,
                         isAgingUp = uiState.isAgingUp,
-                        currentAge = character.age
+                        currentAge = character.age,
+                        modifier = Modifier.semantics { traversalIndex = 3f }
                     )
 
                     if (selectedTab == MainTab.LIFE) {
@@ -1273,11 +1281,13 @@ fun LifeScreen(
                                     .weight(0.42f)
                                     .widthIn(min = 240.dp, max = 320.dp)
                                     .fillMaxHeight()
+                                    .semantics { traversalIndex = 1f }
                             )
                             Box(
                                 modifier = Modifier
                                     .weight(0.58f)
                                     .fillMaxHeight()
+                                    .semantics { traversalIndex = 2f }
                             ) {
                                 tabContent()
                             }
@@ -1287,6 +1297,7 @@ fun LifeScreen(
                             modifier = Modifier
                                 .weight(1f)
                                 .fillMaxHeight()
+                                .semantics { traversalIndex = 2f }
                         ) {
                             tabContent()
                         }
@@ -1600,7 +1611,8 @@ private fun LifeTabContent(
                 heroHeightDp = heroHeightDp,
                 collapseFraction = collapseFraction,
                 onOpenDossier = onViewCharacterStats,
-                skipAgeUpAnimation = skipAgeUpAnimation
+                skipAgeUpAnimation = skipAgeUpAnimation,
+                modifier = Modifier.semantics { traversalIndex = 1f }
             )
         }
 
@@ -1608,6 +1620,7 @@ private fun LifeTabContent(
             modifier = Modifier
                 .weight(1f)
                 .fillMaxWidth()
+                .semantics { traversalIndex = 2f }
         ) {
             LazyColumn(
                 state = listState,
@@ -1766,7 +1779,8 @@ private fun LifeTabContent(
                             YearStoryBubbleRow(
                                 entry = entry,
                                 yearHasMilestone = hasMilestone,
-                                isLastInYear = idx == block.entries.lastIndex
+                                isLastInYear = idx == block.entries.lastIndex,
+                                age = block.age
                             )
                         }
                     }

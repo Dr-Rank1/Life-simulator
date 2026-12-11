@@ -14,7 +14,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import androidx.core.view.WindowCompat
 import com.maisha.game.performance.PerformanceTier
@@ -69,11 +71,23 @@ fun MaishaTheme(
     darkTheme: Boolean = false,
     performanceTier: PerformanceTier = PerformanceTier.HIGH,
     reducedMotion: Boolean? = null,
+    textScaleMultiplier: Float = 1.0f,
     idleAnimationRegistry: IdleAnimationRegistry? = null,
     content: @Composable () -> Unit
 ) {
     val context = LocalContext.current
     val view = LocalView.current
+    val currentDensity = LocalDensity.current
+    val resolvedScale = remember(currentDensity, textScaleMultiplier) {
+        if (textScaleMultiplier == 1.0f) {
+            currentDensity
+        } else {
+            Density(
+                density = currentDensity.density,
+                fontScale = (currentDensity.fontScale * textScaleMultiplier).coerceIn(0.85f, 2.5f)
+            )
+        }
+    }
     val systemAnimatorOff = remember(context) { isSystemReducedMotionEnabled(context) }
     val resolvedReducedMotion = (reducedMotion == true) || systemAnimatorOff
     val idleRegistry = idleAnimationRegistry ?: remember { IdleAnimationRegistry() }
@@ -161,6 +175,7 @@ fun MaishaTheme(
             LocalIsDarkTheme provides darkTheme,
             LocalReducedMotion provides resolvedReducedMotion,
             LocalIdleAnimationRegistry provides idleRegistry,
+            LocalDensity provides resolvedScale,
             content = content
         )
     }

@@ -888,7 +888,7 @@ private var _rounded_ChevronRight: ImageVector? = null
 val Icons.Rounded.ChevronRight: ImageVector
     get() {
         _rounded_ChevronRight?.let { return it }
-        return buildMaterialSubsetIcon("Rounded.ChevronRight") {
+        return buildMaterialSubsetIcon("Rounded.ChevronRight", autoMirror = true) {
             moveTo(9.29f, 6.71f)
             curveToRelative(-0.39f, 0.39f, -0.39f, 1.02f, 0.0f, 1.41f)
             lineTo(13.17f, 12.0f)

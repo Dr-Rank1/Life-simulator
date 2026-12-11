@@ -98,7 +98,8 @@
       "text": "You return from work to find your gate open and some belongings missing.",
       "weight": 2,
       "tags": [
-        "finance"
+        "finance",
+        "content_violence_crime"
       ],
       "choices": [
         {
@@ -876,7 +877,8 @@
       "weight": 3,
       "tags": [
         "finance",
-        "requires_rental"
+        "requires_rental",
+        "content_violence_crime"
       ],
       "choices": [
         {
@@ -1030,7 +1032,8 @@
       "tags": [
         "finance",
         "requires_portfolio",
-        "negative"
+        "negative",
+        "content_violence_crime"
       ],
       "choices": [
         {
@@ -1184,7 +1187,8 @@
       "tags": [
         "finance",
         "requires_portfolio",
-        "negative"
+        "negative",
+        "content_violence_crime"
       ],
       "choices": [
         {

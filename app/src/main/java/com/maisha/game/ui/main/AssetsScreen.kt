@@ -50,11 +50,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.isTraversalGroup
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.traversalIndex
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -426,9 +429,12 @@ fun AssetsScreen(
             .fillMaxSize()
             .background(tokens.canvas)
             .padding(horizontal = 12.dp, vertical = 6.dp)
+            .semantics { isTraversalGroup = true }
     ) {
         LazyColumn(
-            modifier = Modifier.fillMaxSize(),
+            modifier = Modifier
+                .fillMaxSize()
+                .semantics { traversalIndex = 0f },
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             item(key = "finance_summary_card") {
@@ -2005,6 +2011,7 @@ private fun HeirloomBadge() {
     )
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun FinanceSummaryCard(
     character: Character,
@@ -2047,18 +2054,20 @@ private fun FinanceSummaryCard(
         CreditRatingTier.POOR -> stringResource(R.string.credit_tier_poor)
     }
 
+    val isLargeScale = LocalDensity.current.fontScale >= 1.45f
+
     LedgeCard(
         modifier = modifier.fillMaxWidth(),
         variant = LedgeCardVariant.TINTED,
         tone = Tone.POSITIVE
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Row(
+            FlowRow(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
+                verticalArrangement = Arrangement.spacedBy(6.dp)
             ) {
-                Column(modifier = Modifier.weight(1f)) {
+                Column {
                     Text(
                         text = stringResource(R.string.finance_net_worth).uppercase(),
                         style = MaterialTheme.typography.labelSmall,
@@ -2077,14 +2086,14 @@ private fun FinanceSummaryCard(
                 StatusPill(label = climateName, tone = climateTone)
             }
 
-            Row(
+            FlowRow(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(10.dp))
                     .background(tokens.surface)
                     .padding(horizontal = 12.dp, vertical = 10.dp),
                 horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
+                verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 Column {
                     Text(
@@ -2100,7 +2109,7 @@ private fun FinanceSummaryCard(
                         color = tokens.inkPrimary
                     )
                 }
-                Column(horizontalAlignment = Alignment.End) {
+                Column(horizontalAlignment = if (isLargeScale) Alignment.Start else Alignment.End) {
                     Text(
                         text = stringResource(R.string.finance_net_cash_flow),
                         style = MaterialTheme.typography.labelSmall,
@@ -2193,62 +2202,104 @@ private fun FinanceSummaryCard(
                 }
             }
 
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .horizontalScroll(rememberScrollState()),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                FinanceQuickActionButton(
-                    label = stringResource(R.string.finance_action_store),
-                    icon = AppIcons.forAssetCategory(AssetCategoryIcon.VAULT_STORE),
-                    tone = Tone.WARM,
-                    onClick = onOpenStore
-                )
-                if (character.age >= 16) {
-                    FinanceQuickActionButton(
-                        label = CountryCatalog.financeProfileFor(character.countryCode).primaryInstrument.localName,
-                        icon = AppIcons.forAssetCategory(AssetCategoryIcon.BANKING_SAVINGS),
-                        tone = Tone.INFO,
-                        onClick = onOpenCountryFinance
+            if (isLargeScale) {
+                FlowRow(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    FinanceQuickActionButtons(
+                        character = character,
+                        onOpenStore = onOpenStore,
+                        onOpenCountryFinance = onOpenCountryFinance,
+                        onOpenRemittance = onOpenRemittance,
+                        onOpenLedger = onOpenLedger,
+                        onOpenBanking = onOpenBanking,
+                        onOpenDebt = onOpenDebt,
+                        onOpenInvestments = onOpenInvestments
                     )
-                    if (character.isLivingAbroad() || character.countryCode != character.birthCountryCode) {
-                        FinanceQuickActionButton(
-                            label = stringResource(R.string.finance_action_remittance),
-                            icon = AppIcons.forAssetCategory(AssetCategoryIcon.REMITTANCE),
-                            tone = Tone.BRAND,
-                            onClick = onOpenRemittance
-                        )
-                    }
-                    FinanceQuickActionButton(
-                        label = stringResource(R.string.finance_action_ledger),
-                        icon = AppIcons.forAssetCategory(AssetCategoryIcon.MARKETS),
-                        tone = Tone.POSITIVE,
-                        onClick = onOpenLedger
-                    )
-                    FinanceQuickActionButton(
-                        label = stringResource(R.string.finance_action_banking),
-                        icon = AppIcons.forAssetCategory(AssetCategoryIcon.BANKING_SAVINGS),
-                        tone = Tone.INFO,
-                        onClick = onOpenBanking
-                    )
-                    if (character.age >= 18) {
-                        FinanceQuickActionButton(
-                            label = stringResource(R.string.finance_action_debt),
-                            icon = AppIcons.forAssetCategory(AssetCategoryIcon.CREDIT_DEBT),
-                            tone = Tone.DANGER,
-                            onClick = onOpenDebt
-                        )
-                    }
-                    FinanceQuickActionButton(
-                        label = stringResource(R.string.finance_action_invest),
-                        icon = AppIcons.MarketsChart,
-                        tone = Tone.WARM,
-                        onClick = onOpenInvestments
+                }
+            } else {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    FinanceQuickActionButtons(
+                        character = character,
+                        onOpenStore = onOpenStore,
+                        onOpenCountryFinance = onOpenCountryFinance,
+                        onOpenRemittance = onOpenRemittance,
+                        onOpenLedger = onOpenLedger,
+                        onOpenBanking = onOpenBanking,
+                        onOpenDebt = onOpenDebt,
+                        onOpenInvestments = onOpenInvestments
                     )
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun FinanceQuickActionButtons(
+    character: Character,
+    onOpenStore: () -> Unit,
+    onOpenCountryFinance: () -> Unit,
+    onOpenRemittance: () -> Unit,
+    onOpenLedger: () -> Unit,
+    onOpenBanking: () -> Unit,
+    onOpenDebt: () -> Unit,
+    onOpenInvestments: () -> Unit
+) {
+    FinanceQuickActionButton(
+        label = stringResource(R.string.finance_action_store),
+        icon = AppIcons.forAssetCategory(AssetCategoryIcon.VAULT_STORE),
+        tone = Tone.WARM,
+        onClick = onOpenStore
+    )
+    if (character.age >= 16) {
+        FinanceQuickActionButton(
+            label = CountryCatalog.financeProfileFor(character.countryCode).primaryInstrument.localName,
+            icon = AppIcons.forAssetCategory(AssetCategoryIcon.BANKING_SAVINGS),
+            tone = Tone.INFO,
+            onClick = onOpenCountryFinance
+        )
+        if (character.isLivingAbroad() || character.countryCode != character.birthCountryCode) {
+            FinanceQuickActionButton(
+                label = stringResource(R.string.finance_action_remittance),
+                icon = AppIcons.forAssetCategory(AssetCategoryIcon.REMITTANCE),
+                tone = Tone.BRAND,
+                onClick = onOpenRemittance
+            )
+        }
+        FinanceQuickActionButton(
+            label = stringResource(R.string.finance_action_ledger),
+            icon = AppIcons.forAssetCategory(AssetCategoryIcon.MARKETS),
+            tone = Tone.POSITIVE,
+            onClick = onOpenLedger
+        )
+        FinanceQuickActionButton(
+            label = stringResource(R.string.finance_action_banking),
+            icon = AppIcons.forAssetCategory(AssetCategoryIcon.BANKING_SAVINGS),
+            tone = Tone.INFO,
+            onClick = onOpenBanking
+        )
+        if (character.age >= 18) {
+            FinanceQuickActionButton(
+                label = stringResource(R.string.finance_action_debt),
+                icon = AppIcons.forAssetCategory(AssetCategoryIcon.CREDIT_DEBT),
+                tone = Tone.DANGER,
+                onClick = onOpenDebt
+            )
+        }
+        FinanceQuickActionButton(
+            label = stringResource(R.string.finance_action_invest),
+            icon = AppIcons.MarketsChart,
+            tone = Tone.WARM,
+            onClick = onOpenInvestments
+        )
     }
 }
 

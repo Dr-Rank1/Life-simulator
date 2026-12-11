@@ -8,7 +8,8 @@
       "weight": 4,
       "tags": [
         "requires_spouse",
-        "negative"
+        "negative",
+        "content_mature_romance"
       ],
       "choices": [
         {
@@ -132,7 +133,8 @@
       "weight": 3,
       "tags": [
         "requires_married",
-        "negative"
+        "negative",
+        "content_mature_romance"
       ],
       "choices": [
         {

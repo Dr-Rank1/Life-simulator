@@ -74,6 +74,9 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.isTraversalGroup
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.traversalIndex
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -682,6 +685,7 @@ fun CareerScreen(
             .fillMaxSize()
             .background(MaishaKitTheme.tokens.canvas)
             .padding(horizontal = 12.dp, vertical = 6.dp)
+            .semantics { isTraversalGroup = true }
     ) {
         if (character.age >= 6 && visibleCategories.size > 1) {
             CategoryFilterChipRow(
@@ -690,11 +694,18 @@ fun CareerScreen(
                 onSelected = { idx ->
                     visibleCategories.getOrNull(idx)?.let { selectedCategoryName = it.name }
                 },
-                modifier = Modifier.padding(bottom = 8.dp)
+                modifier = Modifier
+                    .padding(bottom = 8.dp)
+                    .semantics { traversalIndex = 0f }
             )
         }
         LazyColumn(
-            modifier = Modifier.fillMaxSize(),
+            modifier = Modifier
+                .fillMaxSize()
+                .semantics {
+                    isTraversalGroup = true
+                    traversalIndex = 1f
+                },
             contentPadding = PaddingValues(bottom = 20.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {

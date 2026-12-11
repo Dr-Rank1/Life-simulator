@@ -8,7 +8,8 @@
       "weight": 4,
       "tags": [
         "crime",
-        "negative"
+        "negative",
+        "content_violence_crime"
       ],
       "choices": [
         {
@@ -47,7 +48,8 @@
       "weight": 4,
       "tags": [
         "crime",
-        "negative"
+        "negative",
+        "content_violence_crime"
       ],
       "choices": [
         {
@@ -77,7 +79,8 @@
       "weight": 3,
       "tags": [
         "crime",
-        "negative"
+        "negative",
+        "content_violence_crime"
       ],
       "choices": [
         {
@@ -117,7 +120,8 @@
       "weight": 2,
       "tags": [
         "crime",
-        "negative"
+        "negative",
+        "content_violence_crime"
       ],
       "choices": [
         {
@@ -147,7 +151,8 @@
       "weight": 3,
       "tags": [
         "crime",
-        "positive"
+        "positive",
+        "content_violence_crime"
       ],
       "choices": [
         {
@@ -175,7 +180,8 @@
       "weight": 3,
       "tags": [
         "crime",
-        "negative"
+        "negative",
+        "content_violence_crime"
       ],
       "text": "Friends dare you to lift something small from a shop 'as a joke'. They already have their phones out.",
       "choices": [
@@ -214,7 +220,8 @@
       "weight": 3,
       "tags": [
         "crime",
-        "negative"
+        "negative",
+        "content_violence_crime"
       ],
       "text": "A {moneyApp} transfer lands in your account by mistake. The name looks real. The amount is not small.",
       "choices": [

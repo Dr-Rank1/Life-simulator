@@ -391,7 +391,14 @@ class LifeViewModel @Inject constructor(
             val questProgress = yearQuestEngine.evaluate(activeQuests, snapshot, character)
             val completedQuests = questProgress.filter { it.completed }
             val progress = achievementRepository.getProgressSnapshot()
-            val outcome = gameEngine.ageUp(character, triggeredEventIds, progress, slotId)
+            val contentComfort = settingsRepository.getContentComfortSnapshot()
+            val outcome = gameEngine.ageUp(
+                character = character,
+                triggeredEventIds = triggeredEventIds,
+                achievementProgress = progress,
+                slotId = slotId,
+                contentComfort = contentComfort
+            )
             var rewardedCharacter = yearQuestEngine.applyRewards(outcome.character, completedQuests)
             rewardedCharacter = yearQuestEngine.applyStreak(rewardedCharacter, activeQuests, questProgress)
             val nextQuests = yearQuestEngine.generate(rewardedCharacter)

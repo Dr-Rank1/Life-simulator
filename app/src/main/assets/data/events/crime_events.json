@@ -8,7 +8,8 @@
       "weight": 5,
       "tags": [
         "prison",
-        "requires_incarcerated"
+        "requires_incarcerated",
+        "content_violence_crime"
       ],
       "choices": [
         {
@@ -46,7 +47,8 @@
       "weight": 5,
       "tags": [
         "prison",
-        "requires_incarcerated"
+        "requires_incarcerated",
+        "content_violence_crime"
       ],
       "choices": [
         {
@@ -84,7 +86,8 @@
       "weight": 4,
       "tags": [
         "prison",
-        "requires_incarcerated"
+        "requires_incarcerated",
+        "content_violence_crime"
       ],
       "choices": [
         {
@@ -113,7 +116,8 @@
       "weight": 4,
       "tags": [
         "prison",
-        "requires_incarcerated"
+        "requires_incarcerated",
+        "content_violence_crime"
       ],
       "choices": [
         {
@@ -151,7 +155,8 @@
       "weight": 3,
       "tags": [
         "prison",
-        "requires_incarcerated"
+        "requires_incarcerated",
+        "content_violence_crime"
       ],
       "choices": [
         {
@@ -179,7 +184,8 @@
       "weight": 4,
       "tags": [
         "prison",
-        "requires_incarcerated"
+        "requires_incarcerated",
+        "content_violence_crime"
       ],
       "choices": [
         {
@@ -206,7 +212,8 @@
       "weight": 3,
       "tags": [
         "prison",
-        "requires_incarcerated"
+        "requires_incarcerated",
+        "content_violence_crime"
       ],
       "text": "A new arrival looks lost at mealtime. Older inmates are already watching who sits where.",
       "choices": [
@@ -245,7 +252,8 @@
       "weight": 3,
       "tags": [
         "prison",
-        "requires_incarcerated"
+        "requires_incarcerated",
+        "content_violence_crime"
       ],
       "text": "The library cart stops at your block. Most books are falling apart. One title still looks unread.",
       "choices": [
@@ -282,7 +290,8 @@
       "weight": 3,
       "tags": [
         "prison",
-        "requires_incarcerated"
+        "requires_incarcerated",
+        "content_violence_crime"
       ],
       "text": "Yard time. A pickup game starts, then a foul turns into shoving.",
       "choices": [
@@ -324,7 +333,8 @@
       "weight": 3,
       "tags": [
         "prison",
-        "requires_incarcerated"
+        "requires_incarcerated",
+        "content_violence_crime"
       ],
       "text": "A job supervisor offers you kitchen duty — early mornings, extra food, and closer eyes on you.",
       "choices": [
@@ -364,7 +374,8 @@
       "weight": 3,
       "tags": [
         "prison",
-        "requires_incarcerated"
+        "requires_incarcerated",
+        "content_violence_crime"
       ],
       "text": "Lights-out is late because of a count discrepancy. Everyone is tired and rumour fills the dark.",
       "choices": [
@@ -404,7 +415,8 @@
       "weight": 3,
       "tags": [
         "prison",
-        "requires_incarcerated"
+        "requires_incarcerated",
+        "content_violence_crime"
       ],
       "text": "A counsellor schedules a short session. They ask if you have a plan for the first month after release.",
       "choices": [
@@ -445,7 +457,8 @@
       "weight": 3,
       "tags": [
         "prison",
-        "requires_incarcerated"
+        "requires_incarcerated",
+        "content_violence_crime"
       ],
       "text": "A package from outside is delayed. Someone offers to 'speed it up' for a favour.",
       "choices": [
@@ -487,7 +500,8 @@
       "text": "While selling a used gadget, a prospective buyer shows a counterfeit confirmation screen on their phone claiming money was sent through {moneyApp}.",
       "weight": 5,
       "tags": [
-        "crime"
+        "crime",
+        "content_violence_crime"
       ],
       "choices": [
         {
@@ -524,7 +538,8 @@
       "text": "On a heavily crowded {transportMode}, you feel a hand slip into your jacket pocket attempting to lift your phone.",
       "weight": 5,
       "tags": [
-        "crime"
+        "crime",
+        "content_violence_crime"
       ],
       "choices": [
         {
@@ -562,7 +577,8 @@
       "weight": 4,
       "tags": [
         "crime",
-        "positive"
+        "positive",
+        "content_violence_crime"
       ],
       "choices": [
         {
@@ -600,7 +616,8 @@
       "weight": 4,
       "tags": [
         "one_time",
-        "crime"
+        "crime",
+        "content_violence_crime"
       ],
       "choices": [
         {
@@ -637,7 +654,8 @@
       "text": "A shady peddler outside the {transportMode} terminal whispers that they have cloned monthly transit passes for a fraction of the official price.",
       "weight": 4,
       "tags": [
-        "crime"
+        "crime",
+        "content_violence_crime"
       ],
       "choices": [
         {
@@ -673,7 +691,8 @@
       "text": "Your phone buzzes with an urgent SMS claiming your {moneyApp} account is suspended, asking you to click an unverified link to reset your PIN.",
       "weight": 4,
       "tags": [
-        "crime"
+        "crime",
+        "content_violence_crime"
       ],
       "choices": [
         {
@@ -713,7 +732,8 @@
       "weight": 4,
       "tags": [
         "crime",
-        "positive"
+        "positive",
+        "content_violence_crime"
       ],
       "choices": [
         {
@@ -751,7 +771,8 @@
       "text": "Taking a shortcut through an industrial depot by the {transportMode} freight line, you hear distressed bird calls from sealed wooden crates marked as machinery.",
       "weight": 3,
       "tags": [
-        "crime"
+        "crime",
+        "content_violence_crime"
       ],
       "choices": [
         {
@@ -788,7 +809,9 @@
       "text": "An acquaintance brings you to a secret basement dice game behind a neighborhood tavern. Suddenly, police whistles scream and sirens echo down the lane.",
       "weight": 3,
       "tags": [
-        "crime"
+        "crime",
+        "content_violence_crime",
+        "content_substance_use"
       ],
       "choices": [
         {

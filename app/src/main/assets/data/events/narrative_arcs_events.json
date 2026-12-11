@@ -210,7 +210,8 @@
       "weight": 10,
       "tags": [
         "one_time",
-        "requires_event_arc_corporate_whistleblower_2"
+        "requires_event_arc_corporate_whistleblower_2",
+        "content_violence_crime"
       ],
       "choices": [
         {
@@ -374,7 +375,8 @@
       "weight": 5,
       "tags": [
         "one_time",
-        "crime"
+        "crime",
+        "content_violence_crime"
       ],
       "choices": [
         {
@@ -415,7 +417,8 @@
       "weight": 8,
       "tags": [
         "one_time",
-        "requires_event_arc_crime_smuggler_heist_1"
+        "requires_event_arc_crime_smuggler_heist_1",
+        "content_violence_crime"
       ],
       "choices": [
         {
@@ -456,7 +459,8 @@
       "weight": 10,
       "tags": [
         "one_time",
-        "requires_event_arc_crime_smuggler_heist_2"
+        "requires_event_arc_crime_smuggler_heist_2",
+        "content_violence_crime"
       ],
       "choices": [
         {
@@ -1021,7 +1025,8 @@
         "one_time",
         "education",
         "requires_flag_stoodUpToBully",
-        "positive"
+        "positive",
+        "content_violence_crime"
       ],
       "choices": [
         {
@@ -1051,7 +1056,8 @@
       "tags": [
         "one_time",
         "education",
-        "requires_flag_cheatedOnExam"
+        "requires_flag_cheatedOnExam",
+        "content_violence_crime"
       ],
       "choices": [
         {
@@ -1609,7 +1615,8 @@
       "weight": 6,
       "tags": [
         "one_time",
-        "crime"
+        "crime",
+        "content_violence_crime"
       ],
       "choices": [
         {
@@ -1649,7 +1656,8 @@
       "tags": [
         "one_time",
         "requires_event_arc_reformed_courier_1",
-        "requires_flag_aided_authorities"
+        "requires_flag_aided_authorities",
+        "content_violence_crime"
       ],
       "choices": [
         {
@@ -1687,7 +1695,8 @@
       "weight": 8,
       "tags": [
         "one_time",
-        "requires_event_arc_reformed_courier_2"
+        "requires_event_arc_reformed_courier_2",
+        "content_violence_crime"
       ],
       "choices": [
         {
@@ -2136,7 +2145,8 @@
       "tags": [
         "one_time",
         "requires_event_arc_ancestral_well_1",
-        "requires_flag_sponsored_ancestral_well"
+        "requires_flag_sponsored_ancestral_well",
+        "content_death_self_harm"
       ],
       "choices": [
         {
@@ -2343,7 +2353,8 @@
       "text": "Near the central {transportMode} terminal, an old associate hands you an embossed folder of forged government treasury bonds, asking you to liquidate them on {moneyApp} for a thirty percent cut.",
       "weight": 5,
       "tags": [
-        "one_time"
+        "one_time",
+        "content_violence_crime"
       ],
       "choices": [
         {
@@ -2385,7 +2396,8 @@
       "tags": [
         "one_time",
         "requires_event_arc_counterfeit_syndicate_1",
-        "requires_flag_whistleblew_counterfeit_ring"
+        "requires_flag_whistleblew_counterfeit_ring",
+        "content_violence_crime"
       ],
       "choices": [
         {
@@ -2426,7 +2438,8 @@
       "tags": [
         "one_time",
         "requires_event_arc_counterfeit_syndicate_2",
-        "requires_flag_testified_court_syndicate"
+        "requires_flag_testified_court_syndicate",
+        "content_violence_crime"
       ],
       "choices": [
         {

@@ -14,6 +14,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -21,13 +23,16 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -37,13 +42,16 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -74,6 +82,35 @@ fun statThresholdTone(value: Int, invertPolarity: Boolean = false): Tone {
             else -> Tone.DANGER
         }
     }
+}
+
+/**
+ * Returns the localized qualitative TalkBack/colour-blind condition word for a 0..100 stat reading
+ * (e.g. `"good"` / `"fair"` / `"low"`, or `"calm"` / `"elevated"` / `"high"` when inverted).
+ */
+@Composable
+fun statConditionLabel(
+    value: Int,
+    invertPolarity: Boolean = false,
+    toneOverride: Tone? = null
+): String {
+    val resolvedTone = toneOverride ?: statThresholdTone(value.coerceIn(0, 100), invertPolarity)
+    val labelRes = if (!invertPolarity) {
+        when (resolvedTone) {
+            Tone.POSITIVE -> R.string.kit_stat_condition_good
+            Tone.WARNING -> R.string.kit_stat_condition_fair
+            Tone.DANGER -> R.string.kit_stat_condition_low
+            else -> R.string.kit_stat_condition_fair
+        }
+    } else {
+        when (resolvedTone) {
+            Tone.POSITIVE -> R.string.kit_stat_condition_calm
+            Tone.WARNING -> R.string.kit_stat_condition_elevated
+            Tone.DANGER -> R.string.kit_stat_condition_high
+            else -> R.string.kit_stat_condition_elevated
+        }
+    }
+    return stringResource(labelRes)
 }
 
 /**
@@ -146,10 +183,11 @@ fun StatOrb(
     )
 
     val formattedDelta = if (delta > 0) "+$delta" else "$delta"
+    val conditionLabel = statConditionLabel(clamped, invertPolarity, resolvedTone)
     val orbCd = if (delta != 0) {
-        stringResource(R.string.kit_stat_orb_delta_cd_fmt, label, clamped, formattedDelta)
+        stringResource(R.string.kit_stat_orb_delta_cd_v2_fmt, label, clamped, conditionLabel, formattedDelta)
     } else {
-        stringResource(R.string.kit_stat_orb_cd_fmt, label, clamped)
+        stringResource(R.string.kit_stat_orb_cd_v2_fmt, label, clamped, conditionLabel)
     }
     val deltaTone = if (delta == 0) {
         Tone.NEUTRAL
@@ -228,16 +266,25 @@ fun StatOrb(
                         tint = toneColors.accent,
                         modifier = Modifier.size((size.value * 0.28f).dp)
                     )
-                    Text(
-                        text = "$animatedValue",
-                        style = MaterialTheme.typography.labelLarge.copy(
-                            fontSize = 12.5.sp,
-                            fontFeatureSettings = "tnum"
-                        ),
-                        fontWeight = FontWeight.Black,
-                        color = tokens.inkPrimary,
-                        maxLines = 1
-                    )
+                    val innerDensity = LocalDensity.current
+                    val clampedRingDensity = remember(innerDensity) {
+                        Density(
+                            density = innerDensity.density,
+                            fontScale = innerDensity.fontScale.coerceAtMost(1.38f)
+                        )
+                    }
+                    CompositionLocalProvider(LocalDensity provides clampedRingDensity) {
+                        Text(
+                            text = "$animatedValue",
+                            style = MaterialTheme.typography.labelLarge.copy(
+                                fontSize = 12.5.sp,
+                                fontFeatureSettings = "tnum"
+                            ),
+                            fontWeight = FontWeight.Black,
+                            color = tokens.inkPrimary,
+                            maxLines = 1
+                        )
+                    }
                 }
             }
 
@@ -278,38 +325,65 @@ fun StatOrb(
             style = MaterialTheme.typography.labelSmall,
             color = tokens.inkSecondary,
             fontWeight = FontWeight.SemiBold,
-            maxLines = 1,
+            textAlign = TextAlign.Center,
+            maxLines = 2,
             overflow = TextOverflow.Ellipsis
         )
     }
 }
 
 /**
- * Balanced horizontal row of [StatOrb] items sized cleanly for `360dp` viewports.
+ * Balanced horizontal row of [StatOrb] items sized cleanly for `360dp` viewports,
+ * wrapping into a 3+2 flow row when font scaling exceeds 1.45x so captions never clip.
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun StatOrbRow(
     items: ImmutableList<StatOrbData>,
     modifier: Modifier = Modifier,
     orbSize: Dp = 54.dp
 ) {
-    Row(
-        modifier = modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(4.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        items.forEach { item ->
-            StatOrb(
-                label = item.label,
-                value = item.value,
-                icon = item.icon,
-                delta = item.delta,
-                invertPolarity = item.invertPolarity,
-                size = orbSize,
-                onClick = item.onClick,
-                floatingDeltaOverlay = item.floatingDeltaOverlay,
-                modifier = Modifier.weight(1f)
-            )
+    val isLargeScale = LocalDensity.current.fontScale >= 1.45f
+    if (isLargeScale) {
+        FlowRow(
+            modifier = modifier.fillMaxWidth(),
+            maxItemsInEachRow = 3,
+            horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
+            verticalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            items.forEach { item ->
+                StatOrb(
+                    label = item.label,
+                    value = item.value,
+                    icon = item.icon,
+                    delta = item.delta,
+                    invertPolarity = item.invertPolarity,
+                    size = orbSize,
+                    onClick = item.onClick,
+                    floatingDeltaOverlay = item.floatingDeltaOverlay,
+                    modifier = Modifier.widthIn(min = 84.dp)
+                )
+            }
+        }
+    } else {
+        Row(
+            modifier = modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            items.forEach { item ->
+                StatOrb(
+                    label = item.label,
+                    value = item.value,
+                    icon = item.icon,
+                    delta = item.delta,
+                    invertPolarity = item.invertPolarity,
+                    size = orbSize,
+                    onClick = item.onClick,
+                    floatingDeltaOverlay = item.floatingDeltaOverlay,
+                    modifier = Modifier.weight(1f)
+                )
+            }
         }
     }
 }
@@ -341,7 +415,8 @@ fun MiniStatOrb(
         animationSpec = if (reducedMotion) snap() else tween(durationMillis = 360, easing = FastOutSlowInEasing),
         label = "miniOrbSweep"
     )
-    val cd = stringResource(R.string.kit_stat_orb_cd_fmt, label, clamped)
+    val conditionLabel = statConditionLabel(clamped, invertPolarity, resolvedTone)
+    val cd = stringResource(R.string.kit_stat_orb_cd_v2_fmt, label, clamped, conditionLabel)
 
     Box(
         modifier = modifier
@@ -442,10 +517,11 @@ fun StatBar(
         label = "kitStatBarFraction"
     )
     val formattedDelta = if (delta > 0) "+$delta" else "$delta"
+    val conditionLabel = statConditionLabel(clamped, invertPolarity, resolvedTone)
     val barCd = if (delta != 0) {
-        stringResource(R.string.kit_stat_orb_delta_cd_fmt, label, clamped, formattedDelta)
+        stringResource(R.string.kit_stat_orb_delta_cd_v2_fmt, label, clamped, conditionLabel, formattedDelta)
     } else {
-        stringResource(R.string.kit_stat_orb_cd_fmt, label, clamped)
+        stringResource(R.string.kit_stat_orb_cd_v2_fmt, label, clamped, conditionLabel)
     }
 
     Column(
@@ -483,7 +559,7 @@ fun StatBar(
                 )
             }
             Text(
-                text = "$animatedValue%",
+                text = "$animatedValue% · $conditionLabel",
                 style = MaterialTheme.typography.labelLarge.copy(
                     fontFeatureSettings = "tnum"
                 ),

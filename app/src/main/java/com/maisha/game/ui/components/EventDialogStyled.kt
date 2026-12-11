@@ -1,6 +1,8 @@
 package com.maisha.game.ui.components
 
 import android.content.Context
+import android.content.Intent
+import android.net.Uri
 import android.view.View
 import androidx.activity.compose.BackHandler
 import androidx.annotation.StringRes
@@ -40,12 +42,16 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.KeyboardArrowDown
+import androidx.compose.material.icons.rounded.KeyboardArrowUp
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -61,7 +67,10 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
@@ -80,6 +89,7 @@ import androidx.compose.ui.window.DialogProperties
 import com.maisha.game.R
 import com.maisha.game.data.CountryCatalog
 import com.maisha.game.data.FlavorInterpolator
+import com.maisha.game.domain.ContentSafetyCatalog
 import com.maisha.game.data.model.AvatarConfig
 import com.maisha.game.data.model.Character
 import com.maisha.game.data.model.CountryFlavor
@@ -190,6 +200,9 @@ fun StoryScene(
     onChoiceSelected: (EventChoice) -> Unit
 ) {
     val context = LocalContext.current
+    val configuration = LocalConfiguration.current
+    val density = LocalDensity.current
+    val layoutDirection = LocalLayoutDirection.current
     val view = LocalView.current
     val feedbackManager = runCatching { LocalFeedbackManager.current }.getOrNull()
     val reducedMotion = LocalReducedMotion.current
@@ -256,104 +269,121 @@ fun StoryScene(
             decorFitsSystemWindows = false
         )
     ) {
-        // Consume system Back inside the full-screen modal window so an unresolved event
-        // cannot be bypassed in either Prompt or Result phase.
-        BackHandler(enabled = true) {}
-
-        BoxWithConstraints(
-            modifier = Modifier
-                .fillMaxSize()
-                .background(tokens.scrim)
-                .windowInsetsPadding(WindowInsets.safeDrawing),
-            contentAlignment = Alignment.Center
+        CompositionLocalProvider(
+            LocalContext provides context,
+            LocalConfiguration provides configuration,
+            LocalDensity provides density,
+            LocalLayoutDirection provides layoutDirection
         ) {
-            val isWideWindow = maxWidth >= 600.dp
-            val maxAvailableHeight = maxHeight
-            val backdropHeight = (maxAvailableHeight * 0.34f).coerceIn(164.dp, 248.dp)
-            val surfaceModifier = if (isWideWindow) {
-                Modifier
-                    .widthIn(max = 560.dp)
-                    .fillMaxHeight()
-                    .padding(vertical = 12.dp)
-            } else {
-                Modifier.fillMaxSize()
-            }
-            val containerShape = if (isWideWindow) RoundedCornerShape(24.dp) else RoundedCornerShape(0.dp)
+            // Consume system Back inside the full-screen modal window so an unresolved event
+            // cannot be bypassed in either Prompt or Result phase.
+            BackHandler(enabled = true) {}
 
-            Surface(
-                modifier = surfaceModifier.semantics { isTraversalGroup = true },
-                shape = containerShape,
-                color = tokens.canvas,
-                shadowElevation = if (isWideWindow) 12.dp else 0.dp
+            BoxWithConstraints(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(tokens.scrim)
+                    .windowInsetsPadding(WindowInsets.safeDrawing),
+                contentAlignment = Alignment.Center
             ) {
-                Column(modifier = Modifier.fillMaxSize()) {
-                    StorySceneHeroBackdrop(
-                        category = category,
-                        backdropHeight = backdropHeight,
-                        playerAge = playerAge,
-                        countryCode = character.countryCode,
-                        holiday = holiday,
-                        speaker = speaker,
-                        showQueue = eventQueueTotal > 1,
-                        eventQueueIndex = eventQueueIndex,
-                        eventQueueTotal = eventQueueTotal,
-                        modifier = Modifier.semantics { traversalIndex = 20f }
-                    )
+                val isWideWindow = maxWidth >= 600.dp
+                val maxAvailableHeight = maxHeight
+                val isLargeScale = density.fontScale >= 1.45f
+                val isDenseFourChoice = !isLargeScale && density.fontScale >= 1.20f && event.choices.size >= 4
+                val backdropHeight = when {
+                    isLargeScale -> (maxAvailableHeight * 0.21f).coerceIn(112.dp, 152.dp)
+                    isDenseFourChoice -> (maxAvailableHeight * 0.21f).coerceIn(128.dp, 168.dp)
+                    else -> (maxAvailableHeight * 0.34f).coerceIn(164.dp, 248.dp)
+                }
+                val surfaceModifier = if (isWideWindow) {
+                    Modifier
+                        .widthIn(max = 560.dp)
+                        .fillMaxHeight()
+                        .padding(vertical = 12.dp)
+                } else {
+                    Modifier.fillMaxSize()
+                }
+                val containerShape = if (isWideWindow) RoundedCornerShape(24.dp) else RoundedCornerShape(0.dp)
 
-                    AnimatedContent(
-                        targetState = selectedChoice,
-                        transitionSpec = {
-                            fadeIn(animationSpec = tween(if (reducedMotion) 0 else 180)) togetherWith
-                                fadeOut(animationSpec = tween(if (reducedMotion) 0 else 140))
-                        },
-                        label = "storyScenePhaseMorph",
-                        modifier = Modifier
-                            .weight(1f)
-                            .fillMaxWidth()
-                    ) { choiceOutcome ->
-                        if (choiceOutcome == null) {
-                            StoryScenePromptBody(
-                                event = event,
-                                resolvedNarrativeText = resolvedNarrativeText,
-                                revealedCharCount = revealedCharCount,
-                                onCompleteTypewriter = onCompleteTypewriter,
-                                flavor = flavor,
-                                holiday = holiday,
-                                countryCode = character.countryCode,
-                                category = category,
-                                lockedChoiceRequirements = lockedChoiceRequirements,
-                                showFirstEventCoachMark = showFirstEventCoachMark,
-                                onDismissFirstEventCoachMark = onDismissFirstEventCoachMark,
-                                onSkipGuidedTour = onSkipGuidedTour,
-                                maxChoicesHeight = (maxAvailableHeight * 0.46f).coerceAtLeast(220.dp),
-                                feedbackContext = context,
-                                feedbackView = view,
-                                onPickChoice = { picked ->
-                                    revealedCharCount = resolvedNarrativeText.length
-                                    selectedChoice = picked
-                                }
-                            )
-                        } else {
-                            val resolvedOutcomeLabel = remember(choiceOutcome.label, flavor, holiday) {
-                                FlavorInterpolator.interpolate(choiceOutcome.label, flavor, holiday)
-                            }
-                            val resolvedResultText = remember(choiceOutcome.resultText, flavor, holiday) {
-                                FlavorInterpolator.interpolate(choiceOutcome.resultText, flavor, holiday)
-                            }
-                            StorySceneResultBody(
-                                eventId = event.id,
-                                choice = choiceOutcome,
-                                resolvedChoiceLabel = resolvedOutcomeLabel,
-                                resolvedResultText = resolvedResultText,
-                                countryCode = character.countryCode,
-                                continueEnabled = !continueLocked,
-                                onContinue = {
-                                    if (!continueLocked) {
-                                        continueLocked = true
-                                        onChoiceSelected(choiceOutcome)
+                Surface(
+                    modifier = surfaceModifier.semantics { isTraversalGroup = true },
+                    shape = containerShape,
+                    color = tokens.canvas,
+                    shadowElevation = if (isWideWindow) 12.dp else 0.dp
+                ) {
+                    Column(modifier = Modifier.fillMaxSize()) {
+                        StorySceneHeroBackdrop(
+                            category = category,
+                            backdropHeight = backdropHeight,
+                            playerAge = playerAge,
+                            countryCode = character.countryCode,
+                            holiday = holiday,
+                            speaker = speaker,
+                            showQueue = eventQueueTotal > 1,
+                            eventQueueIndex = eventQueueIndex,
+                            eventQueueTotal = eventQueueTotal,
+                            modifier = Modifier.semantics { traversalIndex = 20f }
+                        )
+
+                        AnimatedContent(
+                            targetState = selectedChoice,
+                            transitionSpec = {
+                                fadeIn(animationSpec = tween(if (reducedMotion) 0 else 180)) togetherWith
+                                    fadeOut(animationSpec = tween(if (reducedMotion) 0 else 140))
+                            },
+                            label = "storyScenePhaseMorph",
+                            modifier = Modifier
+                                .weight(1f)
+                                .fillMaxWidth()
+                        ) { choiceOutcome ->
+                            if (choiceOutcome == null) {
+                                StoryScenePromptBody(
+                                    event = event,
+                                    resolvedNarrativeText = resolvedNarrativeText,
+                                    revealedCharCount = revealedCharCount,
+                                    onCompleteTypewriter = onCompleteTypewriter,
+                                    flavor = flavor,
+                                    holiday = holiday,
+                                    countryCode = character.countryCode,
+                                    category = category,
+                                    lockedChoiceRequirements = lockedChoiceRequirements,
+                                    showFirstEventCoachMark = showFirstEventCoachMark,
+                                    onDismissFirstEventCoachMark = onDismissFirstEventCoachMark,
+                                    onSkipGuidedTour = onSkipGuidedTour,
+                                    maxChoicesHeight = when {
+                                        isLargeScale -> (maxAvailableHeight * 0.38f).coerceIn(170.dp, 260.dp)
+                                        isDenseFourChoice -> (maxAvailableHeight * 0.58f).coerceAtLeast(240.dp)
+                                        else -> (maxAvailableHeight * 0.46f).coerceAtLeast(220.dp)
+                                    },
+                                    feedbackContext = context,
+                                    feedbackView = view,
+                                    onPickChoice = { picked ->
+                                        revealedCharCount = resolvedNarrativeText.length
+                                        selectedChoice = picked
                                     }
+                                )
+                            } else {
+                                val resolvedOutcomeLabel = remember(choiceOutcome.label, flavor, holiday) {
+                                    FlavorInterpolator.interpolate(choiceOutcome.label, flavor, holiday)
                                 }
-                            )
+                                val resolvedResultText = remember(choiceOutcome.resultText, flavor, holiday) {
+                                    FlavorInterpolator.interpolate(choiceOutcome.resultText, flavor, holiday)
+                                }
+                                StorySceneResultBody(
+                                    eventId = event.id,
+                                    choice = choiceOutcome,
+                                    resolvedChoiceLabel = resolvedOutcomeLabel,
+                                    resolvedResultText = resolvedResultText,
+                                    countryCode = character.countryCode,
+                                    continueEnabled = !continueLocked,
+                                    onContinue = {
+                                        if (!continueLocked) {
+                                            continueLocked = true
+                                            onChoiceSelected(choiceOutcome)
+                                        }
+                                    }
+                                )
+                            }
                         }
                     }
                 }
@@ -570,21 +600,25 @@ private fun StorySceneHeroBackdrop(
             }
         }
 
-        // Speaker portrait overlapping the bottom edge of Top 40% backdrop with relation badge
+        val isCompactHero = LocalDensity.current.fontScale >= 1.20f
+        val portraitOuterSize = if (isCompactHero) 68.dp else 86.dp
+        val portraitInnerSize = if (isCompactHero) 60.dp else 76.dp
+
+        // Speaker portrait overlapping the bottom edge of backdrop with relation badge
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(top = (backdropHeight - 44.dp).coerceAtLeast(56.dp))
+                .padding(top = (backdropHeight - portraitOuterSize / 2).coerceAtLeast(48.dp))
                 .padding(horizontal = 16.dp)
                 .semantics(mergeDescendants = true) {
                     contentDescription = speakerCd
                 },
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(6.dp)
+            verticalArrangement = Arrangement.spacedBy(if (isCompactHero) 4.dp else 6.dp)
         ) {
             Box(
                 modifier = Modifier
-                    .size(86.dp)
+                    .size(portraitOuterSize)
                     .shadow(6.dp, CircleShape, spotColor = categoryToneColors.accent.copy(alpha = 0.25f))
                     .clip(CircleShape)
                     .background(tokens.canvas)
@@ -594,7 +628,7 @@ private fun StorySceneHeroBackdrop(
             ) {
                 AvatarImage(
                     config = speaker.config,
-                    size = 76.dp,
+                    size = portraitInnerSize,
                     age = speaker.age,
                     expression = speaker.expression,
                     forPlayerCharacter = speaker.isPlayer,
@@ -725,6 +759,17 @@ private fun StoryScenePromptBody(
                         )
                     }
                 }
+                if (ContentSafetyCatalog.requiresSelfHarmSupport(event)) {
+                    SelfHarmSupportCard(
+                        onOpenHelpline = {
+                            runCatching {
+                                feedbackContext.startActivity(
+                                    Intent(Intent.ACTION_VIEW, Uri.parse(ContentSafetyCatalog.HELPLINE_URL))
+                                )
+                            }
+                        }
+                    )
+                }
             }
             val scrollFadeBrush = remember(tokens.canvas) {
                 Brush.verticalGradient(
@@ -754,12 +799,16 @@ private fun StoryScenePromptBody(
         ) {
             Column(modifier = Modifier.fillMaxWidth()) {
                 HorizontalDivider(thickness = 1.dp, color = tokens.hairline)
+                val compactChoices = event.choices.size >= 4 && LocalDensity.current.fontScale >= 1.20f
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
                         .verticalScroll(rememberScrollState())
-                        .padding(horizontal = 14.dp, vertical = 10.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                        .padding(
+                            horizontal = 14.dp,
+                            vertical = if (compactChoices) 6.dp else 10.dp
+                        ),
+                    verticalArrangement = Arrangement.spacedBy(if (compactChoices) 5.dp else 8.dp)
                 ) {
                     Text(
                         text = stringResource(R.string.event_choose_prompt),
@@ -780,6 +829,7 @@ private fun StoryScenePromptBody(
                             lockedRequirement = lockedChoiceRequirements[index],
                             feedbackContext = feedbackContext,
                             feedbackView = feedbackView,
+                            compactMode = compactChoices,
                             onSelected = { onPickChoice(choice) }
                         )
                     }
@@ -801,7 +851,8 @@ private fun StoryChoiceCard(
     lockedRequirement: String?,
     feedbackContext: Context,
     feedbackView: View,
-    onSelected: () -> Unit
+    onSelected: () -> Unit,
+    compactMode: Boolean = false
 ) {
     val tokens = MaishaKitTheme.tokens
     val feedbackManager = runCatching { LocalFeedbackManager.current }.getOrNull()
@@ -852,7 +903,10 @@ private fun StoryChoiceCard(
         tone = if (isLocked) Tone.MUTED else Tone.NEUTRAL,
         hasLedge = !isLocked,
         cornerRadius = 14.dp,
-        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 9.dp),
+        contentPadding = PaddingValues(
+            horizontal = if (compactMode) 10.dp else 12.dp,
+            vertical = if (compactMode) 6.dp else 9.dp
+        ),
         enabled = !isLocked,
         contentDescription = accessibilityDescription,
         onClick = {
@@ -865,12 +919,12 @@ private fun StoryChoiceCard(
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.Top,
-            horizontalArrangement = Arrangement.spacedBy(10.dp)
+            horizontalArrangement = Arrangement.spacedBy(if (compactMode) 8.dp else 10.dp)
         ) {
             Box(
                 modifier = Modifier
                     .padding(top = 2.dp)
-                    .size(28.dp)
+                    .size(if (compactMode) 24.dp else 28.dp)
                     .clip(RoundedCornerShape(8.dp))
                     .background(badgeColors.container)
                     .border(1.dp, badgeColors.border, RoundedCornerShape(8.dp)),
@@ -897,7 +951,7 @@ private fun StoryChoiceCard(
 
             Column(
                 modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(5.dp)
+                verticalArrangement = Arrangement.spacedBy(if (compactMode) 3.dp else 5.dp)
             ) {
                 Text(
                     text = resolvedLabel,
@@ -907,8 +961,8 @@ private fun StoryChoiceCard(
                 )
 
                 FlowRow(
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                    horizontalArrangement = Arrangement.spacedBy(if (compactMode) 4.dp else 6.dp),
+                    verticalArrangement = Arrangement.spacedBy(if (compactMode) 3.dp else 4.dp)
                 ) {
                     if (lockedRequirement != null) {
                         StatusPill(
@@ -971,11 +1025,19 @@ private fun ChoiceStatChip(
             .clip(RoundedCornerShape(99.dp))
             .background(toneColors.container)
             .border(1.dp, toneColors.border, RoundedCornerShape(99.dp))
-            .padding(horizontal = 8.dp, vertical = 3.dp),
+            .padding(horizontal = 6.dp, vertical = 2.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(4.dp)
+        horizontalArrangement = Arrangement.spacedBy(2.dp)
     ) {
-        MaishaStatIcon(type = hint.type, size = 12.dp)
+        if (hint.delta != 0) {
+            Icon(
+                imageVector = if (isPositive) Icons.Rounded.KeyboardArrowUp else Icons.Rounded.KeyboardArrowDown,
+                contentDescription = null,
+                tint = toneColors.accent,
+                modifier = Modifier.size(10.dp)
+            )
+        }
+        MaishaStatIcon(type = hint.type, size = 11.dp)
         Text(
             text = signedText,
             style = MaterialTheme.typography.labelSmall.copy(
@@ -1218,6 +1280,57 @@ private fun buildOutcomeSummaryForTalkBack(
 }
 
 @Preview(showBackground = true, widthDp = 360, heightDp = 780, name = "StoryScene — finance & locked")
+@Composable
+private fun SelfHarmSupportCard(
+    onOpenHelpline: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val tokens = MaishaKitTheme.tokens
+    val supportCd = stringResource(R.string.event_need_support_cd)
+    LedgeCard(
+        modifier = modifier.semantics { traversalIndex = 0.5f },
+        variant = LedgeCardVariant.TINTED,
+        tone = Tone.INFO,
+        hasLedge = false,
+        cornerRadius = 14.dp,
+        contentPadding = PaddingValues(12.dp)
+    ) {
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Icon(
+                    imageVector = AppIcons.Health,
+                    contentDescription = null,
+                    tint = tokens.info.accent,
+                    modifier = Modifier.size(18.dp)
+                )
+                Text(
+                    text = stringResource(R.string.event_need_support_title),
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.Bold,
+                    color = tokens.info.onContainer
+                )
+            }
+            Text(
+                text = stringResource(R.string.event_need_support_body),
+                style = MaterialTheme.typography.bodySmall,
+                color = tokens.inkPrimary
+            )
+            LedgeButton(
+                text = stringResource(R.string.event_need_support_cta),
+                onClick = onOpenHelpline,
+                variant = LedgeButtonVariant.SECONDARY,
+                size = LedgeButtonSize.SMALL,
+                leadingIcon = AppIcons.Health,
+                fillMaxWidth = true,
+                contentDescription = supportCd
+            )
+        }
+    }
+}
+
 @Composable
 private fun StoryScenePreview() {
     val event = LifeEvent(

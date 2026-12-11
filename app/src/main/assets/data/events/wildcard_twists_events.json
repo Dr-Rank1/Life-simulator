@@ -43,7 +43,8 @@
       "text": "A superstitious classmate corners you before the {primaryExam}, offering a battered ballpoint pen allegedly blessed by an eccentric hermit that 'never writes a wrong answer'.",
       "weight": 3,
       "tags": [
-        "education"
+        "education",
+        "content_violence_crime"
       ],
       "choices": [
         {
@@ -334,7 +335,8 @@
       "text": "At a contemporary gallery opening, you accidentally set your spilled cup and crushed sandwich on an empty white pedestal. Art critics gather in awe.",
       "weight": 3,
       "tags": [
-        "general"
+        "general",
+        "content_substance_use"
       ],
       "choices": [
         {

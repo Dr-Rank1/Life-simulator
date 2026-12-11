@@ -103,6 +103,7 @@ fun LedgeCard(
     val view = LocalView.current
 
     var pressed by remember { mutableStateOf(false) }
+    var isFocused by remember { mutableStateOf(false) }
     val isClickable = onClick != null && enabled
     val ledgeDp = if (hasLedge && variant != LedgeCardVariant.SUNKEN) 3.dp else 0.dp
     val shape = RoundedCornerShape(cornerRadius)
@@ -179,7 +180,13 @@ fun LedgeCard(
     }
 
     val gestureModifier = if (enabled && onClick != null) {
-        Modifier.pointerInput(enabled, onClick) {
+        Modifier
+            .kitSwitchFocusTarget(
+                enabled = true,
+                onFocusedChanged = { isFocused = it },
+                onActivate = onClick
+            )
+            .pointerInput(enabled, onClick) {
             awaitEachGesture {
                 awaitFirstDown(requireUnconsumed = false)
                 pressed = true
@@ -195,7 +202,11 @@ fun LedgeCard(
             }
         }
     } else {
-        Modifier
+        Modifier.kitSwitchFocusTarget(
+            enabled = false,
+            onFocusedChanged = { isFocused = false },
+            onActivate = {}
+        )
     }
 
     val shadowElevation = when {
@@ -233,7 +244,13 @@ fun LedgeCard(
                 .fillMaxWidth()
                 .clip(shape)
                 .background(faceBackground)
-                .border(BorderStroke(1.dp, borderColor), shape)
+                .border(
+                    BorderStroke(
+                        width = if (isFocused) 2.5.dp else 1.dp,
+                        color = if (isFocused) tokens.brand.accent else borderColor
+                    ),
+                    shape
+                )
                 .padding(contentPadding)
         ) {
             CompositionLocalProvider(LocalContentColor provides foregroundColor) {

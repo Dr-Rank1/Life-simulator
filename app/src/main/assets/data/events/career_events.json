@@ -654,7 +654,8 @@
       "tags": [
         "career",
         "politics",
-        "requires_office"
+        "requires_office",
+        "content_violence_crime"
       ],
       "choices": [
         {
@@ -861,7 +862,8 @@
       "weight": 4,
       "tags": [
         "career",
-        "requires_military"
+        "requires_military",
+        "content_violence_crime"
       ],
       "choices": [
         {

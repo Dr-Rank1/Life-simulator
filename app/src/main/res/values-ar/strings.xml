@@ -1,0 +1,90 @@
+<resources>
+    <string name="app_name">Maisha</string>
+    <string name="play_store_app_name">معيشة — محاكاة الحياة</string>
+    <string name="tagline">شكّل كل فصل من فصول حياتك</string>
+    <string name="btn_continue">متابعة</string>
+    <string name="btn_close">إغلاق</string>
+    <string name="btn_confirm">تأكيد</string>
+    <string name="btn_back">رجوع</string>
+    <string name="content_desc_back">رجوع</string>
+    <string name="content_desc_settings">الإعدادات</string>
+    <string name="dismiss_notice">تجاهل</string>
+
+    <!-- Navigation & Dock -->
+    <string name="nav_life">الحياة</string>
+    <string name="nav_career">المهنة</string>
+    <string name="nav_assets">الأصول</string>
+    <string name="nav_people">العلاقات</string>
+    <string name="nav_actions">الإجراءات</string>
+    <string name="life_dock_age_next_fmt">العمر %1$d</string>
+    <string name="life_dock_age_resolving">جارٍ الحفظ…</string>
+    <string name="life_dock_age_cd_fmt">التقدم إلى العمر %1$d</string>
+    <string name="life_dock_tab_actionable_cd_fmt">%1$s، %2$d إجراءات متاحة</string>
+
+    <!-- Stats & Accessibility Semantics -->
+    <string name="stat_health">الصحة</string>
+    <string name="stat_happiness">السعادة</string>
+    <string name="stat_smarts">الذكاء</string>
+    <string name="stat_looks">المظهر</string>
+    <string name="stat_energy">الطاقة</string>
+    <string name="stat_stress">التوتر</string>
+    <string name="stat_karma">الكارما</string>
+    <string name="format_age">العمر %1$d</string>
+    <string name="kit_stat_condition_good">جيد</string>
+    <string name="kit_stat_condition_fair">متوسط</string>
+    <string name="kit_stat_condition_low">منخفض</string>
+    <string name="kit_stat_condition_calm">هادئ</string>
+    <string name="kit_stat_condition_elevated">مرتفع قليلاً</string>
+    <string name="kit_stat_condition_high">مرتفع</string>
+    <string name="kit_stat_orb_cd_v2_fmt">%1$s %2$d من 100، %3$s</string>
+    <string name="kit_stat_orb_delta_cd_v2_fmt">%1$s %2$d من 100، %3$s، التغيير %4$s</string>
+    <string name="life_feed_bubble_cd_fmt">العمر %1$d، %2$s: %3$s</string>
+    <string name="life_feed_bubble_delta_cd_fmt">العمر %1$d، %2$s: %3$s. التغييرات: %4$s</string>
+    <string name="life_story_feed_title">سجل القصة</string>
+    <string name="life_this_year_title">هذا العام</string>
+
+    <!-- Story Scene & Safe Helpline Messaging -->
+    <string name="event_choose_prompt">اختر استجابتك</string>
+    <string name="event_tap_to_reveal">انقر لإظهار النص كاملاً</string>
+    <string name="event_result_title">النتيجة</string>
+    <string name="event_age_badge">العمر %1$d</string>
+    <string name="event_need_support_title">هل تحتاج إلى مساعدة؟</string>
+    <string name="event_need_support_body">إذا كنت تمر بأزمة نفسية أو صعوبة بالغة، تتوفر مساعدة سرية ومجانية في جميع أنحاء العالم عبر findahelpline.com.</string>
+    <string name="event_need_support_cta">هل تحتاج إلى مساعدة؟ زر findahelpline.com</string>
+    <string name="event_need_support_cd">هل تحتاج إلى مساعدة؟ يفتح دليل خطوط الدعم العالمية المجانية على findahelpline.com</string>
+
+    <!-- Settings & Content Comfort -->
+    <string name="settings_screen_title">الإعدادات</string>
+    <string name="settings_section_sound">الصوت واللمس</string>
+    <string name="settings_sound_effects_toggle">المؤثرات الصوتية</string>
+    <string name="settings_haptics">الاهتزاز التفاعلي</string>
+    <string name="settings_haptic_intensity_title">شدة الاهتزاز</string>
+    <string name="settings_haptic_intensity_desc">اضبط قوة الاهتزاز للأزرار والاختيارات والتنبيهات.</string>
+    <string name="settings_haptic_intensity_disabled">قم بتفعيل الاهتزاز أعلاه لتخصيص الشدة.</string>
+    <string name="settings_section_appearance">المظهر وإمكانية الوصول</string>
+    <string name="settings_text_size_title">حجم النص</string>
+    <string name="settings_text_size_desc">تكبير النصوص داخل القوائم والأحداث حتى 200%.</string>
+    <string name="settings_text_size_default">1.0x قياسي</string>
+    <string name="settings_text_size_large">1.25x كبير</string>
+    <string name="settings_text_size_xl">1.5x كبير جداً</string>
+    <string name="settings_text_size_huge">2.0x ضخم</string>
+    <string name="settings_text_size_preview">معاينة: كل قرار يشكّل مستقبلك في معيشة.</string>
+    <string name="settings_reduce_motion_title">تقليل الحركة</string>
+    <string name="settings_section_gameplay">اللعب</string>
+    <string name="settings_section_content">راحة المحتوى</string>
+    <string name="settings_content_subtitle">اختر المواضيع الحساسة المسموح بظهورها في أحداث القصة.</string>
+    <string name="settings_content_violence_title">العنف والجريمة</string>
+    <string name="settings_content_romance_title">الرومانسية الناضجة</string>
+    <string name="settings_content_substance_title">تعاطي المواد</string>
+    <string name="settings_content_death_title">إشارات الموت وإيذاء النفس</string>
+    <string name="settings_section_data">إدارة البيانات</string>
+    <string name="settings_section_about">حول التطبيق</string>
+    <string name="settings_section_privacy">الخصوصية</string>
+
+    <!-- Slots, Onboarding, Creation & Summary -->
+    <string name="onboarding_skip">تخطي</string>
+    <string name="btn_start_life">ابدأ الحياة</string>
+    <string name="btn_shuffle_life">توليد حياة عشوائية</string>
+    <string name="summary_doc_skip_all">تخطي الكل</string>
+    <string name="btn_share_my_life">مشاركة قصتي</string>
+</resources>

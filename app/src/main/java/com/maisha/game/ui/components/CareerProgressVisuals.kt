@@ -34,6 +34,7 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -403,6 +404,7 @@ fun CircularRingGauge(
  * Staggers odd/even labels above and below the road so all 6 rank names fit cleanly without
  * ellipsis or overlap at 360dp and 1.3x font scale.
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun CareerSixRankRoad(
     activeTierIndex: Int,
@@ -434,10 +436,10 @@ fun CareerSixRankRoad(
             .padding(horizontal = 10.dp, vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp)
     ) {
-        Row(
+        FlowRow(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
+            verticalArrangement = Arrangement.spacedBy(4.dp)
         ) {
             Text(
                 text = stringResource(R.string.career_rank_road_header),
@@ -652,38 +654,93 @@ fun SalarySparkline(
     val lineColor = tokens.positive.accent
     val projectedColor = tokens.brand.accent
     val nodeSurface = tokens.surfaceElevated
+    val isLargeScale = LocalDensity.current.fontScale >= 1.45f
 
-    Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(12.dp))
-            .background(tokens.surfaceSunken.copy(alpha = 0.65f))
-            .padding(horizontal = 12.dp, vertical = 8.dp)
-            .semantics(mergeDescendants = true) {
-                contentDescription = cdText
-            },
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(10.dp)
-    ) {
-        Column(modifier = Modifier.weight(1f)) {
+    if (isLargeScale) {
+        Column(
+            modifier = modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(12.dp))
+                .background(tokens.surfaceSunken.copy(alpha = 0.65f))
+                .padding(horizontal = 12.dp, vertical = 10.dp)
+                .semantics(mergeDescendants = true) {
+                    contentDescription = cdText
+                },
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
             Text(
                 text = stringResource(R.string.career_sparkline_header),
                 style = MaterialTheme.typography.labelSmall,
                 fontWeight = FontWeight.Bold,
                 color = tokens.inkSecondary
             )
-            Spacer(modifier = Modifier.height(2.dp))
             StatusPill(
                 label = nextBadgeText,
                 tone = if (isTopRank) Tone.WARM else Tone.POSITIVE
             )
+            SalarySparklineCanvas(
+                points = points,
+                isTopRank = isTopRank,
+                lineColor = lineColor,
+                projectedColor = projectedColor,
+                nodeSurface = nodeSurface,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(36.dp)
+            )
         }
+    } else {
+        Row(
+            modifier = modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(12.dp))
+                .background(tokens.surfaceSunken.copy(alpha = 0.65f))
+                .padding(horizontal = 12.dp, vertical = 8.dp)
+                .semantics(mergeDescendants = true) {
+                    contentDescription = cdText
+                },
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = stringResource(R.string.career_sparkline_header),
+                    style = MaterialTheme.typography.labelSmall,
+                    fontWeight = FontWeight.Bold,
+                    color = tokens.inkSecondary
+                )
+                Spacer(modifier = Modifier.height(2.dp))
+                StatusPill(
+                    label = nextBadgeText,
+                    tone = if (isTopRank) Tone.WARM else Tone.POSITIVE
+                )
+            }
 
-        Box(
-            modifier = Modifier
-                .widthFractionOrFixed()
-                .height(34.dp)
-                .drawWithCache {
+            SalarySparklineCanvas(
+                points = points,
+                isTopRank = isTopRank,
+                lineColor = lineColor,
+                projectedColor = projectedColor,
+                nodeSurface = nodeSurface,
+                modifier = Modifier
+                    .widthFractionOrFixed()
+                    .height(34.dp)
+            )
+        }
+    }
+}
+
+@Composable
+private fun SalarySparklineCanvas(
+    points: List<Int>,
+    isTopRank: Boolean,
+    lineColor: Color,
+    projectedColor: Color,
+    nodeSurface: Color,
+    modifier: Modifier = Modifier
+) {
+    Box(
+        modifier = modifier.drawWithCache {
                     val linePath = Path()
                     val fillPath = Path()
                     val count = points.size.coerceAtLeast(2)
@@ -755,7 +812,6 @@ fun SalarySparkline(
                     }
                 }
         )
-    }
 }
 
 private fun Modifier.widthFractionOrFixed(): Modifier = this.then(Modifier.fillMaxWidth(0.42f))

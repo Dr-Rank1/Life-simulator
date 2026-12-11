@@ -47,6 +47,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -65,15 +66,19 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.isTraversalGroup
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.traversalIndex
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -360,7 +365,15 @@ internal fun LifeTopBar(
     val cashDelta = remember(pendingDeltas) {
         pendingDeltas.find { it.type == StatType.MONEY || it.type == StatType.NET_WORTH }
     }
+    val baseDensity = LocalDensity.current
+    val topBarDensity = remember(baseDensity) {
+        Density(
+            density = baseDensity.density,
+            fontScale = baseDensity.fontScale.coerceAtMost(1.38f)
+        )
+    }
 
+    CompositionLocalProvider(LocalDensity provides topBarDensity) {
     Column(
         modifier = modifier
             .fillMaxWidth()
@@ -370,7 +383,8 @@ internal fun LifeTopBar(
             modifier = Modifier
                 .fillMaxWidth()
                 .heightIn(min = 56.dp)
-                .padding(horizontal = 6.dp, vertical = 6.dp),
+                .padding(horizontal = 6.dp, vertical = 6.dp)
+                .semantics { isTraversalGroup = true },
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(4.dp)
         ) {
@@ -428,7 +442,7 @@ internal fun LifeTopBar(
             ) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(4.dp)
+                    horizontalArrangement = Arrangement.spacedBy(5.dp)
                 ) {
                     Text(
                         text = character.name,
@@ -437,27 +451,8 @@ internal fun LifeTopBar(
                         color = tokens.inkPrimary,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.weight(1f, fill = false)
+                        modifier = Modifier.weight(1f)
                     )
-                    AnimatedContent(
-                        targetState = character.age,
-                        transitionSpec = { MaishaMotion.ageFlipTransition(reducedMotion) },
-                        label = "topBarAgeFlip"
-                    ) { displayAge ->
-                        Text(
-                            text = stringResource(R.string.format_age, displayAge),
-                            style = MaterialTheme.typography.labelSmall.copy(
-                                fontFeatureSettings = "tnum"
-                            ),
-                            fontWeight = FontWeight.Bold,
-                            color = if (incarcerated) tokens.danger.onContainer else tokens.brand.onContainer,
-                            maxLines = 1,
-                            modifier = Modifier
-                                .clip(RoundedCornerShape(6.dp))
-                                .background(if (incarcerated) tokens.danger.container else tokens.brand.container)
-                                .padding(horizontal = 5.dp, vertical = 1.dp)
-                        )
-                    }
                     CountryFlag(countryCode = character.countryCode, size = 12.dp)
                 }
 
@@ -471,28 +466,53 @@ internal fun LifeTopBar(
                     },
                     label = "topBarMiniOrbs"
                 ) { collapsed ->
-                    if (collapsed) {
-                        MiniTopBarOrbStrip(
-                            character = character,
-                            activeEnergy = activeEnergy,
-                            activeStress = activeStress,
-                            pendingDeltas = pendingDeltas,
-                            onDeltaFinished = onDeltaFinished,
-                            modifier = Modifier.semantics {
-                                if (onExpandHero != null) {
-                                    contentDescription = orbsExpandCd
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        AnimatedContent(
+                            targetState = character.age,
+                            transitionSpec = { MaishaMotion.ageFlipTransition(reducedMotion) },
+                            label = "topBarAgeFlip"
+                        ) { displayAge ->
+                            Text(
+                                text = stringResource(R.string.format_age, displayAge),
+                                style = MaterialTheme.typography.labelSmall.copy(
+                                    fontFeatureSettings = "tnum"
+                                ),
+                                fontWeight = FontWeight.Bold,
+                                color = if (incarcerated) tokens.danger.onContainer else tokens.brand.onContainer,
+                                maxLines = 1,
+                                modifier = Modifier
+                                    .clip(RoundedCornerShape(6.dp))
+                                    .background(if (incarcerated) tokens.danger.container else tokens.brand.container)
+                                    .padding(horizontal = 5.dp, vertical = 1.dp)
+                            )
+                        }
+                        if (collapsed) {
+                            MiniTopBarOrbStrip(
+                                character = character,
+                                activeEnergy = activeEnergy,
+                                activeStress = activeStress,
+                                pendingDeltas = pendingDeltas,
+                                onDeltaFinished = onDeltaFinished,
+                                modifier = Modifier.semantics {
+                                    if (onExpandHero != null) {
+                                        contentDescription = orbsExpandCd
+                                    }
                                 }
-                            }
-                        )
-                    } else {
-                        Text(
-                            text = occupationText,
-                            style = MaterialTheme.typography.labelSmall,
-                            fontWeight = FontWeight.SemiBold,
-                            color = if (incarcerated) tokens.danger.onContainer else tokens.inkSecondary,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
+                            )
+                        } else {
+                            Text(
+                                text = occupationText,
+                                style = MaterialTheme.typography.labelSmall,
+                                fontWeight = FontWeight.SemiBold,
+                                color = if (incarcerated) tokens.danger.onContainer else tokens.inkSecondary,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.weight(1f)
+                            )
+                        }
                     }
                 }
             }
@@ -501,7 +521,7 @@ internal fun LifeTopBar(
             Box(
                 modifier = Modifier
                     .heightIn(min = 48.dp)
-                    .widthIn(min = 48.dp, max = 126.dp)
+                    .widthIn(min = 48.dp, max = 160.dp)
                     .clip(RoundedCornerShape(12.dp))
                     .clickable(onClick = onExpandFinances)
                     .semantics(mergeDescendants = true) {
@@ -570,6 +590,7 @@ internal fun LifeTopBar(
             }
         }
         HorizontalDivider(thickness = 1.dp, color = bottomBorder)
+    }
     }
 }
 
@@ -796,9 +817,13 @@ internal fun buildHeroOrbItems(
 
 internal val COMPACT_HERO_MAX_HEIGHT = 220.dp
 
+internal fun compactHeroMaxHeightForFontScale(fontScale: Float): Dp =
+    if (fontScale >= 1.45f) 326.dp else COMPACT_HERO_MAX_HEIGHT
+
 /**
- * Collapsing Hero Scene (`220.dp -> 0.dp`) rendered directly above the compact Life feed
- * inside a vertical [Column] so it never overlaps or covers the feed on short `640.dp` viewports.
+ * Collapsing Hero Scene (`220.dp -> 0.dp`, expanding cleanly to `326.dp` at large font scales)
+ * rendered directly above the compact Life feed inside a vertical [Column] so it never overlaps
+ * or covers the feed on short `640.dp` viewports.
  */
 @Composable
 internal fun CompactLifeHeroScene(
@@ -845,6 +870,8 @@ internal fun CompactLifeHeroScene(
     )
 
     val fadeBg = tokens.canvas
+    val isLargeScale = LocalDensity.current.fontScale >= 1.45f
+    val maxHeroHeight = compactHeroMaxHeightForFontScale(LocalDensity.current.fontScale)
     Box(
         modifier = modifier
             .fillMaxWidth()
@@ -854,7 +881,7 @@ internal fun CompactLifeHeroScene(
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(COMPACT_HERO_MAX_HEIGHT)
+                .height(maxHeroHeight)
                 .graphicsLayer {
                     translationY = -collapseFraction * 52f
                     alpha = (1f - collapseFraction * 1.25f).coerceIn(0f, 1f)
@@ -883,6 +910,8 @@ internal fun CompactLifeHeroScene(
                     .padding(horizontal = 12.dp, vertical = 8.dp),
                 verticalArrangement = Arrangement.SpaceBetween
             ) {
+                val heroAvatarOuter = if (isLargeScale) 68.dp else 84.dp
+                val heroAvatarInner = if (isLargeScale) 64 else 80
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -898,7 +927,7 @@ internal fun CompactLifeHeroScene(
                 ) {
                     Box(
                         modifier = Modifier
-                            .size(84.dp)
+                            .size(heroAvatarOuter)
                             .clip(RoundedCornerShape(22.dp))
                             .background(tokens.surface.copy(alpha = 0.85f))
                             .border(2.dp, stageAccent.accent, RoundedCornerShape(22.dp)),
@@ -906,7 +935,7 @@ internal fun CompactLifeHeroScene(
                     ) {
                         PersonAvatar(
                             avatarConfig = character.avatarConfig,
-                            size = 80,
+                            size = heroAvatarInner,
                             age = character.age,
                             expression = expression,
                             forPlayerCharacter = true,
@@ -1903,6 +1932,7 @@ internal fun YearChapterHeader(
                 drawLine(borderColor, Offset(size.width - strokePx / 2f, 0f), Offset(size.width - strokePx / 2f, size.height), strokePx)
             }
             .semantics(mergeDescendants = true) {
+                heading()
                 contentDescription = milestoneCd
             }
     ) {
@@ -1952,11 +1982,21 @@ internal fun YearStoryBubbleRow(
     entry: LifeYearLogItem,
     yearHasMilestone: Boolean,
     isLastInYear: Boolean,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    age: Int = 0
 ) {
     val tokens = MaishaKitTheme.tokens
     val category = remember(entry.text, entry.category, entry.tone) {
         resolveLifeStoryCategory(entry)
+    }
+    val categoryLabel = stringResource(category.labelRes)
+    val deltaSummary = remember(entry.deltaTokens) {
+        entry.deltaTokens.joinToString(", ") { it.text }
+    }
+    val bubbleCd = if (deltaSummary.isNotBlank()) {
+        stringResource(R.string.life_feed_bubble_delta_cd_fmt, age, categoryLabel, entry.text, deltaSummary)
+    } else {
+        stringResource(R.string.life_feed_bubble_cd_fmt, age, categoryLabel, entry.text)
     }
     val isMilestoneEntry = category == LifeStoryCategory.MILESTONE
     val chapterBorder = if (yearHasMilestone) tokens.warm.border else tokens.hairline
@@ -2009,7 +2049,11 @@ internal fun YearStoryBubbleRow(
             shape = RoundedCornerShape(14.dp),
             color = bubbleBg,
             border = BorderStroke(1.dp, bubbleBorder),
-            modifier = Modifier.fillMaxWidth()
+            modifier = Modifier
+                .fillMaxWidth()
+                .semantics(mergeDescendants = true) {
+                    contentDescription = bubbleCd
+                }
         ) {
             Row(
                 modifier = Modifier
@@ -2044,11 +2088,12 @@ internal fun YearStoryBubbleRow(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
-                            text = stringResource(category.labelRes),
+                            text = categoryLabel,
                             style = MaterialTheme.typography.labelSmall,
                             fontWeight = FontWeight.ExtraBold,
                             color = toneColors.onContainer,
-                            maxLines = 1
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis
                         )
                     }
 

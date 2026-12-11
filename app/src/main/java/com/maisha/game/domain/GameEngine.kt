@@ -113,7 +113,8 @@ class GameEngine @Inject constructor(
         character: Character,
         triggeredEventIds: Set<String>,
         achievementProgress: List<AchievementProgress>,
-        slotId: Int
+        slotId: Int,
+        contentComfort: ContentComfortSettings = ContentComfortSettings()
     ): AgeUpOutcome {
         if (!character.alive) {
             return AgeUpOutcome(character, AgeUpResult.NoEvent)
@@ -208,17 +209,17 @@ class GameEngine @Inject constructor(
         val (characterAfterEvents, result) = if (governanceTick.impeachmentEvent != null) {
             updatedCharacter to AgeUpResult.SingleEvent(governanceTick.impeachmentEvent)
         } else if (incarceratedAtYearStart) {
-            updatedCharacter to rollEvents(updatedCharacter, triggeredEventIds).toAgeUpResult()
+            updatedCharacter to rollEvents(updatedCharacter, triggeredEventIds, contentComfort).toAgeUpResult()
         } else {
             resolveStatPressureEvent(updatedCharacter)
-                ?: resolveCareerEvent(updatedCharacter)
+                ?: resolveCareerEvent(updatedCharacter, contentComfort)
                 ?: resolveNewsEvent(updatedCharacter)
                 ?: resolveFameEvent(updatedCharacter)
                 ?: resolveExpulsionHearingEvent(updatedCharacter)
                 ?: resolveGraduationCareerEvent(updatedCharacter)
                 ?: resolveUniversityEnrollmentEvent(updatedCharacter)
                 ?: resolveExamEvent(updatedCharacter)
-                ?: (updatedCharacter to rollEvents(updatedCharacter, triggeredEventIds).toAgeUpResult())
+                ?: (updatedCharacter to rollEvents(updatedCharacter, triggeredEventIds, contentComfort).toAgeUpResult())
         }
 
         val depth = applyGamifyDepthSystems(
@@ -334,9 +335,16 @@ class GameEngine @Inject constructor(
         return AgeUpOutcome(recordedCharacter, finalResult, newlyUnlocked)
     }
 
-    /** Picks a starter event for age 0 from JSON pool, respecting [triggeredEventIds]. */
-    fun introEventsForNewborn(triggeredEventIds: Set<String>): AgeUpResult {
-        val eligible = eventRepository.getEligibleEvents(age = 0, usedIds = triggeredEventIds)
+    /** Picks a starter event for age 0 from JSON pool, respecting [triggeredEventIds] and [contentComfort]. */
+    fun introEventsForNewborn(
+        triggeredEventIds: Set<String>,
+        contentComfort: ContentComfortSettings = ContentComfortSettings()
+    ): AgeUpResult {
+        val eligible = eventRepository.getEligibleEvents(
+            age = 0,
+            usedIds = triggeredEventIds,
+            contentComfort = contentComfort
+        )
         val event = eventRepository.pickRandomEvent(eligible) ?: return AgeUpResult.NoEvent
         return AgeUpResult.SingleEvent(event)
     }
@@ -1744,7 +1752,10 @@ class GameEngine @Inject constructor(
         return character to AgeUpResult.SingleEvent(event)
     }
 
-    private fun resolveCareerEvent(character: Character): Pair<Character, AgeUpResult>? {
+    private fun resolveCareerEvent(
+        character: Character,
+        contentComfort: ContentComfortSettings = ContentComfortSettings()
+    ): Pair<Character, AgeUpResult>? {
         if (character.career.currentJob == null) return null
 
         val jobTitle = character.career.currentJob!!.title
@@ -1768,11 +1779,15 @@ class GameEngine @Inject constructor(
         }
 
         careerEngine.buildJobFlavorEvent(character)?.let { event ->
-            return character to AgeUpResult.SingleEvent(event)
+            if (ContentSafetyCatalog.isEventAllowed(event, contentComfort)) {
+                return character to AgeUpResult.SingleEvent(event)
+            }
         }
 
         careerEngine.buildOfficePoliticsEvent(character)?.let { event ->
-            return character to AgeUpResult.SingleEvent(event)
+            if (ContentSafetyCatalog.isEventAllowed(event, contentComfort)) {
+                return character to AgeUpResult.SingleEvent(event)
+            }
         }
 
         return null
@@ -1873,7 +1888,11 @@ class GameEngine @Inject constructor(
         }
     }
 
-    private fun rollEvents(character: Character, triggeredEventIds: Set<String>): List<LifeEvent> {
+    private fun rollEvents(
+        character: Character,
+        triggeredEventIds: Set<String>,
+        contentComfort: ContentComfortSettings = ContentComfortSettings()
+    ): List<LifeEvent> {
         // Target ~50% random-event years; career/exam events add on top for ~40-60% total dialog rate.
         val eventCount = when (Random.nextFloat()) {
             in 0f..0.50f -> 0
@@ -1897,7 +1916,8 @@ class GameEngine @Inject constructor(
         val eligible = eventRepository.getEligibleEvents(
             age = character.age,
             usedIds = triggeredEventIds,
-            character = character
+            character = character,
+            contentComfort = contentComfort
         ).toMutableList()
 
         repeat(eventCount - pickedEvents.size) {

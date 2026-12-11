@@ -8,6 +8,8 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -48,6 +50,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.isTraversalGroup
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.traversalIndex
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -481,7 +486,11 @@ fun FamilyScreen(
                     modifier = Modifier
                         .weight(1f)
                         .fillMaxWidth()
-                        .testTag("family_roster_list"),
+                        .testTag("family_roster_list")
+                        .semantics {
+                            isTraversalGroup = true
+                            traversalIndex = 1f
+                        },
                     contentPadding = PaddingValues(bottom = 84.dp),
                     verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
@@ -917,6 +926,7 @@ private fun relationLabel(member: Person): String = when (member.relation) {
  * Social Ecosystem & Community Standing panel rendering Standing progress bar, Heritage tag,
  * plus dedicated next-step cards for Recurring Rivals, Mentors/Benefactors, Alliances, and Feuds.
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun SocialEcosystemPanel(
     state: SocialEcosystemState,
@@ -945,10 +955,10 @@ fun SocialEcosystemPanel(
         contentPadding = PaddingValues(14.dp)
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Row(
+            FlowRow(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
+                verticalArrangement = Arrangement.spacedBy(6.dp)
             ) {
                 Text(
                     text = stringResource(R.string.ecosystem_panel_title),

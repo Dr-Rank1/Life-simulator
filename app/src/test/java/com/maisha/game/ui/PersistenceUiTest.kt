@@ -12,6 +12,7 @@ import androidx.compose.ui.test.getBoundsInRoot
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.unit.Density
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
@@ -352,9 +353,15 @@ class PersistenceUiTest {
             }
         }
 
-        composeRule.onNodeWithText(context.getString(R.string.settings_export_import_title)).assertIsDisplayed()
-        composeRule.onNodeWithText(context.getString(R.string.btn_export_slot)).assertIsEnabled()
-        composeRule.onNodeWithText(context.getString(R.string.btn_import_slot)).assertIsEnabled()
+        composeRule.onNodeWithText(context.getString(R.string.settings_export_import_title))
+            .performScrollTo()
+            .assertIsDisplayed()
+        composeRule.onNodeWithText(context.getString(R.string.btn_export_slot))
+            .performScrollTo()
+            .assertIsEnabled()
+        composeRule.onNodeWithText(context.getString(R.string.btn_import_slot))
+            .performScrollTo()
+            .assertIsEnabled()
     }
 
     private fun waitUntil(predicate: () -> Boolean) {

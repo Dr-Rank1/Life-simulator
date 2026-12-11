@@ -93,12 +93,14 @@ If granted notification permissions on Android 13+ (API 33+), Maisha schedules c
 
 ---
 
-## 8. Life Summary Sharing
+## 8. Life Summary Sharing & External Support Links
 
 When you tap **Share My Life** on the Life Summary or Tombstone screen:
 - A graphic summary card is generated entirely in device memory.
 - The image is saved temporarily to local device cache and opened via the standard Android System Share Sheet (`Intent.ACTION_SEND`).
 - Maisha does not upload, track, or inspect your shared images.
+
+When a health or crisis-themed story event displays a **Need support? Visit findahelpline.com** card, tapping it launches the external global directory (`https://findahelpline.com`) in your device browser via `Intent.ACTION_VIEW` with zero analytics, tracking parameters, or personal data transmitted by Maisha.
 
 ---
 

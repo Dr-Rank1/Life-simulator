@@ -9,11 +9,13 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.emptyPreferences
+import androidx.datastore.preferences.core.floatPreferencesKey
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
+import com.maisha.game.domain.ContentComfortSettings
 import com.maisha.game.performance.PerformanceTierSetting
 import com.maisha.game.util.LocaleManager
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -125,6 +127,23 @@ class SettingsRepository @Inject constructor(
         prefs[REDUCE_MOTION_KEY] ?: false
     }
 
+    val textScaleMultiplier: Flow<Float> = preferencesFlow().map { prefs ->
+        (prefs[TEXT_SCALE_MULTIPLIER_KEY] ?: 1.0f).coerceIn(1.0f, 2.0f)
+    }
+
+    val hapticIntensity: Flow<Float> = preferencesFlow().map { prefs ->
+        (prefs[HAPTIC_INTENSITY_KEY] ?: 1.0f).coerceIn(0.0f, 1.0f)
+    }
+
+    val contentComfort: Flow<ContentComfortSettings> = preferencesFlow().map { prefs ->
+        ContentComfortSettings(
+            allowViolenceAndCrime = prefs[CONTENT_ALLOW_VIOLENCE_CRIME_KEY] ?: true,
+            allowMatureRomance = prefs[CONTENT_ALLOW_MATURE_ROMANCE_KEY] ?: true,
+            allowSubstanceUse = prefs[CONTENT_ALLOW_SUBSTANCE_USE_KEY] ?: true,
+            allowDeathAndSelfHarm = prefs[CONTENT_ALLOW_DEATH_SELF_HARM_KEY] ?: true
+        )
+    }
+
     suspend fun setPerformanceTierSetting(setting: PerformanceTierSetting) {
         dataStore.edit { it[VISUAL_QUALITY_KEY] = setting.storageKey }
     }
@@ -132,6 +151,33 @@ class SettingsRepository @Inject constructor(
     suspend fun setReduceMotion(enabled: Boolean) {
         dataStore.edit { it[REDUCE_MOTION_KEY] = enabled }
     }
+
+    suspend fun setTextScaleMultiplier(multiplier: Float) {
+        dataStore.edit { it[TEXT_SCALE_MULTIPLIER_KEY] = multiplier.coerceIn(1.0f, 2.0f) }
+    }
+
+    suspend fun setHapticIntensity(intensity: Float) {
+        dataStore.edit { it[HAPTIC_INTENSITY_KEY] = intensity.coerceIn(0.0f, 1.0f) }
+    }
+
+    suspend fun setAllowViolenceAndCrime(allowed: Boolean) {
+        dataStore.edit { it[CONTENT_ALLOW_VIOLENCE_CRIME_KEY] = allowed }
+    }
+
+    suspend fun setAllowMatureRomance(allowed: Boolean) {
+        dataStore.edit { it[CONTENT_ALLOW_MATURE_ROMANCE_KEY] = allowed }
+    }
+
+    suspend fun setAllowSubstanceUse(allowed: Boolean) {
+        dataStore.edit { it[CONTENT_ALLOW_SUBSTANCE_USE_KEY] = allowed }
+    }
+
+    suspend fun setAllowDeathAndSelfHarm(allowed: Boolean) {
+        dataStore.edit { it[CONTENT_ALLOW_DEATH_SELF_HARM_KEY] = allowed }
+    }
+
+    suspend fun getContentComfortSnapshot(): ContentComfortSettings =
+        contentComfort.first()
 
     suspend fun setAdFree(enabled: Boolean) {
         dataStore.edit { it[AD_FREE_KEY] = enabled }
@@ -277,6 +323,12 @@ class SettingsRepository @Inject constructor(
             prefs.remove(CLAIMED_CHALLENGES_KEY)
             prefs.remove(VISUAL_QUALITY_KEY)
             prefs.remove(REDUCE_MOTION_KEY)
+            prefs.remove(TEXT_SCALE_MULTIPLIER_KEY)
+            prefs.remove(HAPTIC_INTENSITY_KEY)
+            prefs.remove(CONTENT_ALLOW_VIOLENCE_CRIME_KEY)
+            prefs.remove(CONTENT_ALLOW_MATURE_ROMANCE_KEY)
+            prefs.remove(CONTENT_ALLOW_SUBSTANCE_USE_KEY)
+            prefs.remove(CONTENT_ALLOW_DEATH_SELF_HARM_KEY)
         }
         LocaleManager.applyLocale(LocaleManager.systemDefaultLanguage())
     }
@@ -299,5 +351,11 @@ class SettingsRepository @Inject constructor(
         private val CREATOR_PASS_KEY = booleanPreferencesKey("dynasty_creator_pass")
         private val VISUAL_QUALITY_KEY = stringPreferencesKey("visual_quality_mode")
         private val REDUCE_MOTION_KEY = booleanPreferencesKey("reduce_motion_enabled")
+        private val TEXT_SCALE_MULTIPLIER_KEY = floatPreferencesKey("text_scale_multiplier")
+        private val HAPTIC_INTENSITY_KEY = floatPreferencesKey("haptic_intensity")
+        private val CONTENT_ALLOW_VIOLENCE_CRIME_KEY = booleanPreferencesKey("content_allow_violence_crime")
+        private val CONTENT_ALLOW_MATURE_ROMANCE_KEY = booleanPreferencesKey("content_allow_mature_romance")
+        private val CONTENT_ALLOW_SUBSTANCE_USE_KEY = booleanPreferencesKey("content_allow_substance_use")
+        private val CONTENT_ALLOW_DEATH_SELF_HARM_KEY = booleanPreferencesKey("content_allow_death_self_harm")
     }
 }

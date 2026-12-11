@@ -587,6 +587,12 @@ fun MaishaNavHost(
                 onDataTransferStatusDismissed = viewModel::onDataTransferStatusDismissed,
                 onPerformanceTierSelected = viewModel::onPerformanceTierSettingSelected,
                 onReduceMotionChanged = viewModel::onReduceMotionChanged,
+                onTextScaleSelected = viewModel::onTextScaleSelected,
+                onHapticIntensityChanged = viewModel::onHapticIntensityChanged,
+                onAllowViolenceAndCrimeChanged = viewModel::onAllowViolenceAndCrimeChanged,
+                onAllowMatureRomanceChanged = viewModel::onAllowMatureRomanceChanged,
+                onAllowSubstanceUseChanged = viewModel::onAllowSubstanceUseChanged,
+                onAllowDeathAndSelfHarmChanged = viewModel::onAllowDeathAndSelfHarmChanged,
                 onReplayGuidedTour = viewModel::onReplayGuidedTour,
                 onOpenKitGallery = if (BuildConfig.DEBUG) {
                     { navController.navigate(Routes.KIT_GALLERY) }

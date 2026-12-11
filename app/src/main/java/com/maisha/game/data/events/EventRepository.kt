@@ -9,6 +9,8 @@ import com.maisha.game.data.model.LifeEvent
 import com.maisha.game.data.model.LifeEventList
 import com.maisha.game.data.model.RelationType
 import com.maisha.game.domain.CareerEngine
+import com.maisha.game.domain.ContentComfortSettings
+import com.maisha.game.domain.ContentSafetyCatalog
 import com.maisha.game.domain.CrimeEngine
 import com.maisha.game.domain.EducationEngine
 import com.maisha.game.domain.FinanceEngine
@@ -129,13 +131,15 @@ class EventRepository private constructor(
     fun getEligibleEvents(
         age: Int,
         usedIds: Set<String>,
-        character: Character? = null
+        character: Character? = null,
+        contentComfort: ContentComfortSettings = ContentComfortSettings()
     ): List<LifeEvent> {
         val ageCandidates = eventsByAge.getOrElse(age) {
             allEvents.filter { age in it.minAge..it.maxAge }
         }
         return ageCandidates.filter { event ->
             (ONE_TIME_TAG !in event.tags || event.id !in usedIds) &&
+                ContentSafetyCatalog.isEventAllowed(event, contentComfort) &&
                 passesPrerequisiteEventGate(event, usedIds, character) &&
                 EducationEngine.EXAM_SYSTEM_TAG !in event.tags &&
                 CareerEngine.CAREER_SYSTEM_TAG !in event.tags &&

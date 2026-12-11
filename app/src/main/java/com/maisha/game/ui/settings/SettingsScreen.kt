@@ -38,6 +38,8 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
@@ -54,10 +56,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -85,8 +90,11 @@ import com.maisha.game.ui.theme.icons.filled.Flag
 import com.maisha.game.ui.theme.icons.filled.MusicNote
 import com.maisha.game.ui.theme.icons.filled.Upload
 import com.maisha.game.ui.theme.icons.filled.Vibration
+import com.maisha.game.ui.theme.icons.rounded.WarningAmber
 import com.maisha.game.util.LocaleManager
 import com.maisha.game.util.formatMoney
+import kotlin.math.abs
+import kotlin.math.roundToInt
 
 /**
  * Organised Settings screen using Warm Sunrise kit tokens across six clear sections:
@@ -116,6 +124,12 @@ fun SettingsScreen(
     onDataTransferStatusDismissed: () -> Unit = {},
     onPerformanceTierSelected: (PerformanceTierSetting) -> Unit = {},
     onReduceMotionChanged: (Boolean) -> Unit = {},
+    onTextScaleSelected: (Float) -> Unit = {},
+    onHapticIntensityChanged: (Float) -> Unit = {},
+    onAllowViolenceAndCrimeChanged: (Boolean) -> Unit = {},
+    onAllowMatureRomanceChanged: (Boolean) -> Unit = {},
+    onAllowSubstanceUseChanged: (Boolean) -> Unit = {},
+    onAllowDeathAndSelfHarmChanged: (Boolean) -> Unit = {},
     onReplayGuidedTour: () -> Unit = {},
     onOpenKitGallery: (() -> Unit)? = null,
     modifier: Modifier = Modifier
@@ -235,6 +249,55 @@ fun SettingsScreen(
                     onCheckedChange = onHapticsChanged,
                     thumbIcon = Icons.Filled.Vibration
                 )
+                HorizontalDivider(color = tokens.hairline)
+                val intensityPct = (uiState.hapticIntensity.coerceIn(0f, 1f) * 100f).roundToInt()
+                val sliderCd = stringResource(R.string.settings_haptic_intensity_cd, intensityPct)
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = stringResource(R.string.settings_haptic_intensity_title),
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.SemiBold,
+                            color = tokens.inkPrimary,
+                            modifier = Modifier.weight(1f)
+                        )
+                        StatusPill(
+                            label = stringResource(R.string.settings_haptic_intensity_value, intensityPct),
+                            tone = if (uiState.hapticsEnabled) Tone.WARM else Tone.MUTED
+                        )
+                    }
+                    Text(
+                        text = stringResource(
+                            if (uiState.hapticsEnabled) R.string.settings_haptic_intensity_desc
+                            else R.string.settings_haptic_intensity_disabled
+                        ),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = tokens.inkSecondary
+                    )
+                    Slider(
+                        value = uiState.hapticIntensity.coerceIn(0f, 1f),
+                        onValueChange = onHapticIntensityChanged,
+                        valueRange = 0f..1f,
+                        steps = 9,
+                        enabled = uiState.hapticsEnabled,
+                        colors = SliderDefaults.colors(
+                            thumbColor = tokens.brand.accent,
+                            activeTrackColor = tokens.brand.accent,
+                            inactiveTrackColor = tokens.surfaceSunken
+                        ),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .heightIn(min = 48.dp)
+                            .semantics {
+                                contentDescription = sliderCd
+                                stateDescription = "$intensityPct%"
+                            }
+                    )
+                }
             }
 
             // 2. Appearance
@@ -307,6 +370,51 @@ fun SettingsScreen(
                 HorizontalDivider(color = tokens.hairline, modifier = Modifier.padding(vertical = 4.dp))
 
                 Text(
+                    text = stringResource(R.string.settings_text_size_title),
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.SemiBold,
+                    color = tokens.inkPrimary
+                )
+                Text(
+                    text = stringResource(R.string.settings_text_size_desc),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = tokens.inkSecondary
+                )
+                val textScaleOptions = listOf(
+                    1.0f to R.string.settings_text_size_default,
+                    1.25f to R.string.settings_text_size_large,
+                    1.5f to R.string.settings_text_size_xl,
+                    2.0f to R.string.settings_text_size_huge
+                )
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    textScaleOptions.forEach { (scale, labelRes) ->
+                        val selected = abs(uiState.textScaleMultiplier - scale) < 0.05f
+                        FilterChip(
+                            selected = selected,
+                            onClick = { onTextScaleSelected(scale) },
+                            modifier = Modifier.heightIn(min = 48.dp),
+                            label = {
+                                Text(
+                                    text = stringResource(labelRes),
+                                    maxLines = 2,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                            }
+                        )
+                    }
+                }
+                Text(
+                    text = stringResource(R.string.settings_text_size_preview),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = tokens.inkPrimary
+                )
+
+                HorizontalDivider(color = tokens.hairline, modifier = Modifier.padding(vertical = 4.dp))
+
+                Text(
                     text = stringResource(R.string.settings_language),
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.SemiBold,
@@ -341,14 +449,14 @@ fun SettingsScreen(
                     thumbIcon = Icons.Filled.Flag
                 )
 
-                Row(
+                FlowRow(
                     modifier = Modifier
                         .fillMaxWidth()
                         .heightIn(min = 48.dp),
                     horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
+                    verticalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
-                    Column(modifier = Modifier.weight(1f)) {
+                    Column(modifier = Modifier.fillMaxWidth()) {
                         Text(
                             text = stringResource(R.string.settings_regions_title),
                             style = MaterialTheme.typography.titleSmall,
@@ -426,6 +534,49 @@ fun SettingsScreen(
                     variant = LedgeButtonVariant.SECONDARY,
                     size = LedgeButtonSize.SMALL,
                     fillMaxWidth = true
+                )
+            }
+
+            // 3b. Content comfort
+            SettingsSectionCard(
+                title = stringResource(R.string.settings_section_content),
+                tone = Tone.WARM
+            ) {
+                Text(
+                    text = stringResource(R.string.settings_content_subtitle),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = tokens.inkSecondary
+                )
+                SettingsToggleRow(
+                    label = stringResource(R.string.settings_content_violence_title),
+                    description = stringResource(R.string.settings_content_violence_desc),
+                    checked = uiState.allowViolenceAndCrime,
+                    onCheckedChange = onAllowViolenceAndCrimeChanged,
+                    thumbIcon = AppIcons.CourtGavel
+                )
+                HorizontalDivider(color = tokens.hairline)
+                SettingsToggleRow(
+                    label = stringResource(R.string.settings_content_romance_title),
+                    description = stringResource(R.string.settings_content_romance_desc),
+                    checked = uiState.allowMatureRomance,
+                    onCheckedChange = onAllowMatureRomanceChanged,
+                    thumbIcon = AppIcons.Relationship
+                )
+                HorizontalDivider(color = tokens.hairline)
+                SettingsToggleRow(
+                    label = stringResource(R.string.settings_content_substance_title),
+                    description = stringResource(R.string.settings_content_substance_desc),
+                    checked = uiState.allowSubstanceUse,
+                    onCheckedChange = onAllowSubstanceUseChanged,
+                    thumbIcon = Icons.Rounded.WarningAmber
+                )
+                HorizontalDivider(color = tokens.hairline)
+                SettingsToggleRow(
+                    label = stringResource(R.string.settings_content_death_title),
+                    description = stringResource(R.string.settings_content_death_desc),
+                    checked = uiState.allowDeathAndSelfHarm,
+                    onCheckedChange = onAllowDeathAndSelfHarmChanged,
+                    thumbIcon = AppIcons.Tombstone
                 )
             }
 
@@ -697,14 +848,14 @@ private fun SettingsToggleRow(
                 style = MaterialTheme.typography.bodyLarge,
                 fontWeight = FontWeight.SemiBold,
                 color = tokens.inkPrimary,
-                maxLines = 2,
+                maxLines = 4,
                 overflow = TextOverflow.Ellipsis
             )
             Text(
                 text = description,
                 style = MaterialTheme.typography.bodySmall,
                 color = tokens.inkSecondary,
-                maxLines = 2,
+                maxLines = 5,
                 overflow = TextOverflow.Ellipsis
             )
         }

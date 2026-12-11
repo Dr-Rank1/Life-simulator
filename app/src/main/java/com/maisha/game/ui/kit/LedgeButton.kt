@@ -152,6 +152,7 @@ fun LedgeButton(
     val view = LocalView.current
 
     var pressed by remember { mutableStateOf(false) }
+    var isFocused by remember { mutableStateOf(false) }
     val canPress = enabled && !loading
     val hasLedge = variant != LedgeButtonVariant.GHOST
     val ledgeDp = if (hasLedge) 4.dp else 0.dp
@@ -204,6 +205,7 @@ fun LedgeButton(
     }
 
     val borderStroke = when {
+        isFocused && canPress -> BorderStroke(2.5.dp, tokens.inkPrimary)
         variant == LedgeButtonVariant.GHOST -> null
         !canPress -> BorderStroke(1.dp, tokens.hairline)
         variant == LedgeButtonVariant.SECONDARY -> BorderStroke(1.25.dp, toneColors.border)
@@ -247,6 +249,11 @@ fun LedgeButton(
                     stateDescription = loadingStateLabel
                 }
             }
+            .kitSwitchFocusTarget(
+                enabled = canPress,
+                onFocusedChanged = { isFocused = it },
+                onActivate = onClick
+            )
             .pointerInput(canPress, onClick, hapticType) {
                 if (!canPress) return@pointerInput
                 awaitEachGesture {

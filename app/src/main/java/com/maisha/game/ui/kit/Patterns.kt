@@ -236,7 +236,7 @@ fun ListRow(
                         text = subtitle,
                         style = MaterialTheme.typography.bodySmall,
                         color = if (enabled) tokens.inkSecondary else tokens.inkTertiary,
-                        maxLines = 2,
+                        maxLines = 3,
                         overflow = TextOverflow.Ellipsis
                     )
                 }
@@ -333,7 +333,8 @@ fun EmptyState(
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
                 color = tokens.inkPrimary,
-                textAlign = TextAlign.Center
+                textAlign = TextAlign.Center,
+                modifier = Modifier.semantics { heading() }
             )
             Text(
                 text = body,

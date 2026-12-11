@@ -143,6 +143,8 @@ Tags are evaluated by `EventRepository` against the active `Character` state:
 | `study_effort` | Choice labels parse for study intensity (slacker, normal, grind). |
 | `work_effort` | Choice labels parse for career effort (coast, normal, grind). |
 | `exam_system` / `career_system` / `relocation_system` / `politics_system` | Excluded from the random narrative pool (emitted directly by domain engines). |
+| `content_violence_crime` / `content_mature_romance` / `content_substance_use` / `content_death_self_harm` | Opt-out filters controlled via **Settings -> Content comfort** (`ContentComfortSettings` in `ContentSafetyCatalog`). Required on matching sensitive events (`ContentSafetyAuditTest`). |
+| `content_self_harm_support` | Displays the accessible **Need support?** global helpline link (`https://findahelpline.com`) in `StoryScene` without describing actionable methods. |
 
 ---
 
@@ -194,7 +196,7 @@ Authors should avoid hardcoding nation-specific terms in universal events. Inste
 4. **Appropriate Gating:** Add tags like `education` or `requires_job` to prevent nonsensical contexts (e.g. an unemployed infant getting a workplace event).
 5. **Universal Placeholders:** Use `{transportMode}`, `{secondaryExam}`, `{moneyApp}`, `{primaryExam}`, `{greeting}`, `{holidayName}`, `{holidayDescription}` instead of hardcoded terms.
 6. **Valid JSON Syntax:** No trailing commas or malformed quotes (Kotlinx Serialization requires strict JSON).
-7. **Verification Test:** Run `./gradlew :app:testDebugUnitTest --tests "com.maisha.game.data.GlobalContentCoverageTest"` to verify that all 19 event packs parse cleanly and resolve placeholders for all 15 countries.
+7. **Verification Test:** Run `./gradlew :app:testDebugUnitTest --tests "com.maisha.game.data.GlobalContentCoverageTest" --tests "com.maisha.game.domain.ContentSafetyAuditTest"` to verify all 19 event packs parse cleanly, resolve placeholders for all 15 countries, carry required `content_*` comfort tags, and contain zero unsafe self-harm descriptions (see [`CONTENT_SAFETY.md`](CONTENT_SAFETY.md)).
 
 ---
 

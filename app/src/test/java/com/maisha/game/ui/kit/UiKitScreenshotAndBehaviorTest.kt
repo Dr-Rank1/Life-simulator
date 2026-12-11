@@ -310,14 +310,26 @@ class UiKitScreenshotAndBehaviorTest {
         composeRule.onNodeWithText("Submit Pitch").performClick()
         assertEquals(3, actionTapped)
 
-        // Verify stat value rolling and delta semantics
+        // Verify stat value rolling, qualitative condition label, and delta semantics
         composeRule.onNodeWithContentDescription(
-            context.getString(R.string.kit_stat_orb_delta_cd_fmt, "Health", 65, "+5")
+            context.getString(
+                R.string.kit_stat_orb_delta_cd_v2_fmt,
+                "Health",
+                65,
+                context.getString(R.string.kit_stat_condition_fair),
+                "+5"
+            )
         ).assertIsDisplayed()
         statVal = 82
         composeRule.waitForIdle()
         composeRule.onNodeWithContentDescription(
-            context.getString(R.string.kit_stat_orb_delta_cd_fmt, "Health", 82, "+5")
+            context.getString(
+                R.string.kit_stat_orb_delta_cd_v2_fmt,
+                "Health",
+                82,
+                context.getString(R.string.kit_stat_condition_good),
+                "+5"
+            )
         ).assertIsDisplayed()
     }
 

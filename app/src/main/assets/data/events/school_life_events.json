@@ -154,7 +154,8 @@
       "weight": 5,
       "tags": [
         "education",
-        "negative"
+        "negative",
+        "content_violence_crime"
       ],
       "choices": [
         {

@@ -184,7 +184,7 @@ private fun OnboardingTopBar(
         verticalAlignment = Alignment.CenterVertically
     ) {
         Box(
-            modifier = Modifier.weight(1f),
+            modifier = Modifier.weight(1.35f),
             contentAlignment = Alignment.CenterStart
         ) {
             if (currentStep > 0) {
@@ -210,19 +210,19 @@ private fun OnboardingTopBar(
             } else {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                    modifier = Modifier.padding(start = 4.dp)
+                    horizontalArrangement = Arrangement.spacedBy(5.dp),
+                    modifier = Modifier.padding(start = 2.dp)
                 ) {
                     MaishaSunriseMark(
                         progressProvider = { 1f },
-                        modifier = Modifier.size(28.dp)
+                        modifier = Modifier.size(26.dp)
                     )
                     Text(
                         text = stringResource(R.string.label_game_brand_title).uppercase(),
                         style = MaterialTheme.typography.titleSmall,
                         fontFamily = MaishaFontFamily,
                         fontWeight = FontWeight.Black,
-                        letterSpacing = 1.2.sp,
+                        letterSpacing = 0.2.sp,
                         color = tokens.brand.accent,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
@@ -237,7 +237,7 @@ private fun OnboardingTopBar(
         )
 
         Box(
-            modifier = Modifier.weight(1f),
+            modifier = Modifier.weight(0.85f),
             contentAlignment = Alignment.CenterEnd
         ) {
             TextButton(

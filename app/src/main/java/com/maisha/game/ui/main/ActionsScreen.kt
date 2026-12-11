@@ -11,6 +11,8 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -43,9 +45,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.isTraversalGroup
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.traversalIndex
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -395,6 +401,7 @@ fun ActionsScreen(
         modifier = modifier
             .fillMaxSize()
             .background(tokens.canvas)
+            .semantics { isTraversalGroup = true }
     ) {
         if (!hasAnyContent) {
             val isToddler = character.age <= 4
@@ -514,9 +521,10 @@ fun ActionsScreen(
                             contentPadding = PaddingValues(horizontal = 2.dp)
                         ) {
                             items(suggestions, key = { it.key }) { item ->
+                                val cardWidth = if (LocalDensity.current.fontScale >= 1.45f) 320.dp else 284.dp
                                 SuggestedActionCard(
                                     item = item,
-                                    modifier = Modifier.width(268.dp)
+                                    modifier = Modifier.width(cardWidth)
                                 )
                             }
                         }
@@ -1074,6 +1082,7 @@ fun ActionsScreen(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun SuggestedActionCard(
     item: SuggestedActionItem,
@@ -1091,12 +1100,13 @@ private fun SuggestedActionCard(
         onClick = item.onClick
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp)
             ) {
                 Box(
                     modifier = Modifier
+                        .align(Alignment.CenterVertically)
                         .size(36.dp)
                         .clip(RoundedCornerShape(10.dp))
                         .background(toneColors.container)
@@ -1112,7 +1122,8 @@ private fun SuggestedActionCard(
                 }
                 TagChip(
                     label = item.reasonTag,
-                    tone = item.tone
+                    tone = item.tone,
+                    modifier = Modifier.align(Alignment.CenterVertically)
                 )
             }
 
@@ -1122,14 +1133,14 @@ private fun SuggestedActionCard(
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.Bold,
                     color = tokens.inkPrimary,
-                    maxLines = 1,
+                    maxLines = 2,
                     overflow = TextOverflow.Ellipsis
                 )
                 Text(
                     text = item.promise,
                     style = MaterialTheme.typography.bodySmall,
                     color = tokens.inkSecondary,
-                    maxLines = 1,
+                    maxLines = 2,
                     overflow = TextOverflow.Ellipsis
                 )
             }
