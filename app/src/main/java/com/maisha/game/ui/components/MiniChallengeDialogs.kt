@@ -21,10 +21,10 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.automirrored.rounded.DirectionsRun
+import com.maisha.game.ui.theme.icons.automirrored.rounded.DirectionsRun
 import androidx.compose.material.icons.automirrored.rounded.ExitToApp
-import androidx.compose.material.icons.rounded.Block
-import androidx.compose.material.icons.rounded.Shield
+import com.maisha.game.ui.theme.icons.rounded.Block
+import com.maisha.game.ui.theme.icons.rounded.Shield
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card

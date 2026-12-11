@@ -23,16 +23,16 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.EmojiEvents
-import androidx.compose.material.icons.rounded.Flight
-import androidx.compose.material.icons.rounded.Gavel
+import com.maisha.game.ui.theme.icons.rounded.EmojiEvents
+import com.maisha.game.ui.theme.icons.rounded.Flight
+import com.maisha.game.ui.theme.icons.rounded.Gavel
 import androidx.compose.material.icons.rounded.Lock
-import androidx.compose.material.icons.rounded.MedicalServices
-import androidx.compose.material.icons.rounded.Pets
-import androidx.compose.material.icons.rounded.School
-import androidx.compose.material.icons.rounded.Spa
-import androidx.compose.material.icons.rounded.Stroller
-import androidx.compose.material.icons.rounded.Work
+import com.maisha.game.ui.theme.icons.rounded.MedicalServices
+import com.maisha.game.ui.theme.icons.rounded.Pets
+import com.maisha.game.ui.theme.icons.rounded.School
+import com.maisha.game.ui.theme.icons.rounded.Spa
+import com.maisha.game.ui.theme.icons.rounded.Stroller
+import com.maisha.game.ui.theme.icons.rounded.Work
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -415,17 +415,17 @@ fun ActionsScreen(
             ) {
                 if (showPrisonActions || incarcerated) {
                     if (crimeStatus.kind != CrimeStatusKind.CLEAR) {
-                        item(span = { GridItemSpan(maxLineSpan) }) {
+                        item(key = "prison_crime_status", span = { GridItemSpan(maxLineSpan) }) {
                             CrimeStatusCard(
                                 statusKind = crimeStatus.kind,
                                 yearsRemaining = crimeStatus.yearsRemaining
                             )
                         }
                     }
-                    item(span = { GridItemSpan(maxLineSpan) }) {
+                    item(key = "prison_header", span = { GridItemSpan(maxLineSpan) }) {
                         SectionHeaderTitle(title = stringResource(R.string.act_cat_prison_title))
                     }
-                    item {
+                    item(key = "prison_card") {
                         ActivityGridCard(
                             title = stringResource(R.string.act_cat_prison_title),
                             subtitle = stringResource(R.string.act_cat_prison_desc),
@@ -439,10 +439,10 @@ fun ActionsScreen(
                     }
                 } else {
                     if (character.age < 16) {
-                        item(span = { GridItemSpan(maxLineSpan) }) {
+                        item(key = "childhood_header", span = { GridItemSpan(maxLineSpan) }) {
                             SectionHeaderTitle(title = stringResource(R.string.act_cat_childhood_title))
                         }
-                        item {
+                        item(key = "childhood_card") {
                             val childhoodSubtitle = if (character.age <= 2) {
                                 "Infancy: Early development & bonding"
                             } else {
@@ -461,10 +461,10 @@ fun ActionsScreen(
                         }
                     }
 
-                    item(span = { GridItemSpan(maxLineSpan) }) {
+                    item(key = "mind_body_header", span = { GridItemSpan(maxLineSpan) }) {
                         SectionHeaderTitle(title = stringResource(R.string.act_cat_mind_body_title))
                     }
-                    item {
+                    item(key = "mind_body_card") {
                         ActivityGridCard(
                             title = stringResource(R.string.act_cat_mind_body_title),
                             subtitle = stringResource(R.string.act_cat_mind_body_desc),
@@ -475,7 +475,7 @@ fun ActionsScreen(
                             onClick = { activeActionSheet = ActionSheet.MIND_BODY }
                         )
                     }
-                    item {
+                    item(key = "doctor_health_card") {
                         ActivityGridCard(
                             title = stringResource(R.string.act_cat_doctor_health_title),
                             subtitle = if (untreated.isNotEmpty()) {
@@ -494,11 +494,11 @@ fun ActionsScreen(
 
                     val hasHustles = showSkillActions || showJobsAndHustles || showSocialMediaActions || (character.alive && character.age >= CareerEngine.MIN_TALENT_TRAINING_AGE)
                     if (hasHustles) {
-                        item(span = { GridItemSpan(maxLineSpan) }) {
+                        item(key = "hustles_header", span = { GridItemSpan(maxLineSpan) }) {
                             SectionHeaderTitle(title = stringResource(R.string.act_cat_side_hustles_title))
                         }
                         if (showJobsAndHustles || showSocialMediaActions || (character.alive && character.age >= CareerEngine.MIN_TALENT_TRAINING_AGE)) {
-                            item {
+                            item(key = "side_hustles_card") {
                                 ActivityGridCard(
                                     title = stringResource(R.string.section_jobs_side_hustles),
                                     subtitle = if (character.socialMedia.hasAccount) "${character.socialMedia.followers} Followers" else "Gigs & part-time jobs",
@@ -511,7 +511,7 @@ fun ActionsScreen(
                             }
                         }
                         if (showSkillActions) {
-                            item {
+                            item(key = "skills_mastery_card") {
                                 ActivityGridCard(
                                     title = stringResource(R.string.act_cat_side_hustles_title),
                                     subtitle = "Practice & masterclasses",
@@ -527,11 +527,11 @@ fun ActionsScreen(
 
                     val hasLifestyle = showAdoptPetActions || showAdoptChild || showDrivingTest || showImmigrationOffice || showPhilanthropy || showBucketList
                     if (hasLifestyle) {
-                        item(span = { GridItemSpan(maxLineSpan) }) {
+                        item(key = "lifestyle_header", span = { GridItemSpan(maxLineSpan) }) {
                             SectionHeaderTitle(title = stringResource(R.string.act_cat_lifestyle_title))
                         }
                         if (showAdoptPetActions || showAdoptChild) {
-                            item {
+                            item(key = "adoption_card") {
                                 ActivityGridCard(
                                     title = stringResource(R.string.act_cat_adoption_title),
                                     subtitle = stringResource(R.string.act_cat_adoption_desc),
@@ -544,7 +544,7 @@ fun ActionsScreen(
                             }
                         }
                         if (showDrivingTest || showImmigrationOffice) {
-                            item {
+                            item(key = "relocate_card") {
                                 ActivityGridCard(
                                     title = stringResource(R.string.act_cat_relocate_title),
                                     subtitle = stringResource(R.string.act_cat_relocate_desc),
@@ -557,7 +557,7 @@ fun ActionsScreen(
                             }
                         }
                         if (showPhilanthropy || showBucketList) {
-                            item {
+                            item(key = "philanthropy_card") {
                                 ActivityGridCard(
                                     title = stringResource(R.string.act_cat_philanthropy_title),
                                     subtitle = stringResource(R.string.act_cat_philanthropy_desc),
@@ -570,7 +570,7 @@ fun ActionsScreen(
                             }
                         }
                         if (character.age >= 14 && character.alive && !incarcerated && !awaitingTrial) {
-                            item {
+                            item(key = "commute_transit_card") {
                                 ActivityGridCard(
                                     title = stringResource(R.string.routine_category_commute),
                                     subtitle = stringResource(R.string.btn_transit_commute_desc),
@@ -585,11 +585,11 @@ fun ActionsScreen(
                     }
 
                     if (showCrimeActions || showExpungement || showDoubleLife) {
-                        item(span = { GridItemSpan(maxLineSpan) }) {
+                        item(key = "crime_header", span = { GridItemSpan(maxLineSpan) }) {
                             SectionHeaderTitle(title = stringResource(R.string.act_cat_crime_title))
                         }
                         if (showCrimeActions || showExpungement) {
-                            item {
+                            item(key = "crime_card") {
                                 ActivityGridCard(
                                     title = stringResource(R.string.act_cat_crime_title),
                                     subtitle = if (character.criminalRecord.hasRecord) "Heat: ${character.criminalRecord.heatLevel}%" else stringResource(R.string.act_cat_crime_desc),
@@ -603,7 +603,7 @@ fun ActionsScreen(
                             }
                         }
                         if (showDoubleLife) {
-                            item {
+                            item(key = "double_life_card") {
                                 val activeSecret = character.doubleLife.activeSecret
                                 val doubleLifeSubtitle = if (activeSecret != null) {
                                     "${activeSecret.codename} (${activeSecret.exposureRisk}% Risk)"

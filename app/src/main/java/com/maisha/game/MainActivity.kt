@@ -14,15 +14,17 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.core.view.WindowCompat
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.navigation.compose.rememberNavController
 import androidx.tracing.Trace
 import com.maisha.game.ads.AdManager
-import com.maisha.game.data.events.EventRepository
 import com.maisha.game.data.local.CharacterRepository
 import com.maisha.game.data.local.SettingsRepository
 import com.maisha.game.data.local.SlotAutosaveCoordinator
 import com.maisha.game.feedback.FeedbackManager
+import com.maisha.game.performance.ColdStartTracker
+import com.maisha.game.performance.PerformanceTierMonitor
 import com.maisha.game.ui.feedback.LocalFeedbackManager
 import com.maisha.game.ui.navigation.MaishaNavHost
 import com.maisha.game.ui.navigation.Routes
@@ -33,8 +35,6 @@ import dagger.hilt.android.AndroidEntryPoint
 import java.util.concurrent.atomic.AtomicBoolean
 import javax.inject.Inject
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.async
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -52,7 +52,7 @@ class MainActivity : ComponentActivity() {
     lateinit var feedbackManager: FeedbackManager
 
     @Inject
-    lateinit var eventRepository: EventRepository
+    lateinit var performanceTierMonitor: PerformanceTierMonitor
 
     @Inject
     lateinit var characterRepository: CharacterRepository
@@ -66,6 +66,7 @@ class MainActivity : ComponentActivity() {
     private var deepLinkSlotId by mutableIntStateOf(-1)
     private val keepSplashOnScreen = AtomicBoolean(true)
     private val coldStartTraceActive = AtomicBoolean(true)
+    private var frameMetricsHandle: PerformanceTierMonitor.FrameMetricsHandle? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         Trace.beginSection(COLD_START_TRACE)
@@ -80,23 +81,22 @@ class MainActivity : ComponentActivity() {
         var startDestination by mutableStateOf(Routes.SLOT_PICKER)
 
         lifecycleScope.launch {
-            withContext(Dispatchers.IO) {
-                LocaleManager.applyLocale(settingsRepository.getLanguageSnapshot())
+            val savedLang = withContext(Dispatchers.IO) {
+                settingsRepository.getLanguageSnapshot()
             }
+            LocaleManager.applyLocale(savedLang)
 
-            val eventsLoad = async(Dispatchers.IO) { eventRepository.ensureLoaded() }
             val onboardingComplete = withContext(Dispatchers.IO) {
                 settingsRepository.hasCompletedOnboardingSnapshot()
             }
 
-            // Hold splash until the 3 save slots are readable (avoids empty Slot Picker flash).
+            // Hold splash only until the 3 save slots are readable (no event JSON parse or ad SDK wait).
             if (onboardingComplete) {
                 withContext(Dispatchers.IO) {
                     characterRepository.getAllSlots().first()
                 }
             }
 
-            eventsLoad.await()
             startDestination = if (onboardingComplete) {
                 Routes.SLOT_PICKER
             } else {
@@ -106,17 +106,10 @@ class MainActivity : ComponentActivity() {
             appReady = true
         }
 
-        // Unity Ads SDK init + preloads deferred past the first frame.
-        lifecycleScope.launch {
-            delay(1_500)
-            adManager.initialize()
-            adManager.preloadInterstitial()
-            adManager.preloadRewarded()
-        }
-
         setContent {
             if (!appReady) return@setContent
-            MaishaTheme {
+            val performanceTier by performanceTierMonitor.resolvedTier.collectAsStateWithLifecycle()
+            MaishaTheme(performanceTier = performanceTier) {
                 CompositionLocalProvider(LocalFeedbackManager provides feedbackManager) {
                     MaishaApp(
                         adManager = adManager,
@@ -126,6 +119,8 @@ class MainActivity : ComponentActivity() {
                     SideEffect {
                         if (coldStartTraceActive.compareAndSet(true, false)) {
                             Trace.endSection()
+                            ColdStartTracker.markFirstInteractiveFrame()
+                            (application as? MaishaApplication)?.scheduleDeferredStartupWarmup()
                         }
                     }
                 }
@@ -139,7 +134,16 @@ class MainActivity : ComponentActivity() {
         deepLinkSlotId = intent.getIntExtra(EXTRA_DEEP_LINK_SLOT_ID, -1)
     }
 
+    override fun onStart() {
+        super.onStart()
+        if (frameMetricsHandle == null) {
+            frameMetricsHandle = performanceTierMonitor.attachFrameMetrics(window)
+        }
+    }
+
     override fun onStop() {
+        frameMetricsHandle?.detach()
+        frameMetricsHandle = null
         slotAutosaveCoordinator.flushAllPendingBlocking()
         super.onStop()
     }

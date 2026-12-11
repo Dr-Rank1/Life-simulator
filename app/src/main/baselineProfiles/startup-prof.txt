@@ -1,0 +1,19 @@
+# Startup Profile for Maisha: Life Simulator
+# Guides R8 DEX layout optimization (exact class & entry descriptors, no wildcards).
+
+Lcom/maisha/game/MaishaApplication;
+HSPLcom/maisha/game/MaishaApplication;->onCreate()V
+Lcom/maisha/game/MainActivity;
+HSPLcom/maisha/game/MainActivity;->onCreate(Landroid/os/Bundle;)V
+Lcom/maisha/game/ui/splash/MaishaSplash;
+HSPLcom/maisha/game/ui/splash/MaishaSplash;->install(Landroid/app/Activity;Ljava/util/concurrent/atomic/AtomicBoolean;)Landroidx/core/splashscreen/SplashScreen;
+Lcom/maisha/game/util/LocaleManager;
+Lcom/maisha/game/ui/theme/ThemeKt;
+Lcom/maisha/game/ui/navigation/MaishaNavHostKt;
+Lcom/maisha/game/ui/slots/SlotPickerScreenKt;
+Lcom/maisha/game/ui/slots/SlotPickerViewModel;
+Lcom/maisha/game/ui/slots/SlotPickerUiState;
+Lcom/maisha/game/data/local/SettingsRepository;
+Lcom/maisha/game/data/local/CharacterRepository;
+Lcom/maisha/game/data/local/MaishaDatabase;
+Lcom/maisha/game/data/local/SlotSummary;

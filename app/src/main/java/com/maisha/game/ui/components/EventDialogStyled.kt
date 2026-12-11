@@ -86,10 +86,12 @@ import com.maisha.game.data.model.RelationType
 import com.maisha.game.data.model.Stats
 import com.maisha.game.feedback.HapticType
 import com.maisha.game.feedback.SoundEffect
+import com.maisha.game.performance.PerformanceTier
 import com.maisha.game.ui.avatar.AvatarImage
 import com.maisha.game.ui.avatar.EventNpcResolver
 import com.maisha.game.ui.avatar.ExpressionResolver
 import com.maisha.game.ui.feedback.LocalFeedbackManager
+import com.maisha.game.ui.theme.LocalPerformanceTier
 import com.maisha.game.ui.theme.AccentPink
 import com.maisha.game.ui.theme.AppIcons
 import com.maisha.game.ui.theme.CoralNegative
@@ -168,6 +170,7 @@ fun EventDialogStyled(
     val category = remember(event.tags) { categoryVisualFor(event) }
     val tone = remember(event.tags) { toneFor(event) }
     val accentBarColor = remember(tone, category) { accentColorFor(tone, category) }
+    val useLightweightScrim = LocalPerformanceTier.current == PerformanceTier.LOW
 
     Dialog(
         onDismissRequest = {},
@@ -180,19 +183,25 @@ fun EventDialogStyled(
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .background(Color(0xFF0F172A).copy(alpha = 0.48f))
+                .background(
+                    Color(0xFF0F172A).copy(alpha = if (useLightweightScrim) 0.72f else 0.48f)
+                )
                 .padding(horizontal = 16.dp, vertical = 20.dp),
             contentAlignment = Alignment.Center
         ) {
             AnimatedVisibility(
                 visible = visible,
-                enter = scaleIn(
-                    initialScale = 0.88f,
-                    animationSpec = spring(
-                        dampingRatio = Spring.DampingRatioMediumBouncy,
-                        stiffness = Spring.StiffnessMediumLow
-                    )
-                ) + fadeIn(animationSpec = tween(240))
+                enter = if (useLightweightScrim) {
+                    fadeIn(animationSpec = tween(140))
+                } else {
+                    scaleIn(
+                        initialScale = 0.88f,
+                        animationSpec = spring(
+                            dampingRatio = Spring.DampingRatioMediumBouncy,
+                            stiffness = Spring.StiffnessMediumLow
+                        )
+                    ) + fadeIn(animationSpec = tween(240))
+                }
             ) {
                 Card(
                     modifier = Modifier

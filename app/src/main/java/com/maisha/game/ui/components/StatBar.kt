@@ -10,6 +10,8 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.unit.IntOffset
 import com.maisha.game.ui.theme.AmberWarning
+import kotlinx.collections.immutable.ImmutableList
+import kotlinx.collections.immutable.persistentListOf
 import com.maisha.game.ui.theme.CrimsonDanger
 import com.maisha.game.ui.theme.CrimsonDangerSoft
 import com.maisha.game.ui.theme.EmeraldCash
@@ -336,7 +338,7 @@ fun DockedStatStrip(
     looks: Int,
     energy: Int? = null,
     stress: Int? = null,
-    pendingDeltas: List<StatDeltaEvent> = emptyList(),
+    pendingDeltas: ImmutableList<StatDeltaEvent> = persistentListOf(),
     onDeltaFinished: (Long) -> Unit = {},
     showBorder: Boolean = true,
     containerColor: Color = SlateNavyCard,
@@ -354,6 +356,9 @@ fun DockedStatStrip(
                 pendingDeltas.find { it.type == StatType.MONEY || it.type == StatType.NET_WORTH }
             }
             if (cashDelta != null) {
+                val onCashDeltaFinished = remember(cashDelta.id, onDeltaFinished) {
+                    { onDeltaFinished(cashDelta.id) }
+                }
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -362,7 +367,7 @@ fun DockedStatStrip(
                 ) {
                     FloatingStatDeltaPill(
                         event = cashDelta,
-                        onFinished = { onDeltaFinished(cashDelta.id) }
+                        onFinished = onCashDeltaFinished
                     )
                 }
             }
@@ -370,8 +375,8 @@ fun DockedStatStrip(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 10.dp, vertical = 7.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    .padding(horizontal = 8.dp, vertical = 7.dp),
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 // 1. Happiness
@@ -506,14 +511,14 @@ private fun DockedStatBarItem(
             ) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(2.5.dp),
+                    horizontalArrangement = Arrangement.spacedBy(2.dp),
                     modifier = Modifier.weight(1f, fill = false)
                 ) {
                     Icon(
                         imageVector = icon,
                         contentDescription = null,
                         tint = barColor,
-                        modifier = Modifier.size(11.dp)
+                        modifier = Modifier.size(10.dp)
                     )
                     Text(
                         text = label,
@@ -522,7 +527,7 @@ private fun DockedStatBarItem(
                         fontWeight = FontWeight.Bold,
                         color = SteelSecondary,
                         maxLines = 1,
-                        letterSpacing = 0.3.sp
+                        letterSpacing = 0.1.sp
                     )
                 }
 

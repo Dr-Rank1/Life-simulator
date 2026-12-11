@@ -20,7 +20,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.ChevronRight
+import com.maisha.game.ui.theme.icons.rounded.ChevronRight
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.Card
@@ -228,7 +228,8 @@ fun PersonCard(
                     avatarConfig = person.avatarConfig,
                     size = 40,
                     age = person.age,
-                    seed = person.id
+                    seed = person.id,
+                    useCachedBitmap = true
                 )
             }
 
@@ -425,7 +426,8 @@ fun PersonAvatar(
     expression: Expression = Expression.NEUTRAL,
     forPlayerCharacter: Boolean = false,
     hideFromAccessibility: Boolean = false,
-    seed: String? = null
+    seed: String? = null,
+    useCachedBitmap: Boolean = false
 ) {
     AvatarImage(
         config = avatarConfig,
@@ -435,6 +437,7 @@ fun PersonAvatar(
         expression = expression,
         forPlayerCharacter = forPlayerCharacter,
         hideFromAccessibility = hideFromAccessibility,
-        seed = seed
+        seed = seed,
+        useCachedBitmap = useCachedBitmap
     )
 }

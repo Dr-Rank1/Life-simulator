@@ -33,6 +33,9 @@ object LocaleManager {
 
     fun applyLocale(languageCode: String) {
         val tag = if (languageCode in supportedCodes) languageCode else LANG_EN
+        val currentTags = AppCompatDelegate.getApplicationLocales().toLanguageTags()
+        if (currentTags == tag) return
+        if (currentTags.isEmpty() && java.util.Locale.getDefault().language == tag) return
         AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(tag))
     }
 

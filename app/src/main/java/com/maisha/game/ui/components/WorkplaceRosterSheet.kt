@@ -22,13 +22,13 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ChevronRight
+import com.maisha.game.ui.theme.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.Favorite
-import androidx.compose.material.icons.filled.MilitaryTech
+import com.maisha.game.ui.theme.icons.filled.MilitaryTech
 import androidx.compose.material.icons.filled.Person
-import androidx.compose.material.icons.filled.Report
+import com.maisha.game.ui.theme.icons.filled.Report
 import androidx.compose.material.icons.filled.ThumbUp
-import androidx.compose.material.icons.filled.Work
+import com.maisha.game.ui.theme.icons.filled.Work
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -88,7 +88,7 @@ fun WorkplaceRosterSheet(
             .padding(horizontal = 20.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
-        item {
+        item(key = "roster_header") {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -123,7 +123,7 @@ fun WorkplaceRosterSheet(
 
         // Supervisor Section
         if (supervisor != null) {
-            item {
+            item(key = "supervisor_card") {
                 Text(
                     text = stringResource(R.string.section_direct_manager),
                     style = MaterialTheme.typography.labelMedium,
@@ -141,7 +141,7 @@ fun WorkplaceRosterSheet(
 
         // Coworkers Section
         if (coworkers.isNotEmpty()) {
-            item {
+            item(key = "coworkers_header") {
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
                     text = stringResource(R.string.section_coworkers),
@@ -161,7 +161,7 @@ fun WorkplaceRosterSheet(
             }
         }
 
-        item {
+        item(key = "roster_bottom_spacer") {
             Spacer(modifier = Modifier.height(24.dp))
         }
     }

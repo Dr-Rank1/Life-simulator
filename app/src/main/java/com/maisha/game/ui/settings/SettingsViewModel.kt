@@ -3,6 +3,7 @@ package com.maisha.game.ui.settings
 
 import android.content.Context
 import android.net.Uri
+import androidx.compose.runtime.Immutable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.maisha.game.R
@@ -19,6 +20,9 @@ import com.maisha.game.data.local.SettingsRepository
 import com.maisha.game.data.local.SlotAutosaveCoordinator
 import com.maisha.game.data.local.SlotSummary
 import com.maisha.game.notifications.NotificationScheduler
+import com.maisha.game.performance.PerformanceTier
+import com.maisha.game.performance.PerformanceTierMonitor
+import com.maisha.game.performance.PerformanceTierSetting
 import com.maisha.game.util.LocaleManager
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -34,12 +38,14 @@ import kotlinx.coroutines.withContext
 import java.io.ByteArrayOutputStream
 import javax.inject.Inject
 
+@Immutable
 data class PendingImportPreview(
     val targetSlotId: Int,
     val document: MaishaSaveDocument,
     val metadata: SaveSlotMetadata
 )
 
+@Immutable
 data class SettingsUiState(
     val soundEnabled: Boolean = true,
     val hapticsEnabled: Boolean = true,
@@ -52,7 +58,9 @@ data class SettingsUiState(
     val slots: List<SlotSummary> = emptyList(),
     val selectedDataSlotId: Int = 0,
     val dataTransferStatus: String? = null,
-    val pendingImportPreview: PendingImportPreview? = null
+    val pendingImportPreview: PendingImportPreview? = null,
+    val performanceTierSetting: PerformanceTierSetting = PerformanceTierSetting.AUTO,
+    val resolvedPerformanceTier: PerformanceTier = PerformanceTier.HIGH
 )
 
 @HiltViewModel
@@ -62,7 +70,8 @@ class SettingsViewModel @Inject constructor(
     private val characterRepository: CharacterRepository,
     private val autosaveCoordinator: SlotAutosaveCoordinator,
     private val achievementRepository: AchievementRepository,
-    private val notificationScheduler: NotificationScheduler
+    private val notificationScheduler: NotificationScheduler,
+    private val performanceTierMonitor: PerformanceTierMonitor
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(SettingsUiState())
@@ -107,6 +116,16 @@ class SettingsViewModel @Inject constructor(
         )
     }.combine(characterRepository.getAllSlots()) { state, slots ->
         state.copy(slots = slots)
+    }.combine(
+        combine(
+            performanceTierMonitor.selectedSetting,
+            performanceTierMonitor.resolvedTier
+        ) { setting, resolved -> setting to resolved }
+    ) { state, (setting, resolved) ->
+        state.copy(
+            performanceTierSetting = setting,
+            resolvedPerformanceTier = resolved
+        )
     }.stateIn(
         viewModelScope,
         SharingStarted.WhileSubscribed(5_000),
@@ -161,6 +180,10 @@ class SettingsViewModel @Inject constructor(
 
     fun onFlagFallbackChanged(preferred: Boolean) {
         viewModelScope.launch { settingsRepository.setFlagEmojiFallbackPreferred(preferred) }
+    }
+
+    fun onPerformanceTierSettingSelected(setting: PerformanceTierSetting) {
+        viewModelScope.launch { settingsRepository.setPerformanceTierSetting(setting) }
     }
 
     fun onSelectDataSlot(slotId: Int) {

@@ -1,5 +1,6 @@
 package com.maisha.game.data.model
 
+import androidx.compose.runtime.Immutable
 import kotlinx.serialization.Serializable
 
 /**
@@ -107,6 +108,7 @@ data class FamilyAlliance(
  *
  * Persisted in Character saves. Defaults ensure backward compatibility with older saves.
  */
+@Immutable
 @Serializable
 data class SocialEcosystemState(
     val communityStandingScore: Int = 50,

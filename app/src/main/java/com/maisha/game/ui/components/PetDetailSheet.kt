@@ -21,10 +21,10 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Fastfood
-import androidx.compose.material.icons.rounded.Healing
-import androidx.compose.material.icons.rounded.Pets
-import androidx.compose.material.icons.rounded.SportsEsports
+import com.maisha.game.ui.theme.icons.rounded.Fastfood
+import com.maisha.game.ui.theme.icons.rounded.Healing
+import com.maisha.game.ui.theme.icons.rounded.Pets
+import com.maisha.game.ui.theme.icons.rounded.SportsEsports
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon

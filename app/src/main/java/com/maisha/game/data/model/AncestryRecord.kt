@@ -1,6 +1,7 @@
 // app/src/main/java/com/maisha/game/data/model/AncestryRecord.kt (new)
 package com.maisha.game.data.model
 
+import androidx.compose.runtime.Immutable
 import kotlinx.serialization.Serializable
 
 /**
@@ -9,6 +10,7 @@ import kotlinx.serialization.Serializable
  * @property ageAtDeath Always set when built by [com.maisha.game.domain.LegacyEngine.buildAncestryEntry].
  * @property cause Human-readable death summary; nullable for forward-compatible records.
  */
+@Immutable
 @Serializable
 data class AncestryEntry(
     val generationNumber: Int,

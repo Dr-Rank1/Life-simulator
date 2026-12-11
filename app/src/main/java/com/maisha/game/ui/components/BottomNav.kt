@@ -27,10 +27,10 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.AccountBalanceWallet
-import androidx.compose.material.icons.rounded.Explore
-import androidx.compose.material.icons.rounded.Groups
-import androidx.compose.material.icons.rounded.Work
+import com.maisha.game.ui.theme.icons.rounded.AccountBalanceWallet
+import com.maisha.game.ui.theme.icons.rounded.Explore
+import com.maisha.game.ui.theme.icons.rounded.Groups
+import com.maisha.game.ui.theme.icons.rounded.Work
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -62,6 +62,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.maisha.game.R
+import kotlinx.collections.immutable.ImmutableSet
+import kotlinx.collections.immutable.persistentSetOf
 import com.maisha.game.feedback.HapticType
 import com.maisha.game.ui.feedback.LocalFeedbackManager
 import com.maisha.game.ui.theme.AccentPink
@@ -99,7 +101,7 @@ fun ActionDockWithCenterAge(
     ageUpEnabled: Boolean,
     isAgingUp: Boolean,
     currentAge: Int,
-    disabledTabs: Set<MainTab> = emptySet(),
+    disabledTabs: ImmutableSet<MainTab> = persistentSetOf(),
     showTopBorder: Boolean = true,
     containerColor: Color = SlateNavyCard,
     modifier: Modifier = Modifier
@@ -119,30 +121,36 @@ fun ActionDockWithCenterAge(
             verticalAlignment = Alignment.CenterVertically
         ) {
             // Tab 1: Career (CAREER)
+            val onSelectCareer = remember(selectedTab, onTabSelected) {
+                {
+                    if (selectedTab == MainTab.CAREER) onTabSelected(MainTab.LIFE)
+                    else onTabSelected(MainTab.CAREER)
+                }
+            }
             DockActionTab(
                 tab = MainTab.CAREER,
                 label = stringResource(R.string.nav_career),
                 icon = Icons.Rounded.Work,
                 selected = selectedTab == MainTab.CAREER,
                 disabled = MainTab.CAREER in disabledTabs,
-                onSelect = {
-                    if (selectedTab == MainTab.CAREER) onTabSelected(MainTab.LIFE)
-                    else onTabSelected(MainTab.CAREER)
-                },
+                onSelect = onSelectCareer,
                 modifier = Modifier.weight(1f)
             )
 
             // Tab 2: Assets (ASSETS)
+            val onSelectAssets = remember(selectedTab, onTabSelected) {
+                {
+                    if (selectedTab == MainTab.ASSETS) onTabSelected(MainTab.LIFE)
+                    else onTabSelected(MainTab.ASSETS)
+                }
+            }
             DockActionTab(
                 tab = MainTab.ASSETS,
                 label = stringResource(R.string.nav_assets),
                 icon = Icons.Rounded.AccountBalanceWallet,
                 selected = selectedTab == MainTab.ASSETS,
                 disabled = MainTab.ASSETS in disabledTabs,
-                onSelect = {
-                    if (selectedTab == MainTab.ASSETS) onTabSelected(MainTab.LIFE)
-                    else onTabSelected(MainTab.ASSETS)
-                },
+                onSelect = onSelectAssets,
                 modifier = Modifier.weight(1f)
             )
 
@@ -156,30 +164,36 @@ fun ActionDockWithCenterAge(
             )
 
             // Tab 3: People (FAMILY)
+            val onSelectFamily = remember(selectedTab, onTabSelected) {
+                {
+                    if (selectedTab == MainTab.FAMILY) onTabSelected(MainTab.LIFE)
+                    else onTabSelected(MainTab.FAMILY)
+                }
+            }
             DockActionTab(
                 tab = MainTab.FAMILY,
                 label = stringResource(R.string.nav_people),
                 icon = Icons.Rounded.Groups,
                 selected = selectedTab == MainTab.FAMILY,
                 disabled = MainTab.FAMILY in disabledTabs,
-                onSelect = {
-                    if (selectedTab == MainTab.FAMILY) onTabSelected(MainTab.LIFE)
-                    else onTabSelected(MainTab.FAMILY)
-                },
+                onSelect = onSelectFamily,
                 modifier = Modifier.weight(1f)
             )
 
             // Tab 4: Actions (ACTIONS)
+            val onSelectActions = remember(selectedTab, onTabSelected) {
+                {
+                    if (selectedTab == MainTab.ACTIONS) onTabSelected(MainTab.LIFE)
+                    else onTabSelected(MainTab.ACTIONS)
+                }
+            }
             DockActionTab(
                 tab = MainTab.ACTIONS,
                 label = stringResource(R.string.nav_actions),
                 icon = Icons.Rounded.Explore,
                 selected = selectedTab == MainTab.ACTIONS,
                 disabled = MainTab.ACTIONS in disabledTabs,
-                onSelect = {
-                    if (selectedTab == MainTab.ACTIONS) onTabSelected(MainTab.LIFE)
-                    else onTabSelected(MainTab.ACTIONS)
-                },
+                onSelect = onSelectActions,
                 modifier = Modifier.weight(1f)
             )
         }
@@ -394,7 +408,7 @@ fun CenterAgeUpTrigger(
 fun MaishaBottomNav(
     selectedTab: MainTab,
     onTabSelected: (MainTab) -> Unit,
-    disabledTabs: Set<MainTab> = emptySet(),
+    disabledTabs: ImmutableSet<MainTab> = persistentSetOf(),
     modifier: Modifier = Modifier
 ) {
     ActionDockWithCenterAge(

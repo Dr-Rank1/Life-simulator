@@ -8,12 +8,16 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.dp
 import androidx.core.view.WindowCompat
+import com.maisha.game.performance.PerformanceTier
 import com.materialkolor.PaletteStyle
 import com.materialkolor.rememberDynamicColorScheme
+
+val LocalPerformanceTier = staticCompositionLocalOf { PerformanceTier.HIGH }
 
 /** Consistent spacing scale — prefer these over ad-hoc dp in new UI. */
 object MaishaSpacing {
@@ -48,7 +52,10 @@ object MaishaBorder {
 }
 
 @Composable
-fun MaishaTheme(content: @Composable () -> Unit) {
+fun MaishaTheme(
+    performanceTier: PerformanceTier = PerformanceTier.HIGH,
+    content: @Composable () -> Unit
+) {
     val view = LocalView.current
     if (!view.isInEditMode) {
         SideEffect {
@@ -100,6 +107,7 @@ fun MaishaTheme(content: @Composable () -> Unit) {
     ) {
         CompositionLocalProvider(
             LocalContentColor provides colorScheme.onBackground,
+            LocalPerformanceTier provides performanceTier,
             content = content
         )
     }

@@ -28,14 +28,14 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.filled.Lock
-import androidx.compose.material.icons.rounded.Apartment
-import androidx.compose.material.icons.rounded.AccountBalance
-import androidx.compose.material.icons.rounded.Description
-import androidx.compose.material.icons.rounded.DirectionsCar
+import com.maisha.game.ui.theme.icons.rounded.Apartment
+import com.maisha.game.ui.theme.icons.rounded.AccountBalance
+import com.maisha.game.ui.theme.icons.rounded.Description
+import com.maisha.game.ui.theme.icons.rounded.DirectionsCar
 import androidx.compose.material.icons.rounded.Home
-import androidx.compose.material.icons.automirrored.rounded.TrendingUp
-import androidx.compose.material.icons.rounded.Public
-import androidx.compose.material.icons.rounded.Savings
+import com.maisha.game.ui.theme.icons.automirrored.rounded.TrendingUp
+import com.maisha.game.ui.theme.icons.rounded.Public
+import com.maisha.game.ui.theme.icons.rounded.Savings
 import com.maisha.game.data.CountryCatalog
 import com.maisha.game.ui.components.CategoryFilterChipRow
 import com.maisha.game.ui.components.ConfirmActionDialog
@@ -635,7 +635,7 @@ fun AssetsScreen(
             }
 
             if (character.age >= 16 && show(AssetsCategory.MARKETS)) {
-                item {
+                item(key = "savings_card") {
                     SavingsAccountCard(
                         savingsBalance = character.savingsBalance,
                         lastInterestPercent = character.lastSavingsInterestPercent,
@@ -647,7 +647,7 @@ fun AssetsScreen(
                     )
                 }
 
-                item {
+                item(key = "investment_portfolio_card") {
                     InvestmentPortfolioCard(
                         portfolioValue = character.investmentPortfolioValue,
                         lastReturnPercent = character.lastPortfolioReturnPercent,
@@ -666,7 +666,7 @@ fun AssetsScreen(
             }
 
             if (show(AssetsCategory.ESTATE) && willBeneficiaries.isNotEmpty() && character.alive) {
-                item {
+                item(key = "estate_planning_card") {
                     Text(
                         text = stringResource(R.string.section_estate_planning),
                         style = MaterialTheme.typography.titleSmall,
@@ -694,7 +694,7 @@ fun AssetsScreen(
             }
 
             if (show(AssetsCategory.OWNED)) {
-                item {
+                item(key = "owned_assets_header") {
                     Text(
                         text = stringResource(R.string.section_owned_count, character.assets.size),
                         style = MaterialTheme.typography.titleSmall,
@@ -704,7 +704,7 @@ fun AssetsScreen(
                 }
 
                 if (character.assets.isEmpty()) {
-                    item {
+                    item(key = "empty_owned_assets") {
                         EmptyStateCard(
                             illustration = EmptyStateIllustration.ASSETS,
                             title = stringResource(R.string.section_owned_count, 0),
@@ -732,7 +732,7 @@ fun AssetsScreen(
             }
 
             if (show(AssetsCategory.SHOP)) {
-                item {
+                item(key = "shop_header_and_filters") {
                     Text(
                         text = stringResource(R.string.section_shop),
                         style = MaterialTheme.typography.titleSmall,
@@ -784,7 +784,7 @@ fun AssetsScreen(
                 }
             }
 
-            item { Spacer(modifier = Modifier.height(16.dp)) }
+            item(key = "assets_bottom_spacer") { Spacer(modifier = Modifier.height(16.dp)) }
         }
     }
 

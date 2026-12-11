@@ -39,6 +39,7 @@ import com.maisha.game.data.remote.CloudSnapshotFetchResult
 import com.maisha.game.data.remote.CloudSnapshotPushResult
 import com.maisha.game.domain.TestFixtures
 import com.maisha.game.notifications.NotificationScheduler
+import com.maisha.game.performance.PerformanceTierMonitor
 import com.maisha.game.ui.settings.SettingsScreen
 import com.maisha.game.ui.settings.SettingsUiState
 import com.maisha.game.ui.settings.SettingsViewModel
@@ -264,7 +265,8 @@ class PersistenceUiTest {
             characterRepository = repo,
             autosaveCoordinator = coordinator,
             achievementRepository = AchievementRepository(access),
-            notificationScheduler = NotificationScheduler.forTesting()
+            notificationScheduler = NotificationScheduler.forTesting(),
+            performanceTierMonitor = PerformanceTierMonitor(context, settingsRepo)
         )
 
         val collectJob = launch { vm.uiState.collect {} }

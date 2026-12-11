@@ -3,14 +3,16 @@ package com.maisha.game.ui.feedback
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import com.maisha.game.feedback.FeedbackCue
 import com.maisha.game.feedback.HapticType
+import kotlinx.collections.immutable.ImmutableList
 
 @Composable
 fun FeedbackEffect(
-    cues: List<FeedbackCue>,
+    cues: ImmutableList<FeedbackCue>,
     onHandled: () -> Unit
 ) {
     val context = LocalContext.current
@@ -30,8 +32,10 @@ fun FeedbackEffect(
 fun rememberHapticClickHandler(onClick: () -> Unit): () -> Unit {
     val view = LocalView.current
     val feedbackManager = LocalFeedbackManager.current
-    return {
-        feedbackManager.triggerHaptic(view, HapticType.LIGHT_TAP)
-        onClick()
+    return remember(view, feedbackManager, onClick) {
+        {
+            feedbackManager.triggerHaptic(view, HapticType.LIGHT_TAP)
+            onClick()
+        }
     }
 }

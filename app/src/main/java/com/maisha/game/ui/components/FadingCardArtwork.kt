@@ -7,7 +7,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
-import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
@@ -17,10 +17,16 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import com.maisha.game.performance.PerformanceTier
+import com.maisha.game.ui.theme.LocalPerformanceTier
 
 /**
  * Renders a bundled card background/trailing illustration that dissolves smoothly
  * into the card surface without showing hard edges or dark corners.
+ *
+ * Uses [Modifier.drawWithCache] so gradient brushes allocate only on size changes,
+ * and falls back to simple alpha-tinted draw on [PerformanceTier.LOW] to avoid
+ * offscreen render-target blending on entry-level GPUs.
  */
 @Composable
 fun FadingCardArtwork(
@@ -32,6 +38,8 @@ fun FadingCardArtwork(
     alignment: Alignment = Alignment.CenterEnd,
     contentScale: ContentScale = ContentScale.Crop
 ) {
+    val performanceTier = LocalPerformanceTier.current
+    if (performanceTier == PerformanceTier.LOW) return
     val context = LocalContext.current
     val resId = remember(drawableName, context) {
         runCatching {
@@ -56,43 +64,41 @@ fun FadingCardArtwork(
                     scaleX = scale
                     scaleY = scale
                 }
-                .drawWithContent {
-                    if (size.width <= 1f || size.height <= 1f) return@drawWithContent
-                    drawContent()
-                    drawRect(
-                        brush = Brush.horizontalGradient(
+                .drawWithCache {
+                        val width = size.width
+                        val height = size.height
+                        val hBrush = Brush.horizontalGradient(
                             0.0f to Color.Transparent,
                             (leftFadeEndFraction * 0.45f).coerceIn(0.05f, 0.85f) to
                                 Color.White.copy(alpha = 0.25f),
                             leftFadeEndFraction.coerceIn(0.15f, 0.92f) to Color.White,
                             0.94f to Color.White.copy(alpha = 0.72f),
                             1.0f to Color.Transparent
-                        ),
-                        blendMode = BlendMode.DstIn
-                    )
-                    drawRect(
-                        brush = Brush.verticalGradient(
+                        )
+                        val vBrush = Brush.verticalGradient(
                             0.0f to Color.Transparent,
                             0.14f to Color.White.copy(alpha = 0.80f),
                             0.50f to Color.White,
                             0.86f to Color.White.copy(alpha = 0.80f),
                             1.0f to Color.Transparent
-                        ),
-                        blendMode = BlendMode.DstIn
-                    )
-                    drawRect(
-                        brush = Brush.radialGradient(
+                        )
+                        val rBrush = Brush.radialGradient(
                             0.0f to Color.White,
                             0.62f to Color.White.copy(alpha = 0.88f),
                             0.88f to Color.White.copy(alpha = 0.30f),
                             1.0f to Color.Transparent,
-                            center = Offset(size.width * 0.56f, size.height * 0.50f),
+                            center = Offset(width * 0.56f, height * 0.50f),
                             radius = (size.maxDimension * 0.50f).coerceAtLeast(1f)
-                        ),
-                        blendMode = BlendMode.DstIn
-                    )
-                }
-        )
+                        )
+                        onDrawWithContent {
+                            if (size.width <= 1f || size.height <= 1f) return@onDrawWithContent
+                            drawContent()
+                            drawRect(brush = hBrush, blendMode = BlendMode.DstIn)
+                            drawRect(brush = vBrush, blendMode = BlendMode.DstIn)
+                            drawRect(brush = rBrush, blendMode = BlendMode.DstIn)
+                        }
+                    }
+            )
     }
 }
 

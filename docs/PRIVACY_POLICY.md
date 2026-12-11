@@ -16,7 +16,7 @@ We store the following gameplay data strictly on your device using Android Room 
 - **Character Save Slots:** Character attributes (stats, age, gender, country, education history, career state, assets, mortgages, relationship rosters, crime history, prison records) across three local save slots.
 - **Dynasty Records & Family Trees:** Ancestry lineages, generation numbers, and inheritance history.
 - **Achievements & Badges:** Unlocked trophies, high scores, and tombstone ribbons.
-- **Preferences:** Audio volume toggles, haptic vibration preferences, selected language, onboarding status, and gameplay tooltips.
+- **Preferences:** Audio volume toggles, haptic vibration preferences, selected language, visual quality mode, onboarding status, and gameplay tooltips.
 
 This data never leaves your device unless you choose to share a life summary image or synchronize via Google Play Games Services.
 

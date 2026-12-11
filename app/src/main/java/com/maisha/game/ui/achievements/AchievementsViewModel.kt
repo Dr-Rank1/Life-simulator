@@ -3,6 +3,7 @@ package com.maisha.game.ui.achievements
 
 import android.content.Context
 import android.text.format.DateFormat
+import androidx.compose.runtime.Immutable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.maisha.game.R
@@ -27,6 +28,7 @@ import kotlinx.coroutines.launch
 import java.util.Date
 import javax.inject.Inject
 
+@Immutable
 data class AchievementListItem(
     val achievement: Achievement,
     val progress: AchievementProgress,
@@ -36,6 +38,7 @@ data class AchievementListItem(
     val progressTarget: Int? = null
 )
 
+@Immutable
 data class AchievementsUiState(
     val isLoading: Boolean = true,
     val items: List<AchievementListItem> = emptyList(),

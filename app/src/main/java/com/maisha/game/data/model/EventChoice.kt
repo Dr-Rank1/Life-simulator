@@ -1,11 +1,13 @@
 // app/src/main/java/com/maisha/game/data/model/EventChoice.kt
 package com.maisha.game.data.model
 
+import androidx.compose.runtime.Immutable
 import kotlinx.serialization.Serializable
 
 /**
  * Player pick for a [LifeEvent]. Engine hooks read optional effect fields in [com.maisha.game.domain.GameEngine.applyChoice].
  */
+@Immutable
 @Serializable
 data class EventChoice(
     val label: String,

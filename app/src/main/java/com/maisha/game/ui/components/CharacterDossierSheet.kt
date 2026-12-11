@@ -19,12 +19,12 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.AccountBalance
+import com.maisha.game.ui.theme.icons.rounded.AccountBalance
 import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.rounded.EmojiEvents
-import androidx.compose.material.icons.rounded.Gavel
-import androidx.compose.material.icons.rounded.School
-import androidx.compose.material.icons.rounded.Security
+import com.maisha.game.ui.theme.icons.rounded.EmojiEvents
+import com.maisha.game.ui.theme.icons.rounded.Gavel
+import com.maisha.game.ui.theme.icons.rounded.School
+import com.maisha.game.ui.theme.icons.rounded.Security
 import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults

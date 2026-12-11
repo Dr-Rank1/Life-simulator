@@ -18,8 +18,8 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.Send
 import androidx.compose.material.icons.rounded.Favorite
-import androidx.compose.material.icons.rounded.Public
-import androidx.compose.material.icons.rounded.SwapHoriz
+import com.maisha.game.ui.theme.icons.rounded.Public
+import com.maisha.game.ui.theme.icons.rounded.SwapHoriz
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card

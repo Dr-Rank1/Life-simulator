@@ -2,6 +2,7 @@
 package com.maisha.game.feedback
 
 import androidx.annotation.RawRes
+import androidx.compose.runtime.Immutable
 import com.maisha.game.R
 
 enum class SoundEffect(@RawRes val rawRes: Int) {
@@ -22,6 +23,7 @@ enum class HapticType {
     ERROR
 }
 
+@Immutable
 data class FeedbackCue(
     val sound: SoundEffect? = null,
     val haptic: HapticType? = null

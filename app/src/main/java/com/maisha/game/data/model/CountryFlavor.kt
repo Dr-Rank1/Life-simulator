@@ -1,10 +1,13 @@
 // app/src/main/java/com/maisha/game/data/model/CountryFlavor.kt
 package com.maisha.game.data.model
 
+import androidx.compose.runtime.Immutable
+
 /**
  * Light cultural texture per country — exams, transport, money apps, greetings,
  * holidays, and player-facing facility / school-year labels.
  */
+@Immutable
 data class CountryFlavor(
     val countryCode: String,
     val primaryExamName: String,

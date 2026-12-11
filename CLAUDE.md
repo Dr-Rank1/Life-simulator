@@ -12,7 +12,7 @@
 ### Core Design Pillars
 1. **Player Agency Over Passive Randomness:** Between age-ups, players actively manage 5 primary tabs (`LIFE`, `CAREER`, `ASSETS`, `FAMILY`, `ACTIONS`) with deep interactive systems: school cliques & clubs, workplace rosters & PIP rebuttals, matchmaking candidate sheets, startups & family hiring, political rallies, underworld casing & tactical prison break grids, revolving credit lines, and global emigration.
 2. **True Global Flavor Across 15 Countries:** Not a US template with swapped flags. Maisha natively models **Kenya (`KE`), Nigeria (`NG`), South Africa (`ZA`), Egypt (`EG`), United States (`US`), Canada (`CA`), United Kingdom (`GB`), France (`FR`), Germany (`DE`), India (`IN`), Japan (`JP`), Philippines (`PH`), Indonesia (`ID`), Brazil (`BR`), and Mexico (`MX`)** with distinct currencies, PPP-inspired `EconomyScaler` multipliers, name catalogs (40+ male/female/surname entries each), exam titles, transport modes, mobile money/bank apps, hospitals, holidays, localized jobs, localized property names, and country-authentic financial instruments.
-3. **Offline-First Resilience:** All 19 event JSON packs (`613` events), 8 content fallback JSONs, procedural 2D Canvas avatar rendering (`ProceduralAvatarPortrait`), synthesized WAV sound effects, and pure Kotlin domain engines run 100% locally with zero network dependency. Background network prefetchers (10 flavor APIs + RandomUser) only enrich optional caches and fail silently offline.
+3. **Offline-First Resilience:** All 19 event JSON packs (`613` events), 8 content fallback JSONs, procedural 2D Canvas avatar rendering (`ProceduralAvatarPortrait` with `AvatarBitmapCache`), synthesized OGG Vorbis SFX (`res/raw/*.ogg`), and pure Kotlin domain engines run 100% locally with zero network dependency. Background network prefetchers (10 flavor APIs + RandomUser) only enrich optional caches and fail silently offline.
 4. **Pure Kotlin Domain Layer:** Business logic lives in `app/src/main/java/com/maisha/game/domain/` and **must never import Android framework types** (`Context`, `View`, `Bitmap`, `Compose`, `Room`). Engines accept immutable `Character` copies and return updated copies + typed sealed results.
 
 ---
@@ -23,11 +23,11 @@
 - **Namespace / App ID:** `com.maisha.game`
 - **SDK:** `minSdk = 26`, `compileSdk = 36`, `targetSdk = 36`, `JavaVersion.VERSION_17`
 - **Core:** AGP `8.7.3`, Kotlin `2.0.21`, KSP `2.0.21-1.0.28`, `coreKtx 1.15.0`, `lifecycle 2.8.7`, `activityCompose 1.9.3`, `appcompat 1.7.0`, `core-splashscreen 1.0.1`
-- **UI:** Jetpack Compose BOM `2024.12.01`, Material 3 + `material-icons-extended`, `navigation-compose 2.8.5`, `haze 1.3.1` (`haze-materials`), `compose-shimmer 1.3.1`, `material-kolor 2.0.2`, `coil-compose 2.7.0`
+- **UI:** Jetpack Compose BOM `2024.12.01`, Material 3 + `material-icons-core` (with compact 82-icon `ui/theme/icons/` subset), `navigation-compose 2.8.5`, `haze 1.3.1` (`haze-materials`, gated by `PerformanceTier`), `compose-shimmer 1.3.1`, `material-kolor 2.0.2`, `coil-compose 2.7.0`, `kotlinx-collections-immutable 0.3.8`, `profileinstaller 1.4.1`
 - **DI & Persistence:** Dagger Hilt `2.52`, `hilt-navigation-compose 1.2.0`, Room `2.6.1` (DB version `29`, schemas exported to `app/schemas/`), DataStore Preferences `1.1.1`, `kotlinx-serialization-json 1.7.3`
 - **Background & Network:** AndroidX WorkManager `2.10.0` + `hilt-work 1.2.0`, OkHttp `4.12.0`
 - **Monetization & Platform:** Unity Ads SDK `4.21.0` (`USE_TEST_ADS = true` in debug, `false` in release; `UNITY_GAME_ID = "6237472"`), Google Play Billing `8.0.0` (`billing-ktx`), Google Play Games Services v2 `20.1.2` (`play-services-games-v2`)
-- **Testing:** JUnit `4.13.2`, Robolectric `4.14.1`, `kotlinx-coroutines-test 1.9.0`, `androidx.compose.ui:ui-test-junit4`, `okhttp-mockwebserver 4.12.0`
+- **Testing & Diagnostics:** JUnit `4.13.2`, Robolectric `4.14.1`, `kotlinx-coroutines-test 1.9.0`, `androidx.compose.ui:ui-test-junit4`, `okhttp-mockwebserver 4.12.0`, `leakcanary-android 2.14` (`debugImplementation` only)
 
 ### Essential Commands (Run from Repo Root)
 ```powershell
@@ -37,7 +37,7 @@
 # Install debug build on connected device/emulator
 .\gradlew.bat :app:installDebug
 
-# Run full unit + Robolectric + content coverage test suite (82 test files)
+# Run full unit + Robolectric + content coverage test suite (88 test files)
 .\gradlew.bat testDebugUnitTest
 
 # Run specific domain or content test suites
@@ -70,7 +70,7 @@ Life-simulator/
     │   │   ├── drawable/                    # Vector avatar fallback layers, launcher vectors, notification icon
     │   │   ├── drawable-nodpi/              # WebP artwork for onboarding, achievements, assets, jobs, nav, empty states
     │   │   ├── font/fredoka.ttf             # Primary UI font family
-    │   │   ├── raw/                         # 8 synthesized 44.1kHz WAV SFX (age_up, button_tap, death, money_gain, purchase, etc.)
+    │   │   ├── raw/                         # 8 synthesized 44.1kHz OGG Vorbis SFX (age_up, button_tap, death, money_gain, purchase, etc.)
     │   │   └── values{,-es,-fr,-hi,-pt,-sw}/# Localized strings.xml (English + 5 translations; MissingTranslation lint = warning)
     │   └── java/com/maisha/game/
     │       ├── MainActivity.kt              # Splash hold until events + slots load; deferred Unity Ads init (1.5s); Play Billing refreshPurchases onResume
@@ -106,7 +106,7 @@ Life-simulator/
     │       │   ├── splash/                  # SplashScreen
     │       │   └── summary/                 # LifeSummaryScreen & ViewModel, HeirSelectionScreen, CharacterStatsScreen
     │       └── util/                        # SerializationUtils, LocaleManager, FormatUtils, ClampUtils, EnglishOrdinals, HtmlEntities, ComposableToImage, ShareIntentHelper
-    └── test/java/com/maisha/game/           # 82 unit, serialization, content-coverage, benchmark, soak, and Robolectric Compose UI test files
+    └── test/java/com/maisha/game/           # 88 unit, serialization, content-coverage, benchmark, soak, and Robolectric Compose UI test files
 ```
 
 ---
@@ -146,10 +146,10 @@ Data & Platform Layer
 ## 5. Navigation, App Startup & Screen Architecture
 
 ### Startup Sequence (`MainActivity.kt` & `MaishaApplication.kt`)
-1. `MaishaApplication.onCreate()` disables default `WorkManagerInitializer` in `AndroidManifest.xml` (uses `HiltWorkerFactory`), then launches IO/Default coroutines for: notification channel creation, `AdManager.initialize()`, `PlayGamesSdk.initialize()`, `ContentPrefetcher.hydrateFromDisk()`, `ContentCacheScheduler` startup + periodic refresh, `EventRepository.ensureLoaded()`, and `NotificationScheduler.scheduleDailyReminder()`.
-2. `MainActivity.onCreate()` installs splash screen (`MaishaSplash`), holds splash via `keepSplashOnScreen` until `LocaleManager.applyLocale(...)`, `eventRepository.ensureLoaded()`, `hasCompletedOnboardingSnapshot()`, and (if onboarded) `characterRepository.getAllSlots().first()` complete.
-3. Unity Ads initialization + interstitial/rewarded preloads are deferred by `delay(1_500)` past the first frame.
-4. `onResume()` calls `billingManager.refreshPurchases()` and updates `settingsRepository.updateLastOpenedTimestamp()`.
+1. `MaishaApplication.onCreate()` disables default `WorkManagerInitializer` in `AndroidManifest.xml` (uses `HiltWorkerFactory`), records `ColdStartTracker` start/end markers, and registers `ProcessLifecycleOwner` — keeping `EventRepository`, WorkManager scheduling, `PlayGamesSdk`, `ContentPrefetcher`, and `AdManager` strictly off the cold-start critical path.
+2. `MainActivity.onCreate()` installs splash screen (`MaishaSplash`), holds splash until `LocaleManager.applyLocale(...)` (skipping redundant IPC when unchanged), `hasCompletedOnboardingSnapshot()`, and slot metadata are ready without awaiting event JSON parsing, then records `ColdStartTracker.markFirstInteractiveFrame()` and triggers `MaishaApplication.scheduleDeferredStartupWarmup()` after the first frame (and preloads Unity Ads `1.5s` later).
+3. `GameEngine.ensureEventsLoaded()` guarantees events are loaded on-demand before newborn intros or `ageUp()` if triggered before deferred warmup finishes.
+4. `onResume()` calls `billingManager.refreshPurchases()` and updates `settingsRepository.updateLastOpenedTimestamp()`. `PerformanceTierMonitor` attaches `FrameMetrics` tracking during `onStart()`/`onStop()`.
 
 ### NavHost Routes (`MaishaNavHost.kt`)
 | Route | Screen & ViewModel | Purpose |
@@ -164,13 +164,13 @@ Data & Platform Layer
 | `character_stats/{slotId}` | `CharacterStatsScreen` | Detailed character stats overview (shares `LifeViewModel` backstack entry) |
 | `ancestry/{slotId}` | `AncestryScreen` | Multi-generational family dynasty tree & `ancestryHistory` timeline |
 | `achievements` | `AchievementsScreen` / `AchievementsViewModel` | Global 43-achievement trophy gallery (persists across all slots/lives) |
-| `settings` | `SettingsScreen` / `SettingsViewModel` | Sound, haptics, notifications (with Android 13+ permission effect), 6-language selector, ISO flag fallback toggle, SAF single-slot `.maisha` export/import (`Settings > Data Management`), privacy policy link, full data reset |
+| `settings` | `SettingsScreen` / `SettingsViewModel` | Sound, haptics, notifications (with Android 13+ permission effect), 6-language selector, ISO flag fallback toggle, **Appearance > Visual quality** (`Auto`, `High`, `Battery saver`), SAF single-slot `.maisha` export/import (`Settings > Data Management`), privacy policy link, full data reset |
 
 ### Adaptive Main Gameplay Layout (`LifeScreen.kt`)
 `LifeScreen` checks `BoxWithConstraints` at **`maxWidth >= 600.dp`**:
 - **Compact Phones (`< 600.dp`):**
   - **Top Bar:** `CompactTopHud` — clickable character avatar (opens `CharacterDossierSheet`), name, age, dynamic chapter title, `CountryFlag`, cash & net worth (tapping opens `FinancialBreakdownSheet`), Year Quest badge (opens `YearQuestsSheet`), Settings gear.
-  - **Bottom Bar (hidden while `currentEvent != null`):** Translucent Haze glass surface (`HazeMaterials.thin`) stacking:
+  - **Bottom Bar (hidden while `currentEvent != null`):** Translucent Haze glass surface (`HazeMaterials.thin`) on `PerformanceTier.HIGH` (or solid translucent surface `alpha = 0.96f` on `PerformanceTier.LOW`) stacking:
     1. `DockedStatStrip` — 4 animated threshold-colored bars (`HAPPY`, `HEALTH`, `SMARTS`, `LOOKS`) + conditional 5th bar (`ENERGY` if student/part-time/energy < 100, else `STRESS` if employed) + `FloatingStatDeltaPill` popups.
     2. `ActionDockWithCenterAge` (`BottomNav.kt`) — 4 flanking tabs (`Career`, `Assets`, `[+ Age]`, `People`, `Actions`). Tapping an already-selected flanking tab returns to `MainTab.LIFE`. The center emerald `+ Age` trigger calls `onAgeUp()` and switches to `MainTab.LIFE`.
 - **Tablets / Foldables / Landscape (`>= 600.dp`):**
@@ -181,7 +181,7 @@ Data & Platform Layer
   - `GameNotificationHost`: Top-center dark emerald pill (`#0E3B2F`) **below the HUD header** so it never covers the Age+ button.
   - `EdgeGlowOverlay`: Ambient screen-edge glow for windfalls/achievements or critical health (`< 25`) / prison.
   - `CelebrationOverlay`: Confetti/fanfare celebration animations.
-  - Background `Scaffold` blurs (`Modifier.blur(16.dp)`) when `uiState.currentEvent != null`.
+  - Background `Scaffold` blurs (`Modifier.blur(16.dp)`) when `uiState.currentEvent != null` on `PerformanceTier.HIGH`, and switches to a clean solid modal scrim (`0.60f` + `0.72f` on `EventDialogStyled`) without blur or offscreen `DstIn` artwork layers on `PerformanceTier.LOW`. See [`docs/PERF.md`](docs/PERF.md).
 
 ### Five Main Tabs & Stage Gating (`StageGatingUiTest.kt` verified)
 1. **`LIFE` (`LifeTabContent`):**
@@ -239,7 +239,7 @@ In commit `ec5c51e`, Maisha switched from dark mode to an **Another-Life-inspire
 - **Spacing & Radii (`Theme.kt`):** `MaishaSpacing` (`xs=4.dp, sm=8.dp, md=12.dp, lg=16.dp, xl=24.dp`), `MaishaRadius` (`card=16.dp, button=14.dp, ageUp=22.dp, sheet=24.dp, avatar=20.dp`).
 
 ### Procedural 2D Avatar Engine (`ui/avatar/`)
-- **`ProceduralAvatarPortrait.kt` (1,202 lines):** 100% offline Compose `Canvas` renderer scaled in a `100x100` coordinate space:
+- **`ProceduralAvatarPortrait.kt`:** 100% offline Compose renderer scaled in a `100x100` coordinate space with hoisted static paths/palette caches and bounded 128-entry `AvatarBitmapCache` offscreen `ImageBitmap` reuse for scrollable list cards (`PersonCard`, `HeirSelectionScreen`, `SlotPickerScreen`); hero portraits draw live with zero per-frame `DrawScope` allocations.
   - Draws background gradient, back hair (omitted for `BABY`), sloped shoulders & outfit collar, neck + chin shadow, ears, stage-shaped head silhouette (`BABY`..`SENIOR`), skin shading & facial features (freckles/blush/etc.), nose, glossy eyes with catchlights, eyebrows, bezier mouth, contoured facial hair, front hair, eyewear, aging wrinkles/senior graying (`age >= 60` or `AgingDetails.GRAYING` blends hair 75% toward `#94A3B8`), and accessories.
   - **Hard Age Protection:** Facial hair requires `age >= 14 && stage != BABY && stage != CHILD`; `GAME_ENGINE` grows male facial hair only at `age >= 16`; `READING_GLASSES` blocked below age 14; babies hide all eyewear and hair.
 - **`ExpressionResolver.kt`:** Resolves `Expression` (`HAPPY`, `SAD`, `ANGRY`, `SURPRISED`, `NEUTRAL`) from recent event outcomes, character stats (`happiness <= 30` -> `SAD`, `>= 70` -> `HAPPY`), NPC bond (`>= 65` -> `HAPPY`, `<= 35` -> `SAD`), event prompt tone, or interaction type.
@@ -267,7 +267,7 @@ In commit `ec5c51e`, Maisha switched from dark mode to an **Another-Life-inspire
 - **Save Resilience, Debounced Autosave & `onStop` Flush:** `SerializationUtils.json` configures `ignoreUnknownKeys = true`, `coerceInputValues = true`, `encodeDefaults = true`. `CharacterSaveMapper.safeDeserialize` falls back per column to defaults on schema drift rather than losing the slot. `SlotAutosaveCoordinator` wraps writes in Room transactions (`inTransaction` / `@Transaction`), debounces rapid completed actions (`250ms`) to coalesce fast taps, and immediately commits age-ups (capturing the rolling backup), resolved events, billing redemptions, relocations, and backgrounding flushes (`MainActivity.onStop()`, `ProcessLifecycleOwner` `ON_STOP`, and `LifeViewModel.onCleared()`).
 - **Cloud Save Conflict Chooser & `.maisha` Portability:** `PlayGamesService` (`CloudSaveGateway`) checks signed-in Play Games snapshots (`maisha_slot_<slotId>`) against local Room saves and never overwrites silently when they differ — `SlotPickerScreen` shows `CloudConflictChooserDialog` (Device vs Cloud: name, age, country, net worth, last played). `MaishaSaveCodec` encodes/decodes versioned `.maisha` JSON files (`MaishaSaveDocument` v1) via permissionless Storage Access Framework under **Settings > Data Management**, prompting for confirmation before overwriting an occupied slot.
 - **Trimming Caps on Save:** `CharacterRepository` trims `ancestryHistory` (`AncestryHistoryCap`, max `25`), `eventLog` (`EventLogCap`, max `150`), and family milestones (`RelationshipMilestoneCap`, max `25`/person) during `toEntity(...)`.
-- **Global Preferences (`SettingsRepository`):** `sound_enabled`, `haptics_enabled`, `language` (`en/sw/fr/pt/es/hi`), `has_completed_onboarding`, `seen_tip_ids`, `notifications_enabled`, `last_opened_timestamp`, `first_age_up_recorded`, `flag_emoji_fallback`, `earned_ribbon_ids`, `claimed_challenge_ids`, `dynasty_ad_free`, `dynasty_creator_pass`.
+- **Global Preferences (`SettingsRepository`):** `sound_enabled`, `haptics_enabled`, `language` (`en/sw/fr/pt/es/hi`), `has_completed_onboarding`, `seen_tip_ids`, `notifications_enabled`, `last_opened_timestamp`, `first_age_up_recorded`, `flag_emoji_fallback`, `earned_ribbon_ids`, `claimed_challenge_ids`, `dynasty_ad_free`, `dynasty_creator_pass`, `visual_quality_mode`.
 - **Meta Retention (`MetaBonusRepository`):** `age_up_count` (triggers interstitial every 5 age-ups), `second_wind_stat` (+8 stat bonus on next new life after watching rewarded ad on death).
 
 ---
@@ -423,7 +423,7 @@ Always use placeholders instead of hardcoding national terms in universal events
 - **Unity Ads (`ads/`):** `AdManager` wraps Unity Ads `4.21.0` (`GAME_ID = "6237472"`, placements `Interstitial_Android`, `Rewarded_Android`, `Banner_Android`). `AdFrequencyController` shows interstitials every **5 age-ups** (`INTERSTITIAL_EVERY_N_AGE_UPS = 5`). `AdaptiveBannerAd` shows banners on `LifeSummaryScreen`. Both interstitials and banners are suppressed when `SettingsRepository.isAdFree` is true; Rewarded "Second Wind" (`SessionAdTracker`, once per session) remains opt-in.
 - **Google Play Billing (`billing/`):** `BillingManager` uses `billing-ktx 8.0.0` with auto-reconnection and `onResume` purchase recovery.
 - **Google Play Games v2 (`PlayGamesService`):** Cloud saves via `SnapshotsClient` and global leaderboards (placeholder IDs in `LeaderboardIds.kt`).
-- **Audio & Haptics (`FeedbackManager`):** Uses `SoundPool` (maxStreams=6, `USAGE_GAME`) playing 8 pre-rendered WAV files in `res/raw/` (`achievement_unlock`, `age_up`, `button_tap`, `death`, `event_negative`, `event_positive`, `money_gain`, `purchase`) + 4 `HapticType`s (`LIGHT_TAP`, `SUCCESS`, `WARNING`, `ERROR`) via `VibrationEffect`.
+- **Audio & Haptics (`FeedbackManager`):** Uses `SoundPool` (maxStreams=6, `USAGE_GAME`) playing 8 pre-rendered OGG Vorbis files in `res/raw/` (`achievement_unlock`, `age_up`, `button_tap`, `death`, `event_negative`, `event_positive`, `money_gain`, `purchase`) + 4 `HapticType`s (`LIGHT_TAP`, `SUCCESS`, `WARNING`, `ERROR`) via `VibrationEffect`.
 - **Notifications (`notifications/`):** WorkManager `DailyReminderWorker` + `ContextualNudgeWorker` (`UNTREATED_CONDITION` after 4h, `PENDING_LIFE_DECISION` after 6h), respecting Android 13+ `POST_NOTIFICATIONS`.
 
 ---
@@ -448,8 +448,7 @@ Always apply these standing rules on every task in this repository:
 10. **Stage & Incarceration Gating:** Respect life-stage and prison visibility rules (`SchoolPerson` lives on `education.schoolPeople`, never `Character.family`). Run `StageGatingUiTest` before and after touching tab or card visibility.
 11. **Accessibility & Responsive Constraints:** Every screen must work at `360dp` width, font scale `1.3`, in light and dark theme, and with text `40%` longer than English, with minimum `48dp` touch targets.
     - *Current Codebase Note:* `Theme.kt` currently passes `isDark = false` to `rememberDynamicColorScheme` and light system bars; dark-theme parity requires explicit `isSystemInDarkTheme()` / dark scheme support.
-12. **Entry-Level Android 13 Performance Target (e.g. itel A665L):** Zero object allocations inside `DrawScope` hot paths, no unbounded blur, and prefer animating `transform` (`graphicsLayer`) and `alpha`.
-    - *Current Codebase Note:* `LifeScreen.kt` currently applies `Modifier.blur(16.dp)` on the `Scaffold` when `eventActive == true`; treat this as legacy tech debt to avoid repeating or replace when refactoring.
+12. **Entry-Level Android 13 Performance Target (e.g. itel A665L):** Zero object allocations inside `DrawScope` hot paths, no unbounded blur (`PerformanceTier.LOW` disables Haze and `Modifier.blur` in favor of solid surfaces and modal scrims, configurable under **Settings > Appearance > Visual quality**), prefer animating `transform` (`graphicsLayer`) and `alpha`, and keep APK/AAB within [`docs/PERF.md`](docs/PERF.md) budgets.
 
 ### Process & Delivery Rules
 13. **Extend Before Creating:** Read existing code first. Extend existing engines and components rather than building parallel systems. Keep diffs focused; do not touch unrelated files.
@@ -465,7 +464,7 @@ Always apply these standing rules on every task in this repository:
 
 ## 13. Test Suite Overview (`app/src/test/java/com/maisha/game/`)
 
-82 test files protect domain invariants, serialization backwards-compatibility, content integrity, performance, and UI stage gating:
+88 test files protect domain invariants, serialization backwards-compatibility, content integrity, performance, and UI stage gating:
 - **Core Fixtures:** `domain/TestFixtures.kt` provides `character(...)`, `person(...)`, and `gameEngine(...)` builders.
 - **Content & Localization Gates:** `data/GlobalContentCoverageTest.kt` (checks >= 40 names/gender per country, flavor coverage, unique event IDs, age bounds, placeholder resolution for all 15 nations, `"XX"` neutrality), `data/FlavorInterpolatorTest.kt`, `data/CountryCatalogContentTest.kt`, `data/JobPoolTest.kt`, `data/NamePoolTest.kt`.
 - **Expansion & Regression Suites:** `domain/GameExpansionFeaturesTest.kt`, `domain/EngineEdgeCaseAndSerializationTest.kt`, `data/local/PersistenceHardeningTest.kt` (v28->v29 SQLite migration, full non-default round-trip, reflection field guard, debounced/`onStop` autosave, rolling backup restore, `.maisha` export/import, force-stop & reopen verification), `data/local/CharacterRepositoryCorruptionTest.kt`, `domain/MemorySoakTest.kt`, `domain/PerformanceBenchmarkTest.kt`.

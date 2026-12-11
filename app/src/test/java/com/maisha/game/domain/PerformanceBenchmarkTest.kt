@@ -48,9 +48,46 @@ class PerformanceBenchmarkTest {
         }
         samples.sort()
         val medianMs = samples[samples.size / 2] / 1_000_000.0
+        val p95Ms = samples[((samples.size - 1) * 95) / 100] / 1_000_000.0
+        println("[PERF] ageUp_30s median=${"%.3f".format(medianMs)}ms p95=${"%.3f".format(p95Ms)}ms")
         assertTrue(
             "ageUp median ${"%.2f".format(medianMs)}ms should be < ${MAX_AGE_UP_MS}ms on JVM",
             medianMs < MAX_AGE_UP_MS
+        )
+    }
+
+    @Test
+    fun ageUp_100YearProgression_medianAndP95UnderBudget_onJvm() {
+        val engine = TestFixtures.gameEngine()
+        val progress = AchievementCatalog.all.map {
+            AchievementProgress(achievementId = it.id, unlocked = false, unlockedAt = null)
+        }
+        val samples = LongArray(100)
+        var character = TestFixtures.character(
+            age = 0,
+            stats = Stats(money = 25_000, smarts = 65, health = 80, happiness = 75)
+        )
+        // Warmup 10 years
+        repeat(10) {
+            character = engine.ageUp(character, emptySet(), progress, slotId = 0).character
+        }
+        character = TestFixtures.character(
+            age = 0,
+            stats = Stats(money = 25_000, smarts = 65, health = 80, happiness = 75)
+        )
+        repeat(100) { year ->
+            samples[year] = measureNanoTime {
+                character = engine.ageUp(character, emptySet(), progress, slotId = 0).character
+            }
+        }
+        samples.sort()
+        val medianMs = samples[50] / 1_000_000.0
+        val p95Ms = samples[95] / 1_000_000.0
+        val maxMs = samples[99] / 1_000_000.0
+        println("[PERF] ageUp_100yr median=${"%.3f".format(medianMs)}ms p95=${"%.3f".format(p95Ms)}ms max=${"%.3f".format(maxMs)}ms finalLog=${character.eventLog.size}")
+        assertTrue(
+            "100-year ageUp p95 ${"%.2f".format(p95Ms)}ms should be < 25ms on JVM",
+            p95Ms < 25.0
         )
     }
 

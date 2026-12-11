@@ -1,11 +1,13 @@
 // app/src/main/java/com/maisha/game/data/model/LifeEvent.kt
 package com.maisha.game.data.model
 
+import androidx.compose.runtime.Immutable
 import kotlinx.serialization.Serializable
 
 /**
  * A narrative event offered to the player (loaded from JSON or built by system engines).
  */
+@Immutable
 @Serializable
 data class LifeEvent(
     val id: String,

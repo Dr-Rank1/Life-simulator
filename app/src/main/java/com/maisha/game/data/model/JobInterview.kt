@@ -1,10 +1,12 @@
 package com.maisha.game.data.model
 
+import androidx.compose.runtime.Immutable
 import kotlinx.serialization.Serializable
 
 /**
  * An individual choice within a job interview question.
  */
+@Immutable
 @Serializable
 data class InterviewChoice(
     val id: String,
@@ -16,6 +18,7 @@ data class InterviewChoice(
 /**
  * An interview question presented to a job applicant.
  */
+@Immutable
 @Serializable
 data class InterviewQuestion(
     val id: String,
@@ -26,6 +29,7 @@ data class InterviewQuestion(
 /**
  * Represents an active interactive job interview session before hiring.
  */
+@Immutable
 @Serializable
 data class JobInterviewSession(
     val jobId: String,

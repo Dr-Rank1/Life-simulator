@@ -78,4 +78,60 @@ class MemorySoakTest {
             milestones.size <= RelationshipMilestoneCap.MAX_ENTRIES
         )
     }
+
+    @Test
+    fun hundredYearLife_twentyTimes_memoryAndCapsStayBounded() {
+        val engine = TestFixtures.gameEngine()
+        val progress = AchievementCatalog.all.map {
+            AchievementProgress(achievementId = it.id, unlocked = false, unlockedAt = null)
+        }
+        val runtime = Runtime.getRuntime()
+        System.gc()
+        val heapBeforeBytes = runtime.totalMemory() - runtime.freeMemory()
+        val startNs = System.nanoTime()
+
+        var totalYears = 0
+        var maxEventLogSize = 0
+        repeat(20) { runIndex ->
+            var character = TestFixtures.character(
+                age = 0,
+                stats = Stats(money = 25_000 + runIndex * 1_000, smarts = 60, health = 80, happiness = 70),
+                family = listOf(
+                    TestFixtures.person(id = "mom_$runIndex", relation = com.maisha.game.data.model.RelationType.MOTHER, age = 26),
+                    TestFixtures.person(id = "dad_$runIndex", relation = com.maisha.game.data.model.RelationType.FATHER, age = 28)
+                )
+            )
+            repeat(100) {
+                val outcome = engine.ageUp(character, emptySet(), progress, slotId = runIndex % 3)
+                character = outcome.character.copy(
+                    eventLog = EventLogCap.trim(outcome.character.eventLog),
+                    ancestryHistory = AncestryHistoryCap.trim(outcome.character.ancestryHistory)
+                )
+                totalYears++
+                if (character.eventLog.size > maxEventLogSize) {
+                    maxEventLogSize = character.eventLog.size
+                }
+                assertTrue(
+                    "eventLog exceeded cap on run=$runIndex: ${character.eventLog.size}",
+                    character.eventLog.size <= EventLogCap.MAX_ENTRIES
+                )
+                assertTrue(
+                    "ancestryHistory exceeded cap on run=$runIndex: ${character.ancestryHistory.size}",
+                    character.ancestryHistory.size <= AncestryHistoryCap.MAX_ENTRIES
+                )
+            }
+        }
+
+        val elapsedMs = (System.nanoTime() - startNs) / 1_000_000.0
+        System.gc()
+        Thread.sleep(50)
+        val heapAfterBytes = runtime.totalMemory() - runtime.freeMemory()
+        val heapDeltaMb = (heapAfterBytes - heapBeforeBytes) / (1024.0 * 1024.0)
+        println(
+            "[SOAK] runs=20 yearsEach=100 totalTicks=$totalYears elapsed=${"%.1f".format(elapsedMs)}ms " +
+                "maxEventLog=$maxEventLogSize heapDelta=${"%.2f".format(heapDeltaMb)}MB"
+        )
+        assertTrue("Expected 2000 total age-up ticks", totalYears == 2000)
+        assertTrue("Retained heap delta ${"%.2f".format(heapDeltaMb)}MB unexpectedly high (>64MB)", heapDeltaMb < 64.0)
+    }
 }

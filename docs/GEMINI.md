@@ -70,7 +70,7 @@ Players create a custom character and guide them year-by-year from birth to deat
 | Layer | Technologies | Details |
 |---|---|---|
 | **Language** | Kotlin 2.0.21 | 100% Kotlin codebase (280 main files), targeting Java 17 bytecode. |
-| **UI Framework** | Jetpack Compose + Material 3 | Daylight light-theme redesign via MaterialKolor (`RoyalIndigo #2563EB` seed), Fredoka typography (`tnum`), Haze glass bottom dock, custom Canvas rendering. |
+| **UI Framework** | Jetpack Compose + Material 3 | Daylight light-theme redesign via MaterialKolor (`RoyalIndigo #2563EB` seed), Fredoka typography (`tnum`), `material-icons-core` + compact 82-icon subset, `PerformanceTier`-gated Haze glass/solid fallback, and cached Canvas portraits (`AvatarBitmapCache`). See [`PERF.md`](PERF.md). |
 | **Architecture** | MVVM + Clean Architecture | Strict separation between pure domain rules and Android UI. |
 | **Dependency Injection** | Dagger Hilt `2.52` | `@HiltAndroidApp`, `@HiltViewModel`, modular DI structure. |
 | **Persistence** | Room v29 (`exportSchema = true`) + DataStore | Room for 3 character save slots (`character_save`), rolling age-up backups (`character_save_backup`), debounced/`onStop` transactional autosave (`SlotAutosaveCoordinator`), SAF `.maisha` export/import (`MaishaSaveCodec`), offline flavor cache; DataStore for preferences & meta bonuses. See [`PERSISTENCE_AUDIT.md`](PERSISTENCE_AUDIT.md). |
@@ -79,7 +79,7 @@ Players create a custom character and guide them year-by-year from birth to deat
 | **Background Tasks** | AndroidX WorkManager `2.10.0` | Contextual daily notifications, retention nudges, and flavor cache sync. |
 | **Cloud & Social** | Google Play Games Services v2 | Cloud save snapshots (`SnapshotsClient`) and global leaderboards. |
 | **Monetization** | Unity Ads `4.21.0` & Play Billing `8.0.0` | Interstitials every 5 age-ups, banners on summary, rewarded Second Wind revive, country-scaled cash vouchers, and permanent unlocks (`unlock_ad_free`, `unlock_creator_pass`). |
-| **Unit Testing** | JUnit 4, Robolectric `4.14.1` | 82 test files covering domain engines, content coverage, and UI stage gating (`app/src/test/`). |
+| **Unit Testing** | JUnit 4, Robolectric `4.14.1` | 117 XML suites / 704 tests covering domain engines, content coverage, benchmarks, soak, UI stage gating, and Low-tier screenshots (`app/src/test/`). LeakCanary `2.14` enabled in `debugImplementation` only. |
 
 ---
 
@@ -181,7 +181,7 @@ The UI features an **Another-Life-inspired Material 3 Daylight Simulator Aesthet
    - `WorkplaceRosterSheet.kt`: Supervisor and coworkers with schmoozing, raises, promotions, pranks, and HR reports.
    - Targeted crime specializations (Burglary, GTA, Heists), lawyers, trials, prison yard gangs, and parole petitions.
    - Silk-sash tombstone ribbons (*Loaded*, *Academic*, *Saint*, *Scandalous*, etc.) and multi-generational dynasty succession.
-   - 16-bit 44.1kHz synthesized audio and multi-waveform haptic vibration patterns.
+   - 16-bit 44.1kHz OGG Vorbis audio effects and multi-waveform haptic vibration patterns.
 6. **Tactile Dashboard Overhauls (Another Life & BitLife Style)**:
    - Career Hero Card with corporate tier stepper, salary/raise projection pills, job opportunity cards with 2-question interview mini-checks, and PIP deliverable recovery.
    - `PersonDetailSheet.kt` with 64dp procedural avatar synced to emotions, drama meters, speech bubble thought quotes, floating delta pills, and 2-column vector action tiles with anti-farming tracking.
@@ -217,7 +217,7 @@ Read first in every session: [`CLAUDE.md`](../CLAUDE.md), `docs/GEMINI.md`, [`do
 9. **No Emoji in UI Chrome:** Use `AppIcons`, `MaishaIcon`, or `CountryFlag`.
 10. **Stage & Prison Gating:** Run `StageGatingUiTest` before and after touching tab/card visibility.
 11. **Responsive & Accessibility:** Support `360dp` width, font scale `1.3`, light & dark theme (note `Theme.kt` currently hardcodes `isDark = false`), `40%` longer text, and `48dp` minimum touch targets.
-12. **Entry-Level Android 13 Performance (e.g. itel A665L):** No allocations inside `DrawScope` hot paths, no unbounded blur (note `LifeScreen.kt` currently uses `Modifier.blur(16.dp)` when `eventActive`), prefer animating transform & alpha.
+12. **Entry-Level Android 13 Performance (e.g. itel A665L):** No allocations inside `DrawScope` hot paths, no unbounded blur (`PerformanceTier` automatically steps down on `<= 4 GiB`/low-RAM/janky devices or via **Settings > Appearance > Visual quality**), prefer animating transform & alpha, and preserve [`PERF.md`](PERF.md) size budgets.
 13. **Extend Existing Systems:** Read code before writing; keep diffs focused; zero stubs, TODOs, lorem ipsum, or dead buttons.
 14. **Verification:** Run `.\gradlew.bat assembleDebug` and `.\gradlew.bat testDebugUnitTest` on every change; never delete or weaken tests. For UI work, render & visually inspect results before finishing.
 15. **Git, Privacy & Closeout:** Commit and push to `https://github.com/Dr-Rank1/Life-simulator` after every prompt. Update `docs/PRIVACY_POLICY.md` and flag Play Data Safety impact on any new SDK/permission/network call/data collection. Close every task with: files changed, manual verification steps, new string keys, and known gaps, keeping `CLAUDE.md`, `docs/GEMINI.md`, and `docs/` synced.

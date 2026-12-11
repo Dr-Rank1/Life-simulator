@@ -157,7 +157,8 @@ fun AvatarImage(
     forPlayerCharacter: Boolean = false,
     hideFromAccessibility: Boolean = false,
     seed: String? = null,
-    useDiceBear: Boolean = false
+    useDiceBear: Boolean = false,
+    useCachedBitmap: Boolean = false
 ) {
     val expressionLabel = expressionAccessibilityLabel(expression)
     val accessibilityDescription = when {
@@ -230,13 +231,23 @@ fun AvatarImage(
                             SubcomposeAsyncImageContent()
                         }
                         else -> {
-                            LayeredAvatarContent(config = config, age = age, expression = expression)
+                            LayeredAvatarContent(
+                                config = config,
+                                age = age,
+                                expression = expression,
+                                useCachedBitmap = useCachedBitmap
+                            )
                         }
                     }
                 }
             }
         } else {
-            LayeredAvatarContent(config = config, age = age, expression = expression)
+            LayeredAvatarContent(
+                config = config,
+                age = age,
+                expression = expression,
+                useCachedBitmap = useCachedBitmap
+            )
         }
     }
 }
@@ -245,12 +256,14 @@ fun AvatarImage(
 private fun LayeredAvatarContent(
     config: AvatarConfig,
     age: Int,
-    expression: Expression
+    expression: Expression,
+    useCachedBitmap: Boolean = false
 ) {
     ProceduralAvatarPortrait(
         config = config,
         age = age,
         expression = expression,
+        useCachedBitmap = useCachedBitmap,
         modifier = Modifier.fillMaxSize()
     )
 }

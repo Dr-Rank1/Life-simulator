@@ -24,12 +24,12 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Download
-import androidx.compose.material.icons.filled.Flag
-import androidx.compose.material.icons.filled.MusicNote
+import com.maisha.game.ui.theme.icons.filled.Download
+import com.maisha.game.ui.theme.icons.filled.Flag
+import com.maisha.game.ui.theme.icons.filled.MusicNote
 import androidx.compose.material.icons.filled.Notifications
-import androidx.compose.material.icons.filled.Upload
-import androidx.compose.material.icons.filled.Vibration
+import com.maisha.game.ui.theme.icons.filled.Upload
+import com.maisha.game.ui.theme.icons.filled.Vibration
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -66,6 +66,8 @@ import com.maisha.game.BuildConfig
 import com.maisha.game.R
 import com.maisha.game.data.CountryCatalog
 import com.maisha.game.data.local.MAX_SLOTS
+import com.maisha.game.performance.PerformanceTier
+import com.maisha.game.performance.PerformanceTierSetting
 import com.maisha.game.ui.components.ConfirmActionDialog
 import com.maisha.game.ui.components.CountryFlagWithName
 import com.maisha.game.ui.components.ConfirmSeverity
@@ -104,6 +106,7 @@ fun SettingsScreen(
     onConfirmImport: () -> Unit = {},
     onDismissImportConfirm: () -> Unit = {},
     onDataTransferStatusDismissed: () -> Unit = {},
+    onPerformanceTierSelected: (PerformanceTierSetting) -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     var regionsExpanded by remember { mutableStateOf(false) }
@@ -273,6 +276,60 @@ fun SettingsScreen(
                         )
                     }
                 }
+            }
+
+            SettingsSectionCard(title = stringResource(R.string.settings_section_appearance)) {
+                Text(
+                    text = stringResource(R.string.settings_visual_quality_title),
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.SemiBold,
+                    color = InkPrimary
+                )
+                Text(
+                    text = stringResource(R.string.settings_visual_quality_desc),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    PerformanceTierSetting.entries.forEach { option ->
+                        val labelRes = when (option) {
+                            PerformanceTierSetting.AUTO -> R.string.settings_visual_quality_auto
+                            PerformanceTierSetting.HIGH -> R.string.settings_visual_quality_high
+                            PerformanceTierSetting.BATTERY_SAVER -> R.string.settings_visual_quality_battery_saver
+                        }
+                        FilterChip(
+                            selected = uiState.performanceTierSetting == option,
+                            onClick = { onPerformanceTierSelected(option) },
+                            modifier = Modifier.heightIn(min = 48.dp),
+                            label = {
+                                Text(
+                                    text = stringResource(labelRes),
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                            }
+                        )
+                    }
+                }
+                Text(
+                    text = stringResource(
+                        if (uiState.resolvedPerformanceTier == PerformanceTier.LOW) {
+                            R.string.settings_visual_quality_active_low
+                        } else {
+                            R.string.settings_visual_quality_active_high
+                        }
+                    ),
+                    style = MaterialTheme.typography.labelMedium,
+                    fontWeight = FontWeight.Medium,
+                    color = if (uiState.resolvedPerformanceTier == PerformanceTier.LOW) {
+                        TealPrimary
+                    } else {
+                        RoyalIndigo
+                    }
+                )
             }
 
             SettingsSectionCard(title = stringResource(R.string.settings_section_data)) {

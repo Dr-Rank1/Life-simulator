@@ -1,5 +1,6 @@
 package com.maisha.game.data.model
 
+import androidx.compose.runtime.Immutable
 import kotlinx.serialization.Serializable
 
 /**
@@ -16,6 +17,7 @@ enum class RoutineCategory {
 /**
  * A choice within a routine snap dilemma.
  */
+@Immutable
 @Serializable
 data class DilemmaChoice(
     val id: String,
@@ -41,6 +43,7 @@ data class DilemmaChoice(
 /**
  * A bite-sized micro-dilemma representing everyday life routines.
  */
+@Immutable
 @Serializable
 data class RoutineDilemma(
     val id: String,

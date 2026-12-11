@@ -13,6 +13,7 @@ import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
+import com.maisha.game.performance.PerformanceTierSetting
 import com.maisha.game.util.LocaleManager
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.Flow
@@ -97,6 +98,14 @@ class SettingsRepository @Inject constructor(
 
     val isCreatorPass: Flow<Boolean> = preferencesFlow().map { prefs ->
         prefs[CREATOR_PASS_KEY] ?: false
+    }
+
+    val performanceTierSetting: Flow<PerformanceTierSetting> = preferencesFlow().map { prefs ->
+        PerformanceTierSetting.fromStorageKey(prefs[VISUAL_QUALITY_KEY])
+    }
+
+    suspend fun setPerformanceTierSetting(setting: PerformanceTierSetting) {
+        dataStore.edit { it[VISUAL_QUALITY_KEY] = setting.storageKey }
     }
 
     suspend fun setAdFree(enabled: Boolean) {
@@ -215,6 +224,7 @@ class SettingsRepository @Inject constructor(
             prefs.remove(FLAG_EMOJI_FALLBACK_KEY)
             prefs.remove(EARNED_RIBBONS_KEY)
             prefs.remove(CLAIMED_CHALLENGES_KEY)
+            prefs.remove(VISUAL_QUALITY_KEY)
         }
         LocaleManager.applyLocale(LocaleManager.systemDefaultLanguage())
     }
@@ -234,5 +244,6 @@ class SettingsRepository @Inject constructor(
         private val CLAIMED_CHALLENGES_KEY = stringSetPreferencesKey("claimed_challenge_ids")
         private val AD_FREE_KEY = booleanPreferencesKey("dynasty_ad_free")
         private val CREATOR_PASS_KEY = booleanPreferencesKey("dynasty_creator_pass")
+        private val VISUAL_QUALITY_KEY = stringPreferencesKey("visual_quality_mode")
     }
 }

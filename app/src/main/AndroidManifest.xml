@@ -19,6 +19,9 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.Maisha"
         android:usesCleartextTraffic="false">
+        <profileable
+            android:shell="true"
+            tools:targetApi="29" />
         <meta-data
             android:name="com.google.android.gms.games.APP_ID"
             android:value="${playGamesAppId}" />

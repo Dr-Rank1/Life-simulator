@@ -349,6 +349,7 @@ private fun HeirDossierCard(
                         config = heir.avatarConfig,
                         age = heir.age,
                         expression = expression,
+                        useCachedBitmap = true,
                         modifier = Modifier.fillMaxSize()
                     )
                 }

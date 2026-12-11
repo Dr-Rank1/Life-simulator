@@ -542,7 +542,8 @@ fun MaishaNavHost(
                 onImportSlotFromUri = viewModel::onImportSlotFromUri,
                 onConfirmImport = viewModel::onConfirmImport,
                 onDismissImportConfirm = viewModel::onDismissImportConfirm,
-                onDataTransferStatusDismissed = viewModel::onDataTransferStatusDismissed
+                onDataTransferStatusDismissed = viewModel::onDataTransferStatusDismissed,
+                onPerformanceTierSelected = viewModel::onPerformanceTierSettingSelected
             )
         }
 

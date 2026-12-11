@@ -17,6 +17,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -33,11 +34,13 @@ import com.maisha.game.ui.theme.PaperWhite
 import com.maisha.game.ui.theme.SlateNavyElevated
 import com.maisha.game.ui.theme.SuccessGreen
 import kotlin.math.roundToInt
+import kotlinx.collections.immutable.ImmutableList
 import kotlinx.coroutines.delay
 
 private const val LARGE_DELTA_THRESHOLD = 25_000
 private const val STAGGER_DELAY_MS = 100
 
+@Immutable
 data class StatDeltaEvent(
     val type: StatType,
     val delta: Int,
@@ -121,17 +124,20 @@ fun FloatingStatChange(
 
 @Composable
 fun FloatingStatChangeLayer(
-    events: List<StatDeltaEvent>,
+    events: ImmutableList<StatDeltaEvent>,
     onEventFinished: (Long) -> Unit,
     statLabel: @Composable (StatType) -> String,
     modifier: Modifier = Modifier
 ) {
     Box(modifier = modifier) {
         events.forEachIndexed { index, event ->
+            val onFinishedItem = remember(event.id, onEventFinished) {
+                { onEventFinished(event.id) }
+            }
             FloatingStatChange(
                 event = event,
                 label = statLabel(event.type),
-                onFinished = { onEventFinished(event.id) },
+                onFinished = onFinishedItem,
                 startDelayMs = index * STAGGER_DELAY_MS,
                 modifier = Modifier.offset(y = (index * 26).dp)
             )

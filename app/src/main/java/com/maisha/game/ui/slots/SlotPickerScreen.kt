@@ -30,9 +30,9 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.BrokenImage
-import androidx.compose.material.icons.filled.CloudSync
-import androidx.compose.material.icons.filled.Restore
+import com.maisha.game.ui.theme.icons.filled.BrokenImage
+import com.maisha.game.ui.theme.icons.filled.CloudSync
+import com.maisha.game.ui.theme.icons.filled.Restore
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.Button
@@ -261,13 +261,18 @@ fun SlotPickerScreen(
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             items(uiState.slots, key = { it.slotId }) { slot ->
+                val onContinueSlot = remember(slot.slotId, onContinue) { { onContinue(slot.slotId) } }
+                val onViewSummarySlot = remember(slot.slotId, onViewSummary) { { onViewSummary(slot.slotId) } }
+                val onStartNewLifeSlot = remember(slot.slotId, onStartNewLife) { { onStartNewLife(slot.slotId) } }
+                val onRestoreBackupSlot = remember(slot.slotId, onRestoreBackup) { { onRestoreBackup(slot.slotId) } }
+                val onClearCorruptedSlotCb = remember(slot.slotId, onClearCorruptedSlot) { { onClearCorruptedSlot(slot.slotId) } }
                 SlotCard(
                     slot = slot,
-                    onContinue = { onContinue(slot.slotId) },
-                    onViewSummary = { onViewSummary(slot.slotId) },
-                    onStartNewLife = { onStartNewLife(slot.slotId) },
-                    onRestoreBackup = { onRestoreBackup(slot.slotId) },
-                    onClearCorrupted = { onClearCorruptedSlot(slot.slotId) }
+                    onContinue = onContinueSlot,
+                    onViewSummary = onViewSummarySlot,
+                    onStartNewLife = onStartNewLifeSlot,
+                    onRestoreBackup = onRestoreBackupSlot,
+                    onClearCorrupted = onClearCorruptedSlotCb
                 )
             }
         }
@@ -436,7 +441,8 @@ private fun OccupiedSlotCard(
                     size = 64.dp,
                     age = slot.age ?: 18,
                     forPlayerCharacter = true,
-                    seed = slot.name ?: "slot-${slot.slotId}"
+                    seed = slot.name ?: "slot-${slot.slotId}",
+                    useCachedBitmap = true
                 )
 
                 Column(modifier = Modifier.weight(1f)) {

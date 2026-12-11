@@ -3,6 +3,7 @@ package com.maisha.game.ui.main
 
 import android.app.Activity
 import android.content.Context
+import androidx.compose.runtime.Immutable
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -151,6 +152,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
+@Immutable
 data class LifeUiState(
     val character: Character? = null,
     val pendingEvents: List<LifeEvent> = emptyList(),
@@ -319,6 +321,7 @@ class LifeViewModel @Inject constructor(
                     var character = saved.character
                     var introResult: AgeUpResult? = null
                     if (character.age == 0 && character.eventLog.isEmpty()) {
+                        gameEngine.ensureEventsLoaded()
                         introResult = gameEngine.introEventsForNewborn(triggeredEventIds)
                     }
                     val loadedQuests = if (character.activeYearQuests.isNotEmpty()) {
@@ -372,6 +375,7 @@ class LifeViewModel @Inject constructor(
         viewModelScope.launch {
             _uiState.update { it.copy(isAgingUp = true) }
             suppressQuestRefresh = true
+            gameEngine.ensureEventsLoaded()
             val moneyBefore = character.stats.money
             val hadJob = character.career.currentJob != null
             val educationBefore = character.education.stage

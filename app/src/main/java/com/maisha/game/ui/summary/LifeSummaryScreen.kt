@@ -115,7 +115,7 @@ import com.maisha.game.ui.theme.SlateNavyMuted
 import com.maisha.game.ui.theme.SteelSecondary
 import com.maisha.game.ui.theme.SteelTertiary
 import com.maisha.game.ui.theme.TabularFigures
-import androidx.compose.material.icons.rounded.ChevronRight
+import com.maisha.game.ui.theme.icons.rounded.ChevronRight
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role

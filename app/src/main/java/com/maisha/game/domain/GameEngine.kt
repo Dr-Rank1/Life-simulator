@@ -97,6 +97,10 @@ class GameEngine @Inject constructor(
     private val socialEcosystemEngine: SocialEcosystemEngine
 ) {
 
+    suspend fun ensureEventsLoaded() {
+        eventRepository.ensureLoaded()
+    }
+
     /**
      * Advances one in-game year: runs education/career (unless incarcerated), finance, relationships, health,
      * friends, prison, then career/exam/random events, mortality last, achievements only if still alive.

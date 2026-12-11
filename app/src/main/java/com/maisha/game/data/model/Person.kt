@@ -1,6 +1,7 @@
 // app/src/main/java/com/maisha/game/data/model/Person.kt (modified — milestones + country + interaction tracking)
 package com.maisha.game.data.model
 
+import androidx.compose.runtime.Immutable
 import com.maisha.game.util.clampRelationshipLevel
 import kotlinx.serialization.Serializable
 
@@ -40,6 +41,7 @@ enum class WeddingVenueTier {
  * @property secondaryCountryCode Set on children when parents have different [countryCode] values (mixed heritage).
  * @property interactedThisYear When false at year tick, relationship may decay toward neutral.
  */
+@Immutable
 @Serializable
 data class Person(
     val id: String,

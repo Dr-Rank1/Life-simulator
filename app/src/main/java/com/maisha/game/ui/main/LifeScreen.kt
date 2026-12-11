@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.heightIn
 
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -37,7 +38,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccountCircle
-import androidx.compose.material.icons.filled.ChevronRight
+import com.maisha.game.ui.theme.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.Settings
@@ -54,15 +55,23 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import kotlinx.collections.immutable.ImmutableList
+import kotlinx.collections.immutable.persistentListOf
+import kotlinx.collections.immutable.persistentSetOf
+import kotlinx.collections.immutable.toImmutableList
+import kotlinx.coroutines.launch
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
@@ -102,6 +111,8 @@ import com.maisha.game.data.model.FeudAction
 import com.maisha.game.data.model.Gender
 import com.maisha.game.data.model.LivingStandard
 import com.maisha.game.data.model.Person
+import com.maisha.game.performance.PerformanceTier
+import com.maisha.game.ui.theme.LocalPerformanceTier
 import com.maisha.game.data.model.SchoolStage
 import com.maisha.game.data.model.SecretIdentityType
 import com.maisha.game.data.model.Stats
@@ -181,7 +192,7 @@ import com.maisha.game.ui.theme.SteelTertiary
 import com.maisha.game.ui.theme.SurfaceMuted
 import com.maisha.game.ui.theme.TabularFigures
 import com.maisha.game.ui.theme.TealPrimary
-import androidx.compose.material.icons.rounded.ChevronRight
+import com.maisha.game.ui.theme.icons.rounded.ChevronRight
 import com.maisha.game.ui.theme.BorderCardSlate
 import com.maisha.game.ui.theme.CanvasBg
 import com.maisha.game.ui.theme.DeepSlate
@@ -208,7 +219,7 @@ import com.maisha.game.ui.theme.CreamMuted
 import com.maisha.game.ui.theme.CrimsonDangerSoft
 import com.maisha.game.ui.theme.GoldAccent
 import com.maisha.game.ui.theme.Hairline
-import androidx.compose.material.icons.rounded.EmojiEvents
+import com.maisha.game.ui.theme.icons.rounded.EmojiEvents
 import com.maisha.game.ui.theme.HairlineSoft
 import com.maisha.game.ui.theme.InkPrimary
 import com.maisha.game.ui.theme.InkSecondary
@@ -482,8 +493,11 @@ fun LifeScreen(
         return
     }
 
+    val pendingCues = remember(uiState.pendingFeedbackCues) {
+        uiState.pendingFeedbackCues.toImmutableList()
+    }
     FeedbackEffect(
-        cues = uiState.pendingFeedbackCues,
+        cues = pendingCues,
         onHandled = onFeedbackHandled
     )
 
@@ -542,15 +556,33 @@ fun LifeScreen(
         )
     }
 
-    val incarcerated = character.criminalRecord.currentlyIncarcerated
-    val disabledTabs = if (incarcerated) {
-        setOf(MainTab.CAREER, MainTab.ASSETS)
-    } else {
-        emptySet()
-    }
-
     var selectedTabOrdinal by rememberSaveable { mutableIntStateOf(MainTab.LIFE.ordinal) }
     val selectedTab = MainTab.entries[selectedTabOrdinal.coerceIn(MainTab.entries.indices)]
+    var showQuestsSheet by rememberSaveable { mutableStateOf(false) }
+    var showDossierSheet by rememberSaveable { mutableStateOf(false) }
+    var showFinancialBreakdown by rememberSaveable { mutableStateOf(false) }
+
+    val incarcerated = character.criminalRecord.currentlyIncarcerated
+    val disabledTabs = remember(incarcerated) {
+        if (incarcerated) {
+            persistentSetOf(MainTab.CAREER, MainTab.ASSETS)
+        } else {
+            persistentSetOf()
+        }
+    }
+    val onOpenDossierSheet = remember { { showDossierSheet = true } }
+    val onDismissDossierSheet = remember { { showDossierSheet = false } }
+    val onOpenFinancialSheet = remember { { showFinancialBreakdown = true } }
+    val onDismissFinancialSheet = remember { { showFinancialBreakdown = false } }
+    val onOpenQuestsSheet = remember { { showQuestsSheet = true } }
+    val onDismissQuestsSheet = remember { { showQuestsSheet = false } }
+    val onSelectTab: (MainTab) -> Unit = remember { { selectedTabOrdinal = it.ordinal } }
+    val onAgeUpFromDock = remember(onAgeUp) {
+        {
+            selectedTabOrdinal = MainTab.LIFE.ordinal
+            onAgeUp()
+        }
+    }
 
     LaunchedEffect(incarcerated, selectedTab) {
         if (selectedTab in disabledTabs) {
@@ -589,15 +621,11 @@ fun LifeScreen(
         }
     }
 
-    var showQuestsSheet by rememberSaveable { mutableStateOf(false) }
-    var showDossierSheet by rememberSaveable { mutableStateOf(false) }
-    var showFinancialBreakdown by rememberSaveable { mutableStateOf(false) }
-
     if (showDossierSheet) {
         CharacterDossierSheet(
             character = character,
             netWorth = uiState.netWorth,
-            onDismiss = { showDossierSheet = false }
+            onDismiss = onDismissDossierSheet
         )
     }
 
@@ -606,19 +634,22 @@ fun LifeScreen(
             character = character,
             netWorth = uiState.netWorth,
             projectedCashFlow = uiState.projectedCashFlow,
-            onDismiss = { showFinancialBreakdown = false }
+            onDismiss = onDismissFinancialSheet
         )
     }
 
     if (showQuestsSheet) {
+        val questsImm = remember(uiState.yearQuests) { uiState.yearQuests.toImmutableList() }
+        val questProgressImm = remember(uiState.yearQuestProgress) { uiState.yearQuestProgress.toImmutableList() }
+        val bucketImm = remember(character.bucketList) { character.bucketList.toImmutableList() }
         YearQuestsSheet(
-            quests = uiState.yearQuests,
-            progress = uiState.yearQuestProgress,
+            quests = questsImm,
+            progress = questProgressImm,
             weeklyChallenge = uiState.weeklyChallenge,
             weeklyChallengeCompleted = uiState.weeklyChallengeCompleted,
             countryCode = character.countryCode,
-            bucketList = character.bucketList,
-            onDismiss = { showQuestsSheet = false }
+            bucketList = bucketImm,
+            onDismiss = onDismissQuestsSheet
         )
     }
 
@@ -716,10 +747,12 @@ fun LifeScreen(
             .background(if (incarcerated) NavyDeep else MaterialTheme.colorScheme.background)
     ) {
         val isWideLayout = maxWidth >= 600.dp
-        val hazeState = remember { HazeState() }
+        val pendingDeltasImm = remember(uiState.pendingStatDeltas) { uiState.pendingStatDeltas.toImmutableList() }
+        val useGlassEffects = LocalPerformanceTier.current == PerformanceTier.HIGH
+        val hazeState = if (useGlassEffects) remember { HazeState() } else null
         Scaffold(
             modifier = Modifier.then(
-                if (eventActive) Modifier.blur(16.dp) else Modifier
+                if (eventActive && useGlassEffects) Modifier.blur(16.dp) else Modifier
             ),
             contentWindowInsets = WindowInsets(0, 0, 0, 0),
             containerColor = prisonBackground,
@@ -730,10 +763,10 @@ fun LifeScreen(
                     expression = uiState.headerExpression,
                     questCount = uiState.yearQuests.size,
                     questCompleted = uiState.yearQuestProgress.count { it.completed },
-                    onViewCharacterStats = { showDossierSheet = true },
+                    onViewCharacterStats = onOpenDossierSheet,
                     onOpenSettings = onOpenSettings,
-                    onOpenQuests = { showQuestsSheet = true },
-                    onExpandFinances = { showFinancialBreakdown = true }
+                    onOpenQuests = onOpenQuestsSheet,
+                    onExpandFinances = onOpenFinancialSheet
                 )
             },
             bottomBar = {
@@ -741,11 +774,17 @@ fun LifeScreen(
                     Surface(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .hazeEffect(
-                                state = hazeState,
-                                style = HazeMaterials.thin(containerColor = SlateNavyCard)
+                            .then(
+                                if (hazeState != null) {
+                                    Modifier.hazeEffect(
+                                        state = hazeState,
+                                        style = HazeMaterials.thin(containerColor = SlateNavyCard)
+                                    )
+                                } else {
+                                    Modifier
+                                }
                             ),
-                        color = SlateNavyCard.copy(alpha = 0.88f),
+                        color = SlateNavyCard.copy(alpha = if (hazeState != null) 0.88f else 0.96f),
                         border = BorderStroke(1.dp, HeroForestEnd.copy(alpha = 0.16f)),
                         tonalElevation = 0.dp
                     ) {
@@ -757,7 +796,7 @@ fun LifeScreen(
                                 looks = character.stats.looks,
                                 energy = activeEnergy,
                                 stress = activeStress,
-                                pendingDeltas = uiState.pendingStatDeltas,
+                                pendingDeltas = pendingDeltasImm,
                                 onDeltaFinished = onStatDeltaFinished,
                                 showBorder = false,
                                 containerColor = Color.Transparent
@@ -768,11 +807,8 @@ fun LifeScreen(
                             )
                             ActionDockWithCenterAge(
                                 selectedTab = selectedTab,
-                                onTabSelected = { selectedTabOrdinal = it.ordinal },
-                                onAgeUp = {
-                                    selectedTabOrdinal = MainTab.LIFE.ordinal
-                                    onAgeUp()
-                                },
+                                onTabSelected = onSelectTab,
+                                onAgeUp = onAgeUpFromDock,
                                 ageUpEnabled = character.alive &&
                                     !uiState.isAgingUp &&
                                     !character.criminalRecord.awaitingTrial,
@@ -801,7 +837,7 @@ fun LifeScreen(
                         uiState = uiState,
                         netWorth = uiState.netWorth,
                         onAgeUp = onAgeUp,
-                        onViewCharacterStats = onViewCharacterStats,
+                        onViewCharacterStats = onOpenDossierSheet,
                         onOpenSettings = onOpenSettings,
                         onOpenWeeklyChallenge = onOpenWeeklyChallenge,
                         onExploreChildhoodAptitude = onExploreChildhoodAptitude,
@@ -811,9 +847,9 @@ fun LifeScreen(
                         onStatDeltaFinished = onStatDeltaFinished,
                         onYearRecapDismissed = onYearRecapDismissed,
                         onDismissYearQuestsTip = onDismissYearQuestsTip,
-                        onTabSelected = { selectedTabOrdinal = it.ordinal },
-                        onOpenQuests = { showQuestsSheet = true },
-                        onExpandFinances = { showFinancialBreakdown = true },
+                        onTabSelected = onSelectTab,
+                        onOpenQuests = onOpenQuestsSheet,
+                        onExpandFinances = onOpenFinancialSheet,
                         modifier = Modifier.fillMaxSize()
                     )
             MainTab.FAMILY -> FamilyScreen(
@@ -1030,7 +1066,7 @@ fun LifeScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
-                .hazeSource(state = hazeState)
+                .then(if (hazeState != null) Modifier.hazeSource(state = hazeState) else Modifier)
         ) {
             if (isWideLayout) {
                 Row(
@@ -1038,12 +1074,9 @@ fun LifeScreen(
                 ) {
                     LeftNavRail(
                         selectedTab = selectedTab,
-                        onTabSelected = { selectedTabOrdinal = it.ordinal },
+                        onTabSelected = onSelectTab,
                         disabledTabs = disabledTabs,
-                        onAgeUp = {
-                            selectedTabOrdinal = MainTab.LIFE.ordinal
-                            onAgeUp()
-                        },
+                        onAgeUp = onAgeUpFromDock,
                         ageUpEnabled = character.alive &&
                             !uiState.isAgingUp &&
                             uiState.currentEvent == null &&
@@ -1071,7 +1104,7 @@ fun LifeScreen(
                             looks = character.stats.looks,
                             energy = activeEnergy,
                             stress = activeStress,
-                            pendingDeltas = uiState.pendingStatDeltas,
+                            pendingDeltas = pendingDeltasImm,
                             onDeltaFinished = onStatDeltaFinished
                         )
                     }
@@ -1092,6 +1125,14 @@ fun LifeScreen(
         EdgeGlowOverlay(
             isPositiveWindfall = isPositiveWindfall,
             isCriticalWarning = isCriticalHealth
+        )
+    }
+
+    if (eventActive && !useGlassEffects) {
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(Color(0xFF0F172A).copy(alpha = 0.60f))
         )
     }
 }
@@ -1190,11 +1231,15 @@ private fun GameNotificationHost(
     }
 }
 
+private val JOURNAL_DELTA_REGEX = Regex("""\(([+\-]?\d+[^)]+)\)""")
+
+@Immutable
 private data class YearBlock(
     val age: Int,
-    val entries: List<YearLogItem>
+    val entries: ImmutableList<YearLogItem>
 )
 
+@Immutable
 private data class YearLogItem(
     val text: String,
     val tone: EventLogTone,
@@ -1202,18 +1247,18 @@ private data class YearLogItem(
     val deltaBadge: String? = null
 )
 
-private fun parseYearBlocks(entries: List<String>, currentAge: Int): List<YearBlock> {
-    val blocks = mutableListOf<YearBlock>()
+private fun parseYearBlocks(entries: List<String>, currentAge: Int): ImmutableList<YearBlock> {
+    val blocks = ArrayList<Pair<Int, MutableList<YearLogItem>>>(16)
     var curAge = currentAge
-    var curEntries = mutableListOf<YearLogItem>()
+    var curEntries = ArrayList<YearLogItem>(8)
 
     fun flushCurrentBlock() {
         if (curEntries.isEmpty()) return
-        val existingLast = blocks.lastOrNull()
-        if (existingLast != null && existingLast.age == curAge) {
-            blocks[blocks.lastIndex] = existingLast.copy(entries = existingLast.entries + curEntries)
+        val last = blocks.lastOrNull()
+        if (last != null && last.first == curAge) {
+            last.second.addAll(curEntries)
         } else {
-            blocks.add(YearBlock(age = curAge, entries = curEntries.toList()))
+            blocks.add(curAge to curEntries.toMutableList())
         }
         curEntries.clear()
     }
@@ -1222,13 +1267,11 @@ private fun parseYearBlocks(entries: List<String>, currentAge: Int): List<YearBl
         val trimmed = raw.trim()
         if (trimmed.startsWith("── Age ") || (trimmed.startsWith("Age ") && trimmed.length <= 8 && trimmed.any { it.isDigit() })) {
             flushCurrentBlock()
-            val parsedAge = trimmed.filter { it.isDigit() }.toIntOrNull() ?: curAge
-            curAge = parsedAge
+            curAge = trimmed.filter { it.isDigit() }.toIntOrNull() ?: curAge
         } else if (trimmed.isNotEmpty()) {
             val tone = EventLogClassifier.classify(trimmed)
             val category = EventLogClassifier.categorize(trimmed)
-            val deltaMatch = Regex("""\(([+\-]?\d+[^)]+)\)""").find(trimmed)
-            val deltaBadge = deltaMatch?.groups?.get(1)?.value
+            val deltaBadge = JOURNAL_DELTA_REGEX.find(trimmed)?.groups?.get(1)?.value
             val cleanText = if (deltaBadge != null) {
                 trimmed.replace("($deltaBadge)", "").trim().trimEnd(',', ';')
             } else {
@@ -1245,7 +1288,9 @@ private fun parseYearBlocks(entries: List<String>, currentAge: Int): List<YearBl
         }
     }
     flushCurrentBlock()
-    return blocks
+    return blocks.map { (age, list) ->
+        YearBlock(age = age, entries = list.toImmutableList())
+    }.toImmutableList()
 }
 
 @Composable
@@ -1291,10 +1336,36 @@ private fun LifeTabContent(
             .background(CanvasBg)
     ) {
         val listState = rememberLazyListState()
+        val coroutineScope = rememberCoroutineScope()
+        val showScrollToTop by remember {
+            derivedStateOf { listState.firstVisibleItemIndex >= 4 }
+        }
+        val isScrolled by remember {
+            derivedStateOf {
+                listState.firstVisibleItemIndex > 0 || listState.firstVisibleItemScrollOffset > 0
+            }
+        }
+        val onOpenActionsTab = remember(onTabSelected) { { onTabSelected(MainTab.ACTIONS) } }
+        val onExpandJournal = remember { { journalExpanded = true } }
+        val onCollapseJournal = remember { { journalExpanded = false } }
+        val onJumpToTop: () -> Unit = remember(coroutineScope, listState) {
+            {
+                coroutineScope.launch { listState.animateScrollToItem(0) }
+            }
+        }
+        val questsImm = remember(uiState.yearQuests) { uiState.yearQuests.toImmutableList() }
+        val questProgressImm = remember(uiState.yearQuestProgress) { uiState.yearQuestProgress.toImmutableList() }
+        val recapImm = remember(uiState.yearRecapLines) { uiState.yearRecapLines.toImmutableList() }
+        val pendingDeltasImm = remember(uiState.pendingStatDeltas) { uiState.pendingStatDeltas.toImmutableList() }
+
         LaunchedEffect(character.age, character.eventLog.size) {
             if (character.eventLog.isNotEmpty()) {
                 listState.animateScrollToItem(0)
             }
+        }
+
+        if (isScrolled) {
+            HorizontalDivider(thickness = 0.5.dp, color = HairlineBorder.copy(alpha = 0.75f))
         }
 
         Box(modifier = Modifier.fillMaxSize()) {
@@ -1315,10 +1386,10 @@ private fun LifeTabContent(
                 }
 
                 // Inline card-free Year Recap callout
-                if (uiState.yearRecapLines.isNotEmpty()) {
+                if (recapImm.isNotEmpty()) {
                     item(key = "year_recap_inline") {
                         YearRecapInlineBanner(
-                            lines = uiState.yearRecapLines,
+                            lines = recapImm,
                             onDismiss = onYearRecapDismissed
                         )
                     }
@@ -1326,23 +1397,23 @@ private fun LifeTabContent(
 
                 // Single unified hairline-divided Agenda Strip (replaces 4 stacked cards)
                 val activeGoal = character.bucketList.firstOrNull { !it.completed }
-                if (uiState.weeklyChallengeProgress != null || uiState.yearQuests.isNotEmpty() || activeGoal != null) {
+                if (uiState.weeklyChallengeProgress != null || questsImm.isNotEmpty() || activeGoal != null) {
                     item(key = "unified_agenda_strip") {
                         UnifiedYearAgendaStrip(
                             character = character,
-                            quests = uiState.yearQuests,
-                            progress = uiState.yearQuestProgress,
+                            quests = questsImm,
+                            progress = questProgressImm,
                             weeklyProgress = uiState.weeklyChallengeProgress,
                             activeGoal = activeGoal,
                             onOpenQuests = onOpenQuests,
                             onOpenWeeklyChallenge = onOpenWeeklyChallenge,
-                            onOpenBucketList = { onTabSelected(MainTab.ACTIONS) }
+                            onOpenBucketList = onOpenActionsTab
                         )
                     }
                 }
 
                 if (journalEntries.isEmpty()) {
-                    item {
+                    item(key = "empty_journal") {
                         Text(
                             text = stringResource(R.string.empty_event_log_life),
                             style = MaterialTheme.typography.bodySmall,
@@ -1372,8 +1443,8 @@ private fun LifeTabContent(
                         }
                     }
                     if (!journalExpanded && hiddenJournalCount > 0) {
-                        item {
-                            TextButton(onClick = { journalExpanded = true }) {
+                        item(key = "journal_show_earlier") {
+                            TextButton(onClick = onExpandJournal) {
                                 Text(
                                     text = stringResource(
                                         R.string.btn_show_earlier_years,
@@ -1383,19 +1454,49 @@ private fun LifeTabContent(
                             }
                         }
                     } else if (journalExpanded && journalEntries.size > JOURNAL_VISIBLE_CAP) {
-                        item {
-                            TextButton(onClick = { journalExpanded = false }) {
+                        item(key = "journal_collapse_earlier") {
+                            TextButton(onClick = onCollapseJournal) {
                                 Text(text = stringResource(R.string.btn_collapse_earlier_years))
                             }
                         }
                     }
                 }
 
-                item { Spacer(modifier = Modifier.height(6.dp)) }
+                item(key = "journal_bottom_spacer") { Spacer(modifier = Modifier.height(6.dp)) }
+            }
+
+            if (showScrollToTop) {
+                val scrollToTopDesc = stringResource(R.string.content_desc_scroll_to_top)
+                Surface(
+                    shape = RoundedCornerShape(99.dp),
+                    color = SlateNavyElevated.copy(alpha = 0.94f),
+                    border = BorderStroke(1.dp, HeroForestEnd.copy(alpha = 0.45f)),
+                    modifier = Modifier
+                        .align(Alignment.BottomEnd)
+                        .padding(end = 12.dp, bottom = 12.dp)
+                        .clip(RoundedCornerShape(99.dp))
+                        .semantics { contentDescription = scrollToTopDesc }
+                        .clickable(onClick = onJumpToTop)
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .heightIn(min = 48.dp)
+                            .padding(horizontal = 16.dp, vertical = 10.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(4.dp)
+                    ) {
+                        Text(
+                            text = stringResource(R.string.btn_back_to_top),
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = FontWeight.Bold,
+                            color = OffWhitePrimary
+                        )
+                    }
+                }
             }
 
             FloatingStatChangeLayer(
-                events = uiState.pendingStatDeltas,
+                events = pendingDeltasImm,
                 onEventFinished = onStatDeltaFinished,
                 statLabel = { type ->
                     when (type) {
@@ -1724,7 +1825,7 @@ private fun AgeUpHudPillsRow(
 }
 
 @Composable
-private fun YearRecapInlineBanner(lines: List<String>, onDismiss: () -> Unit) {
+private fun YearRecapInlineBanner(lines: ImmutableList<String>, onDismiss: () -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -1770,8 +1871,8 @@ private fun YearRecapInlineBanner(lines: List<String>, onDismiss: () -> Unit) {
 @Composable
 private fun UnifiedYearAgendaStrip(
     character: Character,
-    quests: List<YearQuest>,
-    progress: List<YearQuestProgress>,
+    quests: ImmutableList<YearQuest>,
+    progress: ImmutableList<YearQuestProgress>,
     weeklyProgress: com.maisha.game.domain.WeeklyChallengeProgress?,
     activeGoal: BucketGoal?,
     onOpenQuests: () -> Unit,
@@ -2626,10 +2727,10 @@ private fun FinancialBreakdownRow(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun YearQuestsSheet(
-    quests: List<YearQuest>,
-    progress: List<YearQuestProgress>,
+    quests: ImmutableList<YearQuest>,
+    progress: ImmutableList<YearQuestProgress>,
     countryCode: String,
-    bucketList: List<BucketGoal> = emptyList(),
+    bucketList: ImmutableList<BucketGoal> = persistentListOf(),
     weeklyChallenge: com.maisha.game.domain.WeeklyChallenge? = null,
     weeklyChallengeCompleted: Boolean = false,
     onDismiss: () -> Unit

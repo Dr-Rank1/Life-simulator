@@ -1,6 +1,7 @@
 // app/src/main/java/com/maisha/game/ui/onboarding/OnboardingViewModel.kt (new)
 package com.maisha.game.ui.onboarding
 
+import androidx.compose.runtime.Immutable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.maisha.game.data.local.SettingsRepository
@@ -12,6 +13,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
+@Immutable
 data class OnboardingUiState(
     val navigateToCharacterCreation: Boolean = false
 )

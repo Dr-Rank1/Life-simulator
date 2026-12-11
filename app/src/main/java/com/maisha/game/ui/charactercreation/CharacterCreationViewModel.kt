@@ -1,6 +1,7 @@
 package com.maisha.game.ui.charactercreation
 
 import android.content.Context
+import androidx.compose.runtime.Immutable
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -32,6 +33,7 @@ import java.util.Locale
 import javax.inject.Inject
 import kotlin.random.Random
 
+@Immutable
 data class CharacterCreationUiState(
     val name: String = "",
     val hasUserEditedName: Boolean = false,

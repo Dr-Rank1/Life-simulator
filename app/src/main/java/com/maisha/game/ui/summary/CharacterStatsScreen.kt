@@ -116,13 +116,13 @@ fun CharacterStatsScreen(
                 .padding(horizontal = 12.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            item {
+            item(key = "current_life_header") {
                 Spacer(modifier = Modifier.height(4.dp))
                 CurrentLifeHeader(character = character)
             }
 
             if (character.ancestryHistory.isNotEmpty()) {
-                item {
+                item(key = "heritage_summary_line") {
                     HeritageSummaryLine(
                         character = character,
                         onClick = onViewFamilyHeritage
@@ -130,7 +130,7 @@ fun CharacterStatsScreen(
                 }
             }
 
-            item {
+            item(key = "btn_view_family_heritage") {
                 OutlinedButton(
                     onClick = onViewFamilyHeritage,
                     modifier = Modifier.fillMaxWidth(),
@@ -140,7 +140,7 @@ fun CharacterStatsScreen(
                 }
             }
 
-            item {
+            item(key = "btn_view_achievements") {
                 OutlinedButton(
                     onClick = onViewAchievements,
                     modifier = Modifier.fillMaxWidth(),
@@ -150,7 +150,7 @@ fun CharacterStatsScreen(
                 }
             }
 
-            item {
+            item(key = "stats_section_card") {
                 StatsSectionCard(
                     stats = character.stats,
                     netWorth = netWorth,
@@ -158,29 +158,29 @@ fun CharacterStatsScreen(
                 )
             }
 
-            item {
+            item(key = "overview_section_card") {
                 OverviewSectionCard(
                     character = character,
                     netWorth = netWorth
                 )
             }
 
-            item {
+            item(key = "passports_held_card") {
                 PassportsHeldCard(character = character)
             }
 
             if (character.criminalRecord.hasRecord) {
-                item {
+                item(key = "record_badge") {
                     RecordBadge(timesArrested = character.criminalRecord.timesArrested)
                 }
             }
 
             val activeConditions = character.activeConditions.filter { !it.treated }
             if (activeConditions.isNotEmpty()) {
-                item {
+                item(key = "active_conditions_header") {
                     SectionTitle(title = stringResource(R.string.section_active_conditions))
                 }
-                item {
+                item(key = "active_conditions_list") {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         activeConditions.forEach { condition ->
                             ConditionBadge(
@@ -194,7 +194,7 @@ fun CharacterStatsScreen(
             }
 
             if (character.criminalRecord.currentlyIncarcerated) {
-                item {
+                item(key = "incarcerated_msg") {
                     Text(
                         text = stringResource(
                             R.string.msg_incarcerated,
@@ -207,7 +207,7 @@ fun CharacterStatsScreen(
             }
 
             if (character.family.isNotEmpty()) {
-                item {
+                item(key = "family_section_header") {
                     SectionTitle(title = stringResource(R.string.label_family))
                 }
                 itemsIndexed(character.family, key = { idx, person -> "${person.id}_$idx" }) { _, person ->
@@ -220,13 +220,13 @@ fun CharacterStatsScreen(
                 }
             }
 
-            item {
+            item(key = "event_log_header") {
                 SectionTitle(title = stringResource(R.string.section_event_log))
             }
 
             val logEntries = character.eventLog.filterNot { it.startsWith("::DEATH:") }
             if (logEntries.isEmpty()) {
-                item {
+                item(key = "empty_event_log") {
                     Text(
                         text = stringResource(R.string.empty_event_log),
                         style = MaterialTheme.typography.bodySmall,
@@ -234,7 +234,10 @@ fun CharacterStatsScreen(
                     )
                 }
             } else {
-                itemsIndexed(logEntries) { index, entry ->
+                itemsIndexed(
+                    items = logEntries,
+                    key = { index, entry -> "log_${index}_${entry.hashCode()}" }
+                ) { index, entry ->
                     CharacterEventLogCard(
                         entry = entry,
                         ageTag = character.age - index
@@ -242,7 +245,7 @@ fun CharacterStatsScreen(
                 }
             }
 
-            item { Spacer(modifier = Modifier.height(12.dp)) }
+            item(key = "stats_bottom_spacer") { Spacer(modifier = Modifier.height(12.dp)) }
         }
     }
 }

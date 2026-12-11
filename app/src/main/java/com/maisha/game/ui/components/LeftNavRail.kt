@@ -20,14 +20,15 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.AccountBalanceWallet
-import androidx.compose.material.icons.rounded.Explore
+import com.maisha.game.ui.theme.icons.rounded.AccountBalanceWallet
+import com.maisha.game.ui.theme.icons.rounded.Explore
 import androidx.compose.material.icons.rounded.Favorite
-import androidx.compose.material.icons.rounded.Groups
-import androidx.compose.material.icons.rounded.Work
+import com.maisha.game.ui.theme.icons.rounded.Groups
+import com.maisha.game.ui.theme.icons.rounded.Work
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -44,6 +45,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.maisha.game.R
+import kotlinx.collections.immutable.ImmutableSet
+import kotlinx.collections.immutable.persistentSetOf
 import com.maisha.game.ui.theme.AccentPink
 import com.maisha.game.ui.theme.AmberWarning
 import com.maisha.game.ui.theme.DeepSlate
@@ -76,7 +79,7 @@ private val railTabs = listOf(
 fun LeftNavRail(
     selectedTab: MainTab,
     onTabSelected: (MainTab) -> Unit,
-    disabledTabs: Set<MainTab> = emptySet(),
+    disabledTabs: ImmutableSet<MainTab> = persistentSetOf(),
     onAgeUp: (() -> Unit)? = null,
     ageUpEnabled: Boolean = true,
     isAgingUp: Boolean = false,
@@ -114,13 +117,14 @@ fun LeftNavRail(
                 MainTab.ACTIONS -> TealPrimary
             }
 
+            val onTabClick = remember(item.tab, onTabSelected) { { onTabSelected(item.tab) } }
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
                     .heightIn(min = 54.dp)
                     .padding(vertical = 2.dp)
                     .semantics { role = Role.Tab }
-                    .clickable(enabled = !disabled) { onTabSelected(item.tab) },
+                    .clickable(enabled = !disabled, onClick = onTabClick),
                 contentAlignment = Alignment.Center
             ) {
                 // Active indicator pill on the far-left edge

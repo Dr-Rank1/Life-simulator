@@ -125,7 +125,7 @@ fun AncestryScreen(
                     .padding(horizontal = 12.dp),
                 verticalArrangement = Arrangement.spacedBy(6.dp)
             ) {
-                item {
+                item(key = "ancestry_header") {
                     Spacer(modifier = Modifier.height(4.dp))
                     Text(
                         text = stringResource(R.string.ancestry_timeline_subtitle),
@@ -138,7 +138,7 @@ fun AncestryScreen(
                 }
 
                 if (historyTruncated) {
-                    item {
+                    item(key = "ancestry_truncated_notice") {
                         Text(
                             text = stringResource(
                                 R.string.ancestry_history_truncated,
@@ -156,7 +156,7 @@ fun AncestryScreen(
                     TimelineConnector()
                 }
 
-                item {
+                item(key = "ancestry_current_character") {
                     CurrentCharacterTimelineCard(character = character)
                     Spacer(modifier = Modifier.height(16.dp))
                 }

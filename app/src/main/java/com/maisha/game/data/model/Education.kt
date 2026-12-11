@@ -1,6 +1,7 @@
 // app/src/main/java/com/maisha/game/data/model/Education.kt
 package com.maisha.game.data.model
 
+import androidx.compose.runtime.Immutable
 import kotlinx.serialization.Serializable
 
 @Serializable
@@ -210,6 +211,7 @@ enum class SchoolRole {
  * @property status Public gossip / role status at school.
  * @property secretRevealed Whether the player has learned [secret].
  */
+@Immutable
 @Serializable
 data class SchoolPerson(
     val id: String,
@@ -283,6 +285,7 @@ enum class ExpulsionHearingChoice {
  * @property pendingExams Upcoming midterms, finals, and national exit exams.
  * @property examStress Pressure from hard studying and imminent exams (0–100).
  */
+@Immutable
 @Serializable
 data class EducationState(
     val stage: SchoolStage = SchoolStage.NONE,

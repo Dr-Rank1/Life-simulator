@@ -4,6 +4,7 @@ package com.maisha.game.ui.slots
 import android.app.Activity
 import android.content.Context
 import android.text.format.DateFormat
+import androidx.compose.runtime.Immutable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.maisha.game.R
@@ -29,6 +30,7 @@ import kotlinx.coroutines.launch
 import java.util.Date
 import javax.inject.Inject
 
+@Immutable
 data class CloudConflictState(
     val slotId: Int,
     val localMetadata: SaveSlotMetadata,
@@ -37,6 +39,7 @@ data class CloudConflictState(
     val localIsDamaged: Boolean = false
 )
 
+@Immutable
 data class SlotPickerUiState(
     val slots: List<SlotSummary> = emptyList(),
     val isLoading: Boolean = true,

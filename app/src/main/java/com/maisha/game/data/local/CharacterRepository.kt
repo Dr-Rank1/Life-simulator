@@ -1,6 +1,7 @@
 // app/src/main/java/com/maisha/game/data/local/CharacterRepository.kt
 package com.maisha.game.data.local
 
+import androidx.compose.runtime.Immutable
 import com.maisha.game.data.model.AvatarConfig
 import com.maisha.game.data.model.Character
 import com.maisha.game.data.model.computeCharacterNetWorth
@@ -18,6 +19,7 @@ import javax.inject.Singleton
 
 const val MAX_SLOTS = 3
 
+@Immutable
 data class SlotSummary(
     val slotId: Int,
     val name: String?,

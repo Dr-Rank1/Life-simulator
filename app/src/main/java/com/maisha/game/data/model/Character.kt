@@ -1,6 +1,7 @@
 // app/src/main/java/com/maisha/game/data/model/Character.kt (modified — birthCountryCode for relocation)
 package com.maisha.game.data.model
 
+import androidx.compose.runtime.Immutable
 import com.maisha.game.domain.YearQuest
 import kotlinx.serialization.Serializable
 
@@ -22,6 +23,7 @@ import kotlinx.serialization.Serializable
  * @property ancestryHistory Deceased prior generations in this slot (append-only on legacy).
  * @property eventLog Newest-first text lines; capped on save via [com.maisha.game.domain.EventLogCap].
  */
+@Immutable
 @Serializable
 data class Character(
     val name: String,

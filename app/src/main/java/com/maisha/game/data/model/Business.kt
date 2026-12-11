@@ -1,6 +1,7 @@
 // app/src/main/java/com/maisha/game/data/model/Business.kt
 package com.maisha.game.data.model
 
+import androidx.compose.runtime.Immutable
 import kotlinx.serialization.Serializable
 
 @Serializable
@@ -25,6 +26,7 @@ enum class CompanyStage {
  * Player-owned company. Yearly profit/loss, expenses, stage, and valuation are updated by
  * [com.maisha.game.domain.BusinessEngine.processBusinessYear].
  */
+@Immutable
 @Serializable
 data class Business(
     val id: String,

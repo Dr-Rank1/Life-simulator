@@ -1,0 +1,36 @@
+# Baseline Profile for Maisha: Life Simulator
+# Covers cold start, slot picker, main Life tab scroll, procedural portraits, and core engines.
+
+# Startup & Navigation
+HSPLcom/maisha/game/MaishaApplication;->onCreate()V
+HSPLcom/maisha/game/MaishaApplication**;->**(**)**
+HSPLcom/maisha/game/MainActivity**;->**(**)**
+HSPLcom/maisha/game/ui/splash/**;->**(**)**
+HSPLcom/maisha/game/util/LocaleManager;->**(**)**
+HSPLcom/maisha/game/ui/navigation/MaishaNavHost**;->**(**)**
+HSPLcom/maisha/game/ui/slots/**;->**(**)**
+HSPLcom/maisha/game/ui/onboarding/**;->**(**)**
+
+# Hot UI Paths (Life Tab, Dock, PersonCard, Event Dialog, Portraits, Theme)
+HSPLcom/maisha/game/ui/main/LifeScreen**;->**(**)**
+HSPLcom/maisha/game/ui/main/LifeViewModel**;->**(**)**
+HSPLcom/maisha/game/ui/main/LifeUiState**;->**(**)**
+HSPLcom/maisha/game/ui/avatar/ProceduralAvatarPortrait**;->**(**)**
+HSPLcom/maisha/game/ui/avatar/AvatarRenderer**;->**(**)**
+HSPLcom/maisha/game/ui/components/PersonCard**;->**(**)**
+HSPLcom/maisha/game/ui/components/StatGaugeCluster**;->**(**)**
+HSPLcom/maisha/game/ui/components/BottomNav**;->**(**)**
+HSPLcom/maisha/game/ui/components/EventDialogStyled**;->**(**)**
+HSPLcom/maisha/game/ui/components/FadingCardArtwork**;->**(**)**
+HSPLcom/maisha/game/ui/theme/**;->**(**)**
+
+# Persistence & Core Domain
+HSPLcom/maisha/game/data/local/CharacterRepository**;->**(**)**
+HSPLcom/maisha/game/data/local/CharacterSaveMapper**;->**(**)**
+HSPLcom/maisha/game/data/local/SettingsRepository**;->**(**)**
+HSPLcom/maisha/game/data/local/MaishaDatabase**;->**(**)**
+HSPLcom/maisha/game/data/events/EventRepository**;->**(**)**
+HSPLcom/maisha/game/domain/GameEngine**;->**(**)**
+HSPLcom/maisha/game/domain/AchievementEngine**;->**(**)**
+HSPLcom/maisha/game/domain/FinanceEngine**;->**(**)**
+HSPLcom/maisha/game/domain/RelationshipEngine**;->**(**)**

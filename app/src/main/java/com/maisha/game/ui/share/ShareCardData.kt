@@ -2,16 +2,19 @@
 package com.maisha.game.ui.share
 
 import androidx.annotation.StringRes
+import androidx.compose.runtime.Immutable
 import com.maisha.game.data.model.AssetType
 import com.maisha.game.data.model.AchievementCategory
 import com.maisha.game.data.model.AvatarConfig
 
+@Immutable
 data class ShareAchievementBadge(
     @StringRes val titleRes: Int,
     val emoji: String,
     val category: AchievementCategory
 )
 
+@Immutable
 data class ShareCardData(
     val characterName: String,
     val avatarConfig: AvatarConfig,

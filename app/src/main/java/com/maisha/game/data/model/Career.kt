@@ -1,11 +1,13 @@
 // app/src/main/java/com/maisha/game/data/model/Career.kt
 package com.maisha.game.data.model
 
+import androidx.compose.runtime.Immutable
 import kotlinx.serialization.Serializable
 
 /**
  * Employment snapshot. [performanceScore] (0–100) mirrors [CareerState.performance] for legacy callers.
  */
+@Immutable
 @Serializable
 data class Job(
     val id: String,
@@ -44,6 +46,7 @@ enum class CareerLicense {
  * [performance] / [stress] are 0–100 floats. [bossRelationship] is −100…100.
  * [colleagueRelationships] maps coworker display names → standing (−100…100).
  */
+@Immutable
 @Serializable
 data class CareerState(
     val currentJob: Job? = null,
@@ -131,6 +134,7 @@ data class CareerState(
     val licenseExamAttemptedThisYear: Boolean = false
 )
 
+@Immutable
 @Serializable
 data class WorkplacePerson(
     val id: String,

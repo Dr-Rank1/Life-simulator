@@ -3619,4 +3619,14 @@
     <string name="dialog_import_overwrite_body">Import %1$s (Age %2$d, Net worth %3$s) into Slot %4$d? Your existing slot save will be backed up first.</string>
     <string name="btn_import_confirm">Import &amp; Replace</string>
     <string name="dismiss_notice">Dismiss</string>
+    <string name="settings_section_appearance">Appearance</string>
+    <string name="settings_visual_quality_title">Visual quality</string>
+    <string name="settings_visual_quality_desc">Choose Auto to adapt to device speed, High for blur and glass surfaces, or Battery saver for crisp solid surfaces.</string>
+    <string name="settings_visual_quality_auto">Auto</string>
+    <string name="settings_visual_quality_high">High</string>
+    <string name="settings_visual_quality_battery_saver">Battery saver</string>
+    <string name="settings_visual_quality_active_high">Active tier: High (blur &amp; glass enabled)</string>
+    <string name="settings_visual_quality_active_low">Active tier: Low (solid surfaces &amp; scrims)</string>
+    <string name="btn_back_to_top">Top</string>
+    <string name="content_desc_scroll_to_top">Back to top of life journal</string>
 </resources>

@@ -32,6 +32,7 @@ android {
             "PRIVACY_POLICY_URL",
             "\"https://github.com/Dr-Rank1/Life-simulator/blob/main/docs/PRIVACY_POLICY.md\""
         )
+        resourceConfigurations += listOf("en", "sw", "fr", "pt", "es", "hi")
     }
 
     signingConfigs {
@@ -117,6 +118,24 @@ android {
         // Keep this visible as a warning so missing copy stays trackable.
         warning += "MissingTranslation"
     }
+
+    bundle {
+        language {
+            enableSplit = true
+        }
+        density {
+            enableSplit = true
+        }
+        abi {
+            enableSplit = true
+        }
+    }
+}
+
+composeCompiler {
+    reportsDestination = layout.buildDirectory.dir("compose_compiler")
+    metricsDestination = layout.buildDirectory.dir("compose_compiler")
+    stabilityConfigurationFile = layout.projectDirectory.file("compose_compiler_config.conf")
 }
 
 ksp {
@@ -135,7 +154,7 @@ dependencies {
     implementation(libs.androidx.ui.graphics)
     implementation(libs.androidx.ui.tooling.preview)
     implementation(libs.androidx.material3)
-    implementation(libs.androidx.material.icons.extended)
+    implementation(libs.androidx.material.icons.core)
     implementation(libs.androidx.navigation.compose)
 
     implementation(libs.hilt.android)
@@ -157,6 +176,8 @@ dependencies {
     implementation(libs.androidx.appcompat)
     implementation(libs.androidx.core.splashscreen)
     implementation(libs.androidx.tracing)
+    implementation(libs.androidx.profileinstaller)
+    implementation(libs.kotlinx.collections.immutable)
     implementation(libs.androidx.work.runtime.ktx)
     implementation(libs.androidx.hilt.work)
     ksp(libs.androidx.hilt.compiler)
@@ -175,4 +196,5 @@ dependencies {
     testImplementation("androidx.compose.ui:ui-test-junit4")
     debugImplementation(libs.androidx.ui.tooling)
     debugImplementation("androidx.compose.ui:ui-test-manifest")
+    debugImplementation(libs.leakcanary.android)
 }
