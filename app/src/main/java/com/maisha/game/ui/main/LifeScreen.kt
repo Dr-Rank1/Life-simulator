@@ -1,6 +1,7 @@
 // app/src/main/java/com/maisha/game/ui/main/LifeScreen.kt (modified — tab crossfade, celebrations, stat floats)
 package com.maisha.game.ui.main
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.animate
@@ -77,7 +78,6 @@ import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.persistentSetOf
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.launch
-import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -534,6 +534,7 @@ fun LifeScreen(
     }
 
     uiState.currentEvent?.let { event ->
+        BackHandler(enabled = true) {}
         val queueTotal = uiState.pendingEvents.size + 1
         val queueIndex = queueTotal - uiState.pendingEvents.size
         EventDialog(
@@ -842,9 +843,6 @@ fun LifeScreen(
         val useGlassEffects = LocalPerformanceTier.current == PerformanceTier.HIGH
         val hazeState = if (useGlassEffects) remember { HazeState() } else null
         Scaffold(
-            modifier = Modifier.then(
-                if (eventActive && useGlassEffects) Modifier.blur(16.dp) else Modifier
-            ),
             contentWindowInsets = WindowInsets(0, 0, 0, 0),
             containerColor = screenBackground,
             snackbarHost = {},
@@ -1224,11 +1222,11 @@ fun LifeScreen(
         )
     }
 
-    if (eventActive && !useGlassEffects) {
+    if (eventActive) {
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .background(Color(0xFF0F172A).copy(alpha = 0.60f))
+                .background(kitTokens.scrim)
         )
     }
 }

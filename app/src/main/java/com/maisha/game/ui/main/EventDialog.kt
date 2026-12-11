@@ -16,6 +16,7 @@ fun EventDialog(
     expression: Expression = Expression.NEUTRAL,
     eventQueueIndex: Int = 1,
     eventQueueTotal: Int = 1,
+    lockedChoiceRequirements: Map<Int, String> = emptyMap(),
     onChoiceSelected: (EventChoice) -> Unit
 ) {
     EventDialogStyled(
@@ -26,6 +27,7 @@ fun EventDialog(
         playerExpression = expression,
         eventQueueIndex = eventQueueIndex,
         eventQueueTotal = eventQueueTotal,
+        lockedChoiceRequirements = lockedChoiceRequirements,
         onChoiceSelected = onChoiceSelected
     )
 }

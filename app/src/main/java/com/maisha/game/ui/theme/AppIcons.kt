@@ -384,6 +384,16 @@ object AppIcons {
         close()
     }
 
+    val QuestionMark: ImageVector = strokeIcon("QuestionMark", strokeWidth = 2.1f) {
+        moveTo(9.2f, 9f)
+        curveTo(9.5f, 6.8f, 11.1f, 5.5f, 12.3f, 5.5f)
+        curveTo(14.3f, 5.5f, 15.6f, 6.9f, 15.6f, 8.7f)
+        curveTo(15.6f, 10.6f, 13.8f, 11.4f, 12.6f, 12.2f)
+        curveTo(12.1f, 12.5f, 12f, 13.1f, 12f, 14.4f)
+        moveTo(12f, 18.2f)
+        lineTo(12.01f, 18.25f)
+    }
+
     // —— Actions / crime / health ——
     val CrimePickpocket: ImageVector = strokeIcon("CrimePickpocket") {
         moveTo(4f, 8f)

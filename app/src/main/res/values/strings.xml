@@ -3727,4 +3727,17 @@
         <item quantity="one">%1$d event</item>
         <item quantity="other">%1$d events</item>
     </plurals>
+    <string name="event_speaker_you_badge">You</string>
+    <string name="event_speaker_you_cd">%1$s, you</string>
+    <string name="event_speaker_npc_cd">%1$s, your %2$s</string>
+    <string name="event_tap_to_reveal">Tap text to finish revealing</string>
+    <string name="event_result_title">What happened</string>
+    <string name="event_result_chosen_fmt">Choice: %1$s</string>
+    <string name="event_outcome_unknown">Mystery</string>
+    <string name="event_outcome_unknown_cd">Mystery gamble outcome</string>
+    <string name="event_no_stat_change">No immediate stat shift</string>
+    <string name="event_talkback_risk_fmt">Risk: %1$s</string>
+    <string name="event_choice_locked_cd_fmt">Choice %1$d, %2$s. Risk: %3$s. Locked. %4$s</string>
+    <string name="event_choice_unlocked_cd_fmt">Choice %1$d, %2$s. Risk: %3$s. %4$s</string>
+    <string name="event_fixture_req_smooth_talker">Needs Smooth Talker</string>
 </resources>

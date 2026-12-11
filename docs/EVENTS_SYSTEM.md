@@ -7,7 +7,7 @@
 
 ## 1. Overview & Architecture
 
-Narrative **life events** are the storytelling backbone of Maisha. Each turn (calendar year), after domain engines update character stats, the `EventRepository` queries the merged pool of authored events. Eligible events are filtered by age, career status, education level, relationship gates, and country restrictions, then interpolated with authentic local tokens (transport, exams, banking apps) before being presented in `EventDialogStyled` modals.
+Narrative **life events** are the storytelling backbone of Maisha. Each turn (calendar year), after domain engines update character stats, the `EventRepository` queries the merged pool of authored events. Eligible events are filtered by age, career status, education level, relationship gates, and country restrictions, then interpolated with authentic local tokens (transport, exams, banking apps) before being presented in the full-screen `StoryScene` (`EventDialogStyled` + `StorySceneBackdrop`) with 8 category Canvas scenes, typewriter reveal, sticky numbered `LedgeCard` choices, and an in-screen Result card morph.
 
 System-generated mechanical events (such as national exam results, corporate promotions, firings, corporate downsizing, and relocation job offers) are generated directly in domain engines (`EducationEngine`, `CareerEngine`, `RelocationEngine`). Narrative events live in 19 specialized JSON asset packs.
 
@@ -22,7 +22,7 @@ flowchart TD
     EligiblePool --> Picker[pickRandomEvent Weighted Roll]
     Picker --> Interpolator[FlavorInterpolator]
     Interpolator -->|Inject {transportMode}, {moneyApp}, etc.| LocalizedEvent[Localized LifeEvent]
-    LocalizedEvent --> UI[EventDialogStyled Modal]
+    LocalizedEvent --> UI[StoryScene / EventDialogStyled]
 ```
 
 ---

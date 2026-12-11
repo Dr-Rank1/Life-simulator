@@ -92,8 +92,8 @@
 - **Settings UI:** Added **Settings > Appearance > Visual quality** (`Auto`, `High`, `Battery saver`) with `>= 48dp` chip touch targets and active tier readout.
 - **LOW Tier Behavior (`Theme.kt` `LocalPerformanceTier`, `LifeScreen.kt`, `EventDialogStyled.kt`, `FadingCardArtwork.kt`):**
   - Disables `HazeState`/`hazeSource`/`hazeEffect` blur on the docked bottom chrome, using solid translucent surfaces (`alpha = 0.96f`).
-  - Disables `Modifier.blur(16.dp)` behind `EventDialogStyled` / `ArrestTrialDialog`, using dark solid modal scrims (`0.60f` + `0.72f`) and crisp `fadeIn`.
-  - Omits offscreen `BlendMode.DstIn` layer compositing in `FadingCardArtwork` on `LOW` tier, avoiding offscreen render-target churn and sharp watermark edges.
+  - `Modifier.blur` behind events (`LifeScreen`) is permanently replaced with a lightweight solid `tokens.scrim` across both `HIGH` and `LOW` tiers inside full-screen `StoryScene` (`EventDialogStyled`).
+  - Omits `BlendMode.DstIn` offscreen artwork compositing layers in `FadingCardArtwork` on `LOW` tier, avoiding offscreen render-target churn.
 
 ### E. Asset Optimization & Leak Detection
 - **Audio:** Converted all `8` `app/src/main/res/raw/*.wav` 44.1 kHz PCM files to OGG Vorbis (`*.ogg`, `344,328 B -> 40,120 B`, `-88.3%`), verified `OggS` headers and `SoundEffect` loading in `PerformanceOptimizationTest`.
