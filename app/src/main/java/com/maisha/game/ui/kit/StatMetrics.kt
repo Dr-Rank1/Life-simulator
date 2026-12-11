@@ -12,6 +12,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -84,7 +85,8 @@ data class StatOrbData(
     val icon: ImageVector,
     val delta: Int = 0,
     val invertPolarity: Boolean = false,
-    val onClick: (() -> Unit)? = null
+    val onClick: (() -> Unit)? = null,
+    val floatingDeltaOverlay: (@Composable BoxScope.() -> Unit)? = null
 )
 
 /**
@@ -102,6 +104,7 @@ data class StatOrbData(
  * @param tone Optional semantic [Tone] override; defaults to threshold-driven tone.
  * @param size Outer diameter of the circular ring gauge (minimum `48.dp` clickable target).
  * @param onClick Optional click handler turning the orb into an accessible 48dp+ button.
+ * @param floatingDeltaOverlay Optional floating delta overlay anchored directly to this orb.
  */
 @Composable
 fun StatOrb(
@@ -113,7 +116,8 @@ fun StatOrb(
     invertPolarity: Boolean = false,
     tone: Tone? = null,
     size: Dp = 54.dp,
-    onClick: (() -> Unit)? = null
+    onClick: (() -> Unit)? = null,
+    floatingDeltaOverlay: (@Composable BoxScope.() -> Unit)? = null
 ) {
     val tokens = MaishaKitTheme.tokens
     val reducedMotion = LocalReducedMotion.current
@@ -230,7 +234,7 @@ fun StatOrb(
             }
 
             androidx.compose.animation.AnimatedVisibility(
-                visible = delta != 0,
+                visible = delta != 0 && floatingDeltaOverlay == null,
                 enter = if (reducedMotion) fadeIn(snap()) else fadeIn(tween(180)),
                 exit = if (reducedMotion) fadeOut(snap()) else fadeOut(tween(180)),
                 modifier = Modifier.align(Alignment.TopEnd)
@@ -253,6 +257,12 @@ fun StatOrb(
                     )
                 }
             }
+
+            if (floatingDeltaOverlay != null) {
+                Box(modifier = Modifier.align(Alignment.TopCenter)) {
+                    floatingDeltaOverlay()
+                }
+            }
         }
 
         Text(
@@ -272,7 +282,8 @@ fun StatOrb(
 @Composable
 fun StatOrbRow(
     items: ImmutableList<StatOrbData>,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    orbSize: Dp = 54.dp
 ) {
     Row(
         modifier = modifier.fillMaxWidth(),
@@ -286,9 +297,101 @@ fun StatOrbRow(
                 icon = item.icon,
                 delta = item.delta,
                 invertPolarity = item.invertPolarity,
+                size = orbSize,
                 onClick = item.onClick,
+                floatingDeltaOverlay = item.floatingDeltaOverlay,
                 modifier = Modifier.weight(1f)
             )
+        }
+    }
+}
+
+/**
+ * Compact circular ring orb used inside collapsed top bars and goal pills.
+ * Draws the semantic threshold ring and center vector glyph with zero DrawScope allocations.
+ */
+@Composable
+fun MiniStatOrb(
+    label: String,
+    value: Int,
+    icon: ImageVector,
+    modifier: Modifier = Modifier,
+    invertPolarity: Boolean = false,
+    tone: Tone? = null,
+    size: Dp = 24.dp,
+    floatingDeltaOverlay: (@Composable BoxScope.() -> Unit)? = null
+) {
+    val tokens = MaishaKitTheme.tokens
+    val reducedMotion = LocalReducedMotion.current
+    val clamped = value.coerceIn(0, 100)
+    val resolvedTone = tone ?: statThresholdTone(clamped, invertPolarity)
+    val toneColors = tokens.resolve(resolvedTone)
+    val trackColor = tokens.surfaceSunken
+
+    val animatedSweep by animateFloatAsState(
+        targetValue = (clamped / 100f) * 360f,
+        animationSpec = if (reducedMotion) snap() else tween(durationMillis = 360, easing = FastOutSlowInEasing),
+        label = "miniOrbSweep"
+    )
+    val cd = stringResource(R.string.kit_stat_orb_cd_fmt, label, clamped)
+
+    Box(
+        modifier = modifier
+            .size(size)
+            .semantics(mergeDescendants = true) {
+                contentDescription = cd
+            },
+        contentAlignment = Alignment.Center
+    ) {
+        Box(
+            modifier = Modifier
+                .matchParentSize()
+                .drawWithCache {
+                    val strokeWidth = 2.75.dp.toPx()
+                    val strokeStyle = Stroke(width = strokeWidth, cap = StrokeCap.Round)
+                    val inset = strokeWidth / 2f + 0.5.dp.toPx()
+                    val arcTopLeft = Offset(inset, inset)
+                    val arcSize = Size(
+                        width = (this.size.width - inset * 2f).coerceAtLeast(1f),
+                        height = (this.size.height - inset * 2f).coerceAtLeast(1f)
+                    )
+                    onDrawBehind {
+                        drawArc(
+                            color = trackColor,
+                            startAngle = 0f,
+                            sweepAngle = 360f,
+                            useCenter = false,
+                            topLeft = arcTopLeft,
+                            size = arcSize,
+                            style = strokeStyle
+                        )
+                        if (animatedSweep > 0.5f) {
+                            drawArc(
+                                color = toneColors.accent,
+                                startAngle = -90f,
+                                sweepAngle = animatedSweep,
+                                useCenter = false,
+                                topLeft = arcTopLeft,
+                                size = arcSize,
+                                style = strokeStyle
+                            )
+                        }
+                    }
+                },
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(
+                imageVector = icon,
+                contentDescription = null,
+                tint = toneColors.accent,
+                modifier = Modifier.size((size.value * 0.46f).dp)
+            )
+        }
+
+        if (floatingDeltaOverlay != null) {
+            Box(modifier = Modifier.align(Alignment.BottomCenter)) {
+                floatingDeltaOverlay()
+            }
         }
     }
 }

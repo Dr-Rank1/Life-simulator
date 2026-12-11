@@ -152,8 +152,8 @@ The UI features an **Another-Life-inspired Material 3 Daylight Simulator Aesthet
   - Stat Tokens: Health (`#EF4444`), Happiness (`#D97706`), Smarts (`#2563EB`), Looks (`#DB2777`), Karma (`#7C3AED`).
 - **Components:**
   - **Procedural 2D Avatar (`ProceduralAvatarPortrait.kt`):** 1,200+ lines of 100% offline Canvas-rendered portraits compositing skin, hair, facial features, expressions, and accessories with age and emotional progression.
-  - **Compact HUD & Unified Feed (`LifeScreen.kt`):** `CompactTopHud`, `AgeUpHudPillsRow`, `YearRecapInlineBanner`, `UnifiedYearAgendaStrip`, and categorized `StoryCategory` timeline.
-  - **Adaptive Navigation & Haze Glass Dock:** Compact phones (`< 600.dp`) use a Haze translucent bottom bar stacking `DockedStatStrip` (4 stats + conditional Energy/Stress + floating delta pills) over `ActionDockWithCenterAge` (4 flanking tabs + center emerald `+ Age` trigger); wide screens (`>= 600.dp`) use `LeftNavRail` with all 5 tabs.
+  - **Redesigned Life Chrome & Story Feed (`LifeScreen.kt` & `LifeChromeAndFeed.kt`):** 56dp Light/Dark `LifeTopBar` (collapsing `MiniStatOrb`s on scroll), collapsing `CompactLifeHeroScene` (`StageBackdropCanvas` + live mood avatar + `StatOrbRow` + anchored `FloatingStatDeltaPill`s, `220dp -> 0dp`), `YearRecapFeedCard` with animated count-up numbers, `GoalsRingRow` progress pills, `ThisYearPrioritySection`, and sticky `YearChapterHeader` + `YearStoryBubbleRow` chapters (with `JumpToAgeChipRow` for lives > 40 years).
+  - **Adaptive Navigation & Haze Glass Dock:** Compact phones (`< 600.dp`) use `ActionDockWithCenterAge` (4 flanking tabs with `computeTabActionCounts` dot/count badges + raised emerald `CenterAgeUpTrigger` showing next age); wide screens (`>= 600.dp`) use `LeftNavRail` with `WideLifeHeroPane` on the left and the Life feed on the right (`DockedStatStrip` removed from the dock).
   - **DrillDownRow & Arcade Grids:** `ActivityGridCard` 2-column grids and `DrillDownRow`s opening scrollable `ModalBottomSheet`s (`Column` + `verticalScroll`, avoiding `LazyColumn` inside sheets).
 
 ---

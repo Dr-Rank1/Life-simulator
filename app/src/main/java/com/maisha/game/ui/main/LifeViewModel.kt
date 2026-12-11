@@ -198,6 +198,7 @@ data class LifeUiState(
     val lifePulseMessage: String? = null,
     /** Localized bullets for the post–Age Up recap strip; not persisted. */
     val yearRecapLines: List<String> = emptyList(),
+    val yearRecapFacts: List<YearRecapBuilder.Fact> = emptyList(),
     val activeExamFocusChallenge: ExamFocusChallenge? = null,
     val activeCrimePushLuck: CrimePushLuckSession? = null,
     val activeNegotiation: NegotiationChallenge? = null,
@@ -401,16 +402,14 @@ class LifeViewModel @Inject constructor(
             yearStartSnapshot = rewardedCharacter
             val jobLevelAfter = rewardedCharacter.career.currentJob?.level ?: 0
             val promoted = jobLevelAfter > jobLevelBefore
-            val recapLines = formatYearRecapLines(
-                YearRecapBuilder.build(
-                    before = character,
-                    after = outcome.character,
-                    promoted = promoted,
-                    questsCompleted = completedQuests.size,
-                    questStreak = rewardedCharacter.questYearStreak
-                ),
-                rewardedCharacter.countryCode
+            val recapFacts = YearRecapBuilder.build(
+                before = character,
+                after = outcome.character,
+                promoted = promoted,
+                questsCompleted = completedQuests.size,
+                questStreak = rewardedCharacter.questYearStreak
             )
+            val recapLines = formatYearRecapLines(recapFacts, rewardedCharacter.countryCode)
             val statDeltas = buildStatDeltas(statsBefore, rewardedCharacter.stats) +
                 buildNetWorthDelta(
                     before = netWorthBefore,
@@ -491,6 +490,7 @@ class LifeViewModel @Inject constructor(
                     yearQuests = nextQuests,
                     yearQuestProgress = emptyList(),
                     yearRecapLines = recapLines,
+                    yearRecapFacts = recapFacts,
                     lifePulseMessage = if (shouldNudgeWillReview) {
                         context.getString(R.string.tip_review_will)
                     } else {
@@ -5506,7 +5506,7 @@ class LifeViewModel @Inject constructor(
     }
 
     fun onYearRecapDismissed() {
-        _uiState.update { it.copy(yearRecapLines = emptyList()) }
+        _uiState.update { it.copy(yearRecapLines = emptyList(), yearRecapFacts = emptyList()) }
     }
 
     private fun formatYearRecapLines(

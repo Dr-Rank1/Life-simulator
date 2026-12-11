@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -20,11 +21,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import com.maisha.game.ui.theme.icons.rounded.AccountBalanceWallet
-import com.maisha.game.ui.theme.icons.rounded.Explore
 import androidx.compose.material.icons.rounded.Favorite
-import com.maisha.game.ui.theme.icons.rounded.Groups
-import com.maisha.game.ui.theme.icons.rounded.Work
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -38,24 +35,25 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.disabled
 import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.maisha.game.R
+import com.maisha.game.ui.theme.MaishaKitTheme
+import com.maisha.game.ui.theme.icons.rounded.AccountBalanceWallet
+import com.maisha.game.ui.theme.icons.rounded.Explore
+import com.maisha.game.ui.theme.icons.rounded.Groups
+import com.maisha.game.ui.theme.icons.rounded.Work
+import kotlinx.collections.immutable.ImmutableMap
 import kotlinx.collections.immutable.ImmutableSet
+import kotlinx.collections.immutable.persistentMapOf
 import kotlinx.collections.immutable.persistentSetOf
-import com.maisha.game.ui.theme.AccentPink
-import com.maisha.game.ui.theme.AmberWarning
-import com.maisha.game.ui.theme.DeepSlate
-import com.maisha.game.ui.theme.EmeraldCash
-import com.maisha.game.ui.theme.HairlineBorder
-import com.maisha.game.ui.theme.InkSecondary
-import com.maisha.game.ui.theme.InkTertiary
-import com.maisha.game.ui.theme.RoyalIndigo
-import com.maisha.game.ui.theme.TealPrimary
 
 private data class NavRailItem(
     val tab: MainTab,
@@ -72,29 +70,32 @@ private val railTabs = listOf(
 )
 
 /**
- * High-contrast left-side vertical navigation rail.
- * Anchors the primary game tabs along a 58dp docked vertical spine.
+ * High-contrast left-side vertical navigation rail for tablet & landscape screens (`>= 600.dp`).
+ * Uses [MaishaKitTheme.tokens] for Light/Dark parity and surfaces actionable tab count badges.
  */
 @Composable
 fun LeftNavRail(
     selectedTab: MainTab,
     onTabSelected: (MainTab) -> Unit,
     disabledTabs: ImmutableSet<MainTab> = persistentSetOf(),
+    tabBadges: ImmutableMap<MainTab, Int> = persistentMapOf(),
     onAgeUp: (() -> Unit)? = null,
     ageUpEnabled: Boolean = true,
     isAgingUp: Boolean = false,
     currentAge: Int = 0,
     modifier: Modifier = Modifier
 ) {
+    val tokens = MaishaKitTheme.tokens
+    val borderColor = tokens.hairline
+
     Column(
         modifier = modifier
-            .widthIn(min = 64.dp, max = 80.dp)
+            .widthIn(min = 68.dp, max = 84.dp)
             .fillMaxHeight()
-            .background(DeepSlate)
+            .background(tokens.surface)
             .drawBehind {
-                // Subtle 1dp right border anchoring the HUD rail
                 drawLine(
-                    color = HairlineBorder,
+                    color = borderColor,
                     start = Offset(size.width, 0f),
                     end = Offset(size.width, size.height),
                     strokeWidth = 1.dp.toPx()
@@ -109,12 +110,12 @@ fun LeftNavRail(
             val selected = selectedTab == item.tab
             val disabled = item.tab in disabledTabs
             val label = stringResource(item.labelRes)
-            val tabAccent = when (item.tab) {
-                MainTab.LIFE -> EmeraldCash
-                MainTab.FAMILY -> AccentPink
-                MainTab.CAREER -> RoyalIndigo
-                MainTab.ASSETS -> AmberWarning
-                MainTab.ACTIONS -> TealPrimary
+            val toneColors = tokens.resolve(item.tab.semanticTone())
+            val badgeCount = if (disabled) 0 else (tabBadges[item.tab] ?: 0)
+            val actionableDesc = if (badgeCount > 0) {
+                stringResource(R.string.life_dock_tab_actionable_cd_fmt, label, badgeCount)
+            } else {
+                label
             }
 
             val onTabClick = remember(item.tab, onTabSelected) { { onTabSelected(item.tab) } }
@@ -123,11 +124,15 @@ fun LeftNavRail(
                     .fillMaxWidth()
                     .heightIn(min = 54.dp)
                     .padding(vertical = 2.dp)
-                    .semantics { role = Role.Tab }
+                    .semantics(mergeDescendants = true) {
+                        role = Role.Tab
+                        this.selected = selected
+                        contentDescription = actionableDesc
+                        if (disabled) disabled()
+                    }
                     .clickable(enabled = !disabled, onClick = onTabClick),
                 contentAlignment = Alignment.Center
             ) {
-                // Active indicator pill on the far-left edge
                 if (selected) {
                     Box(
                         modifier = Modifier
@@ -135,7 +140,7 @@ fun LeftNavRail(
                             .width(4.dp)
                             .height(28.dp)
                             .clip(RoundedCornerShape(topEnd = 3.dp, bottomEnd = 3.dp))
-                            .background(tabAccent)
+                            .background(toneColors.accent)
                     )
                 }
 
@@ -144,27 +149,36 @@ fun LeftNavRail(
                     verticalArrangement = Arrangement.Center,
                     modifier = Modifier.padding(horizontal = 4.dp)
                 ) {
-                    // Soft highlight box behind icon when active
-                    Box(
-                        modifier = Modifier
-                            .size(34.dp)
-                            .clip(RoundedCornerShape(10.dp))
-                            .background(
-                                if (selected) tabAccent.copy(alpha = 0.16f)
-                                else Color.Transparent
-                            ),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Icon(
-                            imageVector = item.icon,
-                            contentDescription = label,
-                            tint = when {
-                                disabled -> InkTertiary
-                                selected -> tabAccent
-                                else -> tabAccent.copy(alpha = 0.72f)
-                            },
-                            modifier = Modifier.size(22.dp)
-                        )
+                    Box(contentAlignment = Alignment.TopEnd) {
+                        Box(
+                            modifier = Modifier
+                                .size(34.dp)
+                                .clip(RoundedCornerShape(10.dp))
+                                .background(
+                                    if (selected) toneColors.container
+                                    else Color.Transparent
+                                ),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(
+                                imageVector = item.icon,
+                                contentDescription = null,
+                                tint = when {
+                                    disabled -> tokens.inkTertiary.copy(alpha = 0.55f)
+                                    selected -> toneColors.accent
+                                    else -> toneColors.accent.copy(alpha = 0.78f)
+                                },
+                                modifier = Modifier.size(22.dp)
+                            )
+                        }
+                        if (badgeCount > 0) {
+                            DockActionBadge(
+                                count = badgeCount,
+                                containerColor = toneColors.accent,
+                                contentColor = toneColors.onAccent,
+                                modifier = Modifier.offset(x = 4.dp, y = (-2).dp)
+                            )
+                        }
                     }
 
                     Spacer(modifier = Modifier.height(2.dp))
@@ -176,9 +190,9 @@ fun LeftNavRail(
                         fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
                         fontSize = 10.sp,
                         color = when {
-                            disabled -> InkTertiary
-                            selected -> tabAccent
-                            else -> InkSecondary
+                            disabled -> tokens.inkTertiary.copy(alpha = 0.55f)
+                            selected -> toneColors.accent
+                            else -> tokens.inkSecondary
                         }
                     )
                 }

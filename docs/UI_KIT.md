@@ -95,9 +95,9 @@ SheetScaffold(
 }
 ```
 
-### `StatOrb`, `StatOrbRow`, & `StatBar` (`ui/kit/StatMetrics.kt`)
+### `StatOrb`, `StatOrbRow`, `MiniStatOrb`, & `StatBar` (`ui/kit/StatMetrics.kt`)
 
-Ring and linear gauges using bold `Fredoka` tabular numerals (`"tnum"`), threshold semantic coloring (`>= 70 -> POSITIVE`, `40..69 -> WARNING`, `< 40 -> DANGER`; inverted with `invertPolarity = true`), and animated delta pips when values change.
+Ring (`StatOrb`, `MiniStatOrb`) and linear (`StatBar`) gauges using bold `Fredoka` tabular numerals (`"tnum"`), threshold semantic coloring (`>= 70 -> POSITIVE`, `40..69 -> WARNING`, `< 40 -> DANGER`; inverted with `invertPolarity = true`), animated delta pips when values change, and an optional `floatingDeltaOverlay` slot for anchoring `FloatingStatDeltaPill` overlays directly to hero/top-bar orbs.
 
 ```kotlin
 StatOrbRow(

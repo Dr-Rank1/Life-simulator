@@ -1,32 +1,33 @@
 // app/src/main/java/com/maisha/game/ui/main/LifeScreen.kt (modified — tab crossfade, celebrations, stat floats)
 package com.maisha.game.ui.main
 
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.animate
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.layout.heightIn
-
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -36,11 +37,15 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
+import androidx.compose.ui.input.nestedscroll.NestedScrollSource
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccountCircle
 import com.maisha.game.ui.theme.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material3.Card
@@ -55,10 +60,10 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -78,7 +83,14 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.vector.ImageVector
-import com.valentinilk.shimmer.shimmer
+import com.maisha.game.ui.components.computeTabActionCounts
+import com.maisha.game.ui.kit.LedgeButton
+import com.maisha.game.ui.kit.LedgeButtonSize
+import com.maisha.game.ui.kit.LedgeButtonVariant
+import com.maisha.game.ui.kit.SectionHeader
+import com.maisha.game.ui.theme.LocalReducedMotion
+import com.maisha.game.ui.theme.MaishaKitTheme
+import com.maisha.game.ui.theme.Tone
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.hazeEffect
 import dev.chrisbanes.haze.hazeSource
@@ -91,8 +103,10 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.valentinilk.shimmer.shimmer
 import com.maisha.game.R
 import com.maisha.game.data.EconomyScaler
 import com.maisha.game.data.local.OnboardingTips
@@ -740,14 +754,91 @@ fun LifeScreen(
         kotlin.math.round(character.career.stress).toInt()
     } else null
 
+    val kitTokens = MaishaKitTheme.tokens
+    val reducedMotion = LocalReducedMotion.current
+    val screenBackground = if (incarcerated) {
+        lerp(kitTokens.canvas, kitTokens.danger.container, 0.35f)
+    } else {
+        kitTokens.canvas
+    }
+    val heroMaxHeightPx = with(LocalDensity.current) { COMPACT_HERO_MAX_HEIGHT.toPx() }
+    var heroOffsetPx by rememberSaveable(character.age) { mutableFloatStateOf(0f) }
+    val collapseFraction by remember(heroMaxHeightPx) {
+        derivedStateOf {
+            if (heroMaxHeightPx <= 0f) 0f
+            else (-heroOffsetPx / heroMaxHeightPx).coerceIn(0f, 1f)
+        }
+    }
+    val heroCurrentHeightDp = with(LocalDensity.current) {
+        (heroMaxHeightPx + heroOffsetPx).coerceIn(0f, heroMaxHeightPx).toDp()
+    }
+    val expandScope = rememberCoroutineScope()
+    val onExpandHero: () -> Unit = remember(heroMaxHeightPx, reducedMotion) {
+        {
+            if (reducedMotion) {
+                heroOffsetPx = 0f
+            } else {
+                expandScope.launch {
+                    animate(heroOffsetPx, 0f) { v, _ -> heroOffsetPx = v }
+                }
+            }
+        }
+    }
+    val onCollapseHero: () -> Unit = remember(heroMaxHeightPx) {
+        { heroOffsetPx = -heroMaxHeightPx }
+    }
+    val heroNestedScrollConnection = remember(heroMaxHeightPx) {
+        object : NestedScrollConnection {
+            override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
+                val delta = available.y
+                if (delta < 0f) {
+                    val prev = heroOffsetPx
+                    val next = (prev + delta).coerceIn(-heroMaxHeightPx, 0f)
+                    val consumed = next - prev
+                    heroOffsetPx = next
+                    return Offset(0f, consumed)
+                }
+                return Offset.Zero
+            }
+
+            override fun onPostScroll(
+                consumed: Offset,
+                available: Offset,
+                source: NestedScrollSource
+            ): Offset {
+                val delta = available.y
+                if (delta > 0f) {
+                    val prev = heroOffsetPx
+                    val next = (prev + delta).coerceIn(-heroMaxHeightPx, 0f)
+                    val nowConsumed = next - prev
+                    heroOffsetPx = next
+                    return Offset(0f, nowConsumed)
+                }
+                return Offset.Zero
+            }
+        }
+    }
+
     BoxWithConstraints(
         modifier = Modifier
             .fillMaxSize()
             .windowInsetsPadding(WindowInsets.safeDrawing)
-            .background(if (incarcerated) NavyDeep else MaterialTheme.colorScheme.background)
+            .background(screenBackground)
     ) {
         val isWideLayout = maxWidth >= 600.dp
         val pendingDeltasImm = remember(uiState.pendingStatDeltas) { uiState.pendingStatDeltas.toImmutableList() }
+        val tabBadges = remember(character, uiState.projectedCashFlow.netCashFlow) {
+            computeTabActionCounts(character, uiState.projectedCashFlow.netCashFlow)
+        }
+        val showMiniOrbsInTopBar by remember(selectedTab, isWideLayout) {
+            derivedStateOf {
+                if (isWideLayout) {
+                    selectedTab != MainTab.LIFE
+                } else {
+                    selectedTab != MainTab.LIFE || collapseFraction >= 0.5f
+                }
+            }
+        }
         val useGlassEffects = LocalPerformanceTier.current == PerformanceTier.HIGH
         val hazeState = if (useGlassEffects) remember { HazeState() } else null
         Scaffold(
@@ -755,71 +846,52 @@ fun LifeScreen(
                 if (eventActive && useGlassEffects) Modifier.blur(16.dp) else Modifier
             ),
             contentWindowInsets = WindowInsets(0, 0, 0, 0),
-            containerColor = prisonBackground,
+            containerColor = screenBackground,
             snackbarHost = {},
             topBar = {
-                CompactTopHud(
+                LifeTopBar(
                     character = character,
                     expression = uiState.headerExpression,
-                    questCount = uiState.yearQuests.size,
-                    questCompleted = uiState.yearQuestProgress.count { it.completed },
+                    showMiniOrbs = showMiniOrbsInTopBar,
+                    activeEnergy = activeEnergy,
+                    activeStress = activeStress,
+                    pendingDeltas = pendingDeltasImm,
+                    onDeltaFinished = onStatDeltaFinished,
                     onViewCharacterStats = onOpenDossierSheet,
+                    onExpandFinances = onOpenFinancialSheet,
                     onOpenSettings = onOpenSettings,
-                    onOpenQuests = onOpenQuestsSheet,
-                    onExpandFinances = onOpenFinancialSheet
+                    onExpandHero = if (!isWideLayout && selectedTab == MainTab.LIFE) onExpandHero else null
                 )
             },
             bottomBar = {
                 if (!isWideLayout && !eventActive) {
-                    Surface(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .then(
-                                if (hazeState != null) {
-                                    Modifier.hazeEffect(
-                                        state = hazeState,
-                                        style = HazeMaterials.thin(containerColor = SlateNavyCard)
-                                    )
-                                } else {
-                                    Modifier
-                                }
-                            ),
-                        color = SlateNavyCard.copy(alpha = if (hazeState != null) 0.88f else 0.96f),
-                        border = BorderStroke(1.dp, HeroForestEnd.copy(alpha = 0.16f)),
-                        tonalElevation = 0.dp
-                    ) {
-                        Column(modifier = Modifier.fillMaxWidth()) {
-                            DockedStatStrip(
-                                happiness = character.stats.happiness,
-                                health = character.stats.health,
-                                smarts = character.stats.smarts,
-                                looks = character.stats.looks,
-                                energy = activeEnergy,
-                                stress = activeStress,
-                                pendingDeltas = pendingDeltasImm,
-                                onDeltaFinished = onStatDeltaFinished,
-                                showBorder = false,
-                                containerColor = Color.Transparent
-                            )
-                            HorizontalDivider(
-                                thickness = 0.5.dp,
-                                color = HairlineBorder.copy(alpha = 0.65f)
-                            )
-                            ActionDockWithCenterAge(
-                                selectedTab = selectedTab,
-                                onTabSelected = onSelectTab,
-                                onAgeUp = onAgeUpFromDock,
-                                ageUpEnabled = character.alive &&
-                                    !uiState.isAgingUp &&
-                                    !character.criminalRecord.awaitingTrial,
-                                isAgingUp = uiState.isAgingUp,
-                                currentAge = character.age,
-                                disabledTabs = disabledTabs,
-                                showTopBorder = false,
-                                containerColor = Color.Transparent
-                            )
-                        }
-                    }
+                    val dockModifier = Modifier
+                        .fillMaxWidth()
+                        .then(
+                            if (hazeState != null) {
+                                Modifier.hazeEffect(
+                                    state = hazeState,
+                                    style = HazeMaterials.thin(containerColor = kitTokens.surface)
+                                )
+                            } else {
+                                Modifier
+                            }
+                        )
+                    ActionDockWithCenterAge(
+                        selectedTab = selectedTab,
+                        onTabSelected = onSelectTab,
+                        onAgeUp = onAgeUpFromDock,
+                        ageUpEnabled = character.alive &&
+                            !uiState.isAgingUp &&
+                            !character.criminalRecord.awaitingTrial,
+                        isAgingUp = uiState.isAgingUp,
+                        currentAge = character.age,
+                        disabledTabs = disabledTabs,
+                        tabBadges = tabBadges,
+                        showTopBorder = true,
+                        containerColor = kitTokens.surface.copy(alpha = if (hazeState != null) 0.90f else 0.98f),
+                        modifier = dockModifier
+                    )
                 }
             }
         ) { innerPadding ->
@@ -836,6 +908,14 @@ fun LifeScreen(
                         character = character,
                         uiState = uiState,
                         netWorth = uiState.netWorth,
+                        activeEnergy = activeEnergy,
+                        activeStress = activeStress,
+                        isWideLayout = isWideLayout,
+                        heroHeightDp = heroCurrentHeightDp,
+                        collapseFraction = collapseFraction,
+                        heroNestedScrollConnection = heroNestedScrollConnection,
+                        onExpandHero = onExpandHero,
+                        onCollapseHero = onCollapseHero,
                         onAgeUp = onAgeUp,
                         onViewCharacterStats = onOpenDossierSheet,
                         onOpenSettings = onOpenSettings,
@@ -1076,6 +1156,7 @@ fun LifeScreen(
                         selectedTab = selectedTab,
                         onTabSelected = onSelectTab,
                         disabledTabs = disabledTabs,
+                        tabBadges = tabBadges,
                         onAgeUp = onAgeUpFromDock,
                         ageUpEnabled = character.alive &&
                             !uiState.isAgingUp &&
@@ -1085,28 +1166,43 @@ fun LifeScreen(
                         currentAge = character.age
                     )
 
-                    Column(
-                        modifier = Modifier
-                            .weight(1f)
-                            .fillMaxHeight()
-                    ) {
+                    if (selectedTab == MainTab.LIFE) {
+                        Row(
+                            modifier = Modifier
+                                .weight(1f)
+                                .fillMaxHeight()
+                        ) {
+                            WideLifeHeroPane(
+                                character = character,
+                                netWorth = uiState.netWorth,
+                                expression = uiState.headerExpression,
+                                activeEnergy = activeEnergy,
+                                activeStress = activeStress,
+                                pendingDeltas = pendingDeltasImm,
+                                onDeltaFinished = onStatDeltaFinished,
+                                onOpenDossier = onOpenDossierSheet,
+                                onExpandFinances = onOpenFinancialSheet,
+                                modifier = Modifier
+                                    .weight(0.42f)
+                                    .widthIn(min = 240.dp, max = 320.dp)
+                                    .fillMaxHeight()
+                            )
+                            Box(
+                                modifier = Modifier
+                                    .weight(0.58f)
+                                    .fillMaxHeight()
+                            ) {
+                                tabContent()
+                            }
+                        }
+                    } else {
                         Box(
                             modifier = Modifier
                                 .weight(1f)
-                                .fillMaxWidth()
+                                .fillMaxHeight()
                         ) {
                             tabContent()
                         }
-                        DockedStatStrip(
-                            happiness = character.stats.happiness,
-                            health = character.stats.health,
-                            smarts = character.stats.smarts,
-                            looks = character.stats.looks,
-                            energy = activeEnergy,
-                            stress = activeStress,
-                            pendingDeltas = pendingDeltasImm,
-                            onDeltaFinished = onStatDeltaFinished
-                        )
                     }
                 }
             } else {
@@ -1231,74 +1327,21 @@ private fun GameNotificationHost(
     }
 }
 
-private val JOURNAL_DELTA_REGEX = Regex("""\(([+\-]?\d+[^)]+)\)""")
-
-@Immutable
-private data class YearBlock(
-    val age: Int,
-    val entries: ImmutableList<YearLogItem>
-)
-
-@Immutable
-private data class YearLogItem(
-    val text: String,
-    val tone: EventLogTone,
-    val category: EventLogCategory = EventLogCategory.GENERAL,
-    val deltaBadge: String? = null
-)
-
-private fun parseYearBlocks(entries: List<String>, currentAge: Int): ImmutableList<YearBlock> {
-    val blocks = ArrayList<Pair<Int, MutableList<YearLogItem>>>(16)
-    var curAge = currentAge
-    var curEntries = ArrayList<YearLogItem>(8)
-
-    fun flushCurrentBlock() {
-        if (curEntries.isEmpty()) return
-        val last = blocks.lastOrNull()
-        if (last != null && last.first == curAge) {
-            last.second.addAll(curEntries)
-        } else {
-            blocks.add(curAge to curEntries.toMutableList())
-        }
-        curEntries.clear()
-    }
-
-    for (raw in entries) {
-        val trimmed = raw.trim()
-        if (trimmed.startsWith("── Age ") || (trimmed.startsWith("Age ") && trimmed.length <= 8 && trimmed.any { it.isDigit() })) {
-            flushCurrentBlock()
-            curAge = trimmed.filter { it.isDigit() }.toIntOrNull() ?: curAge
-        } else if (trimmed.isNotEmpty()) {
-            val tone = EventLogClassifier.classify(trimmed)
-            val category = EventLogClassifier.categorize(trimmed)
-            val deltaBadge = JOURNAL_DELTA_REGEX.find(trimmed)?.groups?.get(1)?.value
-            val cleanText = if (deltaBadge != null) {
-                trimmed.replace("($deltaBadge)", "").trim().trimEnd(',', ';')
-            } else {
-                trimmed
-            }
-            curEntries.add(
-                YearLogItem(
-                    text = cleanText,
-                    tone = tone,
-                    category = category,
-                    deltaBadge = deltaBadge
-                )
-            )
-        }
-    }
-    flushCurrentBlock()
-    return blocks.map { (age, list) ->
-        YearBlock(age = age, entries = list.toImmutableList())
-    }.toImmutableList()
-}
-
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 @Suppress("UNUSED_PARAMETER")
 private fun LifeTabContent(
     character: Character,
     uiState: LifeUiState,
     netWorth: Int,
+    activeEnergy: Int?,
+    activeStress: Int?,
+    isWideLayout: Boolean,
+    heroHeightDp: Dp,
+    collapseFraction: Float,
+    heroNestedScrollConnection: NestedScrollConnection,
+    onExpandHero: () -> Unit,
+    onCollapseHero: () -> Unit,
     onAgeUp: () -> Unit,
     onViewCharacterStats: () -> Unit = {},
     onOpenSettings: () -> Unit = {},
@@ -1315,6 +1358,7 @@ private fun LifeTabContent(
     onExpandFinances: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
+    val tokens = MaishaKitTheme.tokens
     val journalEntries = remember(character.eventLog) {
         character.eventLog.filterNot { it.startsWith("::DEATH:") }
     }
@@ -1327,98 +1371,231 @@ private fun LifeTabContent(
     val hiddenJournalCount = (journalEntries.size - JOURNAL_VISIBLE_CAP).coerceAtLeast(0)
 
     val yearBlocks = remember(visibleJournal, character.age) {
-        parseYearBlocks(visibleJournal, character.age)
+        parseLifeYearBlocks(visibleJournal, character.age)
+    }
+    val allYearBlocks = remember(journalEntries, character.age) {
+        parseLifeYearBlocks(journalEntries, character.age)
+    }
+    val jumpAges = remember(character.age, allYearBlocks) {
+        if (character.age > 40 && allYearBlocks.size > 1) {
+            computeJumpToAges(allYearBlocks)
+        } else {
+            persistentListOf()
+        }
+    }
+
+    val listState = rememberLazyListState()
+    val coroutineScope = rememberCoroutineScope()
+    val showScrollToTop by remember {
+        derivedStateOf { listState.firstVisibleItemIndex >= 4 }
+    }
+    val programmaticCollapse by remember(isWideLayout) {
+        derivedStateOf { !isWideLayout && listState.firstVisibleItemIndex >= 2 }
+    }
+    LaunchedEffect(programmaticCollapse) {
+        if (programmaticCollapse && collapseFraction < 1f) {
+            onCollapseHero()
+        }
+    }
+
+    val questsImm = remember(uiState.yearQuests) { uiState.yearQuests.toImmutableList() }
+    val questProgressImm = remember(uiState.yearQuestProgress) { uiState.yearQuestProgress.toImmutableList() }
+    val recapImm = remember(uiState.yearRecapLines) { uiState.yearRecapLines.toImmutableList() }
+    val recapFactsImm = remember(uiState.yearRecapFacts) { uiState.yearRecapFacts.toImmutableList() }
+    val pendingDeltasImm = remember(uiState.pendingStatDeltas) { uiState.pendingStatDeltas.toImmutableList() }
+    val nonOrbDeltasImm = remember(uiState.pendingStatDeltas) {
+        uiState.pendingStatDeltas.filter { it.type !in HERO_ORB_STAT_TYPES }.toImmutableList()
+    }
+    val activeGoal = remember(character.bucketList) {
+        character.bucketList.firstOrNull { !it.completed }
+    }
+    val completedBucketCount = remember(character.bucketList) {
+        character.bucketList.count { it.completed }
+    }
+    val totalBucketCount = character.bucketList.size
+
+    var selectedJumpAge by remember { mutableStateOf<Int?>(null) }
+    var pendingJumpAge by remember { mutableStateOf<Int?>(null) }
+
+    val ageToHeaderIndex = remember(
+        recapImm,
+        recapFactsImm,
+        uiState.weeklyChallengeProgress,
+        questsImm,
+        activeGoal,
+        totalBucketCount,
+        character,
+        uiState.projectedCashFlow.netCashFlow,
+        jumpAges,
+        yearBlocks
+    ) {
+        var idx = 0
+        if (recapImm.isNotEmpty() || recapFactsImm.isNotEmpty()) idx++
+        if (uiState.weeklyChallengeProgress != null || questsImm.isNotEmpty() || activeGoal != null || totalBucketCount > 0) idx++
+        idx++ // this_year_priorities slot (keep conservative or mirror exact condition below)
+        idx++ // story_feed_section_header
+        if (jumpAges.isNotEmpty()) idx++
+        val map = LinkedHashMap<Int, Int>(yearBlocks.size)
+        for (b in yearBlocks) {
+            map[b.age] = idx
+            idx += 1 + b.entries.size
+        }
+        map
+    }
+
+    LaunchedEffect(character.age, recapImm.size, recapFactsImm.size) {
+        if (character.age > 0 || recapImm.isNotEmpty() || recapFactsImm.isNotEmpty() || character.eventLog.isNotEmpty()) {
+            listState.animateScrollToItem(0)
+        }
+    }
+
+    LaunchedEffect(pendingJumpAge, yearBlocks, journalExpanded) {
+        val target = pendingJumpAge ?: return@LaunchedEffect
+        val targetIndex = ageToHeaderIndex[target] ?: return@LaunchedEffect
+        pendingJumpAge = null
+        if (!isWideLayout) onCollapseHero()
+        listState.animateScrollToItem(targetIndex)
+    }
+
+    val onOpenActionsTab = remember(onTabSelected) { { onTabSelected(MainTab.ACTIONS) } }
+    val onExpandJournal = remember { { journalExpanded = true } }
+    val onCollapseJournal = remember { { journalExpanded = false } }
+    val onJumpToTop: () -> Unit = remember(coroutineScope, listState, onExpandHero, isWideLayout) {
+        {
+            selectedJumpAge = null
+            if (!isWideLayout) onExpandHero()
+            coroutineScope.launch { listState.animateScrollToItem(0) }
+        }
     }
 
     Column(
         modifier = modifier
             .fillMaxSize()
-            .background(CanvasBg)
+            .background(tokens.canvas)
+            .then(
+                if (!isWideLayout) Modifier.nestedScroll(heroNestedScrollConnection)
+                else Modifier
+            )
     ) {
-        val listState = rememberLazyListState()
-        val coroutineScope = rememberCoroutineScope()
-        val showScrollToTop by remember {
-            derivedStateOf { listState.firstVisibleItemIndex >= 4 }
-        }
-        val isScrolled by remember {
-            derivedStateOf {
-                listState.firstVisibleItemIndex > 0 || listState.firstVisibleItemScrollOffset > 0
-            }
-        }
-        val onOpenActionsTab = remember(onTabSelected) { { onTabSelected(MainTab.ACTIONS) } }
-        val onExpandJournal = remember { { journalExpanded = true } }
-        val onCollapseJournal = remember { { journalExpanded = false } }
-        val onJumpToTop: () -> Unit = remember(coroutineScope, listState) {
-            {
-                coroutineScope.launch { listState.animateScrollToItem(0) }
-            }
-        }
-        val questsImm = remember(uiState.yearQuests) { uiState.yearQuests.toImmutableList() }
-        val questProgressImm = remember(uiState.yearQuestProgress) { uiState.yearQuestProgress.toImmutableList() }
-        val recapImm = remember(uiState.yearRecapLines) { uiState.yearRecapLines.toImmutableList() }
-        val pendingDeltasImm = remember(uiState.pendingStatDeltas) { uiState.pendingStatDeltas.toImmutableList() }
-
-        LaunchedEffect(character.age, character.eventLog.size) {
-            if (character.eventLog.isNotEmpty()) {
-                listState.animateScrollToItem(0)
-            }
+        if (!isWideLayout) {
+            CompactLifeHeroScene(
+                character = character,
+                netWorth = netWorth,
+                expression = uiState.headerExpression,
+                activeEnergy = activeEnergy,
+                activeStress = activeStress,
+                pendingDeltas = pendingDeltasImm,
+                onDeltaFinished = onStatDeltaFinished,
+                heroHeightDp = heroHeightDp,
+                collapseFraction = collapseFraction,
+                onOpenDossier = onViewCharacterStats
+            )
         }
 
-        if (isScrolled) {
-            HorizontalDivider(thickness = 0.5.dp, color = HairlineBorder.copy(alpha = 0.75f))
-        }
-
-        Box(modifier = Modifier.fillMaxSize()) {
+        Box(
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxWidth()
+        ) {
             LazyColumn(
                 state = listState,
                 modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(top = 6.dp, bottom = 24.dp, start = 14.dp, end = 14.dp),
-                verticalArrangement = Arrangement.spacedBy(2.dp)
+                contentPadding = PaddingValues(top = 10.dp, bottom = 28.dp, start = 14.dp, end = 14.dp)
             ) {
-                // Card-free HUD strip: Yearly Action Pips + Net Cash-Flow Forecast + Economic Climate
-                item(key = "hud_pills_strip") {
-                    AgeUpHudPillsRow(
-                        character = character,
-                        projectedNetCashFlow = uiState.projectedCashFlow.netCashFlow,
-                        onExpandFinances = onExpandFinances,
-                        onOpenTab = onTabSelected
-                    )
-                }
-
-                // Inline card-free Year Recap callout
-                if (recapImm.isNotEmpty()) {
-                    item(key = "year_recap_inline") {
-                        YearRecapInlineBanner(
+                if (recapImm.isNotEmpty() || recapFactsImm.isNotEmpty()) {
+                    item(key = "year_recap_top_card") {
+                        YearRecapFeedCard(
+                            age = character.age,
+                            countryCode = character.countryCode,
+                            facts = recapFactsImm,
                             lines = recapImm,
-                            onDismiss = onYearRecapDismissed
+                            onDismiss = onYearRecapDismissed,
+                            modifier = Modifier.padding(bottom = 10.dp)
                         )
                     }
                 }
 
-                // Single unified hairline-divided Agenda Strip (replaces 4 stacked cards)
-                val activeGoal = character.bucketList.firstOrNull { !it.completed }
-                if (uiState.weeklyChallengeProgress != null || questsImm.isNotEmpty() || activeGoal != null) {
-                    item(key = "unified_agenda_strip") {
-                        UnifiedYearAgendaStrip(
-                            character = character,
+                if (uiState.weeklyChallengeProgress != null ||
+                    questsImm.isNotEmpty() ||
+                    activeGoal != null ||
+                    totalBucketCount > 0
+                ) {
+                    item(key = "goals_rings_row") {
+                        GoalsRingRow(
                             quests = questsImm,
                             progress = questProgressImm,
                             weeklyProgress = uiState.weeklyChallengeProgress,
                             activeGoal = activeGoal,
-                            onOpenQuests = onOpenQuests,
+                            completedBucketCount = completedBucketCount,
+                            totalBucketCount = totalBucketCount,
                             onOpenWeeklyChallenge = onOpenWeeklyChallenge,
-                            onOpenBucketList = onOpenActionsTab
+                            onOpenQuests = onOpenQuests,
+                            onOpenBucketList = onOpenActionsTab,
+                            modifier = Modifier.padding(bottom = 10.dp)
+                        )
+                    }
+                }
+
+                item(key = "this_year_priorities") {
+                    ThisYearPrioritySection(
+                        character = character,
+                        projectedNetCashFlow = uiState.projectedCashFlow.netCashFlow,
+                        weeklyChallengeProgress = uiState.weeklyChallengeProgress,
+                        onOpenWeeklyChallenge = onOpenWeeklyChallenge,
+                        onExploreChildhoodAptitude = onExploreChildhoodAptitude,
+                        onMingleWithSchoolClique = onMingleWithSchoolClique,
+                        onRequestCurfewExtension = onRequestCurfewExtension,
+                        onWorkPipDeliverable = onWorkPipDeliverable,
+                        onViewCharacterStats = onViewCharacterStats,
+                        onOpenTab = onTabSelected,
+                        onExpandFinances = onExpandFinances,
+                        modifier = Modifier.padding(bottom = 10.dp)
+                    )
+                }
+
+                item(key = "story_feed_section_header") {
+                    SectionHeader(
+                        title = stringResource(R.string.life_story_feed_title),
+                        icon = AppIcons.Sunrise,
+                        tone = Tone.WARM,
+                        modifier = Modifier.padding(bottom = 6.dp)
+                    )
+                }
+
+                if (jumpAges.isNotEmpty()) {
+                    item(key = "jump_to_age_row") {
+                        JumpToAgeChipRow(
+                            jumpAges = jumpAges,
+                            selectedAge = selectedJumpAge,
+                            onSelectAge = { ageTarget ->
+                                selectedJumpAge = ageTarget
+                                val alreadyVisible = yearBlocks.any { it.age == ageTarget }
+                                if (!alreadyVisible && !journalExpanded) {
+                                    pendingJumpAge = ageTarget
+                                    journalExpanded = true
+                                } else {
+                                    val directIdx = ageToHeaderIndex[ageTarget]
+                                    if (directIdx != null) {
+                                        if (!isWideLayout) onCollapseHero()
+                                        coroutineScope.launch { listState.animateScrollToItem(directIdx) }
+                                    } else {
+                                        pendingJumpAge = ageTarget
+                                        journalExpanded = true
+                                    }
+                                }
+                            },
+                            modifier = Modifier.padding(bottom = 6.dp)
                         )
                     }
                 }
 
                 if (journalEntries.isEmpty()) {
                     item(key = "empty_journal") {
-                        Text(
-                            text = stringResource(R.string.empty_event_log_life),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.padding(vertical = 12.dp, horizontal = 4.dp)
+                        com.maisha.game.ui.kit.EmptyState(
+                            title = stringResource(R.string.life_story_feed_title),
+                            body = stringResource(R.string.empty_event_log_life),
+                            icon = AppIcons.Sunrise,
+                            tone = Tone.WARM
                         )
                     }
                 } else {
@@ -1426,9 +1603,10 @@ private fun LifeTabContent(
                         val hasMilestone = block.entries.any {
                             it.category == EventLogCategory.MILESTONE || it.tone == EventLogTone.MILESTONE
                         }
-                        item(key = "header_${blockIndex}_${block.age}") {
-                            YearMilestoneHeader(
+                        stickyHeader(key = "header_${blockIndex}_${block.age}") {
+                            YearChapterHeader(
                                 age = block.age,
+                                entryCount = block.entries.size,
                                 hasMilestone = hasMilestone
                             )
                         }
@@ -1436,28 +1614,35 @@ private fun LifeTabContent(
                             items = block.entries,
                             key = { idx, _ -> "entry_${blockIndex}_${block.age}_$idx" }
                         ) { idx, entry ->
-                            JournalTimelineRow(
+                            YearStoryBubbleRow(
                                 entry = entry,
-                                showBottomDivider = idx < block.entries.lastIndex
+                                yearHasMilestone = hasMilestone,
+                                isLastInYear = idx == block.entries.lastIndex
                             )
                         }
                     }
+
                     if (!journalExpanded && hiddenJournalCount > 0) {
                         item(key = "journal_show_earlier") {
-                            TextButton(onClick = onExpandJournal) {
-                                Text(
-                                    text = stringResource(
-                                        R.string.btn_show_earlier_years,
-                                        hiddenJournalCount
-                                    )
-                                )
-                            }
+                            LedgeButton(
+                                text = stringResource(R.string.btn_show_earlier_years, hiddenJournalCount),
+                                onClick = onExpandJournal,
+                                variant = LedgeButtonVariant.SECONDARY,
+                                size = LedgeButtonSize.SMALL,
+                                fillMaxWidth = true,
+                                modifier = Modifier.padding(top = 4.dp)
+                            )
                         }
                     } else if (journalExpanded && journalEntries.size > JOURNAL_VISIBLE_CAP) {
                         item(key = "journal_collapse_earlier") {
-                            TextButton(onClick = onCollapseJournal) {
-                                Text(text = stringResource(R.string.btn_collapse_earlier_years))
-                            }
+                            LedgeButton(
+                                text = stringResource(R.string.btn_collapse_earlier_years),
+                                onClick = onCollapseJournal,
+                                variant = LedgeButtonVariant.GHOST,
+                                size = LedgeButtonSize.SMALL,
+                                fillMaxWidth = true,
+                                modifier = Modifier.padding(top = 4.dp)
+                            )
                         }
                     }
                 }
@@ -1469,8 +1654,9 @@ private fun LifeTabContent(
                 val scrollToTopDesc = stringResource(R.string.content_desc_scroll_to_top)
                 Surface(
                     shape = RoundedCornerShape(99.dp),
-                    color = SlateNavyElevated.copy(alpha = 0.94f),
-                    border = BorderStroke(1.dp, HeroForestEnd.copy(alpha = 0.45f)),
+                    color = tokens.surfaceElevated.copy(alpha = 0.96f),
+                    border = BorderStroke(1.dp, tokens.brand.border),
+                    shadowElevation = 4.dp,
                     modifier = Modifier
                         .align(Alignment.BottomEnd)
                         .padding(end = 12.dp, bottom = 12.dp)
@@ -1489,14 +1675,14 @@ private fun LifeTabContent(
                             text = stringResource(R.string.btn_back_to_top),
                             style = MaterialTheme.typography.labelMedium,
                             fontWeight = FontWeight.Bold,
-                            color = OffWhitePrimary
+                            color = tokens.inkPrimary
                         )
                     }
                 }
             }
 
             FloatingStatChangeLayer(
-                events = pendingDeltasImm,
+                events = nonOrbDeltasImm,
                 onEventFinished = onStatDeltaFinished,
                 statLabel = { type ->
                     when (type) {
@@ -1523,965 +1709,6 @@ private fun LifeTabContent(
 }
 
 private const val JOURNAL_VISIBLE_CAP = 30
-
-private enum class StoryCategory(
-    val label: String,
-    val icon: ImageVector,
-    val accentColor: Color
-) {
-    CAREER("CAREER", AppIcons.Career, RoyalIndigo),
-    RELATIONSHIP("RELATIONSHIP", AppIcons.NavFamily, AccentPink),
-    EDUCATION("EDUCATION", AppIcons.Education, StatKarma),
-    HEALTH("HEALTH", AppIcons.Health, CrimsonDanger),
-    WEALTH("WEALTH", AppIcons.NavAssets, EmeraldCash),
-    RANDOM("RANDOM", AppIcons.NavLife, AmberWarning)
-}
-
-private fun resolveStoryCategory(entry: YearLogItem): StoryCategory {
-    val lower = entry.text.lowercase()
-    return when {
-        lower.contains("bought") || lower.contains("sold") || lower.contains("invest") ||
-            lower.contains("profit") || lower.contains("dividend") || lower.contains("lottery") ||
-            lower.contains("crypto") || lower.contains("wealth") || lower.contains("portfolio") ||
-            lower.contains("savings") || lower.contains("salary increases") -> StoryCategory.WEALTH
-
-        lower.contains("school") || lower.contains("university") || lower.contains("exam") ||
-            lower.contains("graduat") || lower.contains("study") || lower.contains("degree") ||
-            lower.contains("clique") || lower.contains("aptitude") || lower.contains("detention") -> StoryCategory.EDUCATION
-
-        entry.category == EventLogCategory.CAREER_SCHOOL || lower.contains("hired") ||
-            lower.contains("promot") || lower.contains("fired") || lower.contains("job") ||
-            lower.contains("career") || lower.contains("interview") || lower.contains("work") ||
-            lower.contains("business") -> StoryCategory.CAREER
-
-        entry.category == EventLogCategory.FAMILY_ROMANCE || lower.contains("marri") ||
-            lower.contains("dating") || lower.contains("broke up") || lower.contains("divorce") ||
-            lower.contains("child") || lower.contains("baby") || lower.contains("spouse") ||
-            lower.contains("parent") || lower.contains("friend") || lower.contains("family") -> StoryCategory.RELATIONSHIP
-
-        entry.category == EventLogCategory.HEALTH_WELLNESS || lower.contains("doctor") ||
-            lower.contains("hospital") || lower.contains("clinic") || lower.contains("sick") ||
-            lower.contains("ill") || lower.contains("diet") || lower.contains("gym") ||
-            lower.contains("wellness") || lower.contains("exhaustion") || lower.contains("health") -> StoryCategory.HEALTH
-
-        else -> StoryCategory.RANDOM
-    }
-}
-
-@Composable
-private fun YearMilestoneHeader(
-    age: Int,
-    hasMilestone: Boolean = false,
-    modifier: Modifier = Modifier
-) {
-    Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(vertical = 4.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp)
-    ) {
-        HorizontalDivider(
-            modifier = Modifier.weight(1f),
-            thickness = 1.dp,
-            color = if (hasMilestone) AmberWarning.copy(alpha = 0.35f) else HairlineBorder
-        )
-
-        Surface(
-            shape = RoundedCornerShape(12.dp),
-            color = if (hasMilestone) AmberWarning.copy(alpha = 0.12f) else SlateNavyMuted,
-            border = BorderStroke(
-                1.dp,
-                if (hasMilestone) AmberWarning.copy(alpha = 0.45f) else HairlineBorder
-            )
-        ) {
-            Row(
-                modifier = Modifier.padding(horizontal = 10.dp, vertical = 3.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(4.dp)
-            ) {
-                if (hasMilestone) {
-                    Icon(
-                        imageVector = AppIcons.Achievements,
-                        contentDescription = null,
-                        tint = AmberWarning,
-                        modifier = Modifier.size(12.dp)
-                    )
-                }
-                Text(
-                    text = "Age $age",
-                    style = TabularFigures,
-                    fontSize = 11.sp,
-                    color = if (hasMilestone) AmberWarning else SteelSecondary
-                )
-            }
-        }
-
-        HorizontalDivider(
-            modifier = Modifier.weight(1f),
-            thickness = 1.dp,
-            color = if (hasMilestone) AmberWarning.copy(alpha = 0.35f) else HairlineBorder
-        )
-    }
-}
-
-@Composable
-private fun JournalTimelineRow(
-    entry: YearLogItem,
-    showBottomDivider: Boolean = true,
-    modifier: Modifier = Modifier
-) {
-    val category = remember(entry.text, entry.category) {
-        resolveStoryCategory(entry)
-    }
-
-    Column(
-        modifier = modifier
-            .fillMaxWidth()
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 4.dp, vertical = 9.dp),
-            verticalAlignment = Alignment.Top,
-            horizontalArrangement = Arrangement.spacedBy(10.dp)
-        ) {
-            Box(
-                modifier = Modifier
-                    .padding(top = 2.dp)
-                    .size(26.dp)
-                    .clip(CircleShape)
-                    .background(category.accentColor.copy(alpha = 0.12f)),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    imageVector = category.icon,
-                    contentDescription = category.label,
-                    tint = category.accentColor,
-                    modifier = Modifier.size(14.dp)
-                )
-            }
-
-            Column(
-                modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(2.dp)
-            ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(
-                        text = category.label,
-                        style = MaterialTheme.typography.labelSmall,
-                        fontSize = 10.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = category.accentColor,
-                        letterSpacing = 0.4.sp
-                    )
-
-                    if (!entry.deltaBadge.isNullOrBlank()) {
-                        val isNegative = entry.deltaBadge.startsWith("-")
-                        val deltaBg = if (isNegative) CrimsonDangerSoft else EmeraldCashSoft
-                        val deltaTextColor = if (isNegative) CrimsonDanger else EmeraldCash
-
-                        Box(
-                            modifier = Modifier
-                                .clip(RoundedCornerShape(6.dp))
-                                .background(deltaBg)
-                                .padding(horizontal = 6.dp, vertical = 1.dp)
-                        ) {
-                            Text(
-                                text = entry.deltaBadge,
-                                style = TabularFigures,
-                                fontSize = 10.sp,
-                                color = deltaTextColor
-                            )
-                        }
-                    }
-                }
-
-                Text(
-                    text = entry.text,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = OffWhitePrimary,
-                    fontSize = 13.5.sp,
-                    lineHeight = 19.sp
-                )
-            }
-        }
-        if (showBottomDivider) {
-            HorizontalDivider(
-                thickness = 0.5.dp,
-                color = HairlineBorder.copy(alpha = 0.75f),
-                modifier = Modifier.padding(start = 40.dp, end = 4.dp)
-            )
-        }
-    }
-}
-
-@Composable
-private fun AgeUpHudPillsRow(
-    character: Character,
-    projectedNetCashFlow: Int,
-    onExpandFinances: () -> Unit,
-    onOpenTab: (MainTab) -> Unit
-) {
-    val actionsAvailable = remember(character) {
-        if (!character.alive || character.criminalRecord.currentlyIncarcerated) return@remember 0
-        var ready = 0
-        if (!character.career.isRetired && character.career.currentJob != null && !character.career.officeWorkActionDoneThisYear) ready++
-        val activeInSchool = character.education.droppedOutFrom == null &&
-            !character.education.expelled &&
-            (character.education.stage == SchoolStage.UNIVERSITY ||
-                (character.education.stage == SchoolStage.PRIMARY && character.age <= 15) ||
-                (character.education.stage == SchoolStage.SECONDARY && character.age <= 18 &&
-                    !(character.education.currentGrade >= 4 && character.education.kcseGrade != null && character.age >= 18)))
-        if (activeInSchool && !character.education.examPrepDoneThisYear && character.education.pendingExams.any { it.yearsUntilDue <= 0 }) ready++
-        if (!character.career.isRetired && character.age >= 14 && !character.career.sideHustleDoneThisYear) ready++
-        if (character.family.any { it.alive && !it.interactedThisYear }) ready++
-        ready
-    }
-
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .horizontalScroll(rememberScrollState())
-            .padding(vertical = 4.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        if (character.age >= 6) {
-            val isPos = projectedNetCashFlow >= 0
-            Surface(
-                shape = RoundedCornerShape(99.dp),
-                color = if (isPos) CardMintBg else CardRoseBg,
-                border = BorderStroke(1.dp, if (isPos) CardMintBorder else CardRoseBorder),
-                modifier = Modifier
-                    .clip(RoundedCornerShape(99.dp))
-                    .clickable(onClick = onExpandFinances)
-            ) {
-                Text(
-                    text = stringResource(
-                        R.string.hud_forecast_net,
-                        (if (isPos) "+" else "") + formatMoney(projectedNetCashFlow, character.countryCode)
-                    ),
-                    style = TabularFigures,
-                    fontSize = 11.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = if (isPos) EmeraldCash else CrimsonDanger,
-                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
-                )
-            }
-        }
-
-        if (actionsAvailable > 0) {
-            Surface(
-                shape = RoundedCornerShape(99.dp),
-                color = CardAzureBg,
-                border = BorderStroke(1.dp, CardAzureBorder),
-                modifier = Modifier
-                    .clip(RoundedCornerShape(99.dp))
-                    .clickable { onOpenTab(MainTab.ACTIONS) }
-            ) {
-                Text(
-                    text = pluralStringResource(
-                        R.plurals.actions_left_count,
-                        actionsAvailable,
-                        actionsAvailable
-                    ),
-                    style = MaterialTheme.typography.labelSmall,
-                    fontWeight = FontWeight.Bold,
-                    color = RoyalIndigo,
-                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
-                )
-            }
-        }
-
-        val climateColor = when (character.economicState.climate) {
-            com.maisha.game.data.model.EconomicClimate.BOOM -> EmeraldCash
-            com.maisha.game.data.model.EconomicClimate.STEADY -> SteelSecondary
-            com.maisha.game.data.model.EconomicClimate.INFLATION_SURGE -> AmberWarning
-            com.maisha.game.data.model.EconomicClimate.RECESSION -> CrimsonDanger
-        }
-        Surface(
-            shape = RoundedCornerShape(99.dp),
-            color = PaperWhite,
-            border = BorderStroke(1.dp, HairlineBorder),
-            modifier = Modifier
-                .clip(RoundedCornerShape(99.dp))
-                .clickable { onOpenTab(MainTab.ASSETS) }
-        ) {
-            Text(
-                text = character.economicState.climate.name.replace('_', ' ').lowercase()
-                    .replaceFirstChar { it.uppercase() },
-                style = MaterialTheme.typography.labelSmall,
-                fontWeight = FontWeight.SemiBold,
-                color = climateColor,
-                modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
-            )
-        }
-    }
-}
-
-@Composable
-private fun YearRecapInlineBanner(lines: ImmutableList<String>, onDismiss: () -> Unit) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .background(CardHoneyBg.copy(alpha = 0.85f), RoundedCornerShape(10.dp))
-            .padding(horizontal = 12.dp, vertical = 8.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalAlignment = Alignment.Top
-    ) {
-        Box(
-            modifier = Modifier
-                .width(3.dp)
-                .height(34.dp)
-                .background(AmberWarning, RoundedCornerShape(2.dp))
-        )
-        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(
-                text = stringResource(R.string.section_year_recap),
-                style = MaterialTheme.typography.labelMedium,
-                fontWeight = FontWeight.Bold,
-                color = InkPrimary
-            )
-            lines.forEach { line ->
-                Text(
-                    text = "• $line",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = SteelSecondary
-                )
-            }
-        }
-        Text(
-            text = stringResource(R.string.btn_dismiss_year_recap),
-            style = MaterialTheme.typography.labelSmall,
-            color = RoyalIndigo,
-            fontWeight = FontWeight.Bold,
-            modifier = Modifier
-                .clip(RoundedCornerShape(8.dp))
-                .clickable(onClick = onDismiss)
-                .padding(horizontal = 6.dp, vertical = 2.dp)
-        )
-    }
-}
-
-@Composable
-private fun UnifiedYearAgendaStrip(
-    character: Character,
-    quests: ImmutableList<YearQuest>,
-    progress: ImmutableList<YearQuestProgress>,
-    weeklyProgress: com.maisha.game.domain.WeeklyChallengeProgress?,
-    activeGoal: BucketGoal?,
-    onOpenQuests: () -> Unit,
-    onOpenWeeklyChallenge: () -> Unit,
-    onOpenBucketList: () -> Unit
-) {
-    val completedQuests = progress.count { it.completed }
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(vertical = 4.dp)
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .horizontalScroll(rememberScrollState()),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            if (quests.isNotEmpty()) {
-                Surface(
-                    shape = RoundedCornerShape(10.dp),
-                    color = PaperWhite,
-                    border = BorderStroke(1.dp, HairlineBorder),
-                    modifier = Modifier
-                        .clip(RoundedCornerShape(10.dp))
-                        .clickable(onClick = onOpenQuests)
-                ) {
-                    Row(
-                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(6.dp)
-                    ) {
-                        Icon(
-                            imageVector = AppIcons.Achievements,
-                            contentDescription = null,
-                            tint = GoldAccent,
-                            modifier = Modifier.size(14.dp)
-                        )
-                        Text(
-                            text = stringResource(R.string.feed_agenda_quests, completedQuests, quests.size),
-                            style = MaterialTheme.typography.labelSmall,
-                            fontWeight = FontWeight.Bold,
-                            color = InkPrimary
-                        )
-                    }
-                }
-            }
-
-            weeklyProgress?.let { wp ->
-                Surface(
-                    shape = RoundedCornerShape(10.dp),
-                    color = if (wp.isClaimed) CardMintBg else PaperWhite,
-                    border = BorderStroke(1.dp, if (wp.isClaimed) CardMintBorder else HairlineBorder),
-                    modifier = Modifier
-                        .clip(RoundedCornerShape(10.dp))
-                        .clickable(onClick = onOpenWeeklyChallenge)
-                ) {
-                    Row(
-                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(6.dp)
-                    ) {
-                        Icon(
-                            imageVector = AppIcons.NavLife,
-                            contentDescription = null,
-                            tint = RoyalIndigo,
-                            modifier = Modifier.size(14.dp)
-                        )
-                        Text(
-                            text = stringResource(R.string.feed_agenda_weekly, wp.completedCount, wp.totalCount),
-                            style = MaterialTheme.typography.labelSmall,
-                            fontWeight = FontWeight.Bold,
-                            color = InkPrimary
-                        )
-                    }
-                }
-            }
-
-            activeGoal?.let { goal ->
-                Surface(
-                    shape = RoundedCornerShape(10.dp),
-                    color = CardLavenderBg,
-                    border = BorderStroke(1.dp, CardLavenderBorder),
-                    modifier = Modifier
-                        .clip(RoundedCornerShape(10.dp))
-                        .clickable(onClick = onOpenBucketList)
-                ) {
-                    Row(
-                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(6.dp)
-                    ) {
-                        Icon(
-                            imageVector = AppIcons.Smarts,
-                            contentDescription = null,
-                            tint = GoldAccent,
-                            modifier = Modifier.size(14.dp)
-                        )
-                        Text(
-                            text = bucketSpotlightTitle(goal.kind),
-                            style = MaterialTheme.typography.labelSmall,
-                            fontWeight = FontWeight.SemiBold,
-                            color = InkPrimary,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                    }
-                }
-            }
-        }
-    }
-}
-
-@Suppress("UNUSED_PARAMETER")
-@Composable
-private fun StoryEventCard(
-    entry: YearLogItem,
-    modifier: Modifier = Modifier
-) {
-    JournalTimelineRow(entry = entry, modifier = modifier)
-}
-
-private data class ThisYearFocusItem(
-    val icon: ImageVector,
-    val titleRes: Int,
-    val descRes: Int,
-    val accent: Color,
-    val onClick: () -> Unit
-)
-
-@Composable
-private fun ContextualThisYearStrip(
-    character: Character,
-    weeklyChallengeProgress: com.maisha.game.domain.WeeklyChallengeProgress?,
-    onOpenWeeklyChallenge: () -> Unit,
-    onExploreChildhoodAptitude: (ChildhoodAptitude) -> Unit,
-    onMingleWithSchoolClique: () -> Unit,
-    onRequestCurfewExtension: () -> Unit,
-    onWorkPipDeliverable: () -> Unit,
-    onViewCharacterStats: () -> Unit,
-    modifier: Modifier = Modifier
-) {
-    val items = remember(character, weeklyChallengeProgress) {
-        val list = mutableListOf<ThisYearFocusItem>()
-        if (character.stats.health < 40) {
-            list.add(
-                ThisYearFocusItem(
-                    icon = AppIcons.Health,
-                    titleRes = R.string.strip_action_health_title,
-                    descRes = R.string.strip_action_health_desc,
-                    accent = CoralNegative,
-                    onClick = onViewCharacterStats
-                )
-            )
-        }
-        if (character.stats.happiness < 30) {
-            list.add(
-                ThisYearFocusItem(
-                    icon = AppIcons.Happiness,
-                    titleRes = R.string.strip_action_happiness_title,
-                    descRes = R.string.strip_action_happiness_desc,
-                    accent = CoralNegative,
-                    onClick = onViewCharacterStats
-                )
-            )
-        }
-        if (character.career.onPip) {
-            list.add(
-                ThisYearFocusItem(
-                    icon = AppIcons.Career,
-                    titleRes = R.string.strip_action_pip_title,
-                    descRes = R.string.strip_action_pip_desc,
-                    accent = CoralNegative,
-                    onClick = onWorkPipDeliverable
-                )
-            )
-        }
-        if (character.age in 4..10 && !character.education.aptitudeExploredThisYear) {
-            val aptitudeToExplore = if (character.education.childhoodAptitude != ChildhoodAptitude.NONE) {
-                character.education.childhoodAptitude
-            } else {
-                ChildhoodAptitude.ATHLETICS
-            }
-            list.add(
-                ThisYearFocusItem(
-                    icon = AppIcons.Smarts,
-                    titleRes = R.string.strip_action_aptitude_title,
-                    descRes = R.string.strip_action_aptitude_desc,
-                    accent = TealPrimary,
-                    onClick = { onExploreChildhoodAptitude(aptitudeToExplore) }
-                )
-            )
-        }
-        if (character.age in 11..14 && character.education.cliqueStanding < 60) {
-            list.add(
-                ThisYearFocusItem(
-                    icon = AppIcons.Family,
-                    titleRes = R.string.strip_action_clique_title,
-                    descRes = R.string.strip_action_clique_desc,
-                    accent = TealPrimary,
-                    onClick = onMingleWithSchoolClique
-                )
-            )
-        }
-        if (character.age in 15..17 && character.education.curfewHour < 24) {
-            list.add(
-                ThisYearFocusItem(
-                    icon = AppIcons.Longevity,
-                    titleRes = R.string.strip_action_curfew_title,
-                    descRes = R.string.strip_action_curfew_desc,
-                    accent = TealPrimary,
-                    onClick = onRequestCurfewExtension
-                )
-            )
-        }
-        if (character.age == 18) {
-            list.add(
-                ThisYearFocusItem(
-                    icon = AppIcons.Achievements,
-                    titleRes = R.string.strip_action_adulthood_title,
-                    descRes = R.string.strip_action_adulthood_desc,
-                    accent = GoldAccent,
-                    onClick = onViewCharacterStats
-                )
-            )
-        }
-        if (weeklyChallengeProgress != null && !weeklyChallengeProgress.isAllCompleted) {
-            list.add(
-                ThisYearFocusItem(
-                    icon = AppIcons.Achievements,
-                    titleRes = R.string.strip_action_challenge_title,
-                    descRes = R.string.strip_action_challenge_desc,
-                    accent = GoldAccent,
-                    onClick = onOpenWeeklyChallenge
-                )
-            )
-        }
-        list.take(2)
-    }
-
-    if (items.isEmpty()) return
-
-    Card(
-        modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(14.dp),
-        colors = CardDefaults.cardColors(containerColor = CardAzureBg),
-        border = BorderStroke(1.dp, CardAzureBorder),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
-    ) {
-        Box(modifier = Modifier.fillMaxWidth()) {
-            FadingCardArtwork(
-                drawableName = "img_nav_life",
-                maxAlpha = 0.18f,
-                scale = 1.12f,
-                leftFadeEndFraction = 0.44f,
-                modifier = Modifier
-                    .align(Alignment.TopEnd)
-                    .size(width = 112.dp, height = 84.dp)
-            )
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(12.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                Box(
-                    modifier = Modifier
-                        .size(24.dp)
-                        .clip(CircleShape)
-                        .background(TealPrimary.copy(alpha = 0.15f)),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(
-                        imageVector = AppIcons.NavLife,
-                        contentDescription = null,
-                        tint = TealPrimary,
-                        modifier = Modifier.size(14.dp)
-                    )
-                }
-                Text(
-                    text = stringResource(R.string.strip_this_year_title),
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.Bold,
-                    color = InkPrimary,
-                    fontSize = 13.sp
-                )
-                Spacer(modifier = Modifier.weight(1f))
-                Surface(
-                    shape = RoundedCornerShape(6.dp),
-                    color = MaterialTheme.colorScheme.surfaceVariant
-                ) {
-                    Text(
-                        text = "${items.size}",
-                        style = MaterialTheme.typography.labelSmall,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        fontSize = 10.sp,
-                        modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
-                    )
-                }
-            }
-
-            items.forEachIndexed { index, item ->
-                if (index > 0) {
-                    HorizontalDivider(thickness = 0.5.dp, color = HairlineSoft)
-                }
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(8.dp))
-                        .clickable(onClick = item.onClick)
-                        .padding(vertical = 4.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(10.dp)
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .size(34.dp)
-                            .clip(RoundedCornerShape(8.dp))
-                            .background(item.accent.copy(alpha = 0.12f)),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Icon(
-                            imageVector = item.icon,
-                            contentDescription = null,
-                            tint = item.accent,
-                            modifier = Modifier.size(18.dp)
-                        )
-                    }
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(
-                            text = stringResource(item.titleRes),
-                            style = MaterialTheme.typography.bodyMedium,
-                            fontWeight = FontWeight.Bold,
-                            color = InkPrimary,
-                            fontSize = 13.sp,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                        Text(
-                            text = stringResource(item.descRes),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = InkSecondary,
-                            fontSize = 11.sp,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                    }
-                    Icon(
-                        imageVector = Icons.Default.ChevronRight,
-                        contentDescription = null,
-                        tint = InkTertiary,
-                        modifier = Modifier.size(16.dp)
-                    )
-                }
-            }
-        }
-        }
-    }
-}
-
-@Composable
-private fun CompactTopHud(
-    character: Character,
-    expression: Expression,
-    questCount: Int,
-    questCompleted: Int,
-    onViewCharacterStats: () -> Unit,
-    onOpenSettings: () -> Unit,
-    onOpenQuests: () -> Unit,
-    onExpandFinances: () -> Unit,
-    modifier: Modifier = Modifier
-) {
-    val animatedMoney by animateIntAsState(
-        targetValue = character.stats.money,
-        animationSpec = tween(durationMillis = 400),
-        label = "hudMoney"
-    )
-
-    val occupationText = remember(
-        character.criminalRecord.currentlyIncarcerated,
-        character.age,
-        character.education,
-        character.career.currentJob,
-        character.career.isRetired,
-        character.businesses.size
-    ) {
-        val activeJob = character.career.currentJob
-        val edu = character.education
-        val activePrimary = !edu.expelled && edu.droppedOutFrom == null &&
-            edu.stage == SchoolStage.PRIMARY && character.age <= 15
-        val activeSecondary = !edu.expelled && edu.droppedOutFrom == null &&
-            edu.stage == SchoolStage.SECONDARY && character.age <= 18 &&
-            !(edu.currentGrade >= 4 && edu.kcseGrade != null && character.age >= 18)
-        val activeUni = !edu.expelled && edu.droppedOutFrom == null &&
-            edu.stage == SchoolStage.UNIVERSITY
-        when {
-            character.criminalRecord.currentlyIncarcerated -> "Incarcerated"
-            character.age <= 2 -> if (character.age == 0) "Infant" else "Toddler"
-            activePrimary -> "Primary"
-            activeSecondary -> "High School"
-            activeUni -> "University"
-            character.career.isRetired -> "Retired"
-            activeJob != null -> activeJob.title
-            character.businesses.isNotEmpty() -> "Entrepreneur"
-            else -> "Unemployed"
-        }
-    }
-
-    val incarcerated = character.criminalRecord.currentlyIncarcerated
-    val heroStart = if (incarcerated) Color(0xFF7F1D1D) else HeroForestStart
-    val heroEnd = if (incarcerated) Color(0xFF991B1B) else HeroForestEnd
-
-    Box(
-        modifier = modifier
-            .fillMaxWidth()
-            .background(
-                Brush.horizontalGradient(
-                    colors = listOf(heroStart, heroEnd)
-                )
-            )
-    ) {
-        FadingCardArtwork(
-            drawableName = if (incarcerated) "img_stat_karma" else "img_onboarding_choices",
-            maxAlpha = 0.20f,
-            scale = 1.12f,
-            leftFadeEndFraction = 0.36f,
-            modifier = Modifier
-                .align(Alignment.CenterEnd)
-                .width(156.dp)
-                .height(54.dp)
-        )
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 10.dp, vertical = 8.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            // Character Avatar (tap to dossier)
-            Box(
-                modifier = Modifier
-                    .size(40.dp)
-                    .clip(CircleShape)
-                    .background(Color(0x330F172A))
-                    .border(1.5.dp, HeroGoldBadge.copy(alpha = 0.8f), CircleShape)
-                    .clickable(onClick = onViewCharacterStats),
-                contentAlignment = Alignment.Center
-            ) {
-                PersonAvatar(
-                    avatarConfig = character.avatarConfig,
-                    size = 36,
-                    age = character.age,
-                    expression = expression,
-                    forPlayerCharacter = true,
-                    hideFromAccessibility = true,
-                    seed = "${character.gender.name}-${character.name}"
-                )
-            }
-
-            // Character Name + Flag + Age Pill & Occupation Badge
-            Column(
-                modifier = Modifier
-                    .weight(1f)
-                    .clickable(onClick = onViewCharacterStats),
-                verticalArrangement = Arrangement.Center
-            ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(4.dp)
-                ) {
-                    Text(
-                        text = character.name,
-                        style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.ExtraBold,
-                        color = Color.White,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.weight(1f, fill = false)
-                    )
-                    CountryFlag(countryCode = character.countryCode, size = 12.dp)
-                }
-
-                Spacer(modifier = Modifier.height(2.dp))
-
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(4.dp)
-                ) {
-                    // Age Pill (tnum)
-                    Surface(
-                        shape = RoundedCornerShape(4.dp),
-                        color = Color(0x330F172A),
-                        border = BorderStroke(0.5.dp, Color.White.copy(alpha = 0.28f))
-                    ) {
-                        Text(
-                            text = stringResource(R.string.format_age, character.age),
-                            style = TabularFigures,
-                            fontSize = 10.sp,
-                            color = Color.White,
-                            modifier = Modifier.padding(horizontal = 5.dp, vertical = 1.dp)
-                        )
-                    }
-
-                    // Occupation / School Badge
-                    Surface(
-                        shape = RoundedCornerShape(4.dp),
-                        color = if (incarcerated) Color(0x66DC2626) else Color(0x330F172A),
-                        border = BorderStroke(
-                            0.5.dp,
-                            if (incarcerated) Color.White.copy(alpha = 0.45f)
-                            else Color.White.copy(alpha = 0.25f)
-                        )
-                    ) {
-                        Text(
-                            text = occupationText,
-                            style = MaterialTheme.typography.labelSmall,
-                            fontSize = 10.sp,
-                            fontWeight = FontWeight.SemiBold,
-                            color = Color.White.copy(alpha = 0.94f),
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                            modifier = Modifier.padding(horizontal = 5.dp, vertical = 1.dp)
-                        )
-                    }
-                }
-            }
-
-            // Formatted Cash Counter (tnum) with tap-to-expand financial breakdown
-            Surface(
-                shape = RoundedCornerShape(9.dp),
-                color = Color(0x330F172A),
-                border = BorderStroke(1.dp, HeroGoldBadge.copy(alpha = 0.55f)),
-                modifier = Modifier
-                    .clip(RoundedCornerShape(9.dp))
-                    .clickable(onClick = onExpandFinances)
-            ) {
-                Row(
-                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(3.dp)
-                ) {
-                    Text(
-                        text = formatMoney(animatedMoney, character.countryCode),
-                        style = TabularFigures,
-                        fontSize = 12.sp,
-                        fontWeight = FontWeight.ExtraBold,
-                        color = HeroGoldBadge
-                    )
-                    Icon(
-                        imageVector = Icons.Filled.ChevronRight,
-                        contentDescription = stringResource(R.string.hud_financial_breakdown_title),
-                        tint = HeroGoldBadge.copy(alpha = 0.85f),
-                        modifier = Modifier.size(12.dp)
-                    )
-                }
-            }
-
-            // Quest counter badge (if active quests)
-            if (questCount > 0) {
-                Surface(
-                    shape = RoundedCornerShape(9.dp),
-                    color = Color(0x330F172A),
-                    border = BorderStroke(1.dp, HeroGoldBadge.copy(alpha = 0.40f)),
-                    modifier = Modifier
-                        .clip(RoundedCornerShape(9.dp))
-                        .clickable(onClick = onOpenQuests)
-                ) {
-                    Row(
-                        modifier = Modifier.padding(horizontal = 6.dp, vertical = 4.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(3.dp)
-                    ) {
-                        Icon(
-                            imageVector = AppIcons.Achievements,
-                            contentDescription = null,
-                            tint = HeroGoldBadge,
-                            modifier = Modifier.size(11.dp)
-                        )
-                        Text(
-                            text = "$questCompleted/$questCount",
-                            style = TabularFigures,
-                            fontSize = 10.sp,
-                            color = Color.White
-                        )
-                    }
-                }
-            }
-
-            // Settings Icon
-            IconButton(
-                onClick = onOpenSettings,
-                modifier = Modifier.size(30.dp)
-            ) {
-                Icon(
-                    imageVector = Icons.Filled.Settings,
-                    contentDescription = stringResource(R.string.content_desc_settings),
-                    tint = Color.White.copy(alpha = 0.90f),
-                    modifier = Modifier.size(18.dp)
-                )
-            }
-        }
-    }
-}
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

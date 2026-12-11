@@ -17,6 +17,8 @@ import com.maisha.game.ui.theme.CrimsonDangerSoft
 import com.maisha.game.ui.theme.EmeraldCash
 import com.maisha.game.ui.theme.EmeraldCashSoft
 import com.maisha.game.ui.theme.HairlineBorder
+import com.maisha.game.ui.theme.LocalReducedMotion
+import com.maisha.game.ui.theme.MaishaKitTheme
 import com.maisha.game.ui.theme.SlateNavyCard
 import com.maisha.game.ui.theme.SlateNavyElevated
 import com.maisha.game.ui.theme.SlateNavyMuted
@@ -565,25 +567,32 @@ fun FloatingStatDeltaPill(
     onFinished: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val tokens = MaishaKitTheme.tokens
+    val reducedMotion = LocalReducedMotion.current
     val offsetY = remember(event.id) { Animatable(0f) }
     val alpha = remember(event.id) { Animatable(0f) }
-    val scale = remember(event.id) { Animatable(0.82f) }
+    val scale = remember(event.id) { Animatable(0.86f) }
 
-    LaunchedEffect(event.id) {
-        alpha.snapTo(0f)
-        offsetY.snapTo(0f)
-        scale.snapTo(0.82f)
-
+    LaunchedEffect(event.id, reducedMotion) {
         alpha.snapTo(1f)
-        scale.animateTo(1f, animationSpec = tween(140, easing = EaseOutBack))
-        offsetY.animateTo(-30f, animationSpec = tween(750, easing = EaseOutCubic))
-        alpha.animateTo(0f, animationSpec = tween(200))
+        offsetY.snapTo(0f)
+        scale.snapTo(if (reducedMotion) 1f else 0.86f)
+
+        if (reducedMotion) {
+            delay(850)
+        } else {
+            scale.animateTo(1f, animationSpec = tween(140, easing = EaseOutBack))
+            offsetY.animateTo(-28f, animationSpec = tween(720, easing = EaseOutCubic))
+            alpha.animateTo(0f, animationSpec = tween(200))
+        }
         onFinished()
     }
 
-    val isPositive = event.delta >= 0
-    val deltaColor = if (isPositive) EmeraldCash else CrimsonDanger
-    val sign = if (isPositive) "+" else ""
+    val isInvertedHazard = event.type == StatType.STRESS
+    val isPositive = if (isInvertedHazard) event.delta <= 0 else event.delta >= 0
+    val deltaColor = if (isPositive) tokens.positive.accent else tokens.danger.accent
+    val deltaBorder = if (isPositive) tokens.positive.border else tokens.danger.border
+    val sign = if (event.delta > 0) "+" else ""
     val text = event.displayText ?: "$sign${event.delta}"
 
     Box(
@@ -593,9 +602,9 @@ fun FloatingStatDeltaPill(
             .scale(scale.value)
     ) {
         Surface(
-            shape = RoundedCornerShape(8.dp),
-            color = SlateNavyElevated.copy(alpha = 0.96f),
-            border = BorderStroke(1.dp, deltaColor.copy(alpha = 0.6f)),
+            shape = RoundedCornerShape(99.dp),
+            color = tokens.surfaceElevated.copy(alpha = 0.96f),
+            border = BorderStroke(1.dp, deltaBorder),
             shadowElevation = 4.dp
         ) {
             Row(
@@ -607,7 +616,8 @@ fun FloatingStatDeltaPill(
                     text = text,
                     style = TabularFigures,
                     fontSize = 10.sp,
-                    color = deltaColor
+                    color = deltaColor,
+                    maxLines = 1
                 )
             }
         }

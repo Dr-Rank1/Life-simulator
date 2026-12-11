@@ -37,7 +37,7 @@
 # Install debug build on connected device/emulator
 .\gradlew.bat :app:installDebug
 
-# Run full unit + Robolectric + content coverage test suite (89 test files)
+# Run full unit + Robolectric + content coverage test suite (90 test files)
 .\gradlew.bat testDebugUnitTest
 
 # Run specific domain or content test suites
@@ -93,12 +93,12 @@ Life-simulator/
     │       │   ├── avatar/                  # ProceduralAvatarPortrait (Canvas), AvatarRenderer, AvatarAssetMapper, AvatarPickerScreen, ExpressionResolver, EventNpcResolver
     │       │   ├── celebration/             # CelebrationOverlay, CelebrationType
     │       │   ├── charactercreation/       # CharacterCreationScreen, StatsCustomizationScreen, CharacterCreationViewModel
-    │       │   ├── components/              # 48 reusable sheets, boards, cards, HUDs, nav chrome, dialogs
+    │       │   ├── components/              # 49 reusable sheets, boards, cards, HUDs, nav chrome (`BottomNav`, `LeftNavRail`, `TabActionBadges`), dialogs
     │       │   ├── feedback/                # FeedbackEffect, FeedbackLocals
     │       │   ├── illustrations/           # MaishaIllustrations
     │       │   ├── kit/                     # Reusable ui/kit/ library (LedgeCard, LedgeButton, SheetScaffold, StatOrb/StatBar, Chips, SectionHeader, ListRow, EmptyState, LockedState, InlineBanner, Skeleton, KitGalleryScreen, KitPreviews)
     │       │   ├── legacy/                  # AncestryScreen
-    │       │   ├── main/                    # LifeScreen, ActionsScreen, FamilyScreen, CareerScreen, AssetsScreen, LifeViewModel, ArrestTrialDialog, EventDialog, formatters & UI helpers
+    │       │   ├── main/                    # LifeScreen, LifeChromeAndFeed, ActionsScreen, FamilyScreen, CareerScreen, AssetsScreen, LifeViewModel, ArrestTrialDialog, EventDialog, formatters & UI helpers
     │       │   ├── navigation/              # MaishaNavHost, NavAnimations
     │       │   ├── onboarding/              # OnboardingScreen & ViewModel
     │       │   ├── settings/                # SettingsScreen & ViewModel
@@ -108,7 +108,7 @@ Life-simulator/
     │       │   ├── summary/                 # LifeSummaryScreen & ViewModel, HeirSelectionScreen, CharacterStatsScreen
     │       │   └── theme/                   # Theme.kt, MaishaTokens.kt (Light/Dark Tone tokens), Color.kt, Type.kt (Fredoka), AppIcons.kt, icons/
     │       └── util/                        # SerializationUtils, LocaleManager, FormatUtils, ClampUtils, EnglishOrdinals, HtmlEntities, ComposableToImage, ShareIntentHelper
-    └── test/java/com/maisha/game/           # 89 unit, serialization, content-coverage, benchmark, soak, and Robolectric Compose UI test files
+    └── test/java/com/maisha/game/           # 90 unit, serialization, content-coverage, benchmark, soak, and Robolectric Compose UI test files
 ```
 
 ---
@@ -169,16 +169,15 @@ Data & Platform Layer
 | `settings` | `SettingsScreen` / `SettingsViewModel` | Sound, haptics, notifications (with Android 13+ permission effect), 6-language selector, ISO flag fallback toggle, **Appearance > Visual quality** (`Auto`, `High`, `Battery saver`), SAF single-slot `.maisha` export/import (`Settings > Data Management`), debug-only Developer **UI Kit Gallery** entry, privacy policy link, full data reset |
 | `kit_gallery` *(debug only)* | `KitGalleryScreen` | Debug-only visual gallery rendering every `ui/kit/` component with Light/Dark theme, reduced-motion, and loading toggles (`Routes.KIT_GALLERY`, gated by `BuildConfig.DEBUG`) |
 
-### Adaptive Main Gameplay Layout (`LifeScreen.kt`)
+### Adaptive Main Gameplay Layout (`LifeScreen.kt` & `LifeChromeAndFeed.kt`)
 `LifeScreen` checks `BoxWithConstraints` at **`maxWidth >= 600.dp`**:
+- **Top Bar (`LifeTopBar`, 56dp):** Light/Dark token-backed bar featuring clickable avatar chip (opens `CharacterDossierSheet`), name, age badge, `CountryFlag`, cash badge (opens `FinancialBreakdownSheet`), Settings gear, and collapsed `MiniStatOrb`s with anchored `FloatingStatDeltaPill`s when the Hero collapses (`collapseFraction >= 0.5f`) or on non-Life tabs.
 - **Compact Phones (`< 600.dp`):**
-  - **Top Bar:** `CompactTopHud` — clickable character avatar (opens `CharacterDossierSheet`), name, age, dynamic chapter title, `CountryFlag`, cash & net worth (tapping opens `FinancialBreakdownSheet`), Year Quest badge (opens `YearQuestsSheet`), Settings gear.
-  - **Bottom Bar (hidden while `currentEvent != null`):** Translucent Haze glass surface (`HazeMaterials.thin`) on `PerformanceTier.HIGH` (or solid translucent surface `alpha = 0.96f` on `PerformanceTier.LOW`) stacking:
-    1. `DockedStatStrip` — 4 animated threshold-colored bars (`HAPPY`, `HEALTH`, `SMARTS`, `LOOKS`) + conditional 5th bar (`ENERGY` if student/part-time/energy < 100, else `STRESS` if employed) + `FloatingStatDeltaPill` popups.
-    2. `ActionDockWithCenterAge` (`BottomNav.kt`) — 4 flanking tabs (`Career`, `Assets`, `[+ Age]`, `People`, `Actions`). Tapping an already-selected flanking tab returns to `MainTab.LIFE`. The center emerald `+ Age` trigger calls `onAgeUp()` and switches to `MainTab.LIFE`.
+  - **Collapsing Hero Scene (`CompactLifeHeroScene`, `220.dp -> 0.dp`):** Driven via `NestedScrollConnection` inside a vertical `Column` above the `LazyColumn` so the hero never overlaps the feed (even on `640.dp`-tall screens). Combines `StageBackdropCanvas`, live mood-synced `PersonAvatar`, chapter title badge, and a 4–5 item `StatOrbRow` (`Health`, `Happy`, `Smarts`, `Looks`, plus conditional `Energy`/`Stress`) with `FloatingStatDeltaPill` overlays.
+  - **Bottom Dock (`ActionDockWithCenterAge`, hidden while `currentEvent != null`):** Translucent Haze glass surface on `PerformanceTier.HIGH` (or solid surface on `PerformanceTier.LOW`) hosting 4 flanking tabs (`Career`, `Assets`, `People`, `Actions`) with live actionable count/dot badges (`computeTabActionCounts`) around a raised emerald 3D `CenterAgeUpTrigger` showing the next age (`Age ${currentAge + 1}`, disabled spinner while aging).
 - **Tablets / Foldables / Landscape (`>= 600.dp`):**
-  - Left `LeftNavRail` (64–80dp scrollable vertical spine) listing all 5 tabs (`LIFE`, `FAMILY`, `CAREER`, `ASSETS`, `ACTIONS`) + docked `CenterAgeUpTrigger`.
-  - Right column displays active tab content above `DockedStatStrip`.
+  - Left `LeftNavRail` (68–84dp vertical spine) with actionable tab badges + `CenterAgeUpTrigger`.
+  - On `MainTab.LIFE`, split pane with `WideLifeHeroPane` (hero portrait, `StatOrb`s, and net worth on the left) alongside `LifeTabContent` on the right; other tabs fill the right pane (`DockedStatStrip` removed from the dock across both layouts).
 - **Incarceration Lock:** While `character.criminalRecord.currentlyIncarcerated == true`, `MainTab.CAREER` and `MainTab.ASSETS` are in `disabledTabs` and selection auto-resets to `MainTab.LIFE`.
 - **Overlays & Top Notifications:**
   - `GameNotificationHost`: Top-center dark emerald pill (`#0E3B2F`) **below the HUD header** so it never covers the Age+ button.
@@ -187,11 +186,11 @@ Data & Platform Layer
   - Background `Scaffold` blurs (`Modifier.blur(16.dp)`) when `uiState.currentEvent != null` on `PerformanceTier.HIGH`, and switches to a clean solid modal scrim (`0.60f` + `0.72f` on `EventDialogStyled`) without blur or offscreen `DstIn` artwork layers on `PerformanceTier.LOW`. See [`docs/PERF.md`](docs/PERF.md).
 
 ### Five Main Tabs & Stage Gating (`StageGatingUiTest.kt` verified)
-1. **`LIFE` (`LifeTabContent`):**
-   - `AgeUpHudPillsRow`: Horizontal scrollable pills for available yearly actions, projected annual `netCashFlow`, and `EconomicClimate`.
-   - `YearRecapInlineBanner`: Dismissible post-age-up summary bullets (`YearRecapBuilder`).
-   - `UnifiedYearAgendaStrip`: Single hairline-divided strip uniting `WeeklyChallengeProgress`, `YearQuests`, and active `BucketGoal`.
-   - Categorized Story Journal (`parseYearBlocks` + `YearMilestoneHeader` + `JournalTimelineRow`): Categorizes log entries into `CAREER`, `RELATIONSHIP`, `EDUCATION`, `HEALTH`, `WEALTH`, `RANDOM`, extracts `(+/-...)` delta badges, and caps initial display at `JOURNAL_VISIBLE_CAP = 30` with expand/collapse.
+1. **`LIFE` (`LifeTabContent` & `LifeChromeAndFeed.kt`):**
+   - `YearRecapFeedCard`: Top feed card after Age-Up (`yearRecapFacts` / `yearRecapLines`) with animated count-up numbers and automatic scroll-to-top focus.
+   - `GoalsRingRow`: Horizontal goal pills with animated progress rings for Weekly Challenge (`WeeklyChallengeSheet`), Year Quests (`YearQuestsSheet`), and Bucket Goal (`YearQuestsSheet` / Actions).
+   - `ThisYearPrioritySection`: 2–3 stage-aware priority `ListRow` cards linking straight to exams, workplace actions, job search, side hustles, family care, or prison yard routines.
+   - Story Feed (`parseLifeYearBlocks`, `JumpToAgeChipRow` for `age > 40`, `YearChapterHeader` `stickyHeader`, `YearStoryBubbleRow`): Sticky age chapter cards containing category-medallion story bubbles, parsed comma-safe `DeltaChip`s, gold milestone treatment, and the `JOURNAL_VISIBLE_CAP = 30` cap with `"Earlier years"` / jump-to-age auto-expansion.
 2. **`CAREER` (`CareerScreen`):**
    - Strictly stage-gated:
      - **Incarcerated:** Shows "Career & School Suspended".
@@ -467,8 +466,8 @@ Always apply these standing rules on every task in this repository:
 
 ## 13. Test Suite Overview (`app/src/test/java/com/maisha/game/`)
 
-89 test files protect domain invariants, serialization backwards-compatibility, content integrity, performance, and UI stage gating:
+90 test files protect domain invariants, serialization backwards-compatibility, content integrity, performance, and UI stage gating:
 - **Core Fixtures:** `domain/TestFixtures.kt` provides `character(...)`, `person(...)`, and `gameEngine(...)` builders.
 - **Content & Localization Gates:** `data/GlobalContentCoverageTest.kt` (checks >= 40 names/gender per country, flavor coverage, unique event IDs, age bounds, placeholder resolution for all 15 nations, `"XX"` neutrality), `data/FlavorInterpolatorTest.kt`, `data/CountryCatalogContentTest.kt`, `data/JobPoolTest.kt`, `data/NamePoolTest.kt`.
 - **Expansion & Regression Suites:** `domain/GameExpansionFeaturesTest.kt`, `domain/EngineEdgeCaseAndSerializationTest.kt`, `data/local/PersistenceHardeningTest.kt` (v28->v29 SQLite migration, full non-default round-trip, reflection field guard, debounced/`onStop` autosave, rolling backup restore, `.maisha` export/import, force-stop & reopen verification), `data/local/CharacterRepositoryCorruptionTest.kt`, `domain/MemorySoakTest.kt`, `domain/PerformanceBenchmarkTest.kt`.
-- **UI & Robolectric Tests:** `ui/StageGatingUiTest.kt` (Compose UI assertions across toddler, student, adult dropout, retired, and incarcerated states), `ui/PersistenceUiTest.kt` (Restore Backup ordering, Cloud Conflict Chooser, SAF Export/Import confirmation at `360dp` / `1.3` font scale), `ui/kit/UiKitScreenshotAndBehaviorTest.kt` (Light/Dark `360dp`/`fontScale = 1.3` PNG screenshot renders, semantics/48dp targets, audited vector icon resolution, debug gallery entry), `ui/avatar/*Test.kt`, `ui/components/*Test.kt`, `ads/UnityAdsConfigTest.kt`, `feedback/FeedbackManagerTest.kt`.
+- **UI & Robolectric Tests:** `ui/StageGatingUiTest.kt` (Compose UI assertions across toddler, student, adult dropout, retired, and incarcerated states), `ui/PersistenceUiTest.kt` (Restore Backup ordering, Cloud Conflict Chooser, SAF Export/Import confirmation at `360dp` / `1.3` font scale), `ui/kit/UiKitScreenshotAndBehaviorTest.kt` (Light/Dark `360dp`/`fontScale = 1.3` PNG screenshot renders, semantics/48dp targets, audited vector icon resolution, debug gallery entry), `ui/main/LifeRedesignUiAndScreenshotTest.kt` (Light/Dark `360dp`/`411dp`/`600dp`/`640dp` fixture screenshots, collapsible hero non-overlap, entry points, tab badges, jump-to-age), `ui/avatar/*Test.kt`, `ui/components/*Test.kt`, `ads/UnityAdsConfigTest.kt`, `feedback/FeedbackManagerTest.kt`.
