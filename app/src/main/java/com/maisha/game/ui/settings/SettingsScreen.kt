@@ -107,6 +107,7 @@ fun SettingsScreen(
     onDismissImportConfirm: () -> Unit = {},
     onDataTransferStatusDismissed: () -> Unit = {},
     onPerformanceTierSelected: (PerformanceTierSetting) -> Unit = {},
+    onOpenKitGallery: (() -> Unit)? = null,
     modifier: Modifier = Modifier
 ) {
     var regionsExpanded by remember { mutableStateOf(false) }
@@ -528,6 +529,30 @@ fun SettingsScreen(
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
+            }
+
+            if (BuildConfig.DEBUG && onOpenKitGallery != null) {
+                SettingsSectionCard(title = stringResource(R.string.settings_section_developer)) {
+                    Text(
+                        text = stringResource(R.string.settings_open_kit_gallery_desc),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    OutlinedButton(
+                        onClick = onOpenKitGallery,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .heightIn(min = 48.dp),
+                        shape = RoundedCornerShape(10.dp)
+                    ) {
+                        Text(
+                            text = stringResource(R.string.settings_open_kit_gallery),
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                    }
+                }
             }
         }
     }

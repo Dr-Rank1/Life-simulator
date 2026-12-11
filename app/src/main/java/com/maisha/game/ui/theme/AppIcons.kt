@@ -15,6 +15,59 @@ import com.maisha.game.domain.InteractionType
 import com.maisha.game.ui.components.MainTab
 import com.maisha.game.ui.components.StatType
 
+/** Semantic vector categories for Actions tab hubs and sub-sheets. */
+enum class ActionCategoryIcon {
+    CHILDHOOD,
+    MIND_BODY,
+    DOCTOR_HEALTH,
+    SIDE_HUSTLES,
+    SKILLS_MASTERY,
+    LOVE_FAMILY,
+    RELOCATION,
+    DRIVING,
+    PHILANTHROPY,
+    BUCKET_GOALS,
+    COMMUTE,
+    CRIME,
+    DOUBLE_LIFE,
+    PRISON
+}
+
+/** Semantic vector categories for Career & School tab hubs. */
+enum class CareerCategoryIcon {
+    EARLY_CHILDHOOD,
+    SCHOOL,
+    CLASSMATES,
+    CLUBS,
+    UNIVERSITY,
+    TRADE_SCHOOL,
+    LICENSES,
+    JOBS,
+    WORKPLACE,
+    BUSINESS,
+    POLITICS,
+    MILITARY,
+    FAME,
+    RETIREMENT
+}
+
+/** Semantic vector categories for Assets & Finance tab hubs. */
+enum class AssetCategoryIcon {
+    OVERVIEW,
+    BANKING_SAVINGS,
+    MARKETS,
+    CREDIT_DEBT,
+    REAL_ESTATE,
+    VEHICLES,
+    WATERCRAFT,
+    AIRCRAFT,
+    HEIRLOOMS,
+    ESTATE_WILL,
+    LIVING_STANDARD,
+    REMITTANCE,
+    VAULT_STORE
+}
+
 /**
  * Maisha custom icon set — theme-aligned line art for stats, tabs, and actions.
  *
@@ -940,6 +993,433 @@ object AppIcons {
         verticalLineToRelative(2f)
         lineTo(7f, 15f)
         close()
+    }
+
+    // —— Warm sunrise & audited Actions / Career / Assets categories ——
+    val Sunrise: ImageVector = strokeIcon("Sunrise") {
+        // Horizon line + half-sun dome + rays (Maisha brand dawn motif)
+        moveTo(3f, 17.5f)
+        lineTo(21f, 17.5f)
+        moveTo(7f, 17.5f)
+        arcTo(5f, 5f, 0f, false, true, 17f, 17.5f)
+        moveTo(12f, 4.5f)
+        lineTo(12f, 8.5f)
+        moveTo(5.6f, 8.2f)
+        lineTo(8.1f, 10.7f)
+        moveTo(18.4f, 8.2f)
+        lineTo(15.9f, 10.7f)
+        moveTo(6f, 20.5f)
+        lineTo(18f, 20.5f)
+    }
+
+    val Childhood: ImageVector = strokeIcon("Childhood") {
+        // Stacked nursery/play blocks with star pip
+        moveTo(4.5f, 12.5f)
+        lineTo(11f, 12.5f)
+        lineTo(11f, 19.5f)
+        lineTo(4.5f, 19.5f)
+        close()
+        moveTo(13f, 12.5f)
+        lineTo(19.5f, 12.5f)
+        lineTo(19.5f, 19.5f)
+        lineTo(13f, 19.5f)
+        close()
+        moveTo(8.75f, 5f)
+        lineTo(15.25f, 5f)
+        lineTo(15.25f, 11.5f)
+        lineTo(8.75f, 11.5f)
+        close()
+    }
+
+    val MindBody: ImageVector = strokeIcon("MindBody") {
+        // Botanical lotus / wellness leaf petals
+        moveTo(12f, 4.5f)
+        curveTo(9.5f, 8f, 9.5f, 13f, 12f, 16.5f)
+        curveTo(14.5f, 13f, 14.5f, 8f, 12f, 4.5f)
+        close()
+        moveTo(5f, 11.5f)
+        curveTo(5.5f, 16f, 8.5f, 18.5f, 12f, 18.5f)
+        curveTo(10f, 15.5f, 8f, 13f, 5f, 11.5f)
+        close()
+        moveTo(19f, 11.5f)
+        curveTo(16f, 13f, 14f, 15.5f, 12f, 18.5f)
+        curveTo(15.5f, 18.5f, 18.5f, 16f, 19f, 11.5f)
+        close()
+        moveTo(6f, 20.5f)
+        lineTo(18f, 20.5f)
+    }
+
+    val SkillCraft: ImageVector = strokeIcon("SkillCraft") {
+        // Compass & chisel/pen craft precision emblem
+        moveTo(12f, 4f)
+        lineTo(12f, 7f)
+        moveTo(10f, 7f)
+        lineTo(14f, 7f)
+        lineTo(17.5f, 19.5f)
+        moveTo(10f, 7f)
+        lineTo(6.5f, 19.5f)
+        moveTo(7.5f, 14.5f)
+        lineTo(16.5f, 14.5f)
+    }
+
+    val SideHustle: ImageVector = strokeIcon("SideHustle") {
+        // Dual cog / gig hustle spark box
+        moveTo(4.5f, 8.5f)
+        lineTo(19.5f, 8.5f)
+        lineTo(19.5f, 19f)
+        lineTo(4.5f, 19f)
+        close()
+        moveTo(9f, 8.5f)
+        lineTo(9f, 5.5f)
+        lineTo(15f, 5.5f)
+        lineTo(15f, 8.5f)
+        moveTo(13f, 11f)
+        lineTo(10.5f, 14f)
+        lineTo(13.5f, 14f)
+        lineTo(11f, 17f)
+    }
+
+    val AdoptionPets: ImageVector = icon("AdoptionPets") {
+        // Clean paw emblem (pad + 3 toes)
+        moveTo(12f, 12f)
+        curveTo(9f, 12f, 7f, 14.2f, 7f, 17f)
+        curveTo(7f, 18.8f, 8.6f, 20f, 10.5f, 19.5f)
+        curveTo(11.4f, 19.3f, 12.6f, 19.3f, 13.5f, 19.5f)
+        curveTo(15.4f, 20f, 17f, 18.8f, 17f, 17f)
+        curveTo(17f, 14.2f, 15f, 12f, 12f, 12f)
+        close()
+        moveTo(6.5f, 8.5f)
+        arcTo(1.7f, 2.2f, 0f, true, true, 6.5f, 12.9f)
+        arcTo(1.7f, 2.2f, 0f, true, true, 6.5f, 8.5f)
+        close()
+        moveTo(12f, 5.5f)
+        arcTo(1.8f, 2.3f, 0f, true, true, 12f, 10.1f)
+        arcTo(1.8f, 2.3f, 0f, true, true, 12f, 5.5f)
+        close()
+        moveTo(17.5f, 8.5f)
+        arcTo(1.7f, 2.2f, 0f, true, true, 17.5f, 12.9f)
+        arcTo(1.7f, 2.2f, 0f, true, true, 17.5f, 8.5f)
+        close()
+    }
+
+    val RelocationCompass: ImageVector = strokeIcon("RelocationCompass") {
+        moveTo(12f, 3.5f)
+        arcTo(8.5f, 8.5f, 0f, true, true, 12f, 20.5f)
+        arcTo(8.5f, 8.5f, 0f, true, true, 12f, 3.5f)
+        close()
+        moveTo(3.5f, 12f)
+        lineTo(20.5f, 12f)
+        moveTo(12f, 3.5f)
+        curveTo(14.8f, 6.5f, 14.8f, 17.5f, 12f, 20.5f)
+        moveTo(12f, 3.5f)
+        curveTo(9.2f, 6.5f, 9.2f, 17.5f, 12f, 20.5f)
+    }
+
+    val DrivingWheel: ImageVector = strokeIcon("DrivingWheel") {
+        moveTo(12f, 3.5f)
+        arcTo(8.5f, 8.5f, 0f, true, true, 12f, 20.5f)
+        arcTo(8.5f, 8.5f, 0f, true, true, 12f, 3.5f)
+        close()
+        moveTo(12f, 10f)
+        arcTo(2f, 2f, 0f, true, true, 12f, 14f)
+        arcTo(2f, 2f, 0f, true, true, 12f, 10f)
+        close()
+        moveTo(4f, 11.5f)
+        lineTo(10f, 11.5f)
+        moveTo(14f, 11.5f)
+        lineTo(20f, 11.5f)
+        moveTo(12f, 14f)
+        lineTo(12f, 20.5f)
+    }
+
+    val Philanthropy: ImageVector = strokeIcon("Philanthropy") {
+        // Heart cupped above open hands
+        moveTo(12f, 13.5f)
+        curveTo(9.5f, 11.5f, 8f, 9.8f, 8f, 8f)
+        curveTo(8f, 6.2f, 9.8f, 5.2f, 12f, 7f)
+        curveTo(14.2f, 5.2f, 16f, 6.2f, 16f, 8f)
+        curveTo(16f, 9.8f, 14.5f, 11.5f, 12f, 13.5f)
+        close()
+        moveTo(4.5f, 16.5f)
+        lineTo(9.5f, 19.5f)
+        lineTo(15f, 19.5f)
+        lineTo(19.5f, 16.5f)
+    }
+
+    val BucketGoal: ImageVector = strokeIcon("BucketGoal") {
+        // Concentric target + flag/arrow
+        moveTo(12f, 4f)
+        arcTo(8f, 8f, 0f, true, true, 12f, 20f)
+        arcTo(8f, 8f, 0f, true, true, 12f, 4f)
+        close()
+        moveTo(12f, 8.2f)
+        arcTo(3.8f, 3.8f, 0f, true, true, 12f, 15.8f)
+        arcTo(3.8f, 3.8f, 0f, true, true, 12f, 8.2f)
+        close()
+        moveTo(12f, 12f)
+        lineTo(19.5f, 4.5f)
+    }
+
+    val BusinessBuilding: ImageVector = strokeIcon("BusinessBuilding") {
+        moveTo(4f, 20f)
+        lineTo(4f, 5f)
+        lineTo(13f, 5f)
+        lineTo(13f, 20f)
+        moveTo(13f, 10f)
+        lineTo(20f, 10f)
+        lineTo(20f, 20f)
+        moveTo(2.5f, 20f)
+        lineTo(21.5f, 20f)
+        moveTo(7.5f, 9f)
+        lineTo(9.5f, 9f)
+        moveTo(7.5f, 13f)
+        lineTo(9.5f, 13f)
+        moveTo(15.5f, 14f)
+        lineTo(17.5f, 14f)
+    }
+
+    val SchoolClub: ImageVector = strokeIcon("SchoolClub") {
+        // Cup / sports club trophy
+        moveTo(7f, 5f)
+        lineTo(17f, 5f)
+        lineTo(16f, 12.5f)
+        curveTo(15.5f, 14.5f, 14f, 15.5f, 12f, 15.5f)
+        curveTo(10f, 15.5f, 8.5f, 14.5f, 8f, 12.5f)
+        close()
+        moveTo(7f, 7f)
+        lineTo(4.5f, 7f)
+        curveTo(4.5f, 10f, 6f, 11.5f, 7.8f, 11.5f)
+        moveTo(17f, 7f)
+        lineTo(19.5f, 7f)
+        curveTo(19.5f, 10f, 18f, 11.5f, 16.2f, 11.5f)
+        moveTo(12f, 15.5f)
+        lineTo(12f, 19.5f)
+        moveTo(8f, 19.5f)
+        lineTo(16f, 19.5f)
+    }
+
+    val TradeSkill: ImageVector = strokeIcon("TradeSkill") {
+        // Diagonal wrench tool for trades & night school certs
+        moveTo(15.5f, 4.5f)
+        curveTo(13.5f, 5.2f, 12.5f, 7.3f, 13.3f, 9.2f)
+        lineTo(6.2f, 16.3f)
+        curveTo(5.4f, 17.1f, 5.4f, 18.3f, 6.2f, 19.1f)
+        curveTo(7f, 19.9f, 8.2f, 19.9f, 9f, 19.1f)
+        lineTo(16.1f, 12f)
+        curveTo(18f, 12.8f, 20.1f, 11.8f, 20.8f, 9.8f)
+        lineTo(17.5f, 9.2f)
+        lineTo(16.1f, 7.8f)
+        close()
+    }
+
+    val LicenseBadge: ImageVector = strokeIcon("LicenseBadge") {
+        // Certified credential shield/ribbon
+        moveTo(6f, 4.5f)
+        lineTo(18f, 4.5f)
+        lineTo(18f, 15.5f)
+        lineTo(6f, 15.5f)
+        close()
+        moveTo(9f, 8.5f)
+        lineTo(15f, 8.5f)
+        moveTo(9f, 11.5f)
+        lineTo(13f, 11.5f)
+        moveTo(9f, 15.5f)
+        lineTo(9f, 20.5f)
+        lineTo(12f, 18.8f)
+        lineTo(15f, 20.5f)
+        lineTo(15f, 15.5f)
+    }
+
+    val MilitaryShield: ImageVector = strokeIcon("MilitaryShield") {
+        moveTo(12f, 3.5f)
+        lineTo(19f, 6.5f)
+        lineTo(19f, 12.5f)
+        curveTo(19f, 16.8f, 15.8f, 19.5f, 12f, 20.8f)
+        curveTo(8.2f, 19.5f, 5f, 16.8f, 5f, 12.5f)
+        lineTo(5f, 6.5f)
+        close()
+        moveTo(9.5f, 12.5f)
+        lineTo(12f, 10f)
+        lineTo(14.5f, 12.5f)
+    }
+
+    val RealEstate: ImageVector = strokeIcon("RealEstate") {
+        moveTo(3.5f, 11.5f)
+        lineTo(12f, 4.5f)
+        lineTo(20.5f, 11.5f)
+        moveTo(6f, 9.8f)
+        lineTo(6f, 19.5f)
+        lineTo(18f, 19.5f)
+        lineTo(18f, 9.8f)
+        moveTo(10f, 19.5f)
+        lineTo(10f, 14f)
+        lineTo(14f, 14f)
+        lineTo(14f, 19.5f)
+    }
+
+    val VehicleCar: ImageVector = strokeIcon("VehicleCar") {
+        moveTo(5.5f, 12f)
+        lineTo(7.5f, 7f)
+        lineTo(16.5f, 7f)
+        lineTo(18.5f, 12f)
+        lineTo(20.5f, 12.5f)
+        lineTo(20.5f, 17f)
+        lineTo(3.5f, 17f)
+        lineTo(3.5f, 12.5f)
+        close()
+        moveTo(7f, 17f)
+        lineTo(7f, 19f)
+        moveTo(17f, 17f)
+        lineTo(17f, 19f)
+        moveTo(6.5f, 14.5f)
+        lineTo(8.5f, 14.5f)
+        moveTo(15.5f, 14.5f)
+        lineTo(17.5f, 14.5f)
+    }
+
+    val Watercraft: ImageVector = strokeIcon("Watercraft") {
+        moveTo(4f, 14f)
+        lineTo(20f, 14f)
+        lineTo(18f, 18f)
+        lineTo(6f, 18f)
+        close()
+        moveTo(8f, 14f)
+        lineTo(10.5f, 7f)
+        lineTo(14f, 7f)
+        lineTo(14f, 14f)
+        moveTo(3f, 20.5f)
+        curveTo(6f, 19.5f, 9f, 21.5f, 12f, 20.5f)
+        curveTo(15f, 19.5f, 18f, 21.5f, 21f, 20.5f)
+    }
+
+    val MarketsChart: ImageVector = strokeIcon("MarketsChart") {
+        moveTo(4f, 4.5f)
+        lineTo(4f, 19.5f)
+        lineTo(20f, 19.5f)
+        moveTo(7f, 15f)
+        lineTo(10.5f, 11f)
+        lineTo(14f, 13.5f)
+        lineTo(19f, 7f)
+        moveTo(15.5f, 7f)
+        lineTo(19f, 7f)
+        lineTo(19f, 10.5f)
+    }
+
+    val BankVault: ImageVector = strokeIcon("BankVault") {
+        moveTo(3.5f, 8.5f)
+        lineTo(12f, 4f)
+        lineTo(20.5f, 8.5f)
+        close()
+        moveTo(6f, 10.5f)
+        lineTo(6f, 17.5f)
+        moveTo(10f, 10.5f)
+        lineTo(10f, 17.5f)
+        moveTo(14f, 10.5f)
+        lineTo(14f, 17.5f)
+        moveTo(18f, 10.5f)
+        lineTo(18f, 17.5f)
+        moveTo(3.5f, 19.5f)
+        lineTo(20.5f, 19.5f)
+    }
+
+    val CreditCard: ImageVector = strokeIcon("CreditCard") {
+        moveTo(3.5f, 6.5f)
+        lineTo(20.5f, 6.5f)
+        lineTo(20.5f, 17.5f)
+        lineTo(3.5f, 17.5f)
+        close()
+        moveTo(3.5f, 10.5f)
+        lineTo(20.5f, 10.5f)
+        moveTo(7f, 14.5f)
+        lineTo(11.5f, 14.5f)
+    }
+
+    val Remittance: ImageVector = strokeIcon("Remittance") {
+        moveTo(5f, 9f)
+        lineTo(19f, 9f)
+        lineTo(15.5f, 5.5f)
+        moveTo(19f, 15f)
+        lineTo(5f, 15f)
+        lineTo(8.5f, 18.5f)
+    }
+
+    val WillDocument: ImageVector = strokeIcon("WillDocument") {
+        moveTo(6f, 4f)
+        lineTo(15f, 4f)
+        lineTo(18.5f, 7.5f)
+        lineTo(18.5f, 20f)
+        lineTo(6f, 20f)
+        close()
+        moveTo(9f, 10.5f)
+        lineTo(15.5f, 10.5f)
+        moveTo(9f, 14f)
+        lineTo(15.5f, 14f)
+        moveTo(9f, 17f)
+        lineTo(12.5f, 17f)
+    }
+
+    val HeirloomGem: ImageVector = strokeIcon("HeirloomGem") {
+        moveTo(7.5f, 5f)
+        lineTo(16.5f, 5f)
+        lineTo(20.5f, 9.8f)
+        lineTo(12f, 19.5f)
+        lineTo(3.5f, 9.8f)
+        close()
+        moveTo(3.5f, 9.8f)
+        lineTo(20.5f, 9.8f)
+        moveTo(9f, 9.8f)
+        lineTo(12f, 19.5f)
+        lineTo(15f, 9.8f)
+    }
+
+    fun forActionCategory(category: ActionCategoryIcon): ImageVector = when (category) {
+        ActionCategoryIcon.CHILDHOOD -> Childhood
+        ActionCategoryIcon.MIND_BODY -> MindBody
+        ActionCategoryIcon.DOCTOR_HEALTH -> HealthHospital
+        ActionCategoryIcon.SIDE_HUSTLES -> SideHustle
+        ActionCategoryIcon.SKILLS_MASTERY -> SkillCraft
+        ActionCategoryIcon.LOVE_FAMILY -> AdoptionPets
+        ActionCategoryIcon.RELOCATION -> RelocationCompass
+        ActionCategoryIcon.DRIVING -> DrivingWheel
+        ActionCategoryIcon.PHILANTHROPY -> Philanthropy
+        ActionCategoryIcon.BUCKET_GOALS -> BucketGoal
+        ActionCategoryIcon.COMMUTE -> Transport
+        ActionCategoryIcon.CRIME -> HeistMask
+        ActionCategoryIcon.DOUBLE_LIFE -> Mischief
+        ActionCategoryIcon.PRISON -> PrisonBars
+    }
+
+    fun forCareerCategory(category: CareerCategoryIcon): ImageVector = when (category) {
+        CareerCategoryIcon.EARLY_CHILDHOOD -> Childhood
+        CareerCategoryIcon.SCHOOL -> Education
+        CareerCategoryIcon.CLASSMATES -> NavFamily
+        CareerCategoryIcon.CLUBS -> SchoolClub
+        CareerCategoryIcon.UNIVERSITY -> Exam
+        CareerCategoryIcon.TRADE_SCHOOL -> TradeSkill
+        CareerCategoryIcon.LICENSES -> LicenseBadge
+        CareerCategoryIcon.JOBS -> Career
+        CareerCategoryIcon.WORKPLACE -> Performance
+        CareerCategoryIcon.BUSINESS -> BusinessBuilding
+        CareerCategoryIcon.POLITICS -> GovernmentSeal
+        CareerCategoryIcon.MILITARY -> MilitaryShield
+        CareerCategoryIcon.FAME -> BrandSponsor
+        CareerCategoryIcon.RETIREMENT -> Sunrise
+    }
+
+    fun forAssetCategory(category: AssetCategoryIcon): ImageVector = when (category) {
+        AssetCategoryIcon.OVERVIEW -> Wealth
+        AssetCategoryIcon.BANKING_SAVINGS -> BankVault
+        AssetCategoryIcon.MARKETS -> MarketsChart
+        AssetCategoryIcon.CREDIT_DEBT -> CreditCard
+        AssetCategoryIcon.REAL_ESTATE -> RealEstate
+        AssetCategoryIcon.VEHICLES -> VehicleCar
+        AssetCategoryIcon.WATERCRAFT -> Watercraft
+        AssetCategoryIcon.AIRCRAFT -> Travel
+        AssetCategoryIcon.HEIRLOOMS -> HeirloomGem
+        AssetCategoryIcon.ESTATE_WILL -> WillDocument
+        AssetCategoryIcon.LIVING_STANDARD -> Sunrise
+        AssetCategoryIcon.REMITTANCE -> Remittance
+        AssetCategoryIcon.VAULT_STORE -> NavAssets
     }
 
     fun forStat(type: StatType): ImageVector = when (type) {

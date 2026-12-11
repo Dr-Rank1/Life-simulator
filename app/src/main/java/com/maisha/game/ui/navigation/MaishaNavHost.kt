@@ -14,8 +14,10 @@ import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
+import com.maisha.game.BuildConfig
 import com.maisha.game.ads.AdManager
 import com.maisha.game.ui.avatar.AvatarPickerScreen
+import com.maisha.game.ui.kit.KitGalleryScreen
 import com.maisha.game.ui.charactercreation.CharacterCreationScreen
 import com.maisha.game.ui.charactercreation.CharacterCreationViewModel
 import com.maisha.game.ui.charactercreation.StatsCustomizationScreen
@@ -47,6 +49,7 @@ object Routes {
     const val ANCESTRY = "ancestry/{slotId}"
     const val ACHIEVEMENTS = "achievements"
     const val SETTINGS = "settings"
+    const val KIT_GALLERY = "kit_gallery"
 
     fun characterCreation(slotId: Int) = "character_creation/$slotId"
     fun avatarPicker(slotId: Int) = "avatar_picker/$slotId"
@@ -543,8 +546,21 @@ fun MaishaNavHost(
                 onConfirmImport = viewModel::onConfirmImport,
                 onDismissImportConfirm = viewModel::onDismissImportConfirm,
                 onDataTransferStatusDismissed = viewModel::onDataTransferStatusDismissed,
-                onPerformanceTierSelected = viewModel::onPerformanceTierSettingSelected
+                onPerformanceTierSelected = viewModel::onPerformanceTierSettingSelected,
+                onOpenKitGallery = if (BuildConfig.DEBUG) {
+                    { navController.navigate(Routes.KIT_GALLERY) }
+                } else {
+                    null
+                }
             )
+        }
+
+        if (BuildConfig.DEBUG) {
+            composable(Routes.KIT_GALLERY) {
+                KitGalleryScreen(
+                    onBack = { navController.popBackStack() }
+                )
+            }
         }
 
         composable(

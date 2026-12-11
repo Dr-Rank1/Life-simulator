@@ -70,7 +70,7 @@ Players create a custom character and guide them year-by-year from birth to deat
 | Layer | Technologies | Details |
 |---|---|---|
 | **Language** | Kotlin 2.0.21 | 100% Kotlin codebase (280 main files), targeting Java 17 bytecode. |
-| **UI Framework** | Jetpack Compose + Material 3 | Daylight light-theme redesign via MaterialKolor (`RoyalIndigo #2563EB` seed), Fredoka typography (`tnum`), `material-icons-core` + compact 82-icon subset, `PerformanceTier`-gated Haze glass/solid fallback, and cached Canvas portraits (`AvatarBitmapCache`). See [`PERF.md`](PERF.md). |
+| **UI Framework** | Jetpack Compose + Material 3 | Daylight light-theme redesign via MaterialKolor (`RoyalIndigo #2563EB` seed), warm-sunrise Light/Dark `Tone` tokens + reusable `ui/kit/` ([`UI_KIT.md`](UI_KIT.md)), Fredoka typography (`tnum`), `material-icons-core` + compact vector subset, `PerformanceTier`-gated Haze glass/solid fallback, and cached Canvas portraits (`AvatarBitmapCache`). See [`PERF.md`](PERF.md). |
 | **Architecture** | MVVM + Clean Architecture | Strict separation between pure domain rules and Android UI. |
 | **Dependency Injection** | Dagger Hilt `2.52` | `@HiltAndroidApp`, `@HiltViewModel`, modular DI structure. |
 | **Persistence** | Room v29 (`exportSchema = true`) + DataStore | Room for 3 character save slots (`character_save`), rolling age-up backups (`character_save_backup`), debounced/`onStop` transactional autosave (`SlotAutosaveCoordinator`), SAF `.maisha` export/import (`MaishaSaveCodec`), offline flavor cache; DataStore for preferences & meta bonuses. See [`PERSISTENCE_AUDIT.md`](PERSISTENCE_AUDIT.md). |

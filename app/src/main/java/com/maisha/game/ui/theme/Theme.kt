@@ -1,6 +1,7 @@
 package com.maisha.game.ui.theme
 
 import android.app.Activity
+import android.provider.Settings
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.LocalContentColor
@@ -8,8 +9,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.dp
 import androidx.core.view.WindowCompat
@@ -53,51 +56,92 @@ object MaishaBorder {
 
 @Composable
 fun MaishaTheme(
+    darkTheme: Boolean = false,
     performanceTier: PerformanceTier = PerformanceTier.HIGH,
+    reducedMotion: Boolean? = null,
     content: @Composable () -> Unit
 ) {
+    val context = LocalContext.current
     val view = LocalView.current
+    val resolvedReducedMotion = reducedMotion ?: remember(context) {
+        runCatching {
+            Settings.Global.getFloat(
+                context.contentResolver,
+                Settings.Global.ANIMATOR_DURATION_SCALE,
+                1f
+            ) == 0f
+        }.getOrDefault(false)
+    }
+    val kitTokens = if (darkTheme) DarkMaishaKitTokens else LightMaishaKitTokens
+
     if (!view.isInEditMode) {
         SideEffect {
             val window = (view.context as? Activity)?.window
             if (window != null) {
                 val insetsController = WindowCompat.getInsetsController(window, view)
-                insetsController.isAppearanceLightStatusBars = true
-                insetsController.isAppearanceLightNavigationBars = true
+                insetsController.isAppearanceLightStatusBars = !darkTheme
+                insetsController.isAppearanceLightNavigationBars = !darkTheme
             }
         }
     }
 
     val colorScheme = rememberDynamicColorScheme(
-        seedColor = RoyalIndigo,
-        isDark = false,
+        seedColor = if (darkTheme) kitTokens.brand.accent else RoyalIndigo,
+        isDark = darkTheme,
         isAmoled = false,
         style = PaletteStyle.TonalSpot,
         modifyColorScheme = { scheme ->
-            scheme.copy(
-                primary = RoyalIndigo,
-                onPrimary = Color.White,
-                primaryContainer = CardAzureBg,
-                onPrimaryContainer = RoyalIndigoLip,
-                secondary = EmeraldCash,
-                onSecondary = Color.White,
-                secondaryContainer = CardMintBg,
-                onSecondaryContainer = EmeraldCashLip,
-                tertiary = TealPrimary,
-                onTertiary = Color.White,
-                tertiaryContainer = CardTealBg,
-                onTertiaryContainer = TealLight,
-                background = ObsidianBg,
-                onBackground = OffWhitePrimary,
-                surface = SlateNavyCard,
-                onSurface = OffWhitePrimary,
-                surfaceVariant = SlateNavyMuted,
-                onSurfaceVariant = SteelSecondary,
-                error = CrimsonDanger,
-                onError = Color.White,
-                outline = HairlineBorder,
-                outlineVariant = SlateNavyElevated
-            )
+            if (darkTheme) {
+                scheme.copy(
+                    primary = kitTokens.brand.accent,
+                    onPrimary = kitTokens.brand.onAccent,
+                    primaryContainer = kitTokens.brand.container,
+                    onPrimaryContainer = kitTokens.brand.onContainer,
+                    secondary = kitTokens.positive.accent,
+                    onSecondary = kitTokens.positive.onAccent,
+                    secondaryContainer = kitTokens.positive.container,
+                    onSecondaryContainer = kitTokens.positive.onContainer,
+                    tertiary = kitTokens.info.accent,
+                    onTertiary = kitTokens.info.onAccent,
+                    tertiaryContainer = kitTokens.info.container,
+                    onTertiaryContainer = kitTokens.info.onContainer,
+                    background = kitTokens.canvas,
+                    onBackground = kitTokens.inkPrimary,
+                    surface = kitTokens.surface,
+                    onSurface = kitTokens.inkPrimary,
+                    surfaceVariant = kitTokens.surfaceElevated,
+                    onSurfaceVariant = kitTokens.inkSecondary,
+                    error = kitTokens.danger.accent,
+                    onError = kitTokens.danger.onAccent,
+                    outline = kitTokens.hairline,
+                    outlineVariant = kitTokens.surfaceSunken
+                )
+            } else {
+                scheme.copy(
+                    primary = RoyalIndigo,
+                    onPrimary = Color.White,
+                    primaryContainer = CardAzureBg,
+                    onPrimaryContainer = RoyalIndigoLip,
+                    secondary = EmeraldCash,
+                    onSecondary = Color.White,
+                    secondaryContainer = CardMintBg,
+                    onSecondaryContainer = EmeraldCashLip,
+                    tertiary = TealPrimary,
+                    onTertiary = Color.White,
+                    tertiaryContainer = CardTealBg,
+                    onTertiaryContainer = TealLight,
+                    background = ObsidianBg,
+                    onBackground = OffWhitePrimary,
+                    surface = SlateNavyCard,
+                    onSurface = OffWhitePrimary,
+                    surfaceVariant = SlateNavyMuted,
+                    onSurfaceVariant = SteelSecondary,
+                    error = CrimsonDanger,
+                    onError = Color.White,
+                    outline = HairlineBorder,
+                    outlineVariant = SlateNavyElevated
+                )
+            }
         }
     )
 
@@ -108,6 +152,9 @@ fun MaishaTheme(
         CompositionLocalProvider(
             LocalContentColor provides colorScheme.onBackground,
             LocalPerformanceTier provides performanceTier,
+            LocalKitTokens provides kitTokens,
+            LocalIsDarkTheme provides darkTheme,
+            LocalReducedMotion provides resolvedReducedMotion,
             content = content
         )
     }

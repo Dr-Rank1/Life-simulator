@@ -37,7 +37,7 @@
 # Install debug build on connected device/emulator
 .\gradlew.bat :app:installDebug
 
-# Run full unit + Robolectric + content coverage test suite (88 test files)
+# Run full unit + Robolectric + content coverage test suite (89 test files)
 .\gradlew.bat testDebugUnitTest
 
 # Run specific domain or content test suites
@@ -96,6 +96,7 @@ Life-simulator/
     │       │   ├── components/              # 48 reusable sheets, boards, cards, HUDs, nav chrome, dialogs
     │       │   ├── feedback/                # FeedbackEffect, FeedbackLocals
     │       │   ├── illustrations/           # MaishaIllustrations
+    │       │   ├── kit/                     # Reusable ui/kit/ library (LedgeCard, LedgeButton, SheetScaffold, StatOrb/StatBar, Chips, SectionHeader, ListRow, EmptyState, LockedState, InlineBanner, Skeleton, KitGalleryScreen, KitPreviews)
     │       │   ├── legacy/                  # AncestryScreen
     │       │   ├── main/                    # LifeScreen, ActionsScreen, FamilyScreen, CareerScreen, AssetsScreen, LifeViewModel, ArrestTrialDialog, EventDialog, formatters & UI helpers
     │       │   ├── navigation/              # MaishaNavHost, NavAnimations
@@ -104,9 +105,10 @@ Life-simulator/
     │       │   ├── share/                   # ShareCardComposable, ShareCardData
     │       │   ├── slots/                   # SlotPickerScreen & ViewModel
     │       │   ├── splash/                  # SplashScreen
-    │       │   └── summary/                 # LifeSummaryScreen & ViewModel, HeirSelectionScreen, CharacterStatsScreen
+    │       │   ├── summary/                 # LifeSummaryScreen & ViewModel, HeirSelectionScreen, CharacterStatsScreen
+    │       │   └── theme/                   # Theme.kt, MaishaTokens.kt (Light/Dark Tone tokens), Color.kt, Type.kt (Fredoka), AppIcons.kt, icons/
     │       └── util/                        # SerializationUtils, LocaleManager, FormatUtils, ClampUtils, EnglishOrdinals, HtmlEntities, ComposableToImage, ShareIntentHelper
-    └── test/java/com/maisha/game/           # 88 unit, serialization, content-coverage, benchmark, soak, and Robolectric Compose UI test files
+    └── test/java/com/maisha/game/           # 89 unit, serialization, content-coverage, benchmark, soak, and Robolectric Compose UI test files
 ```
 
 ---
@@ -164,7 +166,8 @@ Data & Platform Layer
 | `character_stats/{slotId}` | `CharacterStatsScreen` | Detailed character stats overview (shares `LifeViewModel` backstack entry) |
 | `ancestry/{slotId}` | `AncestryScreen` | Multi-generational family dynasty tree & `ancestryHistory` timeline |
 | `achievements` | `AchievementsScreen` / `AchievementsViewModel` | Global 43-achievement trophy gallery (persists across all slots/lives) |
-| `settings` | `SettingsScreen` / `SettingsViewModel` | Sound, haptics, notifications (with Android 13+ permission effect), 6-language selector, ISO flag fallback toggle, **Appearance > Visual quality** (`Auto`, `High`, `Battery saver`), SAF single-slot `.maisha` export/import (`Settings > Data Management`), privacy policy link, full data reset |
+| `settings` | `SettingsScreen` / `SettingsViewModel` | Sound, haptics, notifications (with Android 13+ permission effect), 6-language selector, ISO flag fallback toggle, **Appearance > Visual quality** (`Auto`, `High`, `Battery saver`), SAF single-slot `.maisha` export/import (`Settings > Data Management`), debug-only Developer **UI Kit Gallery** entry, privacy policy link, full data reset |
+| `kit_gallery` *(debug only)* | `KitGalleryScreen` | Debug-only visual gallery rendering every `ui/kit/` component with Light/Dark theme, reduced-motion, and loading toggles (`Routes.KIT_GALLERY`, gated by `BuildConfig.DEBUG`) |
 
 ### Adaptive Main Gameplay Layout (`LifeScreen.kt`)
 `LifeScreen` checks `BoxWithConstraints` at **`maxWidth >= 600.dp`**:
@@ -447,7 +450,7 @@ Always apply these standing rules on every task in this repository:
 9. **No Emoji in UI Chrome:** Use `AppIcons`, `MaishaIcon`, or `CountryFlag` instead of raw Unicode emoji strings.
 10. **Stage & Incarceration Gating:** Respect life-stage and prison visibility rules (`SchoolPerson` lives on `education.schoolPeople`, never `Character.family`). Run `StageGatingUiTest` before and after touching tab or card visibility.
 11. **Accessibility & Responsive Constraints:** Every screen must work at `360dp` width, font scale `1.3`, in light and dark theme, and with text `40%` longer than English, with minimum `48dp` touch targets.
-    - *Current Codebase Note:* `Theme.kt` currently passes `isDark = false` to `rememberDynamicColorScheme` and light system bars; dark-theme parity requires explicit `isSystemInDarkTheme()` / dark scheme support.
+    - *Current Codebase Note:* `Theme.kt` defaults `MaishaTheme(darkTheme = false, reducedMotion = null)` so existing un-migrated screens remain visually stable, while `LocalKitTokens` (`LightMaishaKitTokens` / `DarkMaishaKitTokens`), `LocalIsDarkTheme`, and `LocalReducedMotion` power semantic `Tone` tokens, Light/Dark parity, and reduced-motion support across `ui/kit/` (see [`docs/UI_KIT.md`](docs/UI_KIT.md)).
 12. **Entry-Level Android 13 Performance Target (e.g. itel A665L):** Zero object allocations inside `DrawScope` hot paths, no unbounded blur (`PerformanceTier.LOW` disables Haze and `Modifier.blur` in favor of solid surfaces and modal scrims, configurable under **Settings > Appearance > Visual quality**), prefer animating `transform` (`graphicsLayer`) and `alpha`, and keep APK/AAB within [`docs/PERF.md`](docs/PERF.md) budgets.
 
 ### Process & Delivery Rules
@@ -464,8 +467,8 @@ Always apply these standing rules on every task in this repository:
 
 ## 13. Test Suite Overview (`app/src/test/java/com/maisha/game/`)
 
-88 test files protect domain invariants, serialization backwards-compatibility, content integrity, performance, and UI stage gating:
+89 test files protect domain invariants, serialization backwards-compatibility, content integrity, performance, and UI stage gating:
 - **Core Fixtures:** `domain/TestFixtures.kt` provides `character(...)`, `person(...)`, and `gameEngine(...)` builders.
 - **Content & Localization Gates:** `data/GlobalContentCoverageTest.kt` (checks >= 40 names/gender per country, flavor coverage, unique event IDs, age bounds, placeholder resolution for all 15 nations, `"XX"` neutrality), `data/FlavorInterpolatorTest.kt`, `data/CountryCatalogContentTest.kt`, `data/JobPoolTest.kt`, `data/NamePoolTest.kt`.
 - **Expansion & Regression Suites:** `domain/GameExpansionFeaturesTest.kt`, `domain/EngineEdgeCaseAndSerializationTest.kt`, `data/local/PersistenceHardeningTest.kt` (v28->v29 SQLite migration, full non-default round-trip, reflection field guard, debounced/`onStop` autosave, rolling backup restore, `.maisha` export/import, force-stop & reopen verification), `data/local/CharacterRepositoryCorruptionTest.kt`, `domain/MemorySoakTest.kt`, `domain/PerformanceBenchmarkTest.kt`.
-- **UI & Robolectric Tests:** `ui/StageGatingUiTest.kt` (Compose UI assertions across toddler, student, adult dropout, retired, and incarcerated states), `ui/PersistenceUiTest.kt` (Restore Backup ordering, Cloud Conflict Chooser, SAF Export/Import confirmation at `360dp` / `1.3` font scale), `ui/avatar/*Test.kt`, `ui/components/*Test.kt`, `ads/UnityAdsConfigTest.kt`, `feedback/FeedbackManagerTest.kt`.
+- **UI & Robolectric Tests:** `ui/StageGatingUiTest.kt` (Compose UI assertions across toddler, student, adult dropout, retired, and incarcerated states), `ui/PersistenceUiTest.kt` (Restore Backup ordering, Cloud Conflict Chooser, SAF Export/Import confirmation at `360dp` / `1.3` font scale), `ui/kit/UiKitScreenshotAndBehaviorTest.kt` (Light/Dark `360dp`/`fontScale = 1.3` PNG screenshot renders, semantics/48dp targets, audited vector icon resolution, debug gallery entry), `ui/avatar/*Test.kt`, `ui/components/*Test.kt`, `ads/UnityAdsConfigTest.kt`, `feedback/FeedbackManagerTest.kt`.

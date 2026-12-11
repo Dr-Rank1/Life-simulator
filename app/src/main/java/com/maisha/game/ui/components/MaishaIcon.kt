@@ -23,7 +23,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.maisha.game.ui.theme.ActionCategoryIcon
 import com.maisha.game.ui.theme.AppIcons
+import com.maisha.game.ui.theme.AssetCategoryIcon
+import com.maisha.game.ui.theme.CareerCategoryIcon
 
 /**
  * Crisp geometric vector icon renderer matching the theme accent palette.
@@ -69,6 +72,54 @@ fun MaishaNavIcon(
 ) {
     Icon(
         imageVector = AppIcons.forMainTab(tab),
+        contentDescription = contentDescription,
+        modifier = modifier.size(size),
+        tint = tint
+    )
+}
+
+@Composable
+fun MaishaActionCategoryIcon(
+    category: ActionCategoryIcon,
+    modifier: Modifier = Modifier,
+    size: Dp = 22.dp,
+    tint: Color = LocalContentColor.current,
+    contentDescription: String? = null
+) {
+    Icon(
+        imageVector = AppIcons.forActionCategory(category),
+        contentDescription = contentDescription,
+        modifier = modifier.size(size),
+        tint = tint
+    )
+}
+
+@Composable
+fun MaishaCareerCategoryIcon(
+    category: CareerCategoryIcon,
+    modifier: Modifier = Modifier,
+    size: Dp = 22.dp,
+    tint: Color = LocalContentColor.current,
+    contentDescription: String? = null
+) {
+    Icon(
+        imageVector = AppIcons.forCareerCategory(category),
+        contentDescription = contentDescription,
+        modifier = modifier.size(size),
+        tint = tint
+    )
+}
+
+@Composable
+fun MaishaAssetCategoryIcon(
+    category: AssetCategoryIcon,
+    modifier: Modifier = Modifier,
+    size: Dp = 22.dp,
+    tint: Color = LocalContentColor.current,
+    contentDescription: String? = null
+) {
+    Icon(
+        imageVector = AppIcons.forAssetCategory(category),
         contentDescription = contentDescription,
         modifier = modifier.size(size),
         tint = tint
