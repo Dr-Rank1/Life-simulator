@@ -4136,4 +4136,102 @@
     <string name="asset_action_est_proceeds_fmt">Estimated proceeds: %1$s</string>
     <string name="asset_home_equity_label">Home Equity</string>
     <string name="asset_equity_percent_owned_fmt">%1$d%% Owned</string>
+
+    <!-- Splash, interactive 3-step onboarding & first-life guided tour -->
+    <string name="cd_splash_sunrise">Maisha sunrise logo</string>
+    <string name="btn_back">Back</string>
+    <string name="cd_back">Go back</string>
+    <string name="onboarding_step_progress">Step %1$d of %2$d</string>
+    <string name="onboarding_step_country_title">Choose Anywhere on Earth</string>
+    <string name="onboarding_step_country_body">Tap any flag to preview that nation\'s school exams, local currency, and daily commute.</string>
+    <string name="onboarding_country_local_flavor_tag">Local flavor</string>
+    <string name="onboarding_country_fact_exam">National Exams</string>
+    <string name="onboarding_country_fact_currency">Local Currency</string>
+    <string name="onboarding_country_fact_transport">Everyday Transit</string>
+    <string name="onboarding_step_choice_title">Every Choice Moves Your Life</string>
+    <string name="onboarding_step_choice_body">Pick a path below and watch your Health, Happiness, Smarts, and Looks orbs respond.</string>
+    <string name="onboarding_choice_scene_badge">Sample Choice · Age 14</string>
+    <string name="onboarding_choice_scene_prompt">After-school bell rings: spend the afternoon tinkering with the coding bench or sprinting with the track team?</string>
+    <string name="onboarding_choice_option_study">Stay late at the coding bench</string>
+    <string name="onboarding_choice_option_sport">Lead laps on the running track</string>
+    <string name="onboarding_choice_result_study">Your prototype sparks to life — Smarts &amp; Happiness rise while muscles ache slightly.</string>
+    <string name="onboarding_choice_result_sport">A new personal best lifts your spirit and stamina across the yard.</string>
+    <string name="onboarding_step_dynasty_title">Leave a Lasting Dynasty</string>
+    <string name="onboarding_step_dynasty_body">When one life closes with a tombstone, heirs carry the name, heirlooms, and wealth onward.</string>
+    <string name="onboarding_tombstone_sash">TORCHBEARER</string>
+    <string name="onboarding_tombstone_epitaph_header">IN LOVING MEMORY</string>
+    <string name="onboarding_dynasty_heirloom_line">Heirlooms, family estate &amp; reputation pass to your chosen heir</string>
+    <string name="onboarding_dynasty_tap_generation">Preview family timeline</string>
+    <string name="onboarding_dynasty_gen1_chip">Gen 1</string>
+    <string name="onboarding_dynasty_gen1_name">Founder · Lived 82 Years</string>
+    <string name="onboarding_dynasty_gen1_summary">Started modest, raised two children, passed down the family shop and watch.</string>
+    <string name="onboarding_dynasty_gen2_chip">Gen 2</string>
+    <string name="onboarding_dynasty_gen2_name">Builder · Lived 79 Years</string>
+    <string name="onboarding_dynasty_gen2_summary">Expanded the estate abroad while keeping roots strong for Generation 3.</string>
+    <string name="onboarding_dynasty_gen3_chip">Gen 3</string>
+    <string name="onboarding_dynasty_gen3_name">Steward · Living Legacy</string>
+    <string name="onboarding_dynasty_gen3_summary">Carries 3 generations of stories, savings, and family milestones.</string>
+
+    <string name="tour_step_badge">Tip %1$d of %2$d</string>
+    <string name="tour_next">Next</string>
+    <string name="tour_got_it">Got it</string>
+    <string name="tour_skip">Skip tour</string>
+    <string name="tour_age_up_title">Live Year by Year</string>
+    <string name="tour_age_up_body">Tap the Age button in the center dock to advance one year, grow older, and unlock milestones.</string>
+    <string name="tour_stat_orbs_title">Watch Your Core Orbs</string>
+    <string name="tour_stat_orbs_body">Health, Happiness, Smarts, and Looks shift with every decision. Tap any orb or your portrait for details.</string>
+    <string name="tour_actions_tab_title">Shape Each Year in Actions</string>
+    <string name="tour_actions_tab_body">Open Actions anytime to care for yourself, train skills, earn side income, or plan big goals.</string>
+    <string name="tour_first_event_title">Your First Crossroads</string>
+    <string name="tour_first_event_body">Events bring risk and payoff badges. Compare options carefully, then pick what shapes your story.</string>
+
+    <!-- Birth announcement character creation -->
+    <string name="birth_announcement_header">Birth Announcement</string>
+    <string name="birth_announcement_boy">Baby Boy</string>
+    <string name="birth_announcement_girl">Baby Girl</string>
+    <string name="label_born_into_title">Born into</string>
+    <string name="circumstance_random_title">Random</string>
+    <string name="circumstance_random_consequence">Surprise household at birth — rolls Modest, Comfortable, or Wealthy when life begins.</string>
+    <string name="circumstance_modest_title">Modest</string>
+    <string name="circumstance_modest_consequence">Starts lean on pocket money with zero trust fund; earn every milestone yourself.</string>
+    <string name="circumstance_comfortable_title">Comfortable</string>
+    <string name="circumstance_comfortable_consequence">Balanced household cushion plus a small starter Junior Trust savings jar.</string>
+    <string name="circumstance_wealthy_title">Wealthy</string>
+    <string name="circumstance_wealthy_consequence">Privileged household, high community standing, and a generous Junior Trust balance.</string>
+    <string name="log_circumstance_modest">Born into a modest household — resourceful roots from day one.</string>
+    <string name="log_circumstance_comfortable">Born into a comfortable home with a starter Junior Trust savings jar.</string>
+    <string name="log_circumstance_wealthy">Born into a wealthy dynasty with strong standing and a generous Junior Trust.</string>
+
+    <!-- Slot picker cards, menu & named delete confirm -->
+    <string name="slot_status_alive">Alive</string>
+    <string name="slot_status_deceased">Deceased</string>
+    <string name="cd_slot_menu">Options for %1$s</string>
+    <string name="btn_slot_menu_summary">Summary</string>
+    <string name="btn_slot_menu_export">Export (.maisha)</string>
+    <string name="btn_slot_menu_delete">Delete</string>
+    <string name="slot_last_played_label">Last played</string>
+    <string name="slot_last_played_fmt">Played %1$s</string>
+    <string name="slot_new_life_headline">Start a New Life</string>
+    <string name="slot_new_life_subtitle">Fresh sunrise, new country, your own family story waiting to unfold.</string>
+    <string name="dialog_delete_slot_title">Delete %1$s?</string>
+    <string name="dialog_delete_slot_body">Permanently removes %1$s and its local backup from this device. Export first if you want a copy.</string>
+    <string name="btn_delete_named_slot">Delete %1$s</string>
+    <string name="msg_slot_deleted_named">Deleted %1$s from device saves.</string>
+    <string name="msg_slot_deleted_generic">Cleared slot %1$d.</string>
+
+    <!-- Reorganised Settings sections & one-line toggle descriptions -->
+    <string name="settings_section_sound">Sound</string>
+    <string name="settings_sound_effects_toggle">Sound Effects</string>
+    <string name="settings_section_gameplay">Gameplay</string>
+    <string name="settings_section_privacy">Privacy</string>
+    <string name="settings_sound_desc">Play crisp chime, coin, and milestone audio cues during play.</string>
+    <string name="settings_haptics_desc">Feel subtle vibrations on buttons, Age Up, and major choices.</string>
+    <string name="settings_language_desc">Choose the display language for story cards and menus.</string>
+    <string name="settings_flag_fallback_desc">Display crisp vector country badges and ISO codes instead of OS emojis.</string>
+    <string name="settings_notifications_desc">Send a gentle daily nudge when a life waits for its next year.</string>
+    <string name="settings_replay_tour_title">First-Life Guided Tour</string>
+    <string name="settings_replay_tour_desc">Re-enable the four introductory tips inside your current or next life.</string>
+    <string name="btn_replay_guided_tour">Replay Guided Tour</string>
+    <string name="msg_guided_tour_reset">Guided tour tips reset — they will appear again in your Life view.</string>
+    <string name="settings_privacy_summary">Your lives, finances, and family records live locally on this device. Export .maisha backups anytime with zero telemetry tracking.</string>
 </resources>

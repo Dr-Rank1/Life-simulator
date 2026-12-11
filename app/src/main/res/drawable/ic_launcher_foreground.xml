@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Adaptive icon vector foreground & OS splash mark — Warm Maisha Sunrise. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Outer warm dawn aura -->
+    <path
+        android:fillAlpha="0.22"
+        android:fillColor="#F59E0B"
+        android:pathData="M54,30A26,26 0 1,1 53.99,30Z" />
+
+    <!-- Rising sun rays (safe zone 28..80) -->
+    <path
+        android:pathData="M54,24L54,30M36.3,31.3L40.6,35.6M71.7,31.3L67.4,35.6M28.8,47L34.8,47M79.2,47L73.2,47"
+        android:strokeColor="#FBBF24"
+        android:strokeLineCap="round"
+        android:strokeWidth="3.2" />
+
+    <!-- Terracotta-gold rising sun disc -->
+    <path
+        android:fillColor="#F59E0B"
+        android:pathData="M37,62A17,17 0 0,1 71,62Z" />
+
+    <!-- Inner molten amber highlight -->
+    <path
+        android:fillColor="#EA580C"
+        android:pathData="M42,62A12,12 0 0,1 66,62Z" />
+
+    <!-- Warm sunrise horizon swell -->
+    <path
+        android:fillColor="#C2410C"
+        android:pathData="M24,62Q40,56 54,60Q68,64 84,60L84,70Q68,74 54,70Q40,66 24,72Z" />
+
+    <!-- Secondary deep ember hillside foreground -->
+    <path
+        android:fillColor="#9A3412"
+        android:pathData="M24,69Q42,64 58,68Q72,71 84,68L84,78L24,78Z" />
+
+    <!-- Crisp horizon highlight line -->
+    <path
+        android:pathData="M26,62.5L82,62.5"
+        android:strokeColor="#FDE68A"
+        android:strokeLineCap="round"
+        android:strokeWidth="2.2" />
+</vector>

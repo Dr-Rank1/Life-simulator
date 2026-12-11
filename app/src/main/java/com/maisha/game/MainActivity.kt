@@ -6,13 +6,18 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import androidx.core.view.WindowCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
@@ -29,6 +34,7 @@ import com.maisha.game.ui.feedback.LocalFeedbackManager
 import com.maisha.game.ui.navigation.MaishaNavHost
 import com.maisha.game.ui.navigation.Routes
 import com.maisha.game.ui.splash.MaishaSplash
+import com.maisha.game.ui.splash.MaishaSunriseSplashOverlay
 import com.maisha.game.ui.theme.MaishaTheme
 import com.maisha.game.util.LocaleManager
 import dagger.hilt.android.AndroidEntryPoint
@@ -109,13 +115,27 @@ class MainActivity : ComponentActivity() {
         setContent {
             if (!appReady) return@setContent
             val performanceTier by performanceTierMonitor.resolvedTier.collectAsStateWithLifecycle()
-            MaishaTheme(performanceTier = performanceTier) {
+            val isDark = isSystemInDarkTheme()
+            var showSunriseSplash by rememberSaveable {
+                mutableStateOf(deepLinkSlotId < 0)
+            }
+            MaishaTheme(
+                darkTheme = isDark,
+                performanceTier = performanceTier
+            ) {
                 CompositionLocalProvider(LocalFeedbackManager provides feedbackManager) {
-                    MaishaApp(
-                        adManager = adManager,
-                        startDestination = startDestination,
-                        deepLinkSlotId = deepLinkSlotId.takeIf { it >= 0 }
-                    )
+                    Box(modifier = Modifier.fillMaxSize()) {
+                        MaishaApp(
+                            adManager = adManager,
+                            startDestination = startDestination,
+                            deepLinkSlotId = deepLinkSlotId.takeIf { it >= 0 }
+                        )
+                        if (showSunriseSplash) {
+                            MaishaSunriseSplashOverlay(
+                                onFinished = { showSunriseSplash = false }
+                            )
+                        }
+                    }
                     SideEffect {
                         if (coldStartTraceActive.compareAndSet(true, false)) {
                             Trace.endSection()

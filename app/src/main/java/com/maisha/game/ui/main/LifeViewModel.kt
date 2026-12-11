@@ -571,6 +571,18 @@ class LifeViewModel @Inject constructor(
         dismissTip(OnboardingTips.ASSETS_MARKETS)
     }
 
+    fun onDismissTourStep(tipId: String) {
+        dismissTip(tipId)
+    }
+
+    fun onSkipGuidedTour() {
+        viewModelScope.launch {
+            settingsRepository.markAllGuidedTourTipsSeen()
+            val seenTips = settingsRepository.getSeenTipsSnapshot()
+            _uiState.update { it.copy(seenTipIds = seenTips) }
+        }
+    }
+
     private fun dismissTip(tipId: String) {
         viewModelScope.launch {
             settingsRepository.markTipSeen(tipId)
@@ -613,10 +625,15 @@ class LifeViewModel @Inject constructor(
 
             persistImmediate(updatedCharacter)
             processMidLifeAchievements(updatedCharacter)
+            if (OnboardingTips.TOUR_FIRST_EVENT !in _uiState.value.seenTipIds) {
+                settingsRepository.markTipSeen(OnboardingTips.TOUR_FIRST_EVENT)
+            }
+            val updatedSeenTips = settingsRepository.getSeenTipsSnapshot()
             val statDeltas = buildStatDeltas(statsBefore, updatedCharacter.stats)
             _uiState.update {
                 it.copy(
                     character = updatedCharacter,
+                    seenTipIds = updatedSeenTips,
                     currentEvent = nextEvent,
                     pendingEvents = remaining,
                     eligibleJobs = careerEngine.getEligibleJobs(updatedCharacter),

@@ -147,6 +147,9 @@ fun EventDialogStyled(
     eventQueueIndex: Int = 1,
     eventQueueTotal: Int = 1,
     lockedChoiceRequirements: Map<Int, String> = emptyMap(),
+    showFirstEventCoachMark: Boolean = false,
+    onDismissFirstEventCoachMark: () -> Unit = {},
+    onSkipGuidedTour: () -> Unit = {},
     onChoiceSelected: (EventChoice) -> Unit
 ) {
     StoryScene(
@@ -158,6 +161,9 @@ fun EventDialogStyled(
         eventQueueIndex = eventQueueIndex,
         eventQueueTotal = eventQueueTotal,
         lockedChoiceRequirements = lockedChoiceRequirements.toImmutableMap(),
+        showFirstEventCoachMark = showFirstEventCoachMark,
+        onDismissFirstEventCoachMark = onDismissFirstEventCoachMark,
+        onSkipGuidedTour = onSkipGuidedTour,
         onChoiceSelected = onChoiceSelected
     )
 }
@@ -178,6 +184,9 @@ fun StoryScene(
     eventQueueIndex: Int = 1,
     eventQueueTotal: Int = 1,
     lockedChoiceRequirements: ImmutableMap<Int, String> = persistentMapOf(),
+    showFirstEventCoachMark: Boolean = false,
+    onDismissFirstEventCoachMark: () -> Unit = {},
+    onSkipGuidedTour: () -> Unit = {},
     onChoiceSelected: (EventChoice) -> Unit
 ) {
     val context = LocalContext.current
@@ -313,6 +322,9 @@ fun StoryScene(
                                 countryCode = character.countryCode,
                                 category = category,
                                 lockedChoiceRequirements = lockedChoiceRequirements,
+                                showFirstEventCoachMark = showFirstEventCoachMark,
+                                onDismissFirstEventCoachMark = onDismissFirstEventCoachMark,
+                                onSkipGuidedTour = onSkipGuidedTour,
                                 maxChoicesHeight = (maxAvailableHeight * 0.46f).coerceAtLeast(220.dp),
                                 feedbackContext = context,
                                 feedbackView = view,
@@ -625,6 +637,9 @@ private fun StoryScenePromptBody(
     countryCode: String,
     category: StoryEventCategory,
     lockedChoiceRequirements: ImmutableMap<Int, String>,
+    showFirstEventCoachMark: Boolean,
+    onDismissFirstEventCoachMark: () -> Unit,
+    onSkipGuidedTour: () -> Unit,
     maxChoicesHeight: Dp,
     feedbackContext: Context,
     feedbackView: View,
@@ -666,8 +681,15 @@ private fun StoryScenePromptBody(
                     .fillMaxSize()
                     .verticalScroll(rememberScrollState())
                     .padding(horizontal = 16.dp, vertical = 10.dp),
-                verticalArrangement = Arrangement.spacedBy(6.dp)
+                verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
+                if (showFirstEventCoachMark) {
+                    GuidedTourCoachCard(
+                        step = GuidedTourStep.FIRST_EVENT,
+                        onAdvance = onDismissFirstEventCoachMark,
+                        onSkipTour = onSkipGuidedTour
+                    )
+                }
                 Surface(
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(14.dp),

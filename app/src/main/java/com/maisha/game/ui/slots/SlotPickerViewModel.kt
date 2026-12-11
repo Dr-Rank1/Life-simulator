@@ -3,6 +3,7 @@ package com.maisha.game.ui.slots
 
 import android.app.Activity
 import android.content.Context
+import android.net.Uri
 import android.text.format.DateFormat
 import androidx.compose.runtime.Immutable
 import androidx.lifecycle.ViewModel
@@ -22,11 +23,13 @@ import com.maisha.game.data.remote.CloudSnapshotFetchResult
 import com.maisha.game.data.remote.CloudSnapshotPushResult
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.util.Date
 import javax.inject.Inject
 
@@ -46,6 +49,7 @@ data class SlotPickerUiState(
     val isDatabaseUnavailable: Boolean = false,
     val pendingOverwriteSlotId: Int? = null,
     val pendingClearCorruptedSlotId: Int? = null,
+    val pendingDeleteSlotId: Int? = null,
     val isCloudSyncing: Boolean = false,
     val pendingCloudConflict: CloudConflictState? = null,
     val statusMessage: String? = null,
@@ -168,6 +172,79 @@ class SlotPickerViewModel @Inject constructor(
 
     fun onDismissOverwrite() {
         _uiState.update { it.copy(pendingOverwriteSlotId = null) }
+    }
+
+    fun onDeleteSlotRequested(slotId: Int) {
+        if (slotId !in 0 until MAX_SLOTS) return
+        val slot = _uiState.value.slots.find { it.slotId == slotId } ?: return
+        if (slot.isEmpty) return
+        _uiState.update { it.copy(pendingDeleteSlotId = slotId) }
+    }
+
+    fun onConfirmDeleteSlot() {
+        val slotId = _uiState.value.pendingDeleteSlotId ?: return
+        val deletedName = _uiState.value.slots.find { it.slotId == slotId }?.name.orEmpty()
+        viewModelScope.launch {
+            autosaveCoordinator.cancelPendingSlot(slotId)
+            characterRepository.clearSlot(slotId)
+            _uiState.update {
+                it.copy(
+                    pendingDeleteSlotId = null,
+                    statusMessage = if (deletedName.isNotBlank()) {
+                        context.getString(R.string.msg_slot_deleted_named, deletedName)
+                    } else {
+                        context.getString(R.string.msg_slot_deleted_generic, slotId + 1)
+                    }
+                )
+            }
+        }
+    }
+
+    fun onDismissDeleteSlot() {
+        _uiState.update { it.copy(pendingDeleteSlotId = null) }
+    }
+
+    fun suggestedExportFileName(slotId: Int): String {
+        val rawName = uiState.value.slots.find { it.slotId == slotId }?.name.orEmpty()
+        val safeName = rawName.lowercase()
+            .replace(Regex("[^a-z0-9]+"), "_")
+            .trim('_')
+            .take(24)
+        val suffix = if (safeName.isNotEmpty()) "_$safeName" else ""
+        return "maisha_slot_${slotId + 1}$suffix.maisha"
+    }
+
+    fun onExportSlotToUri(slotId: Int, uri: Uri) {
+        if (slotId !in 0 until MAX_SLOTS) return
+        viewModelScope.launch {
+            autosaveCoordinator.flushAllPending()
+            val payload = withContext(Dispatchers.IO) {
+                characterRepository.exportSlotJson(slotId)
+            }
+            if (payload == null) {
+                _uiState.update {
+                    it.copy(statusMessage = context.getString(R.string.msg_export_failed, slotId + 1))
+                }
+                return@launch
+            }
+            val written = withContext(Dispatchers.IO) {
+                runCatching {
+                    context.contentResolver.openOutputStream(uri)?.use { stream ->
+                        stream.write(payload.toByteArray(Charsets.UTF_8))
+                        stream.flush()
+                    } ?: error("Null output stream")
+                }.isSuccess
+            }
+            _uiState.update {
+                it.copy(
+                    statusMessage = if (written) {
+                        context.getString(R.string.msg_export_success, slotId + 1)
+                    } else {
+                        context.getString(R.string.msg_export_failed, slotId + 1)
+                    }
+                )
+            }
+        }
     }
 
     fun checkCloudSyncOnLaunch(activity: Activity) {

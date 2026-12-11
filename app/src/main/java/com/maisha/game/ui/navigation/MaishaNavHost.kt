@@ -101,7 +101,12 @@ fun MaishaNavHost(
             }
 
             OnboardingScreen(
-                onFinish = viewModel::onFinish,
+                uiState = onboardingState,
+                onCountrySelected = viewModel::onCountrySelected,
+                onSampleChoiceSelected = viewModel::onSampleChoiceSelected,
+                onDynastyIndexSelected = viewModel::onDynastyIndexSelected,
+                onNext = viewModel::onNextStep,
+                onBack = viewModel::onBackStep,
                 onSkip = viewModel::onSkip
             )
         }
@@ -151,7 +156,12 @@ fun MaishaNavHost(
                 onKeepDeviceSaveConflict = { viewModel.onResolveCloudConflictKeepDevice(activity) },
                 onUseCloudSaveConflict = viewModel::onResolveCloudConflictUseCloud,
                 onDismissCloudConflict = viewModel::onDismissCloudConflict,
-                onStatusMessageDismissed = viewModel::onStatusMessageDismissed
+                onStatusMessageDismissed = viewModel::onStatusMessageDismissed,
+                onDeleteSlot = viewModel::onDeleteSlotRequested,
+                onConfirmDeleteSlot = viewModel::onConfirmDeleteSlot,
+                onDismissDeleteSlot = viewModel::onDismissDeleteSlot,
+                suggestedExportFileName = viewModel::suggestedExportFileName,
+                onExportSlotToUri = viewModel::onExportSlotToUri
             )
         }
 
@@ -179,6 +189,7 @@ fun MaishaNavHost(
                 }
             }
 
+            val canGoBack = navController.previousBackStackEntry != null
             CharacterCreationScreen(
                 uiState = uiState,
                 filteredCountries = viewModel.filteredCountries(),
@@ -191,9 +202,12 @@ fun MaishaNavHost(
                 onRandomizeLife = viewModel::onRandomizeLife,
                 onArchetypeSelected = viewModel::onArchetypeSelected,
                 onScenarioSelected = viewModel::onScenarioSelected,
+                onCircumstanceSelected = viewModel::onCircumstanceSelected,
+                onCircumstanceRandomSelected = viewModel::onCircumstanceRandomSelected,
                 onStatsChange = viewModel::onStatsChange,
                 onStartLife = viewModel::onStartLife,
-                onContinueToAvatar = viewModel::onContinueToAvatarPicker
+                onContinueToAvatar = viewModel::onContinueToAvatarPicker,
+                onBack = if (canGoBack) ({ navController.popBackStack() }) else null
             )
         }
 
@@ -439,6 +453,8 @@ fun MaishaNavHost(
                 onDismissYearQuestsTip = viewModel::onDismissYearQuestsTip,
                 onDismissLeisureTip = viewModel::onDismissLeisureTip,
                 onDismissAssetsMarketsTip = viewModel::onDismissAssetsMarketsTip,
+                onDismissTourStep = viewModel::onDismissTourStep,
+                onSkipGuidedTour = viewModel::onSkipGuidedTour,
                 carMakeCatalog = viewModel.carMakeCatalog,
                 streetCatalog = viewModel.streetCatalog,
                 onThrowParty = viewModel::onThrowParty,
@@ -548,6 +564,7 @@ fun MaishaNavHost(
                 onDismissImportConfirm = viewModel::onDismissImportConfirm,
                 onDataTransferStatusDismissed = viewModel::onDataTransferStatusDismissed,
                 onPerformanceTierSelected = viewModel::onPerformanceTierSettingSelected,
+                onReplayGuidedTour = viewModel::onReplayGuidedTour,
                 onOpenKitGallery = if (BuildConfig.DEBUG) {
                     { navController.navigate(Routes.KIT_GALLERY) }
                 } else {

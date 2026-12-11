@@ -9,6 +9,7 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.emptyPreferences
+import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
@@ -30,6 +31,18 @@ object OnboardingTips {
     const val YEAR_QUESTS = "year_quests"
     const val LEISURE = "leisure_intro"
     const val ASSETS_MARKETS = "assets_markets"
+
+    const val TOUR_AGE_UP = "tour_age_up"
+    const val TOUR_STAT_ORBS = "tour_stat_orbs"
+    const val TOUR_ACTIONS_TAB = "tour_actions_tab"
+    const val TOUR_FIRST_EVENT = "tour_first_event"
+
+    val GUIDED_TOUR_IDS: Set<String> = setOf(
+        TOUR_AGE_UP,
+        TOUR_STAT_ORBS,
+        TOUR_ACTIONS_TAB,
+        TOUR_FIRST_EVENT
+    )
 }
 
 private val Context.settingsDataStore: DataStore<Preferences> by preferencesDataStore(
@@ -66,6 +79,10 @@ class SettingsRepository @Inject constructor(
 
     val hasCompletedOnboarding: Flow<Boolean> = preferencesFlow().map { prefs ->
         prefs[ONBOARDING_KEY] ?: false
+    }
+
+    val onboardingStep: Flow<Int> = preferencesFlow().map { prefs ->
+        (prefs[ONBOARDING_STEP_KEY] ?: 0).coerceIn(0, 2)
     }
 
     val seenTipIds: Flow<Set<String>> = preferencesFlow().map { prefs ->
@@ -152,6 +169,8 @@ class SettingsRepository @Inject constructor(
 
     suspend fun hasCompletedOnboardingSnapshot(): Boolean = hasCompletedOnboarding.first()
 
+    suspend fun getOnboardingStepSnapshot(): Int = onboardingStep.first()
+
     suspend fun getSeenTipsSnapshot(): Set<String> = seenTipIds.first()
 
     suspend fun isNotificationsEnabledNow(): Boolean = notificationsEnabled.first()
@@ -193,14 +212,37 @@ class SettingsRepository @Inject constructor(
         LocaleManager.applyLocale(normalized)
     }
 
+    suspend fun setOnboardingStep(step: Int) {
+        dataStore.edit { it[ONBOARDING_STEP_KEY] = step.coerceIn(0, 2) }
+    }
+
     suspend fun setOnboardingCompleted() {
-        dataStore.edit { it[ONBOARDING_KEY] = true }
+        dataStore.edit {
+            it[ONBOARDING_KEY] = true
+            it[ONBOARDING_STEP_KEY] = 2
+        }
     }
 
     suspend fun markTipSeen(tipId: String) {
+        markTipsSeen(listOf(tipId))
+    }
+
+    suspend fun markTipsSeen(tipIds: Collection<String>) {
+        if (tipIds.isEmpty()) return
         dataStore.edit { prefs ->
             val current = prefs[SEEN_TIPS_KEY] ?: emptySet()
-            prefs[SEEN_TIPS_KEY] = current + tipId
+            prefs[SEEN_TIPS_KEY] = current + tipIds
+        }
+    }
+
+    suspend fun markAllGuidedTourTipsSeen() {
+        markTipsSeen(OnboardingTips.GUIDED_TOUR_IDS)
+    }
+
+    suspend fun resetGuidedTourTips() {
+        dataStore.edit { prefs ->
+            val current = prefs[SEEN_TIPS_KEY] ?: emptySet()
+            prefs[SEEN_TIPS_KEY] = current - OnboardingTips.GUIDED_TOUR_IDS
         }
     }
 
@@ -217,6 +259,7 @@ class SettingsRepository @Inject constructor(
             prefs.remove(HAPTICS_KEY)
             prefs.remove(LANGUAGE_KEY)
             prefs.remove(ONBOARDING_KEY)
+            prefs.remove(ONBOARDING_STEP_KEY)
             prefs.remove(SEEN_TIPS_KEY)
             prefs.remove(NOTIFICATIONS_KEY)
             prefs.remove(LAST_OPENED_KEY)
@@ -235,6 +278,7 @@ class SettingsRepository @Inject constructor(
         private val HAPTICS_KEY = booleanPreferencesKey("haptics_enabled")
         private val LANGUAGE_KEY = stringPreferencesKey("language")
         private val ONBOARDING_KEY = booleanPreferencesKey("has_completed_onboarding")
+        private val ONBOARDING_STEP_KEY = intPreferencesKey("onboarding_step")
         private val SEEN_TIPS_KEY = stringSetPreferencesKey("seen_tip_ids")
         private val NOTIFICATIONS_KEY = booleanPreferencesKey("notifications_enabled")
         private val LAST_OPENED_KEY = longPreferencesKey("last_opened_timestamp")

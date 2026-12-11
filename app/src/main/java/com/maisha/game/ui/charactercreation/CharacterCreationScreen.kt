@@ -1,21 +1,17 @@
-// app/src/main/java/com/maisha/game/ui/charactercreation/CharacterCreationScreen.kt
 package com.maisha.game.ui.charactercreation
 
-import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.spring
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -23,11 +19,10 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -35,28 +30,27 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.Check
-import com.maisha.game.ui.theme.icons.rounded.ChevronRight
+import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material.icons.rounded.Refresh
+import androidx.compose.material.icons.rounded.Search
+import com.maisha.game.ui.theme.icons.rounded.Public
 import com.maisha.game.ui.theme.icons.rounded.Tune
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -66,18 +60,18 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -88,50 +82,42 @@ import com.maisha.game.data.model.Country
 import com.maisha.game.data.model.Expression
 import com.maisha.game.data.model.Gender
 import com.maisha.game.data.model.Stats
+import com.maisha.game.domain.ScenarioPreset
 import com.maisha.game.domain.StartingStatArchetype
 import com.maisha.game.feedback.HapticType
 import com.maisha.game.ui.avatar.ProceduralAvatarPortrait
 import com.maisha.game.ui.components.CountryFlag
-import com.maisha.game.ui.components.FadingCardArtwork
 import com.maisha.game.ui.feedback.LocalFeedbackManager
-import com.maisha.game.ui.theme.AmberWarning
+import com.maisha.game.ui.kit.LedgeButton
+import com.maisha.game.ui.kit.LedgeButtonSize
+import com.maisha.game.ui.kit.LedgeButtonVariant
+import com.maisha.game.ui.kit.LedgeCard
+import com.maisha.game.ui.kit.LedgeCardVariant
+import com.maisha.game.ui.kit.SheetScaffold
+import com.maisha.game.ui.kit.StatOrbData
+import com.maisha.game.ui.kit.StatOrbRow
+import com.maisha.game.ui.kit.StatusPill
+import com.maisha.game.ui.kit.TagChip
+import com.maisha.game.ui.splash.MaishaSunriseMark
 import com.maisha.game.ui.theme.AppIcons
-import com.maisha.game.ui.theme.CardAzureBg
-import com.maisha.game.ui.theme.CardAzureBorder
-import com.maisha.game.ui.theme.CardHoneyBg
-import com.maisha.game.ui.theme.CardHoneyBorder
-import com.maisha.game.ui.theme.CardMintBg
-import com.maisha.game.ui.theme.CardMintBorder
-import com.maisha.game.ui.theme.CrimsonDanger
-import com.maisha.game.ui.theme.EmeraldCash
-import com.maisha.game.ui.theme.GoldAccent
-import com.maisha.game.ui.theme.HairlineBorder
-import com.maisha.game.ui.theme.HeroForestEnd
-import com.maisha.game.ui.theme.HeroForestStart
-import com.maisha.game.ui.theme.HeroGoldBadge
 import com.maisha.game.ui.theme.MaishaFontFamily
+import com.maisha.game.ui.theme.MaishaKitTheme
 import com.maisha.game.ui.theme.MaishaTheme
-import com.maisha.game.ui.theme.ObsidianBg
-import com.maisha.game.ui.theme.OffWhitePrimary
-import com.maisha.game.ui.theme.RoyalIndigo
-import com.maisha.game.ui.theme.SlateNavyCard
-import com.maisha.game.ui.theme.SlateNavyElevated
-import com.maisha.game.ui.theme.SlateNavyMuted
-import com.maisha.game.ui.theme.SteelSecondary
-import com.maisha.game.ui.theme.SteelTertiary
 import com.maisha.game.ui.theme.TabularFigures
-import com.valentinilk.shimmer.shimmer
+import com.maisha.game.ui.theme.Tone
+import com.maisha.game.ui.theme.icons.rounded.ChevronRight
+import kotlinx.collections.immutable.toImmutableList
+import java.util.Calendar
 import kotlin.math.roundToInt
 
 /**
- * Dramatic, arcade-grade character creation screen (BitLife / Another Life flow).
- * Features a bold game title header, instant randomizer/shuffle action with tactile feedback,
- * interactive newborn procedural avatar hero preview with tap-to-cycle appearance,
- * crisp country cards with flag + local currency/exam/transport preview,
- * quick stat-archetype presets alongside custom stat allocation,
- * and a full-width Start Life CTA.
+ * Single-screen Birth Announcement Card for starting a new life.
+ * Combines live newborn portrait, name + randomize, gender, birthplace flag & local dossier,
+ * 'Born into' family circumstance selector (Modest / Comfortable / Wealthy / Random with
+ * one-line consequence), starting archetype pills, Shuffle Life CTA, and optional
+ * two-level drill-down sheets using [SheetScaffold] (`Column + verticalScroll`).
  */
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 fun CharacterCreationScreen(
     uiState: CharacterCreationUiState,
@@ -144,178 +130,171 @@ fun CharacterCreationScreen(
     onCycleAvatar: () -> Unit = {},
     onRandomizeLife: () -> Unit = {},
     onArchetypeSelected: (StartingStatArchetype) -> Unit = {},
-    onScenarioSelected: (com.maisha.game.domain.ScenarioPreset) -> Unit = {},
+    onScenarioSelected: (ScenarioPreset) -> Unit = {},
+    onCircumstanceSelected: (FamilyCircumstance) -> Unit = {},
+    onCircumstanceRandomSelected: () -> Unit = {},
     onStatsChange: (Stats) -> Unit = {},
     onStartLife: () -> Unit = {},
-    onContinueToAvatar: () -> Unit = {}
+    onContinueToAvatar: () -> Unit = {},
+    onBack: (() -> Unit)? = null
 ) {
+    val tokens = MaishaKitTheme.tokens
     val focusManager = LocalFocusManager.current
     val view = LocalView.current
     val feedbackManager = runCatching { LocalFeedbackManager.current }.getOrNull()
 
-    val selectedCountry = CountryCatalog.getCountry(uiState.selectedCountryCode)
-    val countryFlavor = CountryCatalog.flavorFor(uiState.selectedCountryCode)
+    val selectedCountry = remember(uiState.selectedCountryCode) {
+        CountryCatalog.getCountry(uiState.selectedCountryCode)
+    }
+    val countryFlavor = remember(uiState.selectedCountryCode) {
+        CountryCatalog.flavorFor(uiState.selectedCountryCode)
+    }
 
     var showCountrySheet by remember { mutableStateOf(false) }
     var showStatsSheet by remember { mutableStateOf(false) }
+    var showAdvancedChallenges by remember { mutableStateOf(false) }
 
-    Box(
+    val birthYear = remember { Calendar.getInstance().get(Calendar.YEAR) }
+    val firstName = uiState.name.trim().split(" ").firstOrNull()?.ifBlank { null }
+    val startLabel = if (firstName != null) {
+        stringResource(R.string.btn_start_named_life, firstName)
+    } else {
+        stringResource(R.string.btn_start_life)
+    }
+
+    Scaffold(
         modifier = Modifier
             .fillMaxSize()
-            .background(ObsidianBg)
-            .statusBarsPadding()
-            .navigationBarsPadding()
-            .imePadding()
-    ) {
+            .background(tokens.canvas)
+            .windowInsetsPadding(WindowInsets.safeDrawing),
+        containerColor = tokens.canvas,
+        topBar = {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 12.dp, vertical = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    modifier = Modifier.weight(1f)
+                ) {
+                    if (onBack != null) {
+                        IconButton(
+                            onClick = onBack,
+                            modifier = Modifier.size(48.dp)
+                        ) {
+                            Icon(
+                                imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
+                                contentDescription = stringResource(R.string.cd_back),
+                                tint = tokens.inkPrimary
+                            )
+                        }
+                    } else {
+                        MaishaSunriseMark(
+                            progressProvider = { 1f },
+                            modifier = Modifier.size(30.dp)
+                        )
+                    }
+                    Column {
+                        Text(
+                            text = stringResource(R.string.birth_announcement_header).uppercase(),
+                            style = MaterialTheme.typography.labelMedium,
+                            fontFamily = MaishaFontFamily,
+                            fontWeight = FontWeight.Black,
+                            letterSpacing = 0.6.sp,
+                            color = tokens.brand.accent,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.semantics { heading() }
+                        )
+                        Text(
+                            text = "${birthYear} · ${selectedCountry.displayName}",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = tokens.inkSecondary,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
+                }
+
+                LedgeButton(
+                    text = stringResource(R.string.btn_shuffle_life),
+                    leadingIcon = AppIcons.Dice,
+                    onClick = {
+                        feedbackManager?.triggerHaptic(view, HapticType.LIGHT_TAP)
+                        onRandomizeLife()
+                    },
+                    variant = LedgeButtonVariant.SECONDARY,
+                    size = LedgeButtonSize.SMALL
+                )
+            }
+        },
+        bottomBar = {
+            Surface(
+                modifier = Modifier.fillMaxWidth(),
+                color = tokens.canvas
+            ) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .navigationBarsPadding()
+                        .imePadding()
+                        .padding(horizontal = 16.dp, vertical = 10.dp)
+                ) {
+                    LedgeButton(
+                        text = startLabel,
+                        leadingIcon = AppIcons.Sunrise,
+                        onClick = {
+                            feedbackManager?.triggerHaptic(view, HapticType.SUCCESS)
+                            onStartLife()
+                        },
+                        enabled = !uiState.isSaving,
+                        loading = uiState.isSaving,
+                        variant = LedgeButtonVariant.PRIMARY,
+                        size = LedgeButtonSize.LARGE,
+                        fillMaxWidth = true
+                    )
+                }
+            }
+        }
+    ) { innerPadding ->
         Column(
             modifier = Modifier
                 .fillMaxSize()
+                .padding(innerPadding)
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = 16.dp, vertical = 12.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp)
+                .padding(horizontal = 16.dp, vertical = 6.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            // -- Bold Game Title Header & Instant Shuffle Action --------------------
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(18.dp))
-                    .background(Brush.horizontalGradient(listOf(HeroForestStart, HeroForestEnd)))
+            // -- Hero Birth Announcement Certificate Card --------------------
+            LedgeCard(
+                variant = LedgeCardVariant.RAISED,
+                tone = Tone.WARM,
+                modifier = Modifier.fillMaxWidth()
             ) {
-                FadingCardArtwork(
-                    drawableName = "img_onboarding_choices",
-                    maxAlpha = 0.22f,
-                    scale = 1.12f,
-                    leftFadeEndFraction = 0.42f,
-                    modifier = Modifier
-                        .align(Alignment.CenterEnd)
-                        .size(width = 160.dp, height = 82.dp)
-                )
                 Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 14.dp, vertical = 12.dp),
+                    modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    Column(modifier = Modifier.weight(1f)) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            Text(
-                                text = stringResource(R.string.label_game_brand_title).uppercase(),
-                                style = MaterialTheme.typography.headlineMedium,
-                                fontWeight = FontWeight.Black,
-                                color = Color.White,
-                                letterSpacing = 2.sp,
-                                fontFamily = MaishaFontFamily
-                            )
-                            Surface(
-                                shape = RoundedCornerShape(6.dp),
-                                color = Color(0x330F172A),
-                                border = BorderStroke(1.dp, HeroGoldBadge.copy(alpha = 0.65f))
-                            ) {
-                                Text(
-                                    text = stringResource(R.string.title_new_life).uppercase(),
-                                    style = MaterialTheme.typography.labelSmall,
-                                    fontWeight = FontWeight.ExtraBold,
-                                    color = HeroGoldBadge,
-                                    modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
-                                )
-                            }
-                        }
-                        if (uiState.secondWindBonusLabel != null) {
-                            Text(
-                                text = uiState.secondWindBonusLabel,
-                                style = MaterialTheme.typography.labelSmall,
-                                color = Color(0xFF6EE7B7),
-                                fontWeight = FontWeight.Bold
-                            )
-                        } else {
-                            Text(
-                                text = stringResource(R.string.label_game_brand_subtitle),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = Color.White.copy(alpha = 0.85f)
-                            )
-                        }
-                    }
-
-                    // Instant Shuffle / Randomize Life Button with Tactile Feedback
-                    Surface(
-                        shape = RoundedCornerShape(12.dp),
-                        color = Color(0x330F172A),
-                        border = BorderStroke(1.dp, HeroGoldBadge.copy(alpha = 0.55f)),
-                        modifier = Modifier
-                            .clip(RoundedCornerShape(12.dp))
-                            .clickable {
-                                feedbackManager?.triggerHaptic(view, HapticType.LIGHT_TAP)
-                                onRandomizeLife()
-                            }
-                            .semantics { role = Role.Button }
-                    ) {
-                        Row(
-                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(6.dp)
-                        ) {
-                            Icon(
-                                imageVector = AppIcons.Dice,
-                                contentDescription = stringResource(R.string.btn_shuffle_life),
-                                tint = HeroGoldBadge,
-                                modifier = Modifier.size(18.dp)
-                            )
-                            Text(
-                                text = stringResource(R.string.btn_shuffle_life),
-                                style = MaterialTheme.typography.labelMedium,
-                                fontWeight = FontWeight.Bold,
-                                color = Color.White
-                            )
-                        }
-                    }
-                }
-            }
-
-            Spacer(modifier = Modifier.height(2.dp))
-
-            // -- Newborn Procedural Avatar Hero Card with Tap-to-Cycle -------
-            Card(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(16.dp))
-                    .clickable {
-                        feedbackManager?.triggerHaptic(view, HapticType.LIGHT_TAP)
-                        onCycleAvatar()
-                    }
-                    .semantics { role = Role.Button },
-                shape = RoundedCornerShape(16.dp),
-                colors = CardDefaults.cardColors(containerColor = CardAzureBg),
-                border = BorderStroke(1.dp, CardAzureBorder),
-                elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
-            ) {
-                Box(modifier = Modifier.fillMaxWidth()) {
-                    FadingCardArtwork(
-                        drawableName = "img_onboarding_welcome",
-                        maxAlpha = 0.22f,
-                        scale = 1.12f,
-                        leftFadeEndFraction = 0.45f,
-                        modifier = Modifier
-                            .align(Alignment.CenterEnd)
-                            .size(width = 124.dp, height = 96.dp)
-                    )
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(12.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(14.dp)
-                    ) {
-                    // Newborn Portrait Medallion with Country Flag Badge
+                    val cycleLookDesc = stringResource(R.string.hint_cycle_look)
                     Box(
                         modifier = Modifier
-                            .size(76.dp)
+                            .size(84.dp)
                             .clip(CircleShape)
-                            .background(SlateNavyElevated)
-                            .border(2.dp, GoldAccent.copy(alpha = 0.6f), CircleShape)
+                            .background(tokens.surfaceElevated)
+                            .border(2.5.dp, tokens.warm.accent, CircleShape)
+                            .clickable {
+                                feedbackManager?.triggerHaptic(view, HapticType.LIGHT_TAP)
+                                onCycleAvatar()
+                            }
+                            .semantics {
+                                role = Role.Button
+                                contentDescription = cycleLookDesc
+                            }
                     ) {
                         ProceduralAvatarPortrait(
                             config = uiState.avatarConfig,
@@ -327,578 +306,462 @@ fun CharacterCreationScreen(
 
                     Column(
                         modifier = Modifier.weight(1f),
-                        verticalArrangement = Arrangement.spacedBy(2.dp)
+                        verticalArrangement = Arrangement.spacedBy(4.dp)
                     ) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
+                            StatusPill(
+                                label = stringResource(
+                                    if (uiState.selectedGender == Gender.MALE) {
+                                        R.string.birth_announcement_boy
+                                    } else {
+                                        R.string.birth_announcement_girl
+                                    }
+                                ),
+                                tone = Tone.BRAND
+                            )
+                            CountryFlag(countryCode = selectedCountry.code, size = 20.dp)
+                        }
                         Text(
-                            text = stringResource(R.string.label_character_look).uppercase(),
-                            style = MaterialTheme.typography.labelSmall,
-                            fontWeight = FontWeight.Bold,
-                            color = GoldAccent,
-                            letterSpacing = 1.sp
-                        )
-                        Text(
-                            text = stringResource(R.string.hint_cycle_look),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = SteelSecondary,
-                            fontSize = 11.sp,
+                            text = uiState.name.ifBlank { stringResource(R.string.title_new_life) },
+                            style = MaterialTheme.typography.titleLarge,
+                            fontFamily = MaishaFontFamily,
+                            fontWeight = FontWeight.Black,
+                            color = tokens.inkPrimary,
                             maxLines = 2,
                             overflow = TextOverflow.Ellipsis
                         )
-                    }
-
-                    // Quick Cycle Look Icon Button
-                    Surface(
-                        shape = RoundedCornerShape(10.dp),
-                        color = SlateNavyElevated,
-                        border = BorderStroke(1.dp, HairlineBorder),
-                        modifier = Modifier
-                            .clip(RoundedCornerShape(10.dp))
-                            .clickable {
+                        TextButton(
+                            onClick = {
                                 feedbackManager?.triggerHaptic(view, HapticType.LIGHT_TAP)
                                 onCycleAvatar()
-                            }
-                    ) {
-                        Row(
-                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(4.dp)
+                            },
+                            modifier = Modifier.heightIn(min = 48.dp)
                         ) {
                             Icon(
                                 imageVector = Icons.Rounded.Refresh,
-                                contentDescription = stringResource(R.string.btn_cycle_look),
-                                tint = RoyalIndigo,
+                                contentDescription = null,
+                                tint = tokens.brand.accent,
                                 modifier = Modifier.size(16.dp)
                             )
+                            Spacer(modifier = Modifier.width(6.dp))
                             Text(
                                 text = stringResource(R.string.btn_cycle_look),
-                                style = MaterialTheme.typography.labelSmall,
-                                fontWeight = FontWeight.Bold,
-                                color = OffWhitePrimary
+                                color = tokens.brand.accent,
+                                fontWeight = FontWeight.Bold
                             )
                         }
                     }
                 }
-                }
-            }
 
-            // -- Name Input with Randomize Dice ------------------------------
-            OutlinedTextField(
-                value = uiState.name,
-                onValueChange = onNameChange,
-                label = { Text(stringResource(R.string.label_your_name)) },
-                placeholder = { Text(stringResource(R.string.hint_enter_name)) },
-                singleLine = true,
-                isError = uiState.nameError != null,
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(12.dp),
-                leadingIcon = {
-                    Icon(
-                        imageVector = Icons.Rounded.Person,
-                        contentDescription = null,
-                        tint = SteelSecondary,
-                        modifier = Modifier.size(20.dp)
+                if (uiState.secondWindBonusLabel != null) {
+                    Spacer(modifier = Modifier.height(8.dp))
+                    StatusPill(
+                        label = uiState.secondWindBonusLabel,
+                        tone = Tone.POSITIVE,
+                        leadingIcon = AppIcons.Sunrise
                     )
-                },
-                trailingIcon = {
-                    IconButton(
-                        onClick = {
-                            feedbackManager?.triggerHaptic(view, HapticType.LIGHT_TAP)
-                            onRandomName()
-                        },
-                        modifier = Modifier.size(44.dp)
-                    ) {
-                        Icon(
-                            imageVector = AppIcons.Dice,
-                            contentDescription = stringResource(R.string.btn_random_name),
-                            tint = RoyalIndigo,
-                            modifier = Modifier.size(20.dp)
-                        )
-                    }
-                },
-                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
-                keyboardActions = KeyboardActions(onDone = { focusManager.clearFocus() }),
-                colors = OutlinedTextFieldDefaults.colors(
-                    focusedTextColor = OffWhitePrimary,
-                    unfocusedTextColor = OffWhitePrimary,
-                    focusedBorderColor = RoyalIndigo,
-                    unfocusedBorderColor = HairlineBorder,
-                    focusedContainerColor = SlateNavyCard,
-                    unfocusedContainerColor = SlateNavyCard,
-                    cursorColor = RoyalIndigo,
-                    focusedLabelColor = RoyalIndigo,
-                    unfocusedLabelColor = SteelSecondary,
-                    focusedPlaceholderColor = SteelTertiary,
-                    unfocusedPlaceholderColor = SteelTertiary
+                }
+
+                HorizontalDivider(
+                    color = tokens.hairline,
+                    modifier = Modifier.padding(vertical = 10.dp)
                 )
-            )
 
-            // -- Crisp Segmented Gender Selector -----------------------------
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(50.dp)
-                    .clip(RoundedCornerShape(12.dp))
-                    .background(SlateNavyElevated)
-                    .border(1.dp, HairlineBorder, RoundedCornerShape(12.dp))
-                    .padding(4.dp),
-                horizontalArrangement = Arrangement.spacedBy(4.dp)
-            ) {
-                val isMale = uiState.selectedGender == Gender.MALE
-                Box(
-                    modifier = Modifier
-                        .weight(1f)
-                        .fillMaxHeight()
-                        .clip(RoundedCornerShape(8.dp))
-                        .background(if (isMale) RoyalIndigo.copy(alpha = 0.22f) else Color.Transparent)
-                        .border(
-                            1.dp,
-                            if (isMale) RoyalIndigo.copy(alpha = 0.55f) else Color.Transparent,
-                            RoundedCornerShape(8.dp)
-                        )
-                        .clickable {
-                            feedbackManager?.triggerHaptic(view, HapticType.LIGHT_TAP)
-                            onGenderSelected(Gender.MALE)
-                        }
-                        .semantics { role = Role.Tab },
-                    contentAlignment = Alignment.Center
-                ) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(6.dp)
-                    ) {
+                // Baby name input + dice randomize button
+                OutlinedTextField(
+                    value = uiState.name,
+                    onValueChange = onNameChange,
+                    label = { Text(stringResource(R.string.label_your_name)) },
+                    placeholder = { Text(stringResource(R.string.hint_enter_name)) },
+                    singleLine = true,
+                    isError = uiState.nameError != null,
+                    supportingText = uiState.nameError?.let { errorMsg ->
+                        { Text(text = errorMsg, color = tokens.danger.accent) }
+                    },
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(12.dp),
+                    leadingIcon = {
                         Icon(
-                            imageVector = AppIcons.Male,
+                            imageVector = Icons.Rounded.Person,
                             contentDescription = null,
-                            tint = if (isMale) RoyalIndigo else SteelSecondary,
-                            modifier = Modifier.size(18.dp)
+                            tint = tokens.inkSecondary
                         )
-                        Text(
-                            text = stringResource(R.string.gender_male),
-                            style = MaterialTheme.typography.bodyMedium,
-                            fontWeight = if (isMale) FontWeight.Bold else FontWeight.Medium,
-                            color = if (isMale) OffWhitePrimary else SteelSecondary
-                        )
-                    }
-                }
-
-                val isFemale = uiState.selectedGender == Gender.FEMALE
-                Box(
-                    modifier = Modifier
-                        .weight(1f)
-                        .fillMaxHeight()
-                        .clip(RoundedCornerShape(8.dp))
-                        .background(if (isFemale) RoyalIndigo.copy(alpha = 0.22f) else Color.Transparent)
-                        .border(
-                            1.dp,
-                            if (isFemale) RoyalIndigo.copy(alpha = 0.55f) else Color.Transparent,
-                            RoundedCornerShape(8.dp)
-                        )
-                        .clickable {
-                            feedbackManager?.triggerHaptic(view, HapticType.LIGHT_TAP)
-                            onGenderSelected(Gender.FEMALE)
-                        }
-                        .semantics { role = Role.Tab },
-                    contentAlignment = Alignment.Center
-                ) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(6.dp)
-                    ) {
-                        Icon(
-                            imageVector = AppIcons.Female,
-                            contentDescription = null,
-                            tint = if (isFemale) RoyalIndigo else SteelSecondary,
-                            modifier = Modifier.size(18.dp)
-                        )
-                        Text(
-                            text = stringResource(R.string.gender_female),
-                            style = MaterialTheme.typography.bodyMedium,
-                            fontWeight = if (isFemale) FontWeight.Bold else FontWeight.Medium,
-                            color = if (isFemale) OffWhitePrimary else SteelSecondary
-                        )
-                    }
-                }
-            }
-
-            // -- Crisp Starting Country Card with Flag + Dossier Preview -----
-            Card(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clickable {
-                        feedbackManager?.triggerHaptic(view, HapticType.LIGHT_TAP)
-                        showCountrySheet = true
-                    }
-                    .semantics { role = Role.Button },
-                shape = RoundedCornerShape(14.dp),
-                colors = CardDefaults.cardColors(containerColor = CardHoneyBg),
-                elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
-                border = BorderStroke(1.dp, CardHoneyBorder)
-            ) {
-                Box(modifier = Modifier.fillMaxWidth()) {
-                    FadingCardArtwork(
-                        drawableName = "img_achievement_worldly",
-                        maxAlpha = 0.22f,
-                        scale = 1.12f,
-                        leftFadeEndFraction = 0.45f,
-                        modifier = Modifier
-                            .align(Alignment.TopEnd)
-                            .size(width = 132.dp, height = 104.dp)
-                    )
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(14.dp),
-                        verticalArrangement = Arrangement.spacedBy(10.dp)
-                    ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween
-                    ) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(12.dp),
-                            modifier = Modifier.weight(1f)
-                        ) {
-                            CountryFlag(countryCode = selectedCountry.code, size = 36.dp)
-                            Column {
-                                Text(
-                                    text = selectedCountry.displayName,
-                                    style = MaterialTheme.typography.titleMedium,
-                                    fontWeight = FontWeight.Bold,
-                                    color = OffWhitePrimary
-                                )
-                                Text(
-                                    text = stringResource(R.string.label_country_dossier_subtitle),
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = SteelSecondary
-                                )
-                            }
-                        }
-                        Icon(
-                            imageVector = Icons.Rounded.ChevronRight,
-                            contentDescription = stringResource(R.string.btn_change_country),
-                            tint = SteelSecondary,
-                            modifier = Modifier.size(20.dp)
-                        )
-                    }
-
-                    // 3-Column Country Dossier Pills
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        CountryDetailPill(
-                            icon = AppIcons.Money,
-                            label = "${selectedCountry.currencyCode} (${selectedCountry.currencySymbol})",
-                            modifier = Modifier.weight(1f)
-                        )
-                        CountryDetailPill(
-                            icon = AppIcons.Transport,
-                            label = countryFlavor.commonTransportMode.replaceFirstChar { it.uppercase() },
-                            modifier = Modifier.weight(1f)
-                        )
-                        CountryDetailPill(
-                            icon = AppIcons.Exam,
-                            label = countryFlavor.secondaryExamName,
-                            modifier = Modifier.weight(1f)
-                        )
-                    }
-                }
-                }
-            }
-
-            // -- Starting Attributes: Presets & Live 4-Stat Meters HUD --------
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(14.dp),
-                colors = CardDefaults.cardColors(containerColor = CardMintBg),
-                border = BorderStroke(1.dp, CardMintBorder),
-                elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
-            ) {
-                Box(modifier = Modifier.fillMaxWidth()) {
-                    FadingCardArtwork(
-                        drawableName = "img_stat_smarts",
-                        maxAlpha = 0.18f,
-                        scale = 1.12f,
-                        leftFadeEndFraction = 0.45f,
-                        modifier = Modifier
-                            .align(Alignment.TopEnd)
-                            .size(width = 128.dp, height = 98.dp)
-                    )
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(14.dp),
-                        verticalArrangement = Arrangement.spacedBy(12.dp)
-                    ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween
-                    ) {
-                        Column {
-                            Text(
-                                text = stringResource(R.string.label_starting_aptitude).uppercase(),
-                                style = MaterialTheme.typography.labelSmall,
-                                fontWeight = FontWeight.Bold,
-                                color = OffWhitePrimary,
-                                letterSpacing = 1.sp
-                            )
-                            Text(
-                                text = stringResource(R.string.label_starting_aptitude_subtitle),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = SteelSecondary,
-                                fontSize = 11.sp
-                            )
-                        }
+                    },
+                    trailingIcon = {
                         IconButton(
                             onClick = {
                                 feedbackManager?.triggerHaptic(view, HapticType.LIGHT_TAP)
-                                showStatsSheet = true
+                                onRandomName()
                             },
-                            modifier = Modifier.size(36.dp)
+                            modifier = Modifier.size(48.dp)
                         ) {
                             Icon(
-                                imageVector = Icons.Rounded.Tune,
-                                contentDescription = stringResource(R.string.btn_fine_tune_stats),
-                                tint = RoyalIndigo,
-                                modifier = Modifier.size(20.dp)
+                                imageVector = AppIcons.Dice,
+                                contentDescription = stringResource(R.string.btn_random_name),
+                                tint = tokens.brand.accent
                             )
                         }
-                    }
+                    },
+                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+                    keyboardActions = KeyboardActions(onDone = { focusManager.clearFocus() }),
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedTextColor = tokens.inkPrimary,
+                        unfocusedTextColor = tokens.inkPrimary,
+                        focusedBorderColor = tokens.brand.accent,
+                        unfocusedBorderColor = tokens.hairline,
+                        focusedContainerColor = tokens.surface,
+                        unfocusedContainerColor = tokens.surface,
+                        cursorColor = tokens.brand.accent,
+                        focusedLabelColor = tokens.brand.accent,
+                        unfocusedLabelColor = tokens.inkSecondary
+                    )
+                )
 
-                    // Horizontal Archetype Preset Pills
-                    Row(
+                Spacer(modifier = Modifier.height(10.dp))
+
+                // Gender segmented choice row (48dp touch height)
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    GenderSegmentButton(
+                        label = stringResource(R.string.gender_male),
+                        icon = AppIcons.Male,
+                        selected = uiState.selectedGender == Gender.MALE,
+                        onClick = {
+                            feedbackManager?.triggerHaptic(view, HapticType.LIGHT_TAP)
+                            onGenderSelected(Gender.MALE)
+                        },
+                        modifier = Modifier.weight(1f)
+                    )
+                    GenderSegmentButton(
+                        label = stringResource(R.string.gender_female),
+                        icon = AppIcons.Female,
+                        selected = uiState.selectedGender == Gender.FEMALE,
+                        onClick = {
+                            feedbackManager?.triggerHaptic(view, HapticType.LIGHT_TAP)
+                            onGenderSelected(Gender.FEMALE)
+                        },
+                        modifier = Modifier.weight(1f)
+                    )
+                }
+
+                Spacer(modifier = Modifier.height(10.dp))
+
+                // Interactive Birthplace Flag & Local Preview Row
+                Surface(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(12.dp))
+                        .clickable {
+                            feedbackManager?.triggerHaptic(view, HapticType.LIGHT_TAP)
+                            showCountrySheet = true
+                        }
+                        .semantics { role = Role.Button },
+                    shape = RoundedCornerShape(12.dp),
+                    color = tokens.surfaceElevated,
+                    border = BorderStroke(1.dp, tokens.hairline)
+                ) {
+                    Column(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .horizontalScroll(rememberScrollState()),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        StartingStatArchetype.values().forEach { archetype ->
-                            val isSelected = uiState.selectedArchetype == archetype
-                            val bg by animateColorAsState(
-                                targetValue = if (isSelected) RoyalIndigo.copy(alpha = 0.22f) else SlateNavyElevated,
-                                animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
-                                label = "presetBg"
-                            )
-                            val borderCol by animateColorAsState(
-                                targetValue = if (isSelected) RoyalIndigo else HairlineBorder,
-                                animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
-                                label = "presetBorder"
-                            )
-                            val labelRes = when (archetype) {
-                                StartingStatArchetype.BALANCED -> R.string.archetype_preset_balanced
-                                StartingStatArchetype.PRODIGY -> R.string.archetype_preset_prodigy
-                                StartingStatArchetype.ATHLETE -> R.string.archetype_preset_athlete
-                                StartingStatArchetype.CHARMER -> R.string.archetype_preset_charmer
-                                StartingStatArchetype.HUSTLER -> R.string.archetype_preset_hustler
-                            }
-
-                            Box(
-                                modifier = Modifier
-                                    .clip(RoundedCornerShape(10.dp))
-                                    .background(bg)
-                                    .border(1.dp, borderCol, RoundedCornerShape(10.dp))
-                                    .clickable {
-                                        feedbackManager?.triggerHaptic(view, HapticType.LIGHT_TAP)
-                                        onArchetypeSelected(archetype)
-                                    }
-                                    .padding(horizontal = 12.dp, vertical = 7.dp)
-                                    .semantics { role = Role.Tab },
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Text(
-                                    text = stringResource(labelRes),
-                                    style = MaterialTheme.typography.labelSmall,
-                                    fontWeight = if (isSelected) FontWeight.Bold else FontWeight.SemiBold,
-                                    color = if (isSelected) OffWhitePrimary else SteelSecondary
-                                )
-                            }
-                        }
-
-                        // Custom Allocation Pill
-                        val isCustom = uiState.selectedArchetype == null
-                        Box(
-                            modifier = Modifier
-                                .clip(RoundedCornerShape(10.dp))
-                                .background(if (isCustom) RoyalIndigo.copy(alpha = 0.22f) else SlateNavyElevated)
-                                .border(
-                                    1.dp,
-                                    if (isCustom) RoyalIndigo else HairlineBorder,
-                                    RoundedCornerShape(10.dp)
-                                )
-                                .clickable {
-                                    feedbackManager?.triggerHaptic(view, HapticType.LIGHT_TAP)
-                                    showStatsSheet = true
-                                }
-                                .padding(horizontal = 12.dp, vertical = 7.dp)
-                                .semantics { role = Role.Tab },
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Text(
-                                text = stringResource(R.string.archetype_preset_custom),
-                                style = MaterialTheme.typography.labelSmall,
-                                fontWeight = if (isCustom) FontWeight.Bold else FontWeight.SemiBold,
-                                color = if (isCustom) OffWhitePrimary else SteelSecondary
-                            )
-                        }
-                    }
-
-                    // Live 4-Stat Gauges (Threshold color-coded, Tabular monospace)
-                    Column(
-                        modifier = Modifier.fillMaxWidth(),
+                            .padding(horizontal = 12.dp, vertical = 10.dp),
                         verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        StatGaugeRow(
-                            icon = AppIcons.Health,
-                            name = stringResource(R.string.stat_health),
-                            value = uiState.selectedStats.health
-                        )
-                        StatGaugeRow(
-                            icon = AppIcons.Happiness,
-                            name = stringResource(R.string.stat_happiness),
-                            value = uiState.selectedStats.happiness
-                        )
-                        StatGaugeRow(
-                            icon = AppIcons.Smarts,
-                            name = stringResource(R.string.stat_smarts),
-                            value = uiState.selectedStats.smarts
-                        )
-                        StatGaugeRow(
-                            icon = AppIcons.Looks,
-                            name = stringResource(R.string.stat_looks),
-                            value = uiState.selectedStats.looks
-                        )
-                    }
-
-                    HorizontalDivider(
-                        thickness = 0.5.dp,
-                        color = HairlineBorder.copy(alpha = 0.6f),
-                        modifier = Modifier.padding(top = 4.dp)
-                    )
-
-                    Text(
-                        text = stringResource(R.string.section_scenario_preset),
-                        style = MaterialTheme.typography.labelMedium,
-                        fontWeight = FontWeight.Bold,
-                        color = SteelSecondary
-                    )
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .horizontalScroll(rememberScrollState()),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        com.maisha.game.domain.ScenarioPreset.entries.forEach { preset ->
-                            val isSelected = uiState.selectedScenario == preset
-                            val labelRes = when (preset) {
-                                com.maisha.game.domain.ScenarioPreset.CLASSIC_BALANCED -> R.string.scenario_classic_title
-                                com.maisha.game.domain.ScenarioPreset.ORPHAN_FROM_SCRATCH -> R.string.scenario_orphan_title
-                                com.maisha.game.domain.ScenarioPreset.POLITICAL_DYNASTY -> R.string.scenario_dynasty_title
-                                com.maisha.game.domain.ScenarioPreset.HARDCORE_ECONOMY -> R.string.scenario_hardcore_title
-                                com.maisha.game.domain.ScenarioPreset.UNDERWORLD_HUSTLE -> R.string.scenario_underworld_title
-                            }
-                            Box(
-                                modifier = Modifier
-                                    .clip(RoundedCornerShape(10.dp))
-                                    .background(if (isSelected) EmeraldCash.copy(alpha = 0.16f) else SlateNavyElevated)
-                                    .border(
-                                        1.dp,
-                                        if (isSelected) EmeraldCash else HairlineBorder,
-                                        RoundedCornerShape(10.dp)
-                                    )
-                                    .clickable {
-                                        feedbackManager?.triggerHaptic(view, HapticType.LIGHT_TAP)
-                                        onScenarioSelected(preset)
-                                    }
-                                    .padding(horizontal = 12.dp, vertical = 7.dp),
-                                contentAlignment = Alignment.Center
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                                modifier = Modifier.weight(1f)
                             ) {
-                                Text(
-                                    text = stringResource(labelRes),
-                                    style = MaterialTheme.typography.labelSmall,
-                                    fontWeight = if (isSelected) FontWeight.Bold else FontWeight.SemiBold,
-                                    color = if (isSelected) EmeraldCash else SteelSecondary
-                                )
+                                CountryFlag(countryCode = selectedCountry.code, size = 32.dp)
+                                Column {
+                                    Text(
+                                        text = selectedCountry.displayName,
+                                        style = MaterialTheme.typography.titleMedium,
+                                        fontWeight = FontWeight.Bold,
+                                        color = tokens.inkPrimary
+                                    )
+                                    Text(
+                                        text = stringResource(R.string.label_country_dossier_subtitle),
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = tokens.inkSecondary
+                                    )
+                                }
                             }
+                            Icon(
+                                imageVector = Icons.Rounded.ChevronRight,
+                                contentDescription = stringResource(R.string.btn_change_country),
+                                tint = tokens.inkSecondary
+                            )
+                        }
+                        FlowRow(
+                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                            verticalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
+                            TagChip(
+                                label = "${selectedCountry.currencyCode} (${selectedCountry.currencySymbol})",
+                                leadingIcon = AppIcons.Money,
+                                tone = Tone.NEUTRAL
+                            )
+                            TagChip(
+                                label = countryFlavor.secondaryExamName,
+                                leadingIcon = AppIcons.Exam,
+                                tone = Tone.INFO
+                            )
+                            TagChip(
+                                label = countryFlavor.commonTransportMode.replaceFirstChar { it.uppercase() },
+                                leadingIcon = AppIcons.Transport,
+                                tone = Tone.NEUTRAL
+                            )
                         }
                     }
-                }
                 }
             }
 
-            Spacer(modifier = Modifier.height(4.dp))
-
-            // -- Action Footer: Randomize Secondary + Bold Full-Width Start CTA --
-            Column(
-                modifier = Modifier.fillMaxWidth(),
-                verticalArrangement = Arrangement.spacedBy(10.dp)
+            // -- 'Born into' Family Circumstance Card -------------------------
+            LedgeCard(
+                variant = LedgeCardVariant.FLAT,
+                tone = Tone.NEUTRAL,
+                modifier = Modifier.fillMaxWidth()
             ) {
-                // Secondary Randomize Life Button
-                OutlinedButton(
-                    onClick = {
-                        feedbackManager?.triggerHaptic(view, HapticType.LIGHT_TAP)
-                        onRandomizeLife()
-                    },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(50.dp),
-                    shape = RoundedCornerShape(12.dp),
-                    colors = ButtonDefaults.outlinedButtonColors(
-                        containerColor = SlateNavyElevated,
-                        contentColor = OffWhitePrimary
-                    ),
-                    border = BorderStroke(1.dp, HairlineBorder)
+                Text(
+                    text = stringResource(R.string.label_born_into_title),
+                    style = MaterialTheme.typography.titleSmall,
+                    fontFamily = MaishaFontFamily,
+                    fontWeight = FontWeight.Bold,
+                    color = tokens.inkPrimary
+                )
+                Spacer(modifier = Modifier.height(8.dp))
+                FlowRow(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        Icon(
-                            imageVector = AppIcons.Dice,
-                            contentDescription = null,
-                            tint = RoyalIndigo,
-                            modifier = Modifier.size(18.dp)
+                    TagChip(
+                        label = stringResource(R.string.circumstance_random_title),
+                        leadingIcon = AppIcons.Dice,
+                        tone = Tone.WARM,
+                        selected = uiState.isCircumstanceRandom,
+                        onClick = {
+                            feedbackManager?.triggerHaptic(view, HapticType.LIGHT_TAP)
+                            onCircumstanceRandomSelected()
+                        }
+                    )
+                    FamilyCircumstance.entries.forEach { circumstance ->
+                        val isPicked = !uiState.isCircumstanceRandom && uiState.selectedCircumstance == circumstance
+                        val chipTone = when (circumstance) {
+                            FamilyCircumstance.MODEST -> Tone.INFO
+                            FamilyCircumstance.COMFORTABLE -> Tone.POSITIVE
+                            FamilyCircumstance.WEALTHY -> Tone.WARM
+                        }
+                        TagChip(
+                            label = stringResource(circumstance.titleRes),
+                            tone = chipTone,
+                            selected = isPicked,
+                            onClick = {
+                                feedbackManager?.triggerHaptic(view, HapticType.LIGHT_TAP)
+                                onCircumstanceSelected(circumstance)
+                            }
+                        )
+                    }
+                }
+                Spacer(modifier = Modifier.height(8.dp))
+                val consequenceText = if (uiState.isCircumstanceRandom) {
+                    stringResource(R.string.circumstance_random_consequence)
+                } else {
+                    stringResource(uiState.selectedCircumstance.consequenceRes)
+                }
+                Surface(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(10.dp),
+                    color = tokens.surfaceElevated,
+                    border = BorderStroke(1.dp, tokens.hairline)
+                ) {
+                    Text(
+                        text = consequenceText,
+                        style = MaterialTheme.typography.bodySmall,
+                        fontWeight = FontWeight.Medium,
+                        color = tokens.inkSecondary,
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)
+                    )
+                }
+            }
+
+            // -- Starting Archetype Pills + Live Newborn Stat Orbs -----------
+            LedgeCard(
+                variant = LedgeCardVariant.FLAT,
+                tone = Tone.NEUTRAL,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = stringResource(R.string.label_starting_aptitude),
+                            style = MaterialTheme.typography.titleSmall,
+                            fontFamily = MaishaFontFamily,
+                            fontWeight = FontWeight.Bold,
+                            color = tokens.inkPrimary
                         )
                         Text(
-                            text = stringResource(R.string.btn_randomize_life),
-                            style = MaterialTheme.typography.bodyMedium,
-                            fontWeight = FontWeight.SemiBold,
-                            color = OffWhitePrimary
+                            text = stringResource(R.string.label_starting_aptitude_subtitle),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = tokens.inkSecondary
+                        )
+                    }
+                    IconButton(
+                        onClick = {
+                            feedbackManager?.triggerHaptic(view, HapticType.LIGHT_TAP)
+                            showStatsSheet = true
+                        },
+                        modifier = Modifier.size(48.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.Tune,
+                            contentDescription = stringResource(R.string.btn_fine_tune_stats),
+                            tint = tokens.brand.accent
                         )
                     }
                 }
 
-                // Primary Start Life Button
-                val firstName = uiState.name.trim().split(" ").firstOrNull()?.ifBlank { null }
-                val startLabel = if (firstName != null) {
-                    stringResource(R.string.btn_start_named_life, firstName)
-                } else {
-                    stringResource(R.string.btn_start_life)
+                Spacer(modifier = Modifier.height(8.dp))
+
+                FlowRow(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    StartingStatArchetype.entries.forEach { archetype ->
+                        val labelRes = when (archetype) {
+                            StartingStatArchetype.BALANCED -> R.string.archetype_preset_balanced
+                            StartingStatArchetype.PRODIGY -> R.string.archetype_preset_prodigy
+                            StartingStatArchetype.ATHLETE -> R.string.archetype_preset_athlete
+                            StartingStatArchetype.CHARMER -> R.string.archetype_preset_charmer
+                            StartingStatArchetype.HUSTLER -> R.string.archetype_preset_hustler
+                        }
+                        TagChip(
+                            label = stringResource(labelRes),
+                            tone = Tone.BRAND,
+                            selected = uiState.selectedArchetype == archetype,
+                            onClick = {
+                                feedbackManager?.triggerHaptic(view, HapticType.LIGHT_TAP)
+                                onArchetypeSelected(archetype)
+                            }
+                        )
+                    }
+                    TagChip(
+                        label = stringResource(R.string.archetype_preset_custom),
+                        tone = Tone.INFO,
+                        selected = uiState.selectedArchetype == null,
+                        onClick = {
+                            feedbackManager?.triggerHaptic(view, HapticType.LIGHT_TAP)
+                            showStatsSheet = true
+                        }
+                    )
                 }
-                Button(
-                    onClick = {
-                        feedbackManager?.triggerHaptic(view, HapticType.SUCCESS)
-                        onStartLife()
-                    },
-                    enabled = !uiState.isSaving,
+
+                Spacer(modifier = Modifier.height(12.dp))
+
+                StatOrbRow(
+                    items = listOf(
+                        StatOrbData(
+                            id = "cc_health",
+                            label = stringResource(R.string.stat_health),
+                            value = uiState.selectedStats.health,
+                            icon = AppIcons.Health
+                        ),
+                        StatOrbData(
+                            id = "cc_happy",
+                            label = stringResource(R.string.stat_happiness),
+                            value = uiState.selectedStats.happiness,
+                            icon = AppIcons.Happiness
+                        ),
+                        StatOrbData(
+                            id = "cc_smarts",
+                            label = stringResource(R.string.stat_smarts),
+                            value = uiState.selectedStats.smarts,
+                            icon = AppIcons.Smarts
+                        ),
+                        StatOrbData(
+                            id = "cc_looks",
+                            label = stringResource(R.string.stat_looks),
+                            value = uiState.selectedStats.looks,
+                            icon = AppIcons.Looks
+                        )
+                    ).toImmutableList(),
+                    orbSize = 52.dp
+                )
+
+                HorizontalDivider(
+                    color = tokens.hairline,
+                    modifier = Modifier.padding(vertical = 10.dp)
+                )
+
+                // Optional challenge preset drawer
+                Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(54.dp),
-                    shape = RoundedCornerShape(14.dp),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = EmeraldCash,
-                        contentColor = Color.White
-                    ),
-                    elevation = ButtonDefaults.buttonElevation(defaultElevation = 3.dp)
+                        .heightIn(min = 48.dp)
+                        .clip(RoundedCornerShape(10.dp))
+                        .clickable { showAdvancedChallenges = !showAdvancedChallenges }
+                        .padding(horizontal = 4.dp, vertical = 6.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
                 ) {
                     Text(
-                        text = startLabel,
-                        style = MaterialTheme.typography.titleMedium,
+                        text = stringResource(R.string.section_scenario_preset),
+                        style = MaterialTheme.typography.labelLarge,
                         fontWeight = FontWeight.Bold,
-                        fontFamily = MaishaFontFamily
+                        color = tokens.inkSecondary
                     )
+                    Icon(
+                        imageVector = if (showAdvancedChallenges) {
+                            Icons.Rounded.KeyboardArrowDown
+                        } else {
+                            Icons.Rounded.ChevronRight
+                        },
+                        contentDescription = null,
+                        tint = tokens.inkSecondary
+                    )
+                }
+
+                if (showAdvancedChallenges) {
+                    Spacer(modifier = Modifier.height(6.dp))
+                    FlowRow(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        ScenarioPreset.entries.forEach { preset ->
+                            val labelRes = when (preset) {
+                                ScenarioPreset.CLASSIC_BALANCED -> R.string.scenario_classic_title
+                                ScenarioPreset.ORPHAN_FROM_SCRATCH -> R.string.scenario_orphan_title
+                                ScenarioPreset.POLITICAL_DYNASTY -> R.string.scenario_dynasty_title
+                                ScenarioPreset.HARDCORE_ECONOMY -> R.string.scenario_hardcore_title
+                                ScenarioPreset.UNDERWORLD_HUSTLE -> R.string.scenario_underworld_title
+                            }
+                            TagChip(
+                                label = stringResource(labelRes),
+                                tone = Tone.POSITIVE,
+                                selected = uiState.selectedScenario == preset,
+                                onClick = {
+                                    feedbackManager?.triggerHaptic(view, HapticType.LIGHT_TAP)
+                                    onScenarioSelected(preset)
+                                }
+                            )
+                        }
+                    }
                 }
             }
 
@@ -906,84 +769,51 @@ fun CharacterCreationScreen(
         }
     }
 
-    // -- Country Picker Bottom Sheet (Dark Obsidian Aesthetic) ---------------
+    // -- Country Picker Sheet using SheetScaffold (Standing Rule 8: Column + verticalScroll) --
     if (showCountrySheet) {
-        ModalBottomSheet(
-            onDismissRequest = {
+        SheetScaffold(
+            title = stringResource(R.string.select_country_title),
+            leadingIcon = Icons.Rounded.Public,
+            tone = Tone.WARM,
+            onDismiss = {
                 showCountrySheet = false
                 onCountrySearchChange("")
             },
-            sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-            containerColor = SlateNavyCard,
-            shape = RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp)
+            sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
         ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 12.dp)
-            ) {
-                Text(
-                    text = stringResource(R.string.select_country_title),
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
-                    color = OffWhitePrimary
-                )
-
-                Spacer(modifier = Modifier.height(10.dp))
-
-                OutlinedTextField(
-                    value = uiState.countrySearchQuery,
-                    onValueChange = onCountrySearchChange,
-                    placeholder = {
-                        Text(stringResource(R.string.hint_search_countries), color = SteelSecondary)
-                    },
-                    singleLine = true,
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(12.dp),
-                    colors = OutlinedTextFieldDefaults.colors(
-                        focusedTextColor = OffWhitePrimary,
-                        unfocusedTextColor = OffWhitePrimary,
-                        focusedBorderColor = RoyalIndigo,
-                        unfocusedBorderColor = HairlineBorder,
-                        focusedContainerColor = SlateNavyElevated,
-                        unfocusedContainerColor = SlateNavyElevated,
-                        cursorColor = RoyalIndigo
-                    )
-                )
-
-                Spacer(modifier = Modifier.height(10.dp))
-
-                val list = if (uiState.countrySearchQuery.isBlank()) {
-                    CountryCatalog.all()
-                } else {
-                    filteredCountries
-                }
-
-                LazyColumn(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .heightIn(max = 380.dp),
-                    verticalArrangement = Arrangement.spacedBy(6.dp)
-                ) {
-                    items(list, key = { it.code }) { country ->
-                        val isSelected = country.code == uiState.selectedCountryCode
-                        val flavor = CountryCatalog.flavorFor(country.code)
+            OutlinedTextField(
+                value = uiState.countrySearchQuery,
+                onValueChange = onCountrySearchChange,
+                placeholder = { Text(stringResource(R.string.hint_search_countries)) },
+                leadingIcon = {
+                    Icon(imageVector = Icons.Rounded.Search, contentDescription = null)
+                },
+                singleLine = true,
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(12.dp)
+            )
+            Spacer(modifier = Modifier.height(10.dp))
+            val list = if (uiState.countrySearchQuery.isBlank()) {
+                CountryCatalog.all()
+            } else {
+                filteredCountries
+            }
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                list.forEach { country ->
+                    val isSelected = country.code == uiState.selectedCountryCode
+                    val flavor = CountryCatalog.flavorFor(country.code)
+                    LedgeCard(
+                        variant = if (isSelected) LedgeCardVariant.TINTED else LedgeCardVariant.FLAT,
+                        tone = if (isSelected) Tone.BRAND else Tone.NEUTRAL,
+                        onClick = {
+                            feedbackManager?.triggerHaptic(view, HapticType.LIGHT_TAP)
+                            onCountrySelected(country.code)
+                            showCountrySheet = false
+                        },
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
                         Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clip(RoundedCornerShape(12.dp))
-                                .background(if (isSelected) RoyalIndigo.copy(alpha = 0.2f) else SlateNavyElevated)
-                                .border(
-                                    1.dp,
-                                    if (isSelected) RoyalIndigo.copy(alpha = 0.5f) else HairlineBorder,
-                                    RoundedCornerShape(12.dp)
-                                )
-                                .clickable {
-                                    feedbackManager?.triggerHaptic(view, HapticType.LIGHT_TAP)
-                                    onCountrySelected(country.code)
-                                    showCountrySheet = false
-                                }
-                                .padding(horizontal = 14.dp, vertical = 10.dp),
+                            modifier = Modifier.fillMaxWidth(),
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(12.dp)
                         ) {
@@ -993,31 +823,29 @@ fun CharacterCreationScreen(
                                     text = country.displayName,
                                     style = MaterialTheme.typography.bodyLarge,
                                     fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
-                                    color = OffWhitePrimary
+                                    color = tokens.inkPrimary
                                 )
                                 Text(
                                     text = "${country.currencyCode} (${country.currencySymbol}) · ${flavor.secondaryExamName}",
                                     style = MaterialTheme.typography.bodySmall,
-                                    color = SteelSecondary
+                                    color = tokens.inkSecondary
                                 )
                             }
                             if (isSelected) {
                                 Icon(
                                     imageVector = Icons.Rounded.Check,
                                     contentDescription = null,
-                                    tint = EmeraldCash,
-                                    modifier = Modifier.size(20.dp)
+                                    tint = tokens.positive.accent
                                 )
                             }
                         }
                     }
                 }
-                Spacer(modifier = Modifier.height(16.dp))
             }
         }
     }
 
-    // -- Custom Attributes Bottom Sheet (Dark Monospace Sliders + Budget) -----
+    // -- Custom Stat Allocation Sheet using SheetScaffold --
     if (showStatsSheet) {
         val totalPoints = uiState.selectedStats.health +
             uiState.selectedStats.happiness +
@@ -1026,213 +854,107 @@ fun CharacterCreationScreen(
         val pointsBudget = 300
         val remainingPoints = pointsBudget - totalPoints
 
-        ModalBottomSheet(
-            onDismissRequest = { showStatsSheet = false },
+        SheetScaffold(
+            title = stringResource(R.string.label_custom_stat_allocation),
+            subtitle = stringResource(R.string.label_stat_allocation_hint),
+            leadingIcon = Icons.Rounded.Tune,
+            tone = Tone.INFO,
+            onDismiss = { showStatsSheet = false },
             sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-            containerColor = SlateNavyCard,
-            shape = RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp)
-        ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .verticalScroll(rememberScrollState())
-                    .padding(horizontal = 16.dp, vertical = 12.dp),
-                verticalArrangement = Arrangement.spacedBy(16.dp)
-            ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween
-                ) {
-                    Column {
-                        Text(
-                            text = stringResource(R.string.label_custom_stat_allocation),
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold,
-                            color = OffWhitePrimary
-                        )
-                        Text(
-                            text = stringResource(R.string.label_stat_allocation_hint),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = SteelSecondary
-                        )
-                    }
-
-                    Surface(
-                        shape = RoundedCornerShape(8.dp),
-                        color = if (remainingPoints >= 0) EmeraldCash.copy(alpha = 0.15f) else CrimsonDanger.copy(alpha = 0.15f),
-                        border = BorderStroke(
-                            1.dp,
-                            if (remainingPoints >= 0) EmeraldCash.copy(alpha = 0.5f) else CrimsonDanger.copy(alpha = 0.5f)
-                        )
-                    ) {
-                        Text(
-                            text = stringResource(R.string.label_stat_points_left, remainingPoints),
-                            style = TabularFigures.copy(
-                                fontSize = 11.sp,
-                                fontWeight = FontWeight.Bold,
-                                color = if (remainingPoints >= 0) EmeraldCash else CrimsonDanger
-                            ),
-                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
-                        )
-                    }
-                }
-
-                // Health Slider
-                SimpleStatSlider(
-                    icon = AppIcons.Health,
-                    name = stringResource(R.string.stat_health),
-                    value = uiState.selectedStats.health,
-                    onValueChange = { onStatsChange(uiState.selectedStats.copy(health = it)) }
-                )
-
-                // Happiness Slider
-                SimpleStatSlider(
-                    icon = AppIcons.Happiness,
-                    name = stringResource(R.string.stat_happiness),
-                    value = uiState.selectedStats.happiness,
-                    onValueChange = { onStatsChange(uiState.selectedStats.copy(happiness = it)) }
-                )
-
-                // Smarts Slider
-                SimpleStatSlider(
-                    icon = AppIcons.Smarts,
-                    name = stringResource(R.string.stat_smarts),
-                    value = uiState.selectedStats.smarts,
-                    onValueChange = { onStatsChange(uiState.selectedStats.copy(smarts = it)) }
-                )
-
-                // Looks Slider
-                SimpleStatSlider(
-                    icon = AppIcons.Looks,
-                    name = stringResource(R.string.stat_looks),
-                    value = uiState.selectedStats.looks,
-                    onValueChange = { onStatsChange(uiState.selectedStats.copy(looks = it)) }
-                )
-
-                Button(
+            bottomBar = {
+                LedgeButton(
+                    text = stringResource(R.string.btn_done),
                     onClick = {
                         feedbackManager?.triggerHaptic(view, HapticType.LIGHT_TAP)
                         showStatsSheet = false
                     },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(50.dp),
-                    shape = RoundedCornerShape(12.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = RoyalIndigo)
-                ) {
-                    Text(
-                        text = stringResource(R.string.btn_done),
-                        fontWeight = FontWeight.Bold,
-                        color = Color.White
-                    )
-                }
-                Spacer(modifier = Modifier.height(16.dp))
+                    variant = LedgeButtonVariant.PRIMARY,
+                    fillMaxWidth = true
+                )
             }
+        ) {
+            StatusPill(
+                label = stringResource(R.string.label_stat_points_left, remainingPoints),
+                tone = if (remainingPoints >= 0) Tone.POSITIVE else Tone.DANGER
+            )
+            Spacer(modifier = Modifier.height(10.dp))
+            SimpleStatSlider(
+                icon = AppIcons.Health,
+                name = stringResource(R.string.stat_health),
+                value = uiState.selectedStats.health,
+                onValueChange = { onStatsChange(uiState.selectedStats.copy(health = it)) }
+            )
+            SimpleStatSlider(
+                icon = AppIcons.Happiness,
+                name = stringResource(R.string.stat_happiness),
+                value = uiState.selectedStats.happiness,
+                onValueChange = { onStatsChange(uiState.selectedStats.copy(happiness = it)) }
+            )
+            SimpleStatSlider(
+                icon = AppIcons.Smarts,
+                name = stringResource(R.string.stat_smarts),
+                value = uiState.selectedStats.smarts,
+                onValueChange = { onStatsChange(uiState.selectedStats.copy(smarts = it)) }
+            )
+            SimpleStatSlider(
+                icon = AppIcons.Looks,
+                name = stringResource(R.string.stat_looks),
+                value = uiState.selectedStats.looks,
+                onValueChange = { onStatsChange(uiState.selectedStats.copy(looks = it)) }
+            )
         }
     }
 }
 
 @Composable
-private fun CountryDetailPill(
-    icon: ImageVector,
+private fun GenderSegmentButton(
     label: String,
+    icon: ImageVector,
+    selected: Boolean,
+    onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val tokens = MaishaKitTheme.tokens
+    val container = if (selected) tokens.brand.container else tokens.surfaceElevated
+    val border = if (selected) tokens.brand.accent else tokens.hairline
+    val content = if (selected) tokens.brand.onContainer else tokens.inkSecondary
+
     Surface(
-        modifier = modifier,
-        shape = RoundedCornerShape(8.dp),
-        color = SlateNavyElevated,
-        border = BorderStroke(1.dp, HairlineBorder)
+        modifier = modifier
+            .heightIn(min = 48.dp)
+            .clip(RoundedCornerShape(12.dp))
+            .clickable(onClick = onClick)
+            .semantics {
+                role = Role.RadioButton
+                this.selected = selected
+            },
+        shape = RoundedCornerShape(12.dp),
+        color = container,
+        border = BorderStroke(if (selected) 2.dp else 1.dp, border)
     ) {
         Row(
-            modifier = Modifier.padding(horizontal = 8.dp, vertical = 6.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 12.dp, vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(4.dp)
+            horizontalArrangement = Arrangement.Center
         ) {
             Icon(
                 imageVector = icon,
                 contentDescription = null,
-                tint = RoyalIndigo,
-                modifier = Modifier.size(13.dp)
+                tint = content,
+                modifier = Modifier.size(18.dp)
             )
+            Spacer(modifier = Modifier.width(6.dp))
             Text(
                 text = label,
-                style = MaterialTheme.typography.labelSmall,
-                color = OffWhitePrimary,
-                fontSize = 10.sp,
+                style = MaterialTheme.typography.bodyMedium,
+                fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                color = content,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
         }
-    }
-}
-
-@Composable
-private fun StatGaugeRow(
-    icon: ImageVector,
-    name: String,
-    value: Int
-) {
-    val progress = (value / 100f).coerceIn(0f, 1f)
-    val animatedProgress by animateFloatAsState(
-        targetValue = progress,
-        animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
-        label = "gaugeProgress"
-    )
-
-    val thresholdColor = when {
-        value > 60 -> EmeraldCash
-        value >= 30 -> AmberWarning
-        else -> CrimsonDanger
-    }
-
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp)
-    ) {
-        Icon(
-            imageVector = icon,
-            contentDescription = null,
-            tint = thresholdColor,
-            modifier = Modifier.size(16.dp)
-        )
-        Text(
-            text = name,
-            style = MaterialTheme.typography.bodySmall,
-            fontWeight = FontWeight.Medium,
-            color = SteelSecondary,
-            fontSize = 12.sp,
-            modifier = Modifier.width(68.dp),
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis
-        )
-        Box(
-            modifier = Modifier
-                .weight(1f)
-                .height(6.dp)
-                .clip(RoundedCornerShape(3.dp))
-                .background(SlateNavyMuted)
-        ) {
-            Box(
-                modifier = Modifier
-                    .fillMaxHeight()
-                    .fillMaxWidth(animatedProgress)
-                    .clip(RoundedCornerShape(3.dp))
-                    .background(thresholdColor)
-            )
-        }
-        Text(
-            text = "$value%",
-            style = TabularFigures.copy(
-                fontSize = 12.sp,
-                fontWeight = FontWeight.Bold,
-                color = thresholdColor
-            ),
-            modifier = Modifier.width(38.dp),
-            textAlign = TextAlign.End
-        )
     }
 }
 
@@ -1243,10 +965,11 @@ private fun SimpleStatSlider(
     value: Int,
     onValueChange: (Int) -> Unit
 ) {
+    val tokens = MaishaKitTheme.tokens
     val accentColor = when {
-        value > 60 -> EmeraldCash
-        value >= 30 -> AmberWarning
-        else -> CrimsonDanger
+        value > 65 -> tokens.positive.accent
+        value >= 35 -> tokens.warning.accent
+        else -> tokens.danger.accent
     }
 
     Column(modifier = Modifier.fillMaxWidth()) {
@@ -1263,13 +986,13 @@ private fun SimpleStatSlider(
                     imageVector = icon,
                     contentDescription = null,
                     tint = accentColor,
-                    modifier = Modifier.size(16.dp)
+                    modifier = Modifier.size(18.dp)
                 )
                 Text(
                     text = name,
                     style = MaterialTheme.typography.bodyMedium,
                     fontWeight = FontWeight.SemiBold,
-                    color = OffWhitePrimary
+                    color = tokens.inkPrimary
                 )
             }
             Text(
@@ -1288,22 +1011,22 @@ private fun SimpleStatSlider(
             colors = SliderDefaults.colors(
                 thumbColor = accentColor,
                 activeTrackColor = accentColor,
-                inactiveTrackColor = SlateNavyMuted
+                inactiveTrackColor = tokens.surfaceSunken
             )
         )
     }
 }
 
-@Preview(name = "Character Creation - 360dp", widthDp = 360)
-@Preview(name = "Character Creation - 412dp", widthDp = 412)
+@Preview(name = "Birth Announcement Light - 360dp", widthDp = 360)
 @Composable
-private fun CharacterCreationScreenPreview() {
-    MaishaTheme {
+private fun CharacterCreationLightPreview() {
+    MaishaTheme(darkTheme = false) {
         CharacterCreationScreen(
             uiState = CharacterCreationUiState(
                 name = "Sofia Reyes",
                 selectedGender = Gender.FEMALE,
                 selectedCountryCode = "MX",
+                selectedCircumstance = FamilyCircumstance.COMFORTABLE,
                 selectedArchetype = StartingStatArchetype.BALANCED,
                 selectedStats = Stats(health = 75, happiness = 80, smarts = 65, looks = 70)
             ),

@@ -186,6 +186,15 @@ class SettingsViewModel @Inject constructor(
         viewModelScope.launch { settingsRepository.setPerformanceTierSetting(setting) }
     }
 
+    fun onReplayGuidedTour() {
+        viewModelScope.launch {
+            settingsRepository.resetGuidedTourTips()
+            _uiState.update {
+                it.copy(dataTransferStatus = context.getString(R.string.msg_guided_tour_reset))
+            }
+        }
+    }
+
     fun onSelectDataSlot(slotId: Int) {
         if (slotId !in 0 until MAX_SLOTS) return
         _uiState.update { it.copy(selectedDataSlotId = slotId) }

@@ -73,7 +73,7 @@ Life-simulator/
     │   │   ├── raw/                         # 8 synthesized 44.1kHz OGG Vorbis SFX (age_up, button_tap, death, money_gain, purchase, etc.)
     │   │   └── values{,-es,-fr,-hi,-pt,-sw}/# Localized strings.xml (English + 5 translations; MissingTranslation lint = warning)
     │   └── java/com/maisha/game/
-    │       ├── MainActivity.kt              # Splash hold until events + slots load; deferred Unity Ads init (1.5s); Play Billing refreshPurchases onResume
+    │       ├── MainActivity.kt              # Splash hold until events + slots load; isSystemInDarkTheme() + MaishaSunriseSplashOverlay (< 1.2s); deferred Unity Ads init (1.5s); Play Billing refreshPurchases onResume
     │       ├── MaishaApplication.kt         # @HiltAndroidApp + Configuration.Provider; PlayGamesSdk init; WorkManager daily reminder & content prefetcher
     │       ├── ads/                         # AdManager (Unity Ads 4.21), AdUnitConfig, AdFrequencyController (every 5 age-ups), SessionAdTracker
     │       ├── billing/                     # BillingManager (@Singleton, Play Billing 8.0), BillingProducts
@@ -104,7 +104,7 @@ Life-simulator/
     │       │   ├── settings/                # SettingsScreen & ViewModel
     │       │   ├── share/                   # ShareCardComposable, ShareCardData
     │       │   ├── slots/                   # SlotPickerScreen & ViewModel
-    │       │   ├── splash/                  # SplashScreen
+    │       │   ├── splash/                  # SplashScreen (MaishaSplash + animated Canvas MaishaSunriseMark / MaishaSunriseSplashOverlay)
     │       │   ├── summary/                 # LifeSummaryScreen & ViewModel, HeirSelectionScreen, CharacterStatsScreen
     │       │   └── theme/                   # Theme.kt, MaishaTokens.kt (Light/Dark Tone tokens), Color.kt, Type.kt (Fredoka), AppIcons.kt, icons/
     │       └── util/                        # SerializationUtils, LocaleManager, FormatUtils, ClampUtils, EnglishOrdinals, HtmlEntities, ComposableToImage, ShareIntentHelper
@@ -149,16 +149,16 @@ Data & Platform Layer
 
 ### Startup Sequence (`MainActivity.kt` & `MaishaApplication.kt`)
 1. `MaishaApplication.onCreate()` disables default `WorkManagerInitializer` in `AndroidManifest.xml` (uses `HiltWorkerFactory`), records `ColdStartTracker` start/end markers, and registers `ProcessLifecycleOwner` — keeping `EventRepository`, WorkManager scheduling, `PlayGamesSdk`, `ContentPrefetcher`, and `AdManager` strictly off the cold-start critical path.
-2. `MainActivity.onCreate()` installs splash screen (`MaishaSplash`), holds splash until `LocaleManager.applyLocale(...)` (skipping redundant IPC when unchanged), `hasCompletedOnboardingSnapshot()`, and slot metadata are ready without awaiting event JSON parsing, then records `ColdStartTracker.markFirstInteractiveFrame()` and triggers `MaishaApplication.scheduleDeferredStartupWarmup()` after the first frame (and preloads Unity Ads `1.5s` later).
+2. `MainActivity.onCreate()` installs splash screen (`MaishaSplash`) backed by day/night `splash_background` colors (`#FBF8F3` in `values/colors.xml` and `#161412` in `values-night/colors.xml` so dark theme never flashes white) and vector adaptive/monochrome sunrise launcher icons, holds splash until `LocaleManager.applyLocale(...)`, `hasCompletedOnboardingSnapshot()`, and slot metadata are ready without awaiting event JSON parsing, renders the `< 1.2s` `MaishaSunriseSplashOverlay` matching `isSystemInDarkTheme()`, records `ColdStartTracker.markFirstInteractiveFrame()`, and triggers `MaishaApplication.scheduleDeferredStartupWarmup()` after the first frame (and preloads Unity Ads `1.5s` later).
 3. `GameEngine.ensureEventsLoaded()` guarantees events are loaded on-demand before newborn intros or `ageUp()` if triggered before deferred warmup finishes.
 4. `onResume()` calls `billingManager.refreshPurchases()` and updates `settingsRepository.updateLastOpenedTimestamp()`. `PerformanceTierMonitor` attaches `FrameMetrics` tracking during `onStart()`/`onStop()`.
 
 ### NavHost Routes (`MaishaNavHost.kt`)
 | Route | Screen & ViewModel | Purpose |
 |---|---|---|
-| `onboarding` | `OnboardingScreen` / `OnboardingViewModel` | First-launch walkthrough; Skip or Finish navigates to `character_creation/0` |
-| `slot_picker` | `SlotPickerScreen` / `SlotPickerViewModel` | Displays 3 save slots (`0..2`) with avatar, name, age, country, generation, net worth, job, alive/dead status; Continue, View Summary, Start New Life (overwrite confirm), Restore Backup (above Clear Corrupted), Clear Corrupted, and Play Games Cloud Sync + Conflict Chooser |
-| `character_creation/{slotId}` | `CharacterCreationScreen` / `CharacterCreationViewModel` | BitLife/Another-Life "NEW LIFE" setup: Shuffle dice button, Name + Randomize (RandomUser API w/ NamePool fallback), Gender (Male/Female/Non-Binary), Baby `ProceduralAvatarPortrait` (tap to cycle), Country picker sheet (15 nations w/ flags & flavor preview), `ScenarioPreset` selector, `StartingStatArchetype` pills + custom slider modal |
+| `onboarding` | `OnboardingScreen` / `OnboardingViewModel` | Interactive 3-step DataStore-backed onboarding (`onboarding_step` `0..2`): (a) tap any of 15 country flags to preview local exams, currency, and transit; (b) make a sample crossroads choice and watch `StatOrb` rings move; (c) preview the commemorative tombstone & 3-generation dynasty timeline. Skippable on every step -> `character_creation/0` |
+| `slot_picker` | `SlotPickerScreen` / `SlotPickerViewModel` | Displays 3 save slots (`0..2`) using `MaishaKitTheme` cards with `StageBackdropCanvas` headers, cached portrait, name, age, country flag, generation chip, net worth, last played, Alive/Deceased `StatusPill`, per-slot menu (**Continue**, **Summary**, **Export (.maisha)**, **Delete** with named `SheetScaffold` confirm), inviting empty **New Life** cards, Restore Backup / Clear Corrupted recovery, and Play Games Cloud Sync + Conflict Chooser |
+| `character_creation/{slotId}` | `CharacterCreationScreen` / `CharacterCreationViewModel` | Warm Sunrise **Birth Announcement Card**: Shuffle Life CTA, Name + Randomize (RandomUser API w/ NamePool fallback), Gender (`Male`/`Female`), live baby `ProceduralAvatarPortrait` (tap to cycle), Country picker `SheetScaffold` (15 nations w/ flags & flavor preview), **Born into** `FamilyCircumstance` (`Random`, `Modest`, `Comfortable`, `Wealthy` w/ 1-line consequence applied via starting values), `StartingStatArchetype` pills + custom stat `SheetScaffold`, and optional challenge `ScenarioPreset` drawer |
 | `avatar_picker/{slotId}` | `AvatarPickerScreen` | Optional detailed avatar customization (shares parent `CharacterCreationViewModel`) |
 | `stats_picker/{slotId}` | `StatsCustomizationScreen` | Optional custom stat point allocation screen (shares parent `CharacterCreationViewModel`) |
 | `life/{slotId}` | `LifeScreen` / `LifeViewModel` | Primary 5-tab gameplay hub + overlays, sheets, and event modals |
@@ -166,7 +166,7 @@ Data & Platform Layer
 | `character_stats/{slotId}` | `CharacterStatsScreen` | Detailed character stats overview (shares `LifeViewModel` backstack entry) |
 | `ancestry/{slotId}` | `AncestryScreen` | Multi-generational family dynasty tree & `ancestryHistory` timeline |
 | `achievements` | `AchievementsScreen` / `AchievementsViewModel` | Global 43-achievement trophy gallery (persists across all slots/lives) |
-| `settings` | `SettingsScreen` / `SettingsViewModel` | Sound, haptics, notifications (with Android 13+ permission effect), 6-language selector, ISO flag fallback toggle, **Appearance > Visual quality** (`Auto`, `High`, `Battery saver`), SAF single-slot `.maisha` export/import (`Settings > Data Management`), debug-only Developer **UI Kit Gallery** entry, privacy policy link, full data reset |
+| `settings` | `SettingsScreen` / `SettingsViewModel` | Reorganised into **6 sections** (**Sound**, **Appearance**, **Gameplay**, **Data**, **About**, **Privacy**) with a one-line description under every toggle (`Sound Effects`, `Haptics`, `Prefer ISO Flag Codes`, `Notifications`), 6-language selector, **Appearance > Visual quality** (`Auto`, `High`, `Battery saver`), **Replay Guided Tour**, SAF single-slot `.maisha` export/import, debug-only **UI Kit Gallery** entry, privacy policy link, full data reset |
 | `kit_gallery` *(debug only)* | `KitGalleryScreen` | Debug-only visual gallery rendering every `ui/kit/` component with Light/Dark theme, reduced-motion, and loading toggles (`Routes.KIT_GALLERY`, gated by `BuildConfig.DEBUG`) |
 
 ### Adaptive Main Gameplay Layout (`LifeScreen.kt` & `LifeChromeAndFeed.kt`)
@@ -183,6 +183,7 @@ Data & Platform Layer
   - `GameNotificationHost`: Top-center dark emerald pill (`#0E3B2F`) **below the HUD header** so it never covers the Age+ button.
   - `EdgeGlowOverlay`: Ambient screen-edge glow for windfalls/achievements or critical health (`< 25`) / prison.
   - `CelebrationOverlay`: Confetti/fanfare celebration animations.
+  - **First-Life Guided Tour (`GuidedTourCoachCard` & `OnboardingTips`):** Sequential, non-blocking 4-step coach marks persisted in `DataStore` `seen_tip_ids` (`tour_age_up` -> `tour_stat_orbs` -> `tour_actions_tab` -> `tour_first_event` inside `StoryScene`); always skippable via `Skip tour`, auto-dismissible by interacting cleanly, never repeats, and resettable via **Settings > Gameplay > Replay Guided Tour**.
   - Full-screen `StoryScene` (`EventDialogStyled` + `StorySceneBackdrop`) uses a clean `tokens.scrim` backdrop across all performance tiers (`PerformanceTier.HIGH` and `LOW`) with no `Modifier.blur` pass behind events: Top 40% category-illustrated Canvas backdrop tinted by life era & country motif, overlapping NPC/player portrait, typewriter reveal with tap-to-complete (`LocalReducedMotion`-aware), sticky numbered `LedgeCard` choices with risk/profit/stat chips or gamble `?` icons and locked requirements, category-mapped `FeedbackManager` sound/haptic cues, TalkBack ordering (text before risk-announced choices), and in-screen Result card morphing with rolling stat deltas. See [`docs/PERF.md`](docs/PERF.md).
 
 ### Five Main Tabs & Stage Gating (`StageGatingUiTest.kt` verified)

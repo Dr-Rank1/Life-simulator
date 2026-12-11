@@ -17,6 +17,9 @@ fun EventDialog(
     eventQueueIndex: Int = 1,
     eventQueueTotal: Int = 1,
     lockedChoiceRequirements: Map<Int, String> = emptyMap(),
+    showFirstEventCoachMark: Boolean = false,
+    onDismissFirstEventCoachMark: () -> Unit = {},
+    onSkipGuidedTour: () -> Unit = {},
     onChoiceSelected: (EventChoice) -> Unit
 ) {
     EventDialogStyled(
@@ -28,6 +31,9 @@ fun EventDialog(
         eventQueueIndex = eventQueueIndex,
         eventQueueTotal = eventQueueTotal,
         lockedChoiceRequirements = lockedChoiceRequirements,
+        showFirstEventCoachMark = showFirstEventCoachMark,
+        onDismissFirstEventCoachMark = onDismissFirstEventCoachMark,
+        onSkipGuidedTour = onSkipGuidedTour,
         onChoiceSelected = onChoiceSelected
     )
 }

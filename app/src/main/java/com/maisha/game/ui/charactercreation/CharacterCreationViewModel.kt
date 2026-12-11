@@ -7,6 +7,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.maisha.game.R
 import com.maisha.game.data.CountryCatalog
+import com.maisha.game.data.EconomyScaler
 import com.maisha.game.data.NamePool
 import com.maisha.game.data.local.CharacterRepository
 import com.maisha.game.data.local.MAX_SLOTS
@@ -14,6 +15,7 @@ import com.maisha.game.data.local.MetaBonusRepository
 import com.maisha.game.data.local.SlotAutosaveCoordinator
 import com.maisha.game.data.model.AvatarConfig
 import com.maisha.game.data.model.Character
+import com.maisha.game.data.model.FamilyHeritageTag
 import com.maisha.game.data.model.Gender
 import com.maisha.game.data.model.Stats
 import com.maisha.game.data.remote.RandomNameService
@@ -33,6 +35,24 @@ import java.util.Locale
 import javax.inject.Inject
 import kotlin.random.Random
 
+enum class FamilyCircumstance(
+    val titleRes: Int,
+    val consequenceRes: Int
+) {
+    MODEST(
+        titleRes = R.string.circumstance_modest_title,
+        consequenceRes = R.string.circumstance_modest_consequence
+    ),
+    COMFORTABLE(
+        titleRes = R.string.circumstance_comfortable_title,
+        consequenceRes = R.string.circumstance_comfortable_consequence
+    ),
+    WEALTHY(
+        titleRes = R.string.circumstance_wealthy_title,
+        consequenceRes = R.string.circumstance_wealthy_consequence
+    )
+}
+
 @Immutable
 data class CharacterCreationUiState(
     val name: String = "",
@@ -43,6 +63,8 @@ data class CharacterCreationUiState(
     val avatarConfig: AvatarConfig = AvatarConfig.random().copy(facialHair = null, eyewear = null),
     val selectedArchetype: StartingStatArchetype? = StartingStatArchetype.BALANCED,
     val selectedScenario: ScenarioPreset = ScenarioPreset.CLASSIC_BALANCED,
+    val selectedCircumstance: FamilyCircumstance = FamilyCircumstance.COMFORTABLE,
+    val isCircumstanceRandom: Boolean = false,
     val selectedStats: Stats = StartingStatArchetype.BALANCED.buildInitialStats(),
     val nameError: String? = null,
     val isSaving: Boolean = false,
@@ -195,6 +217,7 @@ class CharacterCreationViewModel @Inject constructor(
         val name = NamePool.randomFullName(gender, country)
         val avatar = AvatarConfig.random().copy(facialHair = null, eyewear = null)
         val archetype = StartingStatArchetype.values().random()
+        val circumstance = FamilyCircumstance.entries.random()
         val stats = archetype.buildInitialStats()
         _uiState.update {
             it.copy(
@@ -204,9 +227,29 @@ class CharacterCreationViewModel @Inject constructor(
                 hasUserEditedName = false,
                 avatarConfig = avatar,
                 selectedArchetype = archetype,
+                selectedCircumstance = circumstance,
+                isCircumstanceRandom = false,
                 selectedStats = stats,
                 countrySearchQuery = "",
                 nameError = null
+            )
+        }
+    }
+
+    fun onCircumstanceSelected(circumstance: FamilyCircumstance) {
+        _uiState.update {
+            it.copy(
+                selectedCircumstance = circumstance,
+                isCircumstanceRandom = false
+            )
+        }
+    }
+
+    fun onCircumstanceRandomSelected() {
+        _uiState.update {
+            it.copy(
+                selectedCircumstance = FamilyCircumstance.entries.random(),
+                isCircumstanceRandom = true
             )
         }
     }
@@ -289,7 +332,13 @@ class CharacterCreationViewModel @Inject constructor(
                     countryCode = state.selectedCountryCode
                 )
             )
-            val character = LifeArchetypeEngine.applyScenarioPreset(state.selectedScenario, rawCharacter)
+            val resolvedCircumstance = if (state.isCircumstanceRandom) {
+                FamilyCircumstance.entries.random()
+            } else {
+                state.selectedCircumstance
+            }
+            val withCircumstance = applyFamilyCircumstance(resolvedCircumstance, rawCharacter)
+            val character = LifeArchetypeEngine.applyScenarioPreset(state.selectedScenario, withCircumstance)
             autosaveCoordinator.saveImmediately(
                 slotId = slotId,
                 character = character,
@@ -309,6 +358,49 @@ class CharacterCreationViewModel @Inject constructor(
 
     fun onNavigationHandled() {
         _uiState.update { it.copy(navigateToLife = false) }
+    }
+
+    private fun applyFamilyCircumstance(
+        circumstance: FamilyCircumstance,
+        character: Character
+    ): Character = when (circumstance) {
+        FamilyCircumstance.MODEST -> character.copy(
+            stats = character.stats.copy(
+                money = EconomyScaler.scaleAmount(500, character.countryCode),
+                happiness = (character.stats.happiness - 2).coerceIn(0, 100)
+            ),
+            socialEcosystem = character.socialEcosystem.copy(
+                familyHeritage = FamilyHeritageTag.HUMBLE_ROOTS
+            ),
+            eventLog = character.eventLog + context.getString(R.string.log_circumstance_modest)
+        )
+        FamilyCircumstance.COMFORTABLE -> character.copy(
+            stats = character.stats.copy(
+                money = EconomyScaler.scaleAmount(3_500, character.countryCode)
+            ),
+            finance = character.finance.copy(
+                juniorTrustBalance = EconomyScaler.scaleAmount(8_000, character.countryCode)
+            ),
+            socialEcosystem = character.socialEcosystem.copy(
+                familyHeritage = FamilyHeritageTag.HUMBLE_ROOTS,
+                communityStandingScore = 54
+            ),
+            eventLog = character.eventLog + context.getString(R.string.log_circumstance_comfortable)
+        )
+        FamilyCircumstance.WEALTHY -> character.copy(
+            stats = character.stats.copy(
+                money = EconomyScaler.scaleAmount(15_000, character.countryCode),
+                happiness = (character.stats.happiness + 4).coerceIn(0, 100)
+            ),
+            finance = character.finance.copy(
+                juniorTrustBalance = EconomyScaler.scaleAmount(45_000, character.countryCode)
+            ),
+            socialEcosystem = character.socialEcosystem.copy(
+                familyHeritage = FamilyHeritageTag.PROSPEROUS_DYNASTY,
+                communityStandingScore = 72
+            ),
+            eventLog = character.eventLog + context.getString(R.string.log_circumstance_wealthy)
+        )
     }
 
     private fun applySecondWindBonus(stats: Stats, bonusStat: String?): Stats {

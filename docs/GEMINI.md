@@ -168,8 +168,10 @@ The UI features an **Another-Life-inspired Material 3 Daylight Simulator Aesthet
    - Implemented `InsetCardContainer` with elevated card styling.
    - Connected Year Timeline with milestone pins and auto-scroll in `LifeScreen.kt`.
    - Tactile `3D AgeUpButton` with spring physics and audio-haptic sync.
-3. **BitLife-Style Single-Screen Character Creation (`f16e794`)**:
-   - Redesigned `CharacterCreationScreen.kt` to an all-in-one flow: Name input + Randomizer, Gender, Country selection cards with flags, 140-point Stats budget stepper/presets, and instant procedural avatar preview.
+3. **First Three Minutes, Sunrise Splash & Birth Announcement Creation:**
+   - **Splash & Monochrome Icon:** Vector adaptive sunrise foreground (`ic_launcher_foreground.xml`), Android 13+ monochrome sunrise icon (`ic_launcher_monochrome.xml`), light/night `splash_background` colors (`#FBF8F3` / `#161412`), `isSystemInDarkTheme()` wiring in `MainActivity`, and `< 1.2s` Compose Canvas `MaishaSunriseMark` (`SplashScreen.kt`).
+   - **Interactive Onboarding & Guided Tour:** 3 interactive DataStore-persisted onboarding steps (15-flag Country Explorer, interactive choice + live `StatOrbRow`, Commemorative Tombstone & Dynasty preview, skippable at every step) + 4 non-blocking first-life coach marks (`GuidedTourCoachCard` via `seen_tip_ids`: Age Up, Stat Orbs, Actions tab, First Event).
+   - **Birth Announcement Card & Save Slots:** `CharacterCreationScreen` styled as a Birth Announcement Card with newborn portrait, `Random` / `Modest` / `Comfortable` / `Wealthy` `'Born into'` circumstance + 1-line consequence, `StartingStatArchetype` pills, `SheetScaffold` country/stat sheets, and `Shuffle Life`; `SlotPickerScreen` upgraded with `StageBackdropCanvas` slot headers, per-slot menu (Continue, Summary, `.maisha` SAF Export, named Delete `SheetScaffold`), and 6-section `SettingsScreen` (`Sound`, `Appearance`, `Gameplay`, `Data`, `About`, `Privacy`) with 1-line toggle descriptions.
 4. **Early Game Age-Gating, Infant Balancing & Character Polish (`c4596bf`)**:
    - Infancy (0–2): Exclusively baby interactions (*Cuddle*, *Babble*, *Tantrum*); shielded from debt stress and macroeconomic inflation spam.
    - Strict age locks: Part-time jobs (16+), full-time careers & businesses (18+), independent health insurance (18+), minor asset blocker (`DependentMinorCard`).

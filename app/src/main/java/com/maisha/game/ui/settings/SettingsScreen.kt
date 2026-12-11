@@ -1,4 +1,3 @@
-// app/src/main/java/com/maisha/game/ui/settings/SettingsScreen.kt
 package com.maisha.game.ui.settings
 
 import android.content.Intent
@@ -6,49 +5,45 @@ import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
-import androidx.compose.ui.graphics.Color
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import com.maisha.game.ui.theme.icons.filled.Download
-import com.maisha.game.ui.theme.icons.filled.Flag
-import com.maisha.game.ui.theme.icons.filled.MusicNote
 import androidx.compose.material.icons.filled.Notifications
-import com.maisha.game.ui.theme.icons.filled.Upload
-import com.maisha.game.ui.theme.icons.filled.Vibration
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
+import androidx.compose.material.icons.rounded.KeyboardArrowDown
+import androidx.compose.material.icons.rounded.KeyboardArrowUp
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -59,6 +54,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -69,22 +66,31 @@ import com.maisha.game.data.local.MAX_SLOTS
 import com.maisha.game.performance.PerformanceTier
 import com.maisha.game.performance.PerformanceTierSetting
 import com.maisha.game.ui.components.ConfirmActionDialog
-import com.maisha.game.ui.components.CountryFlagWithName
 import com.maisha.game.ui.components.ConfirmSeverity
-import com.maisha.game.ui.components.FadingCardArtwork
-import com.maisha.game.ui.theme.CardTealBg
-import com.maisha.game.ui.theme.CardTealBorder
-import com.maisha.game.ui.theme.CoralNegative
-import com.maisha.game.ui.theme.CreamBg
-import com.maisha.game.ui.theme.EmeraldCash
-import com.maisha.game.ui.theme.HeroForestStart
-import com.maisha.game.ui.theme.InkPrimary
-import com.maisha.game.ui.theme.PaperWhite
-import com.maisha.game.ui.theme.RoyalIndigo
-import com.maisha.game.ui.theme.TealPrimary
+import com.maisha.game.ui.components.CountryFlagWithName
+import com.maisha.game.ui.kit.LedgeButton
+import com.maisha.game.ui.kit.LedgeButtonSize
+import com.maisha.game.ui.kit.LedgeButtonVariant
+import com.maisha.game.ui.kit.LedgeCard
+import com.maisha.game.ui.kit.LedgeCardVariant
+import com.maisha.game.ui.kit.StatusPill
+import com.maisha.game.ui.theme.AppIcons
+import com.maisha.game.ui.theme.MaishaFontFamily
+import com.maisha.game.ui.theme.MaishaKitTheme
+import com.maisha.game.ui.theme.Tone
+import com.maisha.game.ui.theme.icons.filled.Download
+import com.maisha.game.ui.theme.icons.filled.Flag
+import com.maisha.game.ui.theme.icons.filled.MusicNote
+import com.maisha.game.ui.theme.icons.filled.Upload
+import com.maisha.game.ui.theme.icons.filled.Vibration
 import com.maisha.game.util.LocaleManager
 import com.maisha.game.util.formatMoney
 
+/**
+ * Organised Settings screen using Warm Sunrise kit tokens across six clear sections:
+ * **Sound**, **Appearance**, **Gameplay**, **Data**, **About**, and **Privacy**,
+ * with a concise one-line description beneath every toggle.
+ */
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 fun SettingsScreen(
@@ -107,9 +113,11 @@ fun SettingsScreen(
     onDismissImportConfirm: () -> Unit = {},
     onDataTransferStatusDismissed: () -> Unit = {},
     onPerformanceTierSelected: (PerformanceTierSetting) -> Unit = {},
+    onReplayGuidedTour: () -> Unit = {},
     onOpenKitGallery: (() -> Unit)? = null,
     modifier: Modifier = Modifier
 ) {
+    val tokens = MaishaKitTheme.tokens
     var regionsExpanded by remember { mutableStateOf(false) }
     val context = LocalContext.current
     val privacyPolicyUrl = BuildConfig.PRIVACY_POLICY_URL
@@ -161,19 +169,27 @@ fun SettingsScreen(
     }
 
     Scaffold(
-        modifier = modifier.fillMaxSize(),
-        containerColor = CreamBg,
+        modifier = modifier
+            .fillMaxSize()
+            .background(tokens.canvas)
+            .windowInsetsPadding(WindowInsets.safeDrawing),
+        containerColor = tokens.canvas,
         topBar = {
             TopAppBar(
                 title = {
                     Text(
                         text = stringResource(R.string.settings_screen_title),
+                        fontFamily = MaishaFontFamily,
+                        fontWeight = FontWeight.Bold,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
                 },
                 navigationIcon = {
-                    IconButton(onClick = onBack) {
+                    IconButton(
+                        onClick = onBack,
+                        modifier = Modifier.size(48.dp)
+                    ) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                             contentDescription = stringResource(R.string.content_desc_back)
@@ -181,9 +197,9 @@ fun SettingsScreen(
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = HeroForestStart,
-                    titleContentColor = Color.White,
-                    navigationIconContentColor = Color.White
+                    containerColor = tokens.surface,
+                    titleContentColor = tokens.inkPrimary,
+                    navigationIconContentColor = tokens.inkPrimary
                 )
             )
         }
@@ -192,104 +208,47 @@ fun SettingsScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
-                .padding(horizontal = 12.dp, vertical = 8.dp)
+                .padding(horizontal = 14.dp, vertical = 10.dp)
                 .verticalScroll(rememberScrollState()),
-            verticalArrangement = Arrangement.spacedBy(14.dp)
+            verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            SettingsSectionCard(title = stringResource(R.string.settings_section_preferences)) {
+            // 1. Sound
+            SettingsSectionCard(
+                title = stringResource(R.string.settings_section_sound),
+                tone = Tone.WARM
+            ) {
                 SettingsToggleRow(
-                    label = stringResource(R.string.settings_sound),
+                    label = stringResource(R.string.settings_sound_effects_toggle),
+                    description = stringResource(R.string.settings_sound_desc),
                     checked = uiState.soundEnabled,
                     onCheckedChange = onSoundChanged,
                     thumbIcon = Icons.Filled.MusicNote
                 )
+                HorizontalDivider(color = tokens.hairline)
                 SettingsToggleRow(
                     label = stringResource(R.string.settings_haptics),
+                    description = stringResource(R.string.settings_haptics_desc),
                     checked = uiState.hapticsEnabled,
                     onCheckedChange = onHapticsChanged,
                     thumbIcon = Icons.Filled.Vibration
                 )
-                SettingsToggleRow(
-                    label = stringResource(R.string.settings_notifications),
-                    checked = uiState.notificationsEnabled,
-                    onCheckedChange = onNotificationsChanged,
-                    thumbIcon = Icons.Filled.Notifications
-                )
-
-                Text(
-                    text = stringResource(R.string.settings_language),
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.SemiBold,
-                    modifier = Modifier.padding(top = 4.dp)
-                )
-                FlowRow(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    LocaleManager.supportedLanguages.forEach { language ->
-                        FilterChip(
-                            selected = uiState.language == language.code,
-                            onClick = { onLanguageSelected(language.code) },
-                            label = { Text(stringResource(language.labelRes)) }
-                        )
-                    }
-                }
-
-                SettingsToggleRow(
-                    label = stringResource(R.string.settings_flag_fallback),
-                    checked = preferIsoFlagFallback,
-                    onCheckedChange = onFlagFallbackChanged,
-                    thumbIcon = Icons.Filled.Flag
-                )
-
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(
-                            text = stringResource(R.string.settings_regions_title),
-                            style = MaterialTheme.typography.titleSmall,
-                            fontWeight = FontWeight.SemiBold
-                        )
-                        Text(
-                            text = stringResource(R.string.settings_regions_subtitle),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                    TextButton(onClick = { regionsExpanded = !regionsExpanded }) {
-                        Text(
-                            text = stringResource(
-                                if (regionsExpanded) R.string.settings_regions_collapse
-                                else R.string.settings_regions_expand
-                            )
-                        )
-                    }
-                }
-                if (regionsExpanded) {
-                    CountryCatalog.all().forEach { country ->
-                        CountryFlagWithName(
-                            countryCode = country.code,
-                            displayName = country.displayName,
-                            preferIsoFallback = preferIsoFlagFallback
-                        )
-                    }
-                }
             }
 
-            SettingsSectionCard(title = stringResource(R.string.settings_section_appearance)) {
+            // 2. Appearance
+            SettingsSectionCard(
+                title = stringResource(R.string.settings_section_appearance),
+                tone = Tone.INFO
+            ) {
                 Text(
                     text = stringResource(R.string.settings_visual_quality_title),
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.SemiBold,
-                    color = InkPrimary
+                    color = tokens.inkPrimary
                 )
                 Text(
                     text = stringResource(R.string.settings_visual_quality_desc),
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    color = tokens.inkSecondary
                 )
                 FlowRow(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -315,35 +274,157 @@ fun SettingsScreen(
                         )
                     }
                 }
-                Text(
-                    text = stringResource(
+                StatusPill(
+                    label = stringResource(
                         if (uiState.resolvedPerformanceTier == PerformanceTier.LOW) {
                             R.string.settings_visual_quality_active_low
                         } else {
                             R.string.settings_visual_quality_active_high
                         }
                     ),
-                    style = MaterialTheme.typography.labelMedium,
-                    fontWeight = FontWeight.Medium,
-                    color = if (uiState.resolvedPerformanceTier == PerformanceTier.LOW) {
-                        TealPrimary
-                    } else {
-                        RoyalIndigo
+                    tone = if (uiState.resolvedPerformanceTier == PerformanceTier.LOW) Tone.INFO else Tone.BRAND
+                )
+
+                HorizontalDivider(color = tokens.hairline, modifier = Modifier.padding(vertical = 4.dp))
+
+                Text(
+                    text = stringResource(R.string.settings_language),
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.SemiBold,
+                    color = tokens.inkPrimary
+                )
+                Text(
+                    text = stringResource(R.string.settings_language_desc),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = tokens.inkSecondary
+                )
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    LocaleManager.supportedLanguages.forEach { language ->
+                        FilterChip(
+                            selected = uiState.language == language.code,
+                            onClick = { onLanguageSelected(language.code) },
+                            modifier = Modifier.heightIn(min = 48.dp),
+                            label = { Text(stringResource(language.labelRes)) }
+                        )
                     }
+                }
+
+                HorizontalDivider(color = tokens.hairline, modifier = Modifier.padding(vertical = 4.dp))
+
+                SettingsToggleRow(
+                    label = stringResource(R.string.settings_flag_fallback),
+                    description = stringResource(R.string.settings_flag_fallback_desc),
+                    checked = preferIsoFlagFallback,
+                    onCheckedChange = onFlagFallbackChanged,
+                    thumbIcon = Icons.Filled.Flag
+                )
+
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = 48.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = stringResource(R.string.settings_regions_title),
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.SemiBold,
+                            color = tokens.inkPrimary
+                        )
+                        Text(
+                            text = stringResource(R.string.settings_regions_subtitle),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = tokens.inkSecondary
+                        )
+                    }
+                    TextButton(
+                        onClick = { regionsExpanded = !regionsExpanded },
+                        modifier = Modifier.heightIn(min = 48.dp)
+                    ) {
+                        Text(
+                            text = stringResource(
+                                if (regionsExpanded) R.string.settings_regions_collapse
+                                else R.string.settings_regions_expand
+                            )
+                        )
+                        Icon(
+                            imageVector = if (regionsExpanded) {
+                                Icons.Rounded.KeyboardArrowUp
+                            } else {
+                                Icons.Rounded.KeyboardArrowDown
+                            },
+                            contentDescription = null,
+                            modifier = Modifier.size(18.dp)
+                        )
+                    }
+                }
+                if (regionsExpanded) {
+                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        CountryCatalog.all().forEach { country ->
+                            CountryFlagWithName(
+                                countryCode = country.code,
+                                displayName = country.displayName,
+                                preferIsoFallback = preferIsoFlagFallback
+                            )
+                        }
+                    }
+                }
+            }
+
+            // 3. Gameplay
+            SettingsSectionCard(
+                title = stringResource(R.string.settings_section_gameplay),
+                tone = Tone.POSITIVE
+            ) {
+                SettingsToggleRow(
+                    label = stringResource(R.string.settings_notifications),
+                    description = stringResource(R.string.settings_notifications_desc),
+                    checked = uiState.notificationsEnabled,
+                    onCheckedChange = onNotificationsChanged,
+                    thumbIcon = Icons.Filled.Notifications
+                )
+                HorizontalDivider(color = tokens.hairline)
+                Text(
+                    text = stringResource(R.string.settings_replay_tour_title),
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.SemiBold,
+                    color = tokens.inkPrimary
+                )
+                Text(
+                    text = stringResource(R.string.settings_replay_tour_desc),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = tokens.inkSecondary
+                )
+                LedgeButton(
+                    text = stringResource(R.string.btn_replay_guided_tour),
+                    leadingIcon = AppIcons.Sunrise,
+                    onClick = onReplayGuidedTour,
+                    variant = LedgeButtonVariant.SECONDARY,
+                    size = LedgeButtonSize.SMALL,
+                    fillMaxWidth = true
                 )
             }
 
-            SettingsSectionCard(title = stringResource(R.string.settings_section_data)) {
+            // 4. Data
+            SettingsSectionCard(
+                title = stringResource(R.string.settings_section_data),
+                tone = Tone.NEUTRAL
+            ) {
                 Text(
                     text = stringResource(R.string.settings_export_import_title),
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.SemiBold,
-                    color = InkPrimary
+                    color = tokens.inkPrimary
                 )
                 Text(
                     text = stringResource(R.string.settings_export_import_desc),
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    color = tokens.inkSecondary
                 )
                 FlowRow(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -387,66 +468,33 @@ fun SettingsScreen(
                     !selectedSlot.isEmpty &&
                     !selectedSlot.isCorrupted
 
-                Button(
+                LedgeButton(
+                    text = stringResource(R.string.btn_export_slot),
+                    leadingIcon = Icons.Filled.Upload,
                     onClick = {
                         exportLauncher.launch(suggestedExportFileName(uiState.selectedDataSlotId))
                     },
                     enabled = canExportSelected,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .heightIn(min = 48.dp),
-                    shape = RoundedCornerShape(10.dp),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = EmeraldCash,
-                        contentColor = Color.White
-                    )
-                ) {
-                    Icon(
-                        imageVector = Icons.Filled.Upload,
-                        contentDescription = null,
-                        modifier = Modifier
-                            .padding(end = 6.dp)
-                            .size(18.dp)
-                    )
-                    Text(
-                        text = stringResource(R.string.btn_export_slot),
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis,
-                        fontWeight = FontWeight.Bold
-                    )
-                }
+                    variant = LedgeButtonVariant.PRIMARY,
+                    size = LedgeButtonSize.MEDIUM,
+                    fillMaxWidth = true
+                )
 
-                OutlinedButton(
+                LedgeButton(
+                    text = stringResource(R.string.btn_import_slot),
+                    leadingIcon = Icons.Filled.Download,
                     onClick = { importLauncher.launch(arrayOf("*/*")) },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .heightIn(min = 48.dp),
-                    shape = RoundedCornerShape(10.dp),
-                    border = BorderStroke(1.dp, RoyalIndigo)
-                ) {
-                    Icon(
-                        imageVector = Icons.Filled.Download,
-                        contentDescription = null,
-                        tint = RoyalIndigo,
-                        modifier = Modifier
-                            .padding(end = 6.dp)
-                            .size(18.dp)
-                    )
-                    Text(
-                        text = stringResource(R.string.btn_import_slot),
-                        color = RoyalIndigo,
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis,
-                        fontWeight = FontWeight.Bold
-                    )
-                }
+                    variant = LedgeButtonVariant.SECONDARY,
+                    size = LedgeButtonSize.MEDIUM,
+                    fillMaxWidth = true
+                )
 
                 uiState.dataTransferStatus?.let { status ->
                     Surface(
                         modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(10.dp),
-                        color = PaperWhite,
-                        border = BorderStroke(1.dp, CardTealBorder)
+                        color = tokens.surfaceElevated,
+                        border = BorderStroke(1.dp, tokens.hairline)
                     ) {
                         Row(
                             modifier = Modifier
@@ -458,7 +506,7 @@ fun SettingsScreen(
                             Text(
                                 text = status,
                                 style = MaterialTheme.typography.bodySmall,
-                                color = InkPrimary,
+                                color = tokens.inkPrimary,
                                 modifier = Modifier.weight(1f),
                                 maxLines = 3,
                                 overflow = TextOverflow.Ellipsis
@@ -473,87 +521,101 @@ fun SettingsScreen(
                     }
                 }
 
-                HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp))
+                HorizontalDivider(color = tokens.hairline, modifier = Modifier.padding(vertical = 4.dp))
 
                 Text(
                     text = stringResource(R.string.settings_reset_description),
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    color = tokens.inkSecondary
                 )
-                Button(
+                LedgeButton(
+                    text = stringResource(R.string.settings_reset_all_data),
                     onClick = onResetAllDataRequested,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .heightIn(min = 48.dp),
-                    shape = RoundedCornerShape(10.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = CoralNegative)
-                ) {
-                    Text(
-                        text = stringResource(R.string.settings_reset_all_data),
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis,
-                        fontWeight = FontWeight.Bold
-                    )
-                }
+                    variant = LedgeButtonVariant.DANGER,
+                    size = LedgeButtonSize.MEDIUM,
+                    fillMaxWidth = true
+                )
             }
 
-            SettingsSectionCard(title = stringResource(R.string.settings_section_about)) {
+            // 5. About
+            SettingsSectionCard(
+                title = stringResource(R.string.settings_section_about),
+                tone = Tone.NEUTRAL
+            ) {
                 Text(
                     text = stringResource(R.string.play_store_app_name),
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.Bold,
-                    color = InkPrimary
+                    color = tokens.inkPrimary
+                )
+                Text(
+                    text = stringResource(R.string.tagline),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = tokens.brand.accent,
+                    fontWeight = FontWeight.SemiBold
+                )
+                Text(
+                    text = stringResource(R.string.settings_version, BuildConfig.VERSION_NAME),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = tokens.inkSecondary
+                )
+                Text(
+                    text = stringResource(R.string.settings_developer_credits),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = tokens.inkSecondary
+                )
+            }
+
+            // 6. Privacy
+            SettingsSectionCard(
+                title = stringResource(R.string.settings_section_privacy),
+                tone = Tone.INFO
+            ) {
+                Text(
+                    text = stringResource(R.string.settings_privacy_summary),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = tokens.inkSecondary
                 )
                 if (privacyPolicyAvailable) {
                     Text(
                         text = stringResource(R.string.settings_privacy_policy),
                         style = MaterialTheme.typography.bodyMedium,
-                        color = TealPrimary,
-                        fontWeight = FontWeight.Medium,
+                        color = tokens.info.accent,
+                        fontWeight = FontWeight.Bold,
                         modifier = Modifier
+                            .fillMaxWidth()
+                            .heightIn(min = 48.dp)
                             .clickable {
                                 context.startActivity(
                                     Intent(Intent.ACTION_VIEW, Uri.parse(privacyPolicyUrl))
                                 )
                             }
-                            .padding(vertical = 4.dp)
+                            .padding(vertical = 12.dp)
                     )
                 }
-                Text(
-                    text = stringResource(R.string.settings_version, BuildConfig.VERSION_NAME),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-                Text(
-                    text = stringResource(R.string.settings_developer_credits),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
             }
 
             if (BuildConfig.DEBUG && onOpenKitGallery != null) {
-                SettingsSectionCard(title = stringResource(R.string.settings_section_developer)) {
+                SettingsSectionCard(
+                    title = stringResource(R.string.settings_section_developer),
+                    tone = Tone.BRAND
+                ) {
                     Text(
                         text = stringResource(R.string.settings_open_kit_gallery_desc),
                         style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        color = tokens.inkSecondary
                     )
-                    OutlinedButton(
+                    LedgeButton(
+                        text = stringResource(R.string.settings_open_kit_gallery),
                         onClick = onOpenKitGallery,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .heightIn(min = 48.dp),
-                        shape = RoundedCornerShape(10.dp)
-                    ) {
-                        Text(
-                            text = stringResource(R.string.settings_open_kit_gallery),
-                            maxLines = 2,
-                            overflow = TextOverflow.Ellipsis,
-                            fontWeight = FontWeight.SemiBold
-                        )
-                    }
+                        variant = LedgeButtonVariant.SECONDARY,
+                        size = LedgeButtonSize.SMALL,
+                        fillMaxWidth = true
+                    )
                 }
             }
+
+            Spacer(modifier = Modifier.height(12.dp))
         }
     }
 }
@@ -561,38 +623,25 @@ fun SettingsScreen(
 @Composable
 private fun SettingsSectionCard(
     title: String,
+    tone: Tone = Tone.NEUTRAL,
     content: @Composable () -> Unit
 ) {
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(14.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = CardTealBg
-        ),
-        border = BorderStroke(1.dp, CardTealBorder),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+    val tokens = MaishaKitTheme.tokens
+    LedgeCard(
+        variant = LedgeCardVariant.FLAT,
+        tone = tone,
+        modifier = Modifier.fillMaxWidth()
     ) {
-        Box(modifier = Modifier.fillMaxWidth()) {
-            FadingCardArtwork(
-                drawableName = "img_empty_actions",
-                maxAlpha = 0.14f,
-                scale = 1.12f,
-                leftFadeEndFraction = 0.45f,
-                modifier = Modifier
-                    .align(Alignment.TopEnd)
-                    .size(width = 116.dp, height = 84.dp)
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(
+                text = title,
+                style = MaterialTheme.typography.titleMedium,
+                fontFamily = MaishaFontFamily,
+                fontWeight = FontWeight.Bold,
+                color = tokens.inkPrimary,
+                modifier = Modifier.semantics { heading() }
             )
-            Column(
-                modifier = Modifier.padding(14.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp)
-            ) {
-                Text(
-                    text = title,
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold
-                )
-                content()
-            }
+            content()
         }
     }
 }
@@ -600,25 +649,48 @@ private fun SettingsSectionCard(
 @Composable
 private fun SettingsToggleRow(
     label: String,
+    description: String,
     checked: Boolean,
     onCheckedChange: (Boolean) -> Unit,
     thumbIcon: ImageVector
 ) {
+    val tokens = MaishaKitTheme.tokens
     Row(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = 56.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Text(
-            text = label,
-            style = MaterialTheme.typography.bodyLarge,
-            modifier = Modifier.weight(1f),
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis
-        )
+        Column(
+            modifier = Modifier
+                .weight(1f)
+                .padding(end = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(2.dp)
+        ) {
+            Text(
+                text = label,
+                style = MaterialTheme.typography.bodyLarge,
+                fontWeight = FontWeight.SemiBold,
+                color = tokens.inkPrimary,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis
+            )
+            Text(
+                text = description,
+                style = MaterialTheme.typography.bodySmall,
+                color = tokens.inkSecondary,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis
+            )
+        }
         Switch(
             checked = checked,
             onCheckedChange = onCheckedChange,
+            colors = SwitchDefaults.colors(
+                checkedThumbColor = tokens.brand.onAccent,
+                checkedTrackColor = tokens.brand.accent
+            ),
             thumbContent = {
                 Icon(
                     imageVector = thumbIcon,

@@ -170,7 +170,10 @@ import com.maisha.game.ui.components.WeeklyChallengeSheet
 import com.maisha.game.ui.components.FloatingStatChangeLayer
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.HorizontalDivider
+import com.maisha.game.ui.components.GuidedTourCoachCard
+import com.maisha.game.ui.components.GuidedTourStep
 import com.maisha.game.ui.components.LeftNavRail
+import com.maisha.game.ui.components.resolveLifeTabTourStep
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
@@ -477,7 +480,9 @@ fun LifeScreen(
     onBrandSponsorship: () -> Unit = {},
     onCreatorCollab: () -> Unit = {},
     onDigitalDetox: () -> Unit = {},
-    onHandleSocialDrama: (Boolean) -> Unit = {}
+    onHandleSocialDrama: (Boolean) -> Unit = {},
+    onDismissTourStep: (String) -> Unit = {},
+    onSkipGuidedTour: () -> Unit = {}
 ) {
     if (uiState.isLoading) {
         Column(
@@ -544,6 +549,9 @@ fun LifeScreen(
             expression = uiState.headerExpression,
             eventQueueIndex = queueIndex,
             eventQueueTotal = queueTotal,
+            showFirstEventCoachMark = uiState.tipsLoaded && OnboardingTips.TOUR_FIRST_EVENT !in uiState.seenTipIds,
+            onDismissFirstEventCoachMark = { onDismissTourStep(OnboardingTips.TOUR_FIRST_EVENT) },
+            onSkipGuidedTour = onSkipGuidedTour,
             onChoiceSelected = onChoiceSelected
         )
     }
@@ -586,15 +594,41 @@ fun LifeScreen(
             persistentSetOf()
         }
     }
-    val onOpenDossierSheet = remember { { showDossierSheet = true } }
+    val activeTourStep = if (uiState.currentEvent == null) {
+        resolveLifeTabTourStep(
+            seenTipIds = uiState.seenTipIds,
+            tipsLoaded = uiState.tipsLoaded,
+            isAlive = character.alive,
+            awaitingTrial = character.criminalRecord.awaitingTrial
+        )
+    } else null
+
+    val onOpenDossierSheet = remember(activeTourStep, onDismissTourStep) {
+        {
+            if (activeTourStep == GuidedTourStep.STAT_ORBS) {
+                onDismissTourStep(OnboardingTips.TOUR_STAT_ORBS)
+            }
+            showDossierSheet = true
+        }
+    }
     val onDismissDossierSheet = remember { { showDossierSheet = false } }
     val onOpenFinancialSheet = remember { { showFinancialBreakdown = true } }
     val onDismissFinancialSheet = remember { { showFinancialBreakdown = false } }
     val onOpenQuestsSheet = remember { { showQuestsSheet = true } }
     val onDismissQuestsSheet = remember { { showQuestsSheet = false } }
-    val onSelectTab: (MainTab) -> Unit = remember { { selectedTabOrdinal = it.ordinal } }
-    val onAgeUpFromDock = remember(onAgeUp) {
+    val onSelectTab: (MainTab) -> Unit = remember(activeTourStep, onDismissTourStep) {
+        { tab ->
+            if (tab == MainTab.ACTIONS && activeTourStep == GuidedTourStep.ACTIONS_TAB) {
+                onDismissTourStep(OnboardingTips.TOUR_ACTIONS_TAB)
+            }
+            selectedTabOrdinal = tab.ordinal
+        }
+    }
+    val onAgeUpFromDock = remember(onAgeUp, activeTourStep, onDismissTourStep) {
         {
+            if (activeTourStep == GuidedTourStep.AGE_UP) {
+                onDismissTourStep(OnboardingTips.TOUR_AGE_UP)
+            }
             selectedTabOrdinal = MainTab.LIFE.ordinal
             onAgeUp()
         }
@@ -929,6 +963,9 @@ fun LifeScreen(
                         onTabSelected = onSelectTab,
                         onOpenQuests = onOpenQuestsSheet,
                         onExpandFinances = onOpenFinancialSheet,
+                        showStatOrbsCoachMark = activeTourStep == GuidedTourStep.STAT_ORBS,
+                        onDismissStatOrbsCoachMark = { onDismissTourStep(OnboardingTips.TOUR_STAT_ORBS) },
+                        onSkipGuidedTour = onSkipGuidedTour,
                         modifier = Modifier.fillMaxSize()
                     )
             MainTab.FAMILY -> FamilyScreen(
@@ -1216,6 +1253,18 @@ fun LifeScreen(
                     .padding(top = 8.dp, start = 12.dp, end = 12.dp)
                     .widthIn(max = 520.dp)
             )
+
+            if (activeTourStep == GuidedTourStep.AGE_UP || activeTourStep == GuidedTourStep.ACTIONS_TAB) {
+                GuidedTourCoachCard(
+                    step = activeTourStep,
+                    onAdvance = { onDismissTourStep(activeTourStep.tipId) },
+                    onSkipTour = onSkipGuidedTour,
+                    modifier = Modifier
+                        .align(Alignment.BottomCenter)
+                        .padding(horizontal = 14.dp, vertical = 12.dp)
+                        .widthIn(max = 460.dp)
+                )
+            }
         }
 
         EdgeGlowOverlay(
@@ -1356,6 +1405,9 @@ private fun LifeTabContent(
     onTabSelected: (MainTab) -> Unit = {},
     onOpenQuests: () -> Unit = {},
     onExpandFinances: () -> Unit = {},
+    showStatOrbsCoachMark: Boolean = false,
+    onDismissStatOrbsCoachMark: () -> Unit = {},
+    onSkipGuidedTour: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val tokens = MaishaKitTheme.tokens
@@ -1418,6 +1470,7 @@ private fun LifeTabContent(
     var pendingJumpAge by remember { mutableStateOf<Int?>(null) }
 
     val ageToHeaderIndex = remember(
+        showStatOrbsCoachMark,
         recapImm,
         recapFactsImm,
         uiState.weeklyChallengeProgress,
@@ -1430,6 +1483,7 @@ private fun LifeTabContent(
         yearBlocks
     ) {
         var idx = 0
+        if (showStatOrbsCoachMark) idx++
         if (recapImm.isNotEmpty() || recapFactsImm.isNotEmpty()) idx++
         if (uiState.weeklyChallengeProgress != null || questsImm.isNotEmpty() || activeGoal != null || totalBucketCount > 0) idx++
         idx++ // this_year_priorities slot (keep conservative or mirror exact condition below)
@@ -1502,6 +1556,17 @@ private fun LifeTabContent(
                 modifier = Modifier.fillMaxSize(),
                 contentPadding = PaddingValues(top = 10.dp, bottom = 28.dp, start = 14.dp, end = 14.dp)
             ) {
+                if (showStatOrbsCoachMark) {
+                    item(key = "tour_stat_orbs_coach") {
+                        GuidedTourCoachCard(
+                            step = GuidedTourStep.STAT_ORBS,
+                            onAdvance = onDismissStatOrbsCoachMark,
+                            onSkipTour = onSkipGuidedTour,
+                            modifier = Modifier.padding(bottom = 10.dp)
+                        )
+                    }
+                }
+
                 if (recapImm.isNotEmpty() || recapFactsImm.isNotEmpty()) {
                     item(key = "year_recap_top_card") {
                         YearRecapFeedCard(

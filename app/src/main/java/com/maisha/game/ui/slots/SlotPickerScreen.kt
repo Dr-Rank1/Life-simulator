@@ -1,18 +1,18 @@
-// app/src/main/java/com/maisha/game/ui/slots/SlotPickerScreen.kt
 package com.maisha.game.ui.slots
 
+import android.net.Uri
 import android.text.format.DateFormat
-import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.tween
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
@@ -23,93 +23,92 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import com.maisha.game.ui.theme.icons.filled.BrokenImage
-import com.maisha.game.ui.theme.icons.filled.CloudSync
-import com.maisha.game.ui.theme.icons.filled.Restore
+import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Warning
+import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.PathEffect
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import com.maisha.game.R
 import com.maisha.game.data.local.SaveSlotMetadata
 import com.maisha.game.data.local.SlotSummary
 import com.maisha.game.data.model.AvatarConfig
+import com.maisha.game.data.model.Expression
+import com.maisha.game.feedback.HapticType
 import com.maisha.game.ui.avatar.AvatarImage
 import com.maisha.game.ui.components.AppLoadingIndicator
 import com.maisha.game.ui.components.ConfirmActionDialog
 import com.maisha.game.ui.components.ConfirmSeverity
 import com.maisha.game.ui.components.CountryFlag
-import com.maisha.game.ui.components.FadingCardArtwork
+import com.maisha.game.ui.components.StageBackdropCanvas
+import com.maisha.game.ui.components.StageBackdropType
 import com.maisha.game.ui.components.countryDisplayName
-import com.maisha.game.ui.theme.CardCoralBg
-import com.maisha.game.ui.theme.CardLavenderBg
-import com.maisha.game.ui.theme.CardLavenderBorder
-import com.maisha.game.ui.theme.CardMintBg
-import com.maisha.game.ui.theme.CardMintBorder
-import com.maisha.game.ui.theme.CardTealBg
-import com.maisha.game.ui.theme.CardTealBorder
-import com.maisha.game.ui.theme.CoralNegative
-import com.maisha.game.ui.theme.CreamBg
-import com.maisha.game.ui.theme.CreamMuted
-import com.maisha.game.ui.theme.CrimsonDanger
-import com.maisha.game.ui.theme.EmeraldCash
-import com.maisha.game.ui.theme.EmeraldCashBright
-import com.maisha.game.ui.theme.GoldAccent
-import com.maisha.game.ui.theme.Hairline
-import com.maisha.game.ui.theme.HeroForestEnd
-import com.maisha.game.ui.theme.HeroForestStart
-import com.maisha.game.ui.theme.InkPrimary
+import com.maisha.game.ui.feedback.LocalFeedbackManager
+import com.maisha.game.ui.kit.LedgeButton
+import com.maisha.game.ui.kit.LedgeButtonSize
+import com.maisha.game.ui.kit.LedgeButtonVariant
+import com.maisha.game.ui.kit.LedgeCard
+import com.maisha.game.ui.kit.LedgeCardVariant
+import com.maisha.game.ui.kit.SheetScaffold
+import com.maisha.game.ui.kit.StatusPill
+import com.maisha.game.ui.kit.TagChip
+import com.maisha.game.ui.splash.MaishaSunriseMark
+import com.maisha.game.ui.theme.AppIcons
+import com.maisha.game.ui.theme.MaishaFontFamily
+import com.maisha.game.ui.theme.MaishaKitTheme
 import com.maisha.game.ui.theme.MaishaRadius
-import com.valentinilk.shimmer.shimmer
-import com.maisha.game.ui.theme.MaishaSpacing
 import com.maisha.game.ui.theme.MaishaTheme
-import com.maisha.game.ui.theme.ObsidianBg
-import com.maisha.game.ui.theme.OutlineInk
-import com.maisha.game.ui.theme.PaperWhite
-import com.maisha.game.ui.theme.RoyalIndigo
-import com.maisha.game.ui.theme.SteelSecondary
-import com.maisha.game.ui.theme.TealPrimary
+import com.maisha.game.ui.theme.TabularFigures
+import com.maisha.game.ui.theme.Tone
+import com.maisha.game.ui.theme.icons.filled.BrokenImage
+import com.maisha.game.ui.theme.icons.filled.CloudSync
+import com.maisha.game.ui.theme.icons.filled.Restore
+import com.maisha.game.ui.theme.icons.filled.Upload
 import com.maisha.game.util.formatMoney
-import java.util.Calendar
 import java.util.Date
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SlotPickerScreen(
     uiState: SlotPickerUiState,
@@ -128,12 +127,37 @@ fun SlotPickerScreen(
     onUseCloudSaveConflict: () -> Unit = {},
     onDismissCloudConflict: () -> Unit = {},
     onStatusMessageDismissed: () -> Unit = {},
+    onDeleteSlot: (Int) -> Unit = {},
+    onConfirmDeleteSlot: () -> Unit = {},
+    onDismissDeleteSlot: () -> Unit = {},
+    suggestedExportFileName: (Int) -> String = { "maisha_slot_${it + 1}.maisha" },
+    onExportSlotToUri: (Int, Uri) -> Unit = { _, _ -> },
     modifier: Modifier = Modifier
 ) {
-    val timeOfDayBrush = remember { timeOfDayBackgroundBrush() }
+    val tokens = MaishaKitTheme.tokens
+    var pendingExportSlotId by remember { mutableStateOf<Int?>(null) }
+    var inspectedAliveSummarySlot by remember { mutableStateOf<SlotSummary?>(null) }
+
+    val exportLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.CreateDocument("application/octet-stream")
+    ) { uri ->
+        val slotId = pendingExportSlotId
+        pendingExportSlotId = null
+        if (uri != null && slotId != null) {
+            onExportSlotToUri(slotId, uri)
+        }
+    }
+
+    val onRequestExportSlot: (Int) -> Unit = remember(suggestedExportFileName) {
+        { slotId ->
+            pendingExportSlotId = slotId
+            exportLauncher.launch(suggestedExportFileName(slotId))
+        }
+    }
+
     val rootModifier = modifier
         .fillMaxSize()
-        .background(timeOfDayBrush)
+        .background(tokens.canvas)
         .windowInsetsPadding(WindowInsets.safeDrawing)
 
     if (uiState.isLoading) {
@@ -156,93 +180,93 @@ fun SlotPickerScreen(
     }
 
     Column(
-        modifier = rootModifier.padding(horizontal = MaishaSpacing.md, vertical = MaishaSpacing.lg),
-        verticalArrangement = Arrangement.spacedBy(14.dp)
+        modifier = rootModifier.padding(horizontal = 14.dp, vertical = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .clip(RoundedCornerShape(18.dp))
-                .background(Brush.horizontalGradient(listOf(HeroForestStart, HeroForestEnd)))
+        // Warm Sunrise Top Chrome
+        LedgeCard(
+            variant = LedgeCardVariant.RAISED,
+            tone = Tone.WARM,
+            modifier = Modifier.fillMaxWidth()
         ) {
-            FadingCardArtwork(
-                drawableName = "img_onboarding_world",
-                maxAlpha = 0.22f,
-                scale = 1.12f,
-                leftFadeEndFraction = 0.42f,
-                modifier = Modifier
-                    .align(Alignment.CenterEnd)
-                    .size(width = 160.dp, height = 84.dp)
-            )
             Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 14.dp),
+                modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = stringResource(R.string.screen_slot_picker_title),
-                        style = MaterialTheme.typography.headlineSmall,
-                        fontWeight = FontWeight.Black,
-                        color = Color.White
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    modifier = Modifier.weight(1f)
+                ) {
+                    MaishaSunriseMark(
+                        progressProvider = { 1f },
+                        modifier = Modifier.size(36.dp)
                     )
-                    Text(
-                        text = stringResource(R.string.screen_slot_picker_subtitle),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = Color.White.copy(alpha = 0.86f),
-                        modifier = Modifier.padding(top = 2.dp)
-                    )
+                    Column {
+                        Text(
+                            text = stringResource(R.string.screen_slot_picker_title),
+                            style = MaterialTheme.typography.titleLarge,
+                            fontFamily = MaishaFontFamily,
+                            fontWeight = FontWeight.Black,
+                            color = tokens.inkPrimary,
+                            modifier = Modifier.semantics { heading() }
+                        )
+                        Text(
+                            text = stringResource(R.string.screen_slot_picker_subtitle),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = tokens.inkSecondary
+                        )
+                    }
                 }
                 IconButton(
                     onClick = onSyncCloud,
-                    enabled = !uiState.isCloudSyncing
+                    enabled = !uiState.isCloudSyncing,
+                    modifier = Modifier.size(48.dp)
                 ) {
                     if (uiState.isCloudSyncing) {
                         CircularProgressIndicator(
                             modifier = Modifier.size(20.dp),
-                            color = Color.White,
+                            color = tokens.brand.accent,
                             strokeWidth = 2.dp
                         )
                     } else {
                         Icon(
                             imageVector = Icons.Default.CloudSync,
                             contentDescription = stringResource(R.string.content_desc_cloud_sync),
-                            tint = Color.White.copy(alpha = 0.90f),
-                            modifier = Modifier.size(22.dp)
+                            tint = tokens.inkPrimary
                         )
                     }
                 }
-                IconButton(onClick = onOpenSettings) {
+                IconButton(
+                    onClick = onOpenSettings,
+                    modifier = Modifier.size(48.dp)
+                ) {
                     Icon(
                         imageVector = Icons.Default.Settings,
                         contentDescription = stringResource(R.string.content_desc_settings),
-                        tint = Color.White.copy(alpha = 0.90f),
-                        modifier = Modifier.size(22.dp)
+                        tint = tokens.inkPrimary
                     )
                 }
             }
         }
 
         uiState.statusMessage?.let { status ->
-            Surface(
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(12.dp),
-                color = CardTealBg,
-                border = BorderStroke(1.dp, CardTealBorder)
+            LedgeCard(
+                variant = LedgeCardVariant.TINTED,
+                tone = Tone.INFO,
+                hasLedge = false,
+                modifier = Modifier.fillMaxWidth()
             ) {
                 Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 12.dp, vertical = 8.dp),
+                    modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
                     Text(
                         text = status,
                         style = MaterialTheme.typography.bodySmall,
-                        color = InkPrimary,
+                        color = tokens.info.onContainer,
                         modifier = Modifier.weight(1f),
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis
@@ -258,21 +282,36 @@ fun SlotPickerScreen(
         }
 
         LazyColumn(
-            verticalArrangement = Arrangement.spacedBy(12.dp)
+            modifier = Modifier.weight(1f),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+            contentPadding = PaddingValues(bottom = 16.dp)
         ) {
             items(uiState.slots, key = { it.slotId }) { slot ->
                 val onContinueSlot = remember(slot.slotId, onContinue) { { onContinue(slot.slotId) } }
-                val onViewSummarySlot = remember(slot.slotId, onViewSummary) { { onViewSummary(slot.slotId) } }
+                val onSummarySlot = remember(slot, onViewSummary) {
+                    {
+                        if (slot.alive == true) {
+                            inspectedAliveSummarySlot = slot
+                        } else {
+                            onViewSummary(slot.slotId)
+                        }
+                    }
+                }
                 val onStartNewLifeSlot = remember(slot.slotId, onStartNewLife) { { onStartNewLife(slot.slotId) } }
                 val onRestoreBackupSlot = remember(slot.slotId, onRestoreBackup) { { onRestoreBackup(slot.slotId) } }
                 val onClearCorruptedSlotCb = remember(slot.slotId, onClearCorruptedSlot) { { onClearCorruptedSlot(slot.slotId) } }
+                val onExportSlotCb = remember(slot.slotId, onRequestExportSlot) { { onRequestExportSlot(slot.slotId) } }
+                val onDeleteSlotCb = remember(slot.slotId, onDeleteSlot) { { onDeleteSlot(slot.slotId) } }
+
                 SlotCard(
                     slot = slot,
                     onContinue = onContinueSlot,
-                    onViewSummary = onViewSummarySlot,
+                    onSummary = onSummarySlot,
                     onStartNewLife = onStartNewLifeSlot,
                     onRestoreBackup = onRestoreBackupSlot,
-                    onClearCorrupted = onClearCorruptedSlotCb
+                    onClearCorrupted = onClearCorruptedSlotCb,
+                    onExport = onExportSlotCb,
+                    onDelete = onDeleteSlotCb
                 )
             }
         }
@@ -306,6 +345,69 @@ fun SlotPickerScreen(
         )
     }
 
+    // Named Delete Confirmation Sheet (SheetScaffold)
+    uiState.pendingDeleteSlotId?.let { slotId ->
+        val targetSlot = uiState.slots.find { it.slotId == slotId }
+        val targetName = targetSlot?.name?.takeIf { it.isNotBlank() }
+            ?: stringResource(R.string.format_slot_number, slotId + 1)
+        SheetScaffold(
+            title = stringResource(R.string.dialog_delete_slot_title, targetName),
+            subtitle = stringResource(R.string.format_slot_number, slotId + 1),
+            leadingIcon = Icons.Filled.Delete,
+            tone = Tone.DANGER,
+            onDismiss = onDismissDeleteSlot,
+            sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+            bottomBar = {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    LedgeButton(
+                        text = stringResource(R.string.btn_cancel),
+                        onClick = onDismissDeleteSlot,
+                        variant = LedgeButtonVariant.SECONDARY,
+                        modifier = Modifier.weight(1f)
+                    )
+                    LedgeButton(
+                        text = stringResource(R.string.btn_delete_named_slot, targetName),
+                        onClick = onConfirmDeleteSlot,
+                        variant = LedgeButtonVariant.DANGER,
+                        modifier = Modifier.weight(1f)
+                    )
+                }
+            }
+        ) {
+            LedgeCard(
+                variant = LedgeCardVariant.TINTED,
+                tone = Tone.DANGER,
+                hasLedge = false,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text(
+                    text = stringResource(R.string.dialog_delete_slot_body, targetName),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = tokens.danger.onContainer
+                )
+            }
+        }
+    }
+
+    // Live Snapshot Summary Sheet for alive saves (deceased saves navigate to TombstoneSummary)
+    inspectedAliveSummarySlot?.let { slot ->
+        AliveSlotSummarySheet(
+            slot = slot,
+            onDismiss = { inspectedAliveSummarySlot = null },
+            onContinue = {
+                inspectedAliveSummarySlot = null
+                onContinue(slot.slotId)
+            },
+            onExport = {
+                inspectedAliveSummarySlot = null
+                onRequestExportSlot(slot.slotId)
+            }
+        )
+    }
+
     uiState.pendingCloudConflict?.let { conflict ->
         CloudConflictChooserDialog(
             conflict = conflict,
@@ -321,17 +423,18 @@ fun DatabaseUnavailableScreen(
     onOpenSettings: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val tokens = MaishaKitTheme.tokens
     Column(
         modifier = modifier
             .fillMaxSize()
-            .padding(horizontal = MaishaSpacing.md, vertical = MaishaSpacing.lg),
+            .padding(horizontal = 16.dp, vertical = 24.dp),
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Icon(
             imageVector = Icons.Filled.BrokenImage,
             contentDescription = null,
-            tint = CoralNegative,
+            tint = tokens.danger.accent,
             modifier = Modifier.size(48.dp)
         )
         Spacer(modifier = Modifier.height(16.dp))
@@ -339,29 +442,30 @@ fun DatabaseUnavailableScreen(
             text = stringResource(R.string.database_unavailable_title),
             style = MaterialTheme.typography.headlineSmall,
             fontWeight = FontWeight.Bold,
-            color = CoralNegative
+            color = tokens.danger.accent,
+            textAlign = TextAlign.Center
         )
         Text(
             text = stringResource(R.string.database_unavailable_message),
             style = MaterialTheme.typography.bodyMedium,
+            color = tokens.inkPrimary,
+            textAlign = TextAlign.Center,
             modifier = Modifier.padding(top = 12.dp)
         )
         Text(
             text = stringResource(R.string.database_unavailable_hint),
             style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            color = tokens.inkSecondary,
+            textAlign = TextAlign.Center,
             modifier = Modifier.padding(top = 8.dp)
         )
-        Button(
+        Spacer(modifier = Modifier.height(20.dp))
+        LedgeButton(
+            text = stringResource(R.string.btn_open_settings_reset_data),
             onClick = onOpenSettings,
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(top = 24.dp),
-            shape = RoundedCornerShape(10.dp),
-            colors = ButtonDefaults.buttonColors(containerColor = TealPrimary)
-        ) {
-            Text(stringResource(R.string.btn_open_settings_reset_data))
-        }
+            variant = LedgeButtonVariant.PRIMARY,
+            fillMaxWidth = true
+        )
     }
 }
 
@@ -369,10 +473,12 @@ fun DatabaseUnavailableScreen(
 private fun SlotCard(
     slot: SlotSummary,
     onContinue: () -> Unit,
-    onViewSummary: () -> Unit,
+    onSummary: () -> Unit,
     onStartNewLife: () -> Unit,
     onRestoreBackup: () -> Unit,
-    onClearCorrupted: () -> Unit
+    onClearCorrupted: () -> Unit,
+    onExport: () -> Unit,
+    onDelete: () -> Unit
 ) {
     when {
         slot.isCorrupted -> CorruptedSlotCard(
@@ -384,197 +490,331 @@ private fun SlotCard(
         else -> OccupiedSlotCard(
             slot = slot,
             onContinue = onContinue,
-            onViewSummary = onViewSummary,
-            onStartNewLife = onStartNewLife
+            onSummary = onSummary,
+            onStartNewLife = onStartNewLife,
+            onExport = onExport,
+            onDelete = onDelete
         )
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun OccupiedSlotCard(
     slot: SlotSummary,
     onContinue: () -> Unit,
-    onViewSummary: () -> Unit,
-    onStartNewLife: () -> Unit
+    onSummary: () -> Unit,
+    onStartNewLife: () -> Unit,
+    onExport: () -> Unit,
+    onDelete: () -> Unit
 ) {
-    val countryCode = slot.countryCode
+    val tokens = MaishaKitTheme.tokens
+    val context = LocalContext.current
+    val view = LocalView.current
+    val feedbackManager = runCatching { LocalFeedbackManager.current }.getOrNull()
+    val countryCode = slot.countryCode ?: "XX"
+    val isAlive = slot.alive == true
+    val stageType = remember(slot.age, slot.isRetired) {
+        resolveSlotBackdropType(slot)
+    }
     val jobLabel = when {
         slot.isRetired -> stringResource(R.string.label_retired)
         !slot.jobTitle.isNullOrBlank() -> slot.jobTitle
         else -> stringResource(R.string.career_unemployed)
     }
     val netWorthLabel = slot.netWorth?.let { worth ->
-        formatMoney(worth, countryCode ?: "XX")
+        formatMoney(worth, countryCode)
     }
+    val lastPlayedLabel = remember(slot.lastSavedAtMillis, context) {
+        formatSlotLastPlayed(context, slot.lastSavedAtMillis)
+    }
+    var menuExpanded by remember { mutableStateOf(false) }
 
-    val isAlive = slot.alive == true
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        shape = MaishaRadius.cardShape,
-        colors = CardDefaults.cardColors(
-            containerColor = if (isAlive) CardMintBg else CardLavenderBg
-        ),
-        border = BorderStroke(1.dp, if (isAlive) CardMintBorder else CardLavenderBorder),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+    LedgeCard(
+        variant = LedgeCardVariant.RAISED,
+        tone = if (isAlive) Tone.POSITIVE else Tone.NEUTRAL,
+        contentPadding = PaddingValues(0.dp),
+        modifier = Modifier.fillMaxWidth()
     ) {
-        Box(modifier = Modifier.fillMaxWidth()) {
-            FadingCardArtwork(
-                drawableName = if (isAlive) "img_nav_life" else "img_asset_heirloom_watch",
-                maxAlpha = 0.20f,
-                scale = 1.12f,
-                leftFadeEndFraction = 0.44f,
-                modifier = Modifier
-                    .align(Alignment.TopEnd)
-                    .size(width = 132.dp, height = 104.dp)
+        // Stage backdrop header with cached portrait, status pill, and per-slot overflow menu
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(78.dp)
+                .clip(RoundedCornerShape(topStart = 15.dp, topEnd = 15.dp))
+        ) {
+            StageBackdropCanvas(
+                stageType = stageType,
+                darkTheme = tokens.isDark,
+                modifier = Modifier.fillMaxSize()
             )
-            Column(
-                modifier = Modifier.padding(14.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp)
-            ) {
             Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-                verticalAlignment = Alignment.CenterVertically
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(horizontal = 12.dp, vertical = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
             ) {
-                AvatarImage(
-                    config = slot.avatarConfig ?: AvatarConfig.DEFAULT,
-                    size = 64.dp,
-                    age = slot.age ?: 18,
-                    forPlayerCharacter = true,
-                    seed = slot.name ?: "slot-${slot.slotId}",
-                    useCachedBitmap = true
-                )
+                Box(
+                    modifier = Modifier
+                        .size(60.dp)
+                        .clip(CircleShape)
+                        .background(tokens.surfaceElevated)
+                        .border(
+                            2.dp,
+                            if (isAlive) tokens.positive.accent else tokens.hairline,
+                            CircleShape
+                        ),
+                    contentAlignment = Alignment.Center
+                ) {
+                    AvatarImage(
+                        config = slot.avatarConfig ?: AvatarConfig.DEFAULT,
+                        size = 56.dp,
+                        age = slot.age ?: 18,
+                        forPlayerCharacter = true,
+                        expression = if (isAlive) Expression.HAPPY else Expression.NEUTRAL,
+                        seed = slot.name ?: "slot-${slot.slotId}",
+                        useCachedBitmap = true
+                    )
+                }
 
-                Column(modifier = Modifier.weight(1f)) {
+                Column(
+                    modifier = Modifier.weight(1f),
+                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        verticalArrangement = Arrangement.spacedBy(4.dp)
+                    ) {
+                        StatusPill(
+                            label = stringResource(
+                                if (isAlive) R.string.slot_status_alive else R.string.slot_status_deceased
+                            ),
+                            tone = if (isAlive) Tone.POSITIVE else Tone.MUTED
+                        )
+                        StatusPill(
+                            label = stringResource(
+                                R.string.format_generation_short,
+                                (slot.generationNumber ?: 1).coerceAtLeast(1)
+                            ),
+                            tone = Tone.WARM
+                        )
+                    }
                     Text(
                         text = stringResource(R.string.format_slot_number, slot.slotId + 1),
                         style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    Text(
-                        text = if (slot.alive == true) {
-                            slot.name.orEmpty()
-                        } else {
-                            stringResource(R.string.format_slot_deceased, slot.name.orEmpty())
-                        },
-                        style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
+                        color = tokens.inkSecondary
                     )
-                    if (slot.age != null) {
-                        Text(
-                            text = if (slot.alive == true) {
-                                stringResource(R.string.format_age, slot.age)
-                            } else {
-                                stringResource(
-                                    R.string.format_died_at_age,
-                                    stringResource(R.string.format_age, slot.age)
+                }
+
+                Box {
+                    IconButton(
+                        onClick = {
+                            feedbackManager?.triggerHaptic(view, HapticType.LIGHT_TAP)
+                            menuExpanded = true
+                        },
+                        modifier = Modifier.size(48.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.MoreVert,
+                            contentDescription = stringResource(
+                                R.string.cd_slot_menu,
+                                slot.name ?: stringResource(R.string.format_slot_number, slot.slotId + 1)
+                            ),
+                            tint = tokens.inkPrimary
+                        )
+                    }
+
+                    DropdownMenu(
+                        expanded = menuExpanded,
+                        onDismissRequest = { menuExpanded = false }
+                    ) {
+                        DropdownMenuItem(
+                            text = { Text(stringResource(R.string.btn_continue)) },
+                            enabled = isAlive,
+                            leadingIcon = {
+                                Icon(
+                                    imageVector = AppIcons.Sunrise,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(18.dp)
                                 )
                             },
-                            style = MaterialTheme.typography.bodySmall,
-                            color = if (slot.alive == true) EmeraldCash else CoralNegative,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
+                            onClick = {
+                                menuExpanded = false
+                                onContinue()
+                            }
                         )
-                    }
-                    if (countryCode != null) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(6.dp),
-                            modifier = Modifier.padding(top = 2.dp)
-                        ) {
-                            CountryFlag(countryCode = countryCode, size = 18.dp)
-                            Text(
-                                text = countryDisplayName(countryCode),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
-                            )
-                        }
-                    }
-                    if (!slot.isEmpty && slot.generationNumber != null && slot.generationNumber > 1) {
-                        Text(
-                            text = stringResource(
-                                R.string.format_generation_number,
-                                slot.generationNumber
-                            ),
-                            style = MaterialTheme.typography.labelSmall,
-                            color = GoldAccent,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
+                        DropdownMenuItem(
+                            text = { Text(stringResource(R.string.btn_slot_menu_summary)) },
+                            leadingIcon = {
+                                Icon(
+                                    imageVector = AppIcons.Exam,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(18.dp)
+                                )
+                            },
+                            onClick = {
+                                menuExpanded = false
+                                onSummary()
+                            }
                         )
-                    }
-                }
-            }
-
-            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                if (netWorthLabel != null) {
-                    Text(
-                        text = stringResource(R.string.format_slot_net_worth, netWorthLabel),
-                        style = MaterialTheme.typography.bodySmall,
-                        fontWeight = FontWeight.Medium,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                }
-                Text(
-                    text = stringResource(R.string.format_slot_job, jobLabel),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-            }
-
-            if (slot.alive == true) {
-                Button(
-                    onClick = onContinue,
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(10.dp),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = EmeraldCash,
-                        contentColor = Color.White
-                    )
-                ) {
-                    Text(
-                        text = stringResource(R.string.btn_continue),
-                        fontWeight = FontWeight.Bold,
-                        maxLines = 1
-                    )
-                }
-            } else {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    OutlinedButton(
-                        onClick = onViewSummary,
-                        modifier = Modifier.weight(1f),
-                        shape = RoundedCornerShape(10.dp)
-                    ) {
-                        Text(
-                            stringResource(R.string.btn_view_summary),
-                            maxLines = 1,
-                            style = MaterialTheme.typography.labelSmall
+                        DropdownMenuItem(
+                            text = { Text(stringResource(R.string.btn_slot_menu_export)) },
+                            leadingIcon = {
+                                Icon(
+                                    imageVector = Icons.Filled.Upload,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(18.dp)
+                                )
+                            },
+                            onClick = {
+                                menuExpanded = false
+                                onExport()
+                            }
                         )
-                    }
-                    Button(
-                        onClick = onStartNewLife,
-                        modifier = Modifier.weight(1f),
-                        shape = RoundedCornerShape(10.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = TealPrimary)
-                    ) {
-                        Text(
-                            stringResource(R.string.btn_new_life),
-                            maxLines = 1,
-                            style = MaterialTheme.typography.labelSmall
+                        DropdownMenuItem(
+                            text = {
+                                Text(
+                                    text = stringResource(R.string.btn_slot_menu_delete),
+                                    color = tokens.danger.accent,
+                                    fontWeight = FontWeight.SemiBold
+                                )
+                            },
+                            leadingIcon = {
+                                Icon(
+                                    imageVector = Icons.Filled.Delete,
+                                    contentDescription = null,
+                                    tint = tokens.danger.accent,
+                                    modifier = Modifier.size(18.dp)
+                                )
+                            },
+                            onClick = {
+                                menuExpanded = false
+                                onDelete()
+                            }
                         )
                     }
                 }
             }
         }
+
+        HorizontalDivider(color = tokens.hairline)
+
+        // Character Identity, Age, Country Flag, Net Worth, Last Played & Primary Action
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 14.dp, vertical = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Text(
+                    text = slot.name.orEmpty(),
+                    style = MaterialTheme.typography.titleMedium,
+                    fontFamily = MaishaFontFamily,
+                    fontWeight = FontWeight.Black,
+                    color = tokens.inkPrimary,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f)
+                )
+                slot.age?.let { age ->
+                    Text(
+                        text = if (isAlive) {
+                            stringResource(R.string.format_age, age)
+                        } else {
+                            stringResource(
+                                R.string.format_died_at_age,
+                                stringResource(R.string.format_age, age)
+                            )
+                        },
+                        style = TabularFigures.copy(
+                            fontSize = 13.sp,
+                            fontWeight = FontWeight.Bold
+                        ),
+                        color = if (isAlive) tokens.positive.accent else tokens.danger.accent
+                    )
+                }
+            }
+
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                CountryFlag(countryCode = countryCode, size = 18.dp)
+                Text(
+                    text = countryDisplayName(countryCode),
+                    style = MaterialTheme.typography.bodySmall,
+                    fontWeight = FontWeight.Medium,
+                    color = tokens.inkSecondary,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+                Text(
+                    text = "·",
+                    color = tokens.inkTertiary
+                )
+                Text(
+                    text = jobLabel,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = tokens.inkSecondary,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f)
+                )
+            }
+
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                if (netWorthLabel != null) {
+                    TagChip(
+                        label = stringResource(R.string.format_slot_net_worth, netWorthLabel),
+                        leadingIcon = AppIcons.Money,
+                        tone = Tone.NEUTRAL
+                    )
+                }
+                TagChip(
+                    label = stringResource(R.string.slot_last_played_fmt, lastPlayedLabel),
+                    tone = Tone.MUTED
+                )
+            }
+
+            if (isAlive) {
+                LedgeButton(
+                    text = stringResource(R.string.btn_continue),
+                    onClick = onContinue,
+                    variant = LedgeButtonVariant.PRIMARY,
+                    size = LedgeButtonSize.MEDIUM,
+                    fillMaxWidth = true
+                )
+            } else {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    LedgeButton(
+                        text = stringResource(R.string.btn_view_summary),
+                        onClick = onSummary,
+                        variant = LedgeButtonVariant.SECONDARY,
+                        size = LedgeButtonSize.SMALL,
+                        modifier = Modifier.weight(1f)
+                    )
+                    LedgeButton(
+                        text = stringResource(R.string.btn_new_life),
+                        onClick = onStartNewLife,
+                        variant = LedgeButtonVariant.PRIMARY,
+                        size = LedgeButtonSize.SMALL,
+                        modifier = Modifier.weight(1f)
+                    )
+                }
+            }
         }
     }
 }
@@ -584,67 +824,64 @@ private fun EmptySlotCard(
     slotId: Int,
     onStartNewLife: () -> Unit
 ) {
-    val dashColor = TealPrimary.copy(alpha = 0.75f)
-    val cornerRadius = 16.dp
-
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(cornerRadius))
-            .background(CardTealBg.copy(alpha = 0.60f))
-            .drawBehind {
-                val stroke = Stroke(
-                    width = 2.dp.toPx(),
-                    pathEffect = PathEffect.dashPathEffect(floatArrayOf(14f, 10f), 0f)
-                )
-                drawRoundRect(
-                    color = dashColor,
-                    style = stroke,
-                    cornerRadius = CornerRadius(cornerRadius.toPx())
+    val tokens = MaishaKitTheme.tokens
+    LedgeCard(
+        variant = LedgeCardVariant.TINTED,
+        tone = Tone.WARM,
+        onClick = onStartNewLife,
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(54.dp)
+                    .clip(CircleShape)
+                    .background(tokens.surface),
+                contentAlignment = Alignment.Center
+            ) {
+                MaishaSunriseMark(
+                    progressProvider = { 1f },
+                    modifier = Modifier.size(38.dp)
                 )
             }
-    ) {
-        FadingCardArtwork(
-            drawableName = "img_onboarding_welcome",
-            maxAlpha = 0.22f,
-            scale = 1.12f,
-            leftFadeEndFraction = 0.44f,
-            modifier = Modifier
-                .align(Alignment.CenterEnd)
-                .size(width = 136.dp, height = 104.dp)
-        )
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(14.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(10.dp)
-        ) {
-            Text(
-                text = stringResource(R.string.format_slot_number, slotId + 1),
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-            Text(
-                text = stringResource(R.string.slot_empty),
-                style = MaterialTheme.typography.titleSmall,
-                color = InkPrimary,
-                fontWeight = FontWeight.SemiBold
-            )
-            Button(
-                onClick = onStartNewLife,
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(10.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = EmeraldCash)
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(2.dp)
             ) {
                 Text(
-                    text = stringResource(R.string.btn_create_new_life),
-                    maxLines = 1,
-                    fontWeight = FontWeight.Bold,
-                    color = Color.White
+                    text = stringResource(R.string.format_slot_number, slotId + 1),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = tokens.warm.onContainer
+                )
+                Text(
+                    text = stringResource(R.string.slot_new_life_headline),
+                    style = MaterialTheme.typography.titleMedium,
+                    fontFamily = MaishaFontFamily,
+                    fontWeight = FontWeight.Black,
+                    color = tokens.inkPrimary
+                )
+                Text(
+                    text = stringResource(R.string.slot_new_life_subtitle),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = tokens.inkSecondary,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis
                 )
             }
         }
+        Spacer(modifier = Modifier.height(10.dp))
+        LedgeButton(
+            text = stringResource(R.string.btn_create_new_life),
+            leadingIcon = AppIcons.Sunrise,
+            onClick = onStartNewLife,
+            variant = LedgeButtonVariant.PRIMARY,
+            size = LedgeButtonSize.MEDIUM,
+            fillMaxWidth = true
+        )
     }
 }
 
@@ -654,17 +891,13 @@ private fun CorruptedSlotCard(
     onRestoreBackup: () -> Unit,
     onClearCorrupted: () -> Unit
 ) {
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        shape = MaishaRadius.cardShape,
-        colors = CardDefaults.cardColors(containerColor = CardCoralBg),
-        border = BorderStroke(1.5.dp, CrimsonDanger),
-        elevation = CardDefaults.cardElevation(defaultElevation = 3.dp)
+    val tokens = MaishaKitTheme.tokens
+    LedgeCard(
+        variant = LedgeCardVariant.TINTED,
+        tone = Tone.DANGER,
+        modifier = Modifier.fillMaxWidth()
     ) {
-        Column(
-            modifier = Modifier.padding(14.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp)
-        ) {
+        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -673,8 +906,8 @@ private fun CorruptedSlotCard(
                 Icon(
                     imageVector = Icons.Filled.BrokenImage,
                     contentDescription = null,
-                    tint = CrimsonDanger,
-                    modifier = Modifier.size(44.dp)
+                    tint = tokens.danger.accent,
+                    modifier = Modifier.size(40.dp)
                 )
                 Column(modifier = Modifier.weight(1f)) {
                     Row(
@@ -684,33 +917,33 @@ private fun CorruptedSlotCard(
                         Icon(
                             imageVector = Icons.Filled.Warning,
                             contentDescription = null,
-                            tint = CrimsonDanger,
+                            tint = tokens.danger.accent,
                             modifier = Modifier.size(16.dp)
                         )
                         Text(
                             text = stringResource(R.string.slot_corrupted_warning_label),
                             style = MaterialTheme.typography.labelMedium,
-                            color = CrimsonDanger,
+                            color = tokens.danger.accent,
                             fontWeight = FontWeight.Bold
                         )
                     }
                     Text(
                         text = stringResource(R.string.format_slot_number, slot.slotId + 1),
                         style = MaterialTheme.typography.labelSmall,
-                        color = SteelSecondary
+                        color = tokens.inkSecondary
                     )
                     Text(
                         text = stringResource(R.string.slot_save_data_issue),
                         style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.SemiBold,
-                        color = CrimsonDanger,
+                        color = tokens.danger.accent,
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis
                     )
                     Text(
                         text = stringResource(R.string.slot_could_not_load),
                         style = MaterialTheme.typography.bodySmall,
-                        color = InkPrimary,
+                        color = tokens.danger.onContainer,
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis
                     )
@@ -722,7 +955,7 @@ private fun CorruptedSlotCard(
                                 slot.backupAge
                             ),
                             style = MaterialTheme.typography.labelSmall,
-                            color = EmeraldCash,
+                            color = tokens.positive.accent,
                             fontWeight = FontWeight.SemiBold,
                             modifier = Modifier.padding(top = 4.dp),
                             maxLines = 2,
@@ -733,71 +966,167 @@ private fun CorruptedSlotCard(
             }
 
             if (slot.hasBackup) {
-                Button(
+                LedgeButton(
+                    text = stringResource(R.string.btn_restore_backup),
+                    leadingIcon = Icons.Filled.Restore,
                     onClick = onRestoreBackup,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .heightIn(min = 48.dp),
-                    shape = RoundedCornerShape(10.dp),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = EmeraldCash,
-                        contentColor = Color.White
-                    )
-                ) {
-                    Icon(
-                        imageVector = Icons.Filled.Restore,
-                        contentDescription = null,
-                        modifier = Modifier
-                            .padding(end = 6.dp)
-                            .size(18.dp)
-                    )
-                    Text(
-                        text = stringResource(R.string.btn_restore_backup),
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis,
-                        fontWeight = FontWeight.Bold
-                    )
-                }
-            }
-
-            if (slot.hasBackup) {
-                OutlinedButton(
+                    variant = LedgeButtonVariant.PRIMARY,
+                    size = LedgeButtonSize.MEDIUM,
+                    fillMaxWidth = true
+                )
+                LedgeButton(
+                    text = stringResource(R.string.btn_clear_and_start_fresh),
                     onClick = onClearCorrupted,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .heightIn(min = 48.dp),
-                    shape = RoundedCornerShape(10.dp),
-                    border = BorderStroke(1.dp, CrimsonDanger)
-                ) {
-                    Text(
-                        text = stringResource(R.string.btn_clear_and_start_fresh),
-                        color = CrimsonDanger,
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis,
-                        fontWeight = FontWeight.Bold
-                    )
-                }
+                    variant = LedgeButtonVariant.SECONDARY,
+                    size = LedgeButtonSize.MEDIUM,
+                    fillMaxWidth = true
+                )
             } else {
-                Button(
+                LedgeButton(
+                    text = stringResource(R.string.btn_clear_and_start_fresh),
                     onClick = onClearCorrupted,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .heightIn(min = 48.dp),
-                    shape = RoundedCornerShape(10.dp),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = CrimsonDanger,
-                        contentColor = Color.White
+                    variant = LedgeButtonVariant.DANGER,
+                    size = LedgeButtonSize.MEDIUM,
+                    fillMaxWidth = true
+                )
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun AliveSlotSummarySheet(
+    slot: SlotSummary,
+    onDismiss: () -> Unit,
+    onContinue: () -> Unit,
+    onExport: () -> Unit
+) {
+    val tokens = MaishaKitTheme.tokens
+    val context = LocalContext.current
+    val countryCode = slot.countryCode ?: "XX"
+    val lastPlayed = remember(slot.lastSavedAtMillis, context) {
+        formatSlotLastPlayed(context, slot.lastSavedAtMillis)
+    }
+
+    SheetScaffold(
+        title = slot.name ?: stringResource(R.string.format_slot_number, slot.slotId + 1),
+        subtitle = stringResource(
+            R.string.format_age,
+            slot.age ?: 0
+        ) + " · " + countryDisplayName(countryCode),
+        onDismiss = onDismiss,
+        tone = Tone.POSITIVE,
+        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+        bottomBar = {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                LedgeButton(
+                    text = stringResource(R.string.btn_slot_menu_export),
+                    leadingIcon = Icons.Filled.Upload,
+                    onClick = onExport,
+                    variant = LedgeButtonVariant.SECONDARY,
+                    modifier = Modifier.weight(1f)
+                )
+                LedgeButton(
+                    text = stringResource(R.string.btn_continue),
+                    onClick = onContinue,
+                    variant = LedgeButtonVariant.PRIMARY,
+                    modifier = Modifier.weight(1f)
+                )
+            }
+        }
+    ) {
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(92.dp)
+                .clip(RoundedCornerShape(14.dp))
+        ) {
+            StageBackdropCanvas(
+                stageType = resolveSlotBackdropType(slot),
+                darkTheme = tokens.isDark,
+                modifier = Modifier.fillMaxSize()
+            )
+            Row(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(horizontal = 14.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                AvatarImage(
+                    config = slot.avatarConfig ?: AvatarConfig.DEFAULT,
+                    size = 64.dp,
+                    age = slot.age ?: 18,
+                    forPlayerCharacter = true,
+                    seed = slot.name ?: "slot-${slot.slotId}",
+                    useCachedBitmap = true
+                )
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    StatusPill(
+                        label = stringResource(R.string.slot_status_alive),
+                        tone = Tone.POSITIVE
                     )
-                ) {
                     Text(
-                        text = stringResource(R.string.btn_clear_and_start_fresh),
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis,
-                        fontWeight = FontWeight.Bold
+                        text = stringResource(
+                            R.string.format_generation_number,
+                            (slot.generationNumber ?: 1).coerceAtLeast(1)
+                        ),
+                        style = MaterialTheme.typography.labelMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = tokens.inkPrimary
                     )
                 }
             }
         }
+
+        Spacer(modifier = Modifier.height(10.dp))
+
+        slot.netWorth?.let { worth ->
+            SummaryDetailRow(
+                label = stringResource(R.string.label_net_worth),
+                value = formatMoney(worth, countryCode)
+            )
+        }
+        SummaryDetailRow(
+            label = stringResource(R.string.nav_career),
+            value = when {
+                slot.isRetired -> stringResource(R.string.label_retired)
+                !slot.jobTitle.isNullOrBlank() -> slot.jobTitle
+                else -> stringResource(R.string.career_unemployed)
+            }
+        )
+        SummaryDetailRow(
+            label = stringResource(R.string.slot_last_played_label),
+            value = lastPlayed
+        )
+    }
+}
+
+@Composable
+private fun SummaryDetailRow(label: String, value: String) {
+    val tokens = MaishaKitTheme.tokens
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 6.dp),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(
+            text = label,
+            style = MaterialTheme.typography.bodySmall,
+            color = tokens.inkSecondary
+        )
+        Text(
+            text = value,
+            style = MaterialTheme.typography.bodyMedium,
+            fontWeight = FontWeight.Bold,
+            color = tokens.inkPrimary
+        )
     }
 }
 
@@ -808,12 +1137,13 @@ private fun CloudConflictChooserDialog(
     onUseCloud: () -> Unit,
     onDismiss: () -> Unit
 ) {
+    val tokens = MaishaKitTheme.tokens
     Dialog(onDismissRequest = onDismiss) {
         Surface(
             modifier = Modifier.fillMaxWidth(),
             shape = MaishaRadius.cardShape,
-            color = PaperWhite,
-            border = BorderStroke(1.dp, CardTealBorder)
+            color = tokens.surface,
+            border = BorderStroke(1.dp, tokens.hairline)
         ) {
             Column(
                 modifier = Modifier
@@ -825,19 +1155,19 @@ private fun CloudConflictChooserDialog(
                     text = stringResource(R.string.dialog_cloud_conflict_title, conflict.slotId + 1),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
-                    color = InkPrimary
+                    color = tokens.inkPrimary
                 )
                 Text(
                     text = stringResource(R.string.dialog_cloud_conflict_body),
                     style = MaterialTheme.typography.bodySmall,
-                    color = SteelSecondary
+                    color = tokens.inkSecondary
                 )
 
                 SaveConflictOptionCard(
                     heading = stringResource(R.string.conflict_source_device),
                     metadata = conflict.localMetadata,
                     isDamaged = conflict.localIsDamaged,
-                    accentColor = RoyalIndigo,
+                    tone = Tone.INFO,
                     actionLabel = stringResource(R.string.btn_keep_device_save),
                     onAction = onKeepDevice
                 )
@@ -846,7 +1176,7 @@ private fun CloudConflictChooserDialog(
                     heading = stringResource(R.string.conflict_source_cloud),
                     metadata = conflict.cloudMetadata,
                     isDamaged = false,
-                    accentColor = EmeraldCash,
+                    tone = Tone.POSITIVE,
                     actionLabel = stringResource(R.string.btn_use_cloud_save),
                     onAction = onUseCloud
                 )
@@ -869,41 +1199,34 @@ private fun SaveConflictOptionCard(
     heading: String,
     metadata: SaveSlotMetadata,
     isDamaged: Boolean,
-    accentColor: Color,
+    tone: Tone,
     actionLabel: String,
     onAction: () -> Unit
 ) {
+    val tokens = MaishaKitTheme.tokens
+    val toneColors = tokens.resolve(tone)
     val context = LocalContext.current
     val lastPlayedText = remember(metadata.lastPlayedMillis, context) {
-        if (metadata.lastPlayedMillis <= 0L) {
-            null
-        } else {
-            val d = Date(metadata.lastPlayedMillis)
-            "${DateFormat.getMediumDateFormat(context).format(d)} ${DateFormat.getTimeFormat(context).format(d)}"
-        }
-    } ?: stringResource(R.string.conflict_last_played_unknown)
+        formatSlotLastPlayed(context, metadata.lastPlayedMillis)
+    }
 
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(12.dp),
-        colors = CardDefaults.cardColors(containerColor = CreamBg),
-        border = BorderStroke(1.dp, accentColor.copy(alpha = 0.45f))
+    LedgeCard(
+        variant = LedgeCardVariant.FLAT,
+        tone = tone,
+        modifier = Modifier.fillMaxWidth()
     ) {
-        Column(
-            modifier = Modifier.padding(12.dp),
-            verticalArrangement = Arrangement.spacedBy(6.dp)
-        ) {
+        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(
                 text = heading,
                 style = MaterialTheme.typography.labelMedium,
                 fontWeight = FontWeight.Bold,
-                color = accentColor
+                color = toneColors.accent
             )
             if (isDamaged) {
                 Text(
                     text = stringResource(R.string.conflict_damaged_save_tag),
                     style = MaterialTheme.typography.labelSmall,
-                    color = CrimsonDanger,
+                    color = tokens.danger.accent,
                     fontWeight = FontWeight.SemiBold
                 )
             }
@@ -911,14 +1234,14 @@ private fun SaveConflictOptionCard(
                 text = stringResource(R.string.conflict_field_name, metadata.name),
                 style = MaterialTheme.typography.bodySmall,
                 fontWeight = FontWeight.SemiBold,
-                color = InkPrimary,
+                color = tokens.inkPrimary,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis
             )
             Text(
                 text = stringResource(R.string.format_age, metadata.age),
                 style = MaterialTheme.typography.bodySmall,
-                color = SteelSecondary
+                color = tokens.inkSecondary
             )
             Row(
                 verticalAlignment = Alignment.CenterVertically,
@@ -931,7 +1254,7 @@ private fun SaveConflictOptionCard(
                         countryDisplayName(metadata.countryCode)
                     ),
                     style = MaterialTheme.typography.bodySmall,
-                    color = SteelSecondary,
+                    color = tokens.inkSecondary,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
@@ -942,49 +1265,44 @@ private fun SaveConflictOptionCard(
                     formatMoney(metadata.netWorth, metadata.countryCode)
                 ),
                 style = MaterialTheme.typography.bodySmall,
-                color = InkPrimary
+                color = tokens.inkPrimary
             )
             Text(
                 text = stringResource(R.string.conflict_field_last_played, lastPlayedText),
                 style = MaterialTheme.typography.labelSmall,
-                color = SteelSecondary
+                color = tokens.inkSecondary
             )
-            Button(
+            LedgeButton(
+                text = actionLabel,
                 onClick = onAction,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(top = 4.dp)
-                    .heightIn(min = 48.dp),
-                shape = RoundedCornerShape(10.dp),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = accentColor,
-                    contentColor = Color.White
-                )
-            ) {
-                Text(
-                    text = actionLabel,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                    fontWeight = FontWeight.Bold
-                )
-            }
+                variant = LedgeButtonVariant.PRIMARY,
+                size = LedgeButtonSize.SMALL,
+                fillMaxWidth = true
+            )
         }
     }
 }
 
-private fun currentHourOfDay(): Int =
-    Calendar.getInstance().get(Calendar.HOUR_OF_DAY)
-
-private fun isDaytimeHour(hour: Int = currentHourOfDay()): Boolean =
-    hour in 6..17
-
-private fun timeOfDayBackgroundBrush(): Brush {
-    return Brush.verticalGradient(
-        colors = listOf(CreamBg, PaperWhite, CreamMuted)
-    )
+private fun resolveSlotBackdropType(slot: SlotSummary): StageBackdropType {
+    val age = slot.age ?: 18
+    return when {
+        age < 13 -> StageBackdropType.INFANCY_CHILDHOOD
+        age in 13..22 -> StageBackdropType.SCHOOL_CAMPUS
+        slot.isRetired || age >= 60 -> StageBackdropType.ELDERHOOD
+        else -> StageBackdropType.CAREER_SKYLINE
+    }
 }
 
-@Preview(showBackground = true, widthDp = 360, name = "Slot picker mixed states")
+private fun formatSlotLastPlayed(
+    context: android.content.Context,
+    timestampMillis: Long
+): String {
+    if (timestampMillis <= 0L) return context.getString(R.string.conflict_last_played_unknown)
+    val d = Date(timestampMillis)
+    return "${DateFormat.getMediumDateFormat(context).format(d)} ${DateFormat.getTimeFormat(context).format(d)}"
+}
+
+@Preview(showBackground = true, widthDp = 360, name = "Slot picker light")
 @Composable
 private fun SlotPickerScreenPreview() {
     MaishaTheme {
@@ -1003,16 +1321,20 @@ private fun SlotPickerScreenPreview() {
                         generationNumber = 2,
                         netWorth = 1_250_000,
                         jobTitle = "Software Engineer",
-                        isRetired = false
+                        isRetired = false,
+                        lastSavedAtMillis = 1_700_000_000_000L
                     ),
                     SlotSummary(
                         slotId = 1,
-                        name = "Broken Save",
-                        age = 22,
-                        alive = true,
+                        name = "Mateo Silva",
+                        age = 81,
+                        alive = false,
                         isEmpty = false,
-                        isCorrupted = true,
-                        countryCode = "NG"
+                        countryCode = "BR",
+                        generationNumber = 3,
+                        netWorth = 850_000,
+                        isRetired = true,
+                        lastSavedAtMillis = 1_699_000_000_000L
                     ),
                     SlotSummary(
                         slotId = 2,
