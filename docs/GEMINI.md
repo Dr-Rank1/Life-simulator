@@ -69,7 +69,7 @@ Players create a custom character and guide them year-by-year from birth to deat
 ### Languages & Frameworks
 | Layer | Technologies | Details |
 |---|---|---|
-| **Language** | Kotlin 2.0.21 | 100% Kotlin codebase (336 main files), targeting Java 17 bytecode. |
+| **Language** | Kotlin 2.0.21 | 100% Kotlin codebase (340 main files), targeting Java 17 bytecode. |
 | **UI Framework** | Jetpack Compose + Material 3 | Daylight light-theme redesign via MaterialKolor (`RoyalIndigo #2563EB` seed), warm-sunrise Light/Dark `Tone` tokens + reusable `ui/kit/` ([`UI_KIT.md`](UI_KIT.md)), Fredoka typography (`tnum`), `material-icons-core` + compact vector subset, `PerformanceTier`-gated Haze glass/solid fallback, and cached Canvas portraits (`AvatarBitmapCache`). See [`PERF.md`](PERF.md). |
 | **Architecture** | MVVM + Clean Architecture | Strict separation between pure domain rules and Android UI. |
 | **Dependency Injection** | Dagger Hilt `2.52` | `@HiltAndroidApp`, `@HiltViewModel`, modular DI structure. |
@@ -79,7 +79,7 @@ Players create a custom character and guide them year-by-year from birth to deat
 | **Background Tasks** | AndroidX WorkManager `2.10.0` | Contextual daily notifications, retention nudges, and flavor cache sync. |
 | **Cloud & Social** | Google Play Games Services v2 | Cloud save snapshots (`SnapshotsClient`) and global leaderboards. |
 | **Monetization** | Unity Ads `4.21.0` & Play Billing `8.0.0` | Interstitials every 5 age-ups, banners on summary, rewarded Second Wind revive, country-scaled cash vouchers, and permanent unlocks (`unlock_ad_free`, `unlock_creator_pass`). |
-| **Unit Testing** | JUnit 4, Robolectric `4.14.1` | 139 XML suites / 823 tests covering domain engines, Schema 2.0 event linting, content coverage, benchmarks, soak, UI stage gating, persistence migrations, and Light/Dark Low-tier screenshots (`app/src/test/`). LeakCanary `2.14` enabled in `debugImplementation` only. |
+| **Unit Testing** | JUnit 4, Robolectric `4.14.1` | 141 XML suites / 851 tests covering domain engines, Schema 2.0 event linting, content coverage, benchmarks, soak, UI stage gating, persistence migrations, Canvas Moments, and Light/Dark Low-tier screenshots (`app/src/test/`). LeakCanary `2.14` enabled in `debugImplementation` only. |
 
 ---
 
@@ -137,7 +137,7 @@ All business rules live in `app/src/main/java/com/maisha/game/domain/`.
 12. **`RelocationEngine`**:
     - Emigration, work visas, permanent residency, and expat restrictions across 15 countries.
 13. **`AchievementEngine`, `MilestoneEngine`, `YearQuestEngine`, `WeeklyChallengeEngine`, `LifeArchetypeEngine`, `TraitEngine`, `WorldEngine` & `GameRandom`:**
-    - Player progression, dynamic yearly goals, live era/chapter titles (combining life chapter with active world decade/era), evocative epitaphs, silk-sash tombstone ribbons, pure documentary highlight scoring (`scoreLifeHighlights`), life trajectory & milestone pin synthesis (`buildLifeCurve`, `extractMilestonePins`), heir succession (inheriting 1 parent trait and coherent `birthYear`), 30 bonus+flaw character/NPC `TraitCatalog` traits, unified `Passion` / `PassionTier` mastery ladder, offline `WorldEngine` macro simulation (`WorldCatalog`: 68 global/country events linking `EconomicState` to `FinanceEngine`/`CareerEngine`/`MortalityEngine` via `WorldModifierProvider`, toggleable for balance harnesses, `WorldEraPreset`, `WorldHeadlinesStrip`), and counter-mode SplitMix64 `GameRandom` seeded determinism.
+    - Player progression, dynamic yearly goals, live era/chapter titles (combining life chapter with active world decade/era), evocative epitaphs, silk-sash tombstone ribbons, pure documentary highlight scoring (`scoreLifeHighlights`), life trajectory & milestone pin synthesis (`buildLifeCurve`, `extractMilestonePins`), heir succession (inheriting 1 parent trait and coherent `birthYear`), 30 bonus+flaw character/NPC `TraitCatalog` traits, unified `Passion` / `PassionTier` mastery ladder, offline `WorldEngine` macro simulation (`WorldCatalog`: 68 global/country events linking `EconomicState` to `FinanceEngine`/`CareerEngine`/`MortalityEngine` via `WorldModifierProvider`, toggleable for balance harnesses, `WorldEraPreset`, `WorldHeadlinesStrip`), counter-mode SplitMix64 `GameRandom` seeded determinism, and **7 playable skill-based `Moment`s** (`Moments.kt`, `MomentHost`, `MomentScenes`: Job Interview, Driving Test, Exam Sprint, Asset Haggle, Dating Banter, Business Pitch, and Heist Nerve Push-Luck polish w/ stats/traits scoring, `Auto-resolve`, first-time tutorials, haptics/sound, and accessible gesture alternatives).
 
 ---
 

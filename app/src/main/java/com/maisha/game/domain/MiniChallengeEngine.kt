@@ -34,7 +34,8 @@ data class ExamFocusChallenge(
     val basePreparedness: Int,
     val baseSmarts: Int,
     val baseStress: Int,
-    val question: ExamQuestion? = null
+    val question: ExamQuestion? = null,
+    val sprintQuestions: List<ExamQuestion> = listOfNotNull(question)
 )
 
 data class ExamFocusResult(
@@ -142,6 +143,26 @@ class MiniChallengeEngine @Inject constructor(
     private val crimeEngine: CrimeEngine
 ) {
     constructor() : this(CrimeEngine())
+
+    /**
+     * Picks up to [count] distinct exam trivia/logic questions tailored to [age] for Exam Sprint Moments.
+     */
+    fun pickExamSprintQuestions(
+        age: Int,
+        seed: Int? = null,
+        count: Int = 2,
+        rng: GameRandom = GameRandom.unseeded()
+    ): List<ExamQuestion> {
+        val bank = if (age < 15) JUNIOR_EXAM_QUESTIONS else SENIOR_EXAM_QUESTIONS
+        val resolvedSeed = seed ?: rng.nextInt()
+        val startIdx = (resolvedSeed and Int.MAX_VALUE) % bank.size
+        val targetCount = count.coerceIn(1, bank.size)
+        return (0 until targetCount).map { offset -> bank[(startIdx + offset) % bank.size] }
+    }
+
+    /** Looks up a question by [id] across both junior and senior question banks. */
+    fun findExamQuestion(id: String): ExamQuestion? =
+        JUNIOR_EXAM_QUESTIONS.find { it.id == id } ?: SENIOR_EXAM_QUESTIONS.find { it.id == id }
 
     /**
      * Picks a cross-cultural, non-country-biased trivia or logic question tailored to the learner's age tier.
@@ -298,7 +319,8 @@ class MiniChallengeEngine @Inject constructor(
         character: Character,
         session: CrimePushLuckSession,
         action: PushLuckAction,
-        rng: GameRandom? = null
+        rng: GameRandom? = null,
+        nerveTimingBonus: Boolean = false
     ): PushLuckStepResult {
         val activeRng = rng ?: GameRandom.forCharacter(character)
         if (action == PushLuckAction.CASH_OUT) {
@@ -325,8 +347,13 @@ class MiniChallengeEngine @Inject constructor(
             )
         }
 
-        // PUSH_LUCK: Check detection roll
-        val busted = activeRng.nextFloat() < session.currentBustChance
+        // PUSH_LUCK: Check detection roll (steady nerve timing shaves up to 6% detection chance)
+        val effectiveBustChance = if (nerveTimingBonus) {
+            (session.currentBustChance - 0.06f).coerceAtLeast(0.06f)
+        } else {
+            session.currentBustChance
+        }
+        val busted = activeRng.nextFloat() < effectiveBustChance
         if (busted) {
             val crimeToArrest = session.crimeType ?: CrimeType.FRAUD
             val arrested = crimeEngine.processArrest(character, crimeToArrest)

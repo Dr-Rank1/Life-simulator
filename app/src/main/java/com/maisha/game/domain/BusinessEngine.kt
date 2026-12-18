@@ -294,6 +294,91 @@ class BusinessEngine @Inject constructor(
         )
     }
 
+    /**
+     * Resolves a funding pitch from [BusinessPitchMoment] with [pitchScore] (0..1).
+     * High pitch quality lowers equity dilution (`10%` vs `18%`) and yields stronger valuation lift.
+     */
+    fun raiseCapitalWithPitch(
+        character: Character,
+        businessId: String,
+        pitchScore: Float,
+        isAutoResolve: Boolean = false,
+        rng: GameRandom? = null
+    ): BusinessResult {
+        val business = character.businesses.find { it.id == businessId }
+            ?: return BusinessResult.Failed(BusinessFailure.NOT_FOUND)
+        if (!character.alive) return BusinessResult.Failed(BusinessFailure.INELIGIBLE)
+        if (business.actionDoneThisYear) return BusinessResult.Failed(BusinessFailure.ACTION_ALREADY_DONE)
+        if (business.equityShare < 25 || business.stage == CompanyStage.ENTERPRISE) {
+            return BusinessResult.Failed(BusinessFailure.CANNOT_RAISE_CAPITAL)
+        }
+
+        val activeRng = rng ?: GameRandom.forCharacter(character)
+        val s = pitchScore.coerceIn(0f, 1f)
+        if (!isAutoResolve && s < 0.28f) {
+            val updatedBusiness = business.copy(
+                actionDoneThisYear = true,
+                teamMorale = (business.teamMorale - 4).coerceIn(10, 100)
+            )
+            val msg = "Investors passed on your pitch for ${business.name} this year — sharpen traction and try next year."
+            val updated = character.copy(
+                businesses = character.businesses.map { if (it.id == businessId) updatedBusiness else it },
+                eventLog = EventLogCap.prepend(character.eventLog, msg)
+            )
+            return BusinessResult.Success(
+                character = if (rng == null) GameRandom.stamp(updated, activeRng) else updated,
+                business = updatedBusiness,
+                message = msg,
+                cashDelta = 0
+            )
+        }
+
+        val dilution = when {
+            isAutoResolve -> if (s >= 0.60f) 16 else 18
+            s >= 0.80f -> 10
+            s >= 0.55f -> 13
+            else -> 17
+        }.coerceAtMost((business.equityShare - 5).coerceAtLeast(5))
+        val newEquity = business.equityShare - dilution
+        val multiple = (1.28f + s * 0.72f + activeRng.nextFloat() * 0.08f).coerceIn(1.25f, 2.10f)
+        val valuationBoost = (business.valuation * multiple).roundToInt()
+        val payoutRate = (0.030f + s * 0.025f).coerceIn(0.028f, 0.060f)
+        val founderLiquidity = (valuationBoost * payoutRate).roundToInt()
+            .coerceAtLeast(EconomyScaler.scaleAmount(15_000, character.countryCode))
+        val nextStage = when (business.stage) {
+            CompanyStage.BOOTSTRAP -> CompanyStage.SEED
+            CompanyStage.SEED -> CompanyStage.GROWTH
+            CompanyStage.GROWTH -> CompanyStage.EXPANSION
+            CompanyStage.EXPANSION -> CompanyStage.ENTERPRISE
+            CompanyStage.ENTERPRISE -> CompanyStage.ENTERPRISE
+        }
+
+        val withCash = financeEngine.applyBusinessSale(character, founderLiquidity)
+        val updatedBusiness = business.copy(
+            valuation = valuationBoost,
+            equityShare = newEquity,
+            stage = nextStage,
+            teamMorale = (85 + (s * 15f).roundToInt()).coerceIn(65, 100),
+            actionDoneThisYear = true
+        )
+
+        val logText = if (isAutoResolve) {
+            "${business.name} closed a standard investor round ($dilution% dilution). Valuation: ${formatMoney(valuationBoost, character.countryCode)}, payout ${formatMoney(founderLiquidity, character.countryCode)}."
+        } else {
+            "${business.name} nailed the pitch ($dilution% dilution)! Valuation jumped to ${formatMoney(valuationBoost, character.countryCode)} with ${formatMoney(founderLiquidity, character.countryCode)} in founder liquidity."
+        }
+        val updated = withCash.copy(
+            businesses = withCash.businesses.map { if (it.id == businessId) updatedBusiness else it },
+            eventLog = EventLogCap.prepend(withCash.eventLog, logText)
+        )
+        return BusinessResult.Success(
+            character = if (rng == null) GameRandom.stamp(updated, activeRng) else updated,
+            business = updatedBusiness,
+            message = logText,
+            cashDelta = founderLiquidity
+        )
+    }
+
     fun sellBusiness(character: Character, businessId: String): BusinessResult {
         val business = character.businesses.find { it.id == businessId }
             ?: return BusinessResult.Failed(BusinessFailure.NOT_FOUND)

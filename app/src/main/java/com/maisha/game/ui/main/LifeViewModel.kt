@@ -16,6 +16,7 @@ import com.maisha.game.data.content.CarMakeCatalog
 import com.maisha.game.data.content.FallbackSpaceNewsCatalog
 import com.maisha.game.data.content.SpaceNewsCatalog
 import com.maisha.game.data.content.StreetCatalog
+import com.maisha.game.data.AssetCatalog
 import com.maisha.game.data.AchievementRepository
 import com.maisha.game.data.EconomyScaler
 import com.maisha.game.data.events.EventRepository
@@ -27,6 +28,7 @@ import com.maisha.game.data.local.SettingsRepository
 import com.maisha.game.data.local.SlotAutosaveCoordinator
 import com.maisha.game.data.model.Achievement
 import com.maisha.game.data.model.Character
+import com.maisha.game.data.model.CompanyStage
 import com.maisha.game.data.model.CrimeType
 import com.maisha.game.data.model.Expression
 import com.maisha.game.data.model.EventChoice
@@ -122,8 +124,18 @@ import com.maisha.game.domain.PushLuckAction
 import com.maisha.game.domain.PushLuckStepResult
 import com.maisha.game.data.model.PartTimeJob
 import com.maisha.game.data.model.PortfolioStrategy
+import com.maisha.game.domain.BusinessEngine
 import com.maisha.game.domain.BusinessFailure
 import com.maisha.game.domain.BusinessResult
+import com.maisha.game.domain.HeistNerveMoment
+import com.maisha.game.domain.InterviewInput
+import com.maisha.game.domain.MomentEngine
+import com.maisha.game.domain.MomentInput
+import com.maisha.game.domain.MomentKind
+import com.maisha.game.domain.MomentResult
+import com.maisha.game.domain.MomentTuning
+import com.maisha.game.domain.NerveInput
+import com.maisha.game.ui.moments.ActiveMoment
 import com.maisha.game.domain.SkillFailure
 import com.maisha.game.domain.SkillResult
 import com.maisha.game.domain.StudySessionResult
@@ -216,6 +228,7 @@ data class LifeUiState(
     val activeRoutineDilemma: com.maisha.game.data.model.RoutineDilemma? = null,
     val routineDilemmaPrompt: String? = null,
     val activeJobInterview: com.maisha.game.data.model.JobInterviewSession? = null,
+    val activeMoment: ActiveMoment? = null,
     val billingConnected: Boolean = false,
     val billingAvailable: Boolean = true,
     val billingProducts: Map<String, com.android.billingclient.api.ProductDetails> = emptyMap(),
@@ -746,12 +759,277 @@ class LifeViewModel @Inject constructor(
         }
     }
 
+    private fun momentSeed(character: Character, salt: String): Long =
+        character.rngSeed xor (character.age.toLong() * 31L) xor salt.hashCode().toLong()
+
+    fun onMarkMomentTutorialSeen(kind: MomentKind) {
+        dismissTip(kind.tipId)
+    }
+
+    fun onSkipMoment() {
+        _uiState.update { it.copy(activeMoment = null) }
+    }
+
+    fun onCompleteMoment(input: MomentInput) {
+        val character = _uiState.value.character ?: return
+        val active = _uiState.value.activeMoment ?: return
+        val result = MomentEngine.score(character, input)
+        finalizeActiveMoment(character, active, input, result)
+    }
+
+    fun onAutoResolveMoment() {
+        val character = _uiState.value.character ?: return
+        val active = _uiState.value.activeMoment ?: return
+        val result = MomentEngine.auto(active.kind, character)
+        finalizeActiveMoment(character, active, input = null, result = result)
+    }
+
+    private fun finalizeActiveMoment(
+        character: Character,
+        moment: ActiveMoment,
+        input: MomentInput?,
+        result: MomentResult
+    ) {
+        val statsBefore = character.stats
+        viewModelScope.launch {
+            when (moment) {
+                is ActiveMoment.JobInterview -> {
+                    val outcome = gameEngine.completeInterviewMoment(
+                        character = character,
+                        session = moment.session,
+                        input = input as? InterviewInput,
+                        result = result
+                    )
+                    persistImmediate(outcome.character)
+                    processMidLifeAchievements(outcome.character)
+                    appendStatDeltas(buildStatDeltas(statsBefore, outcome.character.stats, character.countryCode))
+                    val hired = outcome.result is CareerResult.Hired
+                    enqueueFeedback(
+                        FeedbackCue(
+                            sound = if (hired) SoundEffect.EVENT_POSITIVE else SoundEffect.EVENT_NEGATIVE,
+                            haptic = if (hired) HapticType.SUCCESS else HapticType.WARNING
+                        )
+                    )
+                    val message = when (val r = outcome.result) {
+                        is CareerResult.Hired -> context.getString(R.string.msg_hired, r.job.title)
+                        is CareerResult.Rejected -> context.getString(R.string.msg_job_rejected)
+                    }
+                    _uiState.update {
+                        it.copy(
+                            character = outcome.character,
+                            activeMoment = null,
+                            activeJobInterview = outcome.session,
+                            careerMessage = message,
+                            eligibleJobs = careerEngine.getEligibleJobs(outcome.character),
+                            netWorth = financeEngine.calculateNetWorth(outcome.character)
+                        )
+                    }
+                }
+                is ActiveMoment.DrivingTest -> {
+                    when (val driving = gameEngine.completeDrivingMoment(character, result)) {
+                        is com.maisha.game.domain.DrivingTestResult.Passed -> {
+                            persistImmediate(driving.character)
+                            processMidLifeAchievements(driving.character)
+                            appendStatDeltas(buildStatDeltas(statsBefore, driving.character.stats, character.countryCode))
+                            enqueueFeedback(FeedbackCue(sound = SoundEffect.EVENT_POSITIVE, haptic = HapticType.SUCCESS))
+                            _uiState.update {
+                                it.copy(
+                                    character = driving.character,
+                                    activeMoment = null,
+                                    actionMessage = context.getString(R.string.msg_driving_test_passed),
+                                    eligibleJobs = careerEngine.getEligibleJobs(driving.character),
+                                    netWorth = financeEngine.calculateNetWorth(driving.character)
+                                )
+                            }
+                        }
+                        is com.maisha.game.domain.DrivingTestResult.Failed -> {
+                            persistImmediate(driving.character)
+                            appendStatDeltas(buildStatDeltas(statsBefore, driving.character.stats, character.countryCode))
+                            enqueueFeedback(FeedbackCue(sound = SoundEffect.EVENT_NEGATIVE, haptic = HapticType.WARNING))
+                            _uiState.update {
+                                it.copy(
+                                    character = driving.character,
+                                    activeMoment = null,
+                                    actionMessage = context.getString(R.string.msg_driving_test_failed),
+                                    netWorth = financeEngine.calculateNetWorth(driving.character)
+                                )
+                            }
+                        }
+                        else -> _uiState.update { it.copy(activeMoment = null) }
+                    }
+                }
+                is ActiveMoment.ExamSprint -> {
+                    val eval = gameEngine.completeExamSprintMoment(result)
+                    val gpaDelta = (eval.scoreDelta / 100f) * 0.4f
+                    val updatedEdu = character.education.copy(
+                        examStress = (character.education.examStress + eval.stressDelta).coerceIn(0, 100),
+                        gpa = (character.education.gpa + gpaDelta).coerceIn(0f, 4f)
+                    )
+                    val updated = character.copy(
+                        education = updatedEdu,
+                        stats = character.stats.copy(
+                            happiness = clampStat(character.stats.happiness + if (eval.panicReduced) 4 else -4)
+                        ),
+                        eventLog = EventLogCap.prepend(
+                            character.eventLog,
+                            "[${moment.challenge.examTitle}] ${eval.outcomeMessage}"
+                        )
+                    )
+                    persistImmediate(updated)
+                    processMidLifeAchievements(updated)
+                    appendStatDeltas(buildStatDeltas(statsBefore, updated.stats, character.countryCode))
+                    enqueueFeedback(
+                        FeedbackCue(
+                            sound = if (eval.panicReduced) SoundEffect.EVENT_POSITIVE else SoundEffect.EVENT_NEGATIVE,
+                            haptic = if (eval.panicReduced) HapticType.SUCCESS else HapticType.WARNING
+                        )
+                    )
+                    _uiState.update {
+                        it.copy(
+                            character = updated,
+                            activeMoment = null,
+                            activeExamFocusChallenge = null,
+                            careerMessage = eval.outcomeMessage,
+                            netWorth = financeEngine.calculateNetWorth(updated)
+                        )
+                    }
+                }
+                is ActiveMoment.Haggle -> {
+                    val discount = MomentEngine.haggleDiscountPercent(result)
+                    when (val purchase = gameEngine.completeHaggleMoment(character, moment.catalogId, result)) {
+                        is PurchaseResult.Success -> {
+                            persistImmediate(purchase.character)
+                            processMidLifeAchievements(purchase.character)
+                            appendStatDeltas(buildStatDeltas(statsBefore, purchase.character.stats, character.countryCode))
+                            enqueueFeedback(
+                                FeedbackCue(
+                                    sound = SoundEffect.PURCHASE,
+                                    haptic = if (discount > 0) HapticType.SUCCESS else HapticType.LIGHT_TAP
+                                )
+                            )
+                            val msg = if (discount > 0) {
+                                context.getString(R.string.moment_msg_haggle_discount_fmt, discount)
+                            } else {
+                                context.getString(R.string.moment_msg_haggle_none)
+                            }
+                            _uiState.update {
+                                it.copy(
+                                    character = purchase.character,
+                                    activeMoment = null,
+                                    assetsMessage = msg,
+                                    netWorth = financeEngine.calculateNetWorth(purchase.character)
+                                )
+                            }
+                        }
+                        is PurchaseResult.InsufficientFunds -> {
+                            enqueueFeedback(FeedbackCue(sound = SoundEffect.EVENT_NEGATIVE, haptic = HapticType.WARNING))
+                            _uiState.update {
+                                it.copy(
+                                    activeMoment = null,
+                                    assetsMessage = context.getString(R.string.msg_purchase_insufficient)
+                                )
+                            }
+                        }
+                    }
+                }
+                is ActiveMoment.DatingBanter -> {
+                    when (val dating = gameEngine.completeDatingBanterMoment(character, moment.prospect, result)) {
+                        is StartDatingResult.Success -> {
+                            persistImmediate(dating.character)
+                            processMidLifeAchievements(dating.character)
+                            appendStatDeltas(buildStatDeltas(statsBefore, dating.character.stats, character.countryCode))
+                            enqueueFeedback(FeedbackCue(sound = SoundEffect.EVENT_POSITIVE, haptic = HapticType.SUCCESS))
+                            _uiState.update {
+                                it.copy(
+                                    character = dating.character,
+                                    activeMoment = null,
+                                    showDatingProspects = false,
+                                    datingProspects = emptyList(),
+                                    relationshipMessage = context.getString(
+                                        R.string.msg_started_dating,
+                                        moment.prospect.name
+                                    ),
+                                    netWorth = financeEngine.calculateNetWorth(dating.character)
+                                )
+                            }
+                        }
+                        is StartDatingResult.Rejected -> {
+                            enqueueFeedback(FeedbackCue(sound = SoundEffect.EVENT_NEGATIVE, haptic = HapticType.WARNING))
+                            _uiState.update {
+                                it.copy(
+                                    activeMoment = null,
+                                    relationshipMessage = context.getString(
+                                        R.string.moment_msg_banter_declined_fmt,
+                                        moment.prospect.name
+                                    )
+                                )
+                            }
+                        }
+                        is StartDatingResult.InsufficientFunds -> {
+                            _uiState.update {
+                                it.copy(
+                                    activeMoment = null,
+                                    relationshipMessage = context.getString(R.string.msg_date_cannot_afford)
+                                )
+                            }
+                        }
+                        is StartDatingResult.Ineligible -> {
+                            _uiState.update {
+                                it.copy(
+                                    activeMoment = null,
+                                    relationshipMessage = context.getString(R.string.msg_date_ineligible)
+                                )
+                            }
+                        }
+                    }
+                }
+                is ActiveMoment.BusinessPitch -> {
+                    when (val pitch = gameEngine.completePitchMoment(character, moment.businessId, result)) {
+                        is BusinessResult.Success -> {
+                            persistImmediate(pitch.character)
+                            processMidLifeAchievements(pitch.character)
+                            appendStatDeltas(buildStatDeltas(statsBefore, pitch.character.stats, character.countryCode))
+                            val raisedCash = pitch.cashDelta > 0
+                            enqueueFeedback(
+                                FeedbackCue(
+                                    sound = if (raisedCash) SoundEffect.EVENT_POSITIVE else SoundEffect.EVENT_NEGATIVE,
+                                    haptic = if (raisedCash) HapticType.SUCCESS else HapticType.WARNING
+                                )
+                            )
+                            _uiState.update {
+                                it.copy(
+                                    character = pitch.character,
+                                    activeMoment = null,
+                                    careerMessage = pitch.message ?: context.getString(R.string.msg_business_capital_raised),
+                                    netWorth = financeEngine.calculateNetWorth(pitch.character)
+                                )
+                            }
+                        }
+                        is BusinessResult.Failed -> {
+                            enqueueFeedback(FeedbackCue(sound = SoundEffect.EVENT_NEGATIVE, haptic = HapticType.WARNING))
+                            _uiState.update {
+                                it.copy(
+                                    activeMoment = null,
+                                    careerMessage = context.getString(R.string.msg_business_ineligible)
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
     fun onStartJobInterview(jobId: String) {
         val character = _uiState.value.character ?: return
         if (!character.alive) return
         val session = careerEngine.generateJobInterview(character, jobId)
         if (session != null) {
-            _uiState.update { it.copy(activeJobInterview = session) }
+            _uiState.update {
+                it.copy(
+                    activeMoment = ActiveMoment.JobInterview(session, momentSeed(character, jobId))
+                )
+            }
         } else {
             onApplyForJob(jobId)
         }
@@ -1029,31 +1307,28 @@ class LifeViewModel @Inject constructor(
 
     fun onRaiseCapital(businessId: String) {
         val character = _uiState.value.character ?: return
-        viewModelScope.launch {
-            val statsBefore = character.stats
-            when (val result = gameEngine.raiseCapital(character, businessId)) {
-                is BusinessResult.Success -> {
-                    persist(result.character)
-                    processMidLifeAchievements(result.character)
-                    appendStatDeltas(buildStatDeltas(statsBefore, result.character.stats, character.countryCode))
-                    enqueueFeedback(FeedbackCue(sound = SoundEffect.EVENT_POSITIVE, haptic = HapticType.SUCCESS))
-                    _uiState.update {
-                        it.copy(
-                            character = result.character,
-                            careerMessage = result.message ?: context.getString(R.string.msg_business_capital_raised),
-                            netWorth = financeEngine.calculateNetWorth(result.character)
-                        )
-                    }
-                }
-                is BusinessResult.Failed -> {
-                    val msg = when (result.reason) {
-                        BusinessFailure.CANNOT_RAISE_CAPITAL -> context.getString(R.string.msg_business_capital_unavailable)
-                        BusinessFailure.ACTION_ALREADY_DONE -> context.getString(R.string.msg_business_action_done)
-                        else -> context.getString(R.string.msg_business_ineligible)
-                    }
-                    _uiState.update { it.copy(careerMessage = msg) }
-                }
-            }
+        if (!character.alive) return
+        val business = character.businesses.find { it.id == businessId }
+        val errorMsg = when {
+            business == null -> context.getString(R.string.msg_business_ineligible)
+            business.actionDoneThisYear -> context.getString(R.string.msg_business_action_done)
+            business.equityShare < 25 || business.stage == CompanyStage.ENTERPRISE ->
+                context.getString(R.string.msg_business_capital_unavailable)
+            else -> null
+        }
+        if (errorMsg != null) {
+            _uiState.update { it.copy(careerMessage = errorMsg) }
+            return
+        }
+        val b = business ?: return
+        _uiState.update {
+            it.copy(
+                activeMoment = ActiveMoment.BusinessPitch(
+                    businessId = b.id,
+                    businessName = b.name,
+                    seed = momentSeed(character, b.id)
+                )
+            )
         }
     }
 
@@ -1119,27 +1394,30 @@ class LifeViewModel @Inject constructor(
     fun onPurchaseAsset(catalogId: String) {
         val character = _uiState.value.character ?: return
         if (!character.alive) return
-
-        viewModelScope.launch {
-            when (val result = gameEngine.purchaseAsset(character, catalogId)) {
-                is PurchaseResult.Success -> {
-                    persist(result.character)
-                    processMidLifeAchievements(result.character)
-                    enqueueFeedback(FeedbackCue(sound = SoundEffect.PURCHASE, haptic = HapticType.LIGHT_TAP))
-                    _uiState.update {
-                        it.copy(
-                            character = result.character,
-                            assetsMessage = context.getString(R.string.msg_purchase_success),
-                            netWorth = financeEngine.calculateNetWorth(result.character)
-                        )
-                    }
-                }
-                is PurchaseResult.InsufficientFunds -> {
-                    _uiState.update {
-                        it.copy(assetsMessage = context.getString(R.string.msg_purchase_insufficient))
-                    }
-                }
-            }
+        val catalogItem = AssetCatalog.findById(catalogId)
+        if (catalogItem == null || !catalogItem.isPurchasable) {
+            _uiState.update { it.copy(assetsMessage = context.getString(R.string.msg_purchase_insufficient)) }
+            return
+        }
+        val stickerPrice = financeEngine.effectivePurchasePrice(character, catalogItem)
+        if (character.stats.money < stickerPrice) {
+            _uiState.update { it.copy(assetsMessage = context.getString(R.string.msg_purchase_insufficient)) }
+            return
+        }
+        val displayName = AssetCatalog.withPropertyListings(
+            character.countryCode,
+            carMakeCatalog,
+            streetCatalog
+        ).find { it.id == catalogItem.id }?.name ?: catalogItem.name
+        _uiState.update {
+            it.copy(
+                activeMoment = ActiveMoment.Haggle(
+                    catalogId = catalogId,
+                    itemName = displayName,
+                    stickerPrice = stickerPrice,
+                    seed = momentSeed(character, catalogId)
+                )
+            )
         }
     }
 
@@ -3548,50 +3826,30 @@ class LifeViewModel @Inject constructor(
     fun onStartDating(prospect: Person) {
         val character = _uiState.value.character ?: return
         if (!character.alive) return
-
-        viewModelScope.launch {
-            when (val result = gameEngine.startDating(character, prospect)) {
-                is StartDatingResult.Success -> {
-                    persist(result.character)
-                    _uiState.update {
-                        it.copy(
-                            character = result.character,
-                            showDatingProspects = false,
-                            datingProspects = emptyList(),
-                            relationshipMessage = context.getString(
-                                R.string.msg_started_dating,
-                                prospect.name
-                            ),
-                            netWorth = financeEngine.calculateNetWorth(result.character)
-                        )
-                    }
-                }
-                StartDatingResult.InsufficientFunds -> {
-                    _uiState.update {
-                        it.copy(
-                            relationshipMessage = context.getString(R.string.msg_date_cannot_afford)
-                        )
-                    }
-                }
-                StartDatingResult.Ineligible -> {
-                    _uiState.update {
-                        it.copy(
-                            relationshipMessage = context.getString(R.string.msg_date_ineligible)
-                        )
-                    }
-                }
-                is StartDatingResult.Rejected -> {
-                    _uiState.update {
-                        it.copy(
-                            relationshipMessage = context.getString(
-                                R.string.msg_date_rejected,
-                                prospect.name.replace("%", "%%"),
-                                result.insult.replace("%", "%%")
-                            )
-                        )
-                    }
+        when (gameEngine.datingEligibility(character)) {
+            StartDatingResult.InsufficientFunds -> {
+                _uiState.update {
+                    it.copy(relationshipMessage = context.getString(R.string.msg_date_cannot_afford))
                 }
             }
+            StartDatingResult.Ineligible -> {
+                _uiState.update {
+                    it.copy(relationshipMessage = context.getString(R.string.msg_date_ineligible))
+                }
+            }
+            null -> {
+                _uiState.update {
+                    it.copy(
+                        showDatingProspects = false,
+                        datingProspects = emptyList(),
+                        activeMoment = ActiveMoment.DatingBanter(
+                            prospect = prospect,
+                            seed = momentSeed(character, prospect.id)
+                        )
+                    )
+                }
+            }
+            else -> Unit
         }
     }
 
@@ -3748,12 +4006,34 @@ class LifeViewModel @Inject constructor(
     }
 
     fun onPushLuckStep(action: PushLuckAction) {
+        resolvePushLuckStepInternal(action, nerveBonus = false, steadyNote = false)
+    }
+
+    fun onPushLuckWithNerve(input: NerveInput) {
+        val character = _uiState.value.character ?: return
+        val result = HeistNerveMoment.score(character, input)
+        val steady = MomentEngine.nerveBonusActive(result)
+        resolvePushLuckStepInternal(PushLuckAction.PUSH_LUCK, nerveBonus = steady, steadyNote = steady)
+    }
+
+    fun onAutoResolveCrimePushLuck() {
+        val character = _uiState.value.character ?: return
+        val result = MomentEngine.auto(MomentKind.HEIST_NERVE, character)
+        val steady = MomentEngine.nerveBonusActive(result)
+        resolvePushLuckStepInternal(PushLuckAction.PUSH_LUCK, nerveBonus = steady, steadyNote = false)
+    }
+
+    private fun resolvePushLuckStepInternal(
+        action: PushLuckAction,
+        nerveBonus: Boolean,
+        steadyNote: Boolean
+    ) {
         val character = _uiState.value.character ?: return
         val session = _uiState.value.activeCrimePushLuck ?: return
         val statsBefore = character.stats
 
         viewModelScope.launch {
-            when (val result = gameEngine.resolvePushLuckStep(character, session, action)) {
+            when (val result = gameEngine.resolvePushLuckStepWithNerve(character, session, action, nerveBonus)) {
                 is PushLuckStepResult.CashedOut -> {
                     persistImmediate(result.character)
                     processMidLifeAchievements(result.character)
@@ -3769,11 +4049,21 @@ class LifeViewModel @Inject constructor(
                     }
                 }
                 is PushLuckStepResult.PushedSuccess -> {
-                    enqueueFeedback(FeedbackCue(sound = SoundEffect.BUTTON_TAP, haptic = HapticType.LIGHT_TAP))
+                    enqueueFeedback(
+                        FeedbackCue(
+                            sound = if (steadyNote) SoundEffect.EVENT_POSITIVE else SoundEffect.BUTTON_TAP,
+                            haptic = if (steadyNote) HapticType.SUCCESS else HapticType.LIGHT_TAP
+                        )
+                    )
+                    val msg = if (steadyNote) {
+                        "${context.getString(R.string.moment_msg_nerve_steady)} ${result.message}"
+                    } else {
+                        result.message
+                    }
                     _uiState.update {
                         it.copy(
                             activeCrimePushLuck = result.updatedSession,
-                            actionMessage = result.message
+                            actionMessage = msg
                         )
                     }
                 }
@@ -3938,15 +4228,24 @@ class LifeViewModel @Inject constructor(
             character.stats.smarts
         }
 
+        val seed = momentSeed(character, examName)
+        val sprintQuestions = gameEngine.pickExamSprintQuestions(
+            age = character.age,
+            seed = seed.toInt(),
+            count = MomentTuning.EXAM_SPRINT_QUESTIONS
+        )
         val challenge = ExamFocusChallenge(
             examTitle = examName,
             subjectSummary = subject,
             basePreparedness = gpaPreparedness,
             baseSmarts = character.stats.smarts,
             baseStress = character.education.examStress,
-            question = gameEngine.pickExamQuestion(character.age)
+            question = sprintQuestions.firstOrNull(),
+            sprintQuestions = sprintQuestions
         )
-        _uiState.update { it.copy(activeExamFocusChallenge = challenge) }
+        _uiState.update {
+            it.copy(activeMoment = ActiveMoment.ExamSprint(challenge, seed))
+        }
     }
 
     fun onResolveExamFocus(
@@ -5928,51 +6227,28 @@ class LifeViewModel @Inject constructor(
     fun onTakeDrivingTest() {
         val character = _uiState.value.character ?: return
         if (!character.alive) return
-        val statsBefore = character.stats
-        viewModelScope.launch {
-            when (val result = gameEngine.takeDrivingTest(character)) {
-                is com.maisha.game.domain.DrivingTestResult.Passed -> {
-                    persist(result.character)
-                    processMidLifeAchievements(result.character)
-                    appendStatDeltas(buildStatDeltas(statsBefore, result.character.stats, character.countryCode))
-                    enqueueFeedback(FeedbackCue(sound = SoundEffect.EVENT_POSITIVE, haptic = HapticType.SUCCESS))
-                    _uiState.update {
-                        it.copy(
-                            character = result.character,
-                            actionMessage = context.getString(R.string.msg_driving_test_passed),
-                            eligibleJobs = careerEngine.getEligibleJobs(result.character),
-                            netWorth = financeEngine.calculateNetWorth(result.character)
-                        )
-                    }
-                }
-                is com.maisha.game.domain.DrivingTestResult.Failed -> {
-                    persist(result.character)
-                    appendStatDeltas(buildStatDeltas(statsBefore, result.character.stats, character.countryCode))
-                    enqueueFeedback(FeedbackCue(sound = SoundEffect.EVENT_NEGATIVE, haptic = HapticType.WARNING))
-                    _uiState.update {
-                        it.copy(
-                            character = result.character,
-                            actionMessage = context.getString(R.string.msg_driving_test_failed),
-                            netWorth = financeEngine.calculateNetWorth(result.character)
-                        )
-                    }
-                }
-                is com.maisha.game.domain.DrivingTestResult.InsufficientFunds -> {
-                    _uiState.update {
-                        it.copy(actionMessage = context.getString(R.string.msg_driving_test_cannot_afford))
-                    }
-                }
-                is com.maisha.game.domain.DrivingTestResult.TooYoung -> {
-                    _uiState.update {
-                        it.copy(actionMessage = context.getString(R.string.msg_driving_test_too_young))
-                    }
-                }
-                is com.maisha.game.domain.DrivingTestResult.AlreadyLicensed -> {
-                    _uiState.update {
-                        it.copy(actionMessage = context.getString(R.string.msg_driving_test_already_licensed))
-                    }
+        when (gameEngine.drivingTestEligibility(character)) {
+            is com.maisha.game.domain.DrivingTestResult.InsufficientFunds -> {
+                _uiState.update {
+                    it.copy(actionMessage = context.getString(R.string.msg_driving_test_cannot_afford))
                 }
             }
+            is com.maisha.game.domain.DrivingTestResult.TooYoung -> {
+                _uiState.update {
+                    it.copy(actionMessage = context.getString(R.string.msg_driving_test_too_young))
+                }
+            }
+            is com.maisha.game.domain.DrivingTestResult.AlreadyLicensed -> {
+                _uiState.update {
+                    it.copy(actionMessage = context.getString(R.string.msg_driving_test_already_licensed))
+                }
+            }
+            null -> {
+                _uiState.update {
+                    it.copy(activeMoment = ActiveMoment.DrivingTest(momentSeed(character, "driving")))
+                }
+            }
+            else -> Unit
         }
     }
 

@@ -604,11 +604,85 @@ class RelationshipEngine @Inject constructor(
                 character.stats.looks / 100f * DATING_LOOKS_WEIGHT +
                 character.stats.happiness / 100f * DATING_HAPPINESS_WEIGHT
             ).coerceIn(0.20f, 0.92f)
-        if (activeRng.nextFloat() > acceptanceChance) {
+        return finalizeDatingOffer(
+            character = character,
+            prospect = prospect,
+            fee = fee,
+            accepted = activeRng.nextFloat() <= acceptanceChance,
+            relationshipBonus = 0,
+            happinessDelta = 0,
+            activeRng = activeRng,
+            stampRng = rng == null
+        )
+    }
+
+    /**
+     * Returns the blocking [StartDatingResult] (ineligible or unaffordable first date), or `null`
+     * when the character may ask a prospect out. Used before launching [DatingBanterMoment].
+     */
+    fun datingEligibility(character: Character): StartDatingResult? {
+        if (!character.alive || character.hasSpouse() || character.age < 18) {
+            return StartDatingResult.Ineligible
+        }
+        if (character.criminalRecord.currentlyIncarcerated || character.criminalRecord.awaitingTrial) {
+            return StartDatingResult.Ineligible
+        }
+        if (character.stats.money < firstDateCost(character)) return StartDatingResult.InsufficientFunds
+        return null
+    }
+
+    /**
+     * Resolves a dating offer after [DatingBanterMoment] or direct auto-resolve.
+     * On decline, the first-date fee is not spent (non-fatal awkwardness only).
+     */
+    fun finalizeDatingBanter(
+        character: Character,
+        prospect: Person,
+        accepted: Boolean,
+        relationshipBonus: Int = 0,
+        happinessDelta: Int = 0,
+        rng: GameRandom? = null
+    ): StartDatingResult {
+        if (!character.alive || character.hasSpouse() || character.age < 18) {
+            return StartDatingResult.Ineligible
+        }
+        if (character.criminalRecord.currentlyIncarcerated ||
+            character.criminalRecord.awaitingTrial
+        ) {
+            return StartDatingResult.Ineligible
+        }
+        val fee = firstDateCost(character)
+        if (character.stats.money < fee) return StartDatingResult.InsufficientFunds
+        val activeRng = rng ?: GameRandom.forCharacter(character)
+        return finalizeDatingOffer(
+            character = character,
+            prospect = prospect,
+            fee = fee,
+            accepted = accepted,
+            relationshipBonus = relationshipBonus,
+            happinessDelta = happinessDelta,
+            activeRng = activeRng,
+            stampRng = rng == null
+        )
+    }
+
+    private fun finalizeDatingOffer(
+        character: Character,
+        prospect: Person,
+        fee: Int,
+        accepted: Boolean,
+        relationshipBonus: Int,
+        happinessDelta: Int,
+        activeRng: GameRandom,
+        stampRng: Boolean
+    ): StartDatingResult {
+        if (!accepted) {
             return StartDatingResult.Rejected(insultCatalog.nextInsult(activeRng.asKotlinRandom()))
         }
+        val boostedRel = clampRelationshipLevel(prospect.relationshipLevel + relationshipBonus)
         val partner = prospect.copy(
             relation = RelationType.SPOUSE,
+            relationshipLevel = boostedRel,
             dateOfPartnership = character.age,
             isMarried = false,
             milestones = RelationshipMilestoneCap.trim(
@@ -620,7 +694,10 @@ class RelationshipEngine @Inject constructor(
             )
         )
         val updated = character.copy(
-            stats = character.stats.copy(money = character.stats.money - fee),
+            stats = character.stats.copy(
+                money = character.stats.money - fee,
+                happiness = clampStat(character.stats.happiness + happinessDelta)
+            ),
             family = character.family + partner,
             eventLog = EventLogCap.prepend(
                 character.eventLog,
@@ -628,7 +705,7 @@ class RelationshipEngine @Inject constructor(
             )
         )
         return StartDatingResult.Success(
-            if (rng == null) GameRandom.stamp(updated, activeRng) else updated
+            if (stampRng) GameRandom.stamp(updated, activeRng) else updated
         )
     }
 

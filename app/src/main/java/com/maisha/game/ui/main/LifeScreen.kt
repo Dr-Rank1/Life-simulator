@@ -160,9 +160,13 @@ import androidx.compose.animation.core.tween
 import com.maisha.game.domain.CrimePushLuckSession
 import com.maisha.game.domain.ExamFocusChallenge
 import com.maisha.game.domain.ExamFocusTactic
+import com.maisha.game.domain.MomentInput
+import com.maisha.game.domain.MomentKind
 import com.maisha.game.domain.NegotiationChallenge
 import com.maisha.game.domain.NegotiationTactics
+import com.maisha.game.domain.NerveInput
 import com.maisha.game.domain.PushLuckAction
+import com.maisha.game.ui.moments.MomentHost
 import com.maisha.game.ui.components.CharacterDossierSheet
 import com.maisha.game.ui.components.CrimePushLuckSheet
 import com.maisha.game.ui.components.DoubleLifeSheet
@@ -457,7 +461,13 @@ fun LifeScreen(
     onLayLowCrime: () -> Unit = {},
     onBribeInformantCrime: () -> Unit = {},
     onPushLuckStep: (PushLuckAction) -> Unit = {},
+    onPushLuckWithNerve: (NerveInput) -> Unit = {},
+    onAutoResolveCrimePushLuck: () -> Unit = {},
     onDismissCrimePushLuck: () -> Unit = {},
+    onCompleteMoment: (MomentInput) -> Unit = {},
+    onAutoResolveMoment: () -> Unit = {},
+    onSkipMoment: () -> Unit = {},
+    onMarkMomentTutorialSeen: (MomentKind) -> Unit = {},
     onResolveNegotiation: (NegotiationTactics, Int, Boolean) -> Unit = { _, _, _ -> },
     onDismissNegotiation: () -> Unit = {},
     onTriggerExamFocusCheck: (String?, String?) -> Unit = { _, _ -> },
@@ -755,7 +765,23 @@ fun LifeScreen(
             session = session,
             countryCode = character.countryCode,
             onAction = onPushLuckStep,
-            onDismiss = onDismissCrimePushLuck
+            onDismiss = onDismissCrimePushLuck,
+            showTutorial = uiState.tipsLoaded && MomentKind.HEIST_NERVE.tipId !in uiState.seenTipIds,
+            onTutorialSeen = { onMarkMomentTutorialSeen(MomentKind.HEIST_NERVE) },
+            onPushWithNerve = onPushLuckWithNerve,
+            onAutoResolve = onAutoResolveCrimePushLuck
+        )
+    }
+
+    uiState.activeMoment?.let { moment ->
+        MomentHost(
+            moment = moment,
+            showTutorial = uiState.tipsLoaded && moment.kind.tipId !in uiState.seenTipIds,
+            countryCode = character.countryCode,
+            onComplete = onCompleteMoment,
+            onAutoResolve = onAutoResolveMoment,
+            onSkip = onSkipMoment,
+            onTutorialSeen = { onMarkMomentTutorialSeen(moment.kind) }
         )
     }
 

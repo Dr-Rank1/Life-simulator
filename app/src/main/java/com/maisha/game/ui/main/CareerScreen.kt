@@ -304,7 +304,6 @@ fun CareerScreen(
     val startBusinessConfirm = rememberConfirmableAction<Unit>()
     val sellBusinessConfirm = rememberConfirmableAction<Business>()
     val scaleBusinessConfirm = rememberConfirmableAction<Business>()
-    val raiseCapitalConfirm = rememberConfirmableAction<Business>()
     val liquidateBusinessConfirm = rememberConfirmableAction<Business>()
     var activePivotBusiness by remember { mutableStateOf<Business?>(null) }
     var activeHireFamilyBusiness by remember { mutableStateOf<Business?>(null) }
@@ -402,20 +401,6 @@ fun CareerScreen(
             title = stringResource(R.string.dialog_scale_title),
             description = stringResource(R.string.dialog_scale_desc, formatMoney(cost, character.countryCode)),
             confirmLabel = stringResource(R.string.btn_scale_expand),
-            severity = ConfirmSeverity.NEUTRAL,
-            onConfirm = onConfirm,
-            onDismiss = onDismiss
-        )
-    }
-
-    ConfirmableActionHost(
-        state = raiseCapitalConfirm,
-        onConfirmed = { business -> onRaiseCapital(business.id) }
-    ) { business, onConfirm, onDismiss ->
-        ConfirmActionDialog(
-            title = stringResource(R.string.dialog_raise_capital_title),
-            description = stringResource(R.string.dialog_raise_capital_desc),
-            confirmLabel = stringResource(R.string.btn_raise_capital),
             severity = ConfirmSeverity.NEUTRAL,
             onConfirm = onConfirm,
             onDismiss = onDismiss
@@ -1172,7 +1157,7 @@ fun CareerScreen(
                                 onLaunchProduct = { onLaunchProductService(it) },
                                 onScaleTeam = { scaleBusinessConfirm.request(business) },
                                 onPivot = { activePivotBusiness = business },
-                                onRaiseCapital = { raiseCapitalConfirm.request(business) },
+                                onRaiseCapital = { onRaiseCapital(business.id) },
                                 onSellBusiness = { sellBusinessConfirm.request(business) },
                                 onLiquidateBusiness = { liquidateBusinessConfirm.request(business) },
                                 canHireFamily = hasHirableAllies,

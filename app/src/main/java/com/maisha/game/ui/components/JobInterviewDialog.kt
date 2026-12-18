@@ -43,10 +43,17 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.maisha.game.R
+import com.maisha.game.ui.kit.LedgeButton
+import com.maisha.game.ui.kit.LedgeButtonSize
+import com.maisha.game.ui.kit.LedgeButtonVariant
+import com.maisha.game.ui.kit.LedgeCard
+import com.maisha.game.ui.kit.LedgeCardVariant
 import com.maisha.game.ui.theme.CardAzureBg
 import com.maisha.game.ui.theme.CardAzureBorder
 import com.maisha.game.ui.theme.CardHoneyBg
 import com.maisha.game.ui.theme.CardHoneyBorder
+import com.maisha.game.ui.theme.MaishaKitTheme
+import com.maisha.game.ui.theme.Tone
 import com.valentinilk.shimmer.shimmer
 import com.maisha.game.data.model.InterviewChoice
 import com.maisha.game.data.model.JobInterviewSession
@@ -68,38 +75,39 @@ fun JobInterviewDialog(
     onAnswerSelected: (InterviewChoice) -> Unit,
     onDismiss: () -> Unit
 ) {
+    val tokens = MaishaKitTheme.tokens
     Dialog(
         onDismissRequest = onDismiss,
         properties = DialogProperties(usePlatformDefaultWidth = false)
     ) {
-        Card(
+        LedgeCard(
             modifier = Modifier
                 .fillMaxWidth(0.92f)
                 .padding(vertical = 16.dp),
-            shape = RoundedCornerShape(22.dp),
-            colors = CardDefaults.cardColors(containerColor = lerp(PaperWhite, TealPrimary, 0.03f)),
-            border = BorderStroke(1.5.dp, CardAzureBorder),
-            elevation = CardDefaults.cardElevation(defaultElevation = 8.dp)
+            variant = LedgeCardVariant.RAISED,
+            tone = Tone.NEUTRAL,
+            hasLedge = true
         ) {
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(20.dp)
+                    .padding(6.dp)
                     .verticalScroll(rememberScrollState()),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 // Header Badge
+                val badgeColors = tokens.resolve(
+                    when {
+                        session.isConcluded && session.isHired -> Tone.POSITIVE
+                        session.isConcluded && !session.isHired -> Tone.DANGER
+                        else -> Tone.WARM
+                    }
+                )
                 Box(
                     modifier = Modifier
                         .size(54.dp)
                         .clip(CircleShape)
-                        .background(
-                            when {
-                                session.isConcluded && session.isHired -> SuccessGreen.copy(alpha = 0.15f)
-                                session.isConcluded && !session.isHired -> CoralNegative.copy(alpha = 0.15f)
-                                else -> GoldAccent.copy(alpha = 0.15f)
-                            }
-                        ),
+                        .background(badgeColors.container),
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
@@ -109,11 +117,7 @@ fun JobInterviewDialog(
                             else -> Icons.Rounded.Business
                         },
                         contentDescription = null,
-                        tint = when {
-                            session.isConcluded && session.isHired -> SuccessGreen
-                            session.isConcluded && !session.isHired -> CoralNegative
-                            else -> GoldAccent
-                        },
+                        tint = badgeColors.accent,
                         modifier = Modifier.size(28.dp)
                     )
                 }
@@ -124,7 +128,7 @@ fun JobInterviewDialog(
                     text = stringResource(R.string.interview_dialog_title),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
-                    color = InkPrimary,
+                    color = tokens.inkPrimary,
                     textAlign = TextAlign.Center
                 )
 
@@ -135,7 +139,7 @@ fun JobInterviewDialog(
                         session.jobTitle
                     ),
                     style = MaterialTheme.typography.bodySmall,
-                    color = TealPrimary,
+                    color = tokens.brand.accent,
                     fontWeight = FontWeight.SemiBold,
                     textAlign = TextAlign.Center
                 )
@@ -143,20 +147,18 @@ fun JobInterviewDialog(
                 Spacer(modifier = Modifier.height(14.dp))
 
                 if (session.isConcluded) {
-                    // Conclusion Screen
-                    Surface(
+                    val conclusionTone = if (session.isHired) Tone.POSITIVE else Tone.DANGER
+                    val conclusionColors = tokens.resolve(conclusionTone)
+                    LedgeCard(
                         modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(14.dp),
-                        color = if (session.isHired) SuccessGreen.copy(alpha = 0.10f) else CoralNegative.copy(alpha = 0.10f),
-                        border = BorderStroke(
-                            1.dp,
-                            if (session.isHired) SuccessGreen.copy(alpha = 0.35f) else CoralNegative.copy(alpha = 0.35f)
-                        )
+                        variant = LedgeCardVariant.TINTED,
+                        tone = conclusionTone,
+                        hasLedge = false
                     ) {
                         Column(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .padding(16.dp),
+                                .padding(4.dp),
                             horizontalAlignment = Alignment.CenterHorizontally
                         ) {
                             Text(
@@ -165,7 +167,7 @@ fun JobInterviewDialog(
                                 ),
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.Bold,
-                                color = if (session.isHired) SuccessGreen else CoralNegative,
+                                color = conclusionColors.accent,
                                 textAlign = TextAlign.Center
                             )
 
@@ -182,7 +184,7 @@ fun JobInterviewDialog(
                                     stringResource(R.string.interview_rejected_body)
                                 },
                                 style = MaterialTheme.typography.bodyMedium,
-                                color = InkSecondary,
+                                color = tokens.inkSecondary,
                                 textAlign = TextAlign.Center,
                                 lineHeight = 20.sp
                             )
@@ -191,22 +193,14 @@ fun JobInterviewDialog(
 
                     Spacer(modifier = Modifier.height(18.dp))
 
-                    Button(
+                    LedgeButton(
+                        text = stringResource(R.string.interview_close_btn),
                         onClick = onDismiss,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(48.dp),
-                        shape = RoundedCornerShape(12.dp),
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = if (session.isHired) SuccessGreen else TealPrimary
-                        )
-                    ) {
-                        Text(
-                            text = stringResource(R.string.interview_close_btn),
-                            fontWeight = FontWeight.Bold,
-                            color = Color.White
-                        )
-                    }
+                        variant = LedgeButtonVariant.PRIMARY,
+                        tone = if (session.isHired) Tone.POSITIVE else Tone.BRAND,
+                        size = LedgeButtonSize.MEDIUM,
+                        fillMaxWidth = true
+                    )
                 } else {
                     // Question Screen
                     val question = session.questions.getOrNull(session.currentQuestionIndex)

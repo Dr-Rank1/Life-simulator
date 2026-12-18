@@ -1718,6 +1718,81 @@ class GameEngine @Inject constructor(
         questionCorrect: Boolean? = null
     ): ExamFocusResult = miniChallengeEngine.evaluateExamFocus(character, tactic, rapidResponseBonus, questionCorrect)
 
+    fun pickExamSprintQuestions(age: Int, seed: Int? = null, count: Int = MomentTuning.EXAM_SPRINT_QUESTIONS): List<ExamQuestion> =
+        miniChallengeEngine.pickExamSprintQuestions(age, seed, count)
+
+    // --- Moments (skill-based scenes): decisions are pure in MomentEngine, effects delegate to engines ---
+
+    /** Result of concluding a [MomentKind.JOB_INTERVIEW] Moment. */
+    data class InterviewMomentOutcome(
+        val session: com.maisha.game.data.model.JobInterviewSession,
+        val character: Character,
+        val result: CareerResult
+    )
+
+    fun drivingTestEligibility(character: Character): DrivingTestResult? =
+        educationEngine.drivingTestEligibility(character)
+
+    fun datingEligibility(character: Character): StartDatingResult? =
+        relationshipEngine.datingEligibility(character)
+
+    fun completeInterviewMoment(
+        character: Character,
+        session: com.maisha.game.data.model.JobInterviewSession,
+        input: InterviewInput?,
+        result: MomentResult
+    ): InterviewMomentOutcome {
+        val concluded = MomentEngine.concludeInterview(session, input, result)
+        val (updated, careerResult) = careerEngine.hireFromInterview(
+            character,
+            concluded,
+            startingPerformanceBonus = MomentEngine.interviewStartingPerformanceBonus(result)
+        )
+        return InterviewMomentOutcome(concluded, updated, careerResult)
+    }
+
+    fun completeDrivingMoment(character: Character, result: MomentResult): DrivingTestResult {
+        val passed = MomentEngine.drivingPassed(result)
+        return educationEngine.finalizeDrivingTest(
+            character = character,
+            passed = passed,
+            happinessDelta = MomentEngine.drivingHappinessDelta(passed)
+        )
+    }
+
+    fun completeExamSprintMoment(result: MomentResult): ExamFocusResult =
+        MomentEngine.examSprintResult(result)
+
+    fun completeHaggleMoment(character: Character, catalogId: String, result: MomentResult): PurchaseResult =
+        financeEngine.purchaseAssetWithDiscount(character, catalogId, MomentEngine.haggleDiscountPercent(result))
+
+    fun completeDatingBanterMoment(character: Character, prospect: Person, result: MomentResult): StartDatingResult {
+        val roll = GameRandom.forCharacter(character).nextFloat()
+        val accepted = MomentEngine.banterAccepted(result, roll)
+        return relationshipEngine.finalizeDatingBanter(
+            character = character,
+            prospect = prospect,
+            accepted = accepted,
+            relationshipBonus = if (accepted) MomentEngine.banterRelationshipBonus(result) else 0,
+            happinessDelta = MomentEngine.banterHappinessDelta(accepted)
+        )
+    }
+
+    fun completePitchMoment(character: Character, businessId: String, result: MomentResult): BusinessResult =
+        businessEngine.raiseCapitalWithPitch(character, businessId, result.score, result.autoResolved)
+
+    fun resolvePushLuckStepWithNerve(
+        character: Character,
+        session: CrimePushLuckSession,
+        action: PushLuckAction,
+        nerveBonus: Boolean
+    ): PushLuckStepResult = miniChallengeEngine.resolvePushLuckStep(
+        character = character,
+        session = session,
+        action = action,
+        nerveTimingBonus = nerveBonus
+    )
+
     fun estimateNegotiationSuccessChance(
         character: Character,
         challenge: NegotiationChallenge,

@@ -97,6 +97,22 @@ class FinanceEngine @Inject constructor(
         character: Character,
         assetCatalogId: String,
         rng: GameRandom? = null
+    ): PurchaseResult = purchaseAssetWithDiscount(
+        character = character,
+        assetCatalogId = assetCatalogId,
+        discountPercent = 0,
+        rng = rng
+    )
+
+    /**
+     * Buys a catalog asset with an optional negotiated [discountPercent] (0..20%), keeping
+     * [Asset.currentValue] anchored to fair market sticker value while deducting the discounted cash cost.
+     */
+    fun purchaseAssetWithDiscount(
+        character: Character,
+        assetCatalogId: String,
+        discountPercent: Int,
+        rng: GameRandom? = null
     ): PurchaseResult {
         val catalogItem = AssetCatalog.findById(assetCatalogId)
             ?: return PurchaseResult.InsufficientFunds
@@ -104,7 +120,13 @@ class FinanceEngine @Inject constructor(
             return PurchaseResult.InsufficientFunds
         }
 
-        val purchasePrice = effectivePurchasePrice(character, catalogItem)
+        val stickerPrice = effectivePurchasePrice(character, catalogItem)
+        val clampedDiscount = discountPercent.coerceIn(0, 20)
+        val purchasePrice = if (clampedDiscount > 0) {
+            (stickerPrice * (100 - clampedDiscount) / 100.0).roundToInt().coerceAtLeast(100)
+        } else {
+            stickerPrice
+        }
         val monthlyUpkeep = EconomyScaler.scaleAmount(catalogItem.monthlyUpkeep, character.countryCode)
 
         if (character.stats.money < purchasePrice) {
@@ -136,7 +158,7 @@ class FinanceEngine @Inject constructor(
             type = catalogItem.type,
             name = displayName,
             purchasePrice = purchasePrice,
-            currentValue = purchasePrice,
+            currentValue = stickerPrice,
             condition = 100,
             monthlyUpkeep = monthlyUpkeep,
             isHeirloom = catalogItem.isHeirloom,
@@ -145,6 +167,8 @@ class FinanceEngine @Inject constructor(
         )
 
         val logMessage = when {
+            clampedDiscount > 0 ->
+                "Negotiated $clampedDiscount% off ${asset.name} (${formatMoney(purchasePrice, character.countryCode)} vs ${formatMoney(stickerPrice, character.countryCode)})."
             catalogItem.isHeirloom -> "Acquired family heirloom: ${asset.name}."
             catalogItem.type == AssetType.LAND -> "Purchased land parcel: ${asset.name}."
             else -> null

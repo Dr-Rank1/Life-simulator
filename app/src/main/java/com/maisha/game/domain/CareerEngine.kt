@@ -451,7 +451,8 @@ class CareerEngine @Inject constructor(
     fun hireFromInterview(
         character: Character,
         session: JobInterviewSession,
-        rng: GameRandom? = null
+        rng: GameRandom? = null,
+        startingPerformanceBonus: Int = 0
     ): Pair<Character, CareerResult> {
         if (!session.isHired) {
             return character to CareerResult.Rejected
@@ -492,7 +493,7 @@ class CareerEngine @Inject constructor(
             isDeployed = false,
             pendingDeployment = pendingDeployment,
             companyName = session.companyName,
-            performance = 55f,
+            performance = (55f + startingPerformanceBonus).coerceIn(0f, 100f),
             stress = 25f,
             bossRelationship = activeRng.nextInt(5, 30),
             colleagueRelationships = JobLadder.defaultColleagues(seed),

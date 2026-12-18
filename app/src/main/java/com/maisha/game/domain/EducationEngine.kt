@@ -2793,30 +2793,66 @@ class EducationEngine @Inject constructor(
         if (character.stats.money < fee) return DrivingTestResult.InsufficientFunds
 
         val activeRng = rng ?: GameRandom.forCharacter(character)
-        val afterFee = character.copy(
-            stats = character.stats.copy(money = character.stats.money - fee)
+        val passChance = drivingTestPassChance(character)
+        return finalizeDrivingTest(
+            character = character,
+            passed = activeRng.nextFloat() < passChance,
+            happinessDelta = 0,
+            rng = activeRng,
+            stampRng = rng == null
         )
-        val passChance = (0.25f + character.stats.smarts / 100f * 0.65f).coerceIn(0.20f, 0.95f)
-        return if (activeRng.nextFloat() < passChance) {
+    }
+
+    /**
+     * Returns the blocking [DrivingTestResult] (already licensed, too young, or unaffordable fee),
+     * or `null` when the character may sit the test. Used before launching [DrivingTestMoment].
+     */
+    fun drivingTestEligibility(character: Character): DrivingTestResult? = when {
+        character.hasDrivingLicense -> DrivingTestResult.AlreadyLicensed
+        character.age < MIN_DRIVING_AGE -> DrivingTestResult.TooYoung
+        character.stats.money < drivingTestFee(character.countryCode) -> DrivingTestResult.InsufficientFunds
+        else -> null
+    }
+
+    /**
+     * Shared driving test finalizer used by both direct calls and [DrivingTestMoment].
+     */
+    fun finalizeDrivingTest(
+        character: Character,
+        passed: Boolean,
+        happinessDelta: Int = 0,
+        customLog: String? = null,
+        rng: GameRandom? = null,
+        stampRng: Boolean = rng == null
+    ): DrivingTestResult {
+        if (character.hasDrivingLicense) return DrivingTestResult.AlreadyLicensed
+        if (character.age < MIN_DRIVING_AGE) return DrivingTestResult.TooYoung
+        val fee = drivingTestFee(character.countryCode)
+        if (character.stats.money < fee) return DrivingTestResult.InsufficientFunds
+
+        val activeRng = rng ?: GameRandom.forCharacter(character)
+        val afterFee = character.copy(
+            stats = character.stats.copy(
+                money = character.stats.money - fee,
+                happiness = clampStat(character.stats.happiness + happinessDelta)
+            )
+        )
+        return if (passed) {
+            val logLine = customLog ?: "You passed the driving test (${formatMoney(fee, character.countryCode)} fee)."
             val passedChar = afterFee.copy(
                 hasDrivingLicense = true,
-                eventLog = EventLogCap.prepend(
-                    afterFee.eventLog,
-                    "You passed the driving test (${formatMoney(fee, character.countryCode)} fee)."
-                )
+                eventLog = EventLogCap.prepend(afterFee.eventLog, logLine)
             )
             DrivingTestResult.Passed(
-                if (rng == null) GameRandom.stamp(passedChar, activeRng) else passedChar
+                if (stampRng) GameRandom.stamp(passedChar, activeRng) else passedChar
             )
         } else {
+            val logLine = customLog ?: "You failed the driving test. The ${formatMoney(fee, character.countryCode)} fee is gone."
             val failedChar = afterFee.copy(
-                eventLog = EventLogCap.prepend(
-                    afterFee.eventLog,
-                    "You failed the driving test. The ${formatMoney(fee, character.countryCode)} fee is gone."
-                )
+                eventLog = EventLogCap.prepend(afterFee.eventLog, logLine)
             )
             DrivingTestResult.Failed(
-                if (rng == null) GameRandom.stamp(failedChar, activeRng) else failedChar
+                if (stampRng) GameRandom.stamp(failedChar, activeRng) else failedChar
             )
         }
     }

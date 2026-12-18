@@ -5,10 +5,12 @@ import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -52,9 +54,16 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -65,12 +74,30 @@ import com.maisha.game.domain.CrimePushLuckSession
 import com.maisha.game.domain.ExamFocusChallenge
 import com.maisha.game.domain.ExamFocusTactic
 import com.maisha.game.domain.GridCellPos
+import com.maisha.game.domain.HeistNerveMoment
+import com.maisha.game.domain.MomentKind
+import com.maisha.game.domain.MomentTuning
 import com.maisha.game.domain.NegotiationChallenge
 import com.maisha.game.domain.NegotiationTactics
 import com.maisha.game.domain.NegotiationType
+import com.maisha.game.domain.NerveInput
 import com.maisha.game.domain.PrisonBreakSession
 import com.maisha.game.domain.PushLuckAction
+import com.maisha.game.ui.kit.LedgeButton
+import com.maisha.game.ui.kit.LedgeButtonSize
+import com.maisha.game.ui.kit.LedgeButtonVariant
+import com.maisha.game.ui.kit.LedgeCard
+import com.maisha.game.ui.kit.LedgeCardVariant
+import com.maisha.game.ui.kit.SheetScaffold
+import com.maisha.game.ui.kit.StatusPill
+import com.maisha.game.ui.moments.MomentStakesBanner
+import com.maisha.game.ui.moments.MomentTutorialCard
+import com.maisha.game.ui.moments.rememberMomentClock
+import com.maisha.game.ui.moments.rememberMomentFeedback
 import com.maisha.game.ui.theme.AppIcons
+import com.maisha.game.ui.theme.LocalReducedMotion
+import com.maisha.game.ui.theme.MaishaKitTheme
+import com.maisha.game.ui.theme.Tone
 import com.maisha.game.ui.theme.BorderCardSlate
 import com.maisha.game.ui.theme.CardAzureBg
 import com.maisha.game.ui.theme.CardAzureBorder
@@ -181,7 +208,11 @@ fun ExamFocusDialog(
                             fontSize = 11.sp
                         )
                         Text(
-                            text = if (timerProgress.value > 0f) "+Bonus Active" else "Standard",
+                            text = if (timerProgress.value > 0f) {
+                                stringResource(R.string.moment_exam_bonus_active)
+                            } else {
+                                stringResource(R.string.moment_exam_standard)
+                            },
                             style = MaterialTheme.typography.labelSmall,
                             color = if (timerProgress.value > 0f) LifeGreen else InkTertiary,
                             fontWeight = FontWeight.Bold,
@@ -373,8 +404,12 @@ private fun FocusTacticCard(
     }
 }
 
+private const val HEIST_NERVE_HALF_ZONE = 0.16f
+
 /**
- * Interactive Push-Your-Luck street crime and heist sheet.
+ * Interactive Push-Your-Luck street crime and heist sheet with a Compose Canvas stealth nerve gauge,
+ * up-front high-stakes banner, optional first-time tutorial, accessible alternative input, and
+ * stats-based Auto-resolve.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -382,197 +417,319 @@ fun CrimePushLuckSheet(
     session: CrimePushLuckSession,
     countryCode: String,
     onAction: (PushLuckAction) -> Unit,
-    onDismiss: () -> Unit
+    onDismiss: () -> Unit,
+    showTutorial: Boolean = false,
+    onTutorialSeen: () -> Unit = {},
+    onPushWithNerve: ((NerveInput) -> Unit)? = null,
+    onAutoResolve: (() -> Unit)? = null,
+    frozenNervePos: Float? = null
 ) {
-    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-
-    ModalBottomSheet(
-        onDismissRequest = onDismiss,
-        sheetState = sheetState,
-        containerColor = PaperWhite
+    SheetScaffold(
+        title = stringResource(R.string.dialog_push_luck_title),
+        subtitle = stringResource(R.string.label_push_luck_stage, session.stage, session.maxStages),
+        leadingIcon = AppIcons.HeistMask,
+        tone = Tone.DANGER,
+        onDismiss = onDismiss
     ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 20.dp, vertical = 12.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp)
-        ) {
-            // Header
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(10.dp)
-                ) {
-                    Surface(
-                        shape = RoundedCornerShape(10.dp),
-                        color = CoralNegative.copy(alpha = 0.12f),
-                        modifier = Modifier.size(40.dp)
-                    ) {
-                        Box(contentAlignment = Alignment.Center) {
-                            Icon(
-                                imageVector = AppIcons.HeistMask,
-                                contentDescription = null,
-                                tint = CoralNegative,
-                                modifier = Modifier.size(22.dp)
-                            )
-                        }
-                    }
-                    Column {
-                        Text(
-                            text = stringResource(R.string.dialog_push_luck_title),
-                            style = MaterialTheme.typography.titleLarge,
-                            fontWeight = FontWeight.Bold,
-                            color = InkPrimary
-                        )
-                        Text(
-                            text = stringResource(R.string.label_push_luck_stage, session.stage, session.maxStages),
-                            style = MaterialTheme.typography.labelSmall,
-                            color = GoldAccent,
-                            fontWeight = FontWeight.Bold
-                        )
-                    }
+        CrimePushLuckSheetContent(
+            session = session,
+            countryCode = countryCode,
+            onAction = onAction,
+            showTutorial = showTutorial,
+            onTutorialSeen = onTutorialSeen,
+            onPushWithNerve = onPushWithNerve,
+            onAutoResolve = onAutoResolve,
+            frozenNervePos = frozenNervePos
+        )
+    }
+}
+
+@Composable
+internal fun CrimePushLuckSheetContent(
+    session: CrimePushLuckSession,
+    countryCode: String,
+    onAction: (PushLuckAction) -> Unit,
+    showTutorial: Boolean = false,
+    onTutorialSeen: () -> Unit = {},
+    onPushWithNerve: ((NerveInput) -> Unit)? = null,
+    onAutoResolve: (() -> Unit)? = null,
+    frozenNervePos: Float? = null
+) {
+    val tokens = MaishaKitTheme.tokens
+    val reducedMotion = LocalReducedMotion.current
+    val feedback = rememberMomentFeedback()
+    var tutorialOpen by remember(session.stage) { mutableStateOf(showTutorial) }
+    val clock = rememberMomentClock(
+        running = !tutorialOpen && session.stage < session.maxStages,
+        timeScale = if (reducedMotion) 2f else 1f,
+        frozenAtMs = if (frozenNervePos != null) 0L else null
+    )
+
+    fun currentMarkerPos(): Float {
+        if (frozenNervePos != null) return frozenNervePos.coerceIn(0f, 1f)
+        val halfMs = MomentTuning.NERVE_SWEEP_MS
+        val phase = (clock.value.coerceAtLeast(0L) % (halfMs * 2L)) / halfMs.toFloat()
+        return if (phase <= 1f) phase else 2f - phase
+    }
+
+    Column(
+        modifier = Modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        MomentStakesBanner(MomentKind.HEIST_NERVE)
+
+        if (tutorialOpen) {
+            MomentTutorialCard(
+                kind = MomentKind.HEIST_NERVE,
+                onGotIt = {
+                    tutorialOpen = false
+                    onTutorialSeen()
                 }
-                Surface(
-                    shape = RoundedCornerShape(8.dp),
-                    color = CoralNegative.copy(alpha = 0.12f),
-                    border = BorderStroke(1.dp, CoralNegative.copy(alpha = 0.35f))
+            )
+        }
+
+        // Stage + Bust risk row
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            StatusPill(
+                label = stringResource(R.string.label_push_luck_stage, session.stage, session.maxStages),
+                tone = Tone.WARNING
+            )
+            StatusPill(
+                label = stringResource(R.string.label_bust_risk, (session.currentBustChance * 100).roundToInt()),
+                tone = Tone.DANGER,
+                leadingIcon = AppIcons.UnderworldHeat
+            )
+        }
+
+        Text(
+            text = stringResource(R.string.dialog_push_luck_subtitle),
+            style = MaterialTheme.typography.bodySmall,
+            color = tokens.inkSecondary
+        )
+
+        // Vault Loot LedgeCard
+        LedgeCard(
+            modifier = Modifier.fillMaxWidth(),
+            variant = LedgeCardVariant.TINTED,
+            tone = Tone.WARM,
+            hasLedge = true,
+            contentPadding = PaddingValues(16.dp)
+        ) {
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                Text(
+                    text = stringResource(
+                        R.string.label_current_loot,
+                        formatMoney(session.currentLoot, countryCode)
+                    ),
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.Bold,
+                    color = tokens.warm.accent
+                )
+                if (session.stage < session.maxStages) {
+                    Text(
+                        text = stringResource(
+                            R.string.label_next_stage_loot,
+                            formatMoney(session.nextStageLoot, countryCode)
+                        ),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = tokens.inkSecondary
+                    )
+                }
+            }
+        }
+
+        if (session.stage < session.maxStages) {
+            // Compose Canvas Nerve Gauge (steady zone + sweeping needle)
+            val markerNow = currentMarkerPos()
+            val inSteadyZone = abs(markerNow - 0.5f) <= HEIST_NERVE_HALF_ZONE
+            val gaugeCd = stringResource(R.string.moment_nerve_gauge_cd)
+            val trackColor = tokens.surfaceSunken
+            val zoneFill = tokens.positive.container
+            val zoneEdge = tokens.positive.accent
+            val needleColor = if (inSteadyZone) tokens.positive.accent else tokens.danger.accent
+            val tumblerIdle = tokens.hairline
+
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = stringResource(R.string.label_bust_risk, (session.currentBustChance * 100).roundToInt()),
-                        style = MaterialTheme.typography.labelSmall,
+                        text = stringResource(R.string.moment_nerve_title),
+                        style = MaterialTheme.typography.labelLarge,
                         fontWeight = FontWeight.Bold,
-                        color = CoralNegative,
-                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                        color = tokens.inkPrimary
+                    )
+                    Text(
+                        text = stringResource(
+                            if (inSteadyZone) R.string.moment_nerve_steady_zone else R.string.moment_nerve_shaky
+                        ),
+                        style = MaterialTheme.typography.labelSmall,
+                        fontWeight = FontWeight.SemiBold,
+                        color = if (inSteadyZone) tokens.positive.accent else tokens.inkTertiary
                     )
                 }
-            }
 
-            Text(
-                text = stringResource(R.string.dialog_push_luck_subtitle),
-                style = MaterialTheme.typography.bodyMedium,
-                color = InkSecondary,
-                fontSize = 13.sp
-            )
-
-            // Current Loot Display
-            Surface(
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(16.dp),
-                color = CardHoneyBg,
-                border = BorderStroke(1.5.dp, CardHoneyBorder),
-                shadowElevation = 3.dp
-            ) {
-                Box(modifier = Modifier.fillMaxWidth()) {
-                    FadingCardArtwork(
-                        drawableName = "img_achievement_wealth",
-                        modifier = Modifier
-                            .align(Alignment.CenterEnd)
-                            .size(width = 110.dp, height = 80.dp),
-                        maxAlpha = 0.24f,
-                        scale = 1.15f
-                    )
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(16.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(4.dp)
-                    ) {
-                        Text(
-                            text = stringResource(
-                                R.string.label_current_loot,
-                                formatMoney(session.currentLoot, countryCode)
-                            ),
-                            style = MaterialTheme.typography.titleLarge,
-                            fontWeight = FontWeight.Bold,
-                            color = Color(0xFF92400E),
-                            fontSize = 20.sp,
-                            modifier = Modifier.shimmer()
+                Canvas(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(82.dp)
+                        .semantics { contentDescription = gaugeCd }
+                ) {
+                    val w = size.width
+                    // 3-tumbler stage lock bar across top
+                    val tumblerR = 7.dp.toPx()
+                    val gap = 16.dp.toPx()
+                    val totalW = session.maxStages * tumblerR * 2f + (session.maxStages - 1) * gap
+                    val startX = (w - totalW) / 2f + tumblerR
+                    for (i in 0 until session.maxStages) {
+                        val cleared = i < session.stage
+                        drawCircle(
+                            color = if (cleared) zoneEdge else tumblerIdle,
+                            radius = tumblerR,
+                            center = Offset(startX + i * (tumblerR * 2f + gap), 9.dp.toPx())
                         )
-                        if (session.stage < session.maxStages) {
-                            Text(
-                                text = stringResource(
-                                    R.string.label_next_stage_loot,
-                                    formatMoney(session.nextStageLoot, countryCode)
-                                ),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = InkSecondary,
-                                fontSize = 12.sp
-                            )
-                        }
                     }
+
+                    // Sweep track & green center sweet spot
+                    val barTop = 38.dp.toPx()
+                    val barH = 22.dp.toPx()
+                    drawRoundRect(
+                        color = trackColor,
+                        topLeft = Offset(0f, barTop),
+                        size = Size(w, barH),
+                        cornerRadius = CornerRadius(11.dp.toPx())
+                    )
+                    val zLeft = (0.5f - HEIST_NERVE_HALF_ZONE) * w
+                    val zW = (HEIST_NERVE_HALF_ZONE * 2f) * w
+                    drawRoundRect(
+                        color = zoneFill,
+                        topLeft = Offset(zLeft, barTop),
+                        size = Size(zW, barH),
+                        cornerRadius = CornerRadius(8.dp.toPx())
+                    )
+                    drawRoundRect(
+                        color = zoneEdge,
+                        topLeft = Offset(zLeft, barTop),
+                        size = Size(zW, barH),
+                        cornerRadius = CornerRadius(8.dp.toPx()),
+                        style = Stroke(width = 2.dp.toPx())
+                    )
+                    val mx = currentMarkerPos() * w
+                    drawLine(
+                        color = needleColor,
+                        start = Offset(mx, barTop - 8.dp.toPx()),
+                        end = Offset(mx, barTop + barH + 8.dp.toPx()),
+                        strokeWidth = 4.dp.toPx(),
+                        cap = StrokeCap.Round
+                    )
+                    drawCircle(
+                        color = needleColor,
+                        radius = 6.dp.toPx(),
+                        center = Offset(mx, barTop - 8.dp.toPx())
+                    )
                 }
+
+                Text(
+                    text = stringResource(R.string.moment_nerve_hint),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = tokens.inkSecondary
+                )
             }
 
-            // Action Buttons: Cash Out vs Push Luck
+            // Primary tactical actions
             Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(top = 4.dp),
+                modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(10.dp)
             ) {
-                OutlinedButton(
-                    onClick = { onAction(PushLuckAction.CASH_OUT) },
-                    modifier = Modifier.weight(1f),
-                    shape = RoundedCornerShape(12.dp),
-                    border = BorderStroke(1.5.dp, LifeGreen)
-                ) {
-                    Column(
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        modifier = Modifier.padding(vertical = 4.dp)
-                    ) {
-                        Text(
-                            text = stringResource(R.string.btn_cash_out),
-                            fontWeight = FontWeight.Bold,
-                            color = LifeGreen,
-                            fontSize = 13.sp,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                        Text(
-                            text = "100% Safe",
-                            style = MaterialTheme.typography.labelSmall,
-                            color = InkSecondary,
-                            fontSize = 10.sp
-                        )
-                    }
-                }
+                LedgeButton(
+                    text = stringResource(R.string.btn_cash_out),
+                    onClick = {
+                        feedback.good()
+                        onAction(PushLuckAction.CASH_OUT)
+                    },
+                    variant = LedgeButtonVariant.SECONDARY,
+                    tone = Tone.POSITIVE,
+                    size = LedgeButtonSize.MEDIUM,
+                    modifier = Modifier.weight(1f)
+                )
 
-                if (session.stage < session.maxStages) {
-                    Button(
-                        onClick = { onAction(PushLuckAction.PUSH_LUCK) },
-                        modifier = Modifier.weight(1f),
-                        shape = RoundedCornerShape(12.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = CoralNegative)
-                    ) {
-                        Column(
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            modifier = Modifier.padding(vertical = 4.dp)
-                        ) {
-                            Text(
-                                text = stringResource(R.string.btn_push_luck),
-                                fontWeight = FontWeight.Bold,
-                                color = Color.White,
-                                fontSize = 13.sp,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
-                            )
-                            Text(
-                                text = "High Risk",
-                                style = MaterialTheme.typography.labelSmall,
-                                color = Color.White.copy(alpha = 0.85f),
-                                fontSize = 10.sp
-                            )
+                LedgeButton(
+                    text = stringResource(R.string.moment_nerve_push_timed),
+                    onClick = {
+                        val pos = currentMarkerPos()
+                        val offset = (abs(pos - 0.5f) * 2f).coerceIn(0f, 1f)
+                        if (abs(pos - 0.5f) <= HEIST_NERVE_HALF_ZONE) feedback.good() else feedback.tap()
+                        if (onPushWithNerve != null) {
+                            onPushWithNerve(NerveInput(offset))
+                        } else {
+                            onAction(PushLuckAction.PUSH_LUCK)
                         }
-                    }
-                }
+                    },
+                    variant = LedgeButtonVariant.DANGER,
+                    tone = Tone.DANGER,
+                    size = LedgeButtonSize.MEDIUM,
+                    modifier = Modifier.weight(1f)
+                )
             }
 
-            Spacer(modifier = Modifier.height(16.dp))
+            // Accessible no-timing steady alternative + stats-only Auto-resolve
+            LedgeButton(
+                text = stringResource(R.string.moment_nerve_steady),
+                onClick = {
+                    feedback.tap()
+                    if (onPushWithNerve != null) {
+                        onPushWithNerve(NerveInput(HeistNerveMoment.ACCESSIBLE_OFFSET))
+                    } else {
+                        onAction(PushLuckAction.PUSH_LUCK)
+                    }
+                },
+                variant = LedgeButtonVariant.SECONDARY,
+                tone = Tone.INFO,
+                size = LedgeButtonSize.SMALL,
+                fillMaxWidth = true
+            )
+
+            if (onAutoResolve != null) {
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    LedgeButton(
+                        text = stringResource(R.string.moment_auto_resolve),
+                        onClick = {
+                            feedback.tap()
+                            onAutoResolve()
+                        },
+                        variant = LedgeButtonVariant.GHOST,
+                        size = LedgeButtonSize.SMALL,
+                        fillMaxWidth = true
+                    )
+                    Text(
+                        text = stringResource(R.string.moment_auto_resolve_hint),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = tokens.inkTertiary
+                    )
+                }
+            }
+        } else {
+            LedgeButton(
+                text = "${stringResource(R.string.btn_cash_out)} · ${stringResource(R.string.moment_heist_safe_sub)}",
+                onClick = {
+                    feedback.good()
+                    onAction(PushLuckAction.CASH_OUT)
+                },
+                variant = LedgeButtonVariant.PRIMARY,
+                tone = Tone.POSITIVE,
+                size = LedgeButtonSize.LARGE,
+                fillMaxWidth = true
+            )
         }
     }
 }

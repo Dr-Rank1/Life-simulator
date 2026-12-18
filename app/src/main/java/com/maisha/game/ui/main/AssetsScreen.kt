@@ -183,7 +183,6 @@ fun AssetsScreen(
     modifier: Modifier = Modifier
 ) {
     val tokens = MaishaKitTheme.tokens
-    val pendingPurchase = rememberConfirmableAction<CatalogAsset>()
     val pendingRepair = rememberConfirmableAction<Asset>()
     val pendingRenovate = rememberConfirmableAction<Asset>()
     val pendingRentOut = rememberConfirmableAction<Asset>()
@@ -245,27 +244,6 @@ fun AssetsScreen(
             snackbarHostState.showSnackbar(message)
             onAssetsMessageDismissed()
         }
-    }
-
-    ConfirmableActionHost(
-        state = pendingPurchase,
-        onConfirmed = { item -> onPurchaseAsset(item.id) }
-    ) { item, onConfirm, onDismiss ->
-        val scaledPrice = financeEngine.effectivePurchasePrice(character, item)
-        val scaledUpkeep = EconomyScaler.scaleAmount(item.monthlyUpkeep, character.countryCode)
-        ConfirmActionDialog(
-            title = stringResource(R.string.dialog_confirm_purchase_title),
-            description = stringResource(
-                R.string.dialog_confirm_purchase_body,
-                item.name,
-                formatMoney(scaledPrice, character.countryCode),
-                formatMoney(scaledUpkeep, character.countryCode)
-            ),
-            confirmLabel = stringResource(R.string.btn_buy),
-            severity = ConfirmSeverity.NEUTRAL,
-            onConfirm = onConfirm,
-            onDismiss = onDismiss
-        )
     }
 
     ConfirmableActionHost(
@@ -954,7 +932,7 @@ fun AssetsScreen(
                             prestigeBadge = if (catalogItem.type == AssetType.HOUSE && isPrestigeEligible) {
                                 stringResource(R.string.label_prestige_mortgage)
                             } else null,
-                            onBuyCash = { pendingPurchase.request(catalogItem) },
+                            onBuyCash = { onPurchaseAsset(catalogItem.id) },
                             onConfigureMortgage = if (catalogItem.type == AssetType.HOUSE) {
                                 { mortgageTargetItem = catalogItem }
                             } else null
@@ -1087,7 +1065,7 @@ fun AssetsScreen(
                 },
                 onBuyCash = { item ->
                     activeAssetSheet = AssetSheet.NONE
-                    pendingPurchase.request(item)
+                    onPurchaseAsset(item.id)
                 },
                 onConfigureMortgage = { item ->
                     activeAssetSheet = AssetSheet.NONE
@@ -1114,7 +1092,7 @@ fun AssetsScreen(
                 },
                 onBuyCash = { item ->
                     activeAssetSheet = AssetSheet.NONE
-                    pendingPurchase.request(item)
+                    onPurchaseAsset(item.id)
                 },
                 onDismiss = { activeAssetSheet = AssetSheet.NONE }
             )
