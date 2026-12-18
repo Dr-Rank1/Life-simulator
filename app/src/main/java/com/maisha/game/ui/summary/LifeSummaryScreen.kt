@@ -1,6 +1,8 @@
 // app/src/main/java/com/maisha/game/ui/summary/LifeSummaryScreen.kt
 package com.maisha.game.ui.summary
 
+import android.content.Intent
+import com.maisha.game.domain.DailyLifeScoreResult
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
@@ -137,6 +139,10 @@ import com.maisha.game.util.ComposableToImage
 import com.maisha.game.util.ShareIntentHelper
 import com.maisha.game.util.formatCompactMoney
 import com.maisha.game.util.formatMoney
+import com.maisha.game.ui.theme.MaishaFontFamily
+import com.maisha.game.ui.theme.icons.rounded.WbSunny
+import java.text.NumberFormat
+import java.util.Locale
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -174,6 +180,7 @@ fun LifeSummaryScreen(
     onToggleShareDarkTheme: (Boolean) -> Unit = {},
     onUnlockFamilyPerk: (String) -> Unit = {},
     onToggleFamilyPerk: (String) -> Unit = {},
+    onWatchDoubleDailyReward: () -> Unit = {},
     initialBeat: Int = 0,
     initialShowAllChapters: Boolean = false
 ) {
@@ -382,6 +389,13 @@ fun LifeSummaryScreen(
                                             modifier = Modifier.fillMaxWidth()
                                         )
                                     }
+
+                                    if (uiState.isDailyLife && uiState.dailyScoreResult != null) {
+                                        DailyLifeSummaryCard(
+                                            uiState = uiState,
+                                            onWatchDoubleDailyReward = onWatchDoubleDailyReward
+                                        )
+                                    }
                                 }
 
                                 // Beat 2: Your life in numbers with count-ups + final dossier
@@ -461,14 +475,21 @@ fun LifeSummaryScreen(
                                     )
                                 }
 
-                                // Beat 7: Inline Heir Selection
+                                // Beat 7: Inline Heir Selection (standard lives) or Daily Life Final Score
                                 else -> {
-                                    HeirSelectionBeat(
-                                        heirPreviews = uiState.heirPreviews,
-                                        countryCode = character.countryCode,
-                                        onHeirSelected = onHeirSelected,
-                                        onStartNewLife = onStartNewLife
-                                    )
+                                    if (uiState.isDailyLife && uiState.dailyScoreResult != null) {
+                                        DailyLifeSummaryCard(
+                                            uiState = uiState,
+                                            onWatchDoubleDailyReward = onWatchDoubleDailyReward
+                                        )
+                                    } else {
+                                        HeirSelectionBeat(
+                                            heirPreviews = uiState.heirPreviews,
+                                            countryCode = character.countryCode,
+                                            onHeirSelected = onHeirSelected,
+                                            onStartNewLife = onStartNewLife
+                                        )
+                                    }
                                 }
                             }
                         }
@@ -489,12 +510,21 @@ fun LifeSummaryScreen(
                         compactMode = false
                     )
 
-                    HeirSelectionBeat(
-                        heirPreviews = uiState.heirPreviews,
-                        countryCode = character.countryCode,
-                        onHeirSelected = onHeirSelected,
-                        onStartNewLife = onStartNewLife
-                    )
+                    if (uiState.isDailyLife && uiState.dailyScoreResult != null) {
+                        DailyLifeSummaryCard(
+                            uiState = uiState,
+                            onWatchDoubleDailyReward = onWatchDoubleDailyReward
+                        )
+                    }
+
+                    if (!uiState.isDailyLife) {
+                        HeirSelectionBeat(
+                            heirPreviews = uiState.heirPreviews,
+                            countryCode = character.countryCode,
+                            onHeirSelected = onHeirSelected,
+                            onStartNewLife = onStartNewLife
+                        )
+                    }
 
                     YourLifeInNumbersBeat(
                         character = character,
@@ -1711,5 +1741,197 @@ private fun LifeSummaryScreenPreview() {
             onShareFailed = {},
             onDismissShareError = {}
         )
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun DailyLifeSummaryCard(
+    uiState: LifeSummaryUiState,
+    onWatchDoubleDailyReward: () -> Unit
+) {
+    val score = uiState.dailyScoreResult ?: return
+    val tokens = MaishaKitTheme.tokens
+    val context = LocalContext.current
+    val numberFmt = remember { NumberFormat.getIntegerInstance(Locale.US) }
+
+    LedgeCard(
+        variant = LedgeCardVariant.RAISED,
+        tone = Tone.WARM,
+        contentPadding = PaddingValues(16.dp),
+        modifier = Modifier
+            .fillMaxWidth()
+            .testTag("daily_life_summary_card")
+    ) {
+        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.WbSunny,
+                        contentDescription = null,
+                        tint = tokens.warm.accent,
+                        modifier = Modifier.size(20.dp)
+                    )
+                    Text(
+                        text = stringResource(R.string.daily_life_score_title),
+                        style = MaterialTheme.typography.titleMedium,
+                        fontFamily = MaishaFontFamily,
+                        fontWeight = FontWeight.Black,
+                        color = tokens.inkPrimary
+                    )
+                }
+                StatusPill(
+                    label = stringResource(R.string.daily_life_badge_fmt, uiState.dailyDayNumber),
+                    tone = Tone.WARM
+                )
+            }
+
+            Text(
+                text = stringResource(
+                    R.string.daily_life_score_total_fmt,
+                    numberFmt.format(score.totalScore)
+                ),
+                style = MaterialTheme.typography.headlineMedium,
+                fontFamily = MaishaFontFamily,
+                fontWeight = FontWeight.Black,
+                color = tokens.warm.accent
+            )
+
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                StatusPill(
+                    label = "${stringResource(R.string.daily_life_score_years)}: ${numberFmt.format(score.yearsScore)}",
+                    tone = Tone.INFO
+                )
+                StatusPill(
+                    label = "${stringResource(R.string.daily_life_score_wealth)}: ${numberFmt.format(score.wealthScore)}",
+                    tone = Tone.POSITIVE
+                )
+                StatusPill(
+                    label = "${stringResource(R.string.daily_life_score_happiness)}: ${numberFmt.format(score.happinessScore)}",
+                    tone = Tone.BRAND
+                )
+                StatusPill(
+                    label = "${stringResource(R.string.daily_life_score_legacy)}: ${numberFmt.format(score.legacyScore)}",
+                    tone = Tone.WARM
+                )
+            }
+
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                StatusPill(
+                    label = stringResource(R.string.daily_life_streak_fmt, uiState.dailyStreakCount),
+                    tone = Tone.POSITIVE
+                )
+                if (uiState.dailyIsNewPersonalBest) {
+                    StatusPill(
+                        label = stringResource(R.string.daily_life_new_personal_best),
+                        tone = Tone.WARM
+                    )
+                }
+                if (uiState.dailyUsedWeeklyFreeze) {
+                    StatusPill(
+                        label = stringResource(R.string.daily_life_freeze_saved_streak),
+                        tone = Tone.INFO
+                    )
+                }
+            }
+
+            Text(
+                text = if (uiState.dailyLeaderboardSubmitted) {
+                    stringResource(R.string.daily_life_leaderboard_submitted)
+                } else {
+                    stringResource(R.string.daily_life_leaderboard_local_note)
+                },
+                style = MaterialTheme.typography.bodySmall,
+                color = tokens.inkSecondary
+            )
+
+            if (uiState.dailyBaseLegacyPoints > 0) {
+                Text(
+                    text = stringResource(
+                        R.string.daily_life_reward_lp_fmt,
+                        uiState.legacyPointsEarned.coerceAtLeast(uiState.dailyBaseLegacyPoints)
+                    ),
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = FontWeight.Bold,
+                    color = tokens.positive.accent
+                )
+            }
+
+            if (uiState.dailyUnlockedCosmeticIds.isNotEmpty()) {
+                Text(
+                    text = stringResource(R.string.daily_life_cosmetics_unlocked_title),
+                    style = MaterialTheme.typography.labelMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = tokens.inkPrimary
+                )
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    uiState.dailyUnlockedCosmeticIds.forEach { cosmeticId ->
+                        val resId = context.resources.getIdentifier(cosmeticId, "string", context.packageName)
+                        val label = if (resId != 0) stringResource(resId) else cosmeticId
+                        TagChip(label = label, tone = Tone.WARM)
+                    }
+                }
+            }
+
+            uiState.dailyShareText?.let { shareLine ->
+                LedgeButton(
+                    text = stringResource(R.string.daily_life_btn_share_text),
+                    onClick = {
+                        val sendIntent = Intent(Intent.ACTION_SEND).apply {
+                            type = "text/plain"
+                            putExtra(Intent.EXTRA_TEXT, shareLine)
+                        }
+                        context.startActivity(Intent.createChooser(sendIntent, null))
+                    },
+                    variant = LedgeButtonVariant.SECONDARY,
+                    size = LedgeButtonSize.MEDIUM,
+                    tone = Tone.INFO,
+                    leadingIcon = AppIcons.Share,
+                    fillMaxWidth = true,
+                    modifier = Modifier.testTag("daily_share_text_btn")
+                )
+            }
+
+            if (!uiState.dailyDoubleRewardClaimed && uiState.dailyBaseLegacyPoints > 0) {
+                LedgeButton(
+                    text = stringResource(
+                        R.string.btn_double_daily_reward_ad,
+                        uiState.dailyBaseLegacyPoints
+                    ),
+                    onClick = onWatchDoubleDailyReward,
+                    variant = LedgeButtonVariant.PRIMARY,
+                    size = LedgeButtonSize.MEDIUM,
+                    tone = Tone.WARM,
+                    leadingIcon = AppIcons.Sunrise,
+                    fillMaxWidth = true,
+                    modifier = Modifier.testTag("daily_double_reward_btn")
+                )
+            }
+
+            uiState.dailyRewardMessage?.let { msg ->
+                Text(
+                    text = msg,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = tokens.positive.accent,
+                    modifier = Modifier.fillMaxWidth()
+                )
+            }
+        }
     }
 }

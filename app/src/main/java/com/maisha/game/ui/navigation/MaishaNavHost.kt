@@ -27,6 +27,8 @@ import com.maisha.game.ui.slots.SlotPickerScreen
 import com.maisha.game.ui.slots.SlotPickerViewModel
 import com.maisha.game.ui.achievements.AchievementsScreen
 import com.maisha.game.ui.achievements.AchievementsViewModel
+import com.maisha.game.ui.collections.CollectionsScreen
+import com.maisha.game.ui.collections.CollectionsViewModel
 import com.maisha.game.ui.settings.SettingsScreen
 import com.maisha.game.ui.settings.SettingsViewModel
 import com.maisha.game.ui.onboarding.OnboardingScreen
@@ -49,6 +51,7 @@ object Routes {
     const val CHARACTER_STATS = "character_stats/{slotId}"
     const val ANCESTRY = "ancestry/{slotId}"
     const val ACHIEVEMENTS = "achievements"
+    const val COLLECTIONS = "collections"
     const val SETTINGS = "settings"
     const val KIT_GALLERY = "kit_gallery"
 
@@ -176,7 +179,9 @@ fun MaishaNavHost(
                 onExportSlotToUri = viewModel::onExportSlotToUri,
                 legacyPerksSnapshot = uiState.legacyPerksSnapshot,
                 onUnlockFamilyPerk = viewModel::onUnlockFamilyPerk,
-                onToggleFamilyPerk = viewModel::onToggleFamilyPerk
+                onToggleFamilyPerk = viewModel::onToggleFamilyPerk,
+                onPlayDailyLife = viewModel::onPlayDailyLife,
+                onOpenCollections = { navController.navigate(Routes.COLLECTIONS) }
             )
         }
 
@@ -315,11 +320,31 @@ fun MaishaNavHost(
                 }
             }
 
+            LaunchedEffect(Unit) {
+                adManager.preloadRewarded()
+            }
+
             LaunchedEffect(uiState.showInterstitialAd, activity) {
                 if (uiState.showInterstitialAd && activity != null) {
                     adManager.showInterstitialIfReady(activity) {
                         viewModel.onInterstitialAdHandled()
                     }
+                }
+            }
+
+            LaunchedEffect(uiState.showOutcomeRerollRewardedAd, activity) {
+                if (uiState.showOutcomeRerollRewardedAd && activity != null) {
+                    adManager.showRewardedIfReady(
+                        activity = activity,
+                        onReward = {
+                            viewModel.onOutcomeRerollRewardEarned()
+                            viewModel.onOutcomeRerollAdHandled()
+                        },
+                        onDismissedNoReward = {
+                            viewModel.onOutcomeRerollDismissedNoReward()
+                            viewModel.onOutcomeRerollAdHandled()
+                        }
+                    )
                 }
             }
 
@@ -546,7 +571,8 @@ fun MaishaNavHost(
                 onBrandSponsorship = viewModel::onAcceptBrandSponsorship,
                 onCreatorCollab = viewModel::onCollaborateWithCreator,
                 onDigitalDetox = viewModel::onTakeDigitalDetox,
-                onHandleSocialDrama = viewModel::onHandleSocialDrama
+                onHandleSocialDrama = viewModel::onHandleSocialDrama,
+                onRequestOutcomeReroll = viewModel::onRequestOutcomeReroll
             )
 
             NotificationPermissionEffect(
@@ -683,7 +709,26 @@ fun MaishaNavHost(
             AchievementsScreen(
                 uiState = achievementsState,
                 onBack = { navController.popBackStack() },
+                onOpenCollections = { navController.navigate(Routes.COLLECTIONS) },
                 formatUnlockDate = viewModel::formatUnlockDate
+            )
+        }
+
+        composable(
+            route = Routes.COLLECTIONS,
+            enterTransition = { NavAnimations.fadeThroughEnter(reducedMotion) },
+            exitTransition = { NavAnimations.fadeThroughExit(reducedMotion) },
+            popEnterTransition = { NavAnimations.fadeThroughEnter(reducedMotion) },
+            popExitTransition = { NavAnimations.fadeThroughExit(reducedMotion) }
+        ) {
+            val viewModel: CollectionsViewModel = hiltViewModel()
+            val collectionsState by viewModel.uiState.collectAsStateWithLifecycle()
+
+            CollectionsScreen(
+                uiState = collectionsState,
+                onBack = { navController.popBackStack() },
+                onEquipFrame = viewModel::onEquipFrame,
+                onDismissStatus = viewModel::onDismissStatus
             )
         }
 
@@ -733,11 +778,11 @@ fun MaishaNavHost(
                     adManager.showRewardedIfReady(
                         activity = activity,
                         onReward = {
-                            viewModel.onSecondWindRewardEarned()
+                            viewModel.onRewardedAdEarned()
                             viewModel.onRewardedAdHandled()
                         },
                         onDismissedNoReward = {
-                            viewModel.onSecondWindDismissedNoReward()
+                            viewModel.onRewardedAdDismissedNoReward()
                             viewModel.onRewardedAdHandled()
                         }
                     )
@@ -764,7 +809,8 @@ fun MaishaNavHost(
                 onSelectShareTemplate = viewModel::onSelectShareTemplate,
                 onToggleShareDarkTheme = viewModel::onToggleShareDarkTheme,
                 onUnlockFamilyPerk = viewModel::onUnlockFamilyPerk,
-                onToggleFamilyPerk = viewModel::onToggleFamilyPerk
+                onToggleFamilyPerk = viewModel::onToggleFamilyPerk,
+                onWatchDoubleDailyReward = viewModel::onWatchDoubleDailyReward
             )
         }
     }

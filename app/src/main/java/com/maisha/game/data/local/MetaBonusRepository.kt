@@ -6,6 +6,7 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
+import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
@@ -168,6 +169,30 @@ class MetaBonusRepository @Inject constructor(
         return dataStore.data.map { it[AGE_UP_COUNT_KEY] ?: 0 }.first()
     }
 
+    suspend fun getOrInitInstallTimestampMillis(nowMillis: Long): Long {
+        var resolved = 0L
+        dataStore.edit { prefs ->
+            val existing = prefs[INSTALL_TIMESTAMP_KEY]
+            if (existing != null && existing > 0L) {
+                resolved = existing
+            } else {
+                resolved = nowMillis
+                prefs[INSTALL_TIMESTAMP_KEY] = nowMillis
+            }
+        }
+        return resolved
+    }
+
+    suspend fun setLastDeathAgeUpCount(ageUpCount: Int) {
+        dataStore.edit { prefs ->
+            prefs[LAST_DEATH_AGE_UP_COUNT_KEY] = ageUpCount.coerceAtLeast(0)
+        }
+    }
+
+    suspend fun getLastDeathAgeUpCount(): Int? {
+        return dataStore.data.map { it[LAST_DEATH_AGE_UP_COUNT_KEY] }.first()
+    }
+
     suspend fun setSecondWindBonus(statKey: String) {
         dataStore.edit { prefs ->
             prefs[SECOND_WIND_STAT_KEY] = statKey
@@ -210,5 +235,7 @@ class MetaBonusRepository @Inject constructor(
         private val ACTIVE_FAMILY_PERKS_ORDER_KEY = stringPreferencesKey("active_family_perks_order")
         private val AWARDED_DEATH_KEYS_KEY = stringSetPreferencesKey("awarded_death_keys")
         private val MAX_GENERATIONS_KEY = intPreferencesKey("max_generations_sustained")
+        private val INSTALL_TIMESTAMP_KEY = longPreferencesKey("install_timestamp_millis")
+        private val LAST_DEATH_AGE_UP_COUNT_KEY = intPreferencesKey("last_death_age_up_count")
     }
 }

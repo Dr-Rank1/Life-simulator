@@ -363,7 +363,8 @@ fun PersonAvatar(
     forPlayerCharacter: Boolean = false,
     hideFromAccessibility: Boolean = false,
     seed: String? = null,
-    useCachedBitmap: Boolean = false
+    useCachedBitmap: Boolean = false,
+    frameId: String? = null
 ) {
     AvatarImage(
         config = avatarConfig,
@@ -374,6 +375,7 @@ fun PersonAvatar(
         forPlayerCharacter = forPlayerCharacter,
         hideFromAccessibility = hideFromAccessibility,
         seed = seed,
-        useCachedBitmap = useCachedBitmap
+        useCachedBitmap = useCachedBitmap,
+        frameId = frameId
     )
 }

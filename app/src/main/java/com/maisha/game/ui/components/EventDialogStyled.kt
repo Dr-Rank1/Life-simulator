@@ -72,6 +72,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
@@ -94,8 +95,10 @@ import com.maisha.game.domain.ChoiceOddsSummary
 import com.maisha.game.domain.ChoiceRequirementFailure
 import com.maisha.game.domain.ConditionOperator
 import com.maisha.game.domain.ContentSafetyCatalog
+import com.maisha.game.domain.DailyStreakState
 import com.maisha.game.domain.EventConditionEngine
 import com.maisha.game.domain.EventOutcomeResolver
+import com.maisha.game.domain.GameRandom
 import com.maisha.game.domain.OddsTier
 import com.maisha.game.domain.ParsedCondition
 import com.maisha.game.domain.TargetRoleResolver
@@ -173,6 +176,11 @@ fun EventDialogStyled(
     showFirstEventCoachMark: Boolean = false,
     onDismissFirstEventCoachMark: () -> Unit = {},
     onSkipGuidedTour: () -> Unit = {},
+    outcomeRerollNonce: Int = 0,
+    canRerollOutcome: Boolean = false,
+    onRequestOutcomeReroll: (() -> Unit)? = null,
+    outcomeRerollMessage: String? = null,
+    playerFrameId: String = DailyStreakState.DEFAULT_FRAME_ID,
     onChoiceSelected: (EventChoice) -> Unit
 ) {
     StoryScene(
@@ -188,6 +196,11 @@ fun EventDialogStyled(
         showFirstEventCoachMark = showFirstEventCoachMark,
         onDismissFirstEventCoachMark = onDismissFirstEventCoachMark,
         onSkipGuidedTour = onSkipGuidedTour,
+        outcomeRerollNonce = outcomeRerollNonce,
+        canRerollOutcome = canRerollOutcome,
+        onRequestOutcomeReroll = onRequestOutcomeReroll,
+        outcomeRerollMessage = outcomeRerollMessage,
+        playerFrameId = playerFrameId,
         onChoiceSelected = onChoiceSelected
     )
 }
@@ -212,6 +225,11 @@ fun StoryScene(
     showFirstEventCoachMark: Boolean = false,
     onDismissFirstEventCoachMark: () -> Unit = {},
     onSkipGuidedTour: () -> Unit = {},
+    outcomeRerollNonce: Int = 0,
+    canRerollOutcome: Boolean = false,
+    onRequestOutcomeReroll: (() -> Unit)? = null,
+    outcomeRerollMessage: String? = null,
+    playerFrameId: String = DailyStreakState.DEFAULT_FRAME_ID,
     onChoiceSelected: (EventChoice) -> Unit
 ) {
     val context = LocalContext.current
@@ -239,8 +257,32 @@ fun StoryScene(
         EventNpcResolver.resolveSpeakerTarget(character, event)
     }
 
+    var originalPickedChoice by remember(event.id) { mutableStateOf<EventChoice?>(null) }
     var selectedChoice by remember(event.id) { mutableStateOf<EventChoice?>(null) }
+    var consumedRerollNonce by remember(event.id) { mutableIntStateOf(outcomeRerollNonce) }
     var continueLocked by remember(event.id) { mutableStateOf(false) }
+
+    LaunchedEffect(event.id, outcomeRerollNonce) {
+        if (outcomeRerollNonce != consumedRerollNonce) {
+            consumedRerollNonce = outcomeRerollNonce
+            val sourceChoice = originalPickedChoice
+            if (sourceChoice != null && sourceChoice.outcomes.size >= 2) {
+                val previousText = selectedChoice?.resultText
+                val rng = GameRandom.seeded(
+                    character.rngSeed xor (outcomeRerollNonce.toLong() * 0x9E3779B9L) xor event.id.hashCode().toLong()
+                )
+                var rerolled = EventOutcomeResolver.materializeChoice(sourceChoice, character, rng.nextFloat())
+                var tries = 0
+                while (rerolled.resultText == previousText && tries < 6) {
+                    rerolled = EventOutcomeResolver.materializeChoice(sourceChoice, character, rng.nextFloat())
+                    tries++
+                }
+                selectedChoice = rerolled
+            } else {
+                selectedChoice = null
+            }
+        }
+    }
     var revealedCharCount by remember(event.id, resolvedNarrativeText, reducedMotion) {
         mutableIntStateOf(if (reducedMotion) resolvedNarrativeText.length else 0)
     }
@@ -336,6 +378,7 @@ fun StoryScene(
                             countryCode = character.countryCode,
                             holiday = holiday,
                             speaker = speaker,
+                            playerFrameId = playerFrameId,
                             showQueue = eventQueueTotal > 1,
                             eventQueueIndex = eventQueueIndex,
                             eventQueueTotal = eventQueueTotal,
@@ -378,6 +421,7 @@ fun StoryScene(
                                     feedbackView = view,
                                     onPickChoice = { picked ->
                                         revealedCharCount = resolvedNarrativeText.length
+                                        originalPickedChoice = picked
                                         selectedChoice = EventOutcomeResolver.materializeChoice(picked, character)
                                     }
                                 )
@@ -395,6 +439,10 @@ fun StoryScene(
                                     resolvedResultText = resolvedResultText,
                                     countryCode = character.countryCode,
                                     continueEnabled = !continueLocked,
+                                    hasWeightedOutcomes = (originalPickedChoice?.outcomes?.size ?: 0) >= 2,
+                                    canRerollOutcome = canRerollOutcome && onRequestOutcomeReroll != null,
+                                    outcomeRerollMessage = outcomeRerollMessage,
+                                    onRequestOutcomeReroll = { onRequestOutcomeReroll?.invoke() },
                                     onContinue = {
                                         if (!continueLocked) {
                                             continueLocked = true
@@ -509,6 +557,7 @@ private fun StorySceneHeroBackdrop(
     countryCode: String,
     holiday: HolidayFlavor?,
     speaker: ResolvedSpeaker,
+    playerFrameId: String,
     showQueue: Boolean,
     eventQueueIndex: Int,
     eventQueueTotal: Int,
@@ -669,7 +718,8 @@ private fun StorySceneHeroBackdrop(
                     expression = speaker.expression,
                     forPlayerCharacter = speaker.isPlayer,
                     hideFromAccessibility = true,
-                    seed = speaker.seed
+                    seed = speaker.seed,
+                    frameId = if (speaker.isPlayer) playerFrameId else null
                 )
             }
 
@@ -1120,6 +1170,10 @@ private fun StorySceneResultBody(
     resolvedResultText: String,
     countryCode: String,
     continueEnabled: Boolean,
+    hasWeightedOutcomes: Boolean = false,
+    canRerollOutcome: Boolean = false,
+    outcomeRerollMessage: String? = null,
+    onRequestOutcomeReroll: () -> Unit = {},
     onContinue: () -> Unit
 ) {
     val tokens = MaishaKitTheme.tokens
@@ -1240,20 +1294,47 @@ private fun StorySceneResultBody(
         ) {
             Column(modifier = Modifier.fillMaxWidth()) {
                 HorizontalDivider(thickness = 1.dp, color = tokens.hairline)
-                Box(
+                Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 16.dp, vertical = 12.dp)
+                        .padding(horizontal = 16.dp, vertical = 12.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
+                outcomeRerollMessage?.let { msg ->
+                    Text(
+                        text = msg,
+                        style = MaterialTheme.typography.labelMedium,
+                        color = tokens.brand.accent,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
+                if (canRerollOutcome) {
                     LedgeButton(
-                        text = stringResource(R.string.btn_continue),
-                        onClick = onContinue,
-                        variant = LedgeButtonVariant.PRIMARY,
-                        size = LedgeButtonSize.LARGE,
+                        text = stringResource(
+                            if (hasWeightedOutcomes) {
+                                R.string.btn_reroll_outcome_ad
+                            } else {
+                                R.string.btn_rewind_choice_ad
+                            }
+                        ),
+                        onClick = onRequestOutcomeReroll,
+                        variant = LedgeButtonVariant.SECONDARY,
+                        size = LedgeButtonSize.MEDIUM,
+                        tone = Tone.INFO,
                         leadingIcon = AppIcons.Sunrise,
                         fillMaxWidth = true,
-                        enabled = continueEnabled
+                        modifier = Modifier.testTag("story_reroll_outcome_btn")
                     )
+                }
+                LedgeButton(
+                    text = stringResource(R.string.btn_continue),
+                    onClick = onContinue,
+                    variant = LedgeButtonVariant.PRIMARY,
+                    size = LedgeButtonSize.LARGE,
+                    leadingIcon = AppIcons.Sunrise,
+                    fillMaxWidth = true,
+                    enabled = continueEnabled
+                )
                 }
             }
         }

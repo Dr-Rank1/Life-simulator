@@ -9,6 +9,8 @@ import androidx.lifecycle.viewModelScope
 import com.maisha.game.R
 import com.maisha.game.data.AchievementRepository
 import com.maisha.game.data.local.CharacterRepository
+import com.maisha.game.data.local.CollectionsRepository
+import com.maisha.game.data.local.DailyLifeRepository
 import com.maisha.game.data.local.ImportSaveResult
 import com.maisha.game.data.local.MAX_SLOTS
 import com.maisha.game.data.local.MaishaSaveCodec
@@ -80,8 +82,30 @@ class SettingsViewModel @Inject constructor(
     private val autosaveCoordinator: SlotAutosaveCoordinator,
     private val achievementRepository: AchievementRepository,
     private val notificationScheduler: NotificationScheduler,
-    private val performanceTierMonitor: PerformanceTierMonitor
+    private val performanceTierMonitor: PerformanceTierMonitor,
+    private val dailyLifeRepository: DailyLifeRepository,
+    private val collectionsRepository: CollectionsRepository
 ) : ViewModel() {
+
+    constructor(
+        context: Context,
+        settingsRepository: SettingsRepository,
+        characterRepository: CharacterRepository,
+        autosaveCoordinator: SlotAutosaveCoordinator,
+        achievementRepository: AchievementRepository,
+        notificationScheduler: NotificationScheduler,
+        performanceTierMonitor: PerformanceTierMonitor
+    ) : this(
+        context = context,
+        settingsRepository = settingsRepository,
+        characterRepository = characterRepository,
+        autosaveCoordinator = autosaveCoordinator,
+        achievementRepository = achievementRepository,
+        notificationScheduler = notificationScheduler,
+        performanceTierMonitor = performanceTierMonitor,
+        dailyLifeRepository = DailyLifeRepository(context),
+        collectionsRepository = CollectionsRepository(context)
+    )
 
     private val _uiState = MutableStateFlow(SettingsUiState())
     private val systemNotificationsEnabled = MutableStateFlow(true)
@@ -431,6 +455,8 @@ class SettingsViewModel @Inject constructor(
             autosaveCoordinator.cancelAllPending()
             characterRepository.clearAllSlots()
             achievementRepository.clearAllProgress()
+            dailyLifeRepository.clearAll()
+            collectionsRepository.clearAll()
             settingsRepository.resetToDefaults()
             notificationScheduler.cancelAll()
             refreshSystemNotificationState()

@@ -224,6 +224,9 @@ object JobPool {
         )
     )
 
+    /** All universal non-country-specific jobs available across every region. */
+    val universalJobsList: List<Job> get() = universalJobs
+
     /** All jobs across universal + flavor tiers (for illustration validation / lookup). */
     val jobs: List<Job> by lazy {
         (universalJobs + countryFlavorJobs.values.flatten()).distinctBy { it.id }

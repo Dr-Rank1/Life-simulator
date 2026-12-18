@@ -20,6 +20,7 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 const val MAX_SLOTS = 3
+const val DAILY_SLOT_ID = MAX_SLOTS
 
 @Immutable
 data class SlotSummary(

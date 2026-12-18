@@ -15,7 +15,12 @@ object LeaderboardIds {
     const val GENERATIONS = "CgkI_placeholder_generations"
     /** Highest happiness ever recorded */
     const val HAPPINESS = "CgkI_placeholder_happiness"
+    /** Daily Life UTC challenge Life Score leaderboard */
+    const val DAILY_LIFE = "CgkI_placeholder_dailylife"
 
     /** Cloud save snapshot name */
     const val SNAPSHOT_NAME = "maisha_life_save"
+
+    fun isConfigured(leaderboardId: String): Boolean =
+        leaderboardId.isNotBlank() && !leaderboardId.contains("placeholder", ignoreCase = true)
 }

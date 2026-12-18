@@ -8,11 +8,16 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.maisha.game.R
+import com.maisha.game.ads.AdFrequencyController
 import com.maisha.game.ads.SessionAdTracker
 import com.maisha.game.data.AchievementCatalog
 import com.maisha.game.data.JobPool
 import com.maisha.game.data.AchievementRepository
 import com.maisha.game.data.local.CharacterRepository
+import com.maisha.game.data.local.CollectionsRepository
+import com.maisha.game.data.local.DAILY_SLOT_ID
+import com.maisha.game.data.local.DailyLifeRepository
+import com.maisha.game.data.local.SavedGame
 import com.maisha.game.data.local.SavedGameLoadResult
 import com.maisha.game.data.local.MAX_SLOTS
 import com.maisha.game.data.local.MetaBonusRepository
@@ -27,6 +32,8 @@ import com.maisha.game.data.model.RelationshipTier
 import com.maisha.game.data.remote.LeaderboardIds
 import com.maisha.game.data.remote.PlayGamesService
 import com.maisha.game.domain.AchievementEngine
+import com.maisha.game.domain.DailyLifeEngine
+import com.maisha.game.domain.DailyLifeScoreResult
 import com.maisha.game.domain.DeathCause
 import com.maisha.game.domain.FamilyCrestResolver
 import com.maisha.game.domain.FamilyPerkCatalog
@@ -108,8 +115,28 @@ data class LifeSummaryUiState(
     val slotId: Int = 0,
     val isAdFree: Boolean = false,
     val legacyPointsEarned: Int = 0,
-    val legacyPerksSnapshot: LegacyPerksSnapshot = LegacyPerksSnapshot()
+    val legacyPerksSnapshot: LegacyPerksSnapshot = LegacyPerksSnapshot(),
+    val isDailyLife: Boolean = false,
+    val dailyDayNumber: Int = 0,
+    val dailyScoreResult: DailyLifeScoreResult? = null,
+    val dailyPersonalBest: Int = 0,
+    val dailyPersonalBestDay: Int = 0,
+    val dailyIsNewPersonalBest: Boolean = false,
+    val dailyStreakCount: Int = 0,
+    val dailyUsedWeeklyFreeze: Boolean = false,
+    val dailyBaseLegacyPoints: Int = 0,
+    val dailyDoubleRewardClaimed: Boolean = false,
+    val dailyUnlockedCosmeticIds: List<String> = emptyList(),
+    val dailyShareText: String? = null,
+    val dailyLeaderboardSubmitted: Boolean = false,
+    val dailyRewardMessage: String? = null,
+    val rewardAdPurpose: SummaryRewardAdPurpose = SummaryRewardAdPurpose.SECOND_WIND
 )
+
+enum class SummaryRewardAdPurpose {
+    SECOND_WIND,
+    DOUBLE_DAILY
+}
 
 @HiltViewModel
 class LifeSummaryViewModel @Inject constructor(
@@ -126,7 +153,10 @@ class LifeSummaryViewModel @Inject constructor(
     private val legacyEngine: LegacyEngine,
     private val achievementEngine: AchievementEngine,
     private val gameEngine: GameEngine,
-    private val playGamesService: PlayGamesService
+    private val playGamesService: PlayGamesService,
+    private val adFrequencyController: AdFrequencyController,
+    private val dailyLifeRepository: DailyLifeRepository,
+    private val collectionsRepository: CollectionsRepository
 ) : ViewModel() {
 
     constructor(
@@ -157,11 +187,14 @@ class LifeSummaryViewModel @Inject constructor(
         legacyEngine = legacyEngine,
         achievementEngine = achievementEngine,
         gameEngine = gameEngine,
-        playGamesService = PlayGamesService()
+        playGamesService = PlayGamesService(),
+        adFrequencyController = AdFrequencyController(metaBonusRepository),
+        dailyLifeRepository = DailyLifeRepository(context),
+        collectionsRepository = CollectionsRepository(context)
     )
 
     private val slotId: Int = savedStateHandle.get<Int>("slotId")
-        ?.takeIf { it in 0 until MAX_SLOTS }
+        ?.takeIf { it in 0 until MAX_SLOTS || it == DAILY_SLOT_ID }
         ?: 0
 
     private val _uiState = MutableStateFlow(LifeSummaryUiState())
@@ -180,7 +213,24 @@ class LifeSummaryViewModel @Inject constructor(
             }
         }
         viewModelScope.launch {
-            when (val result = characterRepository.loadGame(slotId)) {
+            val isDaily = slotId == DAILY_SLOT_ID
+            val loadResult = if (isDaily) {
+                val daily = dailyLifeRepository.getRunForToday()
+                if (daily != null) {
+                    SavedGameLoadResult.Success(
+                        SavedGame(
+                            character = daily.character,
+                            triggeredEventIds = daily.triggeredEventIds,
+                            lastSavedAtMillis = daily.savedAtMillis
+                        )
+                    )
+                } else {
+                    SavedGameLoadResult.NotFound
+                }
+            } else {
+                characterRepository.loadGame(slotId)
+            }
+            when (val result = loadResult) {
                 is SavedGameLoadResult.Success -> {
                     val character = result.game.character
                     if (character.alive) {
@@ -238,13 +288,58 @@ class LifeSummaryViewModel @Inject constructor(
                         milestonesCount = character.unlockedMilestoneIds.size,
                         achievementsUnlocked = unlockedIds.size
                     )
-                    val earnedLp = FamilyPerkCatalog.calculateLegacyPointsEarned(character, netWorth)
-                    val deathSignature = "${character.name}:${character.birthYear}:${character.generationNumber}:${character.age}"
-                    metaBonusRepository.recordDeathLegacyProgress(
-                        deathAwardKey = deathSignature,
-                        pointsEarned = earnedLp,
-                        generationsSustained = legacyEngine.generationsSustainedScore(character)
+                    val isDaily = slotId == DAILY_SLOT_ID
+                    collectionsRepository.recordFromCharacter(
+                        character = character,
+                        netWorth = netWorth,
+                        deathCause = cause
                     )
+                    var dailyOutcomeScore: DailyLifeScoreResult? = null
+                    var dailyDayNum = 0
+                    var dailyBest = 0
+                    var dailyBestDay = 0
+                    var dailyNewBest = false
+                    var dailyStreakCount = 0
+                    var dailyFreezeUsed = false
+                    var dailyBaseLp = 0
+                    var dailyDoubleClaimed = false
+                    var dailyCosmetics: List<String> = emptyList()
+                    var dailyShare: String? = null
+                    if (isDaily) {
+                        val outcome = dailyLifeRepository.recordDailyCompletion(character, netWorth)
+                        val latestRun = dailyLifeRepository.getRunForToday()
+                        val latestStreak = dailyLifeRepository.getStreakSnapshot()
+                        dailyDayNum = outcome.dayNumber
+                        dailyOutcomeScore = latestRun?.lifeScore ?: outcome.score
+                        dailyBest = latestStreak.bestScore
+                        dailyBestDay = latestStreak.bestScoreDayNumber
+                        dailyNewBest = latestRun?.isNewPersonalBest ?: outcome.isNewPersonalBest
+                        dailyStreakCount = latestStreak.currentStreak
+                        dailyFreezeUsed = latestRun?.usedWeeklyFreeze ?: outcome.usedWeeklyFreeze
+                        dailyBaseLp = latestRun?.legacyPointsAwarded ?: outcome.legacyPointsAwarded
+                        dailyDoubleClaimed = latestRun?.doubleRewardClaimed == true
+                        dailyCosmetics = latestRun?.unlockedCosmeticIdsThisRun
+                            ?.ifEmpty { outcome.newlyUnlockedCosmetics.map { it.id } }
+                            ?: emptyList()
+                        dailyShare = DailyLifeEngine.buildDailyShareText(
+                            dayNumber = dailyDayNum,
+                            age = character.age,
+                            score = dailyOutcomeScore.totalScore
+                        )
+                    } else {
+                        val earnedLpStandard = FamilyPerkCatalog.calculateLegacyPointsEarned(character, netWorth)
+                        val deathSignature = "${character.name}:${character.birthYear}:${character.generationNumber}:${character.age}"
+                        metaBonusRepository.recordDeathLegacyProgress(
+                            deathAwardKey = deathSignature,
+                            pointsEarned = earnedLpStandard,
+                            generationsSustained = legacyEngine.generationsSustainedScore(character)
+                        )
+                    }
+                    val earnedLp = if (isDaily) {
+                        dailyBaseLp
+                    } else {
+                        FamilyPerkCatalog.calculateLegacyPointsEarned(character, netWorth)
+                    }
                     val updatedPerks = metaBonusRepository.getLegacyPerksSnapshot()
 
                     _uiState.update {
@@ -279,7 +374,7 @@ class LifeSummaryViewModel @Inject constructor(
                                 )
                             ),
                             ribbon = ribbon,
-                            showSecondWindButton = sessionAdTracker.canShowSecondWindOffer(),
+                            showSecondWindButton = if (isDaily) false else sessionAdTracker.canShowSecondWindOffer(),
                             showAchievementsCarryOverTip = showAchievementsTip,
                             shareCardData = buildShareCardData(
                                 character = character,
@@ -293,8 +388,20 @@ class LifeSummaryViewModel @Inject constructor(
                                 milestonePins = milestonePins,
                                 highlights = scoredHighlights
                             ),
-                            eligibleHeirs = legacyEngine.eligibleHeirs(character),
-                            heirPreviews = legacyEngine.previewHeirCandidates(character)
+                            eligibleHeirs = if (isDaily) emptyList() else legacyEngine.eligibleHeirs(character),
+                            heirPreviews = if (isDaily) emptyList() else legacyEngine.previewHeirCandidates(character),
+                            isDailyLife = isDaily,
+                            dailyDayNumber = dailyDayNum,
+                            dailyScoreResult = dailyOutcomeScore,
+                            dailyPersonalBest = dailyBest,
+                            dailyPersonalBestDay = dailyBestDay,
+                            dailyIsNewPersonalBest = dailyNewBest,
+                            dailyStreakCount = dailyStreakCount,
+                            dailyUsedWeeklyFreeze = dailyFreezeUsed,
+                            dailyBaseLegacyPoints = dailyBaseLp,
+                            dailyDoubleRewardClaimed = dailyDoubleClaimed,
+                            dailyUnlockedCosmeticIds = dailyCosmetics,
+                            dailyShareText = dailyShare
                         )
                     }
                 }
@@ -352,7 +459,60 @@ class LifeSummaryViewModel @Inject constructor(
 
     fun onWatchSecondWind() {
         if (!sessionAdTracker.canShowSecondWindOffer()) return
-        _uiState.update { it.copy(showRewardedAd = true) }
+        _uiState.update {
+            it.copy(
+                showRewardedAd = true,
+                rewardAdPurpose = SummaryRewardAdPurpose.SECOND_WIND
+            )
+        }
+    }
+
+    fun onWatchDoubleDailyReward() {
+        val state = _uiState.value
+        if (!state.isDailyLife || state.dailyDoubleRewardClaimed || state.dailyBaseLegacyPoints <= 0) return
+        _uiState.update {
+            it.copy(
+                showRewardedAd = true,
+                rewardAdPurpose = SummaryRewardAdPurpose.DOUBLE_DAILY,
+                dailyRewardMessage = null
+            )
+        }
+    }
+
+    fun onRewardedAdEarned() {
+        when (_uiState.value.rewardAdPurpose) {
+            SummaryRewardAdPurpose.SECOND_WIND -> onSecondWindRewardEarned()
+            SummaryRewardAdPurpose.DOUBLE_DAILY -> onDoubleDailyRewardEarned()
+        }
+    }
+
+    fun onRewardedAdDismissedNoReward() {
+        when (_uiState.value.rewardAdPurpose) {
+            SummaryRewardAdPurpose.SECOND_WIND -> onSecondWindDismissedNoReward()
+            SummaryRewardAdPurpose.DOUBLE_DAILY -> _uiState.update {
+                it.copy(dailyRewardMessage = context.getString(R.string.msg_rewarded_ad_unavailable))
+            }
+        }
+    }
+
+    fun onDoubleDailyRewardEarned() {
+        adFrequencyController.recordRewardedAdCompleted()
+        viewModelScope.launch {
+            val extra = dailyLifeRepository.claimDoubleDailyReward()
+            val updatedPerks = metaBonusRepository.getLegacyPerksSnapshot()
+            _uiState.update {
+                it.copy(
+                    dailyDoubleRewardClaimed = it.dailyDoubleRewardClaimed || extra > 0,
+                    legacyPerksSnapshot = updatedPerks,
+                    legacyPointsEarned = it.legacyPointsEarned + extra,
+                    dailyRewardMessage = if (extra > 0) {
+                        context.getString(R.string.msg_daily_reward_doubled_fmt, extra)
+                    } else {
+                        it.dailyRewardMessage
+                    }
+                )
+            }
+        }
     }
 
     fun onDismissAchievementsTip() {
@@ -367,6 +527,7 @@ class LifeSummaryViewModel @Inject constructor(
     }
 
     fun onSecondWindRewardEarned() {
+        adFrequencyController.recordRewardedAdCompleted()
         viewModelScope.launch {
             val statKey = randomSecondWindStat()
             metaBonusRepository.setSecondWindBonus(statKey)
@@ -432,10 +593,17 @@ class LifeSummaryViewModel @Inject constructor(
 
     fun submitGenerationsLeaderboardScore(activity: Activity) {
         if (submittedLeaderboardForLife) return
-        val character = _uiState.value.character ?: return
+        val state = _uiState.value
+        val character = state.character ?: return
         submittedLeaderboardForLife = true
-        val score = legacyEngine.generationsSustainedScore(character).toLong()
-        playGamesService.submitScore(activity, LeaderboardIds.GENERATIONS, score)
+        if (state.isDailyLife) {
+            val dailyScore = state.dailyScoreResult?.totalScore?.toLong() ?: 0L
+            val submitted = playGamesService.submitScore(activity, LeaderboardIds.DAILY_LIFE, dailyScore)
+            _uiState.update { it.copy(dailyLeaderboardSubmitted = submitted) }
+        } else {
+            val score = legacyEngine.generationsSustainedScore(character).toLong()
+            playGamesService.submitScore(activity, LeaderboardIds.GENERATIONS, score)
+        }
     }
 
     fun onConfirmLegacyContinuation() {

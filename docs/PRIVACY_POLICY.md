@@ -1,6 +1,6 @@
 # Privacy Policy — Maisha (Life Simulator)
 
-**Last updated:** 24 November 2026  
+**Last updated:** 18 December 2026  
 **Package:** `com.maisha.game`  
 **Repository:** [https://github.com/Dr-Rank1/Life-simulator](https://github.com/Dr-Rank1/Life-simulator)
 
@@ -13,10 +13,10 @@ Maisha (“the app”, “we”, “our”) is a single-player, offline-first li
 Maisha is built on an **offline-first** architectural philosophy. All gameplay rules, calculations, procedural portrait generation, and narrative event packs run locally on your device.
 
 We store the following gameplay data strictly on your device using Android Room Database and Jetpack DataStore:
-- **Character Save Slots:** Character attributes (stats, age, gender, country, education history, career state, assets, mortgages, relationship rosters, crime history, prison records) across three local save slots.
-- **Dynasty Records & Family Trees:** Ancestry lineages, generation numbers, and inheritance history.
-- **Achievements & Badges:** Unlocked trophies, high scores, and tombstone ribbons.
-- **Preferences:** Audio volume toggles, haptic vibration preferences, selected language, visual quality mode, onboarding status, and gameplay tooltips.
+- **Character Save Slots:** Character attributes (stats, age, gender, country, education history, career state, assets, mortgages, relationship rosters, crime history, prison records) across three local save slots plus a dedicated local slot for the active **Daily Life** run.
+- **Dynasty Records & Family Trees:** Ancestry lineages, generation numbers, family estates, heirlooms, and inheritance history.
+- **Achievements, Collections & Streaks:** Unlocked trophies (`125` achievements), global Collections progress (ribbons, titles, portrait frames, heirlooms, countries, careers, and endings), tombstone ribbons, high scores, UTC Daily Life streaks, and weekly freeze state.
+- **Preferences & Ad Pacing Timestamps:** Audio volume toggles, haptic vibration preferences, selected language, visual quality mode, onboarding status, gameplay tooltips, install timestamp, and non-PII local age-up/death counts used strictly on-device to enforce fair ad pacing limits.
 
 This data never leaves your device unless you choose to share a life summary image or synchronize via Google Play Games Services.
 
@@ -26,7 +26,7 @@ This data never leaves your device unless you choose to share a life summary ima
 
 Maisha integrates optional **Google Play Games Services v2** to enhance player experience:
 - **Cloud Snapshots:** If you sign in to Google Play Games, your saved character slots and dynasty progression may be backed up to your personal Google Drive / Play Games cloud storage via `SnapshotsClient`. We do not operate custom backend servers to store or access this data.
-- **Global Leaderboards:** Scores for *Net Worth*, *Longest Life*, *Generations Sustained*, and *Peak Happiness* are submitted to official Google Play Games leaderboards. Data submission is governed by Google's Privacy Policy.
+- **Global Leaderboards:** Scores for *Net Worth*, *Longest Life*, *Generations Sustained*, *Peak Happiness*, and (when configured) *Daily Life Score* are submitted to official Google Play Games leaderboards when you are signed in. When unconfigured or offline, your Daily Life scores and personal bests stay strictly on-device. Data submission is governed by Google's Privacy Policy.
 
 You can disconnect or manage your Google Play Games account at any time through the Google Play Games app or your Android system settings.
 
@@ -68,7 +68,7 @@ During character creation, tapping **Random Name** may optionally request a firs
 ## 5. Advertising (Unity Ads)
 
 Maisha displays ads provided by **Unity Ads**:
-- **Ad Formats:** Banners on the life summary screen, occasional interstitial ads on age-ups, and optional rewarded video ads for the "Second Wind" revive mechanic upon premature character death.
+- **Ad Formats & Pacing:** Banners on the life summary screen, conservative policy-gated interstitial ads on age-ups (no interstitials on day one or the first 20 age-ups, at least 4 minutes apart, capped at 6 per session, and suppressed during active events, near death, or within 10 minutes of a rewarded ad), and optional user-initiated rewarded video ads for **Second Wind** (premature death revive), **Reroll Event Outcome** (once per event), and **Double Daily Life Reward** (`2x` Legacy Points on Daily Life summary).
 - **Ad-Free Option:** Players can permanently remove all banner and interstitial advertisements by purchasing the "Ad-Free Dynasty" unlock via Google Play Billing.
 - **Data Collection by Unity Ads:** Unity Ads may collect advertising identifiers (e.g., Android Advertising ID), approximate location derived from IP, and technical device specifications as outlined in [Unity's Privacy Policy](https://unity.com/legal/privacy-policy).
 - **User Control:** You can reset or opt out of personalized advertising at any time via Android System Settings (`Settings` &rarr; `Google` &rarr; `Ads`).

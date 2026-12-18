@@ -19,6 +19,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasScrollToNodeAction
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
@@ -26,6 +28,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.unit.Density
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
@@ -734,8 +737,9 @@ class FirstThreeMinutesUiAndScreenshotTest {
         }
         composeRule.onNodeWithText("Amina Okello").assertIsDisplayed()
         captureAllWindowsToPng("08_slot_picker_light.png")
+        composeRule.onNode(hasScrollToNodeAction())
+            .performScrollToNode(hasText(context.getString(R.string.slot_new_life_headline)))
         composeRule.onNodeWithText(context.getString(R.string.slot_new_life_headline))
-            .performScrollTo()
             .assertIsDisplayed()
         captureAllWindowsToPng("08b_slot_picker_empty_light.png")
 

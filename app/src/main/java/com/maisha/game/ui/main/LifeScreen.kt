@@ -511,7 +511,8 @@ fun LifeScreen(
     onDigitalDetox: () -> Unit = {},
     onHandleSocialDrama: (Boolean) -> Unit = {},
     onDismissTourStep: (String) -> Unit = {},
-    onSkipGuidedTour: () -> Unit = {}
+    onSkipGuidedTour: () -> Unit = {},
+    onRequestOutcomeReroll: () -> Unit = {}
 ) {
     if (uiState.isLoading) {
         Column(
@@ -582,6 +583,11 @@ fun LifeScreen(
             showFirstEventCoachMark = uiState.tipsLoaded && OnboardingTips.TOUR_FIRST_EVENT !in uiState.seenTipIds,
             onDismissFirstEventCoachMark = { onDismissTourStep(OnboardingTips.TOUR_FIRST_EVENT) },
             onSkipGuidedTour = onSkipGuidedTour,
+            outcomeRerollNonce = uiState.outcomeRerollNonce,
+            canRerollOutcome = !uiState.hasRerolledCurrentEvent,
+            onRequestOutcomeReroll = onRequestOutcomeReroll,
+            outcomeRerollMessage = uiState.outcomeRerollMessage,
+            playerFrameId = uiState.equippedFrameId,
             onChoiceSelected = onChoiceSelected
         )
     }
@@ -984,6 +990,7 @@ fun LifeScreen(
                     onExpandFinances = onOpenFinancialSheet,
                     onOpenSettings = onOpenSettings,
                     onExpandHero = if (!isWideLayout && selectedTab == MainTab.LIFE) onExpandHero else null,
+                    frameId = uiState.equippedFrameId,
                     modifier = Modifier.semantics { traversalIndex = 0f }
                 )
             },
@@ -1322,6 +1329,7 @@ fun LifeScreen(
                                 onOpenDossier = onOpenDossierSheet,
                                 onExpandFinances = onOpenFinancialSheet,
                                 skipAgeUpAnimation = ageUpSkipped,
+                                frameId = uiState.equippedFrameId,
                                 modifier = Modifier
                                     .weight(0.42f)
                                     .widthIn(min = 240.dp, max = 320.dp)
@@ -1659,6 +1667,7 @@ private fun LifeTabContent(
                 collapseFraction = collapseFraction,
                 onOpenDossier = onViewCharacterStats,
                 skipAgeUpAnimation = skipAgeUpAnimation,
+                frameId = uiState.equippedFrameId,
                 modifier = Modifier.semantics { traversalIndex = 1f }
             )
         }

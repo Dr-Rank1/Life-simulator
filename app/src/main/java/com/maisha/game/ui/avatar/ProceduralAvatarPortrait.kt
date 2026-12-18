@@ -42,6 +42,8 @@ import com.maisha.game.data.model.Expression
 import com.maisha.game.data.model.EyewearStyle
 import com.maisha.game.data.model.FacialHairStyle
 import com.maisha.game.data.model.ageStageFor
+import com.maisha.game.domain.CollectionsCatalog
+import com.maisha.game.domain.DailyStreakState
 import java.util.concurrent.atomic.AtomicLong
 
 /**
@@ -224,7 +226,8 @@ fun ProceduralAvatarPortrait(
     age: Int,
     expression: Expression,
     modifier: Modifier = Modifier,
-    useCachedBitmap: Boolean = false
+    useCachedBitmap: Boolean = false,
+    frameId: String? = null
 ) {
     val stage = remember(age) { ageStageFor(age) }
     val safeConfig = remember(config) { AvatarAssetMapper.sanitize(config) }
@@ -270,14 +273,13 @@ fun ProceduralAvatarPortrait(
         )
     }
 
-    if (useCachedBitmap) {
-        val density = LocalDensity.current
-        val layoutDirection = LocalLayoutDirection.current
-        BoxWithConstraints(
-            modifier = modifier
-                .fillMaxSize()
-                .clip(CircleShape)
-        ) {
+    BoxWithConstraints(
+        modifier = modifier
+            .fillMaxSize()
+    ) {
+        if (useCachedBitmap) {
+            val density = LocalDensity.current
+            val layoutDirection = LocalLayoutDirection.current
             val minDimDp = if (maxWidth < maxHeight) maxWidth else maxHeight
             val sizePx = with(density) { minDimDp.roundToPx().coerceIn(32, 256) }
             val bitmap = remember(
@@ -316,11 +318,17 @@ fun ProceduralAvatarPortrait(
                 Image(
                     bitmap = bitmap,
                     contentDescription = null,
-                    modifier = Modifier.fillMaxSize(),
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .clip(CircleShape),
                     contentScale = ContentScale.Crop
                 )
             } else {
-                Canvas(modifier = Modifier.fillMaxSize()) {
+                Canvas(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .clip(CircleShape)
+                ) {
                     val sx = size.width / 100f
                     val sy = size.height / 100f
                     scale(scaleX = sx, scaleY = sy, pivot = Offset.Zero) {
@@ -336,25 +344,86 @@ fun ProceduralAvatarPortrait(
                     }
                 }
             }
+        } else {
+            Canvas(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .clip(CircleShape)
+            ) {
+                val sx = size.width / 100f
+                val sy = size.height / 100f
+                scale(scaleX = sx, scaleY = sy, pivot = Offset.Zero) {
+                    drawProceduralAvatar(
+                        config = safeConfig,
+                        stage = stage,
+                        expression = expression,
+                        palette = palette,
+                        isSeniorOrGray = isSeniorOrGray,
+                        allowAdultFeatures = allowAdultFeatures,
+                        allowGlasses = allowGlasses
+                    )
+                }
+            }
         }
-    } else {
-        Canvas(
-            modifier = modifier
-                .fillMaxSize()
-                .clip(CircleShape)
-        ) {
-            val sx = size.width / 100f
-            val sy = size.height / 100f
-            scale(scaleX = sx, scaleY = sy, pivot = Offset.Zero) {
-                drawProceduralAvatar(
-                    config = safeConfig,
-                    stage = stage,
-                    expression = expression,
-                    palette = palette,
-                    isSeniorOrGray = isSeniorOrGray,
-                    allowAdultFeatures = allowAdultFeatures,
-                    allowGlasses = allowGlasses
-                )
+        if (frameId != null) {
+            AvatarFrameOverlay(
+                frameId = frameId,
+                modifier = Modifier.fillMaxSize()
+            )
+        }
+    }
+}
+
+/**
+ * Vector cosmetic portrait frame ring rendered with pre-allocated strokes/brushes.
+ */
+@Composable
+fun AvatarFrameOverlay(
+    frameId: String?,
+    modifier: Modifier = Modifier
+) {
+    if (frameId.isNullOrBlank()) return
+    val spec = remember(frameId) { CollectionsCatalog.frameSpecOrDefault(frameId) }
+    val primary = remember(spec.primaryColorHex) { Color(spec.primaryColorHex) }
+    val accent = remember(spec.accentColorHex) { Color(spec.accentColorHex) }
+    val ringBrush = remember(primary, accent) {
+        Brush.sweepGradient(colors = listOf(primary, accent, primary))
+    }
+    val outerStrokeWidthRatio = remember(frameId) {
+        when (frameId) {
+            DailyStreakState.DEFAULT_FRAME_ID -> 0.055f
+            "frame_eternal_flame", "frame_kente_gold" -> 0.09f
+            else -> 0.075f
+        }
+    }
+    val accentFill = remember(accent) { accent }
+    Canvas(modifier = modifier) {
+        val minDim = size.minDimension
+        val ringStroke = (minDim * outerStrokeWidthRatio).coerceAtLeast(2f)
+        val innerStroke = (minDim * 0.025f).coerceAtLeast(1f)
+        val radius = (minDim - ringStroke) / 2f
+        if (radius <= 0f) return@Canvas
+
+        drawCircle(
+            brush = ringBrush,
+            radius = radius,
+            style = Stroke(width = ringStroke)
+        )
+        drawCircle(
+            color = accentFill.copy(alpha = 0.55f),
+            radius = (radius - ringStroke * 0.6f).coerceAtLeast(1f),
+            style = Stroke(width = innerStroke)
+        )
+
+        if (frameId != DailyStreakState.DEFAULT_FRAME_ID) {
+            val markerRadius = (ringStroke * 0.42f).coerceAtLeast(2f)
+            val cx = center.x
+            val cy = center.y
+            drawCircle(color = accentFill, radius = markerRadius, center = Offset(cx, cy - radius))
+            drawCircle(color = accentFill, radius = markerRadius, center = Offset(cx, cy + radius))
+            if (frameId == "frame_cobalt_star" || frameId == "frame_jade_dynasty" || frameId == "frame_eternal_flame") {
+                drawCircle(color = primary, radius = markerRadius * 0.85f, center = Offset(cx - radius, cy))
+                drawCircle(color = primary, radius = markerRadius * 0.85f, center = Offset(cx + radius, cy))
             }
         }
     }

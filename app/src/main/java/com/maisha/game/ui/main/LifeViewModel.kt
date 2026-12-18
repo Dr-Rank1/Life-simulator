@@ -21,11 +21,16 @@ import com.maisha.game.data.AchievementRepository
 import com.maisha.game.data.EconomyScaler
 import com.maisha.game.data.events.EventRepository
 import com.maisha.game.data.local.CharacterRepository
+import com.maisha.game.data.local.CollectionsRepository
+import com.maisha.game.data.local.DAILY_SLOT_ID
+import com.maisha.game.data.local.DailyLifeRepository
 import com.maisha.game.data.local.MAX_SLOTS
 import com.maisha.game.data.local.OnboardingTips
+import com.maisha.game.data.local.SavedGame
 import com.maisha.game.data.local.SavedGameLoadResult
 import com.maisha.game.data.local.SettingsRepository
 import com.maisha.game.data.local.SlotAutosaveCoordinator
+import com.maisha.game.domain.DailyStreakState
 import com.maisha.game.data.model.Achievement
 import com.maisha.game.data.model.Character
 import com.maisha.game.data.model.CompanyStage
@@ -233,7 +238,13 @@ data class LifeUiState(
     val billingAvailable: Boolean = true,
     val billingProducts: Map<String, com.android.billingclient.api.ProductDetails> = emptyMap(),
     val isAdFree: Boolean = false,
-    val isCreatorPass: Boolean = false
+    val isCreatorPass: Boolean = false,
+    val isDailyLife: Boolean = false,
+    val equippedFrameId: String = DailyStreakState.DEFAULT_FRAME_ID,
+    val showOutcomeRerollRewardedAd: Boolean = false,
+    val outcomeRerollNonce: Int = 0,
+    val hasRerolledCurrentEvent: Boolean = false,
+    val outcomeRerollMessage: String? = null
 )
 
 @HiltViewModel
@@ -256,7 +267,9 @@ class LifeViewModel @Inject constructor(
     val billingManager: BillingManager,
     val carMakeCatalog: CarMakeCatalog,
     val streetCatalog: StreetCatalog,
-    private val spaceNewsCatalog: SpaceNewsCatalog
+    private val spaceNewsCatalog: SpaceNewsCatalog,
+    private val dailyLifeRepository: DailyLifeRepository,
+    private val collectionsRepository: CollectionsRepository
 ) : ViewModel() {
 
     constructor(
@@ -297,11 +310,13 @@ class LifeViewModel @Inject constructor(
         billingManager = billingManager,
         carMakeCatalog = carMakeCatalog,
         streetCatalog = streetCatalog,
-        spaceNewsCatalog = FallbackSpaceNewsCatalog
+        spaceNewsCatalog = FallbackSpaceNewsCatalog,
+        dailyLifeRepository = DailyLifeRepository(context),
+        collectionsRepository = CollectionsRepository(context)
     )
 
     private val slotId: Int = savedStateHandle.get<Int>("slotId")
-        ?.takeIf { it in 0 until MAX_SLOTS }
+        ?.takeIf { it in 0 until MAX_SLOTS || it == DAILY_SLOT_ID }
         ?: 0
 
     private var triggeredEventIds: Set<String> = emptySet()
@@ -375,7 +390,30 @@ class LifeViewModel @Inject constructor(
             }
         }
         viewModelScope.launch {
-            when (val result = characterRepository.loadGame(slotId)) {
+            collectionsRepository.equippedFrameIdFlow.collect { frameId ->
+                _uiState.update {
+                    it.copy(
+                        isDailyLife = slotId == DAILY_SLOT_ID,
+                        equippedFrameId = frameId
+                    )
+                }
+            }
+        }
+        viewModelScope.launch {
+            val loadResult = if (slotId == DAILY_SLOT_ID) {
+                val daily = dailyLifeRepository.getRunForToday()
+                    ?: dailyLifeRepository.startOrResumeToday()
+                SavedGameLoadResult.Success(
+                    SavedGame(
+                        character = daily.character,
+                        triggeredEventIds = daily.triggeredEventIds,
+                        lastSavedAtMillis = daily.savedAtMillis
+                    )
+                )
+            } else {
+                characterRepository.loadGame(slotId)
+            }
+            when (val result = loadResult) {
                 is SavedGameLoadResult.Success -> {
                     val saved = result.game
                     triggeredEventIds = saved.triggeredEventIds
@@ -582,8 +620,15 @@ class LifeViewModel @Inject constructor(
                 }
             }
             suppressQuestRefresh = false
+            val stateAfterEvents = _uiState.value
+            val isDuringEvent = stateAfterEvents.currentEvent != null ||
+                stateAfterEvents.activeSecretConfrontation != null
             val earnedInterstitialSlot = rewardedCharacter.alive &&
-                adFrequencyController.recordAgeUpAndShouldShowInterstitial()
+                adFrequencyController.recordAgeUpAndShouldShowInterstitial(
+                    isDuringEvent = isDuringEvent,
+                    isCharacterDead = !rewardedCharacter.alive,
+                    isAdFree = stateAfterEvents.isAdFree
+                )
             _uiState.update { state ->
                 val blockAd = hasCelebratoryOverlay(state)
                 state.copy(
@@ -683,6 +728,38 @@ class LifeViewModel @Inject constructor(
         _uiState.update { it.copy(showInterstitialAd = false) }
     }
 
+    fun onRequestOutcomeReroll() {
+        val state = _uiState.value
+        if (state.currentEvent == null || state.hasRerolledCurrentEvent) return
+        _uiState.update {
+            it.copy(
+                showOutcomeRerollRewardedAd = true,
+                outcomeRerollMessage = null
+            )
+        }
+    }
+
+    fun onOutcomeRerollAdHandled() {
+        _uiState.update { it.copy(showOutcomeRerollRewardedAd = false) }
+    }
+
+    fun onOutcomeRerollRewardEarned() {
+        adFrequencyController.recordRewardedAdCompleted()
+        _uiState.update {
+            it.copy(
+                hasRerolledCurrentEvent = true,
+                outcomeRerollNonce = it.outcomeRerollNonce + 1,
+                outcomeRerollMessage = context.getString(R.string.msg_outcome_rerolled)
+            )
+        }
+    }
+
+    fun onOutcomeRerollDismissedNoReward() {
+        _uiState.update {
+            it.copy(outcomeRerollMessage = context.getString(R.string.msg_rewarded_ad_unavailable))
+        }
+    }
+
     fun onSlotPickerNavigationHandled() {
         _uiState.update { it.copy(navigateToSlotPicker = false) }
     }
@@ -713,6 +790,15 @@ class LifeViewModel @Inject constructor(
 
             persistImmediate(updatedCharacter)
             processMidLifeAchievements(updatedCharacter)
+            if (!updatedCharacter.alive) {
+                adFrequencyController.recordDeathWithoutAgeUp()
+                if (slotId == DAILY_SLOT_ID) {
+                    dailyLifeRepository.recordDailyCompletion(
+                        character = updatedCharacter,
+                        netWorth = financeEngine.calculateNetWorth(updatedCharacter)
+                    )
+                }
+            }
             if (OnboardingTips.TOUR_FIRST_EVENT !in _uiState.value.seenTipIds) {
                 settingsRepository.markTipSeen(OnboardingTips.TOUR_FIRST_EVENT)
             }
@@ -724,8 +810,11 @@ class LifeViewModel @Inject constructor(
                     character = updatedCharacter,
                     triggeredEventIds = updatedTriggeredIds,
                     seenTipIds = updatedSeenTips,
-                    currentEvent = nextEvent,
-                    pendingEvents = remaining,
+                    currentEvent = if (updatedCharacter.alive) nextEvent else null,
+                    pendingEvents = if (updatedCharacter.alive) remaining else emptyList(),
+                    hasRerolledCurrentEvent = false,
+                    outcomeRerollMessage = null,
+                    navigateToLifeSummary = !updatedCharacter.alive || it.navigateToLifeSummary,
                     eligibleJobs = careerEngine.getEligibleJobs(updatedCharacter),
                     netWorth = financeEngine.calculateNetWorth(updatedCharacter),
                     headerExpression = ExpressionResolver.resolveExpression(updatedCharacter, choiceOutcome),
@@ -5665,11 +5754,31 @@ class LifeViewModel @Inject constructor(
             state.pendingAchievementQueue.isNotEmpty()
 
     private fun maybeReleaseDeferredInterstitial() {
-        _uiState.update { state ->
-            if (!state.deferredInterstitialAd || hasCelebratoryOverlay(state)) {
-                state
-            } else {
-                state.copy(showInterstitialAd = true, deferredInterstitialAd = false)
+        val current = _uiState.value
+        if (!current.deferredInterstitialAd ||
+            hasCelebratoryOverlay(current) ||
+            current.currentEvent != null ||
+            current.activeSecretConfrontation != null ||
+            current.character?.alive != true ||
+            current.isAdFree
+        ) {
+            return
+        }
+        viewModelScope.launch {
+            val allowed = adFrequencyController.canReleaseDeferredInterstitial(
+                isDuringEvent = _uiState.value.currentEvent != null ||
+                    _uiState.value.activeSecretConfrontation != null,
+                isCharacterDead = _uiState.value.character?.alive != true,
+                isAdFree = _uiState.value.isAdFree
+            ).shouldShow
+            _uiState.update { state ->
+                if (!state.deferredInterstitialAd) {
+                    state
+                } else if (allowed && !hasCelebratoryOverlay(state) && state.currentEvent == null && state.character?.alive == true && !state.isAdFree) {
+                    state.copy(showInterstitialAd = true, deferredInterstitialAd = false)
+                } else {
+                    state.copy(deferredInterstitialAd = false)
+                }
             }
         }
     }
@@ -5838,6 +5947,12 @@ class LifeViewModel @Inject constructor(
             persistImmediate(character, captureBackupFromPreviousAge = true)
         }
         val isDead = !character.alive
+        if (isDead && slotId == DAILY_SLOT_ID) {
+            dailyLifeRepository.recordDailyCompletion(
+                character = character,
+                netWorth = financeEngine.calculateNetWorth(character)
+            )
+        }
         _uiState.update {
             it.copy(
                 character = character,
@@ -5846,7 +5961,9 @@ class LifeViewModel @Inject constructor(
                 netWorth = financeEngine.calculateNetWorth(character),
                 navigateToLifeSummary = isDead,
                 currentEvent = if (isDead) null else it.currentEvent,
-                pendingEvents = if (isDead) emptyList() else it.pendingEvents
+                pendingEvents = if (isDead) emptyList() else it.pendingEvents,
+                hasRerolledCurrentEvent = false,
+                outcomeRerollMessage = null
             )
         }
         if (isDead) return
@@ -5869,7 +5986,11 @@ class LifeViewModel @Inject constructor(
     }
 
     private suspend fun persist(character: Character) {
-        autosaveCoordinator.scheduleActionSave(slotId, character, triggeredEventIds)
+        if (slotId == DAILY_SLOT_ID) {
+            dailyLifeRepository.saveDailyProgress(character, triggeredEventIds)
+        } else {
+            autosaveCoordinator.scheduleActionSave(slotId, character, triggeredEventIds)
+        }
         afterStateMutated(character)
     }
 
@@ -5877,12 +5998,16 @@ class LifeViewModel @Inject constructor(
         character: Character,
         captureBackupFromPreviousAge: Boolean = false
     ) {
-        autosaveCoordinator.saveImmediately(
-            slotId = slotId,
-            character = character,
-            triggeredEventIds = triggeredEventIds,
-            captureBackupFromPreviousAge = captureBackupFromPreviousAge
-        )
+        if (slotId == DAILY_SLOT_ID) {
+            dailyLifeRepository.saveDailyProgress(character, triggeredEventIds)
+        } else {
+            autosaveCoordinator.saveImmediately(
+                slotId = slotId,
+                character = character,
+                triggeredEventIds = triggeredEventIds,
+                captureBackupFromPreviousAge = captureBackupFromPreviousAge
+            )
+        }
         afterStateMutated(character)
     }
 
@@ -5892,10 +6017,18 @@ class LifeViewModel @Inject constructor(
             refreshYearQuestProgress(character)
         }
         checkWeeklyChallengeRibbons(character)
+        val deathCause = if (!character.alive) gameEngine.parseDeathCause(character) else null
+        collectionsRepository.recordFromCharacter(
+            character = character,
+            netWorth = financeEngine.calculateNetWorth(character),
+            deathCause = deathCause
+        )
     }
 
     override fun onCleared() {
-        autosaveCoordinator.flushPendingAsync(slotId)
+        if (slotId != DAILY_SLOT_ID) {
+            autosaveCoordinator.flushPendingAsync(slotId)
+        }
         super.onCleared()
     }
 

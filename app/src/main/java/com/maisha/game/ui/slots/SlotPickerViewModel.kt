@@ -10,6 +10,9 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.maisha.game.R
 import com.maisha.game.data.local.CharacterRepository
+import com.maisha.game.data.local.CollectionsRepository
+import com.maisha.game.data.local.DAILY_SLOT_ID
+import com.maisha.game.data.local.DailyLifeRepository
 import com.maisha.game.data.local.MAX_SLOTS
 import com.maisha.game.data.local.MaishaSaveCodec
 import com.maisha.game.data.local.MaishaSaveDocument
@@ -20,15 +23,21 @@ import com.maisha.game.data.local.SaveSlotMetadata
 import com.maisha.game.data.local.SavedGameLoadResult
 import com.maisha.game.data.local.SlotAutosaveCoordinator
 import com.maisha.game.data.local.SlotSummary
+import com.maisha.game.data.model.AvatarConfig
 import com.maisha.game.data.remote.CloudSaveGateway
 import com.maisha.game.data.remote.CloudSnapshotFetchResult
 import com.maisha.game.data.remote.CloudSnapshotPushResult
+import com.maisha.game.domain.AdClock
+import com.maisha.game.domain.DailyLifeEngine
+import com.maisha.game.domain.DailyStreakState
+import com.maisha.game.domain.SystemAdClock
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -45,8 +54,29 @@ data class CloudConflictState(
 )
 
 @Immutable
+data class DailyLifeTileUiState(
+    val dayNumber: Int,
+    val utcDateIso: String,
+    val countryCode: String,
+    val characterName: String,
+    val avatarConfig: AvatarConfig,
+    val activeAge: Int? = null,
+    val completedToday: Boolean = false,
+    val todayScore: Int? = null,
+    val currentStreak: Int = 0,
+    val bestStreak: Int = 0,
+    val bestScore: Int = 0,
+    val bestScoreDayNumber: Int = 0,
+    val freezeAvailableThisWeek: Boolean = true,
+    val countdownText: String = "0h 0m"
+)
+
+@Immutable
 data class SlotPickerUiState(
     val slots: List<SlotSummary> = emptyList(),
+    val dailyTile: DailyLifeTileUiState? = null,
+    val equippedFrameId: String = DailyStreakState.DEFAULT_FRAME_ID,
+    val collectionsPercent: Int = 0,
     val isLoading: Boolean = true,
     val isDatabaseUnavailable: Boolean = false,
     val pendingOverwriteSlotId: Int? = null,
@@ -67,7 +97,10 @@ class SlotPickerViewModel @Inject constructor(
     private val characterRepository: CharacterRepository,
     private val autosaveCoordinator: SlotAutosaveCoordinator,
     private val cloudSaveGateway: CloudSaveGateway,
-    private val metaBonusRepository: MetaBonusRepository
+    private val metaBonusRepository: MetaBonusRepository,
+    private val dailyLifeRepository: DailyLifeRepository,
+    private val collectionsRepository: CollectionsRepository,
+    private val clock: AdClock
 ) : ViewModel() {
 
     constructor(
@@ -80,7 +113,10 @@ class SlotPickerViewModel @Inject constructor(
         characterRepository = characterRepository,
         autosaveCoordinator = autosaveCoordinator,
         cloudSaveGateway = cloudSaveGateway,
-        metaBonusRepository = MetaBonusRepository(context)
+        metaBonusRepository = MetaBonusRepository(context),
+        dailyLifeRepository = DailyLifeRepository(context),
+        collectionsRepository = CollectionsRepository(context),
+        clock = SystemAdClock
     )
 
     private val _uiState = MutableStateFlow(SlotPickerUiState())
@@ -90,6 +126,44 @@ class SlotPickerViewModel @Inject constructor(
     private var launchSyncChecked = false
 
     init {
+        viewModelScope.launch {
+            combine(
+                dailyLifeRepository.streakStateFlow,
+                dailyLifeRepository.activeRunFlow,
+                collectionsRepository.summaryFlow
+            ) { streak, activeRun, collections ->
+                val utcDate = dailyLifeRepository.currentUtcDate()
+                val profile = DailyLifeEngine.generateDailyProfile(utcDate)
+                val todayRun = activeRun?.takeIf { it.utcDateIso == profile.utcDateIso }
+                val tile = DailyLifeTileUiState(
+                    dayNumber = profile.dayNumber,
+                    utcDateIso = profile.utcDateIso,
+                    countryCode = profile.character.countryCode,
+                    characterName = profile.character.name,
+                    avatarConfig = profile.character.avatarConfig,
+                    activeAge = todayRun?.character?.age,
+                    completedToday = todayRun?.completed == true,
+                    todayScore = todayRun?.lifeScore?.totalScore,
+                    currentStreak = streak.currentStreak,
+                    bestStreak = streak.bestStreak,
+                    bestScore = streak.bestScore,
+                    bestScoreDayNumber = streak.bestScoreDayNumber,
+                    freezeAvailableThisWeek = streak.hasFreezeAvailable(utcDate),
+                    countdownText = DailyLifeEngine.formatCountdown(
+                        DailyLifeEngine.millisUntilNextUtcDay(clock.nowMillis())
+                    )
+                )
+                Triple(tile, collections.equippedFrameId, collections.overallPercent)
+            }.collect { (tile, frameId, overallPct) ->
+                _uiState.update {
+                    it.copy(
+                        dailyTile = tile,
+                        equippedFrameId = frameId,
+                        collectionsPercent = overallPct
+                    )
+                }
+            }
+        }
         viewModelScope.launch {
             metaBonusRepository.legacyPerksFlow.collect { perks ->
                 _uiState.update { it.copy(legacyPerksSnapshot = perks) }
@@ -105,6 +179,17 @@ class SlotPickerViewModel @Inject constructor(
             }
             characterRepository.getAllSlots().collect { slots ->
                 _uiState.update { it.copy(slots = slots, isLoading = false) }
+            }
+        }
+    }
+
+    fun onPlayDailyLife() {
+        viewModelScope.launch {
+            val run = dailyLifeRepository.startOrResumeToday()
+            if (run.completed) {
+                _uiState.update { it.copy(navigateToSummary = DAILY_SLOT_ID) }
+            } else {
+                _uiState.update { it.copy(navigateToLife = DAILY_SLOT_ID) }
             }
         }
     }

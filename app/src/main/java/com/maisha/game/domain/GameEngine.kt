@@ -416,6 +416,9 @@ class GameEngine @Inject constructor(
         return AgeUpOutcome(recordedCharacter, finalResult, newlyUnlocked)
     }
 
+    fun parseDeathCause(character: Character): DeathCause? =
+        mortalityEngine.parseDeathCause(character)
+
     /** Picks a starter event for age 0 from JSON pool, respecting [triggeredEventIds] and [contentComfort]. */
     fun introEventsForNewborn(
         triggeredEventIds: Set<String>,

@@ -242,12 +242,15 @@ class PlayGamesService @Inject constructor() : CloudSaveGateway {
 
     // ── Leaderboards ─────────────────────────────────────────────────────
 
-    /** Submits a score to the specified leaderboard. */
-    fun submitScore(activity: Activity, leaderboardId: String, score: Long) {
-        try {
+    /** Submits a score when the leaderboard ID is real/configured; returns true if submitted. */
+    fun submitScore(activity: Activity, leaderboardId: String, score: Long): Boolean {
+        if (!LeaderboardIds.isConfigured(leaderboardId)) return false
+        return try {
             leaderboardsClient(activity).submitScore(leaderboardId, score)
+            true
         } catch (e: Exception) {
             Log.w(TAG, "Failed to submit leaderboard score for $leaderboardId", e)
+            false
         }
     }
 

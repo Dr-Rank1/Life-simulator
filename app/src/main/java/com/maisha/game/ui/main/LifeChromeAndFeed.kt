@@ -345,6 +345,7 @@ internal fun LifeTopBar(
     onExpandFinances: () -> Unit,
     onOpenSettings: () -> Unit,
     onExpandHero: (() -> Unit)? = null,
+    frameId: String? = null,
     modifier: Modifier = Modifier
 ) {
     val tokens = MaishaKitTheme.tokens
@@ -421,7 +422,8 @@ internal fun LifeTopBar(
                         forPlayerCharacter = true,
                         useCachedBitmap = true,
                         hideFromAccessibility = true,
-                        seed = "${character.gender.name}-${character.name}"
+                        seed = "${character.gender.name}-${character.name}",
+                        frameId = frameId
                     )
                 }
             }
@@ -839,7 +841,8 @@ internal fun CompactLifeHeroScene(
     collapseFraction: Float,
     onOpenDossier: () -> Unit,
     modifier: Modifier = Modifier,
-    skipAgeUpAnimation: Boolean = false
+    skipAgeUpAnimation: Boolean = false,
+    frameId: String? = null
 ) {
     if (heroHeightDp <= 0.5.dp) return
     val tokens = MaishaKitTheme.tokens
@@ -952,7 +955,8 @@ internal fun CompactLifeHeroScene(
                             forPlayerCharacter = true,
                             useCachedBitmap = false,
                             hideFromAccessibility = true,
-                            seed = "${character.gender.name}-${character.name}"
+                            seed = "${character.gender.name}-${character.name}",
+                            frameId = frameId
                         )
                     }
 
@@ -1018,7 +1022,8 @@ internal fun WideLifeHeroPane(
     onOpenDossier: () -> Unit,
     onExpandFinances: () -> Unit,
     modifier: Modifier = Modifier,
-    skipAgeUpAnimation: Boolean = false
+    skipAgeUpAnimation: Boolean = false,
+    frameId: String? = null
 ) {
     val tokens = MaishaKitTheme.tokens
     val reducedMotion = LocalReducedMotion.current
@@ -1122,7 +1127,8 @@ internal fun WideLifeHeroPane(
                     forPlayerCharacter = true,
                     useCachedBitmap = false,
                     hideFromAccessibility = true,
-                    seed = "${character.gender.name}-${character.name}"
+                    seed = "${character.gender.name}-${character.name}",
+                    frameId = frameId
                 )
             }
 

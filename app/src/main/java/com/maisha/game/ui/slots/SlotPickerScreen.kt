@@ -36,6 +36,11 @@ import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material.icons.rounded.MoreVert
+import androidx.compose.ui.platform.testTag
+import com.maisha.game.ui.theme.icons.rounded.EmojiEvents
+import com.maisha.game.ui.theme.icons.rounded.Schedule
+import com.maisha.game.ui.theme.icons.rounded.Shield
+import com.maisha.game.ui.theme.icons.rounded.WbSunny
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -108,7 +113,9 @@ import com.maisha.game.ui.theme.icons.filled.CloudSync
 import com.maisha.game.ui.theme.icons.filled.Restore
 import com.maisha.game.ui.theme.icons.filled.Upload
 import com.maisha.game.util.formatMoney
+import java.text.NumberFormat
 import java.util.Date
+import java.util.Locale
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -137,6 +144,8 @@ fun SlotPickerScreen(
     legacyPerksSnapshot: LegacyPerksSnapshot = LegacyPerksSnapshot(),
     onUnlockFamilyPerk: (String) -> Unit = {},
     onToggleFamilyPerk: (String) -> Unit = {},
+    onPlayDailyLife: () -> Unit = {},
+    onOpenCollections: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val tokens = MaishaKitTheme.tokens
@@ -267,6 +276,54 @@ fun SlotPickerScreen(
             }
         }
 
+        LedgeCard(
+            variant = LedgeCardVariant.TINTED,
+            tone = Tone.INFO,
+            hasLedge = false,
+            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    modifier = Modifier.weight(1f)
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.EmojiEvents,
+                        contentDescription = null,
+                        tint = tokens.warm.accent,
+                        modifier = Modifier.size(20.dp)
+                    )
+                    Text(
+                        text = stringResource(R.string.collections_btn_open),
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.Bold,
+                        color = tokens.inkPrimary
+                    )
+                    StatusPill(
+                        label = "${uiState.collectionsPercent}%",
+                        tone = Tone.WARM
+                    )
+                }
+                TextButton(
+                    onClick = onOpenCollections,
+                    modifier = Modifier
+                        .heightIn(min = 48.dp)
+                        .testTag("slot_picker_collections_btn")
+                ) {
+                    Text(
+                        text = stringResource(R.string.btn_continue),
+                        maxLines = 1
+                    )
+                }
+            }
+        }
+
         uiState.statusMessage?.let { status ->
             LedgeCard(
                 variant = LedgeCardVariant.TINTED,
@@ -302,6 +359,15 @@ fun SlotPickerScreen(
             verticalArrangement = Arrangement.spacedBy(12.dp),
             contentPadding = PaddingValues(bottom = 16.dp)
         ) {
+            uiState.dailyTile?.let { daily ->
+                item(key = "daily_life_tile") {
+                    DailyLifeCard(
+                        daily = daily,
+                        equippedFrameId = uiState.equippedFrameId,
+                        onPlayDailyLife = onPlayDailyLife
+                    )
+                }
+            }
             items(uiState.slots, key = { it.slotId }) { slot ->
                 val onContinueSlot = remember(slot.slotId, onContinue) { { onContinue(slot.slotId) } }
                 val onSummarySlot = remember(slot, onViewSummary) {
@@ -321,6 +387,7 @@ fun SlotPickerScreen(
 
                 SlotCard(
                     slot = slot,
+                    equippedFrameId = uiState.equippedFrameId,
                     onContinue = onContinueSlot,
                     onSummary = onSummarySlot,
                     onStartNewLife = onStartNewLifeSlot,
@@ -494,9 +561,149 @@ fun DatabaseUnavailableScreen(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun DailyLifeCard(
+    daily: DailyLifeTileUiState,
+    equippedFrameId: String,
+    onPlayDailyLife: () -> Unit
+) {
+    val tokens = MaishaKitTheme.tokens
+    val numberFmt = remember { NumberFormat.getIntegerInstance(Locale.US) }
+    val ctaLabel = when {
+        daily.completedToday -> stringResource(R.string.daily_life_btn_view_summary)
+        daily.activeAge != null -> stringResource(R.string.daily_life_btn_continue, daily.activeAge)
+        else -> stringResource(R.string.daily_life_btn_start)
+    }
+
+    LedgeCard(
+        variant = LedgeCardVariant.RAISED,
+        tone = Tone.WARM,
+        contentPadding = PaddingValues(14.dp),
+        modifier = Modifier
+            .fillMaxWidth()
+            .testTag("daily_life_slot_card")
+    ) {
+        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                AvatarImage(
+                    config = daily.avatarConfig,
+                    size = 56.dp,
+                    age = daily.activeAge ?: 18,
+                    forPlayerCharacter = true,
+                    expression = if (daily.completedToday) Expression.HAPPY else Expression.NEUTRAL,
+                    frameId = equippedFrameId,
+                    useCachedBitmap = true
+                )
+                Column(
+                    modifier = Modifier.weight(1f),
+                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.WbSunny,
+                            contentDescription = null,
+                            tint = tokens.warm.accent,
+                            modifier = Modifier.size(18.dp)
+                        )
+                        Text(
+                            text = stringResource(R.string.daily_life_title),
+                            style = MaterialTheme.typography.titleMedium,
+                            fontFamily = MaishaFontFamily,
+                            fontWeight = FontWeight.Black,
+                            color = tokens.inkPrimary,
+                            modifier = Modifier.semantics { heading() }
+                        )
+                        StatusPill(
+                            label = stringResource(R.string.daily_life_badge_fmt, daily.dayNumber),
+                            tone = Tone.WARM
+                        )
+                    }
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        CountryFlag(countryCode = daily.countryCode, size = 18.dp)
+                        Text(
+                            text = stringResource(
+                                R.string.daily_life_subtitle_fmt,
+                                daily.characterName,
+                                countryDisplayName(daily.countryCode)
+                            ),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = tokens.inkSecondary,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
+                }
+            }
+
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                StatusPill(
+                    label = stringResource(R.string.daily_life_streak_fmt, daily.currentStreak),
+                    tone = if (daily.currentStreak > 0) Tone.POSITIVE else Tone.NEUTRAL
+                )
+                StatusPill(
+                    label = stringResource(
+                        if (daily.freezeAvailableThisWeek) {
+                            R.string.daily_life_freeze_ready
+                        } else {
+                            R.string.daily_life_freeze_used
+                        }
+                    ),
+                    tone = if (daily.freezeAvailableThisWeek) Tone.INFO else Tone.MUTED,
+                    leadingIcon = Icons.Rounded.Shield
+                )
+                StatusPill(
+                    label = stringResource(R.string.daily_life_countdown_fmt, daily.countdownText),
+                    tone = Tone.NEUTRAL,
+                    leadingIcon = Icons.Rounded.Schedule
+                )
+            }
+
+            Text(
+                text = if (daily.bestScore > 0) {
+                    stringResource(
+                        R.string.daily_life_personal_best_fmt,
+                        numberFmt.format(daily.bestScore),
+                        daily.bestScoreDayNumber.coerceAtLeast(1)
+                    )
+                } else {
+                    stringResource(R.string.daily_life_no_best_yet)
+                },
+                style = MaterialTheme.typography.labelMedium,
+                color = tokens.inkSecondary
+            )
+
+            LedgeButton(
+                text = ctaLabel,
+                onClick = onPlayDailyLife,
+                variant = LedgeButtonVariant.PRIMARY,
+                size = LedgeButtonSize.MEDIUM,
+                tone = if (daily.completedToday) Tone.POSITIVE else Tone.WARM,
+                leadingIcon = AppIcons.Sunrise,
+                fillMaxWidth = true,
+                modifier = Modifier.testTag("daily_life_cta_btn")
+            )
+        }
+    }
+}
+
 @Composable
 private fun SlotCard(
     slot: SlotSummary,
+    equippedFrameId: String,
     onContinue: () -> Unit,
     onSummary: () -> Unit,
     onStartNewLife: () -> Unit,
@@ -514,6 +721,7 @@ private fun SlotCard(
         slot.isEmpty -> EmptySlotCard(slotId = slot.slotId, onStartNewLife = onStartNewLife)
         else -> OccupiedSlotCard(
             slot = slot,
+            equippedFrameId = equippedFrameId,
             onContinue = onContinue,
             onSummary = onSummary,
             onStartNewLife = onStartNewLife,
@@ -527,6 +735,7 @@ private fun SlotCard(
 @Composable
 private fun OccupiedSlotCard(
     slot: SlotSummary,
+    equippedFrameId: String,
     onContinue: () -> Unit,
     onSummary: () -> Unit,
     onStartNewLife: () -> Unit,
@@ -599,7 +808,8 @@ private fun OccupiedSlotCard(
                         forPlayerCharacter = true,
                         expression = if (isAlive) Expression.HAPPY else Expression.NEUTRAL,
                         seed = slot.name ?: "slot-${slot.slotId}",
-                        useCachedBitmap = true
+                        useCachedBitmap = true,
+                        frameId = equippedFrameId
                     )
                 }
 
@@ -1334,6 +1544,19 @@ private fun SlotPickerScreenPreview() {
         SlotPickerScreen(
             uiState = SlotPickerUiState(
                 isLoading = false,
+                dailyTile = DailyLifeTileUiState(
+                    dayNumber = 345,
+                    utcDateIso = "2026-12-18",
+                    countryCode = "JP",
+                    characterName = "Haruto Sato",
+                    avatarConfig = AvatarConfig.DEFAULT,
+                    currentStreak = 4,
+                    bestStreak = 9,
+                    bestScore = 8420,
+                    bestScoreDayNumber = 312,
+                    freezeAvailableThisWeek = true,
+                    countdownText = "11h 40m"
+                ),
                 slots = listOf(
                     SlotSummary(
                         slotId = 0,

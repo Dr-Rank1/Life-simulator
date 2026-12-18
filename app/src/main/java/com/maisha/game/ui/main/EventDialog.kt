@@ -2,11 +2,11 @@
 package com.maisha.game.ui.main
 
 import androidx.compose.runtime.Composable
-import com.maisha.game.data.model.AvatarConfig
 import com.maisha.game.data.model.Character
 import com.maisha.game.data.model.EventChoice
 import com.maisha.game.data.model.Expression
 import com.maisha.game.data.model.LifeEvent
+import com.maisha.game.domain.DailyStreakState
 import com.maisha.game.ui.components.EventDialogStyled
 
 @Composable
@@ -21,6 +21,11 @@ fun EventDialog(
     showFirstEventCoachMark: Boolean = false,
     onDismissFirstEventCoachMark: () -> Unit = {},
     onSkipGuidedTour: () -> Unit = {},
+    outcomeRerollNonce: Int = 0,
+    canRerollOutcome: Boolean = false,
+    onRequestOutcomeReroll: (() -> Unit)? = null,
+    outcomeRerollMessage: String? = null,
+    playerFrameId: String = DailyStreakState.DEFAULT_FRAME_ID,
     onChoiceSelected: (EventChoice) -> Unit
 ) {
     EventDialogStyled(
@@ -36,6 +41,11 @@ fun EventDialog(
         showFirstEventCoachMark = showFirstEventCoachMark,
         onDismissFirstEventCoachMark = onDismissFirstEventCoachMark,
         onSkipGuidedTour = onSkipGuidedTour,
+        outcomeRerollNonce = outcomeRerollNonce,
+        canRerollOutcome = canRerollOutcome,
+        onRequestOutcomeReroll = onRequestOutcomeReroll,
+        outcomeRerollMessage = outcomeRerollMessage,
+        playerFrameId = playerFrameId,
         onChoiceSelected = onChoiceSelected
     )
 }
