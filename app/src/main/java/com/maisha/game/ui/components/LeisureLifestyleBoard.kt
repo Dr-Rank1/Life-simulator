@@ -84,6 +84,7 @@ fun LeisureLifestyleBoardSheet(
         subtitle = stringResource(R.string.act_cat_mind_body_desc),
         leadingIcon = AppIcons.forActionCategory(ActionCategoryIcon.MIND_BODY),
         tone = Tone.POSITIVE,
+        context = com.maisha.game.ui.theme.MaishaContext.LEISURE,
         onDismiss = onDismiss
     ) {
         LeisureLifestyleBoard(

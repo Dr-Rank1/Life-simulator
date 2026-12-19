@@ -138,6 +138,7 @@ fun FamilyPerksSheet(
         subtitle = stringResource(R.string.family_perks_subtitle),
         leadingIcon = AppIcons.HeirCrown,
         tone = Tone.WARM,
+        context = com.maisha.game.ui.theme.MaishaContext.FAMILY,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
         onDismiss = onDismiss
     ) {

@@ -22,6 +22,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
@@ -38,6 +39,7 @@ import androidx.compose.ui.unit.sp
 import com.maisha.game.R
 import com.maisha.game.ui.components.ActivityRiskLevel
 import com.maisha.game.ui.theme.AppIcons
+import com.maisha.game.ui.theme.LocalMaishaContext
 import com.maisha.game.ui.theme.MaishaKitTheme
 import com.maisha.game.ui.theme.Tone
 
@@ -58,25 +60,38 @@ private fun KitChipBase(
     val tokens = MaishaKitTheme.tokens
     val effectiveTone = if (enabled) tone else Tone.MUTED
     val toneColors = tokens.resolve(effectiveTone)
+    val contextPalette = if (effectiveTone == Tone.NEUTRAL) {
+        LocalMaishaContext.current?.palette(tokens.isDark)
+    } else {
+        null
+    }
     val shape = RoundedCornerShape(99.dp)
 
     val background = when {
+        selected && contextPalette != null -> contextPalette.bannerEnd
         selected -> toneColors.accent
+        contextPalette != null -> lerp(toneColors.container, contextPalette.cardTint, 0.65f)
         else -> toneColors.container
     }
     val foreground = when {
         !enabled -> tokens.inkTertiary
+        selected && contextPalette != null -> contextPalette.onBanner
         selected -> toneColors.onAccent
+        contextPalette != null -> tokens.inkPrimary
         else -> toneColors.onContainer
     }
     val iconColor = when {
         !enabled -> tokens.inkTertiary
+        selected && contextPalette != null -> contextPalette.secondaryAccent
         selected -> toneColors.onAccent
+        contextPalette != null -> contextPalette.accent
         tone == Tone.NEUTRAL -> tokens.inkSecondary
         else -> toneColors.accent
     }
     val borderColor = when {
+        selected && contextPalette != null -> contextPalette.edgeGlow
         selected -> toneColors.pressed
+        contextPalette != null -> lerp(toneColors.border, contextPalette.cardBorder, 0.72f)
         else -> toneColors.border
     }
 

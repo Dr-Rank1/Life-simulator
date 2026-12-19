@@ -87,6 +87,7 @@ fun HealthWellnessHubSheet(
             stringResource(R.string.act_cat_doctor_health_desc)
         },
         leadingIcon = AppIcons.forActionCategory(ActionCategoryIcon.DOCTOR_HEALTH),
+        context = com.maisha.game.ui.theme.MaishaContext.HEALTH,
         tone = if (untreatedCount > 0) Tone.DANGER else Tone.POSITIVE,
         onDismiss = onDismiss
     ) {

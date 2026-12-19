@@ -11,6 +11,7 @@ import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
+import javax.xml.parsers.DocumentBuilderFactory
 
 /**
  * P35: roster content coverage, placeholder wiring, and ISO country-code consistency.
@@ -19,28 +20,7 @@ class GlobalContentCoverageTest {
 
     private val json = Json { ignoreUnknownKeys = true }
 
-    private val eventAssetPaths = listOf(
-        "data/events/starter_events.json",
-        "data/events/education_events.json",
-        "data/events/career_events.json",
-        "data/events/finance_events.json",
-        "data/events/relationship_events.json",
-        "data/events/general_events.json",
-        "data/events/midlife_events.json",
-        "data/events/holiday_events.json",
-        "data/events/crime_events.json",
-        "data/events/wave3_events.json",
-        "data/events/wave4_workplace_events.json",
-        "data/events/wave4_hobbies_events.json",
-        "data/events/wave4_side_hustle_events.json",
-        "data/events/wave4_love_sex_events.json",
-        "data/events/wave4_children_events.json",
-        "data/events/wave4_crime_events.json",
-        "data/events/school_life_events.json",
-        "data/events/narrative_arcs_events.json",
-        "data/events/wildcard_twists_events.json",
-        "data/events/legacy_events.json"
-    )
+    private val eventAssetPaths = com.maisha.game.data.events.EventRepository.ALL_EVENT_ASSET_PATHS
 
     @Test
     fun `every roster country has name pool with at least 40 names per gender`() {
@@ -218,6 +198,112 @@ class GlobalContentCoverageTest {
                 )
             }
         }
+    }
+
+    @Test
+    fun `career graph covers at least 12 industries and 40 paths with valid ladders, strings, and 15-country scaling`() {
+        val industries = DefaultCareerGraphCatalog.allIndustries()
+        val paths = DefaultCareerGraphCatalog.allPaths()
+        assertTrue("Expected >= 12 industries, found ${industries.size}", industries.size >= 12)
+        assertTrue("Expected >= 40 career paths, found ${paths.size}", paths.size >= 40)
+
+        val industryIds = industries.map { it.id }.toSet()
+        assertEquals(industries.size, industryIds.size)
+        val pathIds = paths.map { it.id }.toSet()
+        assertEquals(paths.size, pathIds.size)
+
+        val definedStringKeys = loadDefinedStringKeys()
+        industries.forEach { ind ->
+            assertTrue("Missing string key ${ind.titleKey}", ind.titleKey in definedStringKeys)
+        }
+
+        val representedFamilies = paths.map { it.jobLadderFamily }.toSet()
+        listOf("SOFTWARE", "MEDICAL", "LEGAL", "CORPORATE", "EDUCATION", "MEDIA", "SERVICE", "MILITARY", "GENERAL").forEach { fam ->
+            assertTrue("JobLadder family $fam missing from career paths", fam in representedFamilies)
+        }
+
+        val countryCodes = CountryCatalog.all().map { it.code } + "XX"
+        paths.forEach { path ->
+            assertTrue("Path ${path.id} unknown industry ${path.industryId}", path.industryId in industryIds)
+            assertTrue("Path ${path.id} string key ${path.titleKey} missing", path.titleKey in definedStringKeys)
+            assertTrue("Path ${path.id} maxLevel ${path.maxLevel} not in 8..10", path.maxLevel in 8..10)
+            assertTrue("Path ${path.id} must offer Specialist & Manager branches at level 5+", path.branches.any { it.forkAtLevel == 5 })
+
+            val roleIds = path.roles.map { it.id }.toSet()
+            assertEquals("Duplicate role id in ${path.id}", path.roles.size, roleIds.size)
+            path.branches.forEach { branch ->
+                assertTrue("Missing branch key ${branch.titleKey}", branch.titleKey in definedStringKeys)
+            }
+            for (lvl in 1..path.maxLevel) {
+                assertTrue("Path ${path.id} has no roles at level $lvl", path.rolesAtLevel(lvl).isNotEmpty())
+            }
+            path.roles.forEach { role ->
+                assertTrue("Missing role string key ${role.titleKey}", role.titleKey in definedStringKeys)
+                role.nextRoleIds.forEach { nextId ->
+                    val next = path.roleById(nextId)
+                    assertNotNull("Next role '$nextId' missing in ${path.id}", next)
+                    assertEquals("Level skip in ${path.id}: ${role.id} -> $nextId", role.level + 1, next!!.level)
+                }
+                countryCodes.forEach { cc ->
+                    val scaled = DefaultCareerGraphCatalog.resolveRoleSalary(path, role, cc)
+                    assertTrue("Scaled salary <= 0 for ${role.id} in $cc", scaled > 0)
+                }
+            }
+        }
+
+        JobPool.jobs.forEach { legacyJob ->
+            val mapped = DefaultCareerGraphCatalog.resolveLegacyPosition(legacyJob, "XX")
+            assertNotNull("Legacy job ${legacyJob.id} failed resolution", mapped)
+            assertFalse("Legacy job ${legacyJob.id} should have explicit mapping (not fallback)", mapped!!.isFallbackMapping)
+        }
+    }
+
+    @Test
+    fun `career depth expansion covers 150 events, 15 country work events with world twins, and 8 3-step career arcs`() {
+        val depthEvents = loadEventsFromAsset("data/events/career_depth_events.json")
+        val worldTwins = depthEvents.count { it.id.endsWith("_world") }
+        val nonTwinCount = depthEvents.size - worldTwins
+        assertTrue("Expected at least 150 non-twin career depth events, found $nonTwinCount", nonTwinCount >= 150)
+        assertEquals("Expected 15 world twins matching 15 country-restricted events", 15, worldTwins)
+
+        val countryEvents = depthEvents.filter { !it.restrictedToCountry.isNullOrBlank() }
+        assertEquals(CountryCatalog.all().size, countryEvents.map { it.restrictedToCountry }.toSet().size)
+
+        val tagCounts = depthEvents.flatMap { it.tags }.groupingBy { it }.eachCount()
+        listOf(
+            "requires_employer_startup",
+            "requires_employer_bureaucracy",
+            "requires_employer_family",
+            "requires_employer_multinational",
+            "requires_management",
+            "requires_senior_level",
+            "requires_exec_level",
+            "requires_unemployed",
+            "requires_late_career"
+        ).forEach { tag ->
+            assertTrue("Expected events for $tag", (tagCounts[tag] ?: 0) >= 5)
+        }
+
+        val arcs = loadEventsFromAsset("data/events/career_arcs_events.json")
+        assertEquals("Expected 8 three-step career arcs (24 events)", 24, arcs.size)
+        val arcIds = arcs.map { it.id }.toSet()
+        arcs.filter { it.id.endsWith("_2") || it.id.endsWith("_3") }.forEach { step ->
+            assertNotNull("Arc step ${step.id} must link requiresEvent", step.requiresEvent)
+            assertTrue("Arc step ${step.id} links missing prereq", step.requiresEvent in arcIds)
+        }
+    }
+
+    private fun loadDefinedStringKeys(): Set<String> {
+        val file = File("src/main/res/values/strings.xml")
+        assertTrue("Missing strings.xml at ${file.absolutePath}", file.exists())
+        val doc = DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(file)
+        val nodes = doc.getElementsByTagName("string")
+        val keys = HashSet<String>(nodes.length)
+        for (i in 0 until nodes.length) {
+            val name = nodes.item(i).attributes?.getNamedItem("name")?.nodeValue
+            if (!name.isNullOrBlank()) keys.add(name)
+        }
+        return keys
     }
 
     private fun loadAllEvents(): List<LifeEvent> =

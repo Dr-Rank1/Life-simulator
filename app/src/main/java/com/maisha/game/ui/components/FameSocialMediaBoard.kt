@@ -46,23 +46,10 @@ import com.maisha.game.data.model.TalentTraining
 import com.maisha.game.domain.CareerEngine
 import com.maisha.game.domain.SocialMediaEngine
 import com.maisha.game.ui.theme.AppIcons
-import com.maisha.game.ui.theme.BorderCardSlate
-import com.maisha.game.ui.theme.CardHoneyBg
-import com.maisha.game.ui.theme.CardHoneyBorder
-import com.maisha.game.ui.theme.CardLavenderBg
-import com.maisha.game.ui.theme.CardLavenderBorder
-import com.maisha.game.ui.theme.CardTealBg
-import com.maisha.game.ui.theme.CoralNegative
-import com.maisha.game.ui.theme.CreamBg
-import com.maisha.game.ui.theme.GoldAccent
-import com.maisha.game.ui.theme.InkPrimary
-import com.maisha.game.ui.theme.InkSecondary
-import com.maisha.game.ui.theme.InkTertiary
-import com.maisha.game.ui.theme.PaperWhite
-import com.maisha.game.ui.theme.SuccessGreen
 import com.maisha.game.ui.theme.TealPrimary
 import com.maisha.game.util.formatMoney
 import kotlin.math.roundToInt
+import com.maisha.game.ui.theme.MaishaKitTheme
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -96,8 +83,8 @@ fun FameSocialMediaBoard(
         Card(
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(16.dp),
-            colors = CardDefaults.cardColors(containerColor = CardHoneyBg),
-            border = BorderStroke(1.dp, CardHoneyBorder)
+            colors = CardDefaults.cardColors(containerColor = MaishaKitTheme.tokens.pastels.honey.container),
+            border = BorderStroke(1.dp, MaishaKitTheme.tokens.pastels.honey.border)
         ) {
             Box(modifier = Modifier.fillMaxWidth()) {
                 FadingCardArtwork(
@@ -113,27 +100,27 @@ fun FameSocialMediaBoard(
                     verticalArrangement = Arrangement.spacedBy(14.dp)
                 ) {
                 // Header: Fame Tier, Followers & Verified Badge
-                Row(
+                FlowRow(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
+                    verticalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(10.dp),
-                        modifier = Modifier.weight(1f, fill = false)
+                        modifier = Modifier.align(Alignment.CenterVertically)
                     ) {
                         Box(
                             modifier = Modifier
                                 .size(42.dp)
                                 .clip(CircleShape)
-                                .background(GoldAccent.copy(alpha = 0.15f)),
+                                .background(MaishaKitTheme.tokens.warning.accent.copy(alpha = 0.15f)),
                             contentAlignment = Alignment.Center
                         ) {
                             Icon(
                                 imageVector = AppIcons.BrandSponsor,
                                 contentDescription = null,
-                                tint = GoldAccent,
+                                tint = MaishaKitTheme.tokens.warning.accent,
                                 modifier = Modifier.size(22.dp)
                             )
                         }
@@ -146,7 +133,7 @@ fun FameSocialMediaBoard(
                                     text = fameTierLabel(social.fameTier),
                                     style = MaterialTheme.typography.titleMedium,
                                     fontWeight = FontWeight.Bold,
-                                    color = InkPrimary
+                                    color = MaishaKitTheme.tokens.inkPrimary
                                 )
                                 if (social.isVerified) {
                                     Surface(
@@ -170,7 +157,7 @@ fun FameSocialMediaBoard(
                                     stringResource(R.string.label_no_social_account)
                                 },
                                 style = MaterialTheme.typography.labelSmall,
-                                color = InkTertiary
+                                color = MaishaKitTheme.tokens.inkTertiary
                             )
                         }
                     }
@@ -178,8 +165,8 @@ fun FameSocialMediaBoard(
                     // Fame Rating Pill
                     Surface(
                         shape = RoundedCornerShape(12.dp),
-                        color = CreamBg,
-                        border = BorderStroke(1.dp, BorderCardSlate)
+                        color = MaishaKitTheme.tokens.canvas,
+                        border = BorderStroke(1.dp, MaishaKitTheme.tokens.hairline)
                     ) {
                         Text(
                             text = stringResource(R.string.format_career_fame, career.fame),
@@ -202,26 +189,26 @@ fun FameSocialMediaBoard(
                     // Audience Trust & Organic Momentum
                     val isMomentumActive = social.reputation >= 85 && social.followers >= 1_000
                     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Row(
+                        FlowRow(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
+                            verticalArrangement = Arrangement.spacedBy(4.dp)
                         ) {
                             Text(
                                 text = "${stringResource(R.string.label_creator_reputation)}: ${social.reputation}%",
                                 style = MaterialTheme.typography.labelSmall,
-                                color = InkSecondary
+                                color = MaishaKitTheme.tokens.inkSecondary
                             )
                             if (isMomentumActive) {
                                 Surface(
                                     shape = RoundedCornerShape(6.dp),
-                                    color = SuccessGreen.copy(alpha = 0.12f)
+                                    color = MaishaKitTheme.tokens.positive.accent.copy(alpha = 0.12f)
                                 ) {
                                     Text(
                                         text = stringResource(R.string.label_momentum_active),
                                         style = MaterialTheme.typography.labelSmall,
                                         fontWeight = FontWeight.Bold,
-                                        color = SuccessGreen,
+                                        color = MaishaKitTheme.tokens.positive.accent,
                                         modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
                                     )
                                 }
@@ -229,7 +216,7 @@ fun FameSocialMediaBoard(
                                 Text(
                                     text = if (social.reputation >= 60) "High Goodwill" else "Mixed Trust",
                                     style = MaterialTheme.typography.labelSmall,
-                                    color = InkTertiary
+                                    color = MaishaKitTheme.tokens.inkTertiary
                                 )
                             }
                         }
@@ -239,15 +226,15 @@ fun FameSocialMediaBoard(
                                 .fillMaxWidth()
                                 .height(6.dp)
                                 .clip(RoundedCornerShape(3.dp)),
-                            color = if (social.reputation >= 60) SuccessGreen else CoralNegative,
-                            trackColor = BorderCardSlate
+                            color = if (social.reputation >= 60) MaishaKitTheme.tokens.positive.accent else MaishaKitTheme.tokens.danger.accent,
+                            trackColor = MaishaKitTheme.tokens.hairline
                         )
 
                         if (isMomentumActive) {
                             Text(
                                 text = stringResource(R.string.desc_momentum_active),
                                 style = MaterialTheme.typography.bodySmall,
-                                color = SuccessGreen
+                                color = MaishaKitTheme.tokens.positive.accent
                             )
                         }
                     }
@@ -260,16 +247,16 @@ fun FameSocialMediaBoard(
                         else -> stringResource(R.string.label_burnout_healthy)
                     }
                     val burnoutStatusColor = when {
-                        burnout >= 80 -> CoralNegative
-                        burnout >= 50 -> GoldAccent
+                        burnout >= 80 -> MaishaKitTheme.tokens.danger.accent
+                        burnout >= 50 -> MaishaKitTheme.tokens.warning.accent
                         else -> TealPrimary
                     }
 
                     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Row(
+                        FlowRow(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
+                            verticalArrangement = Arrangement.spacedBy(4.dp)
                         ) {
                             Text(
                                 text = "${stringResource(R.string.label_creator_burnout)}: $burnout% ($burnoutStatusText)",
@@ -291,14 +278,14 @@ fun FameSocialMediaBoard(
                                 .height(6.dp)
                                 .clip(RoundedCornerShape(3.dp)),
                             color = burnoutStatusColor,
-                            trackColor = BorderCardSlate
+                            trackColor = MaishaKitTheme.tokens.hairline
                         )
 
                         if (burnout >= 80) {
                             Text(
                                 text = stringResource(R.string.desc_burnout_critical),
                                 style = MaterialTheme.typography.bodySmall,
-                                color = CoralNegative
+                                color = MaishaKitTheme.tokens.danger.accent
                             )
                         }
                     }
@@ -307,8 +294,8 @@ fun FameSocialMediaBoard(
                     if (social.dramaActive) {
                         Surface(
                             shape = RoundedCornerShape(10.dp),
-                            color = CoralNegative.copy(alpha = 0.08f),
-                            border = BorderStroke(1.dp, CoralNegative.copy(alpha = 0.35f)),
+                            color = MaishaKitTheme.tokens.danger.accent.copy(alpha = 0.08f),
+                            border = BorderStroke(1.dp, MaishaKitTheme.tokens.danger.accent.copy(alpha = 0.35f)),
                             modifier = Modifier.fillMaxWidth()
                         ) {
                             Column(
@@ -319,16 +306,17 @@ fun FameSocialMediaBoard(
                                     text = stringResource(R.string.dialog_drama_title),
                                     style = MaterialTheme.typography.labelMedium,
                                     fontWeight = FontWeight.Bold,
-                                    color = CoralNegative
+                                    color = MaishaKitTheme.tokens.danger.accent
                                 )
                                 Text(
                                     text = stringResource(R.string.dialog_drama_desc),
                                     style = MaterialTheme.typography.bodySmall,
-                                    color = InkTertiary
+                                    color = MaishaKitTheme.tokens.inkTertiary
                                 )
-                                Row(
+                                FlowRow(
                                     modifier = Modifier.fillMaxWidth(),
-                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                    verticalArrangement = Arrangement.spacedBy(6.dp)
                                 ) {
                                     Button(
                                         onClick = { onHandleDrama(true) },
@@ -340,9 +328,9 @@ fun FameSocialMediaBoard(
                                     OutlinedButton(
                                         onClick = { onHandleDrama(false) },
                                         shape = RoundedCornerShape(8.dp),
-                                        border = BorderStroke(1.dp, CoralNegative)
+                                        border = BorderStroke(1.dp, MaishaKitTheme.tokens.danger.accent)
                                     ) {
-                                        Text(stringResource(R.string.btn_double_down), color = CoralNegative)
+                                        Text(stringResource(R.string.btn_double_down), color = MaishaKitTheme.tokens.danger.accent)
                                     }
                                 }
                             }
@@ -375,13 +363,13 @@ fun FameSocialMediaBoard(
                                 onClick = onBrandSponsorship,
                                 enabled = !social.brandDealDoneThisYear,
                                 shape = RoundedCornerShape(10.dp),
-                                border = BorderStroke(1.dp, GoldAccent)
+                                border = BorderStroke(1.dp, MaishaKitTheme.tokens.warning.accent)
                             ) {
-                                Icon(AppIcons.BrandSponsor, contentDescription = null, tint = GoldAccent, modifier = Modifier.size(16.dp))
+                                Icon(AppIcons.BrandSponsor, contentDescription = null, tint = MaishaKitTheme.tokens.warning.accent, modifier = Modifier.size(16.dp))
                                 Spacer(Modifier.width(6.dp))
                                 Text(
                                     text = "${stringResource(R.string.btn_brand_sponsorship)} (${formatMoney(estimatedBrandPayout, countryCode)})",
-                                    color = GoldAccent
+                                    color = MaishaKitTheme.tokens.warning.accent
                                 )
                             }
                         }
@@ -403,7 +391,7 @@ fun FameSocialMediaBoard(
                             onClick = onDigitalDetox,
                             enabled = !social.detoxDoneThisYear,
                             shape = RoundedCornerShape(10.dp),
-                            border = BorderStroke(1.dp, if (burnout >= 50) GoldAccent else BorderCardSlate)
+                            border = BorderStroke(1.dp, if (burnout >= 50) MaishaKitTheme.tokens.warning.accent else MaishaKitTheme.tokens.hairline)
                         ) {
                             Icon(AppIcons.DigitalDetox, contentDescription = null, modifier = Modifier.size(16.dp))
                             Spacer(Modifier.width(6.dp))
@@ -416,11 +404,11 @@ fun FameSocialMediaBoard(
                                 onClick = onMonetizeAds,
                                 enabled = !social.monetizedThisYear,
                                 shape = RoundedCornerShape(10.dp),
-                                border = BorderStroke(1.dp, SuccessGreen)
+                                border = BorderStroke(1.dp, MaishaKitTheme.tokens.positive.accent)
                             ) {
-                                Icon(AppIcons.Money, contentDescription = null, tint = SuccessGreen, modifier = Modifier.size(16.dp))
+                                Icon(AppIcons.Money, contentDescription = null, tint = MaishaKitTheme.tokens.positive.accent, modifier = Modifier.size(16.dp))
                                 Spacer(Modifier.width(6.dp))
-                                Text(stringResource(R.string.btn_monetize_ads), color = SuccessGreen)
+                                Text(stringResource(R.string.btn_monetize_ads), color = MaishaKitTheme.tokens.positive.accent)
                             }
                         }
                     }
@@ -444,8 +432,8 @@ fun FameSocialMediaBoard(
         Card(
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(16.dp),
-            colors = CardDefaults.cardColors(containerColor = CardLavenderBg),
-            border = BorderStroke(1.dp, CardLavenderBorder)
+            colors = CardDefaults.cardColors(containerColor = MaishaKitTheme.tokens.pastels.lavender.container),
+            border = BorderStroke(1.dp, MaishaKitTheme.tokens.pastels.lavender.border)
         ) {
             Box(modifier = Modifier.fillMaxWidth()) {
                 FadingCardArtwork(
@@ -464,7 +452,7 @@ fun FameSocialMediaBoard(
                     text = stringResource(R.string.label_talent_celebrity_tracks),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
-                    color = InkPrimary
+                    color = MaishaKitTheme.tokens.inkPrimary
                 )
 
                 // Athleticism Progress Bar
@@ -476,7 +464,7 @@ fun FameSocialMediaBoard(
                         Text(
                             text = "${stringResource(R.string.label_athleticism)}: ${career.athleticism}%",
                             style = MaterialTheme.typography.labelSmall,
-                            color = InkSecondary
+                            color = MaishaKitTheme.tokens.inkSecondary
                         )
                     }
                     LinearProgressIndicator(
@@ -486,7 +474,7 @@ fun FameSocialMediaBoard(
                             .height(6.dp)
                             .clip(RoundedCornerShape(3.dp)),
                         color = TealPrimary,
-                        trackColor = BorderCardSlate
+                        trackColor = MaishaKitTheme.tokens.hairline
                     )
                 }
 
@@ -499,7 +487,7 @@ fun FameSocialMediaBoard(
                         Text(
                             text = "${stringResource(R.string.label_musical_talent)}: ${career.musicalTalent}%",
                             style = MaterialTheme.typography.labelSmall,
-                            color = InkSecondary
+                            color = MaishaKitTheme.tokens.inkSecondary
                         )
                     }
                     LinearProgressIndicator(
@@ -508,8 +496,8 @@ fun FameSocialMediaBoard(
                             .fillMaxWidth()
                             .height(6.dp)
                             .clip(RoundedCornerShape(3.dp)),
-                        color = GoldAccent,
-                        trackColor = BorderCardSlate
+                        color = MaishaKitTheme.tokens.warning.accent,
+                        trackColor = MaishaKitTheme.tokens.hairline
                     )
                 }
 
@@ -561,8 +549,8 @@ fun FameSocialMediaBoard(
                 if (career.careerTrack == CareerTrack.PRO_SPORTS || career.careerTrack == CareerTrack.ENTERTAINMENT) {
                     Surface(
                         shape = RoundedCornerShape(12.dp),
-                        color = CreamBg,
-                        border = BorderStroke(1.dp, BorderCardSlate),
+                        color = MaishaKitTheme.tokens.canvas,
+                        border = BorderStroke(1.dp, MaishaKitTheme.tokens.hairline),
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Row(
@@ -575,12 +563,12 @@ fun FameSocialMediaBoard(
                                     text = careerEngine.trackStageLabel(career.careerTrack, career.trackLevel),
                                     style = MaterialTheme.typography.labelMedium,
                                     fontWeight = FontWeight.Bold,
-                                    color = InkPrimary
+                                    color = MaishaKitTheme.tokens.inkPrimary
                                 )
                                 Text(
                                     text = stringResource(R.string.format_practice_progress, career.trackProgress),
                                     style = MaterialTheme.typography.labelSmall,
-                                    color = InkTertiary
+                                    color = MaishaKitTheme.tokens.inkTertiary
                                 )
                             }
                             Spacer(Modifier.width(8.dp))
@@ -594,9 +582,10 @@ fun FameSocialMediaBoard(
                         }
                     }
                 } else if (character.age >= 16) {
-                    Row(
+                    FlowRow(
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
                         OutlinedButton(
                             onClick = { onStartCareerTrack(CareerTrack.PRO_SPORTS) },
@@ -621,6 +610,7 @@ fun FameSocialMediaBoard(
 /**
  * Visual 5-Tier Fame Stepper & Follower Target Tracker
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun FameTierMilestoneStepper(
     currentTier: FameTier,
@@ -642,7 +632,7 @@ private fun FameTierMilestoneStepper(
         modifier = modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(12.dp))
-            .background(CreamBg)
+            .background(MaishaKitTheme.tokens.canvas)
             .padding(vertical = 10.dp, horizontal = 8.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp)
     ) {
@@ -656,13 +646,13 @@ private fun FameTierMilestoneStepper(
                 val isCurrent = index == currentIndex
 
                 val nodeBg = when {
-                    isCurrent -> GoldAccent
+                    isCurrent -> MaishaKitTheme.tokens.warning.accent
                     isCompleted -> TealPrimary
-                    else -> BorderCardSlate
+                    else -> MaishaKitTheme.tokens.hairline
                 }
                 val textColor = when {
-                    isCurrent || isCompleted -> PaperWhite
-                    else -> InkTertiary
+                    isCurrent || isCompleted -> MaishaKitTheme.tokens.surface
+                    else -> MaishaKitTheme.tokens.inkTertiary
                 }
 
                 Box(
@@ -671,7 +661,7 @@ private fun FameTierMilestoneStepper(
                         .clip(CircleShape)
                         .background(nodeBg)
                         .then(
-                            if (isCurrent) Modifier.border(2.dp, InkPrimary, CircleShape) else Modifier
+                            if (isCurrent) Modifier.border(2.dp, MaishaKitTheme.tokens.inkPrimary, CircleShape) else Modifier
                         ),
                     contentAlignment = Alignment.Center
                 ) {
@@ -690,7 +680,7 @@ private fun FameTierMilestoneStepper(
                             .height(3.dp)
                             .padding(horizontal = 2.dp)
                             .background(
-                                if (index < currentIndex) TealPrimary else BorderCardSlate
+                                if (index < currentIndex) TealPrimary else MaishaKitTheme.tokens.hairline
                             )
                     )
                 }
@@ -701,10 +691,10 @@ private fun FameTierMilestoneStepper(
         if (nextTierPair != null) {
             val (nextTier, threshold) = nextTierPair
             val progressShare = (followers.toFloat() / threshold).coerceIn(0f, 1f)
-            Row(
+            FlowRow(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
+                verticalArrangement = Arrangement.spacedBy(4.dp)
             ) {
                 Text(
                     text = stringResource(
@@ -714,13 +704,13 @@ private fun FameTierMilestoneStepper(
                         fameTierLabel(nextTier)
                     ),
                     style = MaterialTheme.typography.labelSmall,
-                    color = InkTertiary
+                    color = MaishaKitTheme.tokens.inkTertiary
                 )
                 Text(
                     text = "${(progressShare * 100).roundToInt()}%",
                     style = MaterialTheme.typography.labelSmall,
                     fontWeight = FontWeight.Bold,
-                    color = GoldAccent
+                    color = MaishaKitTheme.tokens.warning.accent
                 )
             }
         } else {
@@ -728,7 +718,7 @@ private fun FameTierMilestoneStepper(
                 text = stringResource(R.string.label_max_tier_reached),
                 style = MaterialTheme.typography.labelSmall,
                 fontWeight = FontWeight.Bold,
-                color = GoldAccent
+                color = MaishaKitTheme.tokens.warning.accent
             )
         }
     }

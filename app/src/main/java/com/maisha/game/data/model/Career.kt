@@ -131,7 +131,126 @@ data class CareerState(
     /** Earned specialized professional certifications unlocking premier careers. */
     val acquiredLicenses: Set<CareerLicense> = emptySet(),
     /** Whether a professional licensing exam was already attempted this year. */
-    val licenseExamAttemptedThisYear: Boolean = false
+    val licenseExamAttemptedThisYear: Boolean = false,
+    /** Backfill version for Career 2.0 role-graph migration (0 = legacy v34 save). */
+    val careerMigrationVersion: Int = 0,
+    /** Active Career 2.0 [Industry.id] while employed. */
+    val industryId: String? = null,
+    /** Active Career 2.0 [CareerPath.id] while employed. */
+    val pathId: String? = null,
+    /** Active Career 2.0 [Role.id] while employed. */
+    val roleId: String? = null,
+    /** Active branch ID inside [pathId] (e.g. `core`, `specialist`, `manager`, `surgeon_specialist`). */
+    val branchId: String? = null,
+    /** Preferred branch ID selected ahead of a role-graph fork. */
+    val preferredBranchId: String? = null,
+    /** Branches visited across the current employment path. */
+    val unlockedBranchIds: List<String> = emptyList(),
+    /** 12 core workplace competencies (`0..100`), seeded from education/traits/hobbies/skills. */
+    val competencies: Map<CompetencyType, Int> = emptyMap(),
+    /** True once [competencies] has been backfilled on creation or save migration. */
+    val competenciesSeeded: Boolean = false,
+    /** Cumulative career experience per [CareerPath.id]. */
+    val pathXp: Map<String, Int> = emptyMap(),
+    /** Years worked per [Industry.id]. */
+    val industryYears: Map<String, Int> = emptyMap(),
+    /** Experience gained in the current role; boosts promotion readiness & transitions. */
+    val roleXp: Int = 0,
+    /** Number of training actions completed this in-game year (anti-farming cap). */
+    val trainingActionsUsedThisYear: Int = 0,
+    /** Whether a competency certification exam was already sat this year. */
+    val certificationExamDoneThisYear: Boolean = false,
+    /** Consecutive inactive years without training/active role use per competency. */
+    val competencyIdleYears: Map<CompetencyType, Int> = emptyMap(),
+    /** Persistent employer profiles encountered across this life (shared pool + generated). */
+    val employersById: Map<String, EmployerProfile> = emptyMap(),
+    /** Active employer ID matching [employersById]. */
+    val currentEmployerId: String? = null,
+    /** Accrued equity units at the current employer (pays out on IPO or Acquisition). */
+    val employerEquityUnits: Int = 0,
+    /** Remaining years where base pay raises/promotions are frozen due to downturn/restructuring. */
+    val annualRaiseFreezeYears: Int = 0,
+    /** Cumulative cash realised from employer equity events (IPO / acquisition). */
+    val employerEquityCashoutTotal: Int = 0,
+    /** Latest corporate headline affecting the current employer. */
+    val lastCorporateEventNote: String? = null,
+    /** Prompt 48: 10-point yearly effort distribution plan. */
+    val yearPlan: YearPlan = YearPlan(),
+    /** Whether the player customised slider weights directly rather than relying purely on an Auto preset. */
+    val yearPlanCustomizedThisYear: Boolean = false,
+    /** Employer-set role-specific goals for the current working year. */
+    val annualGoals: List<WorkGoal> = emptyList(),
+    /** Multi-year stretch projects currently underway or recently resolved. */
+    val activeStretchProjects: List<StretchProject> = emptyList(),
+    /** Most recent performance review summary. */
+    val lastPerformanceReview: PerformanceReview? = null,
+    /** Review summary awaiting acknowledgment/appeal in Review Day Story Scene. */
+    val pendingReviewSummary: PerformanceReview? = null,
+    /** Career-wide professional reputation (0..100). */
+    val reputation: Int = 50,
+    /** Prompt 49: Labor market state by industry. */
+    val marketState: MarketState = MarketState(),
+    /** Active or recently resolved applications (max 5 open at once). */
+    val openApplications: List<JobApplication> = emptyList(),
+    /** Pending formal offers awaiting accept / negotiate / decline. */
+    val pendingOffers: List<JobOffer> = emptyList(),
+    /** Retention counter-offer presented when resigning for another offer. */
+    val activeCounterOffer: CounterOffer? = null,
+    /** Professional network contacts built from colleagues and mentors. */
+    val networkContacts: List<NetworkContact> = emptyList(),
+    /** Professional reference strength (0..100) hurt by poor exits, boosted by amicable notices. */
+    val referenceStrength: Int = 65,
+    /** Job-hopping reliability score (0..100) falling on repeated <2-year stays. */
+    val reliabilityScore: Int = 80,
+    /** Anti-exploit cooldown in years before next rapid job hop penalty clears / switching opens. */
+    val jobHopCooldownYears: Int = 0,
+    /** Year current job started (for tenure and CV tracking). */
+    val currentJobStartYear: Int? = null,
+    /** Former employer IDs eligible for boomerang hiring after amicable exits. */
+    val boomerangEmployerIds: List<String> = emptyList(),
+    /** Former employer IDs burned after hostile/walkout departures. */
+    val burnedBridgeEmployerIds: List<String> = emptyList(),
+    /** Cumulative years unemployed while adult (affects screening odds). */
+    val unemploymentGapYears: Int = 0,
+    /** Structured CV timeline covering employers, titles, years, and exit reasons. */
+    val cvTimeline: List<CareerHistoryEntry> = emptyList(),
+    /** Prompt 50: Detailed annualized total compensation snapshot. */
+    val lastCompensation: TotalCompensationBreakdown? = null,
+    /** Active and historical equity/share-option grants with cliff & vesting schedules. */
+    val equityGrants: List<EquityGrant> = emptyList(),
+    /** Variable overtime earned in current year. */
+    val yearlyOvertimeEarned: Int = 0,
+    /** Variable sales/deal commission earned in current year. */
+    val yearlyCommissionEarned: Int = 0,
+    /** Accumulated employer + employee funded pension balance feeding retirement security. */
+    val accumulatedPensionPool: Int = 0,
+    /** Prompt 51: Management & Executive layer state + mentor/rival tracking. */
+    val managementState: ManagementState = ManagementState(),
+    val activeRivalContention: RivalContention? = null,
+    val mentorPersonId: String? = null,
+    /** Prompt 52/53: Signature profession JobMode persisted state. */
+    val jobModeState: JobModeState = JobModeState(),
+    /** Prompt 54: Country-specific career pathways and status. */
+    val civilExamPassed: Boolean = false,
+    val nationalServiceCompleted: Boolean = false,
+    val apprenticeshipCompleted: Boolean = false,
+    val activeApprenticeshipYearsRemaining: Int = 0,
+    val activeApprenticeshipTrade: TradeCertificate? = null,
+    val isInformalWork: Boolean = false,
+    val isOverseasContractActive: Boolean = false,
+    val overseasHostCountryCode: String? = null,
+    /** Prompt 55: Job satisfaction (separate from performance) & Work-Life balance state. */
+    val jobSatisfaction: Int = 65,
+    val workLifeState: WorkLifeState = WorkLifeState(),
+    /** Prompt 56: Job separation, statutory UI benefits & comeback state. */
+    val unemploymentState: UnemploymentState = UnemploymentState(),
+    val lastSeveranceReceivedThisYear: Int = 0,
+    val lastUnemploymentBenefitReceivedThisYear: Int = 0,
+    /** Prompt 57: Intrapreneurship pitch flag & Freelance/Gig career state. */
+    val internalVentureSeeded: Boolean = false,
+    val freelanceState: FreelanceState = FreelanceState(),
+    /** Prompt 58: Late career phased/post-retirement & career legacy awards. */
+    val careerLegacy: CareerLegacyState = CareerLegacyState()
 )
 
 @Immutable
@@ -147,7 +266,18 @@ data class WorkplacePerson(
     val avatarConfig: AvatarConfig = AvatarConfig.DEFAULT,
     val interactedThisYear: Boolean = false,
     val isRival: Boolean = false,
-    val isMentor: Boolean = false
+    val isMentor: Boolean = false,
+    val tier: TeamHierarchyTier = TeamHierarchyTier.PEER,
+    val ambition: Int = 50,
+    val loyalty: Int = 55,
+    val personalityTags: List<String> = emptyList(),
+    val keyCompetency: CompetencyType = CompetencyType.COMMUNICATION,
+    val employerId: String? = null,
+    val protegeProgress: Int = 0,
+    val isProtege: Boolean = false,
+    val reportPerformance: Int = 62,
+    val disciplinaryWarnings: Int = 0,
+    val workloadDelegated: Boolean = false
 )
 
 @Serializable

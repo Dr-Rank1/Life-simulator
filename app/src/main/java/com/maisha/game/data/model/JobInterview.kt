@@ -42,7 +42,9 @@ data class JobInterviewSession(
     val previousFeedbackKey: String? = null,
     val isConcluded: Boolean = false,
     val isHired: Boolean = false,
-    val finalFeedbackKey: String? = null
+    val finalFeedbackKey: String? = null,
+    val employerId: String? = null,
+    val employerProfile: EmployerProfile? = null
 ) {
     val currentQuestion: InterviewQuestion? get() = questions.getOrNull(currentQuestionIndex)
 }

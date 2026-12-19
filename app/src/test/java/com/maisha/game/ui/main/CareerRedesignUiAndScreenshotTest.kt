@@ -36,21 +36,37 @@ import androidx.test.core.app.ApplicationProvider
 import com.maisha.game.R
 import com.maisha.game.data.JobPool
 import com.maisha.game.data.model.AvatarConfig
+import com.maisha.game.data.model.CareerHistoryEntry
+import com.maisha.game.data.model.CareerLegacyState
 import com.maisha.game.data.model.CareerState
 import com.maisha.game.data.model.Character
 import com.maisha.game.data.model.ClubRank
+import com.maisha.game.data.model.CompanyCulture
 import com.maisha.game.data.model.CriminalRecord
 import com.maisha.game.data.model.EducationState
+import com.maisha.game.data.model.EmployerProfile
+import com.maisha.game.data.model.EmployerSizeBand
+import com.maisha.game.data.model.FreelanceClient
+import com.maisha.game.data.model.FreelanceState
 import com.maisha.game.data.model.Gender
 import com.maisha.game.data.model.Job
+import com.maisha.game.data.model.JobOffer
+import com.maisha.game.data.model.PerformanceRating
+import com.maisha.game.data.model.PerformanceReview
 import com.maisha.game.data.model.SchoolClub
 import com.maisha.game.data.model.SchoolPerson
 import com.maisha.game.data.model.SchoolRole
 import com.maisha.game.data.model.SchoolStage
+import com.maisha.game.data.model.SeparationType
 import com.maisha.game.data.model.Stats
 import com.maisha.game.data.model.StudyEffort
+import com.maisha.game.data.model.TeamHierarchyTier
+import com.maisha.game.data.model.TradeCertificate
+import com.maisha.game.data.model.UnemploymentState
 import com.maisha.game.data.model.UniversityMajor
 import com.maisha.game.data.model.WorkEffort
+import com.maisha.game.data.model.WorkGoal
+import com.maisha.game.data.model.WorkGoalMetric
 import com.maisha.game.data.model.WorkplacePerson
 import com.maisha.game.domain.CareerEngine
 import com.maisha.game.domain.HealthEngine
@@ -61,7 +77,9 @@ import com.maisha.game.ui.components.AcademicDossierCard
 import com.maisha.game.ui.components.CareerAdvisorPanel
 import com.maisha.game.ui.components.CareerHeroCard
 import com.maisha.game.ui.components.ClubProgressAndRivalPanel
+import com.maisha.game.ui.components.CompetenciesAndTrainingSheet
 import com.maisha.game.ui.components.JobOpportunityCard
+import com.maisha.game.ui.components.OfferComparisonSceneModal
 import com.maisha.game.ui.components.UniversityProgressOverview
 import com.maisha.game.ui.components.WorkplaceRosterSheet
 import com.maisha.game.ui.feedback.LocalFeedbackManager
@@ -410,6 +428,229 @@ class CareerRedesignUiAndScreenshotTest {
     }
 
     @Test
+    fun careerHub_apprenticeEntry_lightAndDark_360dp() {
+        val apprentice = TestFixtures.character(
+            name = "Lukas Weber",
+            age = 19,
+            countryCode = "DE",
+            education = EducationState(stage = SchoolStage.GRADUATED),
+            career = CareerState(
+                activeApprenticeshipYearsRemaining = 2,
+                activeApprenticeshipTrade = TradeCertificate.ELECTRICAL_SYSTEMS
+            )
+        )
+        renderStageFixture(apprentice, "career_hub_apprentice", expectedNodeText = "Ausbildung")
+    }
+
+    private fun richMidCareerFixture(): Character {
+        val baseEmp = employedFixture(performance = 84f, yearsAtCurrentJob = 3)
+        val empEmployer = EmployerProfile(
+            id = "emp_cloud",
+            name = "Acacia Cloud Systems",
+            industryId = "technology",
+            sizeBand = EmployerSizeBand.LARGE,
+            countryCode = "US",
+            city = "Austin",
+            culture = CompanyCulture(pay = 78, stability = 64, growth = 86, workLife = 68, ethics = 75, prestige = 82)
+        )
+        return baseEmp.copy(
+            career = baseEmp.career.copy(
+                industryId = "technology",
+                pathId = "tech_software",
+                roleId = com.maisha.game.data.DefaultCareerGraphCatalog.pathById("tech_software")?.roles?.getOrNull(2)?.id,
+                currentEmployerId = empEmployer.id,
+                employersById = mapOf(empEmployer.id to empEmployer),
+                lastPerformanceReview = PerformanceReview(year = 2025, rating = PerformanceRating.EXCEEDS, score = 88),
+                annualGoals = listOf(WorkGoal("g1", WorkGoalMetric.PROJECTS_SHIPPED, "Core API v3", "Ship 4 releases", 75)),
+                cvTimeline = listOf(
+                    CareerHistoryEntry("e0", "Savannah Apps", "Junior Developer", "technology", 1, 2020, 2022, "Promoted out"),
+                    CareerHistoryEntry("e1", "Acacia Cloud Systems", "Senior Developer", "technology", 3, 2023, null, "Active")
+                )
+            )
+        )
+    }
+
+    @Test
+    fun careerHub_midCareer_lightAndDark_360dp() {
+        renderStageFixture(richMidCareerFixture(), "career_hub_mid_career", expectedNodeText = "Acacia Cloud Systems")
+    }
+
+    @Test
+    fun careerHub_manager_lightAndDark_360dp() {
+        val midCareer = richMidCareerFixture()
+        val managerChar = midCareer.copy(
+            age = 41,
+            career = midCareer.career.copy(
+                branchId = "manager",
+                currentJob = midCareer.career.currentJob!!.copy(title = "Engineering Manager", level = 6),
+                workplaceRoster = midCareer.career.workplaceRoster + WorkplacePerson(
+                    id = "wp_dr1",
+                    name = "Samira Patel",
+                    role = "Software Engineer II",
+                    tier = TeamHierarchyTier.DIRECT_REPORT,
+                    relationshipLevel = 80
+                )
+            )
+        )
+        renderStageFixture(managerChar, "career_hub_manager", expectedNodeText = "Engineering Manager")
+    }
+
+    @Test
+    fun careerHub_freelancer_lightAndDark_360dp() {
+        val freelancerChar = TestFixtures.character(
+            name = "Amina Ochieng",
+            age = 35,
+            countryCode = "KE",
+            education = EducationState(stage = SchoolStage.GRADUATED),
+            career = CareerState(
+                freelanceState = FreelanceState(
+                    isFreelancing = true,
+                    fieldLabel = "Systems Architecture",
+                    dayRateScaled = 42_000,
+                    utilisationPct = 81,
+                    clients = listOf(FreelanceClient("cl1", "Rift Valley Digital", 85_000)),
+                    pendingReceivablesScaled = 30_000,
+                    gigRatingPct = 92
+                )
+            )
+        )
+        renderStageFixture(freelancerChar, "career_hub_freelancer", expectedNodeText = "Systems Architecture")
+    }
+
+    @Test
+    fun careerHub_unemployed_lightAndDark_360dp() {
+        val unemployedChar = TestFixtures.character(
+            name = "Mateo Silva",
+            age = 36,
+            countryCode = "BR",
+            education = EducationState(stage = SchoolStage.GRADUATED),
+            career = CareerState(
+                unemploymentGapYears = 1,
+                unemploymentState = UnemploymentState(
+                    isActive = true,
+                    lastSeparationType = SeparationType.LAYOFF,
+                    lastEmployerName = "Atlantis Retail",
+                    lastRoleTitle = "Operations Lead",
+                    savingsRunwayMonths = 7,
+                    stigmaLevel = 15
+                )
+            )
+        )
+        renderStageFixture(unemployedChar, "career_hub_unemployed", expectedNodeText = "Operations Lead")
+    }
+
+    @Test
+    fun careerHub_retiredLegacy_lightAndDark_360dp() {
+        val retiredLegacy = retiredFixture().let { r ->
+            r.copy(
+                career = r.career.copy(
+                    careerLegacy = CareerLegacyState(
+                        peakRoleTitle = "Director of Engineering",
+                        peakRoleLevel = 7,
+                        awardsWon = listOf("Lifetime Industry Distinction"),
+                        publicationsOrPatents = 2
+                    ),
+                    cvTimeline = listOf(
+                        CareerHistoryEntry("e0", "Core Labs", "Junior Dev", "technology", 1, 1982, 1986, "Promoted"),
+                        CareerHistoryEntry("e1", "NorthGrid", "Senior Engineer", "technology", 4, 1987, 1998, "Switch"),
+                        CareerHistoryEntry("e2", "Nimbus Corp", "Director of Engineering", "technology", 7, 2000, 2024, "Retired")
+                    )
+                )
+            )
+        }
+        renderStageFixture(retiredLegacy, "career_hub_retired_legacy", expectedNodeText = "Retired")
+    }
+
+    @Test
+    fun careerHub_skillGraphAndOfferComparisonScene_lightAndDark_360dp() {
+        val context = appContext()
+        val feedback = FeedbackManager.forTest(context, flowOf(false), flowOf(false))
+        var darkMode by mutableStateOf(false)
+        val emp = employedFixture()
+        val offer = JobOffer(
+            id = "offer_test_1",
+            jobId = "staff_eng",
+            jobTitle = "Staff Platform Engineer",
+            roleLevel = 5,
+            industryId = "technology",
+            employer = EmployerProfile(
+                id = "emp_offer",
+                name = "Equinox Labs",
+                industryId = "technology",
+                sizeBand = EmployerSizeBand.MULTINATIONAL,
+                countryCode = "US",
+                city = "Seattle",
+                culture = CompanyCulture(pay = 90, stability = 74, growth = 88, workLife = 72, ethics = 82, prestige = 91)
+            ),
+            baseSalary = 175_000,
+            bonusPct = 15,
+            estimatedBenefitsCash = 24_000,
+            commuteSummary = "Hybrid 2 days/wk"
+        )
+
+        composeRule.setContent {
+            val baseDensity = LocalDensity.current
+            CompositionLocalProvider(
+                LocalDensity provides Density(baseDensity.density, fontScale = 1.15f),
+                LocalFeedbackManager provides feedback
+            ) {
+                MaishaTheme(darkTheme = darkMode) {
+                    Box(modifier = Modifier.fillMaxSize().background(MaishaKitTheme.tokens.canvas)) {
+                        OfferComparisonSceneModal(
+                            character = emp,
+                            offer = offer,
+                            onNegotiateOffer = { _, _, _ -> },
+                            onAcceptOffer = { _, _ -> },
+                            onDismiss = {}
+                        )
+                    }
+                }
+            }
+        }
+        composeRule.onNodeWithText("Staff Platform Engineer").assertIsDisplayed()
+        captureWindowToPng("career_offer_scene_light.png")
+        composeRule.runOnUiThread { darkMode = true }
+        captureWindowToPng("career_offer_scene_dark.png")
+    }
+
+    @Test
+    fun careerHub_competencySkillGraph_lightAndDark_360dp() {
+        val context = appContext()
+        val feedback = FeedbackManager.forTest(context, flowOf(false), flowOf(false))
+        var darkMode by mutableStateOf(false)
+        val emp = employedFixture().let { base ->
+            base.copy(
+                career = base.career.copy(
+                    pathId = "tech_software",
+                    roleId = com.maisha.game.data.DefaultCareerGraphCatalog.pathById("tech_software")?.roles?.getOrNull(2)?.id
+                )
+            )
+        }
+
+        composeRule.setContent {
+            val baseDensity = LocalDensity.current
+            CompositionLocalProvider(
+                LocalDensity provides Density(baseDensity.density, fontScale = 1.15f),
+                LocalFeedbackManager provides feedback
+            ) {
+                MaishaTheme(darkTheme = darkMode) {
+                    Box(modifier = Modifier.fillMaxSize().background(MaishaKitTheme.tokens.canvas)) {
+                        CompetenciesAndTrainingSheet(
+                            character = emp,
+                            onTrainCompetency = { _, _ -> },
+                            onDismiss = {}
+                        )
+                    }
+                }
+            }
+        }
+        composeRule.onNodeWithText("Capability Network").assertIsDisplayed()
+        captureWindowToPng("career_skill_graph_light.png")
+        composeRule.runOnUiThread { darkMode = true }
+        captureWindowToPng("career_skill_graph_dark.png")
+    }
+
+    @Test
     fun schoolDossierUniversityAndClubVisuals_countryNeutralGatesAndRings_lightAndDark_font13() {
         val context = appContext()
         val feedback = FeedbackManager.forTest(context, flowOf(false), flowOf(false))
@@ -625,9 +866,9 @@ class CareerRedesignUiAndScreenshotTest {
             }
         }
 
-        composeRule.onNodeWithText("FAST TRACK", substring = true).assertIsDisplayed()
-        composeRule.onNodeWithText("COMPETITIVE", substring = true).assertIsDisplayed()
-        composeRule.onNodeWithText("ON PROBATION", substring = true).assertIsDisplayed()
+        composeRule.onNodeWithText("FAST TRACK", substring = true).performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithText("COMPETITIVE", substring = true).performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithText("ON PROBATION", substring = true).performScrollTo().assertIsDisplayed()
         captureWindowToPng("career_job_stamps_light_f13.png")
         composeRule.runOnUiThread { darkMode = true }
         captureWindowToPng("career_job_stamps_dark_f13.png")

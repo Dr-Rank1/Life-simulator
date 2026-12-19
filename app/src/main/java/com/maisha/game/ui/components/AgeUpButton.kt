@@ -42,15 +42,10 @@ import com.maisha.game.R
 import com.maisha.game.feedback.HapticType
 import com.maisha.game.ui.feedback.LocalFeedbackManager
 import com.maisha.game.ui.theme.EmeraldCash
-import com.maisha.game.ui.theme.EmeraldCashLip
-import com.maisha.game.ui.theme.EmeraldCashPressed
-import com.maisha.game.ui.theme.Hairline
-import com.maisha.game.ui.theme.InkTertiary
-import com.maisha.game.ui.theme.SlateNavyElevated
-import com.maisha.game.ui.theme.SlateNavyMuted
 
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
+import com.maisha.game.ui.theme.MaishaKitTheme
 
 @Composable
 fun AgeUpButton(
@@ -74,12 +69,12 @@ fun AgeUpButton(
     )
 
     val buttonBrush = when {
-        !canPress -> Brush.verticalGradient(listOf(SlateNavyElevated, SlateNavyMuted))
-        pressed -> Brush.verticalGradient(listOf(EmeraldCashPressed, EmeraldCashLip))
-        else -> Brush.verticalGradient(listOf(EmeraldCash, EmeraldCashPressed))
+        !canPress -> Brush.verticalGradient(listOf(MaishaKitTheme.tokens.surfaceElevated, MaishaKitTheme.tokens.surfaceSunken))
+        pressed -> Brush.verticalGradient(listOf(MaishaKitTheme.tokens.positive.pressed, MaishaKitTheme.tokens.positive.ledge))
+        else -> Brush.verticalGradient(listOf(EmeraldCash, MaishaKitTheme.tokens.positive.pressed))
     }
-    val lipColor = if (canPress) EmeraldCashLip else SlateNavyMuted
-    val contentColor = if (canPress) Color.White else InkTertiary
+    val lipColor = if (canPress) MaishaKitTheme.tokens.positive.ledge else MaishaKitTheme.tokens.surfaceSunken
+    val contentColor = if (canPress) Color.White else MaishaKitTheme.tokens.inkTertiary
 
     Box(
         modifier = modifier
@@ -121,7 +116,7 @@ fun AgeUpButton(
                 .background(buttonBrush)
                 .border(
                     width = 1.dp,
-                    color = if (canPress) Color.White.copy(alpha = 0.25f) else Hairline,
+                    color = if (canPress) Color.White.copy(alpha = 0.25f) else MaishaKitTheme.tokens.hairline,
                     shape = RoundedCornerShape(18.dp)
                 )
                 .padding(horizontal = 16.dp, vertical = 6.dp),

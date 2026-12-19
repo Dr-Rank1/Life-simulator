@@ -1,0 +1,1654 @@
+{
+  "events": [
+    {
+      "id": "ph_jeepney_rain_01",
+      "minAge": 6,
+      "maxAge": 12,
+      "text": "Sudden tropical cloudbursts swirl round Manila street drains right as plastic umbrellas flip inside-out.",
+      "weight": 4,
+      "tags": [
+        "health",
+        "general"
+      ],
+      "choices": [
+        {
+          "label": "Wait dry beneath sari-sari awning",
+          "resultText": "Warm cheerful talk with neighbors waits storms out cleanly with dry bags.",
+          "statEffects": {
+            "health": 3,
+            "karma": 2
+          },
+          "familyRelationshipEffect": 1
+        },
+        {
+          "label": "Dash giggling straight down street",
+          "resultText": "Splash wars thrill friends brightly before wet chills invite sore throats.",
+          "statEffects": {
+            "happiness": 3,
+            "health": -3
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_clinic_followup",
+              "afterYears": [
+                1,
+                2
+              ],
+              "probability": 0.65,
+              "hint": "Rain-soaked chill."
+            }
+          ]
+        }
+      ],
+      "restrictedToCountry": "PH"
+    },
+    {
+      "id": "ph_jeepney_rain_01_world",
+      "minAge": 6,
+      "maxAge": 12,
+      "text": "Sudden afternoon cloudbursts flood sidewalks downtown right as flimsy umbrellas flip inside-out.",
+      "weight": 4,
+      "tags": [
+        "health",
+        "general"
+      ],
+      "choices": [
+        {
+          "label": "Wait dry beneath sari-sari awning",
+          "resultText": "Warm cheerful talk with neighbors waits storms out cleanly with dry bags.",
+          "statEffects": {
+            "health": 3,
+            "karma": 2
+          },
+          "familyRelationshipEffect": 1
+        },
+        {
+          "label": "Dash giggling straight down street",
+          "resultText": "Splash wars thrill friends brightly before wet chills invite sore throats.",
+          "statEffects": {
+            "happiness": 3,
+            "health": -3
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_clinic_followup",
+              "afterYears": [
+                1,
+                2
+              ],
+              "probability": 0.65,
+              "hint": "Rain-soaked chill."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ph_arc_coast_01",
+      "minAge": 7,
+      "maxAge": 12,
+      "text": "Helping grandpa weave neat bamboo baskets, he shows you how typhoon knots brace porch roofs tightly.",
+      "weight": 4,
+      "tags": [
+        "family",
+        "education",
+        "one_time"
+      ],
+      "choices": [
+        {
+          "label": "Practice sturdy double knots cleanly",
+          "resultText": "Practical craft earns praise plus neat repair change from neighbors safely.",
+          "statEffects": {
+            "smarts": 4,
+            "money": 320,
+            "karma": 2
+          },
+          "familyRelationshipEffect": 4,
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_community_goodwill",
+              "afterYears": [
+                2,
+                4
+              ],
+              "probability": 0.55,
+              "hint": "Handy knot craft."
+            }
+          ],
+          "setsConsequenceFlag": "ph_storm_handy",
+          "aptitudeBoost": "TECH_TINKERING"
+        },
+        {
+          "label": "Chase dragonflies out behind fence",
+          "resultText": "Bright sunny hour flies fast without mastering heavy twine tension cleanly.",
+          "statEffects": {
+            "happiness": 4,
+            "health": 1
+          }
+        }
+      ],
+      "restrictedToCountry": "PH"
+    },
+    {
+      "id": "ph_arc_coast_01_world",
+      "minAge": 7,
+      "maxAge": 12,
+      "text": "Helping grandfather craft woven patio blinds, he teaches sturdy storm knots to brace wooden shutters.",
+      "weight": 4,
+      "tags": [
+        "family",
+        "education",
+        "one_time"
+      ],
+      "choices": [
+        {
+          "label": "Practice sturdy double knots cleanly",
+          "resultText": "Practical craft earns praise plus neat repair change from neighbors safely.",
+          "statEffects": {
+            "smarts": 4,
+            "money": 320,
+            "karma": 2
+          },
+          "familyRelationshipEffect": 4,
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_community_goodwill",
+              "afterYears": [
+                2,
+                4
+              ],
+              "probability": 0.55,
+              "hint": "Handy knot craft."
+            }
+          ],
+          "setsConsequenceFlag": "ph_storm_handy",
+          "aptitudeBoost": "TECH_TINKERING"
+        },
+        {
+          "label": "Chase dragonflies out behind fence",
+          "resultText": "Bright sunny hour flies fast without mastering heavy twine tension cleanly.",
+          "statEffects": {
+            "happiness": 4,
+            "health": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "ph_tiangge_snacks_02",
+      "minAge": 8,
+      "maxAge": 12,
+      "text": "Auntie sets you behind the neighborhood sari-sari counter selling crisp ice-candy and phone top-ups.",
+      "weight": 4,
+      "tags": [
+        "career",
+        "gig",
+        "finance"
+      ],
+      "choices": [
+        {
+          "label": "Log every {moneyApp} load cleanly loud",
+          "resultText": "Pristine change drawer wins crisp bonus coins and proud neighborhood trust.",
+          "statEffects": {
+            "money": 450,
+            "smarts": 3,
+            "karma": 2
+          },
+          "gpaEffect": 0.05
+        },
+        {
+          "label": "Give buddies sneaky extra sweets",
+          "resultText": "Big laughter rings across stairs right until inventory totals miss pesos.",
+          "statEffects": {
+            "happiness": 3,
+            "karma": -2
+          },
+          "parentalTrustEffect": -3,
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_trust_fracture",
+              "afterYears": [
+                1,
+                2
+              ],
+              "probability": 0.65,
+              "hint": "Short snack inventory."
+            }
+          ]
+        }
+      ],
+      "restrictedToCountry": "PH"
+    },
+    {
+      "id": "ph_tiangge_snacks_02_world",
+      "minAge": 8,
+      "maxAge": 12,
+      "text": "Auntie leaves you watching the corner neighborhood kiosk selling chilled snacks and phone top-ups.",
+      "weight": 4,
+      "tags": [
+        "career",
+        "gig",
+        "finance"
+      ],
+      "choices": [
+        {
+          "label": "Log every {moneyApp} load cleanly loud",
+          "resultText": "Pristine change drawer wins crisp bonus coins and proud neighborhood trust.",
+          "statEffects": {
+            "money": 450,
+            "smarts": 3,
+            "karma": 2
+          },
+          "gpaEffect": 0.05
+        },
+        {
+          "label": "Give buddies sneaky extra sweets",
+          "resultText": "Big laughter rings across stairs right until inventory totals miss pesos.",
+          "statEffects": {
+            "happiness": 3,
+            "karma": -2
+          },
+          "parentalTrustEffect": -3,
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_trust_fracture",
+              "afterYears": [
+                1,
+                2
+              ],
+              "probability": 0.65,
+              "hint": "Short snack inventory."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ph_fiesta_bayanihan_03",
+      "minAge": 5,
+      "maxAge": 11,
+      "text": "Bright town {holidayName} lanterns hang overhead while neighbors carry clean benches down lanes.",
+      "weight": 4,
+      "tags": [
+        "holiday",
+        "family",
+        "positive"
+      ],
+      "choices": [
+        {
+          "label": "Carry cold water jugs cheerfully",
+          "resultText": "Smiling aunties tuck sweet sticky rice treats cleanly into your hand.",
+          "statEffects": {
+            "karma": 4,
+            "happiness": 4
+          },
+          "familyRelationshipEffect": 4
+        },
+        {
+          "label": "Claim front spot by dessert trays",
+          "resultText": "Early mango float scoop chills afternoons brightly beside playful scolding.",
+          "statEffects": {
+            "happiness": 4,
+            "health": -1
+          }
+        }
+      ],
+      "restrictedToCountry": "PH"
+    },
+    {
+      "id": "ph_fiesta_bayanihan_03_world",
+      "minAge": 5,
+      "maxAge": 11,
+      "text": "Bright neighborhood {holidayName} buntings sway softly while families set banquet tables outside.",
+      "weight": 4,
+      "tags": [
+        "holiday",
+        "family",
+        "positive"
+      ],
+      "choices": [
+        {
+          "label": "Carry cold water jugs cheerfully",
+          "resultText": "Smiling aunties tuck sweet sticky rice treats cleanly into your hand.",
+          "statEffects": {
+            "karma": 4,
+            "happiness": 4
+          },
+          "familyRelationshipEffect": 4
+        },
+        {
+          "label": "Claim front spot by dessert trays",
+          "resultText": "Early mango float scoop chills afternoons brightly beside playful scolding.",
+          "statEffects": {
+            "happiness": 4,
+            "health": -1
+          }
+        }
+      ]
+    },
+    {
+      "id": "ph_arc_coast_02",
+      "minAge": 14,
+      "maxAge": 22,
+      "text": "Before {secondaryExam}, a coastal school engineering challenge asks teens to model typhoon emergency alerts.",
+      "weight": 4,
+      "tags": [
+        "education",
+        "career",
+        "one_time",
+        "requires_event_ph_arc_coast_01"
+      ],
+      "choices": [
+        {
+          "label": "Combine battery beacon + clear guide",
+          "resultText": "Civic disaster teams test your low-cost relay cleanly before finals.",
+          "statEffects": {
+            "smarts": 5,
+            "money": 4600,
+            "karma": 4
+          },
+          "skillXp": {
+            "PROGRAMMING": 5
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_skill_dividend",
+              "afterYears": [
+                1,
+                3
+              ],
+              "probability": 0.75,
+              "hint": "Disaster alert fellowship."
+            }
+          ]
+        },
+        {
+          "label": "Focus solely gaming club prizes",
+          "resultText": "Crisp esports trophies sparkle brightly while storm prep boards wait unfinished.",
+          "statEffects": {
+            "happiness": 5,
+            "smarts": 1
+          },
+          "followerEffect": 70
+        }
+      ],
+      "requires_event": "ph_arc_coast_01",
+      "restrictedToCountry": "PH"
+    },
+    {
+      "id": "ph_arc_coast_02_world",
+      "minAge": 14,
+      "maxAge": 22,
+      "text": "Before {secondaryExam}, a regional youth tech fair invites teens to build storm-ready alert kits.",
+      "weight": 4,
+      "tags": [
+        "education",
+        "career",
+        "one_time",
+        "requires_event_ph_arc_coast_01_world"
+      ],
+      "choices": [
+        {
+          "label": "Combine battery beacon + clear guide",
+          "resultText": "Civic disaster teams test your low-cost relay cleanly before finals.",
+          "statEffects": {
+            "smarts": 5,
+            "money": 4600,
+            "karma": 4
+          },
+          "skillXp": {
+            "PROGRAMMING": 5
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_skill_dividend",
+              "afterYears": [
+                1,
+                3
+              ],
+              "probability": 0.75,
+              "hint": "Disaster alert fellowship."
+            }
+          ]
+        },
+        {
+          "label": "Focus solely gaming club prizes",
+          "resultText": "Crisp esports trophies sparkle brightly while storm prep boards wait unfinished.",
+          "statEffects": {
+            "happiness": 5,
+            "smarts": 1
+          },
+          "followerEffect": 70
+        }
+      ],
+      "requires_event": "ph_arc_coast_01_world"
+    },
+    {
+      "id": "ph_bpo_night_04",
+      "minAge": 18,
+      "maxAge": 22,
+      "text": "Well-paying graveyard voice-support shifts tempt college students aiming to clear tuition via {moneyApp}.",
+      "weight": 4,
+      "tags": [
+        "career",
+        "health",
+        "finance"
+      ],
+      "choices": [
+        {
+          "label": "Cap work at calm weekend part-time",
+          "resultText": "Fresh brain handles calculus exams steadily while bills cover gently.",
+          "statEffects": {
+            "money": 4200,
+            "health": 2,
+            "smarts": 2
+          },
+          "gpaEffect": 0.1
+        },
+        {
+          "label": "Pull full midnight graveyard weeks",
+          "resultText": "Fat weekly payouts clear debt fast alongside pale morning fatigue.",
+          "statEffects": {
+            "money": 8200,
+            "health": -5
+          },
+          "gpaEffect": -0.2,
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_burnout_flare",
+              "afterYears": [
+                1,
+                2
+              ],
+              "probability": 0.85,
+              "hint": "Graveyard shift sleep crash."
+            }
+          ]
+        }
+      ],
+      "restrictedToCountry": "PH"
+    },
+    {
+      "id": "ph_bpo_night_04_world",
+      "minAge": 18,
+      "maxAge": 22,
+      "text": "Well-paid overnight customer-support shifts lure college sophomores aiming to settle tuition early.",
+      "weight": 4,
+      "tags": [
+        "career",
+        "health",
+        "finance"
+      ],
+      "choices": [
+        {
+          "label": "Cap work at calm weekend part-time",
+          "resultText": "Fresh brain handles calculus exams steadily while bills cover gently.",
+          "statEffects": {
+            "money": 4200,
+            "health": 2,
+            "smarts": 2
+          },
+          "gpaEffect": 0.1
+        },
+        {
+          "label": "Pull full midnight graveyard weeks",
+          "resultText": "Fat weekly payouts clear debt fast alongside pale morning fatigue.",
+          "statEffects": {
+            "money": 8200,
+            "health": -5
+          },
+          "gpaEffect": -0.2,
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_burnout_flare",
+              "afterYears": [
+                1,
+                2
+              ],
+              "probability": 0.85,
+              "hint": "Graveyard shift sleep crash."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ph_jeepney_pass_05",
+      "minAge": 13,
+      "maxAge": 21,
+      "text": "Tight morning {transportMode} benches see backpacks swung high as coins pass smoothly hand to hand.",
+      "weight": 4,
+      "tags": [
+        "general",
+        "family"
+      ],
+      "choices": [
+        {
+          "label": "Relay coins cheerfully & clear space",
+          "resultText": "Warm bayanihan vibe turns cramped rides upbeat right down the boulevard.",
+          "statEffects": {
+            "karma": 4,
+            "happiness": 3
+          }
+        },
+        {
+          "label": "Pretend sleeping through whole ride",
+          "resultText": "Undisturbed window nap buys peace amidst silent annoyed sighs nearby.",
+          "statEffects": {
+            "health": 1,
+            "karma": -2
+          }
+        }
+      ],
+      "restrictedToCountry": "PH"
+    },
+    {
+      "id": "ph_jeepney_pass_05_world",
+      "minAge": 13,
+      "maxAge": 21,
+      "text": "Crowded morning {transportMode} lanes see backpacks squeezed tight as transit fares pass hand to hand.",
+      "weight": 4,
+      "tags": [
+        "general",
+        "family"
+      ],
+      "choices": [
+        {
+          "label": "Relay coins cheerfully & clear space",
+          "resultText": "Warm bayanihan vibe turns cramped rides upbeat right down the boulevard.",
+          "statEffects": {
+            "karma": 4,
+            "happiness": 3
+          }
+        },
+        {
+          "label": "Pretend sleeping through whole ride",
+          "resultText": "Undisturbed window nap buys peace amidst silent annoyed sighs nearby.",
+          "statEffects": {
+            "health": 1,
+            "karma": -2
+          }
+        }
+      ]
+    },
+    {
+      "id": "ph_seafarer_dream_06",
+      "minAge": 17,
+      "maxAge": 22,
+      "text": "Maritime & overseas nursing briefings pack campus gyms promising crisp dollar savings after graduation.",
+      "weight": 4,
+      "tags": [
+        "education",
+        "career"
+      ],
+      "choices": [
+        {
+          "label": "Shadow real alum on long sea months",
+          "resultText": "Clear eyes weigh lonely ocean stretches cleanly before signing training dues.",
+          "statEffects": {
+            "smarts": 4,
+            "happiness": 1
+          }
+        },
+        {
+          "label": "Sign hasty private prep deposit",
+          "resultText": "Glossy brochures overpromise smooth fast tracks ahead of stiff clinical fees.",
+          "statEffects": {
+            "money": -4200,
+            "happiness": -2
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_debt_hangover",
+              "afterYears": [
+                1,
+                2
+              ],
+              "probability": 0.65,
+              "hint": "Prep deposit crunch."
+            }
+          ]
+        }
+      ],
+      "restrictedToCountry": "PH"
+    },
+    {
+      "id": "ph_seafarer_dream_06_world",
+      "minAge": 17,
+      "maxAge": 22,
+      "text": "International shipping and clinical academy briefings pack gyms promising strong foreign earnings.",
+      "weight": 4,
+      "tags": [
+        "education",
+        "career"
+      ],
+      "choices": [
+        {
+          "label": "Shadow real alum on long sea months",
+          "resultText": "Clear eyes weigh lonely ocean stretches cleanly before signing training dues.",
+          "statEffects": {
+            "smarts": 4,
+            "happiness": 1
+          }
+        },
+        {
+          "label": "Sign hasty private prep deposit",
+          "resultText": "Glossy brochures overpromise smooth fast tracks ahead of stiff clinical fees.",
+          "statEffects": {
+            "money": -4200,
+            "happiness": -2
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_debt_hangover",
+              "afterYears": [
+                1,
+                2
+              ],
+              "probability": 0.65,
+              "hint": "Prep deposit crunch."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ph_padala_first_07",
+      "minAge": 18,
+      "maxAge": 22,
+      "text": "First solid {moneyApp} paycheck arrives right as provinces need typhoon roof nails and rice sacks.",
+      "weight": 4,
+      "tags": [
+        "family",
+        "finance"
+      ],
+      "choices": [
+        {
+          "label": "Wire steady share saving emergency",
+          "resultText": "Resilient cushion supports home repairs now plus future storm reserves.",
+          "statEffects": {
+            "money": -3200,
+            "karma": 4,
+            "happiness": 3
+          },
+          "familyRelationshipEffect": 6
+        },
+        {
+          "label": "Borrow advance to buy whole house new",
+          "resultText": "Tears of gratitude shine brightly right ahead of tight loan repayments.",
+          "statEffects": {
+            "money": -7500,
+            "karma": 5
+          },
+          "familyRelationshipEffect": 8,
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_debt_hangover",
+              "afterYears": [
+                1,
+                2
+              ],
+              "probability": 0.8,
+              "hint": "Salary advance crunch."
+            }
+          ]
+        }
+      ],
+      "restrictedToCountry": "PH"
+    },
+    {
+      "id": "ph_padala_first_07_world",
+      "minAge": 18,
+      "maxAge": 22,
+      "text": "Your first crisp salary clears into {moneyApp} right as family back home faces storm repairs.",
+      "weight": 4,
+      "tags": [
+        "family",
+        "finance"
+      ],
+      "choices": [
+        {
+          "label": "Wire steady share saving emergency",
+          "resultText": "Resilient cushion supports home repairs now plus future storm reserves.",
+          "statEffects": {
+            "money": -3200,
+            "karma": 4,
+            "happiness": 3
+          },
+          "familyRelationshipEffect": 6
+        },
+        {
+          "label": "Borrow advance to buy whole house new",
+          "resultText": "Tears of gratitude shine brightly right ahead of tight loan repayments.",
+          "statEffects": {
+            "money": -7500,
+            "karma": 5
+          },
+          "familyRelationshipEffect": 8,
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_debt_hangover",
+              "afterYears": [
+                1,
+                2
+              ],
+              "probability": 0.8,
+              "hint": "Salary advance crunch."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ph_arc_coast_03",
+      "minAge": 24,
+      "maxAge": 44,
+      "text": "Provincial mayors contract rugged solar & community alert stations—recalling your youthful pilot kit.",
+      "weight": 4,
+      "tags": [
+        "career",
+        "politics",
+        "one_time",
+        "requires_event_ph_arc_coast_02"
+      ],
+      "choices": [
+        {
+          "label": "Train barangay youth maintenance crews",
+          "resultText": "Self-healing community stations survive major storms and win clean awards.",
+          "statEffects": {
+            "money": 15500,
+            "karma": 7,
+            "smarts": 4
+          },
+          "performanceEffect": 8,
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_community_goodwill",
+              "afterYears": [
+                2,
+                4
+              ],
+              "probability": 0.85,
+              "hint": "Storm-safe town praise."
+            }
+          ]
+        },
+        {
+          "label": "Lock closed-source service retainers",
+          "resultText": "Steep ongoing maintenance invoices lift firm revenue before councils push back.",
+          "statEffects": {
+            "money": 21500,
+            "karma": -2
+          },
+          "performanceEffect": 4,
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_audit_letter",
+              "afterYears": [
+                1,
+                3
+              ],
+              "probability": 0.5,
+              "hint": "Service contract review."
+            }
+          ]
+        }
+      ],
+      "requires_event": "ph_arc_coast_02",
+      "restrictedToCountry": "PH"
+    },
+    {
+      "id": "ph_arc_coast_03_world",
+      "minAge": 24,
+      "maxAge": 44,
+      "text": "Municipal leaders bid out rugged local solar weather relays—recalling your early alert design.",
+      "weight": 4,
+      "tags": [
+        "career",
+        "politics",
+        "one_time",
+        "requires_event_ph_arc_coast_02_world"
+      ],
+      "choices": [
+        {
+          "label": "Train barangay youth maintenance crews",
+          "resultText": "Self-healing community stations survive major storms and win clean awards.",
+          "statEffects": {
+            "money": 15500,
+            "karma": 7,
+            "smarts": 4
+          },
+          "performanceEffect": 8,
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_community_goodwill",
+              "afterYears": [
+                2,
+                4
+              ],
+              "probability": 0.85,
+              "hint": "Storm-safe town praise."
+            }
+          ]
+        },
+        {
+          "label": "Lock closed-source service retainers",
+          "resultText": "Steep ongoing maintenance invoices lift firm revenue before councils push back.",
+          "statEffects": {
+            "money": 21500,
+            "karma": -2
+          },
+          "performanceEffect": 4,
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_audit_letter",
+              "afterYears": [
+                1,
+                3
+              ],
+              "probability": 0.5,
+              "hint": "Service contract review."
+            }
+          ]
+        }
+      ],
+      "requires_event": "ph_arc_coast_02_world"
+    },
+    {
+      "id": "ph_ofw_choice_08",
+      "minAge": 24,
+      "maxAge": 42,
+      "text": "Double overseas contract renewal beckons loudly while young kids back home ask why birthdays happen on video.",
+      "weight": 4,
+      "tags": [
+        "family",
+        "career",
+        "relationship"
+      ],
+      "choices": [
+        {
+          "label": "Transition home into remote ops",
+          "resultText": "Lean pay drop buys priceless daily school runs and peaceful evening hugs.",
+          "statEffects": {
+            "money": -3800,
+            "happiness": 8,
+            "karma": 3
+          },
+          "familyRelationshipEffect": 9,
+          "spouseRelationshipEffect": 7
+        },
+        {
+          "label": "Sign one final two-year stint",
+          "resultText": "University reserve leaps solidly forward alongside lingering bittersweet calls.",
+          "statEffects": {
+            "money": 14500,
+            "happiness": -3
+          },
+          "familyRelationshipEffect": -4,
+          "spouseRelationshipEffect": -4,
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_burnout_flare",
+              "afterYears": [
+                1,
+                3
+              ],
+              "probability": 0.65,
+              "hint": "Long-distance parent ache."
+            }
+          ]
+        }
+      ],
+      "restrictedToCountry": "PH"
+    },
+    {
+      "id": "ph_ofw_choice_08_world",
+      "minAge": 24,
+      "maxAge": 42,
+      "text": "Lucrative overseas contract extension opens just as toddlers back home ask when dinners happen live.",
+      "weight": 4,
+      "tags": [
+        "family",
+        "career",
+        "relationship"
+      ],
+      "choices": [
+        {
+          "label": "Transition home into remote ops",
+          "resultText": "Lean pay drop buys priceless daily school runs and peaceful evening hugs.",
+          "statEffects": {
+            "money": -3800,
+            "happiness": 8,
+            "karma": 3
+          },
+          "familyRelationshipEffect": 9,
+          "spouseRelationshipEffect": 7
+        },
+        {
+          "label": "Sign one final two-year stint",
+          "resultText": "University reserve leaps solidly forward alongside lingering bittersweet calls.",
+          "statEffects": {
+            "money": 14500,
+            "happiness": -3
+          },
+          "familyRelationshipEffect": -4,
+          "spouseRelationshipEffect": -4,
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_burnout_flare",
+              "afterYears": [
+                1,
+                3
+              ],
+              "probability": 0.65,
+              "hint": "Long-distance parent ache."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ph_pasalubong_09",
+      "minAge": 25,
+      "maxAge": 45,
+      "text": "Coming home after long travel invites suitcases stuffed full of snacks, shoes, and polite cousin asks.",
+      "weight": 4,
+      "tags": [
+        "family",
+        "finance"
+      ],
+      "choices": [
+        {
+          "label": "Share joyful feast & modest keepsakes",
+          "resultText": "Shared grilled dinner spreads warmth fairly without fueling gift competition.",
+          "statEffects": {
+            "money": -3400,
+            "happiness": 6,
+            "karma": 3
+          },
+          "familyRelationshipEffect": 5
+        },
+        {
+          "label": "Buy flagship gadgets on cards",
+          "resultText": "Dazzled selfies light hallways briskly right ahead of steep January statements.",
+          "statEffects": {
+            "money": -12500,
+            "happiness": 4
+          },
+          "familyRelationshipEffect": 6,
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_debt_hangover",
+              "afterYears": [
+                1,
+                2
+              ],
+              "probability": 0.85,
+              "hint": "Credit card hangover."
+            }
+          ]
+        }
+      ],
+      "restrictedToCountry": "PH"
+    },
+    {
+      "id": "ph_pasalubong_09_world",
+      "minAge": 25,
+      "maxAge": 45,
+      "text": "Returning home after long travel stirs big suitcase expectations for gifts across extended relatives.",
+      "weight": 4,
+      "tags": [
+        "family",
+        "finance"
+      ],
+      "choices": [
+        {
+          "label": "Share joyful feast & modest keepsakes",
+          "resultText": "Shared grilled dinner spreads warmth fairly without fueling gift competition.",
+          "statEffects": {
+            "money": -3400,
+            "happiness": 6,
+            "karma": 3
+          },
+          "familyRelationshipEffect": 5
+        },
+        {
+          "label": "Buy flagship gadgets on cards",
+          "resultText": "Dazzled selfies light hallways briskly right ahead of steep January statements.",
+          "statEffects": {
+            "money": -12500,
+            "happiness": 4
+          },
+          "familyRelationshipEffect": 6,
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_debt_hangover",
+              "afterYears": [
+                1,
+                2
+              ],
+              "probability": 0.85,
+              "hint": "Credit card hangover."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ph_typhoon_pump_10",
+      "minAge": 26,
+      "maxAge": 45,
+      "text": "Heavy season floods lap at subdivision gates; homeowners debate funding backup submersible drainage pumps.",
+      "weight": 4,
+      "tags": [
+        "politics",
+        "finance",
+        "health"
+      ],
+      "choices": [
+        {
+          "label": "Organize collective dues & install",
+          "resultText": "Dry calm living rooms ride clean storms while neighbors cheer coordination.",
+          "statEffects": {
+            "money": -4200,
+            "karma": 5,
+            "health": 3
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_community_goodwill",
+              "afterYears": [
+                1,
+                3
+              ],
+              "probability": 0.75,
+              "hint": "Flood-free lane teamwork."
+            }
+          ]
+        },
+        {
+          "label": "Raise personal sandbags solo",
+          "resultText": "Cheaper personal barrier shields rugs while muddy street lanes smell damp.",
+          "statEffects": {
+            "money": -900,
+            "health": -2
+          }
+        }
+      ],
+      "restrictedToCountry": "PH"
+    },
+    {
+      "id": "ph_typhoon_pump_10_world",
+      "minAge": 26,
+      "maxAge": 45,
+      "text": "Seasonal floodwaters threaten neighborhood gates; owners debate co-funding drainage backup pumps.",
+      "weight": 4,
+      "tags": [
+        "politics",
+        "finance",
+        "health"
+      ],
+      "choices": [
+        {
+          "label": "Organize collective dues & install",
+          "resultText": "Dry calm living rooms ride clean storms while neighbors cheer coordination.",
+          "statEffects": {
+            "money": -4200,
+            "karma": 5,
+            "health": 3
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_community_goodwill",
+              "afterYears": [
+                1,
+                3
+              ],
+              "probability": 0.75,
+              "hint": "Flood-free lane teamwork."
+            }
+          ]
+        },
+        {
+          "label": "Raise personal sandbags solo",
+          "resultText": "Cheaper personal barrier shields rugs while muddy street lanes smell damp.",
+          "statEffects": {
+            "money": -900,
+            "health": -2
+          }
+        }
+      ]
+    },
+    {
+      "id": "ph_food_cart_11",
+      "minAge": 25,
+      "maxAge": 44,
+      "text": "Mall atrium franchise flyers pitch sleek milk-tea and sisig stalls guaranteed to 'pay back fast'.",
+      "weight": 4,
+      "tags": [
+        "finance",
+        "career"
+      ],
+      "choices": [
+        {
+          "label": "Walk concourse counting weekday foot",
+          "resultText": "Smart weeknight tally flags sleepy rent traps gracefully before wiring cash.",
+          "statEffects": {
+            "smarts": 4,
+            "happiness": 2
+          }
+        },
+        {
+          "label": "Pay franchise fee on hype",
+          "resultText": "Busy launch Friday drops into sleepy Tuesday rents pinching working cash.",
+          "statEffects": {
+            "money": -13500,
+            "happiness": -3
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_debt_hangover",
+              "afterYears": [
+                1,
+                3
+              ],
+              "probability": 0.85,
+              "hint": "Slow concourse kiosk."
+            }
+          ]
+        }
+      ],
+      "restrictedToCountry": "PH"
+    },
+    {
+      "id": "ph_food_cart_11_world",
+      "minAge": 25,
+      "maxAge": 44,
+      "text": "Shopping concourse kiosks advertise trendy beverage carts promising quick effortless returns.",
+      "weight": 4,
+      "tags": [
+        "finance",
+        "career"
+      ],
+      "choices": [
+        {
+          "label": "Walk concourse counting weekday foot",
+          "resultText": "Smart weeknight tally flags sleepy rent traps gracefully before wiring cash.",
+          "statEffects": {
+            "smarts": 4,
+            "happiness": 2
+          }
+        },
+        {
+          "label": "Pay franchise fee on hype",
+          "resultText": "Busy launch Friday drops into sleepy Tuesday rents pinching working cash.",
+          "statEffects": {
+            "money": -13500,
+            "happiness": -3
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_debt_hangover",
+              "afterYears": [
+                1,
+                3
+              ],
+              "probability": 0.85,
+              "hint": "Slow concourse kiosk."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ph_karaoke_peace_12",
+      "minAge": 24,
+      "maxAge": 45,
+      "text": "Friday neighborhood videoke parties echo cleanly past eleven right when shift nurses try sleeping.",
+      "weight": 4,
+      "tags": [
+        "relationship",
+        "health",
+        "general"
+      ],
+      "choices": [
+        {
+          "label": "Respect ten PM acoustic wind-down",
+          "resultText": "Cheerful early finale preserves warm laughter and smiling fences Sunday.",
+          "statEffects": {
+            "karma": 4,
+            "health": 2,
+            "happiness": 4
+          },
+          "familyRelationshipEffect": 2
+        },
+        {
+          "label": "Crank soaring ballads till two AM",
+          "resultText": "Legendary duets win cheers till annoyed complaints bring barangay knocks.",
+          "statEffects": {
+            "happiness": 5,
+            "karma": -3,
+            "health": -2
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_trust_fracture",
+              "afterYears": [
+                1,
+                2
+              ],
+              "probability": 0.65,
+              "hint": "Noise curfew citation."
+            }
+          ]
+        }
+      ],
+      "restrictedToCountry": "PH"
+    },
+    {
+      "id": "ph_karaoke_peace_12_world",
+      "minAge": 24,
+      "maxAge": 45,
+      "text": "Lively weekend backyard singing parties run past eleven just as tired neighbors need sleep.",
+      "weight": 4,
+      "tags": [
+        "relationship",
+        "health",
+        "general"
+      ],
+      "choices": [
+        {
+          "label": "Respect ten PM acoustic wind-down",
+          "resultText": "Cheerful early finale preserves warm laughter and smiling fences Sunday.",
+          "statEffects": {
+            "karma": 4,
+            "health": 2,
+            "happiness": 4
+          },
+          "familyRelationshipEffect": 2
+        },
+        {
+          "label": "Crank soaring ballads till two AM",
+          "resultText": "Legendary duets win cheers till annoyed complaints bring barangay knocks.",
+          "statEffects": {
+            "happiness": 5,
+            "karma": -3,
+            "health": -2
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_trust_fracture",
+              "afterYears": [
+                1,
+                2
+              ],
+              "probability": 0.65,
+              "hint": "Noise curfew citation."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ph_palawan_coop_13",
+      "minAge": 46,
+      "maxAge": 76,
+      "text": "Coastal elders weigh selling calm beach heritage lots cleanly to resort brokers vs founding eco-lodges.",
+      "weight": 4,
+      "tags": [
+        "finance",
+        "family",
+        "politics"
+      ],
+      "choices": [
+        {
+          "label": "Preserve mangroves with eco cabins",
+          "resultText": "Steady mindful guest revenue respects shores and gives nieces steady work.",
+          "statEffects": {
+            "money": -7500,
+            "karma": 6,
+            "happiness": 5
+          },
+          "familyRelationshipEffect": 5,
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_skill_dividend",
+              "afterYears": [
+                2,
+                5
+              ],
+              "probability": 0.75,
+              "hint": "Eco-lodge bookings."
+            }
+          ]
+        },
+        {
+          "label": "Sell outright splitting clean cash",
+          "resultText": "Instant hefty bank cushions delight city kids smoothly while shores fence shut.",
+          "statEffects": {
+            "money": 24000,
+            "happiness": 3
+          },
+          "familyRelationshipEffect": 3
+        }
+      ],
+      "restrictedToCountry": "PH"
+    },
+    {
+      "id": "ph_palawan_coop_13_world",
+      "minAge": 46,
+      "maxAge": 76,
+      "text": "Older residents debate selling scenic family coastal lots cleanly vs building quiet family eco-cabins.",
+      "weight": 4,
+      "tags": [
+        "finance",
+        "family",
+        "politics"
+      ],
+      "choices": [
+        {
+          "label": "Preserve mangroves with eco cabins",
+          "resultText": "Steady mindful guest revenue respects shores and gives nieces steady work.",
+          "statEffects": {
+            "money": -7500,
+            "karma": 6,
+            "happiness": 5
+          },
+          "familyRelationshipEffect": 5,
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_skill_dividend",
+              "afterYears": [
+                2,
+                5
+              ],
+              "probability": 0.75,
+              "hint": "Eco-lodge bookings."
+            }
+          ]
+        },
+        {
+          "label": "Sell outright splitting clean cash",
+          "resultText": "Instant hefty bank cushions delight city kids smoothly while shores fence shut.",
+          "statEffects": {
+            "money": 24000,
+            "happiness": 3
+          },
+          "familyRelationshipEffect": 3
+        }
+      ]
+    },
+    {
+      "id": "ph_senior_discount_14",
+      "minAge": 55,
+      "maxAge": 88,
+      "text": "Local drugstore queues drag slowly at noon right as blood-pressure maintenance tablets run low.",
+      "weight": 4,
+      "tags": [
+        "health"
+      ],
+      "choices": [
+        {
+          "label": "Enroll monthly delivery refill calmly",
+          "resultText": "Zero missed doses keep mornings crystal clear without midday sun queues.",
+          "statEffects": {
+            "money": -1800,
+            "health": 6,
+            "happiness": 3
+          }
+        },
+        {
+          "label": "Stretch leftover halves two weeks",
+          "resultText": "Saves minor trips gently alongside dizzy afternoon walks up porch steps.",
+          "statEffects": {
+            "health": -4,
+            "happiness": -2
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_clinic_followup",
+              "afterYears": [
+                1,
+                2
+              ],
+              "probability": 0.85,
+              "hint": "Skipped medication dose."
+            }
+          ]
+        }
+      ],
+      "restrictedToCountry": "PH"
+    },
+    {
+      "id": "ph_senior_discount_14_world",
+      "minAge": 55,
+      "maxAge": 88,
+      "text": "Afternoon pharmacy queues stretch long just as steady daily blood-pressure prescriptions run dry.",
+      "weight": 4,
+      "tags": [
+        "health"
+      ],
+      "choices": [
+        {
+          "label": "Enroll monthly delivery refill calmly",
+          "resultText": "Zero missed doses keep mornings crystal clear without midday sun queues.",
+          "statEffects": {
+            "money": -1800,
+            "health": 6,
+            "happiness": 3
+          }
+        },
+        {
+          "label": "Stretch leftover halves two weeks",
+          "resultText": "Saves minor trips gently alongside dizzy afternoon walks up porch steps.",
+          "statEffects": {
+            "health": -4,
+            "happiness": -2
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_clinic_followup",
+              "afterYears": [
+                1,
+                2
+              ],
+              "probability": 0.85,
+              "hint": "Skipped medication dose."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ph_parol_workshop_15",
+      "minAge": 48,
+      "maxAge": 82,
+      "text": "Youth groups ask retired craftspeople to preserve hand-bound bamboo star lanterns ahead of December.",
+      "weight": 4,
+      "tags": [
+        "education",
+        "holiday",
+        "positive"
+      ],
+      "choices": [
+        {
+          "label": "Host lively garage lantern nights",
+          "resultText": "Glowing porches light the block warmly and link teens closely to elders.",
+          "statEffects": {
+            "karma": 6,
+            "happiness": 7,
+            "smarts": 2
+          },
+          "familyRelationshipEffect": 4
+        },
+        {
+          "label": "Drop neat how-to bundle cleanly",
+          "resultText": "Helpful patterns circulate gently without dusty glue cluttering halls.",
+          "statEffects": {
+            "karma": 3,
+            "happiness": 3
+          }
+        }
+      ],
+      "restrictedToCountry": "PH"
+    },
+    {
+      "id": "ph_parol_workshop_15_world",
+      "minAge": 48,
+      "maxAge": 82,
+      "text": "Youth clubs invite older artisans to teach traditional hand-bound seasonal star lanterns.",
+      "weight": 4,
+      "tags": [
+        "education",
+        "holiday",
+        "positive"
+      ],
+      "choices": [
+        {
+          "label": "Host lively garage lantern nights",
+          "resultText": "Glowing porches light the block warmly and link teens closely to elders.",
+          "statEffects": {
+            "karma": 6,
+            "happiness": 7,
+            "smarts": 2
+          },
+          "familyRelationshipEffect": 4
+        },
+        {
+          "label": "Drop neat how-to bundle cleanly",
+          "resultText": "Helpful patterns circulate gently without dusty glue cluttering halls.",
+          "statEffects": {
+            "karma": 3,
+            "happiness": 3
+          }
+        }
+      ]
+    },
+    {
+      "id": "ph_balikbayan_box_16",
+      "minAge": 46,
+      "maxAge": 80,
+      "text": "Relatives overseas pack enormous cardboard gift boxes twice yearly asking whether money helps more directly.",
+      "weight": 4,
+      "tags": [
+        "family",
+        "finance"
+      ],
+      "choices": [
+        {
+          "label": "Ask small cash toward solar fan",
+          "resultText": "Honest practical request trims runaway electricity bills and boosts comfort fast.",
+          "statEffects": {
+            "money": 5200,
+            "health": 3,
+            "happiness": 4
+          },
+          "familyRelationshipEffect": 4
+        },
+        {
+          "label": "Cheer classic snack crates warmly",
+          "resultText": "Unpacking chocolates together ignites pure festive nostalgia around living rugs.",
+          "statEffects": {
+            "happiness": 6,
+            "health": -1
+          },
+          "familyRelationshipEffect": 6
+        }
+      ],
+      "restrictedToCountry": "PH"
+    },
+    {
+      "id": "ph_balikbayan_box_16_world",
+      "minAge": 46,
+      "maxAge": 80,
+      "text": "Family overseas ask thoughtfully whether massive parcel crates or direct savings help best now.",
+      "weight": 4,
+      "tags": [
+        "family",
+        "finance"
+      ],
+      "choices": [
+        {
+          "label": "Ask small cash toward solar fan",
+          "resultText": "Honest practical request trims runaway electricity bills and boosts comfort fast.",
+          "statEffects": {
+            "money": 5200,
+            "health": 3,
+            "happiness": 4
+          },
+          "familyRelationshipEffect": 4
+        },
+        {
+          "label": "Cheer classic snack crates warmly",
+          "resultText": "Unpacking chocolates together ignites pure festive nostalgia around living rugs.",
+          "statEffects": {
+            "happiness": 6,
+            "health": -1
+          },
+          "familyRelationshipEffect": 6
+        }
+      ]
+    },
+    {
+      "id": "ph_morning_zumba_17",
+      "minAge": 52,
+      "maxAge": 86,
+      "text": "Town basketball court booms upbeat morning dance classes welcoming white-haired retirees enthusiastically.",
+      "weight": 4,
+      "tags": [
+        "health",
+        "relationship"
+      ],
+      "choices": [
+        {
+          "label": "Join front-line three mornings",
+          "resultText": "Fluid hips and sparkling endorphins add years of bouncy garden steps.",
+          "statEffects": {
+            "health": 6,
+            "happiness": 6,
+            "karma": 2
+          }
+        },
+        {
+          "label": "Sip warm pandesal watching cheerfully",
+          "resultText": "Warm cheerful court banter brightens mornings without sweating tees.",
+          "statEffects": {
+            "happiness": 4,
+            "health": 1
+          }
+        }
+      ],
+      "restrictedToCountry": "PH"
+    },
+    {
+      "id": "ph_morning_zumba_17_world",
+      "minAge": 52,
+      "maxAge": 86,
+      "text": "Neighborhood covered court booms cheerful morning dance-fitness sessions open to every retiree.",
+      "weight": 4,
+      "tags": [
+        "health",
+        "relationship"
+      ],
+      "choices": [
+        {
+          "label": "Join front-line three mornings",
+          "resultText": "Fluid hips and sparkling endorphins add years of bouncy garden steps.",
+          "statEffects": {
+            "health": 6,
+            "happiness": 6,
+            "karma": 2
+          }
+        },
+        {
+          "label": "Sip warm pandesal watching cheerfully",
+          "resultText": "Warm cheerful court banter brightens mornings without sweating tees.",
+          "statEffects": {
+            "happiness": 4,
+            "health": 1
+          }
+        }
+      ]
+    }
+  ]
+}

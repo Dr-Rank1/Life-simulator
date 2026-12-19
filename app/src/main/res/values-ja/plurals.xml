@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="child_count">
+        <item quantity="other">%d人の子ども</item>
+    </plurals>
+    <plurals name="years_remaining">
+        <item quantity="other">残り%d年</item>
+    </plurals>
+    <plurals name="untreated_conditions_count">
+        <item quantity="other">未治療の症状 %d件</item>
+    </plurals>
+    <plurals name="eligible_jobs_count">
+        <item quantity="other">応募可能 %d件</item>
+    </plurals>
+    <plurals name="actions_left_count">
+        <item quantity="other">残りアクション %d回</item>
+    </plurals>
+    <plurals name="life_year_events_count">
+        <item quantity="other">出来事 %1$d件</item>
+    </plurals>
+    <plurals name="actions_zone_count">
+        <item quantity="other">選択肢 %1$d件</item>
+    </plurals>
+    <plurals name="immigration_status_summary">
+        <item quantity="other">現在のビザ: %1$s · 残り%2$d年</item>
+    </plurals>
+    <plurals name="visa_years_chip">
+        <item quantity="other">%d年</item>
+    </plurals>
+    <plurals name="format_visa_status">
+        <item quantity="other">ビザ: %1$s（残り%2$d年）</item>
+    </plurals>
+    <plurals name="msg_in_prison">
+        <item quantity="other">服役中 — 残り%d年</item>
+    </plurals>
+    <plurals name="msg_incarcerated">
+        <item quantity="other">現在服役中 — 残り%d年</item>
+    </plurals>
+    <plurals name="msg_crime_caught">
+        <item quantity="other">逮捕！懲役%d年の判決。</item>
+    </plurals>
+    <plurals name="year_recap_visa_tick">
+        <item quantity="other">ビザ期限: 残り%1$d年</item>
+    </plurals>
+    <plurals name="year_recap_quest_streak">
+        <item quantity="other">連続クエスト達成: %1$d年</item>
+    </plurals>
+    <plurals name="year_recap_quests_done">
+        <item quantity="other">今年のクエスト %1$d件達成</item>
+    </plurals>
+    <plurals name="btn_show_earlier_years">
+        <item quantity="other">過去の年 (%1$d)</item>
+    </plurals>
+    <plurals name="share_family_married_kids">
+        <item quantity="other">%1$sと結婚 · 子ども%2$d人</item>
+    </plurals>
+    <plurals name="share_family_kids_only">
+        <item quantity="other">子ども%d人・独身</item>
+    </plurals>
+    <plurals name="format_heirloom_generations">
+        <item quantity="other">家族で%1$d世代継承</item>
+    </plurals>
+    <plurals name="court_plea_reduced_exposure">
+        <item quantity="other">司法取引の上限: 最大%1$d年</item>
+    </plurals>
+    <plurals name="highlight_title_crime_arrested">
+        <item quantity="other">逮捕歴（%1$d回）</item>
+    </plurals>
+    <plurals name="highlight_title_crime_escape">
+        <item quantity="other">脱走（%1$d回）</item>
+    </plurals>
+    <plurals name="will_estate_preserved_fmt">
+        <item quantity="other">%1$d件の保全資産がそのまま相続されます。</item>
+    </plurals>
+    <plurals name="ancestry_vault_heirlooms_count">
+        <item quantity="other">家宝 %1$d点</item>
+    </plurals>
+    <plurals name="ancestry_vault_estates_count">
+        <item quantity="other">一族の不動産 %1$d件</item>
+    </plurals>
+</resources>

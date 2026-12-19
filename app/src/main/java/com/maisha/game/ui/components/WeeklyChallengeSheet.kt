@@ -12,10 +12,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Check
 import com.maisha.game.ui.theme.icons.rounded.EmojiEvents
@@ -29,7 +27,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
@@ -48,20 +45,13 @@ import com.maisha.game.data.EconomyScaler
 import com.maisha.game.domain.ChallengeRequirement
 import com.maisha.game.domain.RequirementUnit
 import com.maisha.game.domain.WeeklyChallengeProgress
+import com.maisha.game.ui.kit.SheetScaffold
+import com.maisha.game.ui.kit.StatusPill
 import com.maisha.game.ui.theme.AppIcons
-import com.maisha.game.ui.theme.BorderCardSlate
-import com.maisha.game.ui.theme.GoldAccent
-import com.maisha.game.ui.theme.HairlineSoft
-import com.maisha.game.ui.theme.InkPrimary
-import com.maisha.game.ui.theme.InkSecondary
-import com.maisha.game.ui.theme.LifeGreen
-import com.maisha.game.ui.theme.LifeGreenPressed
-import com.maisha.game.ui.theme.LifeGreenSoft
-import com.maisha.game.ui.theme.PaperWhite
-import com.maisha.game.ui.theme.SlateNavyElevated
-import com.maisha.game.ui.theme.SlateNavyMuted
-import com.maisha.game.ui.theme.SurfaceMuted
+import com.maisha.game.ui.theme.MaishaContext
+import com.maisha.game.ui.theme.MaishaKitTheme
 import com.maisha.game.ui.theme.TealPrimary
+import com.maisha.game.ui.theme.Tone
 import com.maisha.game.util.formatMoney
 
 /**
@@ -87,222 +77,16 @@ fun WeeklyChallengeSheet(
     val scaledCash = EconomyScaler.scaleAmount(reward.cashKenya, countryCode)
     val formattedCash = formatMoney(scaledCash, countryCode)
 
-    ModalBottomSheet(
-        onDismissRequest = onDismiss,
+    SheetScaffold(
+        title = resolveChallengeTitleString(challenge.titleKey),
+        subtitle = progress.formattedTimeRemaining(),
+        leadingIcon = AppIcons.Achievements,
+        tone = Tone.WARM,
+        context = MaishaContext.LEGACY,
         sheetState = sheetState,
-        containerColor = com.maisha.game.ui.theme.PaperWhite,
-        shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp),
-        modifier = modifier
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = 20.dp)
-                .padding(bottom = 36.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
-        ) {
-            // Header: Category Pill & Countdown Badge
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                    modifier = Modifier
-                        .clip(RoundedCornerShape(99.dp))
-                        .background(GoldAccent.copy(alpha = 0.15f))
-                        .padding(horizontal = 10.dp, vertical = 4.dp)
-                ) {
-                    Icon(
-                        imageVector = Icons.Rounded.EmojiEvents,
-                        contentDescription = null,
-                        tint = GoldAccent,
-                        modifier = Modifier.size(15.dp)
-                    )
-                    Text(
-                        text = stringResource(R.string.section_weekly_challenge).uppercase(),
-                        style = MaterialTheme.typography.labelSmall,
-                        fontWeight = FontWeight.Bold,
-                        color = GoldAccent,
-                        fontSize = 11.sp,
-                        letterSpacing = 0.5.sp
-                    )
-                }
-
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(4.dp),
-                    modifier = Modifier
-                        .clip(RoundedCornerShape(99.dp))
-                        .background(SurfaceMuted)
-                        .padding(horizontal = 10.dp, vertical = 4.dp)
-                ) {
-                    Icon(
-                        imageVector = Icons.Rounded.Timer,
-                        contentDescription = null,
-                        tint = InkSecondary,
-                        modifier = Modifier.size(14.dp)
-                    )
-                    Text(
-                        text = progress.formattedTimeRemaining(),
-                        style = MaterialTheme.typography.labelSmall,
-                        fontWeight = FontWeight.SemiBold,
-                        color = InkSecondary,
-                        fontSize = 12.sp
-                    )
-                }
-            }
-
-            // Challenge Title & Description
-            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text(
-                    text = resolveChallengeTitleString(challenge.titleKey),
-                    style = MaterialTheme.typography.headlineSmall,
-                    fontWeight = FontWeight.Bold,
-                    color = InkPrimary
-                )
-                Text(
-                    text = resolveChallengeDescString(challenge.descriptionKey),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = InkSecondary,
-                    lineHeight = 20.sp
-                )
-            }
-
-            // Overall Progress Summary Card
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(14.dp),
-                colors = CardDefaults.cardColors(containerColor = com.maisha.game.ui.theme.CardHoneyBg),
-                border = BorderStroke(1.dp, com.maisha.game.ui.theme.CardHoneyBorder)
-            ) {
-                Column(
-                    modifier = Modifier.padding(14.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Text(
-                            text = "${progress.completedCount} of ${progress.totalCount} objectives completed",
-                            style = MaterialTheme.typography.labelMedium,
-                            fontWeight = FontWeight.SemiBold,
-                            color = InkPrimary
-                        )
-                        Text(
-                            text = "${(progress.overallFraction * 100).toInt()}%",
-                            style = MaterialTheme.typography.labelMedium,
-                            fontWeight = FontWeight.Bold,
-                            color = if (progress.isAllCompleted) LifeGreenPressed else GoldAccent
-                        )
-                    }
-
-                    LinearProgressIndicator(
-                        progress = { progress.overallFraction },
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(8.dp)
-                            .clip(RoundedCornerShape(4.dp)),
-                        color = if (progress.isAllCompleted) LifeGreen else GoldAccent,
-                        trackColor = SlateNavyElevated
-                    )
-                }
-            }
-
-            // Section: Checklist Objectives
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(
-                    text = stringResource(R.string.challenge_checklist_title),
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.Bold,
-                    color = InkPrimary
-                )
-
-                progress.requirements.forEachIndexed { index, req ->
-                    RequirementChecklistRow(
-                        index = index + 1,
-                        req = req
-                    )
-                }
-            }
-
-            // Section: Completion Rewards
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(
-                    text = stringResource(R.string.challenge_rewards_title),
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.Bold,
-                    color = InkPrimary
-                )
-
-                Card(
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(14.dp),
-                    colors = CardDefaults.cardColors(containerColor = com.maisha.game.ui.theme.CardMintBg),
-                    border = BorderStroke(1.dp, com.maisha.game.ui.theme.CardMintBorder)
-                ) {
-                    Column(
-                        modifier = Modifier.padding(14.dp),
-                        verticalArrangement = Arrangement.spacedBy(10.dp)
-                    ) {
-                        // Cash bonus
-                        RewardRow(
-                            icon = AppIcons.Money,
-                            iconTint = LifeGreen,
-                            text = stringResource(R.string.challenge_reward_cash, formattedCash),
-                            highlight = true
-                        )
-
-                        // Silk Ribbon
-                        RewardRow(
-                            icon = AppIcons.Achievements,
-                            iconTint = GoldAccent,
-                            text = stringResource(R.string.challenge_reward_ribbon, resolveRibbonName(reward.ribbonKey)),
-                            highlight = false
-                        )
-
-                        // Karma & Happiness
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(16.dp)
-                        ) {
-                            RewardRow(
-                                icon = AppIcons.Looks,
-                                iconTint = GoldAccent,
-                                text = stringResource(R.string.challenge_reward_karma, reward.karmaBonus),
-                                highlight = false,
-                                modifier = Modifier.weight(1f)
-                            )
-                            RewardRow(
-                                icon = AppIcons.Happiness,
-                                iconTint = GoldAccent,
-                                text = stringResource(R.string.challenge_reward_happiness, reward.happinessBonus),
-                                highlight = false,
-                                modifier = Modifier.weight(1f)
-                            )
-                        }
-
-                        // Unlockable Title (if defined)
-                        if (reward.titleKey.isNotBlank()) {
-                            RewardRow(
-                                icon = AppIcons.HeirCrown,
-                                iconTint = GoldAccent,
-                                text = stringResource(R.string.challenge_reward_title_label, resolveTitleName(reward.titleKey)),
-                                highlight = false
-                            )
-                        }
-                    }
-                }
-            }
-
-            Spacer(modifier = Modifier.height(4.dp))
-
-            // Action: Claim or Status CTA Button
+        onDismiss = onDismiss,
+        modifier = modifier,
+        bottomBar = {
             when {
                 progress.isClaimed -> {
                     Button(
@@ -313,8 +97,8 @@ fun WeeklyChallengeSheet(
                             .height(52.dp),
                         shape = RoundedCornerShape(12.dp),
                         colors = ButtonDefaults.buttonColors(
-                            disabledContainerColor = SurfaceMuted,
-                            disabledContentColor = InkSecondary
+                            disabledContainerColor = MaishaKitTheme.tokens.surfaceSunken,
+                            disabledContentColor = MaishaKitTheme.tokens.inkSecondary
                         )
                     ) {
                         Text(
@@ -332,7 +116,7 @@ fun WeeklyChallengeSheet(
                             .height(52.dp),
                         shape = RoundedCornerShape(12.dp),
                         colors = ButtonDefaults.buttonColors(
-                            containerColor = LifeGreen,
+                            containerColor = MaishaKitTheme.tokens.positive.accent,
                             contentColor = Color.White
                         )
                     ) {
@@ -362,8 +146,8 @@ fun WeeklyChallengeSheet(
                             .height(52.dp),
                         shape = RoundedCornerShape(12.dp),
                         colors = ButtonDefaults.buttonColors(
-                            disabledContainerColor = SlateNavyElevated,
-                            disabledContentColor = InkSecondary
+                            disabledContainerColor = MaishaKitTheme.tokens.surfaceElevated,
+                            disabledContentColor = MaishaKitTheme.tokens.inkSecondary
                         )
                     ) {
                         Row(
@@ -385,6 +169,159 @@ fun WeeklyChallengeSheet(
                 }
             }
         }
+    ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                StatusPill(
+                    label = stringResource(R.string.section_weekly_challenge),
+                    tone = Tone.WARM,
+                    leadingIcon = AppIcons.Achievements
+                )
+                StatusPill(
+                    label = progress.formattedTimeRemaining(),
+                    tone = Tone.NEUTRAL,
+                    leadingIcon = Icons.Rounded.Timer
+                )
+            }
+
+            // Challenge Description
+            Text(
+                text = resolveChallengeDescString(challenge.descriptionKey),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaishaKitTheme.tokens.inkSecondary,
+                lineHeight = 20.sp
+            )
+
+            // Overall Progress Summary Card
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(14.dp),
+                colors = CardDefaults.cardColors(containerColor = MaishaKitTheme.tokens.pastels.honey.container),
+                border = BorderStroke(1.dp, MaishaKitTheme.tokens.pastels.honey.border)
+            ) {
+                Column(
+                    modifier = Modifier.padding(14.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = "${progress.completedCount} of ${progress.totalCount} objectives completed",
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = FontWeight.SemiBold,
+                            color = MaishaKitTheme.tokens.inkPrimary
+                        )
+                        Text(
+                            text = "${(progress.overallFraction * 100).toInt()}%",
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = FontWeight.Bold,
+                            color = if (progress.isAllCompleted) MaishaKitTheme.tokens.positive.pressed else MaishaKitTheme.tokens.warning.accent
+                        )
+                    }
+
+                    LinearProgressIndicator(
+                        progress = { progress.overallFraction },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(8.dp)
+                            .clip(RoundedCornerShape(4.dp)),
+                        color = if (progress.isAllCompleted) MaishaKitTheme.tokens.positive.accent else MaishaKitTheme.tokens.warning.accent,
+                        trackColor = MaishaKitTheme.tokens.surfaceElevated
+                    )
+                }
+            }
+
+            // Section: Checklist Objectives
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(
+                    text = stringResource(R.string.challenge_checklist_title),
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.Bold,
+                    color = MaishaKitTheme.tokens.inkPrimary
+                )
+
+                progress.requirements.forEachIndexed { index, req ->
+                    RequirementChecklistRow(
+                        index = index + 1,
+                        req = req
+                    )
+                }
+            }
+
+            // Section: Completion Rewards
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(
+                    text = stringResource(R.string.challenge_rewards_title),
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.Bold,
+                    color = MaishaKitTheme.tokens.inkPrimary
+                )
+
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(14.dp),
+                    colors = CardDefaults.cardColors(containerColor = MaishaKitTheme.tokens.pastels.mint.container),
+                    border = BorderStroke(1.dp, MaishaKitTheme.tokens.pastels.mint.border)
+                ) {
+                    Column(
+                        modifier = Modifier.padding(14.dp),
+                        verticalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        // Cash bonus
+                        RewardRow(
+                            icon = AppIcons.Money,
+                            iconTint = MaishaKitTheme.tokens.positive.accent,
+                            text = stringResource(R.string.challenge_reward_cash, formattedCash),
+                            highlight = true
+                        )
+
+                        // Silk Ribbon
+                        RewardRow(
+                            icon = AppIcons.Achievements,
+                            iconTint = MaishaKitTheme.tokens.warning.accent,
+                            text = stringResource(R.string.challenge_reward_ribbon, resolveRibbonName(reward.ribbonKey)),
+                            highlight = false
+                        )
+
+                        // Karma & Happiness
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(16.dp)
+                        ) {
+                            RewardRow(
+                                icon = AppIcons.Looks,
+                                iconTint = MaishaKitTheme.tokens.warning.accent,
+                                text = stringResource(R.string.challenge_reward_karma, reward.karmaBonus),
+                                highlight = false,
+                                modifier = Modifier.weight(1f)
+                            )
+                            RewardRow(
+                                icon = AppIcons.Happiness,
+                                iconTint = MaishaKitTheme.tokens.warning.accent,
+                                text = stringResource(R.string.challenge_reward_happiness, reward.happinessBonus),
+                                highlight = false,
+                                modifier = Modifier.weight(1f)
+                            )
+                        }
+
+                        // Unlockable Title (if defined)
+                        if (reward.titleKey.isNotBlank()) {
+                            RewardRow(
+                                icon = AppIcons.HeirCrown,
+                                iconTint = MaishaKitTheme.tokens.warning.accent,
+                                text = stringResource(R.string.challenge_reward_title_label, resolveTitleName(reward.titleKey)),
+                                highlight = false
+                            )
+                        }
+                    }
+                }
+            }
     }
 }
 
@@ -400,8 +337,8 @@ private fun RequirementChecklistRow(
     Card(
         modifier = modifier.fillMaxWidth(),
         shape = RoundedCornerShape(12.dp),
-        colors = CardDefaults.cardColors(containerColor = if (isDone) LifeGreenSoft else SlateNavyMuted),
-        border = BorderStroke(1.dp, if (isDone) LifeGreen.copy(alpha = 0.45f) else BorderCardSlate)
+        colors = CardDefaults.cardColors(containerColor = if (isDone) MaishaKitTheme.tokens.positive.container else MaishaKitTheme.tokens.surfaceSunken),
+        border = BorderStroke(1.dp, if (isDone) MaishaKitTheme.tokens.positive.accent.copy(alpha = 0.45f) else MaishaKitTheme.tokens.hairline)
     ) {
         Column(
             modifier = Modifier.padding(12.dp),
@@ -417,14 +354,14 @@ private fun RequirementChecklistRow(
                     modifier = Modifier
                         .size(26.dp)
                         .clip(CircleShape)
-                        .background(if (isDone) LifeGreen else SlateNavyElevated),
+                        .background(if (isDone) MaishaKitTheme.tokens.positive.accent else MaishaKitTheme.tokens.surfaceElevated),
                     contentAlignment = Alignment.Center
                 ) {
                     if (isDone) {
                         Icon(
                             imageVector = Icons.Rounded.Check,
                             contentDescription = null,
-                            tint = PaperWhite,
+                            tint = MaishaKitTheme.tokens.surface,
                             modifier = Modifier.size(16.dp)
                         )
                     } else {
@@ -432,7 +369,7 @@ private fun RequirementChecklistRow(
                             text = "$index",
                             style = MaterialTheme.typography.labelSmall,
                             fontWeight = FontWeight.Bold,
-                            color = InkSecondary,
+                            color = MaishaKitTheme.tokens.inkSecondary,
                             fontSize = 12.sp
                         )
                     }
@@ -443,7 +380,7 @@ private fun RequirementChecklistRow(
                     text = title,
                     style = MaterialTheme.typography.bodyMedium,
                     fontWeight = if (isDone) FontWeight.Bold else FontWeight.Medium,
-                    color = InkPrimary,
+                    color = MaishaKitTheme.tokens.inkPrimary,
                     modifier = Modifier.weight(1f)
                 )
 
@@ -452,7 +389,7 @@ private fun RequirementChecklistRow(
                     text = formatRequirementProgress(req),
                     style = MaterialTheme.typography.labelSmall,
                     fontWeight = FontWeight.Bold,
-                    color = if (isDone) LifeGreenPressed else InkSecondary,
+                    color = if (isDone) MaishaKitTheme.tokens.positive.pressed else MaishaKitTheme.tokens.inkSecondary,
                     fontSize = 11.sp
                 )
             }
@@ -464,8 +401,8 @@ private fun RequirementChecklistRow(
                     .fillMaxWidth()
                     .height(4.dp)
                     .clip(RoundedCornerShape(2.dp)),
-                color = if (isDone) LifeGreen else TealPrimary,
-                trackColor = HairlineSoft
+                color = if (isDone) MaishaKitTheme.tokens.positive.accent else TealPrimary,
+                trackColor = MaishaKitTheme.tokens.surfaceSunken
             )
         }
     }
@@ -501,7 +438,7 @@ private fun RewardRow(
             text = text,
             style = MaterialTheme.typography.bodyMedium,
             fontWeight = if (highlight) FontWeight.Bold else FontWeight.Normal,
-            color = if (highlight) InkPrimary else InkSecondary,
+            color = if (highlight) MaishaKitTheme.tokens.inkPrimary else MaishaKitTheme.tokens.inkSecondary,
             fontSize = 13.sp,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis

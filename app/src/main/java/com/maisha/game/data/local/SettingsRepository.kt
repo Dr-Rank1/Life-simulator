@@ -71,6 +71,18 @@ class SettingsRepository @Inject constructor(
         prefs[SOUND_KEY] ?: true
     }
 
+    val musicEnabled: Flow<Boolean> = preferencesFlow().map { prefs ->
+        prefs[MUSIC_ENABLED_KEY] ?: true
+    }
+
+    val musicVolume: Flow<Float> = preferencesFlow().map { prefs ->
+        (prefs[MUSIC_VOLUME_KEY] ?: 0.70f).coerceIn(0.0f, 1.0f)
+    }
+
+    val sfxVolume: Flow<Float> = preferencesFlow().map { prefs ->
+        (prefs[SFX_VOLUME_KEY] ?: 1.0f).coerceIn(0.0f, 1.0f)
+    }
+
     val hapticsEnabled: Flow<Boolean> = preferencesFlow().map { prefs ->
         prefs[HAPTICS_KEY] ?: true
     }
@@ -107,6 +119,22 @@ class SettingsRepository @Inject constructor(
         prefs[EARNED_RIBBONS_KEY] ?: emptySet()
     }
 
+    val adPersonalizationConsent: Flow<Boolean> = preferencesFlow().map { prefs ->
+        prefs[AD_PERSONALIZATION_CONSENT_KEY] ?: false
+    }
+
+    val underAgeAdRestricted: Flow<Boolean> = preferencesFlow().map { prefs ->
+        prefs[UNDER_AGE_AD_RESTRICTED_KEY] ?: false
+    }
+
+    val appSessionCount: Flow<Int> = preferencesFlow().map { prefs ->
+        (prefs[APP_SESSION_COUNT_KEY] ?: 0).coerceAtLeast(0)
+    }
+
+    val lastReviewPromptTimestampMs: Flow<Long> = preferencesFlow().map { prefs ->
+        (prefs[LAST_REVIEW_PROMPT_MS_KEY] ?: 0L).coerceAtLeast(0L)
+    }
+
     val claimedChallengeIds: Flow<Set<String>> = preferencesFlow().map { prefs ->
         prefs[CLAIMED_CHALLENGES_KEY] ?: emptySet()
     }
@@ -125,6 +153,10 @@ class SettingsRepository @Inject constructor(
 
     val reduceMotion: Flow<Boolean> = preferencesFlow().map { prefs ->
         prefs[REDUCE_MOTION_KEY] ?: false
+    }
+
+    val gyroParallaxEnabled: Flow<Boolean> = preferencesFlow().map { prefs ->
+        prefs[GYRO_PARALLAX_KEY] ?: false
     }
 
     val textScaleMultiplier: Flow<Float> = preferencesFlow().map { prefs ->
@@ -150,6 +182,10 @@ class SettingsRepository @Inject constructor(
 
     suspend fun setReduceMotion(enabled: Boolean) {
         dataStore.edit { it[REDUCE_MOTION_KEY] = enabled }
+    }
+
+    suspend fun setGyroParallaxEnabled(enabled: Boolean) {
+        dataStore.edit { it[GYRO_PARALLAX_KEY] = enabled }
     }
 
     suspend fun setTextScaleMultiplier(multiplier: Float) {
@@ -240,12 +276,55 @@ class SettingsRepository @Inject constructor(
         dataStore.edit { it[SOUND_KEY] = enabled }
     }
 
+    suspend fun setMusicEnabled(enabled: Boolean) {
+        dataStore.edit { it[MUSIC_ENABLED_KEY] = enabled }
+    }
+
+    suspend fun setMusicVolume(volume: Float) {
+        dataStore.edit { it[MUSIC_VOLUME_KEY] = volume.coerceIn(0.0f, 1.0f) }
+    }
+
+    suspend fun setSfxVolume(volume: Float) {
+        dataStore.edit { it[SFX_VOLUME_KEY] = volume.coerceIn(0.0f, 1.0f) }
+    }
+
     suspend fun setHapticsEnabled(enabled: Boolean) {
         dataStore.edit { it[HAPTICS_KEY] = enabled }
     }
 
     suspend fun setNotificationsEnabled(enabled: Boolean) {
         dataStore.edit { it[NOTIFICATIONS_KEY] = enabled }
+    }
+
+    suspend fun setAdPersonalizationConsent(enabled: Boolean) {
+        dataStore.edit { it[AD_PERSONALIZATION_CONSENT_KEY] = enabled }
+    }
+
+    suspend fun setUnderAgeAdRestricted(restricted: Boolean) {
+        dataStore.edit { it[UNDER_AGE_AD_RESTRICTED_KEY] = restricted }
+    }
+
+    suspend fun incrementAppSessionCount() {
+        dataStore.edit { prefs ->
+            val current = prefs[APP_SESSION_COUNT_KEY] ?: 0
+            prefs[APP_SESSION_COUNT_KEY] = current + 1
+        }
+    }
+
+    suspend fun recordReviewPromptShown(timestampMs: Long) {
+        dataStore.edit { it[LAST_REVIEW_PROMPT_MS_KEY] = timestampMs }
+    }
+
+    suspend fun privacyPreferencesSnapshot(): Pair<Boolean, Boolean> {
+        val prefs = preferencesFlow().first()
+        return (prefs[AD_PERSONALIZATION_CONSENT_KEY] ?: false) to
+            (prefs[UNDER_AGE_AD_RESTRICTED_KEY] ?: false)
+    }
+
+    suspend fun reviewEligibilitySnapshot(): Pair<Int, Long> {
+        val prefs = preferencesFlow().first()
+        return (prefs[APP_SESSION_COUNT_KEY] ?: 0) to
+            (prefs[LAST_REVIEW_PROMPT_MS_KEY] ?: 0L)
     }
 
     suspend fun updateLastOpenedTimestamp() {
@@ -257,11 +336,7 @@ class SettingsRepository @Inject constructor(
     }
 
     suspend fun setLanguage(lang: String) {
-        val normalized = if (lang in LocaleManager.supportedLanguages.map { it.code }) {
-            lang
-        } else {
-            LocaleManager.LANG_EN
-        }
+        val normalized = LocaleManager.normalizeLanguageCode(lang)
         dataStore.edit { it[LANGUAGE_KEY] = normalized }
         LocaleManager.applyLocale(normalized)
     }
@@ -310,6 +385,9 @@ class SettingsRepository @Inject constructor(
     suspend fun resetToDefaults() {
         dataStore.edit { prefs ->
             prefs.remove(SOUND_KEY)
+            prefs.remove(MUSIC_ENABLED_KEY)
+            prefs.remove(MUSIC_VOLUME_KEY)
+            prefs.remove(SFX_VOLUME_KEY)
             prefs.remove(HAPTICS_KEY)
             prefs.remove(LANGUAGE_KEY)
             prefs.remove(ONBOARDING_KEY)
@@ -323,12 +401,15 @@ class SettingsRepository @Inject constructor(
             prefs.remove(CLAIMED_CHALLENGES_KEY)
             prefs.remove(VISUAL_QUALITY_KEY)
             prefs.remove(REDUCE_MOTION_KEY)
+            prefs.remove(GYRO_PARALLAX_KEY)
             prefs.remove(TEXT_SCALE_MULTIPLIER_KEY)
             prefs.remove(HAPTIC_INTENSITY_KEY)
             prefs.remove(CONTENT_ALLOW_VIOLENCE_CRIME_KEY)
             prefs.remove(CONTENT_ALLOW_MATURE_ROMANCE_KEY)
             prefs.remove(CONTENT_ALLOW_SUBSTANCE_USE_KEY)
             prefs.remove(CONTENT_ALLOW_DEATH_SELF_HARM_KEY)
+            prefs.remove(AD_PERSONALIZATION_CONSENT_KEY)
+            prefs.remove(UNDER_AGE_AD_RESTRICTED_KEY)
         }
         LocaleManager.applyLocale(LocaleManager.systemDefaultLanguage())
     }
@@ -336,6 +417,9 @@ class SettingsRepository @Inject constructor(
     companion object {
         private const val TAG = "SettingsRepository"
         private val SOUND_KEY = booleanPreferencesKey("sound_enabled")
+        private val MUSIC_ENABLED_KEY = booleanPreferencesKey("music_enabled")
+        private val MUSIC_VOLUME_KEY = floatPreferencesKey("music_volume")
+        private val SFX_VOLUME_KEY = floatPreferencesKey("sfx_volume")
         private val HAPTICS_KEY = booleanPreferencesKey("haptics_enabled")
         private val LANGUAGE_KEY = stringPreferencesKey("language")
         private val ONBOARDING_KEY = booleanPreferencesKey("has_completed_onboarding")
@@ -351,11 +435,16 @@ class SettingsRepository @Inject constructor(
         private val CREATOR_PASS_KEY = booleanPreferencesKey("dynasty_creator_pass")
         private val VISUAL_QUALITY_KEY = stringPreferencesKey("visual_quality_mode")
         private val REDUCE_MOTION_KEY = booleanPreferencesKey("reduce_motion_enabled")
+        private val GYRO_PARALLAX_KEY = booleanPreferencesKey("hero_gyro_parallax_enabled")
         private val TEXT_SCALE_MULTIPLIER_KEY = floatPreferencesKey("text_scale_multiplier")
         private val HAPTIC_INTENSITY_KEY = floatPreferencesKey("haptic_intensity")
         private val CONTENT_ALLOW_VIOLENCE_CRIME_KEY = booleanPreferencesKey("content_allow_violence_crime")
         private val CONTENT_ALLOW_MATURE_ROMANCE_KEY = booleanPreferencesKey("content_allow_mature_romance")
         private val CONTENT_ALLOW_SUBSTANCE_USE_KEY = booleanPreferencesKey("content_allow_substance_use")
         private val CONTENT_ALLOW_DEATH_SELF_HARM_KEY = booleanPreferencesKey("content_allow_death_self_harm")
+        private val AD_PERSONALIZATION_CONSENT_KEY = booleanPreferencesKey("ad_personalization_consent")
+        private val UNDER_AGE_AD_RESTRICTED_KEY = booleanPreferencesKey("under_age_ad_restricted")
+        private val APP_SESSION_COUNT_KEY = intPreferencesKey("app_session_count")
+        private val LAST_REVIEW_PROMPT_MS_KEY = longPreferencesKey("last_review_prompt_ms")
     }
 }

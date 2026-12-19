@@ -50,24 +50,10 @@ import com.maisha.game.data.model.PoliticalOffice
 import com.maisha.game.data.model.TaxPolicyType
 import com.maisha.game.domain.PoliticsEngine
 import com.maisha.game.ui.theme.AppIcons
-import com.maisha.game.ui.theme.BorderCardSlate
-import com.maisha.game.ui.theme.CardAzureBg
-import com.maisha.game.ui.theme.CardAzureBorder
-import com.maisha.game.ui.theme.CardHoneyBg
-import com.maisha.game.ui.theme.CardHoneyBorder
-import com.maisha.game.ui.theme.CardTealBg
-import com.maisha.game.ui.theme.CardTealBorder
-import com.maisha.game.ui.theme.CoralNegative
-import com.maisha.game.ui.theme.CreamBg
-import com.maisha.game.ui.theme.GoldAccent
-import com.maisha.game.ui.theme.InkPrimary
-import com.maisha.game.ui.theme.InkSecondary
-import com.maisha.game.ui.theme.InkTertiary
-import com.maisha.game.ui.theme.PaperWhite
-import com.maisha.game.ui.theme.SuccessGreen
 import com.maisha.game.ui.theme.TealPrimary
 import com.maisha.game.util.formatMoney
 import kotlin.math.roundToInt
+import com.maisha.game.ui.theme.MaishaKitTheme
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -148,6 +134,7 @@ fun PoliticalCampaignBoard(
 /**
  * Visual 5-Stage Campaign-to-Office Milestone Banner
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun PoliticalTrajectoryFlowBanner(
     activeStepIndex: Int,
@@ -164,8 +151,8 @@ private fun PoliticalTrajectoryFlowBanner(
     Surface(
         modifier = modifier.fillMaxWidth(),
         shape = RoundedCornerShape(12.dp),
-        color = CardAzureBg,
-        border = BorderStroke(1.dp, CardAzureBorder)
+        color = MaishaKitTheme.tokens.pastels.azure.container,
+        border = BorderStroke(1.dp, MaishaKitTheme.tokens.pastels.azure.border)
     ) {
         Column(
             modifier = Modifier.padding(vertical = 10.dp, horizontal = 8.dp),
@@ -181,13 +168,13 @@ private fun PoliticalTrajectoryFlowBanner(
                     val isCurrent = index == activeStepIndex
 
                     val nodeBg = when {
-                        isCurrent -> GoldAccent
+                        isCurrent -> MaishaKitTheme.tokens.warning.accent
                         isCompleted -> TealPrimary
-                        else -> BorderCardSlate
+                        else -> MaishaKitTheme.tokens.hairline
                     }
                     val textColor = when {
-                        isCurrent || isCompleted -> PaperWhite
-                        else -> InkTertiary
+                        isCurrent || isCompleted -> MaishaKitTheme.tokens.surface
+                        else -> MaishaKitTheme.tokens.inkTertiary
                     }
 
                     Box(
@@ -196,7 +183,7 @@ private fun PoliticalTrajectoryFlowBanner(
                             .clip(CircleShape)
                             .background(nodeBg)
                             .then(
-                                if (isCurrent) Modifier.border(2.dp, InkPrimary, CircleShape) else Modifier
+                                if (isCurrent) Modifier.border(2.dp, MaishaKitTheme.tokens.inkPrimary, CircleShape) else Modifier
                             ),
                         contentAlignment = Alignment.Center
                     ) {
@@ -215,28 +202,28 @@ private fun PoliticalTrajectoryFlowBanner(
                                 .height(3.dp)
                                 .padding(horizontal = 2.dp)
                                 .background(
-                                    if (index < activeStepIndex) TealPrimary else BorderCardSlate
+                                    if (index < activeStepIndex) TealPrimary else MaishaKitTheme.tokens.hairline
                                 )
                         )
                     }
                 }
             }
 
-            Row(
+            FlowRow(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
+                verticalArrangement = Arrangement.spacedBy(4.dp)
             ) {
                 Text(
                     text = steps.getOrElse(activeStepIndex) { "" },
                     style = MaterialTheme.typography.labelSmall,
                     fontWeight = FontWeight.Bold,
-                    color = GoldAccent
+                    color = MaishaKitTheme.tokens.warning.accent
                 )
                 Text(
                     text = "Stage ${activeStepIndex + 1} of 5",
                     style = MaterialTheme.typography.labelSmall,
-                    color = InkTertiary
+                    color = MaishaKitTheme.tokens.inkTertiary
                 )
             }
         }
@@ -261,8 +248,8 @@ private fun OfficeholderDashboard(
     Card(
         modifier = modifier.fillMaxWidth(),
         shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = CardHoneyBg),
-        border = BorderStroke(1.dp, CardHoneyBorder)
+        colors = CardDefaults.cardColors(containerColor = MaishaKitTheme.tokens.pastels.honey.container),
+        border = BorderStroke(1.dp, MaishaKitTheme.tokens.pastels.honey.border)
     ) {
         Box(modifier = Modifier.fillMaxWidth()) {
             FadingCardArtwork(
@@ -270,7 +257,7 @@ private fun OfficeholderDashboard(
                 modifier = Modifier
                     .align(Alignment.TopEnd)
                     .size(width = 128.dp, height = 96.dp),
-                maxAlpha = 0.22f,
+                maxAlpha = if (MaishaKitTheme.tokens.isDark) 0.06f else 0.18f,
                 scale = 1.15f
             )
             Column(
@@ -278,27 +265,27 @@ private fun OfficeholderDashboard(
                 verticalArrangement = Arrangement.spacedBy(14.dp)
             ) {
             // Header: Official Seal & Office Title
-            Row(
+            FlowRow(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
+                verticalArrangement = Arrangement.spacedBy(6.dp)
             ) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
-                    modifier = Modifier.weight(1f, fill = false)
+                    modifier = Modifier.align(Alignment.CenterVertically)
                 ) {
                     Box(
                         modifier = Modifier
                             .size(44.dp)
                             .clip(CircleShape)
-                            .background(GoldAccent.copy(alpha = 0.15f)),
+                            .background(MaishaKitTheme.tokens.warning.accent.copy(alpha = 0.15f)),
                         contentAlignment = Alignment.Center
                     ) {
                         Icon(
                             imageVector = AppIcons.GovernmentSeal,
                             contentDescription = null,
-                            tint = GoldAccent,
+                            tint = MaishaKitTheme.tokens.warning.accent,
                             modifier = Modifier.size(24.dp)
                         )
                     }
@@ -307,7 +294,7 @@ private fun OfficeholderDashboard(
                             text = politicalOfficeLabel(office),
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold,
-                            color = InkPrimary,
+                            color = MaishaKitTheme.tokens.inkPrimary,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
                         )
@@ -317,21 +304,21 @@ private fun OfficeholderDashboard(
                                 (politics.yearsInOffice + 1).coerceIn(1, 4)
                             ),
                             style = MaterialTheme.typography.labelSmall,
-                            color = InkTertiary
+                            color = MaishaKitTheme.tokens.inkTertiary
                         )
                     }
                 }
 
                 Surface(
                     shape = RoundedCornerShape(12.dp),
-                    color = CreamBg,
-                    border = BorderStroke(1.dp, BorderCardSlate)
+                    color = MaishaKitTheme.tokens.canvas,
+                    border = BorderStroke(1.dp, MaishaKitTheme.tokens.hairline)
                 ) {
                     Text(
                         text = "${politics.termYearsLeft} yrs left (Term ${politics.termsServed + 1})",
                         style = MaterialTheme.typography.labelSmall,
                         fontWeight = FontWeight.Bold,
-                        color = InkSecondary,
+                        color = MaishaKitTheme.tokens.inkSecondary,
                         modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
@@ -354,17 +341,17 @@ private fun OfficeholderDashboard(
                 else -> stringResource(R.string.label_approval_impeachment_hazard)
             }
             val standingColor = when {
-                approvalRating >= 70 -> SuccessGreen
+                approvalRating >= 70 -> MaishaKitTheme.tokens.positive.accent
                 approvalRating >= 50 -> TealPrimary
-                approvalRating >= 35 -> GoldAccent
-                else -> CoralNegative
+                approvalRating >= 35 -> MaishaKitTheme.tokens.warning.accent
+                else -> MaishaKitTheme.tokens.danger.accent
             }
 
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Row(
+                FlowRow(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
+                    verticalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
                     Text(
                         text = "Public Approval: $approvalRating%",
@@ -386,7 +373,7 @@ private fun OfficeholderDashboard(
                         .height(8.dp)
                         .clip(RoundedCornerShape(4.dp)),
                     color = standingColor,
-                    trackColor = BorderCardSlate
+                    trackColor = MaishaKitTheme.tokens.hairline
                 )
             }
 
@@ -394,8 +381,8 @@ private fun OfficeholderDashboard(
             if (politics.scandalHeat > 0) {
                 Surface(
                     shape = RoundedCornerShape(10.dp),
-                    color = CoralNegative.copy(alpha = 0.08f),
-                    border = BorderStroke(1.dp, CoralNegative.copy(alpha = 0.35f)),
+                    color = MaishaKitTheme.tokens.danger.accent.copy(alpha = 0.08f),
+                    border = BorderStroke(1.dp, MaishaKitTheme.tokens.danger.accent.copy(alpha = 0.35f)),
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Row(
@@ -408,21 +395,21 @@ private fun OfficeholderDashboard(
                                 text = "${stringResource(R.string.label_scandal_alert)}: ${politics.scandalHeat}%",
                                 style = MaterialTheme.typography.labelSmall,
                                 fontWeight = FontWeight.Bold,
-                                color = CoralNegative
+                                color = MaishaKitTheme.tokens.danger.accent
                             )
                             Text(
                                 text = stringResource(R.string.desc_scandal_drag),
                                 style = MaterialTheme.typography.bodySmall,
-                                color = InkTertiary
+                                color = MaishaKitTheme.tokens.inkTertiary
                             )
                         }
                         Spacer(Modifier.width(8.dp))
                         OutlinedButton(
                             onClick = { showScandalDialog = true },
                             shape = RoundedCornerShape(8.dp),
-                            border = BorderStroke(1.dp, CoralNegative)
+                            border = BorderStroke(1.dp, MaishaKitTheme.tokens.danger.accent)
                         ) {
-                            Text(stringResource(R.string.btn_handle_scandal), color = CoralNegative)
+                            Text(stringResource(R.string.btn_handle_scandal), color = MaishaKitTheme.tokens.danger.accent)
                         }
                     }
                 }
@@ -432,13 +419,13 @@ private fun OfficeholderDashboard(
             if (politics.politicalActionDoneThisYear) {
                 Surface(
                     shape = RoundedCornerShape(8.dp),
-                    color = CreamBg,
+                    color = MaishaKitTheme.tokens.canvas,
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Text(
                         text = stringResource(R.string.msg_campaign_action_done),
                         style = MaterialTheme.typography.labelSmall,
-                        color = InkTertiary,
+                        color = MaishaKitTheme.tokens.inkTertiary,
                         modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
                     )
                 }
@@ -479,20 +466,20 @@ private fun OfficeholderDashboard(
                     onClick = { onPassTaxPolicy(TaxPolicyType.TAX_CUTS) },
                     enabled = politics.activeTaxPolicy != TaxPolicyType.TAX_CUTS,
                     shape = RoundedCornerShape(10.dp),
-                    border = BorderStroke(1.dp, GoldAccent)
+                    border = BorderStroke(1.dp, MaishaKitTheme.tokens.warning.accent)
                 ) {
-                    Icon(AppIcons.Money, contentDescription = null, tint = GoldAccent, modifier = Modifier.size(16.dp))
+                    Icon(AppIcons.Money, contentDescription = null, tint = MaishaKitTheme.tokens.warning.accent, modifier = Modifier.size(16.dp))
                     Spacer(Modifier.width(6.dp))
-                    Text("Tax Relief", color = GoldAccent)
+                    Text("Tax Relief", color = MaishaKitTheme.tokens.warning.accent)
                 }
 
                 // Resign Office
                 OutlinedButton(
                     onClick = onResignOffice,
                     shape = RoundedCornerShape(10.dp),
-                    border = BorderStroke(1.dp, CoralNegative)
+                    border = BorderStroke(1.dp, MaishaKitTheme.tokens.danger.accent)
                 ) {
-                    Text(stringResource(R.string.btn_resign_office), color = CoralNegative)
+                    Text(stringResource(R.string.btn_resign_office), color = MaishaKitTheme.tokens.danger.accent)
                 }
             }
             }
@@ -532,6 +519,7 @@ private fun OfficeholderDashboard(
 /**
  * 4-Year Term Stepper showing progression from Year 1 to Election
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun TermCountdownStepper(
     yearsInOffice: Int,
@@ -540,14 +528,14 @@ private fun TermCountdownStepper(
     val termYears = listOf("Yr 1", "Yr 2", "Yr 3", "Yr 4 (Election)")
     val currentTermYear = yearsInOffice.coerceIn(0, 3)
 
-    Row(
+    FlowRow(
         modifier = modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(8.dp))
-            .background(CreamBg)
+            .background(MaishaKitTheme.tokens.canvas)
             .padding(horizontal = 10.dp, vertical = 6.dp),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp)
     ) {
         termYears.forEachIndexed { idx, label ->
             val isActive = idx == currentTermYear
@@ -558,16 +546,16 @@ private fun TermCountdownStepper(
                 style = MaterialTheme.typography.labelSmall,
                 fontWeight = if (isActive) FontWeight.Bold else FontWeight.Normal,
                 color = when {
-                    isActive -> GoldAccent
+                    isActive -> MaishaKitTheme.tokens.warning.accent
                     isPassed -> TealPrimary
-                    else -> InkTertiary
+                    else -> MaishaKitTheme.tokens.inkTertiary
                 }
             )
             if (idx < termYears.lastIndex) {
                 Text(
                     text = "•",
                     style = MaterialTheme.typography.labelSmall,
-                    color = BorderCardSlate
+                    color = MaishaKitTheme.tokens.hairline
                 )
             }
         }
@@ -600,16 +588,16 @@ private fun ActiveCampaignDashboard(
         else -> stringResource(R.string.label_polling_deficit_large)
     }
     val pollingStatusColor = when {
-        voterSupport >= 50 -> SuccessGreen
-        voterSupport >= 40 -> GoldAccent
-        else -> CoralNegative
+        voterSupport >= 50 -> MaishaKitTheme.tokens.positive.accent
+        voterSupport >= 40 -> MaishaKitTheme.tokens.warning.accent
+        else -> MaishaKitTheme.tokens.danger.accent
     }
 
     Card(
         modifier = modifier.fillMaxWidth(),
         shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = CardHoneyBg),
-        border = BorderStroke(1.dp, CardHoneyBorder)
+        colors = CardDefaults.cardColors(containerColor = MaishaKitTheme.tokens.pastels.honey.container),
+        border = BorderStroke(1.dp, MaishaKitTheme.tokens.pastels.honey.border)
     ) {
         Box(modifier = Modifier.fillMaxWidth()) {
             FadingCardArtwork(
@@ -617,7 +605,7 @@ private fun ActiveCampaignDashboard(
                 modifier = Modifier
                     .align(Alignment.TopEnd)
                     .size(width = 128.dp, height = 96.dp),
-                maxAlpha = 0.22f,
+                maxAlpha = if (MaishaKitTheme.tokens.isDark) 0.06f else 0.18f,
                 scale = 1.15f
             )
             Column(
@@ -625,15 +613,15 @@ private fun ActiveCampaignDashboard(
                 verticalArrangement = Arrangement.spacedBy(14.dp)
             ) {
             // Campaign Header
-            Row(
+            FlowRow(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
+                verticalArrangement = Arrangement.spacedBy(6.dp)
             ) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
-                    modifier = Modifier.weight(1f, fill = false)
+                    modifier = Modifier.align(Alignment.CenterVertically)
                 ) {
                     Box(
                         modifier = Modifier
@@ -654,7 +642,7 @@ private fun ActiveCampaignDashboard(
                             text = "Campaign for ${politicalOfficeLabel(targetOffice)}",
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold,
-                            color = InkPrimary,
+                            color = MaishaKitTheme.tokens.inkPrimary,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
                         )
@@ -668,14 +656,14 @@ private fun ActiveCampaignDashboard(
 
                 Surface(
                     shape = RoundedCornerShape(12.dp),
-                    color = CreamBg,
-                    border = BorderStroke(1.dp, BorderCardSlate)
+                    color = MaishaKitTheme.tokens.canvas,
+                    border = BorderStroke(1.dp, MaishaKitTheme.tokens.hairline)
                 ) {
                     Text(
                         text = "War Chest: ${formatMoney(politics.campaignFunds, countryCode)}",
                         style = MaterialTheme.typography.labelSmall,
                         fontWeight = FontWeight.Bold,
-                        color = InkPrimary,
+                        color = MaishaKitTheme.tokens.inkPrimary,
                         modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
@@ -685,10 +673,10 @@ private fun ActiveCampaignDashboard(
 
             // Polling Support Meter & 50% Victory Line Marker
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Row(
+                FlowRow(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
+                    verticalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
                     Text(
                         text = "${stringResource(R.string.label_voter_support)}: $voterSupport% ($pollingStatusText)",
@@ -712,7 +700,7 @@ private fun ActiveCampaignDashboard(
                             .height(8.dp)
                             .clip(RoundedCornerShape(4.dp)),
                         color = pollingStatusColor,
-                        trackColor = BorderCardSlate
+                        trackColor = MaishaKitTheme.tokens.hairline
                     )
                 }
 
@@ -723,18 +711,18 @@ private fun ActiveCampaignDashboard(
                     Text(
                         text = "0%",
                         style = MaterialTheme.typography.labelSmall,
-                        color = InkTertiary
+                        color = MaishaKitTheme.tokens.inkTertiary
                     )
                     Text(
                         text = stringResource(R.string.label_win_threshold),
                         style = MaterialTheme.typography.labelSmall,
                         fontWeight = FontWeight.SemiBold,
-                        color = GoldAccent
+                        color = MaishaKitTheme.tokens.warning.accent
                     )
                     Text(
                         text = "100%",
                         style = MaterialTheme.typography.labelSmall,
-                        color = InkTertiary
+                        color = MaishaKitTheme.tokens.inkTertiary
                     )
                 }
             }
@@ -743,13 +731,13 @@ private fun ActiveCampaignDashboard(
             if (politics.politicalActionDoneThisYear) {
                 Surface(
                     shape = RoundedCornerShape(8.dp),
-                    color = CreamBg,
+                    color = MaishaKitTheme.tokens.canvas,
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Text(
                         text = stringResource(R.string.msg_campaign_action_done),
                         style = MaterialTheme.typography.labelSmall,
-                        color = InkTertiary,
+                        color = MaishaKitTheme.tokens.inkTertiary,
                         modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
                     )
                 }
@@ -778,18 +766,18 @@ private fun ActiveCampaignDashboard(
                     onClick = onFundraise,
                     enabled = !politics.politicalActionDoneThisYear,
                     shape = RoundedCornerShape(10.dp),
-                    border = BorderStroke(1.dp, GoldAccent)
+                    border = BorderStroke(1.dp, MaishaKitTheme.tokens.warning.accent)
                 ) {
-                    Icon(AppIcons.Money, contentDescription = null, tint = GoldAccent, modifier = Modifier.size(16.dp))
+                    Icon(AppIcons.Money, contentDescription = null, tint = MaishaKitTheme.tokens.warning.accent, modifier = Modifier.size(16.dp))
                     Spacer(Modifier.width(6.dp))
-                    Text(stringResource(R.string.btn_fundraise_donors), color = GoldAccent)
+                    Text(stringResource(R.string.btn_fundraise_donors), color = MaishaKitTheme.tokens.warning.accent)
                 }
 
                 // Election Day
                 Button(
                     onClick = onCastBallots,
                     shape = RoundedCornerShape(10.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = SuccessGreen)
+                    colors = ButtonDefaults.buttonColors(containerColor = MaishaKitTheme.tokens.positive.accent)
                 ) {
                     Icon(AppIcons.VoteBallot, contentDescription = null, modifier = Modifier.size(16.dp))
                     Spacer(Modifier.width(6.dp))
@@ -818,8 +806,8 @@ private fun RunForOfficeSetupCard(
     Card(
         modifier = modifier.fillMaxWidth(),
         shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = CardTealBg),
-        border = BorderStroke(1.dp, CardTealBorder)
+        colors = CardDefaults.cardColors(containerColor = MaishaKitTheme.tokens.pastels.teal.container),
+        border = BorderStroke(1.dp, MaishaKitTheme.tokens.pastels.teal.border)
     ) {
         Box(modifier = Modifier.fillMaxWidth()) {
             FadingCardArtwork(
@@ -827,7 +815,7 @@ private fun RunForOfficeSetupCard(
                 modifier = Modifier
                     .align(Alignment.TopEnd)
                     .size(width = 124.dp, height = 92.dp),
-                maxAlpha = 0.18f,
+                maxAlpha = if (MaishaKitTheme.tokens.isDark) 0.06f else 0.16f,
                 scale = 1.12f
             )
             Column(
@@ -838,12 +826,12 @@ private fun RunForOfficeSetupCard(
                 text = stringResource(R.string.label_run_office_title),
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
-                color = InkPrimary
+                color = MaishaKitTheme.tokens.inkPrimary
             )
             Text(
                 text = stringResource(R.string.desc_run_office_sub),
                 style = MaterialTheme.typography.bodySmall,
-                color = InkTertiary
+                color = MaishaKitTheme.tokens.inkTertiary
             )
 
             // Select Target Office
@@ -851,11 +839,12 @@ private fun RunForOfficeSetupCard(
                 text = "Target Office:",
                 style = MaterialTheme.typography.labelSmall,
                 fontWeight = FontWeight.SemiBold,
-                color = InkSecondary
+                color = MaishaKitTheme.tokens.inkSecondary
             )
-            Row(
+            FlowRow(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp)
             ) {
                 PoliticalOffice.entries.forEach { office ->
                     FilterChip(
@@ -871,7 +860,7 @@ private fun RunForOfficeSetupCard(
                 text = "Platform Agenda:",
                 style = MaterialTheme.typography.labelSmall,
                 fontWeight = FontWeight.SemiBold,
-                color = InkSecondary
+                color = MaishaKitTheme.tokens.inkSecondary
             )
             FlowRow(
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
@@ -887,22 +876,22 @@ private fun RunForOfficeSetupCard(
             }
 
             // Investment & Launch Action
-            Row(
+            FlowRow(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
+                verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                Column {
+                Column(modifier = Modifier.align(Alignment.CenterVertically)) {
                     Text(
                         text = stringResource(R.string.label_campaign_fee),
                         style = MaterialTheme.typography.labelSmall,
-                        color = InkTertiary
+                        color = MaishaKitTheme.tokens.inkTertiary
                     )
                     Text(
                         text = formatMoney(minInvest, character.countryCode),
                         style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.Bold,
-                        color = InkPrimary
+                        color = MaishaKitTheme.tokens.inkPrimary
                     )
                 }
 
@@ -922,7 +911,7 @@ private fun RunForOfficeSetupCard(
                 Text(
                     text = stringResource(R.string.hint_run_office_reqs),
                     style = MaterialTheme.typography.labelSmall,
-                    color = CoralNegative
+                    color = MaishaKitTheme.tokens.danger.accent
                 )
             }
             }

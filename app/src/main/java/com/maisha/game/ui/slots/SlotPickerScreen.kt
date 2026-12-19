@@ -43,7 +43,6 @@ import com.maisha.game.ui.theme.icons.rounded.Shield
 import com.maisha.game.ui.theme.icons.rounded.WbSunny
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -81,13 +80,21 @@ import com.maisha.game.data.local.SaveSlotMetadata
 import com.maisha.game.data.local.SlotSummary
 import com.maisha.game.data.model.AvatarConfig
 import com.maisha.game.data.model.Expression
+import com.maisha.game.domain.DailyStreakState
 import com.maisha.game.feedback.HapticType
 import com.maisha.game.ui.avatar.AvatarImage
+import com.maisha.game.ui.avatar.resolveOutfitForState
 import com.maisha.game.ui.components.AppLoadingIndicator
 import com.maisha.game.ui.components.ConfirmActionDialog
 import com.maisha.game.ui.components.ConfirmSeverity
 import com.maisha.game.ui.components.CountryFlag
+import com.maisha.game.ui.components.CrestGenerationBadge
 import com.maisha.game.ui.components.FamilyPerksSheet
+import com.maisha.game.ui.components.InlineOfflineFlavorNotice
+import com.maisha.game.ui.components.JuaMascot
+import com.maisha.game.ui.components.JuaPose
+import com.maisha.game.ui.components.MaishaButtonPulseDots
+import com.maisha.game.ui.components.PolaroidSlotFrame
 import com.maisha.game.ui.components.StageBackdropCanvas
 import com.maisha.game.ui.components.StageBackdropType
 import com.maisha.game.ui.components.countryDisplayName
@@ -102,7 +109,7 @@ import com.maisha.game.ui.kit.StatusPill
 import com.maisha.game.ui.kit.TagChip
 import com.maisha.game.ui.splash.MaishaSunriseMark
 import com.maisha.game.ui.theme.AppIcons
-import com.maisha.game.ui.theme.MaishaFontFamily
+import com.maisha.game.ui.theme.LocalMaishaFontFamily
 import com.maisha.game.ui.theme.MaishaKitTheme
 import com.maisha.game.ui.theme.MaishaRadius
 import com.maisha.game.ui.theme.MaishaTheme
@@ -181,7 +188,7 @@ fun SlotPickerScreen(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ) {
-            AppLoadingIndicator()
+            AppLoadingIndicator(includeSkeletonList = true)
         }
         return
     }
@@ -222,7 +229,7 @@ fun SlotPickerScreen(
                         Text(
                             text = stringResource(R.string.screen_slot_picker_title),
                             style = MaterialTheme.typography.titleLarge,
-                            fontFamily = MaishaFontFamily,
+                            fontFamily = LocalMaishaFontFamily.current,
                             fontWeight = FontWeight.Black,
                             color = tokens.inkPrimary,
                             modifier = Modifier.semantics { heading() }
@@ -240,11 +247,7 @@ fun SlotPickerScreen(
                     modifier = Modifier.size(48.dp)
                 ) {
                     if (uiState.isCloudSyncing) {
-                        CircularProgressIndicator(
-                            modifier = Modifier.size(20.dp),
-                            color = tokens.brand.accent,
-                            strokeWidth = 2.dp
-                        )
+                        MaishaButtonPulseDots(color = tokens.brand.accent)
                     } else {
                         Icon(
                             imageVector = Icons.Default.CloudSync,
@@ -325,30 +328,40 @@ fun SlotPickerScreen(
         }
 
         uiState.statusMessage?.let { status ->
-            LedgeCard(
-                variant = LedgeCardVariant.TINTED,
-                tone = Tone.INFO,
-                hasLedge = false,
-                modifier = Modifier.fillMaxWidth()
+            if (status.contains("offline", ignoreCase = true) ||
+                status.contains("network", ignoreCase = true) ||
+                status.contains("internet", ignoreCase = true)
             ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween
+                InlineOfflineFlavorNotice(
+                    body = status,
+                    onDismiss = onStatusMessageDismissed
+                )
+            } else {
+                LedgeCard(
+                    variant = LedgeCardVariant.TINTED,
+                    tone = Tone.INFO,
+                    hasLedge = false,
+                    modifier = Modifier.fillMaxWidth()
                 ) {
-                    Text(
-                        text = status,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = tokens.info.onContainer,
-                        modifier = Modifier.weight(1f),
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                    TextButton(
-                        onClick = onStatusMessageDismissed,
-                        modifier = Modifier.heightIn(min = 48.dp)
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween
                     ) {
-                        Text(text = stringResource(R.string.dismiss_notice), maxLines = 1)
+                        Text(
+                            text = status,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = tokens.info.onContainer,
+                            modifier = Modifier.weight(1f),
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                        TextButton(
+                            onClick = onStatusMessageDismissed,
+                            modifier = Modifier.heightIn(min = 48.dp)
+                        ) {
+                            Text(text = stringResource(R.string.dismiss_notice), maxLines = 1)
+                        }
                     }
                 }
             }
@@ -438,6 +451,7 @@ fun SlotPickerScreen(
             subtitle = stringResource(R.string.format_slot_number, slotId + 1),
             leadingIcon = Icons.Filled.Delete,
             tone = Tone.DANGER,
+            context = com.maisha.game.ui.theme.MaishaContext.CRIME,
             onDismiss = onDismissDeleteSlot,
             sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
             bottomBar = {
@@ -479,6 +493,7 @@ fun SlotPickerScreen(
     inspectedAliveSummarySlot?.let { slot ->
         AliveSlotSummarySheet(
             slot = slot,
+            equippedFrameId = uiState.equippedFrameId,
             onDismiss = { inspectedAliveSummarySlot = null },
             onContinue = {
                 inspectedAliveSummarySlot = null
@@ -616,7 +631,7 @@ private fun DailyLifeCard(
                         Text(
                             text = stringResource(R.string.daily_life_title),
                             style = MaterialTheme.typography.titleMedium,
-                            fontFamily = MaishaFontFamily,
+                            fontFamily = LocalMaishaFontFamily.current,
                             fontWeight = FontWeight.Black,
                             color = tokens.inkPrimary,
                             modifier = Modifier.semantics { heading() }
@@ -644,6 +659,14 @@ private fun DailyLifeCard(
                         )
                     }
                 }
+                JuaMascot(
+                    pose = if (daily.currentStreak > 0 || daily.completedToday) {
+                        JuaPose.CELEBRATE
+                    } else {
+                        JuaPose.WAVE
+                    },
+                    size = 38.dp
+                )
             }
 
             FlowRow(
@@ -770,46 +793,50 @@ private fun OccupiedSlotCard(
         contentPadding = PaddingValues(0.dp),
         modifier = Modifier.fillMaxWidth()
     ) {
-        // Stage backdrop header with cached portrait, status pill, and per-slot overflow menu
+        // Polaroid header with tape strip, stage backdrop portrait, crest gen badge & overflow menu
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(78.dp)
+                .height(96.dp)
                 .clip(RoundedCornerShape(topStart = 15.dp, topEnd = 15.dp))
         ) {
             StageBackdropCanvas(
                 stageType = stageType,
                 darkTheme = tokens.isDark,
+                countryCode = slot.countryCode ?: "KE",
+                age = slot.age ?: 18,
+                health = if (isAlive) 85 else 20,
                 modifier = Modifier.fillMaxSize()
             )
             Row(
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(horizontal = 12.dp, vertical = 8.dp),
+                    .padding(horizontal = 12.dp, vertical = 6.dp),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(10.dp)
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                Box(
-                    modifier = Modifier
-                        .size(60.dp)
-                        .clip(CircleShape)
-                        .background(tokens.surfaceElevated)
-                        .border(
-                            2.dp,
-                            if (isAlive) tokens.positive.accent else tokens.hairline,
-                            CircleShape
-                        ),
-                    contentAlignment = Alignment.Center
+                PolaroidSlotFrame(
+                    isAlive = isAlive,
+                    frameTiltDegrees = if ((slot.slotId and 1) == 0) -1.8f else 1.5f
                 ) {
+                    val slotOutfit = resolveOutfitForState(
+                        age = slot.age ?: 18,
+                        countryCode = slot.countryCode ?: "KE",
+                        presetId = slot.avatarConfig?.outfitPresetId
+                    )
                     AvatarImage(
                         config = slot.avatarConfig ?: AvatarConfig.DEFAULT,
-                        size = 56.dp,
+                        size = 54.dp,
                         age = slot.age ?: 18,
                         forPlayerCharacter = true,
                         expression = if (isAlive) Expression.HAPPY else Expression.NEUTRAL,
                         seed = slot.name ?: "slot-${slot.slotId}",
                         useCachedBitmap = true,
-                        frameId = equippedFrameId
+                        frameId = equippedFrameId,
+                        outfitStyle = slotOutfit,
+                        countryCode = slot.countryCode ?: "KE",
+                        backgroundPlateId = slot.avatarConfig?.backgroundPlateId ?: equippedFrameId,
+                        generationNumber = (slot.generationNumber ?: 1).coerceAtLeast(1)
                     )
                 }
 
@@ -827,12 +854,8 @@ private fun OccupiedSlotCard(
                             ),
                             tone = if (isAlive) Tone.POSITIVE else Tone.MUTED
                         )
-                        StatusPill(
-                            label = stringResource(
-                                R.string.format_generation_short,
-                                (slot.generationNumber ?: 1).coerceAtLeast(1)
-                            ),
-                            tone = Tone.WARM
+                        CrestGenerationBadge(
+                            generationNumber = (slot.generationNumber ?: 1).coerceAtLeast(1)
                         )
                     }
                     Text(
@@ -951,7 +974,7 @@ private fun OccupiedSlotCard(
                 Text(
                     text = slot.name.orEmpty(),
                     style = MaterialTheme.typography.titleMedium,
-                    fontFamily = MaishaFontFamily,
+                    fontFamily = LocalMaishaFontFamily.current,
                     fontWeight = FontWeight.Black,
                     color = tokens.inkPrimary,
                     maxLines = 1,
@@ -1078,9 +1101,9 @@ private fun EmptySlotCard(
                     .background(tokens.surface),
                 contentAlignment = Alignment.Center
             ) {
-                MaishaSunriseMark(
-                    progressProvider = { 1f },
-                    modifier = Modifier.size(38.dp)
+                JuaMascot(
+                    pose = JuaPose.WAVE,
+                    size = 44.dp
                 )
             }
             Column(
@@ -1095,7 +1118,7 @@ private fun EmptySlotCard(
                 Text(
                     text = stringResource(R.string.slot_new_life_headline),
                     style = MaterialTheme.typography.titleMedium,
-                    fontFamily = MaishaFontFamily,
+                    fontFamily = LocalMaishaFontFamily.current,
                     fontWeight = FontWeight.Black,
                     color = tokens.inkPrimary
                 )
@@ -1233,6 +1256,7 @@ private fun CorruptedSlotCard(
 @Composable
 private fun AliveSlotSummarySheet(
     slot: SlotSummary,
+    equippedFrameId: String = DailyStreakState.DEFAULT_FRAME_ID,
     onDismiss: () -> Unit,
     onContinue: () -> Unit,
     onExport: () -> Unit
@@ -1252,6 +1276,7 @@ private fun AliveSlotSummarySheet(
         ) + " · " + countryDisplayName(countryCode),
         onDismiss = onDismiss,
         tone = Tone.POSITIVE,
+        context = com.maisha.game.ui.theme.MaishaContext.LEGACY,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
         bottomBar = {
             Row(
@@ -1283,6 +1308,9 @@ private fun AliveSlotSummarySheet(
             StageBackdropCanvas(
                 stageType = resolveSlotBackdropType(slot),
                 darkTheme = tokens.isDark,
+                countryCode = slot.countryCode ?: "KE",
+                age = slot.age ?: 18,
+                health = if (resolveSlotBackdropType(slot) == StageBackdropType.HOSPITAL) 20 else 85,
                 modifier = Modifier.fillMaxSize()
             )
             Row(
@@ -1298,7 +1326,16 @@ private fun AliveSlotSummarySheet(
                     age = slot.age ?: 18,
                     forPlayerCharacter = true,
                     seed = slot.name ?: "slot-${slot.slotId}",
-                    useCachedBitmap = true
+                    useCachedBitmap = true,
+                    frameId = equippedFrameId,
+                    outfitStyle = resolveOutfitForState(
+                        age = slot.age ?: 18,
+                        countryCode = slot.countryCode ?: "KE",
+                        presetId = slot.avatarConfig?.outfitPresetId
+                    ),
+                    countryCode = slot.countryCode ?: "KE",
+                    backgroundPlateId = slot.avatarConfig?.backgroundPlateId ?: equippedFrameId,
+                    generationNumber = (slot.generationNumber ?: 1).coerceAtLeast(1)
                 )
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     StatusPill(

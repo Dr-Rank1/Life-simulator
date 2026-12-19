@@ -34,6 +34,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -60,15 +61,9 @@ import com.maisha.game.domain.AncestrySummary
 import com.maisha.game.domain.IntegrationLevel
 import com.maisha.game.domain.integrationLevel
 import com.maisha.game.domain.isExpat
-import com.maisha.game.ui.theme.CardAzureBg
-import com.maisha.game.ui.theme.CardAzureBorder
-import com.maisha.game.ui.theme.CardTealBg
-import com.maisha.game.ui.theme.CardTealBorder
-import com.maisha.game.ui.theme.CreamBg
-import com.maisha.game.ui.theme.GoldAccent
-import com.maisha.game.ui.theme.HeroForestStart
 import com.maisha.game.ui.theme.TealPrimary
 import com.maisha.game.util.formatMoney
+import com.maisha.game.ui.theme.MaishaKitTheme
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -82,7 +77,7 @@ fun CharacterStatsScreen(
 ) {
     Scaffold(
         modifier = modifier.fillMaxSize(),
-        containerColor = CreamBg,
+        containerColor = MaishaKitTheme.tokens.canvas,
         topBar = {
             TopAppBar(
                 title = {
@@ -102,7 +97,7 @@ fun CharacterStatsScreen(
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = HeroForestStart,
+                    containerColor = MaishaKitTheme.tokens.heroBannerStart,
                     titleContentColor = Color.White,
                     navigationIconContentColor = Color.White
                 )
@@ -196,12 +191,13 @@ fun CharacterStatsScreen(
             if (character.criminalRecord.currentlyIncarcerated) {
                 item(key = "incarcerated_msg") {
                     Text(
-                        text = stringResource(
-                            R.string.msg_incarcerated,
+                        text = pluralStringResource(
+                            R.plurals.msg_incarcerated,
+                            character.criminalRecord.yearsRemaining,
                             character.criminalRecord.yearsRemaining
                         ),
                         style = MaterialTheme.typography.bodySmall,
-                        color = com.maisha.game.ui.theme.CoralNegative
+                        color = MaishaKitTheme.tokens.danger.accent
                     )
                 }
             }
@@ -291,8 +287,8 @@ private fun CurrentLifeHeader(character: Character) {
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(18.dp),
-        colors = CardDefaults.cardColors(containerColor = CardTealBg),
-        border = BorderStroke(1.dp, CardTealBorder),
+        colors = CardDefaults.cardColors(containerColor = MaishaKitTheme.tokens.pastels.teal.container),
+        border = BorderStroke(1.dp, MaishaKitTheme.tokens.pastels.teal.border),
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
     ) {
         Box(modifier = Modifier.fillMaxWidth()) {
@@ -427,8 +423,9 @@ private fun PassportsHeldCard(character: Character) {
             }
             if (character.isLivingAbroad() && character.currentVisa != null) {
                 Text(
-                    text = stringResource(
-                        R.string.format_visa_status,
+                    text = pluralStringResource(
+                        R.plurals.format_visa_status,
+                        character.visaYearsRemaining,
                         character.currentVisa.name.lowercase(),
                         character.visaYearsRemaining
                     ),
@@ -539,7 +536,7 @@ private fun StatsSectionCard(stats: Stats, netWorth: Int, countryCode: String) {
                     text = formatMoney(netWorth, countryCode),
                     style = MaterialTheme.typography.labelLarge,
                     fontWeight = FontWeight.SemiBold,
-                    color = GoldAccent,
+                    color = MaishaKitTheme.tokens.warning.accent,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
@@ -599,9 +596,9 @@ private fun SectionCard(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(14.dp),
         colors = CardDefaults.cardColors(
-            containerColor = CardAzureBg
+            containerColor = MaishaKitTheme.tokens.pastels.azure.container
         ),
-        border = BorderStroke(1.dp, CardAzureBorder)
+        border = BorderStroke(1.dp, MaishaKitTheme.tokens.pastels.azure.border)
     ) {
         Box(modifier = Modifier.fillMaxWidth()) {
             FadingCardArtwork(

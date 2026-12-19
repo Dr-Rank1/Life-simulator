@@ -4,6 +4,7 @@ package com.maisha.game.ui.avatar
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -22,6 +23,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
@@ -40,6 +42,7 @@ import coil.request.ImageRequest
 import com.maisha.game.R
 import com.maisha.game.data.model.AgeStage
 import com.maisha.game.data.model.AvatarConfig
+import com.maisha.game.data.model.AvatarOutfitStyle
 import com.maisha.game.data.model.Expression
 import com.maisha.game.data.model.ageStageFor
 import com.maisha.game.ui.illustrations.EmptyStateIllustration
@@ -159,7 +162,15 @@ fun AvatarImage(
     seed: String? = null,
     useDiceBear: Boolean = false,
     useCachedBitmap: Boolean = false,
-    frameId: String? = null
+    frameId: String? = null,
+    ambientTint: Color = Color.Transparent,
+    outfitStyle: AvatarOutfitStyle? = null,
+    countryCode: String = "KE",
+    backgroundPlateId: String? = null,
+    generationNumber: Int = 1,
+    animateHero: Boolean = false,
+    statReactionNonce: Int = 0,
+    statReactionPositive: Boolean? = null
 ) {
     val expressionLabel = expressionAccessibilityLabel(expression)
     val accessibilityDescription = when {
@@ -236,7 +247,14 @@ fun AvatarImage(
                                 config = config,
                                 age = age,
                                 expression = expression,
-                                useCachedBitmap = useCachedBitmap
+                                useCachedBitmap = useCachedBitmap,
+                                outfitStyle = outfitStyle,
+                                countryCode = countryCode,
+                                backgroundPlateId = backgroundPlateId,
+                                generationNumber = generationNumber,
+                                animateHero = animateHero,
+                                statReactionNonce = statReactionNonce,
+                                statReactionPositive = statReactionPositive
                             )
                         }
                     }
@@ -254,7 +272,22 @@ fun AvatarImage(
                 age = age,
                 expression = expression,
                 useCachedBitmap = useCachedBitmap,
-                frameId = frameId
+                frameId = frameId,
+                outfitStyle = outfitStyle,
+                countryCode = countryCode,
+                backgroundPlateId = backgroundPlateId,
+                generationNumber = generationNumber,
+                animateHero = animateHero,
+                statReactionNonce = statReactionNonce,
+                statReactionPositive = statReactionPositive
+            )
+        }
+        if (ambientTint.alpha > 0f) {
+            Box(
+                modifier = Modifier
+                    .matchParentSize()
+                    .clip(CircleShape)
+                    .background(ambientTint)
             )
         }
     }
@@ -266,7 +299,14 @@ private fun LayeredAvatarContent(
     age: Int,
     expression: Expression,
     useCachedBitmap: Boolean = false,
-    frameId: String? = null
+    frameId: String? = null,
+    outfitStyle: AvatarOutfitStyle? = null,
+    countryCode: String = "KE",
+    backgroundPlateId: String? = null,
+    generationNumber: Int = 1,
+    animateHero: Boolean = false,
+    statReactionNonce: Int = 0,
+    statReactionPositive: Boolean? = null
 ) {
     ProceduralAvatarPortrait(
         config = config,
@@ -274,6 +314,13 @@ private fun LayeredAvatarContent(
         expression = expression,
         useCachedBitmap = useCachedBitmap,
         frameId = frameId,
+        outfitStyle = outfitStyle,
+        countryCode = countryCode,
+        backgroundPlateId = backgroundPlateId,
+        generationNumber = generationNumber,
+        animateHero = animateHero,
+        statReactionNonce = statReactionNonce,
+        statReactionPositive = statReactionPositive,
         modifier = Modifier.fillMaxSize()
     )
 }

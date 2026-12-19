@@ -1,0 +1,6306 @@
+{
+  "events": [
+    {
+      "id": "univ_health_01",
+      "minAge": 1,
+      "maxAge": 3,
+      "text": "Routine clinic immunization morning arrives with bright posters on the clinic wall.",
+      "weight": 4,
+      "tags": [
+        "health",
+        "positive"
+      ],
+      "choices": [
+        {
+          "label": "Hold onto {greeting} sock puppet",
+          "resultText": "A brief sting passes fast, followed by a paper star sticker.",
+          "statEffects": {
+            "health": 5,
+            "happiness": -1
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_clinic_followup",
+              "afterYears": [
+                1,
+                2
+              ],
+              "probability": 0.35,
+              "hint": "Annual checkup schedule."
+            }
+          ]
+        },
+        {
+          "label": "Wiggle away under the bench",
+          "resultText": "The nurse persuades you gently, though you skip the extra booster.",
+          "statEffects": {
+            "health": 1,
+            "happiness": 2
+          },
+          "parentalTrustEffect": -2,
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_clinic_followup",
+              "afterYears": [
+                1,
+                2
+              ],
+              "probability": 0.75,
+              "hint": "Skipped booster reminder."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "univ_health_02",
+      "minAge": 2,
+      "maxAge": 5,
+      "text": "You discover loose shoelaces right before sprinting across the wet tiled courtyard.",
+      "weight": 4,
+      "tags": [
+        "health"
+      ],
+      "choices": [
+        {
+          "label": "Stop cleanly and ask an adult",
+          "resultText": "Someone kneels to double-knot your shoes safely before play resumes.",
+          "statEffects": {
+            "health": 2,
+            "smarts": 1
+          },
+          "familyRelationshipEffect": 2
+        },
+        {
+          "label": "Dash anyway toward the slide",
+          "resultText": "A clumsy tumble scrapes both palms and earns an ice pack.",
+          "statEffects": {
+            "health": -3,
+            "happiness": -2
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_clinic_followup",
+              "afterYears": [
+                1,
+                1
+              ],
+              "probability": 0.4,
+              "hint": "Knee scab check."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "univ_health_03",
+      "minAge": 2,
+      "maxAge": 5,
+      "text": "A cold earache wakes the house before sunrise right as drizzle taps the roof.",
+      "weight": 4,
+      "tags": [
+        "health",
+        "family"
+      ],
+      "choices": [
+        {
+          "label": "Head straight to early clinic",
+          "resultText": "Warm drops clear the ache before midday and everyone breathes easier.",
+          "statEffects": {
+            "health": 4,
+            "money": -400,
+            "happiness": 1
+          },
+          "familyRelationshipEffect": 2
+        },
+        {
+          "label": "Wait till morning tea instead",
+          "resultText": "You nap off the worst pain, though muffled hearing lingers all week.",
+          "statEffects": {
+            "health": -2,
+            "happiness": -3
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_clinic_followup",
+              "afterYears": [
+                1,
+                2
+              ],
+              "probability": 0.7,
+              "hint": "Lingering ear check."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "univ_health_04",
+      "minAge": 3,
+      "maxAge": 5,
+      "text": "Fresh sliced mango sits beside bright packaged crisps at preschool snack time.",
+      "weight": 4,
+      "tags": [
+        "health"
+      ],
+      "choices": [
+        {
+          "label": "Choose chilled fruit slices",
+          "resultText": "Steady afternoon energy keeps you climbing smoothly on the frames.",
+          "statEffects": {
+            "health": 3,
+            "happiness": 1
+          }
+        },
+        {
+          "label": "Trade for extra salty crisps",
+          "resultText": "Delicious crunch right away, followed by an irritable sugar crash.",
+          "statEffects": {
+            "happiness": 3,
+            "health": -2
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_clinic_followup",
+              "afterYears": [
+                1,
+                2
+              ],
+              "probability": 0.45,
+              "hint": "Pediatric diet note."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "univ_health_05",
+      "minAge": 3,
+      "maxAge": 5,
+      "text": "A playful street kitten sneezes near the sandbox, leaving your eyes itchy.",
+      "weight": 4,
+      "tags": [
+        "health"
+      ],
+      "choices": [
+        {
+          "label": "Wash hands thoroughly indoors",
+          "resultText": "Cool water and clean towels stop allergies before bedtime.",
+          "statEffects": {
+            "health": 3,
+            "smarts": 1
+          }
+        },
+        {
+          "label": "Keep petting under the porch",
+          "resultText": "Whiskers tickle delightfully, though swollen eyes need allergy syrup.",
+          "statEffects": {
+            "happiness": 3,
+            "health": -3
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_clinic_followup",
+              "afterYears": [
+                1,
+                2
+              ],
+              "probability": 0.5,
+              "hint": "Dust allergy note."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "univ_health_06",
+      "minAge": 2,
+      "maxAge": 5,
+      "text": "Bedtime brushing turns into a bubbly standoff over mint paste versus sweet strawberry gel.",
+      "weight": 4,
+      "tags": [
+        "health",
+        "family"
+      ],
+      "choices": [
+        {
+          "label": "Brush every back molar carefully",
+          "resultText": "Mint foam stings slightly, yet the family dentist nods approvingly.",
+          "statEffects": {
+            "health": 4,
+            "happiness": -1
+          },
+          "familyRelationshipEffect": 2
+        },
+        {
+          "label": "Rinse fast and jump in bed",
+          "resultText": "Extra storybook minutes now; a sticky molar spot shows up next year.",
+          "statEffects": {
+            "happiness": 2,
+            "health": -2
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_clinic_followup",
+              "afterYears": [
+                1,
+                2
+              ],
+              "probability": 0.65,
+              "hint": "Dental check reminder."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "univ_health_07",
+      "minAge": 3,
+      "maxAge": 5,
+      "text": "Nurse Hannah tapes animal shapes across the wall for your first vision screening.",
+      "weight": 4,
+      "tags": [
+        "health",
+        "education"
+      ],
+      "choices": [
+        {
+          "label": "Trace the tiny bottom birds",
+          "resultText": "Sharp eyesight earns a high five and front-row story privileges.",
+          "statEffects": {
+            "health": 3,
+            "smarts": 2
+          }
+        },
+        {
+          "label": "Guess silly shapes for laughs",
+          "resultText": "Everyone giggles, though you need a repeat eye re-check.",
+          "statEffects": {
+            "happiness": 3,
+            "smarts": -1
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_clinic_followup",
+              "afterYears": [
+                1,
+                1
+              ],
+              "probability": 0.65,
+              "hint": "Vision re-screen due."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "univ_health_08",
+      "minAge": 2,
+      "maxAge": 5,
+      "text": "Noon heat spikes during outdoor chalk drawing without much shade over the yard.",
+      "weight": 4,
+      "tags": [
+        "health"
+      ],
+      "choices": [
+        {
+          "label": "Finish your water flask under eaves",
+          "resultText": "Cool sips keep your balance steady until breeze picks up.",
+          "statEffects": {
+            "health": 3,
+            "happiness": 1
+          }
+        },
+        {
+          "label": "Chase butterflies under noon sun",
+          "resultText": "A dizzy spell cuts playtime short until cold compresses arrive.",
+          "statEffects": {
+            "happiness": 3,
+            "health": -3
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_clinic_followup",
+              "afterYears": [
+                1,
+                1
+              ],
+              "probability": 0.4,
+              "hint": "Hydration habit check."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "univ_edu_01",
+      "minAge": 2,
+      "maxAge": 5,
+      "text": "A worn cardboard box of wooden alphabet blocks sits beside shiny plastic battery drums.",
+      "weight": 4,
+      "tags": [
+        "education"
+      ],
+      "choices": [
+        {
+          "label": "Stack tall letter towers",
+          "resultText": "You spot patterns early and spell your own first syllable aloud.",
+          "statEffects": {
+            "smarts": 4,
+            "happiness": 1
+          },
+          "aptitudeBoost": "ACADEMICS"
+        },
+        {
+          "label": "Drum brisk syncopated beats",
+          "resultText": "Neighbors tap along downstairs while you keep steady tempo.",
+          "statEffects": {
+            "happiness": 3,
+            "smarts": 1
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_community_goodwill",
+              "afterYears": [
+                2,
+                3
+              ],
+              "probability": 0.5,
+              "hint": "Rhythm ear noted."
+            }
+          ],
+          "aptitudeBoost": "ARTS_MUSIC"
+        }
+      ]
+    },
+    {
+      "id": "univ_edu_02",
+      "minAge": 3,
+      "maxAge": 5,
+      "text": "A mobile library van chimes down the street with brightly painted picture books.",
+      "weight": 4,
+      "tags": [
+        "education",
+        "general"
+      ],
+      "choices": [
+        {
+          "label": "Borrow an atlas of animals",
+          "resultText": "New creature names stick fast during evening bath questions.",
+          "statEffects": {
+            "smarts": 4,
+            "karma": 1
+          }
+        },
+        {
+          "label": "Join sidewalk chalk storytelling",
+          "resultText": "Laughter draws three shy kids onto the pavement beside you.",
+          "statEffects": {
+            "happiness": 4,
+            "karma": 2
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_community_goodwill",
+              "afterYears": [
+                1,
+                2
+              ],
+              "probability": 0.55,
+              "hint": "Playgroup bond."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "univ_edu_03",
+      "minAge": 3,
+      "maxAge": 5,
+      "text": "Older relatives swap verses in two household tongues while folding warm laundry.",
+      "weight": 4,
+      "tags": [
+        "education",
+        "family"
+      ],
+      "choices": [
+        {
+          "label": "Echo every unfamiliar phrase",
+          "resultText": "Two-language fluency takes root naturally over clattering teacups.",
+          "statEffects": {
+            "smarts": 4,
+            "happiness": 2
+          },
+          "familyRelationshipEffect": 2
+        },
+        {
+          "label": "Sort socks by bright stripes",
+          "resultText": "Fast color sorting makes laundry disappear in ten tidy pairs.",
+          "statEffects": {
+            "smarts": 2,
+            "karma": 2
+          },
+          "familyRelationshipEffect": 3,
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_community_goodwill",
+              "afterYears": [
+                1,
+                2
+              ],
+              "probability": 0.45,
+              "hint": "Helpful habit remembered."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "univ_edu_04",
+      "minAge": 3,
+      "maxAge": 5,
+      "text": "Preschool sets out a tub of smooth stones, waterwheels, and hollow bamboo tubes.",
+      "weight": 4,
+      "tags": [
+        "education"
+      ],
+      "choices": [
+        {
+          "label": "Test which stones float longest",
+          "resultText": "Muddy elbows teach real density lessons better than worksheets.",
+          "statEffects": {
+            "smarts": 4,
+            "happiness": 2,
+            "looks": -1
+          },
+          "aptitudeBoost": "TECH_TINKERING"
+        },
+        {
+          "label": "Share cups nicely with newcomers",
+          "resultText": "New classmates settle right in under your cheerful supervision.",
+          "statEffects": {
+            "karma": 3,
+            "happiness": 3
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_community_goodwill",
+              "afterYears": [
+                1,
+                2
+              ],
+              "probability": 0.5,
+              "hint": "Preschool kindness note."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "univ_edu_05",
+      "minAge": 3,
+      "maxAge": 5,
+      "text": "An old kitchen radio clicks softly on the counter during a rainy afternoon.",
+      "weight": 4,
+      "tags": [
+        "education",
+        "family"
+      ],
+      "choices": [
+        {
+          "label": "Ask how the dial tunes stations",
+          "resultText": "You learn how turning knobs shifts static into crystal music.",
+          "statEffects": {
+            "smarts": 3,
+            "happiness": 1
+          },
+          "familyRelationshipEffect": 2,
+          "aptitudeBoost": "TECH_TINKERING"
+        },
+        {
+          "label": "Prise off the loose back cover",
+          "resultText": "Sharp static nips a fingertip; {greeting} is not forgotten when a scolding comes.",
+          "statEffects": {
+            "smarts": 2,
+            "health": -1
+          },
+          "familyRelationshipEffect": -2,
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_trust_fracture",
+              "afterYears": [
+                1,
+                2
+              ],
+              "probability": 0.65,
+              "hint": "Kitchen radio screws missing."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "univ_edu_06",
+      "minAge": 4,
+      "maxAge": 5,
+      "text": "Friday show-and-tell gives every child two minutes on the woven rug.",
+      "weight": 4,
+      "tags": [
+        "education"
+      ],
+      "choices": [
+        {
+          "label": "Explain a smooth river pebble",
+          "resultText": "Clear voice and calm eye contact draw loud claps from every table.",
+          "statEffects": {
+            "smarts": 3,
+            "looks": 1,
+            "happiness": 2
+          }
+        },
+        {
+          "label": "Keep your treasured toy tucked",
+          "resultText": "You watch quietly and notice how nervous speakers pause for breath.",
+          "statEffects": {
+            "smarts": 2,
+            "karma": 1
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_school_rumor",
+              "afterYears": [
+                2,
+                3
+              ],
+              "probability": 0.4,
+              "hint": "Quiet observer habit."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "univ_edu_07",
+      "minAge": 3,
+      "maxAge": 5,
+      "text": "Fingerpaint jars tip slightly toward your clean holiday sweater.",
+      "weight": 4,
+      "tags": [
+        "education",
+        "general"
+      ],
+      "choices": [
+        {
+          "label": "Use wide careful brush strokes",
+          "resultText": "Teacher mounts your tidy sunrise poster above the water cooler.",
+          "statEffects": {
+            "smarts": 3,
+            "looks": 1
+          }
+        },
+        {
+          "label": "Mix all five colors by hand",
+          "resultText": "Splattered sleeves win roaring laughter, though laundry needs soaking.",
+          "statEffects": {
+            "happiness": 4,
+            "looks": -2
+          },
+          "familyRelationshipEffect": -1,
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_trust_fracture",
+              "afterYears": [
+                1,
+                1
+              ],
+              "probability": 0.45,
+              "hint": "Paint stains in tub."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "univ_fam_01",
+      "minAge": 2,
+      "maxAge": 5,
+      "text": "Evening light flickers out across the block during a windy downpour.",
+      "weight": 4,
+      "tags": [
+        "family",
+        "general"
+      ],
+      "choices": [
+        {
+          "label": "Listen to candlelit shadow tales",
+          "resultText": "Shadow puppets leap across plaster walls until thunder softens.",
+          "statEffects": {
+            "happiness": 4,
+            "smarts": 2
+          },
+          "familyRelationshipEffect": 3
+        },
+        {
+          "label": "Try sneaking extra biscuits",
+          "resultText": "Crumbs betray you in silence, leading to an early quiet bed.",
+          "statEffects": {
+            "happiness": 1,
+            "karma": -1
+          },
+          "familyRelationshipEffect": -2,
+          "parentalTrustEffect": -2,
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_trust_fracture",
+              "afterYears": [
+                1,
+                1
+              ],
+              "probability": 0.5,
+              "hint": "Biscuit tin tally."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "univ_fam_02",
+      "minAge": 3,
+      "maxAge": 5,
+      "text": "A younger cousin accidentally snaps your prized wooden toy train track.",
+      "weight": 4,
+      "tags": [
+        "family"
+      ],
+      "choices": [
+        {
+          "label": "Show how to stack it flat",
+          "resultText": "Gentle patience keeps both kids playing smoothly till supper.",
+          "statEffects": {
+            "karma": 4,
+            "happiness": 2
+          },
+          "familyRelationshipEffect": 3,
+          "siblingRelationshipEffect": 2
+        },
+        {
+          "label": "Snatch the wooden track away",
+          "resultText": "Tears bring stern adults quickly into the hallway.",
+          "statEffects": {
+            "happiness": -2,
+            "karma": -2
+          },
+          "familyRelationshipEffect": -3,
+          "siblingRelationshipEffect": -3,
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_trust_fracture",
+              "afterYears": [
+                1,
+                2
+              ],
+              "probability": 0.6,
+              "hint": "Sibling fairness memory."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "univ_fam_03",
+      "minAge": 3,
+      "maxAge": 5,
+      "text": "Morning errands pass {city}'s busy fruit stalls packed with colorful pyramids.",
+      "weight": 4,
+      "tags": [
+        "general",
+        "family"
+      ],
+      "choices": [
+        {
+          "label": "Carry the light woven basket",
+          "resultText": "The vendor slips in a sweet mandarin for polite manners.",
+          "statEffects": {
+            "karma": 3,
+            "health": 1,
+            "happiness": 2
+          },
+          "familyRelationshipEffect": 2
+        },
+        {
+          "label": "Beg noisily for sticky pastries",
+          "resultText": "You win one bite after tears, though walking home feels quiet.",
+          "statEffects": {
+            "happiness": 2,
+            "karma": -2
+          },
+          "familyRelationshipEffect": -2,
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_trust_fracture",
+              "afterYears": [
+                1,
+                1
+              ],
+              "probability": 0.4,
+              "hint": "Market patience lesson."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "univ_fam_04",
+      "minAge": 2,
+      "maxAge": 5,
+      "text": "{holidayName} garlands hang low above the porch while sweet spice warms the air.",
+      "weight": 4,
+      "tags": [
+        "holiday",
+        "family",
+        "general"
+      ],
+      "choices": [
+        {
+          "label": "Help string paper lanterns",
+          "resultText": "Crooked paper stars hang proudly at eye height by dusk.",
+          "statEffects": {
+            "happiness": 4,
+            "karma": 2
+          },
+          "familyRelationshipEffect": 3
+        },
+        {
+          "label": "Taste frosting early off bowls",
+          "resultText": "A sticky cheek earns soft chuckles alongside a firm napkin.",
+          "statEffects": {
+            "happiness": 3,
+            "health": -1
+          },
+          "familyRelationshipEffect": 1,
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_community_goodwill",
+              "afterYears": [
+                1,
+                2
+              ],
+              "probability": 0.45,
+              "hint": "Holiday warmth."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "univ_fam_05",
+      "minAge": 3,
+      "maxAge": 5,
+      "text": "A noisy barber shop chair sits lined up opposite a jar of bright sugar drops.",
+      "weight": 4,
+      "tags": [
+        "general",
+        "health"
+      ],
+      "choices": [
+        {
+          "label": "Sit tall with steady shoulders",
+          "resultText": "Crisp trim and clean hairline earn proud family photos afterward.",
+          "statEffects": {
+            "looks": 3,
+            "happiness": 2
+          },
+          "familyRelationshipEffect": 2
+        },
+        {
+          "label": "Squirm till clippers buzz close",
+          "resultText": "An uneven fringe draws teasing all week from neighbors.",
+          "statEffects": {
+            "looks": -2,
+            "happiness": -2
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_school_rumor",
+              "afterYears": [
+                2,
+                3
+              ],
+              "probability": 0.35,
+              "hint": "Old family album joke."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "univ_health_09",
+      "minAge": 6,
+      "maxAge": 12,
+      "text": "Two heavy schoolbags and a broken strap leave one shoulder aching after every {transportMode} ride.",
+      "weight": 4,
+      "tags": [
+        "health",
+        "school"
+      ],
+      "choices": [
+        {
+          "label": "Clean unneeded books out daily",
+          "resultText": "Lighter stride keeps your back straight through long stairs.",
+          "statEffects": {
+            "health": 3,
+            "smarts": 2
+          }
+        },
+        {
+          "label": "Haul everything on one arm",
+          "resultText": "Convenience wins today, yet neck stiffness flares up during exams.",
+          "statEffects": {
+            "health": -3,
+            "happiness": -1
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_clinic_followup",
+              "afterYears": [
+                1,
+                2
+              ],
+              "probability": 0.65,
+              "hint": "Posture strain note."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "univ_health_10",
+      "minAge": 7,
+      "maxAge": 12,
+      "text": "School sports trials invite beginners alongside loud upper-grade sprinters.",
+      "weight": 4,
+      "tags": [
+        "health",
+        "school"
+      ],
+      "choices": [
+        {
+          "label": "Pace yourself carefully",
+          "resultText": "Consistent laps improve lung stamina cleanly without pulled calves.",
+          "statEffects": {
+            "health": 4,
+            "smarts": 1
+          },
+          "aptitudeBoost": "ATHLETICS"
+        },
+        {
+          "label": "Sprint flat out from bell",
+          "resultText": "Blistering start wins cheers until a hamstring cramp hits mid-lap.",
+          "statEffects": {
+            "happiness": 3,
+            "health": -3
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_clinic_followup",
+              "afterYears": [
+                1,
+                2
+              ],
+              "probability": 0.5,
+              "hint": "Hamstring tightness."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "univ_health_11",
+      "minAge": 6,
+      "maxAge": 12,
+      "text": "Late comic reading under blankets stretches past midnight before double math.",
+      "weight": 4,
+      "tags": [
+        "health",
+        "education"
+      ],
+      "choices": [
+        {
+          "label": "Bookmark page and sleep early",
+          "resultText": "Sharp focus handles pop fractions effortlessly before lunch.",
+          "statEffects": {
+            "health": 3,
+            "smarts": 2
+          },
+          "gpaEffect": 0.1
+        },
+        {
+          "label": "Finish the finale under torch",
+          "resultText": "Glorious plot twists at 2 AM, paid back in heavy eyelids all day.",
+          "statEffects": {
+            "happiness": 3,
+            "health": -2,
+            "smarts": -1
+          },
+          "gpaEffect": -0.1,
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_burnout_flare",
+              "afterYears": [
+                1,
+                2
+              ],
+              "probability": 0.5,
+              "hint": "Sleep deficit note."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "univ_health_12",
+      "minAge": 8,
+      "maxAge": 12,
+      "text": "A mobile dental van parks beside the school courtyard handing out wooden sticks and rinse cups.",
+      "weight": 4,
+      "tags": [
+        "health"
+      ],
+      "choices": [
+        {
+          "label": "Join line bravely for check",
+          "resultText": "Early filling prevents worse toothache down the calendar.",
+          "statEffects": {
+            "health": 4,
+            "happiness": -1
+          }
+        },
+        {
+          "label": "Trade places to skip early",
+          "resultText": "Extra soccer kickabout today; throbbing tooth returns next winter.",
+          "statEffects": {
+            "happiness": 2,
+            "health": -3
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_clinic_followup",
+              "afterYears": [
+                1,
+                2
+              ],
+              "probability": 0.8,
+              "hint": "Deferred tooth cavity."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "univ_health_13",
+      "minAge": 7,
+      "maxAge": 12,
+      "text": "Rain-soaked sneakers dry stiff and damp right before afternoon drill.",
+      "weight": 4,
+      "tags": [
+        "health"
+      ],
+      "choices": [
+        {
+          "label": "Swap into dry spare socks",
+          "resultText": "Comfortable footing keeps ankles blister-free through Friday.",
+          "statEffects": {
+            "health": 3,
+            "looks": 1
+          }
+        },
+        {
+          "label": "Splish noisily through puddles",
+          "resultText": "Mud fights lift class spirits while sore heels blister overnight.",
+          "statEffects": {
+            "happiness": 3,
+            "health": -2
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_clinic_followup",
+              "afterYears": [
+                1,
+                1
+              ],
+              "probability": 0.45,
+              "hint": "Damp foot chill."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "univ_health_14",
+      "minAge": 6,
+      "maxAge": 12,
+      "text": "Neighborhood stray pups gather near the corner bakery begging for warm scraps.",
+      "weight": 4,
+      "tags": [
+        "health",
+        "general"
+      ],
+      "choices": [
+        {
+          "label": "Toss crusts safely from step",
+          "resultText": "Wagging tails cheer the lane without risky nips.",
+          "statEffects": {
+            "karma": 3,
+            "happiness": 2
+          }
+        },
+        {
+          "label": "Wrestle playfully with the pack",
+          "resultText": "Sharp puppy tooth scratches your wrist, requiring clinic tetanus care.",
+          "statEffects": {
+            "happiness": 2,
+            "health": -3,
+            "money": -400
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_clinic_followup",
+              "afterYears": [
+                1,
+                2
+              ],
+              "probability": 0.65,
+              "hint": "Clinic tetanus follow-up."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "univ_health_15",
+      "minAge": 8,
+      "maxAge": 12,
+      "text": "Classroom desks face harsh afternoon glare that leaves your eyes squinting at board notes.",
+      "weight": 4,
+      "tags": [
+        "health",
+        "education"
+      ],
+      "choices": [
+        {
+          "label": "Tell teacher you struggle seeing",
+          "resultText": "A quiet front-seat switch and glasses frame bring chalk crisp again.",
+          "statEffects": {
+            "health": 3,
+            "smarts": 3,
+            "money": -500
+          }
+        },
+        {
+          "label": "Copy blurry notes from neighbor",
+          "resultText": "Pride stays intact today, though headaches arrive by {primaryExam} week.",
+          "statEffects": {
+            "happiness": 1,
+            "health": -2,
+            "smarts": -1
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_clinic_followup",
+              "afterYears": [
+                1,
+                2
+              ],
+              "probability": 0.7,
+              "hint": "Blurred board headaches."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "univ_crime_01",
+      "minAge": 8,
+      "maxAge": 12,
+      "text": "Older kids unlock the school sports shed and dare you to slip out two crisp footballs.",
+      "weight": 4,
+      "tags": [
+        "crime",
+        "school",
+        "content_violence_crime"
+      ],
+      "choices": [
+        {
+          "label": "Shut shed and walk homeward",
+          "resultText": "They mock your step today, yet morning assembly skips your row.",
+          "statEffects": {
+            "karma": 4,
+            "happiness": -1
+          },
+          "parentalTrustEffect": 4
+        },
+        {
+          "label": "Stash one ball under jacket",
+          "resultText": "Free scrimmages behind flats—until an inventory check points back.",
+          "statEffects": {
+            "happiness": 3,
+            "karma": -4
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_school_rumor",
+              "afterYears": [
+                1,
+                2
+              ],
+              "probability": 0.85,
+              "hint": "Missing gear inventory."
+            }
+          ],
+          "triggersCrime": "PETTY_THEFT"
+        }
+      ]
+    },
+    {
+      "id": "univ_crime_02",
+      "minAge": 9,
+      "maxAge": 12,
+      "text": "A corner kiosk owner turns to restock crates beside an unguarded tray of sour sweets.",
+      "weight": 4,
+      "tags": [
+        "crime",
+        "content_violence_crime"
+      ],
+      "choices": [
+        {
+          "label": "Wait patiently to pay coins",
+          "resultText": "The owner tosses in a spare mint thanking honest regulars.",
+          "statEffects": {
+            "karma": 3,
+            "money": -100,
+            "happiness": 2
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_community_goodwill",
+              "afterYears": [
+                1,
+                3
+              ],
+              "probability": 0.5,
+              "hint": "Honest local kid."
+            }
+          ]
+        },
+        {
+          "label": "Pocket a handful quickly",
+          "resultText": "Sweet sugar rush at dusk—followed by sharper guilt near home.",
+          "statEffects": {
+            "happiness": 2,
+            "karma": -4
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_trust_fracture",
+              "afterYears": [
+                1,
+                2
+              ],
+              "probability": 0.75,
+              "hint": "Kiosk counter camera."
+            }
+          ],
+          "triggersCrime": "PETTY_THEFT"
+        }
+      ]
+    },
+    {
+      "id": "univ_crime_03",
+      "minAge": 9,
+      "maxAge": 12,
+      "text": "Friends find spray cans near an empty concrete retaining wall behind {city}'s bus depot.",
+      "weight": 4,
+      "tags": [
+        "crime",
+        "content_violence_crime"
+      ],
+      "choices": [
+        {
+          "label": "Paint wild tags on bricks",
+          "resultText": "Street cred spikes briefly, until sanitation fines reach home.",
+          "statEffects": {
+            "happiness": 3,
+            "karma": -4
+          },
+          "parentalTrustEffect": -4,
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_trust_fracture",
+              "afterYears": [
+                1,
+                2
+              ],
+              "probability": 0.85,
+              "hint": "Depot wall paint match."
+            }
+          ],
+          "triggersCrime": "VANDALISM"
+        },
+        {
+          "label": "Draw chalk posters at home",
+          "resultText": "Safe driveway murals win neighbor smiles without police warnings.",
+          "statEffects": {
+            "smarts": 2,
+            "karma": 3,
+            "happiness": 2
+          },
+          "aptitudeBoost": "ARTS_MUSIC"
+        }
+      ]
+    },
+    {
+      "id": "univ_crime_04",
+      "minAge": 7,
+      "maxAge": 12,
+      "text": "A classmate leaves a crisp pen set unattended right before {primaryExam} practice.",
+      "weight": 4,
+      "tags": [
+        "crime",
+        "school",
+        "content_violence_crime"
+      ],
+      "choices": [
+        {
+          "label": "Turn it in at staff desk",
+          "resultText": "The classmate later shares spotless geometry templates with you.",
+          "statEffects": {
+            "karma": 4,
+            "smarts": 2
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_community_goodwill",
+              "afterYears": [
+                1,
+                2
+              ],
+              "probability": 0.6,
+              "hint": "Returned pen set favor."
+            }
+          ]
+        },
+        {
+          "label": "Slip one pen into pencil bag",
+          "resultText": "Smooth ink writes fast until an engraved initial sparks room searches.",
+          "statEffects": {
+            "smarts": 1,
+            "karma": -3
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_school_rumor",
+              "afterYears": [
+                1,
+                2
+              ],
+              "probability": 0.8,
+              "hint": "Engraved clip noticed."
+            }
+          ],
+          "triggersCrime": "PETTY_THEFT"
+        }
+      ]
+    },
+    {
+      "id": "univ_crime_05",
+      "minAge": 10,
+      "maxAge": 12,
+      "text": "A shiny unlocked bicycle leans unattended outside the arcade past dusk.",
+      "weight": 4,
+      "tags": [
+        "crime",
+        "content_violence_crime"
+      ],
+      "choices": [
+        {
+          "label": "Leave a polite note at desk",
+          "resultText": "The relieved owner buys cold juice for everyone outside.",
+          "statEffects": {
+            "karma": 4,
+            "happiness": 3
+          }
+        },
+        {
+          "label": "Joyride three blocks quickly",
+          "resultText": "Wind blasts thrillingly past streetlights—before security corners you.",
+          "statEffects": {
+            "happiness": 4,
+            "karma": -5
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_trust_fracture",
+              "afterYears": [
+                1,
+                2
+              ],
+              "probability": 0.9,
+              "hint": "Arcade lot footage."
+            }
+          ],
+          "triggersCrime": "PETTY_THEFT"
+        }
+      ]
+    },
+    {
+      "id": "univ_crime_06",
+      "minAge": 8,
+      "maxAge": 12,
+      "text": "A classmate asks to copy your whole science worksheet before first period.",
+      "weight": 4,
+      "tags": [
+        "crime",
+        "education",
+        "content_violence_crime"
+      ],
+      "choices": [
+        {
+          "label": "Walk them through two sums",
+          "resultText": "Both of you master the formula calmly before homeroom.",
+          "statEffects": {
+            "karma": 3,
+            "smarts": 2
+          }
+        },
+        {
+          "label": "Charge coins for full copy",
+          "resultText": "Fast pocket money jingles—until identical typos expose both desks.",
+          "statEffects": {
+            "money": 400,
+            "karma": -3
+          },
+          "parentalTrustEffect": -3,
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_school_rumor",
+              "afterYears": [
+                1,
+                1
+              ],
+              "probability": 0.85,
+              "hint": "Identical answer typos."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "univ_gig_01",
+      "minAge": 7,
+      "maxAge": 12,
+      "text": "Yellow autumn leaves bury a neighbor's walkway before evening guests arrive.",
+      "weight": 4,
+      "tags": [
+        "career",
+        "gig",
+        "positive"
+      ],
+      "choices": [
+        {
+          "label": "Rake and bag all four corners",
+          "resultText": "Crisp earnings go straight into your jar beside grateful waves.",
+          "statEffects": {
+            "money": 600,
+            "health": 1,
+            "karma": 2
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_community_goodwill",
+              "afterYears": [
+                1,
+                3
+              ],
+              "probability": 0.6,
+              "hint": "Dependable yard helper."
+            }
+          ],
+          "aptitudeBoost": "STREET_HUSTLE"
+        },
+        {
+          "label": "Split labor evenly with pal",
+          "resultText": "Half the wage splits fairly while you finish in record half-time.",
+          "statEffects": {
+            "money": 350,
+            "happiness": 3
+          },
+          "familyRelationshipEffect": 1
+        }
+      ]
+    },
+    {
+      "id": "univ_gig_02",
+      "minAge": 8,
+      "maxAge": 12,
+      "text": "An elderly neighbor needs daily groceries carried up four echoing concrete flights.",
+      "weight": 4,
+      "tags": [
+        "career",
+        "gig",
+        "family"
+      ],
+      "choices": [
+        {
+          "label": "Carry heavy sacks weeklong",
+          "resultText": "Strong forearms and regular change build steady pride.",
+          "statEffects": {
+            "money": 500,
+            "health": 2,
+            "karma": 3
+          },
+          "familyRelationshipEffect": 2
+        },
+        {
+          "label": "Deliver once and rush games",
+          "resultText": "Quick coin lands fast, yet neighbors quietly ask another kid next week.",
+          "statEffects": {
+            "money": 250,
+            "happiness": 2
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_community_goodwill",
+              "afterYears": [
+                1,
+                2
+              ],
+              "probability": 0.35,
+              "hint": "Errand consistency."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "univ_gig_03",
+      "minAge": 9,
+      "maxAge": 12,
+      "text": "A community market day welcomes kid-made recycled bead bracelets and painted pots.",
+      "weight": 4,
+      "tags": [
+        "career",
+        "gig",
+        "finance"
+      ],
+      "choices": [
+        {
+          "label": "Craft neat numbered price tags",
+          "resultText": "Half sell out cleanly and your ledger adds up to the coin.",
+          "statEffects": {
+            "money": 750,
+            "smarts": 2
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_skill_dividend",
+              "afterYears": [
+                2,
+                4
+              ],
+              "probability": 0.5,
+              "hint": "Early craft stall knack."
+            }
+          ],
+          "aptitudeBoost": "STREET_HUSTLE"
+        },
+        {
+          "label": "Trade pieces with young artists",
+          "resultText": "Pocket cash stays light, though new friends swap endless stories.",
+          "statEffects": {
+            "happiness": 4,
+            "karma": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "univ_gig_04",
+      "minAge": 10,
+      "maxAge": 12,
+      "text": "Saturday dog-walking routes need someone responsible for two energetic terriers.",
+      "weight": 4,
+      "tags": [
+        "career",
+        "gig",
+        "health"
+      ],
+      "choices": [
+        {
+          "label": "Walk steady loop past pond",
+          "resultText": "Dogs tire happily and owners trust you with spare house keys.",
+          "statEffects": {
+            "money": 800,
+            "health": 2,
+            "karma": 2
+          },
+          "parentalTrustEffect": 3
+        },
+        {
+          "label": "Unclip leashes in park grass",
+          "resultText": "Chase chaos earns loud barks and a mud bath right before pickup.",
+          "statEffects": {
+            "happiness": 3,
+            "karma": -2,
+            "looks": -2
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_trust_fracture",
+              "afterYears": [
+                1,
+                2
+              ],
+              "probability": 0.7,
+              "hint": "Muddy paws complaint."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "univ_gig_05",
+      "minAge": 9,
+      "maxAge": 12,
+      "text": "Clean empty soda crates pile up behind a family gathering ready for deposit returns.",
+      "weight": 4,
+      "tags": [
+        "career",
+        "gig"
+      ],
+      "choices": [
+        {
+          "label": "Wash and stack crates straight",
+          "resultText": "The depot clerk pays top deposit rate and remembers neat work.",
+          "statEffects": {
+            "money": 650,
+            "smarts": 1,
+            "karma": 2
+          }
+        },
+        {
+          "label": "Drop unwashed sticky crates",
+          "resultText": "Quick coin, though sticky juice draws a strict deduction at scale.",
+          "statEffects": {
+            "money": 300,
+            "looks": -1
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_debt_hangover",
+              "afterYears": [
+                1,
+                1
+              ],
+              "probability": 0.3,
+              "hint": "Crate cleaning fee note."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "univ_gig_06",
+      "minAge": 10,
+      "maxAge": 12,
+      "text": "Morning paper bundles need folding onto front porches before rain arrives.",
+      "weight": 4,
+      "tags": [
+        "career",
+        "gig"
+      ],
+      "choices": [
+        {
+          "label": "Wrap each in scrap paper bag",
+          "resultText": "Dry ink earns cheerful weekend bonuses along the crescent.",
+          "statEffects": {
+            "money": 850,
+            "smarts": 1,
+            "karma": 2
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_community_goodwill",
+              "afterYears": [
+                1,
+                2
+              ],
+              "probability": 0.6,
+              "hint": "Rainproof delivery reputation."
+            }
+          ]
+        },
+        {
+          "label": "Toss quickly from moving bike",
+          "resultText": "Done in fifteen minutes flat—minus two soggy doorstep complaints.",
+          "statEffects": {
+            "money": 450,
+            "happiness": 2,
+            "karma": -2
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_trust_fracture",
+              "afterYears": [
+                1,
+                1
+              ],
+              "probability": 0.55,
+              "hint": "Soggy porch complaint."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "univ_fin_01",
+      "minAge": 6,
+      "maxAge": 12,
+      "text": "Aunt Clara slips crisp notes into a folded envelope for {holidayName}.",
+      "weight": 4,
+      "tags": [
+        "finance",
+        "holiday",
+        "family"
+      ],
+      "choices": [
+        {
+          "label": "Bank three-quarters at home",
+          "resultText": "Patient compound savings cushion future school kit purchases.",
+          "statEffects": {
+            "money": 900,
+            "smarts": 2
+          },
+          "parentalTrustEffect": 3,
+          "aptitudeBoost": "ACADEMICS"
+        },
+        {
+          "label": "Spend all on arcade tokens",
+          "resultText": "Neon jackpots glow till closing time—followed by empty pockets.",
+          "statEffects": {
+            "money": 150,
+            "happiness": 4
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_debt_hangover",
+              "afterYears": [
+                2,
+                4
+              ],
+              "probability": 0.4,
+              "hint": "Early impulse budget habit."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "univ_fin_02",
+      "minAge": 7,
+      "maxAge": 12,
+      "text": "School lunchroom debuts glowing collectible stickers beside nutritious hot stew.",
+      "weight": 4,
+      "tags": [
+        "finance",
+        "health"
+      ],
+      "choices": [
+        {
+          "label": "Eat hot lunch and keep change",
+          "resultText": "Steady energy lifts afternoon grades while coin jar grows silently.",
+          "statEffects": {
+            "money": 450,
+            "health": 2,
+            "smarts": 1
+          }
+        },
+        {
+          "label": "Skip lunch twice for foil pack",
+          "resultText": "Rare dragon sticker shines—accompanied by roaring stomach growls.",
+          "statEffects": {
+            "happiness": 3,
+            "health": -3,
+            "money": -300
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_clinic_followup",
+              "afterYears": [
+                1,
+                2
+              ],
+              "probability": 0.45,
+              "hint": "Skipped school meals note."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "univ_fin_03",
+      "minAge": 8,
+      "maxAge": 12,
+      "text": "Your favorite soccer cleat seam rips open right before Saturday league.",
+      "weight": 4,
+      "tags": [
+        "finance",
+        "general"
+      ],
+      "choices": [
+        {
+          "label": "Pay local cobbler clean stitch",
+          "resultText": "Sturdy wax thread outlasts shiny plastic imitations all term.",
+          "statEffects": {
+            "money": -450,
+            "smarts": 2,
+            "health": 1
+          }
+        },
+        {
+          "label": "Tape toes clumsily overnight",
+          "resultText": "Saves coins upfront until wet grass peels tape mid-match.",
+          "statEffects": {
+            "happiness": -1,
+            "health": -2
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_burnout_flare",
+              "afterYears": [
+                1,
+                1
+              ],
+              "probability": 0.3,
+              "hint": "Blistered arch note."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "univ_fin_04",
+      "minAge": 9,
+      "maxAge": 12,
+      "text": "Two classmates push a flashy coin-flip parlor game behind lockers.",
+      "weight": 4,
+      "tags": [
+        "finance",
+        "crime",
+        "content_violence_crime"
+      ],
+      "choices": [
+        {
+          "label": "Track win odds on scrap paper",
+          "resultText": "Seeing house bias makes you pocket coins and walk cleanly.",
+          "statEffects": {
+            "smarts": 3,
+            "karma": 2
+          }
+        },
+        {
+          "label": "Bet this week's bus fare",
+          "resultText": "Beginner's luck doubles change—or leaves a stiff two-mile walk.",
+          "statEffects": {
+            "happiness": 2
+          },
+          "outcomes": [
+            {
+              "id": "win",
+              "weight": 35,
+              "resultText": "Double coins clink safely down your pocket before lunch.",
+              "statEffects": {
+                "money": 500,
+                "happiness": 3
+              }
+            },
+            {
+              "id": "lose",
+              "weight": 65,
+              "resultText": "Walk home bruised under drizzle with empty pockets.",
+              "statEffects": {
+                "money": -400,
+                "health": -1,
+                "happiness": -3
+              },
+              "schedules": [
+                {
+                  "eventId": "wave5_conseq_trust_fracture",
+                  "afterYears": [
+                    1,
+                    1
+                  ],
+                  "probability": 0.5,
+                  "hint": "Missing bus coin query."
+                }
+              ]
+            }
+          ],
+          "visibleOdds": true
+        }
+      ]
+    },
+    {
+      "id": "univ_fin_05",
+      "minAge": 8,
+      "maxAge": 12,
+      "text": "Classmates pool change to gift their retiring crossing guard a warm thermos.",
+      "weight": 4,
+      "tags": [
+        "finance",
+        "positive",
+        "general"
+      ],
+      "choices": [
+        {
+          "label": "Chip in fair allowance share",
+          "resultText": "Her beaming smile at assembly makes every classmate stand taller.",
+          "statEffects": {
+            "money": -300,
+            "karma": 5,
+            "happiness": 3
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_community_goodwill",
+              "afterYears": [
+                1,
+                3
+              ],
+              "probability": 0.65,
+              "hint": "Crosswalk kindness recalled."
+            }
+          ]
+        },
+        {
+          "label": "Keep allowance for comic issue",
+          "resultText": "Glossy pages stay yours, though the card signing passes quietly.",
+          "statEffects": {
+            "happiness": 1,
+            "karma": -2
+          }
+        }
+      ]
+    },
+    {
+      "id": "univ_fin_06",
+      "minAge": 10,
+      "maxAge": 12,
+      "text": "Old textbooks fill a crate as younger grades arrive ahead of {primaryExam} term.",
+      "weight": 4,
+      "tags": [
+        "finance",
+        "education"
+      ],
+      "choices": [
+        {
+          "label": "Bundle neatly and resell fair",
+          "resultText": "Half-price books clear shelf space and pad your stationery budget.",
+          "statEffects": {
+            "money": 700,
+            "smarts": 1,
+            "karma": 2
+          }
+        },
+        {
+          "label": "Donate whole set to reading room",
+          "resultText": "Teachers stamp your name inside, lifting school reputation warmly.",
+          "statEffects": {
+            "karma": 5,
+            "happiness": 3
+          },
+          "gpaEffect": 0.1,
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_community_goodwill",
+              "afterYears": [
+                2,
+                4
+              ],
+              "probability": 0.6,
+              "hint": "Reading shelf donor."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "univ_teen_hlth_01",
+      "minAge": 13,
+      "maxAge": 17,
+      "text": "Pre-{secondaryExam} midnight group chats ping relentlessly past one in the morning.",
+      "weight": 4,
+      "tags": [
+        "health",
+        "education",
+        "teen"
+      ],
+      "choices": [
+        {
+          "label": "Silence phone and guard 8 hours",
+          "resultText": "Rested memory beats blurry cramming when practice tests hit.",
+          "statEffects": {
+            "health": 4,
+            "smarts": 2
+          },
+          "gpaEffect": 0.15
+        },
+        {
+          "label": "Stay online helping everyone",
+          "resultText": "Gratitude floods morning DMs while sluggish headaches follow.",
+          "statEffects": {
+            "karma": 2,
+            "happiness": 2,
+            "health": -3
+          },
+          "gpaEffect": -0.05,
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_burnout_flare",
+              "afterYears": [
+                1,
+                2
+              ],
+              "probability": 0.65,
+              "hint": "Late screen sleep debt."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "univ_teen_hlth_02",
+      "minAge": 14,
+      "maxAge": 17,
+      "text": "Teammates pass around unlabelled energy cans before regional track qualifiers.",
+      "weight": 4,
+      "tags": [
+        "health",
+        "teen"
+      ],
+      "choices": [
+        {
+          "label": "Stick to water and bananas",
+          "resultText": "Smooth aerobic stamina finishes strong in heat without jitters.",
+          "statEffects": {
+            "health": 4,
+            "looks": 1
+          }
+        },
+        {
+          "label": "Chug two cans for sprint edge",
+          "resultText": "Electric first lap fades into pounding pulse cramps before finals.",
+          "statEffects": {
+            "happiness": 1,
+            "health": -4
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_clinic_followup",
+              "afterYears": [
+                1,
+                2
+              ],
+              "probability": 0.7,
+              "hint": "Racing pulse note."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "univ_teen_hlth_03",
+      "minAge": 13,
+      "maxAge": 17,
+      "text": "Mirror comparisons flare while classmates share filtered gym photos online.",
+      "weight": 4,
+      "tags": [
+        "health",
+        "social_media",
+        "teen"
+      ],
+      "choices": [
+        {
+          "label": "Mute accounts and join pickup ball",
+          "resultText": "Genuine endorphins and easy laughter ground self-image cleanly.",
+          "statEffects": {
+            "health": 4,
+            "happiness": 4
+          }
+        },
+        {
+          "label": "Crash-diet off extreme routines",
+          "resultText": "Scale numbers flicker briefly while fatigue hits math focus hard.",
+          "statEffects": {
+            "looks": 1,
+            "health": -4,
+            "smarts": -2,
+            "happiness": -3
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_burnout_flare",
+              "afterYears": [
+                1,
+                2
+              ],
+              "probability": 0.75,
+              "hint": "Crash-diet dizziness."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "univ_teen_hlth_04",
+      "minAge": 14,
+      "maxAge": 17,
+      "text": "Older teens offer flavored vape pens behind bleachers between science blocks.",
+      "weight": 4,
+      "tags": [
+        "health",
+        "teen",
+        "content_substance_use"
+      ],
+      "choices": [
+        {
+          "label": "Decline coolly and head inside",
+          "resultText": "Clear lungs stay crisp for hill runs despite eye-rolls outside.",
+          "statEffects": {
+            "health": 4,
+            "karma": 2
+          },
+          "parentalTrustEffect": 3
+        },
+        {
+          "label": "Take two sharp mint puffs",
+          "resultText": "Dizziness clears by fifth bell, yet a nagging cough settles in.",
+          "statEffects": {
+            "happiness": 2,
+            "health": -4,
+            "karma": -1
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_clinic_followup",
+              "afterYears": [
+                1,
+                3
+              ],
+              "probability": 0.75,
+              "hint": "Vape cough note."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "univ_teen_hlth_05",
+      "minAge": 13,
+      "maxAge": 17,
+      "text": "Bad posture hunched over phone repair boards leaves tingling wrists by Sunday.",
+      "weight": 4,
+      "tags": [
+        "health",
+        "teen"
+      ],
+      "choices": [
+        {
+          "label": "Set 25-minute stretch timers",
+          "resultText": "Wrist mobility stays razor-sharp for soldering and writing.",
+          "statEffects": {
+            "health": 3,
+            "smarts": 1
+          },
+          "skillXp": {
+            "PROGRAMMING": 3
+          }
+        },
+        {
+          "label": "Ignore ache till sprint finishes",
+          "resultText": "You ship the board early—while thumb tendon soreness drags on.",
+          "statEffects": {
+            "smarts": 2,
+            "health": -3
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_clinic_followup",
+              "afterYears": [
+                1,
+                2
+              ],
+              "probability": 0.65,
+              "hint": "Wrist tendon stiffness."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "univ_teen_hlth_06",
+      "minAge": 15,
+      "maxAge": 17,
+      "text": "Quiet gloom lingers across rainy weeks even after good report cards.",
+      "weight": 4,
+      "tags": [
+        "health",
+        "teen",
+        "relationship"
+      ],
+      "choices": [
+        {
+          "label": "Talk honestly with school counselor",
+          "resultText": "Naming stress aloud lightens chest weight before finals peak.",
+          "statEffects": {
+            "happiness": 5,
+            "health": 3
+          },
+          "parentalTrustEffect": 2
+        },
+        {
+          "label": "Keep everything bottled politely",
+          "resultText": "Smooth smiles satisfy hallways while exhaustion deepens quietly.",
+          "statEffects": {
+            "looks": 1,
+            "happiness": -4,
+            "health": -2
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_burnout_flare",
+              "afterYears": [
+                1,
+                2
+              ],
+              "probability": 0.8,
+              "hint": "Unspoken teen stress."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "univ_teen_job_01",
+      "minAge": 14,
+      "maxAge": 17,
+      "text": "Neighborhood café needs calm hands cleaning espresso trays after fourth-bell dismissal.",
+      "weight": 4,
+      "tags": [
+        "career",
+        "gig",
+        "teen"
+      ],
+      "choices": [
+        {
+          "label": "Sign strict 10-hour weekly cap",
+          "resultText": "Steady tips buy supplies while evening revision stays untouched.",
+          "statEffects": {
+            "money": 2200,
+            "smarts": 1,
+            "karma": 2
+          },
+          "performanceEffect": 2
+        },
+        {
+          "label": "Grab late double closing shifts",
+          "resultText": "Big weekly tips roll into {moneyApp} alongside drooping eyelids.",
+          "statEffects": {
+            "money": 4200,
+            "health": -2
+          },
+          "gpaEffect": -0.15,
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_burnout_flare",
+              "afterYears": [
+                1,
+                2
+              ],
+              "probability": 0.7,
+              "hint": "Late café shift fatigue."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "univ_teen_job_02",
+      "minAge": 14,
+      "maxAge": 17,
+      "text": "Parents of younger pupils look for steady math homework tutors at {moneyApp} rates.",
+      "weight": 4,
+      "tags": [
+        "career",
+        "gig",
+        "education",
+        "teen"
+      ],
+      "choices": [
+        {
+          "label": "Drill foundational word problems",
+          "resultText": "Three grades climb fast and word-of-mouth spreads cleanly.",
+          "statEffects": {
+            "money": 2600,
+            "smarts": 3,
+            "karma": 3
+          },
+          "gpaEffect": 0.1,
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_skill_dividend",
+              "afterYears": [
+                2,
+                4
+              ],
+              "probability": 0.6,
+              "hint": "Tutoring reputation."
+            }
+          ]
+        },
+        {
+          "label": "Rely on memorized shortcuts",
+          "resultText": "Quick sessions pocket coin before tougher tests reveal shallow prep.",
+          "statEffects": {
+            "money": 1800,
+            "happiness": 1
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_school_rumor",
+              "afterYears": [
+                1,
+                2
+              ],
+              "probability": 0.55,
+              "hint": "Parent tutor complaint."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "univ_teen_job_03",
+      "minAge": 15,
+      "maxAge": 17,
+      "text": "A broken-screen phone repair hobby pulls curious classmates to your kitchen desk.",
+      "weight": 4,
+      "tags": [
+        "career",
+        "gig",
+        "teen"
+      ],
+      "choices": [
+        {
+          "label": "Repair only using proper parts",
+          "resultText": "Clean craftsmanship builds genuine waitlists safely.",
+          "statEffects": {
+            "money": 2800,
+            "smarts": 3
+          },
+          "skillXp": {
+            "PROGRAMMING": 4
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_skill_dividend",
+              "afterYears": [
+                2,
+                4
+              ],
+              "probability": 0.65,
+              "hint": "Trusted teen repair craft."
+            }
+          ],
+          "aptitudeBoost": "TECH_TINKERING"
+        },
+        {
+          "label": "Patch cracked glass with glue",
+          "resultText": "Fast cash clears tonight—until warm batteries melt adhesives shut.",
+          "statEffects": {
+            "money": 1600,
+            "karma": -3
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_debt_hangover",
+              "afterYears": [
+                1,
+                2
+              ],
+              "probability": 0.75,
+              "hint": "Repair refund demand."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "univ_teen_job_04",
+      "minAge": 15,
+      "maxAge": 17,
+      "text": "Youth football leagues desperately need cool-headed weekend touchline referees.",
+      "weight": 4,
+      "tags": [
+        "career",
+        "gig",
+        "teen"
+      ],
+      "choices": [
+        {
+          "label": "Call offsides strictly by book",
+          "resultText": "Vocal coaches test your nerve, yet league directors offer finals.",
+          "statEffects": {
+            "money": 2400,
+            "health": 2,
+            "karma": 3
+          }
+        },
+        {
+          "label": "Go easy on loud home crowds",
+          "resultText": "Cheers fade quickly once away parents protest unfair calls.",
+          "statEffects": {
+            "money": 1600,
+            "karma": -3
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_trust_fracture",
+              "afterYears": [
+                1,
+                2
+              ],
+              "probability": 0.6,
+              "hint": "League whistle review."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "univ_teen_job_05",
+      "minAge": 14,
+      "maxAge": 17,
+      "text": "A corner print shop hires Saturday help collating flyers and trimming trim sheets.",
+      "weight": 4,
+      "tags": [
+        "career",
+        "gig",
+        "teen"
+      ],
+      "choices": [
+        {
+          "label": "Master layout software gently",
+          "resultText": "The owner asks you back to design wedding programs.",
+          "statEffects": {
+            "money": 2500,
+            "smarts": 3
+          },
+          "skillXp": {
+            "WRITING": 4
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_skill_dividend",
+              "afterYears": [
+                1,
+                3
+              ],
+              "probability": 0.55,
+              "hint": "Print shop layout offer."
+            }
+          ]
+        },
+        {
+          "label": "Stack flyers fast for breaks",
+          "resultText": "Easy paycheck clears tonight with ink cuffs across uniforms.",
+          "statEffects": {
+            "money": 1700,
+            "happiness": 2,
+            "looks": -1
+          }
+        }
+      ]
+    },
+    {
+      "id": "univ_teen_job_06",
+      "minAge": 15,
+      "maxAge": 17,
+      "text": "Event photographers look for keen assistants hauling tripod bags across Saturday parks.",
+      "weight": 4,
+      "tags": [
+        "career",
+        "gig",
+        "teen"
+      ],
+      "choices": [
+        {
+          "label": "Learn light metering quietly",
+          "resultText": "You save one portrait roll and earn your first paid credit.",
+          "statEffects": {
+            "money": 2700,
+            "smarts": 2,
+            "looks": 1
+          }
+        },
+        {
+          "label": "Spend breaks chatting on feeds",
+          "resultText": "Decent wage arrives cleanly, though callbacks go elsewhere.",
+          "statEffects": {
+            "money": 1500,
+            "happiness": 2
+          },
+          "followerEffect": 35
+        }
+      ]
+    },
+    {
+      "id": "univ_teen_fin_01",
+      "minAge": 14,
+      "maxAge": 17,
+      "text": "You set up your very first supervised student {moneyApp} wallet.",
+      "weight": 4,
+      "tags": [
+        "finance",
+        "teen"
+      ],
+      "choices": [
+        {
+          "label": "Automate twenty-percent savings",
+          "resultText": "Quiet cushion grows unspent while peers scramble for field fees.",
+          "statEffects": {
+            "money": 1200,
+            "smarts": 3
+          },
+          "parentalTrustEffect": 4
+        },
+        {
+          "label": "Split group snacks effortlessly",
+          "resultText": "Popularity climbs all month until balances hit zero overnight.",
+          "statEffects": {
+            "happiness": 4,
+            "money": -900
+          },
+          "familyRelationshipEffect": 1,
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_debt_hangover",
+              "afterYears": [
+                1,
+                2
+              ],
+              "probability": 0.5,
+              "hint": "Low-balance alert."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "univ_teen_fin_02",
+      "minAge": 14,
+      "maxAge": 17,
+      "text": "Flash sneakers drop online via zero-fee layaway with steep missed-fee clauses.",
+      "weight": 4,
+      "tags": [
+        "finance",
+        "teen"
+      ],
+      "choices": [
+        {
+          "label": "Hold off and save cash full",
+          "resultText": "Patient six-week wait feels slow, yet zero interest stings.",
+          "statEffects": {
+            "money": -1800,
+            "smarts": 2,
+            "looks": 2
+          }
+        },
+        {
+          "label": "Tap layaway plan immediately",
+          "resultText": "Clean kicks shine Monday—until late fee notices sting pockets.",
+          "statEffects": {
+            "looks": 3,
+            "happiness": 2,
+            "money": -1200
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_debt_hangover",
+              "afterYears": [
+                1,
+                2
+              ],
+              "probability": 0.85,
+              "hint": "Layaway penalty fee."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "univ_teen_fin_03",
+      "minAge": 15,
+      "maxAge": 17,
+      "text": "A flashy teen influencer promotes 'risk-free' coin flipping rooms in DMs.",
+      "weight": 4,
+      "tags": [
+        "finance",
+        "social_media",
+        "teen",
+        "content_violence_crime"
+      ],
+      "choices": [
+        {
+          "label": "Report scam page and warn group",
+          "resultText": "Two friends stop transfers right in time and thank you warmly.",
+          "statEffects": {
+            "karma": 5,
+            "smarts": 3
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_community_goodwill",
+              "afterYears": [
+                1,
+                2
+              ],
+              "probability": 0.65,
+              "hint": "Saved peer savings."
+            }
+          ]
+        },
+        {
+          "label": "Test a small stake out of hype",
+          "resultText": "Payout stalls overnight and account admins lock chat cold.",
+          "statEffects": {
+            "money": -2200,
+            "happiness": -3,
+            "smarts": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "univ_teen_fin_04",
+      "minAge": 14,
+      "maxAge": 17,
+      "text": "Refurbished study laptops sit beside brand-new shiny gaming rigs in {city}.",
+      "weight": 4,
+      "tags": [
+        "finance",
+        "education",
+        "teen"
+      ],
+      "choices": [
+        {
+          "label": "Buy solid refurbished machine",
+          "resultText": "Extra saved cash funds exam guides plus smooth coding performance.",
+          "statEffects": {
+            "money": -4200,
+            "smarts": 3
+          },
+          "gpaEffect": 0.1,
+          "skillXp": {
+            "PROGRAMMING": 5
+          }
+        },
+        {
+          "label": "Splurge on flashy GPU rig",
+          "resultText": "Smooth frames rule weekends—while battery weight drags backpacks down.",
+          "statEffects": {
+            "money": -8500,
+            "happiness": 5,
+            "health": -1
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_debt_hangover",
+              "afterYears": [
+                1,
+                2
+              ],
+              "probability": 0.45,
+              "hint": "Computer upgrade budget gap."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "univ_teen_fin_05",
+      "minAge": 13,
+      "maxAge": 17,
+      "text": "Commuting daily by {transportMode} eats into weekend pocket change rapidly.",
+      "weight": 4,
+      "tags": [
+        "finance",
+        "teen"
+      ],
+      "choices": [
+        {
+          "label": "Load discounted student term pass",
+          "resultText": "Upfront dent saves half your fare across rainy months.",
+          "statEffects": {
+            "money": 1500,
+            "smarts": 2
+          }
+        },
+        {
+          "label": "Walk long hill shortcuts sunny",
+          "resultText": "Strong calves and extra change offset slightly dusty shoes.",
+          "statEffects": {
+            "money": 1100,
+            "health": 3,
+            "looks": -1
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_community_goodwill",
+              "afterYears": [
+                1,
+                2
+              ],
+              "probability": 0.35,
+              "hint": "Neighborhood walking buddy."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "univ_teen_pol_01",
+      "minAge": 13,
+      "maxAge": 17,
+      "text": "Student council elections open amid noisy promises about canteen prices.",
+      "weight": 4,
+      "tags": [
+        "politics",
+        "school",
+        "teen"
+      ],
+      "choices": [
+        {
+          "label": "Present real supplier ledger",
+          "resultText": "Noisy laughter turns quiet when classmates grasp actual costs.",
+          "statEffects": {
+            "smarts": 4,
+            "karma": 3,
+            "happiness": 2
+          },
+          "gpaEffect": 0.1,
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_community_goodwill",
+              "afterYears": [
+                1,
+                3
+              ],
+              "probability": 0.6,
+              "hint": "Credible council voice."
+            }
+          ]
+        },
+        {
+          "label": "Promise free sodas Fridays",
+          "resultText": "Thunderous applause carries election—before backlash hits Week 2.",
+          "statEffects": {
+            "happiness": 4,
+            "karma": -3
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_school_rumor",
+              "afterYears": [
+                1,
+                2
+              ],
+              "probability": 0.85,
+              "hint": "Broken canteen pledge."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "univ_teen_pol_02",
+      "minAge": 14,
+      "maxAge": 17,
+      "text": "Youth climate volunteers circulate a neighborhood petition before city council.",
+      "weight": 4,
+      "tags": [
+        "politics",
+        "teen"
+      ],
+      "choices": [
+        {
+          "label": "Collect fifty real home signatures",
+          "resultText": "Ward clerks schedule an evening shade-tree hearing.",
+          "statEffects": {
+            "karma": 4,
+            "smarts": 2,
+            "happiness": 2
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_community_goodwill",
+              "afterYears": [
+                2,
+                4
+              ],
+              "probability": 0.6,
+              "hint": "Neighborhood trees planted."
+            }
+          ]
+        },
+        {
+          "label": "Share link passively on story",
+          "resultText": "Views pass fast, though few followers click through to sign.",
+          "statEffects": {
+            "happiness": 1,
+            "fol": 25
+          }
+        }
+      ]
+    },
+    {
+      "id": "univ_teen_pol_03",
+      "minAge": 15,
+      "maxAge": 17,
+      "text": "Draft municipal transit routes threaten to drop the evening stop by your school gate.",
+      "weight": 4,
+      "tags": [
+        "politics",
+        "teen"
+      ],
+      "choices": [
+        {
+          "label": "Testify calmly with rider times",
+          "resultText": "Planners keep the 6 PM stop after seeing late-lab sheets.",
+          "statEffects": {
+            "karma": 4,
+            "smarts": 3
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_community_goodwill",
+              "afterYears": [
+                1,
+                3
+              ],
+              "probability": 0.65,
+              "hint": "Bus stop preserved."
+            }
+          ]
+        },
+        {
+          "label": "Organize loud lunchtime chant",
+          "resultText": "Photos trend locally, though board chairs close public intake early.",
+          "statEffects": {
+            "happiness": 3,
+            "karma": 1
+          },
+          "followerEffect": 40,
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_school_rumor",
+              "afterYears": [
+                1,
+                2
+              ],
+              "probability": 0.45,
+              "hint": "Cafeteria chant debate."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "univ_teen_pol_04",
+      "minAge": 14,
+      "maxAge": 17,
+      "text": "Teachers invite sharp debates on rumor checks vs viral headlines before homeroom.",
+      "weight": 4,
+      "tags": [
+        "politics",
+        "education",
+        "teen"
+      ],
+      "choices": [
+        {
+          "label": "Verify two conflicting sources",
+          "resultText": "Class editors ask you to anchor the campus newsletter fact column.",
+          "statEffects": {
+            "smarts": 4,
+            "karma": 2
+          },
+          "skillXp": {
+            "WRITING": 5
+          }
+        },
+        {
+          "label": "Roast weak slides playfully",
+          "resultText": "Quick laughs land hard, cooling two quiet classmates for weeks.",
+          "statEffects": {
+            "happiness": 2,
+            "karma": -2
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_school_rumor",
+              "afterYears": [
+                1,
+                2
+              ],
+              "probability": 0.6,
+              "hint": "Sharp debate tone."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "univ_arc_civic_1",
+      "minAge": 13,
+      "maxAge": 17,
+      "text": "Broken floodlights turn your neighborhood football pitch dark right after homework hours.",
+      "weight": 4,
+      "tags": [
+        "general",
+        "politics",
+        "teen",
+        "one_time"
+      ],
+      "choices": [
+        {
+          "label": "Draft costed repair brief cleanly",
+          "resultText": "Caretakers ask you to co-lead youth pitch scheduling.",
+          "statEffects": {
+            "smarts": 3,
+            "karma": 4
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_community_goodwill",
+              "afterYears": [
+                1,
+                2
+              ],
+              "probability": 0.5,
+              "hint": "Floodlight committee note."
+            }
+          ],
+          "setsConsequenceFlag": "univ_pitch_advocate"
+        },
+        {
+          "label": "Stream matches by phone flash",
+          "resultText": "Hilarious chaotic clips go mildly viral before tripping bruises fly.",
+          "statEffects": {
+            "happiness": 3,
+            "health": -1
+          },
+          "followerEffect": 60
+        }
+      ]
+    },
+    {
+      "id": "univ_arc_civic_2",
+      "minAge": 18,
+      "maxAge": 25,
+      "text": "Years after saving the local field lights, district offices look for a paid youth coordinator.",
+      "weight": 4,
+      "tags": [
+        "career",
+        "politics",
+        "one_time",
+        "requires_event_univ_arc_civic_1"
+      ],
+      "choices": [
+        {
+          "label": "Apply with itemized community logs",
+          "resultText": "Coordinators hire you cleanly for summer district league oversight.",
+          "statEffects": {
+            "money": 5500,
+            "smarts": 3,
+            "karma": 3
+          },
+          "performanceEffect": 5,
+          "outcomes": [
+            {
+              "id": "funded",
+              "weight": 70,
+              "resultText": "Grant committee funds full district youth turf renewals.",
+              "modifiers": [
+                "+15 if flag:univ_pitch_advocate",
+                "+10 if trait:PRAGMATIC"
+              ],
+              "statEffects": {
+                "money": 4000,
+                "happiness": 5
+              },
+              "karmaEffect": 3
+            },
+            {
+              "id": "trimmed",
+              "weight": 30,
+              "resultText": "Half budget passes; scrappy volunteers still paint every bench crisp.",
+              "statEffects": {
+                "money": 1200,
+                "smarts": 2
+              },
+              "karmaEffect": 2
+            }
+          ],
+          "visibleOdds": true
+        },
+        {
+          "label": "Stay strictly unpaid club advisor",
+          "resultText": "Zero payroll stress lets your own degree sprint smoothly.",
+          "statEffects": {
+            "karma": 4,
+            "smarts": 2,
+            "happiness": 2
+          }
+        }
+      ],
+      "requires_event": "univ_arc_civic_1"
+    },
+    {
+      "id": "univ_teen_rel_01",
+      "minAge": 14,
+      "maxAge": 17,
+      "text": "Your best friend slips into quiet isolation right as {secondaryExam} pressure peaks.",
+      "weight": 4,
+      "tags": [
+        "relationship",
+        "health",
+        "teen",
+        "requires_friend"
+      ],
+      "choices": [
+        {
+          "label": "Drop round with shared snacks",
+          "resultText": "A steady walk outdoors unpacks weeks of quiet dread gently.",
+          "statEffects": {
+            "karma": 4,
+            "happiness": 3
+          },
+          "relationshipEffect": 8,
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_community_goodwill",
+              "afterYears": [
+                2,
+                4
+              ],
+              "probability": 0.5,
+              "hint": "Loyal teen bond."
+            }
+          ]
+        },
+        {
+          "label": "Send quick encouraging meme",
+          "resultText": "Tight finals schedule saves hours, though chats thin out briefly.",
+          "statEffects": {
+            "smarts": 2
+          },
+          "relationshipEffect": -4
+        }
+      ],
+      "target": "friend"
+    },
+    {
+      "id": "univ_teen_rel_02",
+      "minAge": 15,
+      "maxAge": 17,
+      "text": "Curfew ticks past eleven while a classmate offers a lift home across town.",
+      "weight": 4,
+      "tags": [
+        "relationship",
+        "family",
+        "teen",
+        "requires_parent"
+      ],
+      "choices": [
+        {
+          "label": "Text {greeting} and request pickup",
+          "resultText": "Awkward porch wait ends smoothly with rising household freedom.",
+          "statEffects": {
+            "karma": 2,
+            "happiness": 1
+          },
+          "familyRelationshipEffect": 3,
+          "parentalTrustEffect": 6
+        },
+        {
+          "label": "Slip silently through back lane",
+          "resultText": "Make home five minutes late—straight into waiting porch lights.",
+          "statEffects": {
+            "happiness": 2
+          },
+          "familyRelationshipEffect": -4,
+          "parentalTrustEffect": -8,
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_trust_fracture",
+              "afterYears": [
+                1,
+                2
+              ],
+              "probability": 0.8,
+              "hint": "Curfew trust note."
+            }
+          ]
+        }
+      ],
+      "target": "parent"
+    },
+    {
+      "id": "univ_ya_hlth_01",
+      "minAge": 18,
+      "maxAge": 25,
+      "text": "First solo apartment winter brings drafty windows and thin blankets on {city} flats.",
+      "weight": 4,
+      "tags": [
+        "health",
+        "finance"
+      ],
+      "choices": [
+        {
+          "label": "Buy weather-strip & warm kettle",
+          "resultText": "Fewer colds keep shifts reliable across cold wet mornings.",
+          "statEffects": {
+            "money": -1800,
+            "health": 4,
+            "smarts": 1
+          }
+        },
+        {
+          "label": "Layer jackets indoors all season",
+          "resultText": "Rent stays intact right up until bronchitis benches two weeks.",
+          "statEffects": {
+            "money": 600,
+            "health": -4
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_clinic_followup",
+              "afterYears": [
+                1,
+                2
+              ],
+              "probability": 0.75,
+              "hint": "Winter chest cough."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "univ_ya_hlth_02",
+      "minAge": 18,
+      "maxAge": 25,
+      "text": "Wisdom teeth ache sharply every evening right across exam or onboarding deadlines.",
+      "weight": 4,
+      "tags": [
+        "health"
+      ],
+      "choices": [
+        {
+          "label": "Schedule prompt extraction",
+          "resultText": "Two puffy cheek days solve pain permanently without infections.",
+          "statEffects": {
+            "money": -3800,
+            "health": 5,
+            "happiness": 2
+          }
+        },
+        {
+          "label": "Rely on clove oil and pills",
+          "resultText": "Cheap short fix until swollen cheeks disrupt a major pitch.",
+          "statEffects": {
+            "money": -400,
+            "health": -4,
+            "happiness": -3
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_clinic_followup",
+              "afterYears": [
+                1,
+                2
+              ],
+              "probability": 0.85,
+              "hint": "Wisdom tooth flare."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "univ_ya_hlth_03",
+      "minAge": 18,
+      "maxAge": 25,
+      "text": "Late-night coding or study gigs leave bloodshot eyes and skipped cooked meals.",
+      "weight": 4,
+      "tags": [
+        "health",
+        "career"
+      ],
+      "choices": [
+        {
+          "label": "Batch-cook Sunday grain bowls",
+          "resultText": "Steady glucose lifts focus cleanly past peers on sugar crashes.",
+          "statEffects": {
+            "health": 4,
+            "smarts": 2,
+            "money": -900
+          },
+          "skillXp": {
+            "COOKING": 4
+          }
+        },
+        {
+          "label": "Survive off midnight instant noodles",
+          "resultText": "Zero dishwashing time maximizes code commits before fatigue spikes.",
+          "statEffects": {
+            "money": 800,
+            "health": -4,
+            "looks": -1
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_burnout_flare",
+              "afterYears": [
+                1,
+                2
+              ],
+              "probability": 0.75,
+              "hint": "Nutrition slump."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "univ_ya_hlth_04",
+      "minAge": 19,
+      "maxAge": 25,
+      "text": "Office buddies sign up for a charitable 10K morning run in {city}.",
+      "weight": 4,
+      "tags": [
+        "health",
+        "general"
+      ],
+      "choices": [
+        {
+          "label": "Train incrementally six weeks",
+          "resultText": "Personal best pace finishes strong, raising neat sponsor checks.",
+          "statEffects": {
+            "health": 5,
+            "happiness": 4,
+            "karma": 3
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_community_goodwill",
+              "afterYears": [
+                1,
+                2
+              ],
+              "probability": 0.55,
+              "hint": "Charity run pride."
+            }
+          ]
+        },
+        {
+          "label": "Wing the full 10K off the couch",
+          "resultText": "Proud finisher badge—paired with three stiff limping stair days.",
+          "statEffects": {
+            "happiness": 2,
+            "health": -3,
+            "karma": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "univ_ya_hlth_05",
+      "minAge": 18,
+      "maxAge": 25,
+      "text": "Noisy thin apartment walls keep bass booming nightly past midnight.",
+      "weight": 4,
+      "tags": [
+        "health",
+        "relationship"
+      ],
+      "choices": [
+        {
+          "label": "Wear foam plugs & ask politely",
+          "resultText": "Quiet negotiation buys peaceful nights and respectful nods.",
+          "statEffects": {
+            "health": 4,
+            "karma": 2,
+            "happiness": 2
+          }
+        },
+        {
+          "label": "Blast morning speakers back early",
+          "resultText": "Petty victory turns hallway stares glacial for eight lease months.",
+          "statEffects": {
+            "happiness": 1,
+            "karma": -3,
+            "health": -1
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_trust_fracture",
+              "afterYears": [
+                1,
+                2
+              ],
+              "probability": 0.6,
+              "hint": "Apartment feud friction."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "univ_ya_hlth_06",
+      "minAge": 19,
+      "maxAge": 25,
+      "text": "Free campus vaccination and blood-pressure kiosks open outside {city}'s library quad.",
+      "weight": 4,
+      "tags": [
+        "health",
+        "education"
+      ],
+      "choices": [
+        {
+          "label": "Queue ten minutes for full panel",
+          "resultText": "Nurse spots mild iron deficiency early and gives simple diet swaps.",
+          "statEffects": {
+            "health": 5,
+            "smarts": 1
+          }
+        },
+        {
+          "label": "Skip queue for warm coffee line",
+          "resultText": "Tasty espresso wins morning warmth—before seasonal flu sidelines you.",
+          "statEffects": {
+            "happiness": 2,
+            "health": -3
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_clinic_followup",
+              "afterYears": [
+                1,
+                2
+              ],
+              "probability": 0.7,
+              "hint": "Seasonal flu check."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "univ_ya_pol_01",
+      "minAge": 18,
+      "maxAge": 25,
+      "text": "First municipal council ballot arrives alongside fierce neighborhood rezoning debates.",
+      "weight": 4,
+      "tags": [
+        "politics",
+        "general"
+      ],
+      "choices": [
+        {
+          "label": "Study candidate budgets patiently",
+          "resultText": "Informed vote builds genuine local literacy across flatmates.",
+          "statEffects": {
+            "smarts": 4,
+            "karma": 3
+          }
+        },
+        {
+          "label": "Toss pamphlet without registering",
+          "resultText": "Saved an afternoon queue; rent hikes pass unopposed months later.",
+          "statEffects": {
+            "happiness": 1,
+            "karma": -2
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_debt_hangover",
+              "afterYears": [
+                2,
+                3
+              ],
+              "probability": 0.45,
+              "hint": "City housing fee shift."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "univ_ya_pol_02",
+      "minAge": 18,
+      "maxAge": 25,
+      "text": "Young tenants organize against unannounced utility surcharges across {city} flats.",
+      "weight": 4,
+      "tags": [
+        "politics",
+        "finance"
+      ],
+      "choices": [
+        {
+          "label": "Compile itemized utility bills",
+          "resultText": "Regulators force landlords to refund improper surcharges cleanly.",
+          "statEffects": {
+            "money": 2400,
+            "karma": 4,
+            "smarts": 2
+          }
+        },
+        {
+          "label": "Sign lease addendum quietly",
+          "resultText": "Avoids frosty landlord emails while monthly utility deductions climb.",
+          "statEffects": {
+            "money": -1800,
+            "happiness": -2
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_debt_hangover",
+              "afterYears": [
+                1,
+                2
+              ],
+              "probability": 0.5,
+              "hint": "Rising flat fees."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "univ_ya_pol_03",
+      "minAge": 19,
+      "maxAge": 25,
+      "text": "Student or young-worker union seeks a treasurer to audit travel reimbursements.",
+      "weight": 4,
+      "tags": [
+        "politics",
+        "career"
+      ],
+      "choices": [
+        {
+          "label": "Run lean transparent spreadsheets",
+          "resultText": "Public dashboards earn trust and unexpected civic board invites.",
+          "statEffects": {
+            "smarts": 3,
+            "karma": 4
+          },
+          "skillXp": {
+            "WRITING": 4
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_skill_dividend",
+              "afterYears": [
+                2,
+                4
+              ],
+              "probability": 0.6,
+              "hint": "Civic treasurer nod."
+            }
+          ]
+        },
+        {
+          "label": "Approve sloppy receipts on trust",
+          "resultText": "Easy friendships today unravel when annual auditors flag missing stubs.",
+          "statEffects": {
+            "happiness": 2,
+            "karma": -3
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_audit_letter",
+              "afterYears": [
+                1,
+                2
+              ],
+              "probability": 0.85,
+              "hint": "Missing union receipt."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "univ_ya_pol_04",
+      "minAge": 20,
+      "maxAge": 25,
+      "text": "A town-hall workshop invites youth riders to sketch protected bike lanes downtown.",
+      "weight": 4,
+      "tags": [
+        "politics",
+        "health"
+      ],
+      "choices": [
+        {
+          "label": "Map blind intersections accurately",
+          "resultText": "City engineers adopt two curb extensions directly from your packet.",
+          "statEffects": {
+            "karma": 4,
+            "smarts": 2,
+            "health": 1
+          }
+        },
+        {
+          "label": "Mock slow bureaucratic slides",
+          "resultText": "Loud chuckles fade once frustrated organizers cut public Q&A early.",
+          "statEffects": {
+            "happiness": 2,
+            "karma": -2
+          },
+          "followerEffect": 30
+        }
+      ]
+    },
+    {
+      "id": "univ_ya_pol_05",
+      "minAge": 18,
+      "maxAge": 25,
+      "text": "Weekend clean-water river sampling volunteers need steady record-keepers at dawn.",
+      "weight": 4,
+      "tags": [
+        "politics",
+        "health",
+        "general"
+      ],
+      "choices": [
+        {
+          "label": "Log pH kits cleanly from six AM",
+          "resultText": "Municipal stations confirm leaks and credit youth monitors in news.",
+          "statEffects": {
+            "karma": 5,
+            "smarts": 2,
+            "health": 1
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_community_goodwill",
+              "afterYears": [
+                1,
+                3
+              ],
+              "probability": 0.6,
+              "hint": "Clean water credit."
+            }
+          ]
+        },
+        {
+          "label": "Sleep past dawn alarm",
+          "resultText": "Warm sheets heal hangovers though volunteers come up short-handed.",
+          "statEffects": {
+            "health": 2,
+            "happiness": 1,
+            "karma": -1
+          }
+        }
+      ]
+    },
+    {
+      "id": "univ_ya_pol_06",
+      "minAge": 20,
+      "maxAge": 25,
+      "text": "Electoral polling desks recruit paid calm young clerks for twelve-hour counting shifts.",
+      "weight": 4,
+      "tags": [
+        "politics",
+        "career"
+      ],
+      "choices": [
+        {
+          "label": "Work impartial counting shift",
+          "resultText": "Honest stipend arrives alongside civic pride across tallies.",
+          "statEffects": {
+            "money": 3200,
+            "karma": 4,
+            "smarts": 2
+          }
+        },
+        {
+          "label": "Argue candidate rumors near queue",
+          "resultText": "Strict supervisor dismisses your desk early without final bonus.",
+          "statEffects": {
+            "happiness": 1,
+            "karma": -3
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_audit_letter",
+              "afterYears": [
+                1,
+                1
+              ],
+              "probability": 0.6,
+              "hint": "Polling desk report."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "univ_ya_job_01",
+      "minAge": 19,
+      "maxAge": 25,
+      "text": "A demanding boss asks you to quietly re-date late inspection forms at {employer}.",
+      "weight": 4,
+      "tags": [
+        "career",
+        "finance",
+        "requires_job",
+        "content_violence_crime"
+      ],
+      "choices": [
+        {
+          "label": "Refuse cleanly in writing",
+          "resultText": "Tense Friday silence protects licenses and sleeps soundly afterward.",
+          "statEffects": {
+            "karma": 5,
+            "happiness": -1
+          },
+          "performanceEffect": -3,
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_audit_letter",
+              "afterYears": [
+                1,
+                2
+              ],
+              "probability": 0.35,
+              "hint": "Inspection signoff log."
+            }
+          ]
+        },
+        {
+          "label": "Re-date slips to win fast bonus",
+          "resultText": "Neat bonus clears via {moneyApp} before quarterly inspectors arrive.",
+          "statEffects": {
+            "money": 4800,
+            "karma": -5
+          },
+          "performanceEffect": 4,
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_audit_letter",
+              "afterYears": [
+                1,
+                3
+              ],
+              "probability": 0.85,
+              "hint": "Audit date mismatch."
+            }
+          ]
+        }
+      ],
+      "target": "boss"
+    },
+    {
+      "id": "univ_ya_job_02",
+      "minAge": 18,
+      "maxAge": 25,
+      "text": "Senior colleagues hoard documentation files nobody else at {employer} understands.",
+      "weight": 4,
+      "tags": [
+        "career",
+        "requires_job"
+      ],
+      "choices": [
+        {
+          "label": "Write a crisp shared onboarding map",
+          "resultText": "Management taps you to run new-hire orientation next quarter.",
+          "statEffects": {
+            "smarts": 4,
+            "karma": 3
+          },
+          "performanceEffect": 6,
+          "skillXp": {
+            "WRITING": 5
+          }
+        },
+        {
+          "label": "Keep notes strictly personal",
+          "resultText": "Short-term indispensability stalls when cross-team promotions drop.",
+          "statEffects": {
+            "smarts": 1
+          },
+          "performanceEffect": -2,
+          "schedules": [
+            {
+              "eventId": "consequence_work_review",
+              "afterYears": [
+                1,
+                2
+              ],
+              "probability": 0.5,
+              "hint": "Silo feedback."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "univ_ya_job_03",
+      "minAge": 19,
+      "maxAge": 25,
+      "text": "Unpaid weekend 'exposure' offers promise slick portfolio clips for twenty hours of work.",
+      "weight": 4,
+      "tags": [
+        "career",
+        "gig"
+      ],
+      "choices": [
+        {
+          "label": "Counter cleanly for modest kill fee",
+          "resultText": "Serious organizers respect firm boundaries and wire honest rates.",
+          "statEffects": {
+            "money": 3600,
+            "smarts": 3,
+            "happiness": 2
+          }
+        },
+        {
+          "label": "Deliver full weekend free",
+          "resultText": "Tidy portfolio piece goes live while exhausted Mondays slip behind.",
+          "statEffects": {
+            "looks": 1,
+            "health": -3,
+            "karma": 1
+          },
+          "followerEffect": 55,
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_burnout_flare",
+              "afterYears": [
+                1,
+                2
+              ],
+              "probability": 0.6,
+              "hint": "Free weekend drain."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "univ_ya_job_04",
+      "minAge": 20,
+      "maxAge": 25,
+      "text": "A chaotic startup invites you to join early as sole operations fixer on lean base pay.",
+      "weight": 4,
+      "tags": [
+        "career",
+        "finance"
+      ],
+      "choices": [
+        {
+          "label": "Demand written vesting checklist",
+          "resultText": "Founder signs real milestone clauses protecting your upside cleanly.",
+          "statEffects": {
+            "smarts": 4,
+            "money": 2500
+          },
+          "performanceEffect": 4,
+          "outcomes": [
+            {
+              "id": "scales",
+              "weight": 55,
+              "resultText": "Product traction pops cleanly and equity stipend pays double!",
+              "modifiers": [
+                "+10 if trait:PRAGMATIC",
+                "+8 if skill:PROGRAMMING>=2"
+              ],
+              "statEffects": {
+                "money": 9500,
+                "happiness": 5
+              }
+            },
+            {
+              "id": "pivots",
+              "weight": 45,
+              "resultText": "Startup trims staff softly, yet spotless ops skills land fast offers.",
+              "statEffects": {
+                "money": 2200,
+                "smarts": 3
+              }
+            }
+          ],
+          "visibleOdds": true
+        },
+        {
+          "label": "Trust handshake hype immediately",
+          "resultText": "Exhilarating sprint months collapse without severance notice later.",
+          "statEffects": {
+            "happiness": 3,
+            "money": -2500
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_debt_hangover",
+              "afterYears": [
+                1,
+                2
+              ],
+              "probability": 0.75,
+              "hint": "Handshake pay gap."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "univ_ya_job_05",
+      "minAge": 18,
+      "maxAge": 25,
+      "text": "Late shift supervisors look for someone calm to troubleshoot broken delivery schedules.",
+      "weight": 4,
+      "tags": [
+        "career",
+        "requires_job"
+      ],
+      "choices": [
+        {
+          "label": "Solve dispatch bottlenecks cleanly",
+          "resultText": "Smooth routes halve waiting lines and earn steady shift raises.",
+          "statEffects": {
+            "money": 3400,
+            "smarts": 2,
+            "karma": 2
+          },
+          "performanceEffect": 5
+        },
+        {
+          "label": "Clock out strictly at bell",
+          "resultText": "Balanced evening peace protects gym plans while overtime bonus slips.",
+          "statEffects": {
+            "health": 3,
+            "happiness": 2
+          },
+          "performanceEffect": -1
+        }
+      ]
+    },
+    {
+      "id": "univ_ya_fin_01",
+      "minAge": 19,
+      "maxAge": 25,
+      "text": "Flatmates suggest pooling household rent & groceries in a shared {moneyApp} pot.",
+      "weight": 4,
+      "tags": [
+        "finance",
+        "relationship"
+      ],
+      "choices": [
+        {
+          "label": "Publish weekly itemized receipts",
+          "resultText": "Harmony holds solidly and shared groceries trim everyone's costs.",
+          "statEffects": {
+            "money": 2200,
+            "smarts": 2,
+            "karma": 2
+          }
+        },
+        {
+          "label": "Eyeball splits loosely each Friday",
+          "resultText": "Awkward silent resentment builds once expensive takeout bills linger.",
+          "statEffects": {
+            "happiness": -2,
+            "money": -1500
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_trust_fracture",
+              "afterYears": [
+                1,
+                2
+              ],
+              "probability": 0.7,
+              "hint": "Unpaid utility split."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "univ_ya_fin_02",
+      "minAge": 20,
+      "maxAge": 25,
+      "text": "Used scooters and reliable bus passes compete for your tight monthly commute cash.",
+      "weight": 4,
+      "tags": [
+        "finance",
+        "general"
+      ],
+      "choices": [
+        {
+          "label": "Keep seasonal {transportMode} pass",
+          "resultText": "Rainproof commute saves mechanic bills and sparks reading streaks.",
+          "statEffects": {
+            "money": 2400,
+            "smarts": 3
+          }
+        },
+        {
+          "label": "Buy bargain beater scooter",
+          "resultText": "Door-to-door freedom rules clear days until carburetor bills bite.",
+          "statEffects": {
+            "money": -4200,
+            "happiness": 4,
+            "looks": 1
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_debt_hangover",
+              "afterYears": [
+                1,
+                2
+              ],
+              "probability": 0.65,
+              "hint": "Scooter gasket bill."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "univ_ya_fin_03",
+      "minAge": 19,
+      "maxAge": 25,
+      "text": "High-APR store credit pushes same-day checkout upgrades on furniture you barely need.",
+      "weight": 4,
+      "tags": [
+        "finance"
+      ],
+      "choices": [
+        {
+          "label": "Buy sturdy secondhand table cash",
+          "resultText": "Zero debt shadow lets savings gather steady interest uninterrupted.",
+          "statEffects": {
+            "money": -1800,
+            "smarts": 3
+          }
+        },
+        {
+          "label": "Finance glossy showroom living set",
+          "resultText": "Slick flat impresses dinner guests right before billing cycles bite.",
+          "statEffects": {
+            "money": -900,
+            "looks": 3,
+            "happiness": 3
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_debt_hangover",
+              "afterYears": [
+                1,
+                2
+              ],
+              "probability": 0.85,
+              "hint": "Deferred showroom APR."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "univ_ya_fin_04",
+      "minAge": 21,
+      "maxAge": 25,
+      "text": "An older cousin pitches a neighborhood kiosk franchise sharing modest startup capital.",
+      "weight": 4,
+      "tags": [
+        "finance",
+        "family"
+      ],
+      "choices": [
+        {
+          "label": "Audit foot traffic before wiring",
+          "resultText": "Numbers expose slim margins gracefully, keeping holiday peace intact.",
+          "statEffects": {
+            "smarts": 4,
+            "karma": 1
+          },
+          "familyRelationshipEffect": 1
+        },
+        {
+          "label": "Send {moneyApp} capital fast",
+          "resultText": "Family warmth peaks briefly before quiet losses stall dividends.",
+          "statEffects": {
+            "money": -6500,
+            "happiness": 2
+          },
+          "familyRelationshipEffect": 2,
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_debt_hangover",
+              "afterYears": [
+                1,
+                3
+              ],
+              "probability": 0.8,
+              "hint": "Kiosk shortfall notice."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "univ_ya_rel_01",
+      "minAge": 19,
+      "maxAge": 25,
+      "text": "Long-distance schedules pull you and your partner into opposite sleeping timezones.",
+      "weight": 4,
+      "tags": [
+        "relationship",
+        "requires_spouse"
+      ],
+      "choices": [
+        {
+          "label": "Schedule Sunday voice walks",
+          "resultText": "Consistent ten-minute rituals keep warmth solid across busy weeks.",
+          "statEffects": {
+            "happiness": 4,
+            "karma": 2
+          },
+          "spouseRelationshipEffect": 8
+        },
+        {
+          "label": "Save updates for random free nights",
+          "resultText": "Missed calls stack quietly into unspoken distance by midyear.",
+          "statEffects": {
+            "smarts": 1,
+            "happiness": -3
+          },
+          "spouseRelationshipEffect": -7,
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_trust_fracture",
+              "afterYears": [
+                1,
+                2
+              ],
+              "probability": 0.55,
+              "hint": "Quiet call misses."
+            }
+          ]
+        }
+      ],
+      "target": "spouse"
+    },
+    {
+      "id": "univ_ya_rel_02",
+      "minAge": 20,
+      "maxAge": 25,
+      "text": "Moving out puts distance between your new flat and aging family help at home.",
+      "weight": 4,
+      "tags": [
+        "relationship",
+        "family",
+        "requires_parent"
+      ],
+      "choices": [
+        {
+          "label": "Set weekly Sunday call + budget",
+          "resultText": "Steady small transfers and warm chats bridge growing independence.",
+          "statEffects": {
+            "money": -1400,
+            "karma": 4,
+            "happiness": 3
+          },
+          "familyRelationshipEffect": 6
+        },
+        {
+          "label": "Dive wholly into city pace",
+          "resultText": "Career sprint heats fast while quiet holidays sting gently afterward.",
+          "statEffects": {
+            "smarts": 2,
+            "money": 800,
+            "happiness": -1
+          },
+          "familyRelationshipEffect": -5,
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_trust_fracture",
+              "afterYears": [
+                1,
+                3
+              ],
+              "probability": 0.45,
+              "hint": "Rare home visits."
+            }
+          ]
+        }
+      ],
+      "target": "parent"
+    },
+    {
+      "id": "univ_ya_rel_03",
+      "minAge": 18,
+      "maxAge": 25,
+      "text": "A friend's startup pitch borrows your laptop and editing time past midnight every week.",
+      "weight": 4,
+      "tags": [
+        "relationship",
+        "career",
+        "requires_friend"
+      ],
+      "choices": [
+        {
+          "label": "Set clear hours and equity note",
+          "resultText": "Boundaries turn vague hustle into real productive friendship.",
+          "statEffects": {
+            "smarts": 3,
+            "karma": 2
+          },
+          "relationshipEffect": 3
+        },
+        {
+          "label": "Say yes softly every night",
+          "resultText": "Burnout blurs your own deadlines before quiet resentment flares.",
+          "statEffects": {
+            "health": -3,
+            "karma": 1
+          },
+          "relationshipEffect": -4,
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_burnout_flare",
+              "afterYears": [
+                1,
+                2
+              ],
+              "probability": 0.7,
+              "hint": "Late favor fatigue."
+            }
+          ]
+        }
+      ],
+      "target": "friend"
+    },
+    {
+      "id": "univ_arc_civic_3",
+      "minAge": 26,
+      "maxAge": 45,
+      "text": "Regional boards invite the young leader behind {city}'s floodlight revival to bid on district parks.",
+      "weight": 4,
+      "tags": [
+        "politics",
+        "career",
+        "one_time",
+        "requires_event_univ_arc_civic_2"
+      ],
+      "choices": [
+        {
+          "label": "Present multi-ward maintenance charter",
+          "resultText": "Transparent civic oversight clears unanimously across local news.",
+          "statEffects": {
+            "money": 14000,
+            "smarts": 4,
+            "karma": 5,
+            "happiness": 5
+          },
+          "performanceEffect": 8,
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_community_goodwill",
+              "afterYears": [
+                2,
+                4
+              ],
+              "probability": 0.8,
+              "hint": "Awarded district parks charter."
+            }
+          ]
+        },
+        {
+          "label": "Transfer torch to rising teenagers",
+          "resultText": "Youth organizers inherit spotless notes and honor you as mentor.",
+          "statEffects": {
+            "karma": 8,
+            "happiness": 6,
+            "smarts": 2
+          }
+        }
+      ],
+      "requires_event": "univ_arc_civic_2"
+    },
+    {
+      "id": "univ_mid_hlth_01",
+      "minAge": 26,
+      "maxAge": 45,
+      "text": "Screen glares till ten PM make waking before work feel like wading through syrup.",
+      "weight": 4,
+      "tags": [
+        "health",
+        "career"
+      ],
+      "choices": [
+        {
+          "label": "Plug phone outside bedroom",
+          "resultText": "Deep REM cycles sharpen meetings and trim needless caffeine cups.",
+          "statEffects": {
+            "health": 5,
+            "smarts": 2,
+            "happiness": 3
+          }
+        },
+        {
+          "label": "Clear two more midnight emails",
+          "resultText": "Zero inbox cheers managers quietly while morning migraines sprout.",
+          "statEffects": {
+            "money": 1400,
+            "health": -4,
+            "happiness": -2
+          },
+          "performanceEffect": 2,
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_burnout_flare",
+              "afterYears": [
+                1,
+                2
+              ],
+              "probability": 0.8,
+              "hint": "Chronic insomnia."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "univ_mid_hlth_02",
+      "minAge": 28,
+      "maxAge": 45,
+      "text": "Annual bloodwork quietly flags elevated blood pressure and creeping LDL counts.",
+      "weight": 4,
+      "tags": [
+        "health"
+      ],
+      "choices": [
+        {
+          "label": "Follow 90-day walk & salt swap",
+          "resultText": "Clean follow-up labs surprise physicians without lifelong pills.",
+          "statEffects": {
+            "health": 6,
+            "happiness": 2,
+            "money": -900
+          }
+        },
+        {
+          "label": "File printout into drawer untouched",
+          "resultText": "Busy year glides smoothly till dizzy chest tightness forces clinic.",
+          "statEffects": {
+            "happiness": 1,
+            "health": -5
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_clinic_followup",
+              "afterYears": [
+                1,
+                2
+              ],
+              "probability": 0.85,
+              "hint": "High blood pressure recheck."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "univ_mid_hlth_03",
+      "minAge": 27,
+      "maxAge": 45,
+      "text": "Lower back locks sharply after lifting awkward archive boxes without bending knees.",
+      "weight": 4,
+      "tags": [
+        "health",
+        "career"
+      ],
+      "choices": [
+        {
+          "label": "Take sick days and physiotherapy",
+          "resultText": "Core strength rebounds solidly, guarding mobility past retirement.",
+          "statEffects": {
+            "health": 5,
+            "money": -2400
+          },
+          "performanceEffect": -2
+        },
+        {
+          "label": "Pop painkillers cleanly on shift",
+          "resultText": "Deadlines met right on schedule while sciatica lingers months.",
+          "statEffects": {
+            "money": 1200,
+            "health": -4
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_clinic_followup",
+              "afterYears": [
+                1,
+                2
+              ],
+              "probability": 0.8,
+              "hint": "Back flare follow-up."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "univ_mid_hlth_04",
+      "minAge": 29,
+      "maxAge": 45,
+      "text": "Company wellness stipends go largely unclaimed beside busy parent and work schedules.",
+      "weight": 4,
+      "tags": [
+        "health",
+        "finance"
+      ],
+      "choices": [
+        {
+          "label": "Redeem swim pass twice weekly",
+          "resultText": "Cold laps melt stress and drop resting heart rate neatly.",
+          "statEffects": {
+            "health": 5,
+            "happiness": 4
+          }
+        },
+        {
+          "label": "Let stipend expire unused again",
+          "resultText": "Work inbox empties faster while tight shoulders ache nightly.",
+          "statEffects": {
+            "smarts": 1,
+            "health": -2,
+            "happiness": -2
+          },
+          "performanceEffect": 1
+        }
+      ]
+    },
+    {
+      "id": "univ_mid_hlth_05",
+      "minAge": 26,
+      "maxAge": 45,
+      "text": "Stressful deadlines trigger jaw clenching during long commutes on {transportMode}.",
+      "weight": 4,
+      "tags": [
+        "health"
+      ],
+      "choices": [
+        {
+          "label": "Fit a proper evening nightguard",
+          "resultText": "Enamel stays crack-free and morning jaw tension fades fast.",
+          "statEffects": {
+            "money": -1900,
+            "health": 4,
+            "happiness": 1
+          }
+        },
+        {
+          "label": "Chew gum harder through rush hour",
+          "resultText": "Minor tension relief now; hairline molar fracture hits next fall.",
+          "statEffects": {
+            "happiness": 1,
+            "health": -3
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_clinic_followup",
+              "afterYears": [
+                1,
+                2
+              ],
+              "probability": 0.7,
+              "hint": "Molar fracture clinic."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "univ_mid_hlth_06",
+      "minAge": 30,
+      "maxAge": 45,
+      "text": "Work stress crowds out hobbies entirely until weekends blur into chore checklists.",
+      "weight": 4,
+      "tags": [
+        "health",
+        "family"
+      ],
+      "choices": [
+        {
+          "label": "Block screen-free Saturday morning",
+          "resultText": "Family laughs and outdoor sun rebuild genuine stamina smoothly.",
+          "statEffects": {
+            "health": 4,
+            "happiness": 5
+          },
+          "familyRelationshipEffect": 4
+        },
+        {
+          "label": "Catch up on house repairs only",
+          "resultText": "Spotless shelves gleam—accompanied by flat Sunday fatigue.",
+          "statEffects": {
+            "smarts": 1,
+            "happiness": -2,
+            "health": -2
+          }
+        }
+      ]
+    },
+    {
+      "id": "univ_mid_edu_01",
+      "minAge": 26,
+      "maxAge": 45,
+      "text": "Industry standards shift fast as accredited evening certification exams open downtown.",
+      "weight": 4,
+      "tags": [
+        "education",
+        "career"
+      ],
+      "choices": [
+        {
+          "label": "Commit evenings through fall term",
+          "resultText": "Tuition and missed dinners sting before senior roles open up cleanly.",
+          "statEffects": {
+            "money": -6500,
+            "smarts": 5,
+            "health": -1
+          },
+          "performanceEffect": 7,
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_skill_dividend",
+              "afterYears": [
+                2,
+                4
+              ],
+              "probability": 0.75,
+              "hint": "Credential promotion notice."
+            }
+          ]
+        },
+        {
+          "label": "Rely on informal blog summaries",
+          "resultText": "Extra rest and weekend savings feel great while peer gaps widen.",
+          "statEffects": {
+            "happiness": 2,
+            "money": 1500
+          },
+          "performanceEffect": -1
+        }
+      ]
+    },
+    {
+      "id": "univ_mid_edu_02",
+      "minAge": 27,
+      "maxAge": 45,
+      "text": "Night language courses match regional trade partners booming across {city}.",
+      "weight": 4,
+      "tags": [
+        "education"
+      ],
+      "choices": [
+        {
+          "label": "Pair flashcards with audio commute",
+          "resultText": "Practical conversation fluency lands regional coordinator leads cleanly.",
+          "statEffects": {
+            "money": -2800,
+            "smarts": 5,
+            "happiness": 2
+          },
+          "performanceEffect": 4
+        },
+        {
+          "label": "Audit two open classes only",
+          "resultText": "Picked up useful greetings free without grinding dense grammar homework.",
+          "statEffects": {
+            "smarts": 2,
+            "happiness": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "univ_mid_edu_03",
+      "minAge": 28,
+      "maxAge": 45,
+      "text": "An accredited vocational weekend workshop certifies solar & electrical maintenance.",
+      "weight": 4,
+      "tags": [
+        "education",
+        "career"
+      ],
+      "choices": [
+        {
+          "label": "Complete safety labs cleanly",
+          "resultText": "Verified craft opens side contracting across quiet weekends safely.",
+          "statEffects": {
+            "money": -4200,
+            "smarts": 4
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_skill_dividend",
+              "afterYears": [
+                1,
+                3
+              ],
+              "probability": 0.7,
+              "hint": "Certified technical gigs."
+            }
+          ],
+          "aptitudeBoost": "TECH_TINKERING"
+        },
+        {
+          "label": "Watch free online tear-downs",
+          "resultText": "Fun Sunday ideas, though municipal inspection stalls without paperwork.",
+          "statEffects": {
+            "smarts": 2,
+            "happiness": 2
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_audit_letter",
+              "afterYears": [
+                1,
+                2
+              ],
+              "probability": 0.4,
+              "hint": "Missing license check."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "univ_mid_edu_04",
+      "minAge": 29,
+      "maxAge": 45,
+      "text": "Community journalism fellows review investigative neighborhood data portfolios.",
+      "weight": 4,
+      "tags": [
+        "education",
+        "politics"
+      ],
+      "choices": [
+        {
+          "label": "Draft crisp budget piece with data",
+          "resultText": "Editors publish your story cleanly, opening steady writing assignments.",
+          "statEffects": {
+            "smarts": 4,
+            "karma": 3
+          },
+          "skillXp": {
+            "WRITING": 6
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_skill_dividend",
+              "afterYears": [
+                2,
+                3
+              ],
+              "probability": 0.65,
+              "hint": "Editorial column pitch."
+            }
+          ]
+        },
+        {
+          "label": "Pass deadline due to work rush",
+          "resultText": "Current paycheck stays steady while quiet writing dreams simmer gently.",
+          "statEffects": {
+            "money": 900,
+            "happiness": -1
+          }
+        }
+      ]
+    },
+    {
+      "id": "univ_mid_edu_05",
+      "minAge": 26,
+      "maxAge": 45,
+      "text": "A mentor invites you to co-teach quantitative Excel workshops at the library.",
+      "weight": 4,
+      "tags": [
+        "education",
+        "career"
+      ],
+      "choices": [
+        {
+          "label": "Build clean real-world exercises",
+          "resultText": "Standing-room crowds turn your handout into a consulting deck.",
+          "statEffects": {
+            "smarts": 3,
+            "karma": 4,
+            "happiness": 3
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_community_goodwill",
+              "afterYears": [
+                1,
+                2
+              ],
+              "probability": 0.6,
+              "hint": "Library workshop praise."
+            }
+          ]
+        },
+        {
+          "label": "Deliver canned corporate slides",
+          "resultText": "Obligation finished quickly without sparking follow-up invites.",
+          "statEffects": {
+            "smarts": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "univ_mid_edu_06",
+      "minAge": 31,
+      "maxAge": 45,
+      "text": "Parenting teens and software changes make home digital literacy workshops surprisingly full.",
+      "weight": 4,
+      "tags": [
+        "education",
+        "family"
+      ],
+      "choices": [
+        {
+          "label": "Share balanced safety habits calmly",
+          "resultText": "Open family chats replace secret blocks cleanly at home.",
+          "statEffects": {
+            "smarts": 3,
+            "karma": 3,
+            "happiness": 2
+          },
+          "familyRelationshipEffect": 4
+        },
+        {
+          "label": "Lock router controls silently",
+          "resultText": "Quiet screens for two weeks before workarounds sour kitchen table.",
+          "statEffects": {
+            "smarts": 1,
+            "happiness": -2
+          },
+          "familyRelationshipEffect": -3,
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_trust_fracture",
+              "afterYears": [
+                1,
+                2
+              ],
+              "probability": 0.6,
+              "hint": "Secret rule resentment."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "univ_mid_pol_01",
+      "minAge": 28,
+      "maxAge": 45,
+      "text": "Neighborhood zoning boards weigh converting vacant lots into clinics vs luxury parking.",
+      "weight": 4,
+      "tags": [
+        "politics",
+        "health"
+      ],
+      "choices": [
+        {
+          "label": "Bring packed petition for clinic",
+          "resultText": "Civic testimony swings narrow council vote toward public care.",
+          "statEffects": {
+            "karma": 5,
+            "smarts": 3,
+            "happiness": 3
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_community_goodwill",
+              "afterYears": [
+                2,
+                4
+              ],
+              "probability": 0.7,
+              "hint": "New neighborhood clinic."
+            }
+          ]
+        },
+        {
+          "label": "Avoid local council squabbles",
+          "resultText": "Quiet evenings preserved, though monthly clinic trips stay long.",
+          "statEffects": {
+            "happiness": 1,
+            "health": -1
+          }
+        }
+      ]
+    },
+    {
+      "id": "univ_mid_job_01",
+      "minAge": 28,
+      "maxAge": 45,
+      "text": "Exhausted junior staff at {employer} make sloppy errors ahead of a sharp client pitch.",
+      "weight": 4,
+      "tags": [
+        "career",
+        "requires_job"
+      ],
+      "choices": [
+        {
+          "label": "Coach junior calmly past blocker",
+          "resultText": "Clean save builds genuine leadership trust and glowing peer loyalty.",
+          "statEffects": {
+            "smarts": 3,
+            "karma": 4,
+            "happiness": 2
+          },
+          "performanceEffect": 7
+        },
+        {
+          "label": "Rewrite whole deck alone overnight",
+          "resultText": "Clients cheer crisp polish cleanly while neck pain spikes hard next week.",
+          "statEffects": {
+            "money": 2800,
+            "health": -3
+          },
+          "performanceEffect": 5,
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_burnout_flare",
+              "afterYears": [
+                1,
+                2
+              ],
+              "probability": 0.7,
+              "hint": "Solo overnight strain."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "univ_mid_crime_01",
+      "minAge": 27,
+      "maxAge": 45,
+      "text": "An anonymous vendor offers unmarked luxury watches half-price outside {city}'s freight gate.",
+      "weight": 4,
+      "tags": [
+        "crime",
+        "finance",
+        "content_violence_crime"
+      ],
+      "choices": [
+        {
+          "label": "Decline and notify yard guard",
+          "resultText": "Honest warning keeps your spotless record clear of hot property.",
+          "statEffects": {
+            "karma": 4,
+            "smarts": 1
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_community_goodwill",
+              "afterYears": [
+                1,
+                2
+              ],
+              "probability": 0.5,
+              "hint": "Security thank-you note."
+            }
+          ]
+        },
+        {
+          "label": "Snap up two watches discreetly",
+          "resultText": "Sharp wristwatches shine briefly before customs trace serial numbers.",
+          "statEffects": {
+            "looks": 3,
+            "happiness": 2,
+            "money": -2500
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_audit_letter",
+              "afterYears": [
+                1,
+                2
+              ],
+              "probability": 0.85,
+              "hint": "Serial trace letter."
+            }
+          ],
+          "triggersCrime": "PETTY_THEFT"
+        }
+      ]
+    },
+    {
+      "id": "univ_mid_fin_01",
+      "minAge": 27,
+      "maxAge": 45,
+      "text": "Emergency savings reach three months of rent just as flash luxury travel deals drop.",
+      "weight": 4,
+      "tags": [
+        "finance"
+      ],
+      "choices": [
+        {
+          "label": "Ring-fence fund untouched in bank",
+          "resultText": "Quiet security cushions sudden boiler bursts effortlessly later.",
+          "statEffects": {
+            "smarts": 3,
+            "karma": 1,
+            "happiness": 2
+          }
+        },
+        {
+          "label": "Tap half for coastal sun getaway",
+          "resultText": "Unforgettable week recharges spirit cleanly while buffer thins briefly.",
+          "statEffects": {
+            "money": -6200,
+            "happiness": 6,
+            "health": 2
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_debt_hangover",
+              "afterYears": [
+                1,
+                3
+              ],
+              "probability": 0.45,
+              "hint": "Slimmer cash buffer."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "univ_mid_fin_02",
+      "minAge": 30,
+      "maxAge": 45,
+      "text": "Unreturned tax receipts pile cleanly alongside enticing shortcut deduction tips.",
+      "weight": 4,
+      "tags": [
+        "finance",
+        "career"
+      ],
+      "choices": [
+        {
+          "label": "Claim strictly documented items",
+          "resultText": "Honest filing reduces refund slightly and sleeps effortlessly.",
+          "statEffects": {
+            "money": -1400,
+            "karma": 4,
+            "smarts": 2
+          }
+        },
+        {
+          "label": "Pad generous work travel lines",
+          "resultText": "Plump refund clears—before computer flags cross-check invoices.",
+          "statEffects": {
+            "money": 4200,
+            "karma": -4
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_audit_letter",
+              "afterYears": [
+                1,
+                3
+              ],
+              "probability": 0.85,
+              "hint": "Tax deduction flag."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "univ_mid_fam_01",
+      "minAge": 28,
+      "maxAge": 45,
+      "text": "Your partner is offered an exciting promotion requiring a hectic commute across town.",
+      "weight": 4,
+      "tags": [
+        "relationship",
+        "family",
+        "requires_spouse"
+      ],
+      "choices": [
+        {
+          "label": "Share evening school & dinner runs",
+          "resultText": "Teamwork deepens bond cleanly while personal leisure shrinks briefly.",
+          "statEffects": {
+            "karma": 4,
+            "happiness": 3,
+            "health": -1
+          },
+          "familyRelationshipEffect": 4,
+          "spouseRelationshipEffect": 9
+        },
+        {
+          "label": "Urge declining to keep routines",
+          "resultText": "Calm dinner timing holds steady alongside unspoken partner regret.",
+          "statEffects": {
+            "happiness": -2,
+            "health": 1
+          },
+          "spouseRelationshipEffect": -6,
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_trust_fracture",
+              "afterYears": [
+                1,
+                2
+              ],
+              "probability": 0.5,
+              "hint": "Career compromise friction."
+            }
+          ]
+        }
+      ],
+      "target": "spouse"
+    },
+    {
+      "id": "univ_mid_fam_02",
+      "minAge": 30,
+      "maxAge": 45,
+      "text": "Aging family home roofs begin dripping over the spare hallway ahead of heavy rains.",
+      "weight": 4,
+      "tags": [
+        "family",
+        "finance"
+      ],
+      "choices": [
+        {
+          "label": "Organize transparent sibling split",
+          "resultText": "Timely zinc sheets save interior plaster and lift household ease.",
+          "statEffects": {
+            "money": -5500,
+            "karma": 4
+          },
+          "familyRelationshipEffect": 6
+        },
+        {
+          "label": "Patch temporary plastic tarp only",
+          "resultText": "Dry autumn passes fast before wind rips shingles down next winter.",
+          "statEffects": {
+            "money": -900,
+            "happiness": -2
+          },
+          "familyRelationshipEffect": -3,
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_debt_hangover",
+              "afterYears": [
+                1,
+                2
+              ],
+              "probability": 0.8,
+              "hint": "Roof leak damage bill."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "univ_mid_arc_mentor_1",
+      "minAge": 26,
+      "maxAge": 40,
+      "text": "An overwhelmed apprentice reaches out after struggling with {city}'s tough job market.",
+      "weight": 4,
+      "tags": [
+        "career",
+        "relationship",
+        "one_time"
+      ],
+      "choices": [
+        {
+          "label": "Offer honest mock interviews weekly",
+          "resultText": "Steady coaching sharpens them up cleanly before hiring seasons open.",
+          "statEffects": {
+            "karma": 5,
+            "smarts": 2,
+            "happiness": 3
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_community_goodwill",
+              "afterYears": [
+                1,
+                2
+              ],
+              "probability": 0.5,
+              "hint": "Grateful apprentice note."
+            }
+          ],
+          "setsConsequenceFlag": "univ_mentored_apprentice"
+        },
+        {
+          "label": "Forward three generic listings",
+          "resultText": "Kind brief gesture saves hours on busy Tuesday mornings.",
+          "statEffects": {
+            "karma": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "univ_m46_edu_01",
+      "minAge": 46,
+      "maxAge": 59,
+      "text": "Rapid automation shakes up your sector right as accredited mid-career courses launch.",
+      "weight": 4,
+      "tags": [
+        "education",
+        "career"
+      ],
+      "choices": [
+        {
+          "label": "Enroll cleanly in structured lab",
+          "resultText": "Humble study nights keep skills razor-sharp past younger rivals.",
+          "statEffects": {
+            "money": -6200,
+            "smarts": 5,
+            "health": -1
+          },
+          "performanceEffect": 6,
+          "skillXp": {
+            "PROGRAMMING": 5
+          }
+        },
+        {
+          "label": "Stick strictly to decades-old craft",
+          "resultText": "Zero tuition spent tonight; team software shifts faster each spring.",
+          "statEffects": {
+            "money": 1500,
+            "happiness": 1
+          },
+          "performanceEffect": -3,
+          "schedules": [
+            {
+              "eventId": "consequence_work_review",
+              "afterYears": [
+                1,
+                3
+              ],
+              "probability": 0.6,
+              "hint": "Outdated tools note."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "univ_m46_edu_02",
+      "minAge": 46,
+      "maxAge": 59,
+      "text": "Local polytechnic seeks experienced craftspeople to earn formal vocational instructor credentials.",
+      "weight": 4,
+      "tags": [
+        "education",
+        "career"
+      ],
+      "choices": [
+        {
+          "label": "Complete pedagogy exams weekends",
+          "resultText": "Classroom license adds steady second-act income cleanly.",
+          "statEffects": {
+            "money": -3200,
+            "smarts": 4,
+            "karma": 4,
+            "happiness": 3
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_skill_dividend",
+              "afterYears": [
+                1,
+                3
+              ],
+              "probability": 0.75,
+              "hint": "Polytechnic teaching slot."
+            }
+          ]
+        },
+        {
+          "label": "Stay informal shop floor helper",
+          "resultText": "No written exam essays; younger licensed peers lead evening classes.",
+          "statEffects": {
+            "happiness": 2,
+            "karma": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "univ_m46_edu_03",
+      "minAge": 46,
+      "maxAge": 59,
+      "text": "Community adult literacy centers look for patient evening reading volunteers.",
+      "weight": 4,
+      "tags": [
+        "education",
+        "positive",
+        "general"
+      ],
+      "choices": [
+        {
+          "label": "Commit two calm Tuesdays monthly",
+          "resultText": "Seeing adults read prescriptions aloud fills months with meaning.",
+          "statEffects": {
+            "karma": 6,
+            "smarts": 2,
+            "happiness": 5
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_community_goodwill",
+              "afterYears": [
+                1,
+                3
+              ],
+              "probability": 0.65,
+              "hint": "Adult literacy bond."
+            }
+          ]
+        },
+        {
+          "label": "Donate crisp paperback boxes",
+          "resultText": "Library shelves bulge gratefully while evenings stay open.",
+          "statEffects": {
+            "money": -1200,
+            "karma": 3
+          }
+        }
+      ]
+    },
+    {
+      "id": "univ_m46_edu_04",
+      "minAge": 47,
+      "maxAge": 59,
+      "text": "Municipal archives invite mid-career citizens to train on oral-history digitization.",
+      "weight": 4,
+      "tags": [
+        "education"
+      ],
+      "choices": [
+        {
+          "label": "Master cataloging tools patiently",
+          "resultText": "You preserve vanishing local recipes and neighborhood voices cleanly.",
+          "statEffects": {
+            "smarts": 4,
+            "karma": 4,
+            "happiness": 3
+          },
+          "skillXp": {
+            "WRITING": 5
+          }
+        },
+        {
+          "label": "Skip software sessions, tell stories",
+          "resultText": "Afternoon teas spark laughs cleanly without entering official indexes.",
+          "statEffects": {
+            "happiness": 3,
+            "karma": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "univ_m46_edu_05",
+      "minAge": 48,
+      "maxAge": 59,
+      "text": "Evening ceramics & woodwork studios advertise half-price open benches near {city}.",
+      "weight": 4,
+      "tags": [
+        "education",
+        "health"
+      ],
+      "choices": [
+        {
+          "label": "Learn wheel throwing patiently",
+          "resultText": "Patient clay failures turn calm bowls that soothe work stress deeply.",
+          "statEffects": {
+            "money": -2100,
+            "happiness": 5,
+            "health": 2,
+            "smarts": 2
+          }
+        },
+        {
+          "label": "Buy home DIY kit never unpacked",
+          "resultText": "Intact starter box gathers shelf dust beside unopened receipts.",
+          "statEffects": {
+            "money": -1800,
+            "happiness": -1
+          }
+        }
+      ]
+    },
+    {
+      "id": "univ_m46_edu_06",
+      "minAge": 46,
+      "maxAge": 59,
+      "text": "Professional ethics and modern licensing renewals demand sixteen strict seminar hours.",
+      "weight": 4,
+      "tags": [
+        "education",
+        "career"
+      ],
+      "choices": [
+        {
+          "label": "Dig deeply into live case studies",
+          "resultText": "Sharp new compliance traps save clients from costly mistakes later.",
+          "statEffects": {
+            "money": -3400,
+            "smarts": 4,
+            "karma": 2
+          },
+          "performanceEffect": 5
+        },
+        {
+          "label": "Play silent modules muted online",
+          "resultText": "License renews fast; awkward audit updates catch colleagues off-guard.",
+          "statEffects": {
+            "happiness": 1,
+            "money": -2400
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_audit_letter",
+              "afterYears": [
+                1,
+                3
+              ],
+              "probability": 0.55,
+              "hint": "Missed compliance rule."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "univ_m46_edu_07",
+      "minAge": 49,
+      "maxAge": 59,
+      "text": "Neighborhood financial literacy clubs invite mid-career adults to learn modern retirement math.",
+      "weight": 4,
+      "tags": [
+        "education",
+        "finance"
+      ],
+      "choices": [
+        {
+          "label": "Audit compound fees honestly",
+          "resultText": "Moving out of high-fee funds boosts long-term savings neatly.",
+          "statEffects": {
+            "money": 4500,
+            "smarts": 4,
+            "happiness": 2
+          }
+        },
+        {
+          "label": "Stick with familiar branch clerk",
+          "resultText": "Friendly counters stay steady while unseen fees trim annual returns.",
+          "statEffects": {
+            "karma": 1,
+            "money": -1200
+          }
+        }
+      ]
+    },
+    {
+      "id": "univ_m46_edu_08",
+      "minAge": 46,
+      "maxAge": 59,
+      "text": "An ambitious second-language immersion course opens a three-week summer study group.",
+      "weight": 4,
+      "tags": [
+        "education"
+      ],
+      "choices": [
+        {
+          "label": "Join study tables enthusiastically",
+          "resultText": "Awkward pronunciations turn into proud cross-border friendships cleanly.",
+          "statEffects": {
+            "money": -2900,
+            "smarts": 5,
+            "happiness": 4
+          }
+        },
+        {
+          "label": "Wait for another free year",
+          "resultText": "Calm summer sofa nights cost nothing and change nothing either.",
+          "statEffects": {
+            "health": 1,
+            "happiness": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "univ_m46_hlth_01",
+      "minAge": 46,
+      "maxAge": 59,
+      "text": "Routine preventive screening brochures arrive gently with age-50 reminders.",
+      "weight": 4,
+      "tags": [
+        "health"
+      ],
+      "choices": [
+        {
+          "label": "Complete full preventive screenings",
+          "resultText": "Early benign findings clear swiftly with simple outpatient rest.",
+          "statEffects": {
+            "money": -2400,
+            "health": 6,
+            "happiness": 2
+          }
+        },
+        {
+          "label": "Delay till 'things calm down'",
+          "resultText": "Calm calendar stays clear until surprise symptoms force urgent visits.",
+          "statEffects": {
+            "happiness": 1,
+            "health": -5
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_clinic_followup",
+              "afterYears": [
+                1,
+                2
+              ],
+              "probability": 0.85,
+              "hint": "Delayed checkup finding."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "univ_m46_hlth_02",
+      "minAge": 47,
+      "maxAge": 59,
+      "text": "Knee stiffness after long {transportMode} commutes makes morning stairs creak sharply.",
+      "weight": 4,
+      "tags": [
+        "health"
+      ],
+      "choices": [
+        {
+          "label": "Swap sprint cardio for strength work",
+          "resultText": "Targeted squats fortify cartilage cleanly and drop stiff mornings.",
+          "statEffects": {
+            "health": 5,
+            "happiness": 3
+          }
+        },
+        {
+          "label": "Power through steep steps blindly",
+          "resultText": "Tough pride keeps pace all autumn before swollen knees demand wraps.",
+          "statEffects": {
+            "health": -4,
+            "happiness": -2
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_clinic_followup",
+              "afterYears": [
+                1,
+                2
+              ],
+              "probability": 0.75,
+              "hint": "Knee cartilage flare."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "univ_m46_hlth_03",
+      "minAge": 48,
+      "maxAge": 59,
+      "text": "Fine print on nutrition labels suddenly swims blurrily even under kitchen spotlights.",
+      "weight": 4,
+      "tags": [
+        "health"
+      ],
+      "choices": [
+        {
+          "label": "Book a full dilated eye check",
+          "resultText": "Progressive lenses crisp up screens and flag eye pressure safely.",
+          "statEffects": {
+            "money": -2200,
+            "health": 4,
+            "smarts": 2
+          }
+        },
+        {
+          "label": "Grab cheap drugstore magnifiers",
+          "resultText": "Readable labels now; quiet retinal pressure checks wait another year.",
+          "statEffects": {
+            "money": -400,
+            "health": -2
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_clinic_followup",
+              "afterYears": [
+                1,
+                2
+              ],
+              "probability": 0.65,
+              "hint": "Eye exam overdue."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "univ_m46_hlth_04",
+      "minAge": 46,
+      "maxAge": 59,
+      "text": "Old college friends gather regularly in {city} at heavy late-night grilled dinners.",
+      "weight": 4,
+      "tags": [
+        "health",
+        "relationship"
+      ],
+      "choices": [
+        {
+          "label": "Suggest brisk sunset walks first",
+          "resultText": "Long deep talks beat heavy plates while keeping waistline steady.",
+          "statEffects": {
+            "health": 4,
+            "happiness": 4,
+            "karma": 2
+          }
+        },
+        {
+          "label": "Match plates and thirds joyfully",
+          "resultText": "Roaring laughter fills booths alongside sluggish mornings after.",
+          "statEffects": {
+            "happiness": 5,
+            "health": -3
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_clinic_followup",
+              "afterYears": [
+                1,
+                2
+              ],
+              "probability": 0.45,
+              "hint": "Cholesterol check."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "univ_m46_hlth_05",
+      "minAge": 50,
+      "maxAge": 59,
+      "text": "Caregiving logistics between grown children and aging parents tighten weekly sleep.",
+      "weight": 4,
+      "tags": [
+        "health",
+        "family"
+      ],
+      "choices": [
+        {
+          "label": "Hire vetted part-time respite aid",
+          "resultText": "Shared load protects health cleanly without burning family patience.",
+          "statEffects": {
+            "money": -5800,
+            "health": 4,
+            "happiness": 3
+          },
+          "familyRelationshipEffect": 4
+        },
+        {
+          "label": "Shoulder every errand solo weekly",
+          "resultText": "Zero extra bills spent; dark circles deepen dangerously past winter.",
+          "statEffects": {
+            "money": 1500,
+            "health": -5,
+            "happiness": -3
+          },
+          "familyRelationshipEffect": 3,
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_burnout_flare",
+              "afterYears": [
+                1,
+                2
+              ],
+              "probability": 0.85,
+              "hint": "Caregiver exhaustion."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "univ_m46_fin_01",
+      "minAge": 46,
+      "maxAge": 59,
+      "text": "Peak earning years collide nicely with slick wealth pitches promising rapid exits.",
+      "weight": 4,
+      "tags": [
+        "finance"
+      ],
+      "choices": [
+        {
+          "label": "Keep diversified index allocation",
+          "resultText": "Boring steady rebalancing rides volatility out calmly.",
+          "statEffects": {
+            "money": 4800,
+            "smarts": 3
+          }
+        },
+        {
+          "label": "Bet big chunk on private bond pitch",
+          "resultText": "High-yield coupon pays sharply—or freezes redemptions next winter.",
+          "statEffects": {
+            "happiness": 2
+          },
+          "outcomes": [
+            {
+              "id": "pays",
+              "weight": 45,
+              "resultText": "Private syndicate exits cleanly with generous yield!",
+              "modifiers": [
+                "+8 if trait:LUCKY",
+                "+6 if trait:PRAGMATIC"
+              ],
+              "statEffects": {
+                "money": 14000,
+                "happiness": 4
+              }
+            },
+            {
+              "id": "freezes",
+              "weight": 55,
+              "resultText": "Issuer restructures silently, locking half principal long term.",
+              "statEffects": {
+                "money": -9500,
+                "happiness": -4
+              },
+              "schedules": [
+                {
+                  "eventId": "wave5_conseq_debt_hangover",
+                  "afterYears": [
+                    1,
+                    2
+                  ],
+                  "probability": 0.5,
+                  "hint": "Locked bond note."
+                }
+              ]
+            }
+          ],
+          "visibleOdds": true
+        }
+      ]
+    },
+    {
+      "id": "univ_m46_fin_02",
+      "minAge": 48,
+      "maxAge": 59,
+      "text": "A niece asks for modest {moneyApp} university help while your mortgage still ticks.",
+      "weight": 4,
+      "tags": [
+        "finance",
+        "family"
+      ],
+      "choices": [
+        {
+          "label": "Fund partial tuition via milestone",
+          "resultText": "Structured grades plan motivates both sides sustainably cleanly.",
+          "statEffects": {
+            "money": -4500,
+            "karma": 5,
+            "happiness": 3
+          },
+          "familyRelationshipEffect": 6
+        },
+        {
+          "label": "Decline kindly with job intros",
+          "resultText": "Your cushion survives cleanly, though auntie calls turn brief.",
+          "statEffects": {
+            "smarts": 2,
+            "karma": 1
+          },
+          "familyRelationshipEffect": -2
+        }
+      ]
+    },
+    {
+      "id": "univ_m46_job_01",
+      "minAge": 46,
+      "maxAge": 59,
+      "text": "Company downsizing offers voluntary buyout packages beside uncertain lateral reshuffles.",
+      "weight": 4,
+      "tags": [
+        "career",
+        "finance",
+        "requires_job"
+      ],
+      "choices": [
+        {
+          "label": "Take buyout & launch solo consult",
+          "resultText": "Nervy transition leaps into nimble independent work cleanly.",
+          "statEffects": {
+            "money": 11000,
+            "smarts": 3,
+            "happiness": 2
+          },
+          "outcomes": [
+            {
+              "id": "thrive",
+              "weight": 65,
+              "resultText": "Former clients retain you fast at brisk independent fees.",
+              "modifiers": [
+                "+12 if trait:HUSTLER",
+                "+10 if skill:WRITING>=2"
+              ],
+              "statEffects": {
+                "money": 8500,
+                "happiness": 4
+              }
+            },
+            {
+              "id": "slow",
+              "weight": 35,
+              "resultText": "First quiet winter dips into savings before steady retainers arrive.",
+              "statEffects": {
+                "money": -3500,
+                "happiness": -2
+              }
+            }
+          ],
+          "visibleOdds": true
+        },
+        {
+          "label": "Stay inside and mentor juniors",
+          "resultText": "Steady salary holds while internal trust anchors division calm.",
+          "statEffects": {
+            "money": 3200,
+            "karma": 3
+          },
+          "performanceEffect": 5
+        }
+      ]
+    },
+    {
+      "id": "univ_m46_arc_mentor_2",
+      "minAge": 41,
+      "maxAge": 59,
+      "text": "That apprentice you coached years back now leads a thriving unit and invites you to consult.",
+      "weight": 4,
+      "tags": [
+        "career",
+        "relationship",
+        "one_time",
+        "requires_event_univ_mid_arc_mentor_1"
+      ],
+      "choices": [
+        {
+          "label": "Join as senior strategy advisor",
+          "resultText": "Decades of steady credibility turn directly into respected retainers.",
+          "statEffects": {
+            "money": 12500,
+            "happiness": 5,
+            "karma": 3
+          },
+          "performanceEffect": 6,
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_skill_dividend",
+              "afterYears": [
+                2,
+                4
+              ],
+              "probability": 0.75,
+              "hint": "Advisor track payoff."
+            }
+          ]
+        },
+        {
+          "label": "Celebrate over lunch free",
+          "resultText": "Warm reunion swaps family updates cleanly without extra calendar weight.",
+          "statEffects": {
+            "happiness": 5,
+            "karma": 4
+          },
+          "familyRelationshipEffect": 2
+        }
+      ],
+      "requires_event": "univ_mid_arc_mentor_1"
+    },
+    {
+      "id": "univ_m46_rel_01",
+      "minAge": 46,
+      "maxAge": 59,
+      "text": "Twenty-plus years of habits leave weeknight dinners slipping into quiet phone scrolling.",
+      "weight": 4,
+      "tags": [
+        "relationship",
+        "requires_spouse"
+      ],
+      "choices": [
+        {
+          "label": "Plan surprise weekday nostalgia date",
+          "resultText": "Old songs and unhurried walks revive easy closeness swiftly.",
+          "statEffects": {
+            "money": -1800,
+            "happiness": 5,
+            "health": 1
+          },
+          "spouseRelationshipEffect": 10
+        },
+        {
+          "label": "Stick quietly to comfortable routine",
+          "resultText": "Stable peace keeps bills even while spark dims imperceptibly.",
+          "statEffects": {
+            "happiness": 1
+          },
+          "spouseRelationshipEffect": -3
+        }
+      ],
+      "target": "spouse"
+    },
+    {
+      "id": "univ_sen_edu_01",
+      "minAge": 60,
+      "maxAge": 110,
+      "text": "Local university opens tuition-free seminar seats for older residents to audit history.",
+      "weight": 4,
+      "tags": [
+        "education",
+        "positive"
+      ],
+      "choices": [
+        {
+          "label": "Audit weekly seminar & read texts",
+          "resultText": "Sharp debates across generations energize Mondays effortlessly.",
+          "statEffects": {
+            "smarts": 5,
+            "happiness": 5,
+            "karma": 2
+          }
+        },
+        {
+          "label": "Sit in twice just for guest talks",
+          "resultText": "Enjoyed standout lectures cleanly without keeping weekly notes.",
+          "statEffects": {
+            "smarts": 2,
+            "happiness": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "univ_sen_edu_02",
+      "minAge": 60,
+      "maxAge": 110,
+      "text": "Neighborhood center hosts calm senior tech-safety and digital banking classes.",
+      "weight": 4,
+      "tags": [
+        "education",
+        "finance",
+        "content_violence_crime"
+      ],
+      "choices": [
+        {
+          "label": "Practice scam checks & {moneyApp}",
+          "resultText": "Spotting bogus text links keeps pension accounts spotless safely.",
+          "statEffects": {
+            "smarts": 4,
+            "money": 1800,
+            "karma": 2
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_community_goodwill",
+              "afterYears": [
+                1,
+                3
+              ],
+              "probability": 0.5,
+              "hint": "Helping peers spot scams."
+            }
+          ]
+        },
+        {
+          "label": "Stick solely to passbook counters",
+          "resultText": "Calm branch tellers greet you warmly; long queues steal sunny walks.",
+          "statEffects": {
+            "happiness": 1,
+            "karma": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "univ_sen_edu_03",
+      "minAge": 60,
+      "maxAge": 110,
+      "text": "A memoir-writing circle gathers retirees every Thursday morning over spiced tea.",
+      "weight": 4,
+      "tags": [
+        "education",
+        "family"
+      ],
+      "choices": [
+        {
+          "label": "Draft honest childhood notebooks",
+          "resultText": "Grandkids treasure typed family stories across generations.",
+          "statEffects": {
+            "smarts": 4,
+            "happiness": 5,
+            "karma": 3
+          },
+          "familyRelationshipEffect": 5,
+          "skillXp": {
+            "WRITING": 6
+          }
+        },
+        {
+          "label": "Share oral jokes over biscuits",
+          "resultText": "Warm laughter rings across tables without leaving typed drafts.",
+          "statEffects": {
+            "happiness": 4,
+            "karma": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "univ_sen_edu_04",
+      "minAge": 60,
+      "maxAge": 110,
+      "text": "Botanical garden volunteers run practical native seed & grafting courses Saturday mornings.",
+      "weight": 4,
+      "tags": [
+        "education",
+        "health"
+      ],
+      "choices": [
+        {
+          "label": "Master clean grafting cuts cleanly",
+          "resultText": "Balcony cuttings bloom vividly and calm anxious rainy afternoons.",
+          "statEffects": {
+            "smarts": 3,
+            "health": 3,
+            "happiness": 5
+          }
+        },
+        {
+          "label": "Stroll labeled beds passively",
+          "resultText": "Fresh morning breeze uplifts legs nicely without carrying garden shears.",
+          "statEffects": {
+            "health": 2,
+            "happiness": 3
+          }
+        }
+      ]
+    },
+    {
+      "id": "univ_sen_edu_05",
+      "minAge": 62,
+      "maxAge": 110,
+      "text": "Public library launches coding-logic & spreadsheet clubs specifically paced for retirees.",
+      "weight": 4,
+      "tags": [
+        "education"
+      ],
+      "choices": [
+        {
+          "label": "Automate household ledger cleanly",
+          "resultText": "Learning clean formulas demystifies tech while impressing grandkids.",
+          "statEffects": {
+            "smarts": 5,
+            "happiness": 4
+          },
+          "skillXp": {
+            "PROGRAMMING": 5
+          }
+        },
+        {
+          "label": "Volunteer organizing paper stacks",
+          "resultText": "Useful quiet help keeps reading rooms welcoming smoothly.",
+          "statEffects": {
+            "karma": 4,
+            "happiness": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "univ_sen_edu_06",
+      "minAge": 60,
+      "maxAge": 110,
+      "text": "Community choral harmony workshops open welcoming beginners of every voice range.",
+      "weight": 4,
+      "tags": [
+        "education",
+        "health"
+      ],
+      "choices": [
+        {
+          "label": "Practice breath scales & notation",
+          "resultText": "Lung capacity climbs and Thursday rehearsals brighten dark winters.",
+          "statEffects": {
+            "health": 4,
+            "happiness": 5,
+            "smarts": 2
+          }
+        },
+        {
+          "label": "Clap along softly at concerts",
+          "resultText": "Supportive seats cheer neighbors gently from front rows.",
+          "statEffects": {
+            "happiness": 3,
+            "karma": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "univ_sen_edu_07",
+      "minAge": 63,
+      "maxAge": 110,
+      "text": "Museum curatorial talks seek older city witnesses to annotate historic street photos.",
+      "weight": 4,
+      "tags": [
+        "education",
+        "politics"
+      ],
+      "choices": [
+        {
+          "label": "Label forgotten shops from youth",
+          "resultText": "Curators print your exact street notes right beside glass exhibits.",
+          "statEffects": {
+            "smarts": 3,
+            "karma": 5,
+            "happiness": 5
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_community_goodwill",
+              "afterYears": [
+                1,
+                2
+              ],
+              "probability": 0.7,
+              "hint": "Museum credit plaque."
+            }
+          ]
+        },
+        {
+          "label": "Tour exhibition quietly alone",
+          "resultText": "Wistful memories stroll past old corners peacefully uninterrupted.",
+          "statEffects": {
+            "happiness": 3
+          }
+        }
+      ]
+    },
+    {
+      "id": "univ_sen_edu_08",
+      "minAge": 60,
+      "maxAge": 110,
+      "text": "Brush calligraphy & bookbinding masters offer tranquil afternoon classes nearby.",
+      "weight": 4,
+      "tags": [
+        "education"
+      ],
+      "choices": [
+        {
+          "label": "Hand-sew clean linen notebooks",
+          "resultText": "Steady hands learn crisp bindings gifted to nieces and neighbors.",
+          "statEffects": {
+            "smarts": 3,
+            "happiness": 5,
+            "karma": 3
+          }
+        },
+        {
+          "label": "Sketch quick doodles passively",
+          "resultText": "Playful afternoons unwind gently without stiff wrist precision.",
+          "statEffects": {
+            "happiness": 3
+          }
+        }
+      ]
+    },
+    {
+      "id": "univ_sen_hlth_01",
+      "minAge": 60,
+      "maxAge": 110,
+      "text": "Subtle afternoon ringing in one ear turns lively dinner chatter into muffled hums.",
+      "weight": 4,
+      "tags": [
+        "health"
+      ],
+      "choices": [
+        {
+          "label": "Fit discreet modern hearing aids",
+          "resultText": "Crisp grandchildren voices return cleanly, halting quiet isolation.",
+          "statEffects": {
+            "money": -4800,
+            "health": 5,
+            "happiness": 6
+          },
+          "familyRelationshipEffect": 4
+        },
+        {
+          "label": "Nod smiling through loud meals",
+          "resultText": "Save money neatly today while dining halls gradually tire you out.",
+          "statEffects": {
+            "money": 800,
+            "happiness": -3,
+            "health": -2
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_clinic_followup",
+              "afterYears": [
+                1,
+                2
+              ],
+              "probability": 0.75,
+              "hint": "Hearing test delay."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "univ_sen_hlth_02",
+      "minAge": 60,
+      "maxAge": 110,
+      "text": "Clinic nurses organize morning senior balance and gentle tai-chi circles downtown.",
+      "weight": 4,
+      "tags": [
+        "health",
+        "positive"
+      ],
+      "choices": [
+        {
+          "label": "Attend steady thrice weekly",
+          "resultText": "Ankle stability leaps cleanly and prevents painful curb tumbles.",
+          "statEffects": {
+            "health": 6,
+            "happiness": 4
+          },
+          "skillXp": {
+            "MARTIAL_ARTS": 3
+          }
+        },
+        {
+          "label": "Rest indoors on cushioned chairs",
+          "resultText": "Cozy mornings pass comfortably while leg strength thins softly.",
+          "statEffects": {
+            "happiness": 1,
+            "health": -3
+          }
+        }
+      ]
+    },
+    {
+      "id": "univ_sen_hlth_03",
+      "minAge": 64,
+      "maxAge": 110,
+      "text": "High winter heating bills tempt dialing thermostats down across empty living rooms.",
+      "weight": 4,
+      "tags": [
+        "health",
+        "finance"
+      ],
+      "choices": [
+        {
+          "label": "Keep heated bedroom warm safely",
+          "resultText": "Sound warm sleep wards off damp pneumonia calmly all winter.",
+          "statEffects": {
+            "money": -2600,
+            "health": 5,
+            "happiness": 2
+          }
+        },
+        {
+          "label": "Leave rooms icy to save cash",
+          "resultText": "Fatter savings balance matches stiffening morning joints badly.",
+          "statEffects": {
+            "money": 1100,
+            "health": -5
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_clinic_followup",
+              "afterYears": [
+                1,
+                2
+              ],
+              "probability": 0.85,
+              "hint": "Cold-weather chill."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "univ_sen_hlth_04",
+      "minAge": 60,
+      "maxAge": 110,
+      "text": "Complex pill organizers multiply until weekday morning vials look confusingly alike.",
+      "weight": 4,
+      "tags": [
+        "health"
+      ],
+      "choices": [
+        {
+          "label": "Confirm blister packs with pharmacist",
+          "resultText": "Clear color-coded trays eliminate mix-ups completely.",
+          "statEffects": {
+            "health": 5,
+            "smarts": 2,
+            "money": -500
+          }
+        },
+        {
+          "label": "Guess dosages from faded memory",
+          "resultText": "Carefree morning rush triggers dizzy afternoon blood drops.",
+          "statEffects": {
+            "health": -5,
+            "happiness": -2
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_clinic_followup",
+              "afterYears": [
+                1,
+                1
+              ],
+              "probability": 0.9,
+              "hint": "Medication dosage error."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "univ_sen_hlth_05",
+      "minAge": 62,
+      "maxAge": 110,
+      "text": "Cloudy nighttime halos blur streetlights on your walk back from evening family visits.",
+      "weight": 4,
+      "tags": [
+        "health"
+      ],
+      "choices": [
+        {
+          "label": "Book swift cataract lens surgery",
+          "resultText": "Brilliant color contrast returns almost overnight like polished glass.",
+          "statEffects": {
+            "money": -5400,
+            "health": 6,
+            "happiness": 6
+          }
+        },
+        {
+          "label": "Restrict walks to sunny noon",
+          "resultText": "Safe cautious adjustment keeps eyes resting without crisp evening vision.",
+          "statEffects": {
+            "happiness": -2,
+            "health": -1
+          }
+        }
+      ]
+    },
+    {
+      "id": "univ_sen_leg_01",
+      "minAge": 65,
+      "maxAge": 110,
+      "text": "Estate planners nudge gently to draft crystal-clear beneficiary records ahead of time.",
+      "weight": 4,
+      "tags": [
+        "finance",
+        "family"
+      ],
+      "choices": [
+        {
+          "label": "File clear witnessed will early",
+          "resultText": "Every child sees thoughtful fairness clearly without quiet dread.",
+          "statEffects": {
+            "money": -2200,
+            "karma": 5,
+            "happiness": 3
+          },
+          "familyRelationshipEffect": 5
+        },
+        {
+          "label": "Put formal paperwork off again",
+          "resultText": "Avoid uncomfortable family chats now; messy ambiguity lingers ahead.",
+          "statEffects": {
+            "happiness": -1
+          },
+          "familyRelationshipEffect": -2,
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_trust_fracture",
+              "afterYears": [
+                2,
+                4
+              ],
+              "probability": 0.55,
+              "hint": "Unwritten estate plans."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "univ_sen_leg_02",
+      "minAge": 62,
+      "maxAge": 110,
+      "text": "Generations gather cleanly while boxes of treasured brass pots & watches await sorting.",
+      "weight": 4,
+      "tags": [
+        "family",
+        "general"
+      ],
+      "choices": [
+        {
+          "label": "Gift small keepsakes alive today",
+          "resultText": "Watching eyes light up over stories warms years ahead cleanly.",
+          "statEffects": {
+            "karma": 6,
+            "happiness": 6
+          },
+          "familyRelationshipEffect": 7
+        },
+        {
+          "label": "Lock keepsakes boxed away safely",
+          "resultText": "Pristine polish waits intact quietly in dark closet shelves.",
+          "statEffects": {
+            "happiness": 1
+          },
+          "familyRelationshipEffect": -1
+        }
+      ]
+    },
+    {
+      "id": "univ_sen_arc_mentor_3",
+      "minAge": 60,
+      "maxAge": 110,
+      "text": "Years of patient mentoring blossom as former students gather cleanly for a surprise roast & tribute.",
+      "weight": 4,
+      "tags": [
+        "career",
+        "relationship",
+        "one_time",
+        "requires_event_univ_m46_arc_mentor_2"
+      ],
+      "choices": [
+        {
+          "label": "Launch modest student bursary",
+          "resultText": "Your name anchors quiet practical help for generations behind you.",
+          "statEffects": {
+            "money": -4000,
+            "karma": 10,
+            "happiness": 8
+          },
+          "familyRelationshipEffect": 4
+        },
+        {
+          "label": "Keep evening purely close and warm",
+          "resultText": "Deep affectionate toasts stay glowing in every chest long afterward.",
+          "statEffects": {
+            "happiness": 9,
+            "karma": 5
+          },
+          "familyRelationshipEffect": 4
+        }
+      ],
+      "requires_event": "univ_m46_arc_mentor_2"
+    },
+    {
+      "id": "univ_sen_rel_01",
+      "minAge": 62,
+      "maxAge": 110,
+      "text": "Young neighbors drop spare garden harvests outside your porch whenever seasons turn brisk.",
+      "weight": 4,
+      "tags": [
+        "relationship",
+        "general"
+      ],
+      "choices": [
+        {
+          "label": "Invite them in for warm recipes",
+          "resultText": "Cross-generational laughter bridges lonely afternoons beautifully.",
+          "statEffects": {
+            "karma": 5,
+            "happiness": 5,
+            "health": 1
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_community_goodwill",
+              "afterYears": [
+                1,
+                2
+              ],
+              "probability": 0.7,
+              "hint": "Porch recipe bond."
+            }
+          ]
+        },
+        {
+          "label": "Wave fondly and drop thank note",
+          "resultText": "Polite quiet independence keeps afternoons calmly paced.",
+          "statEffects": {
+            "karma": 2,
+            "happiness": 2
+          }
+        }
+      ]
+    }
+  ]
+}

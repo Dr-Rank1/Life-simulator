@@ -15,6 +15,7 @@ import com.maisha.game.data.model.AnnualCashFlow
 import com.maisha.game.data.model.Asset
 import com.maisha.game.data.model.AssetType
 import com.maisha.game.data.model.Character
+import com.maisha.game.domain.career.CompensationEngine
 import com.maisha.game.data.model.CreditRatingTier
 import com.maisha.game.data.model.DefaultWorldModifierProvider
 import com.maisha.game.data.model.EconomicClimate
@@ -96,12 +97,14 @@ class FinanceEngine @Inject constructor(
     fun purchaseAsset(
         character: Character,
         assetCatalogId: String,
-        rng: GameRandom? = null
+        rng: GameRandom? = null,
+        paintVariant: Int = -1
     ): PurchaseResult = purchaseAssetWithDiscount(
         character = character,
         assetCatalogId = assetCatalogId,
         discountPercent = 0,
-        rng = rng
+        rng = rng,
+        paintVariant = paintVariant
     )
 
     /**
@@ -112,7 +115,8 @@ class FinanceEngine @Inject constructor(
         character: Character,
         assetCatalogId: String,
         discountPercent: Int,
-        rng: GameRandom? = null
+        rng: GameRandom? = null,
+        paintVariant: Int = -1
     ): PurchaseResult {
         val catalogItem = AssetCatalog.findById(assetCatalogId)
             ?: return PurchaseResult.InsufficientFunds
@@ -163,7 +167,8 @@ class FinanceEngine @Inject constructor(
             monthlyUpkeep = monthlyUpkeep,
             isHeirloom = catalogItem.isHeirloom,
             generationAcquired = character.generationNumber,
-            provenance = initialProvenance
+            provenance = initialProvenance,
+            paintVariant = paintVariant
         )
 
         val logMessage = when {
@@ -319,7 +324,8 @@ class FinanceEngine @Inject constructor(
         assetCatalogId: String,
         downPaymentPercent: Int = 20,
         termYears: Int = 30,
-        rng: GameRandom? = null
+        rng: GameRandom? = null,
+        paintVariant: Int = -1
     ): MortgagePurchaseResult {
         val catalogItem = AssetCatalog.findById(assetCatalogId)
             ?: return MortgagePurchaseResult.NotEligible
@@ -361,7 +367,8 @@ class FinanceEngine @Inject constructor(
             monthlyUpkeep = EconomyScaler.scaleAmount(catalogItem.monthlyUpkeep, character.countryCode),
             mortgageBalance = principal,
             annualMortgagePayment = annualPayment,
-            mortgageInterestRate = effectiveRate
+            mortgageInterestRate = effectiveRate,
+            paintVariant = paintVariant
         )
 
         val tierLabel = CreditRatingTier.forScore(character.finance.creditScore).name.lowercase()
@@ -2074,6 +2081,19 @@ class FinanceEngine @Inject constructor(
         val salary = if (!character.career.isRetired && character.career.currentJob != null) {
             character.career.currentJob!!.baseSalary
         } else 0
+        val useDetailedComp = !character.career.isRetired &&
+            character.career.currentJob != null &&
+            (character.career.currentEmployerId != null || character.career.lastCompensation != null)
+        val comp = if (useDetailedComp) CompensationEngine.computeTotalCompensation(character) else null
+        val bonus = comp?.annualBonus ?: 0
+        val commission = comp?.commission ?: 0
+        val overtime = comp?.overtime ?: 0
+        val allowance = comp?.allowancesTotal ?: 0
+        val thirteenth = comp?.thirteenthMonthPay ?: 0
+        val pensionDeduction = comp?.employeePensionContribution ?: 0
+        val employerPensionMatch = comp?.employerPensionMatch ?: 0
+        val insuranceVal = comp?.insuranceValue ?: 0
+        val vestedEquityVal = comp?.vestedEquityValue ?: 0
         val partTime = 0
         val sideHustle = 0
         val climateYield = when (character.economicState.climate) {
@@ -2106,9 +2126,16 @@ class FinanceEngine @Inject constructor(
         } else 0
         val other = 0
 
-        val gross = salary + partTime + sideHustle + rental + dividends + pension + businessProfits + socialMedia + other
+        val severance = character.career.lastSeveranceReceivedThisYear.coerceAtLeast(0)
+        val uiBenefit = character.career.lastUnemploymentBenefitReceivedThisYear.coerceAtLeast(0)
+        val gross = salary + bonus + commission + overtime + allowance + thirteenth +
+            severance + uiBenefit +
+            partTime + sideHustle + rental + dividends + pension + businessProfits + socialMedia + other
 
-        val taxableIncome = (salary + partTime + sideHustle + rental + businessProfits + socialMedia).coerceAtLeast(0)
+        val countryProfile = CountryCatalog.financeProfileFor(character.countryCode)
+        val taxShieldPension = if (countryProfile.primaryInstrument.isRetirementTaxAdvantaged) pensionDeduction else 0
+        val taxableIncome = (salary + bonus + commission + overtime + thirteenth +
+            partTime + sideHustle + rental + businessProfits + socialMedia - taxShieldPension).coerceAtLeast(0)
         val baseTax = calculateIncomeTax(taxableIncome, character.countryCode)
         val tax = when (character.politics.activeTaxPolicy) {
             TaxPolicyType.TAX_CUTS -> (baseTax * 0.85f).roundToInt()
@@ -2157,11 +2184,18 @@ class FinanceEngine @Inject constructor(
         }
         val otherExpenses = 0
 
-        val totalDeductions = tax + living + mortgage + studentLoan + creditPayment + assetUpkeep + childSupport + petUpkeep + otherExpenses
+        val totalDeductions = tax + pensionDeduction + living + mortgage + studentLoan + creditPayment + assetUpkeep + childSupport + petUpkeep + otherExpenses
         val net = gross - totalDeductions
 
         return AnnualCashFlow(
             salaryIncome = salary,
+            bonusIncome = bonus,
+            commissionIncome = commission,
+            overtimeIncome = overtime,
+            allowanceIncome = allowance,
+            thirteenthMonthIncome = thirteenth,
+            severanceIncome = severance,
+            unemploymentBenefitIncome = uiBenefit,
             partTimeIncome = partTime,
             sideHustleIncome = sideHustle,
             rentalIncome = rental,
@@ -2172,6 +2206,10 @@ class FinanceEngine @Inject constructor(
             otherIncome = other,
             grossIncome = gross,
             incomeTax = tax,
+            pensionEmployeeContribution = pensionDeduction,
+            employerPensionMatch = employerPensionMatch,
+            employerInsuranceValue = insuranceVal,
+            equityVestingValue = vestedEquityVal,
             livingCost = living,
             mortgagePayments = mortgage,
             studentLoanPayment = studentLoan,

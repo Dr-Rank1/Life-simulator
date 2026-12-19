@@ -24,15 +24,17 @@ android {
         applicationId = "com.maisha.game"
         minSdk = 26
         targetSdk = 36
-        versionCode = 3
-        versionName = "1.0.2"
+        versionCode = 4
+        versionName = "1.1.0"
         // Hosted policy for Play Store and in-app Settings (see docs/PRIVACY_POLICY.md).
         buildConfigField(
             "String",
             "PRIVACY_POLICY_URL",
             "\"https://github.com/Dr-Rank1/Life-simulator/blob/main/docs/PRIVACY_POLICY.md\""
         )
-        resourceConfigurations += listOf("en", "sw", "fr", "pt", "es", "hi", "ar")
+        resourceConfigurations += listOf(
+            "en", "sw", "fr", "pt", "es", "hi", "ar", "de", "in", "id", "ja", "fil"
+        )
     }
 
     signingConfigs {
@@ -172,6 +174,7 @@ dependencies {
     implementation(libs.unity.ads)
     implementation(libs.play.services.games)
     implementation(libs.play.billing)
+    implementation(libs.play.review)
     implementation(libs.kotlinx.coroutines.play.services)
     implementation(libs.androidx.datastore.preferences)
     implementation(libs.androidx.appcompat)
@@ -212,6 +215,31 @@ afterEvaluate {
             filter {
                 includeTestsMatching("com.maisha.game.data.events.EventContentLintTest")
                 includeTestsMatching("com.maisha.game.domain.ContentSafetyAuditTest")
+            }
+        }
+        tasks.register<org.gradle.api.tasks.testing.Test>("runBalanceHarness") {
+            group = "verification"
+            description = "Runs the 5,000-life-per-country JVM balance harness and generates docs/BALANCE_REPORT.md and CSVs."
+            testClassesDirs = debugTest.testClassesDirs
+            classpath = debugTest.classpath
+            dependsOn(debugTest.taskDependencies)
+            systemProperty("maisha.runBalanceReport", "true")
+            filter {
+                includeTestsMatching("com.maisha.game.domain.BalanceReportGeneratorTest")
+            }
+        }
+        tasks.register<org.gradle.api.tasks.testing.Test>("runCareerBalanceHarness") {
+            group = "verification"
+            description = "Runs the 6-policy Career 2.0 balance harness and generates docs/CAREER_BALANCE_REPORT.md, CSVs, and docs/BALANCE_CHANGELOG.md."
+            testClassesDirs = debugTest.testClassesDirs
+            classpath = debugTest.classpath
+            dependsOn(debugTest.taskDependencies)
+            systemProperty("maisha.runCareerBalanceReport", "true")
+            System.getProperty("maisha.careerLivesPerCell")?.let {
+                systemProperty("maisha.careerLivesPerCell", it)
+            }
+            filter {
+                includeTestsMatching("com.maisha.game.domain.CareerBalanceReportGeneratorTest")
             }
         }
     }

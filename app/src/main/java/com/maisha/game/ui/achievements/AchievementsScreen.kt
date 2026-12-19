@@ -2,8 +2,13 @@
 package com.maisha.game.ui.achievements
 
 import androidx.annotation.StringRes
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.snap
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -11,6 +16,7 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -24,28 +30,33 @@ import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.ScrollableTabRow
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -58,11 +69,26 @@ import com.maisha.game.data.model.AchievementCategory
 import com.maisha.game.data.model.AchievementProgress
 import com.maisha.game.data.model.RarityTier
 import com.maisha.game.domain.AchievementProgressUnit
+import com.maisha.game.feedback.GameFeedbackEvent
+import com.maisha.game.performance.PerformanceTier
+import com.maisha.game.ui.celebration.AlbumProgressStrip
+import com.maisha.game.ui.celebration.CompletionRingBadge
+import com.maisha.game.ui.celebration.MedalBadgeArt
+import com.maisha.game.ui.celebration.albumPageCurl
+import com.maisha.game.ui.celebration.medalTierFor
+import com.maisha.game.ui.celebration.medalTierLabelRes
 import com.maisha.game.ui.components.AppLoadingIndicator
 import com.maisha.game.ui.components.EmptyStateCard
+import com.maisha.game.ui.feedback.LocalFeedbackManager
 import com.maisha.game.ui.illustrations.EmptyStateIllustration
+import com.maisha.game.ui.kit.ContextHeaderBanner
+import com.maisha.game.ui.kit.LedgeCard
+import com.maisha.game.ui.kit.LedgeCardVariant
 import com.maisha.game.ui.kit.StatusPill
 import com.maisha.game.ui.theme.AppIcons
+import com.maisha.game.ui.theme.LocalPerformanceTier
+import com.maisha.game.ui.theme.LocalReducedMotion
+import com.maisha.game.ui.theme.MaishaContext
 import com.maisha.game.ui.theme.MaishaKitTheme
 import com.maisha.game.ui.theme.MaishaRadius
 import com.maisha.game.ui.theme.MaishaTheme
@@ -89,36 +115,31 @@ fun AchievementsScreen(
 ) {
     val tokens = MaishaKitTheme.tokens
     val context = LocalContext.current
+    val lowTier = LocalPerformanceTier.current == PerformanceTier.LOW
+    val reducedMotion = LocalReducedMotion.current
     val categories = AchievementCategory.entries
     val pagerState = rememberPagerState(pageCount = { categories.size })
     val scope = rememberCoroutineScope()
 
     val unlockedCount = uiState.items.count { it.progress.unlocked }
     val totalCount = uiState.items.size
+    val overallPercent = if (totalCount > 0) ((unlockedCount * 100f) / totalCount).toInt().coerceIn(0, 100) else 0
 
     Scaffold(
         modifier = modifier.fillMaxSize(),
         containerColor = tokens.canvas,
         topBar = {
-            TopAppBar(
-                title = {
-                    Text(
-                        text = stringResource(R.string.screen_achievements),
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        fontWeight = FontWeight.Bold
-                    )
-                },
-                navigationIcon = {
-                    IconButton(onClick = onBack, modifier = Modifier.size(48.dp)) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = stringResource(R.string.content_desc_back)
-                        )
-                    }
-                },
-                actions = {
-                    if (onOpenCollections != null) {
+            ContextHeaderBanner(
+                context = MaishaContext.LEGACY,
+                title = stringResource(R.string.screen_achievements),
+                subtitle = if (totalCount > 0) "$unlockedCount / $totalCount" else null,
+                leadingIcon = AppIcons.Achievements,
+                expandedHeight = 96.dp,
+                collapsedHeight = 56.dp,
+                onBack = onBack,
+                trailingContent = if (onOpenCollections != null) {
+                    {
+                        val bannerOnText = MaishaContext.LEGACY.palette(tokens.isDark).onBanner
                         TextButton(
                             onClick = onOpenCollections,
                             modifier = Modifier
@@ -128,23 +149,20 @@ fun AchievementsScreen(
                             Icon(
                                 imageVector = AppIcons.Sunrise,
                                 contentDescription = null,
-                                tint = tokens.warm.accent,
+                                tint = MaishaContext.LEGACY.palette(tokens.isDark).secondaryAccent,
                                 modifier = Modifier.size(16.dp)
                             )
                             Text(
                                 text = stringResource(R.string.collections_btn_open),
                                 maxLines = 1,
-                                color = tokens.inkPrimary,
+                                color = bannerOnText,
                                 modifier = Modifier.padding(start = 4.dp)
                             )
                         }
                     }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = tokens.surfaceElevated,
-                    titleContentColor = tokens.inkPrimary,
-                    navigationIconContentColor = tokens.inkPrimary
-                )
+                } else {
+                    null
+                }
             )
         }
     ) { innerPadding ->
@@ -156,7 +174,7 @@ fun AchievementsScreen(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Center
             ) {
-                AppLoadingIndicator()
+                AppLoadingIndicator(includeSkeletonList = true)
             }
             return@Scaffold
         }
@@ -183,26 +201,46 @@ fun AchievementsScreen(
                 .fillMaxSize()
                 .padding(innerPadding)
         ) {
-            if (totalCount > 0) {
+            LedgeCard(
+                variant = LedgeCardVariant.RAISED,
+                tone = Tone.WARM,
+                contentPadding = PaddingValues(12.dp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 12.dp, vertical = 8.dp)
+            ) {
                 Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .background(tokens.surfaceElevated)
-                        .padding(horizontal = 12.dp, vertical = 6.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    Text(
-                        text = stringResource(R.string.screen_achievements),
-                        style = MaterialTheme.typography.labelLarge,
-                        color = tokens.inkSecondary
-                    )
-                    StatusPill(
-                        label = "$unlockedCount / $totalCount",
+                    CompletionRingBadge(
+                        percent = overallPercent,
+                        unlockedCount = unlockedCount,
+                        totalCount = totalCount,
                         tone = Tone.WARM
                     )
+                    Column(
+                        modifier = Modifier.weight(1f),
+                        verticalArrangement = Arrangement.spacedBy(4.dp)
+                    ) {
+                        Text(
+                            text = stringResource(R.string.album_completion_fmt, overallPercent),
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.Bold,
+                            color = tokens.inkPrimary
+                        )
+                        Text(
+                            text = "$unlockedCount / $totalCount · ${stringResource(R.string.album_tap_to_flip)}",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = tokens.inkSecondary,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
                 }
             }
+
             ScrollableTabRow(
                 selectedTabIndex = pagerState.currentPage,
                 edgePadding = 12.dp,
@@ -242,46 +280,57 @@ fun AchievementsScreen(
                     .fillMaxSize()
                     .padding(horizontal = 12.dp)
             ) { page ->
+                val pageOffset = (pagerState.currentPage - page) + pagerState.currentPageOffsetFraction
                 val category = categories[page]
                 val categoryItems = uiState.items.filter { it.achievement.category == category }
-                if (categoryItems.isEmpty()) {
-                    EmptyStateCard(
-                        illustration = EmptyStateIllustration.ACHIEVEMENTS,
-                        title = stringResource(categoryLabelRes(category)),
-                        message = stringResource(R.string.empty_achievements_message),
-                        modifier = Modifier.padding(top = 24.dp)
-                    )
-                } else {
-                    LazyVerticalGrid(
-                        columns = GridCells.Adaptive(minSize = 152.dp),
-                        contentPadding = PaddingValues(vertical = 12.dp),
-                        horizontalArrangement = Arrangement.spacedBy(10.dp),
-                        verticalArrangement = Arrangement.spacedBy(10.dp),
-                        modifier = Modifier.fillMaxSize()
-                    ) {
-                        items(categoryItems, key = { it.achievement.id }) { item ->
-                            val unlocked = item.progress.unlocked
-                            val isSecret = !unlocked &&
-                                item.achievement.category == AchievementCategory.MISCHIEF
-                            AchievementTrophyCard(
-                                item = item,
-                                unlockDate = formatUnlockDate(item.progress.unlockedAt),
-                                title = if (isSecret) {
-                                    stringResource(R.string.achievement_secret_title)
-                                } else {
-                                    stringResource(item.achievement.titleRes)
-                                },
-                                description = if (isSecret) {
-                                    stringResource(R.string.achievement_secret_description)
-                                } else {
-                                    achievementDescription(
-                                        context,
-                                        item.achievement,
-                                        uiState.displayCountryCode
-                                    )
-                                },
-                                countryCode = uiState.displayCountryCode
-                            )
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .albumPageCurl(
+                            pageOffset = pageOffset,
+                            lowTier = lowTier,
+                            reducedMotion = reducedMotion
+                        )
+                ) {
+                    if (categoryItems.isEmpty()) {
+                        EmptyStateCard(
+                            illustration = EmptyStateIllustration.ACHIEVEMENTS,
+                            title = stringResource(categoryLabelRes(category)),
+                            message = stringResource(R.string.empty_achievements_message),
+                            modifier = Modifier.padding(top = 24.dp)
+                        )
+                    } else {
+                        LazyVerticalGrid(
+                            columns = GridCells.Adaptive(minSize = 152.dp),
+                            contentPadding = PaddingValues(vertical = 12.dp),
+                            horizontalArrangement = Arrangement.spacedBy(10.dp),
+                            verticalArrangement = Arrangement.spacedBy(10.dp),
+                            modifier = Modifier.fillMaxSize()
+                        ) {
+                            items(categoryItems, key = { it.achievement.id }) { item ->
+                                val unlocked = item.progress.unlocked
+                                val isSecret = !unlocked &&
+                                    item.achievement.category == AchievementCategory.MISCHIEF
+                                AchievementTrophyCard(
+                                    item = item,
+                                    unlockDate = formatUnlockDate(item.progress.unlockedAt),
+                                    title = if (isSecret) {
+                                        stringResource(R.string.achievement_secret_title)
+                                    } else {
+                                        stringResource(item.achievement.titleRes)
+                                    },
+                                    description = if (isSecret) {
+                                        stringResource(R.string.achievement_secret_description)
+                                    } else {
+                                        achievementDescription(
+                                            context,
+                                            item.achievement,
+                                            uiState.displayCountryCode
+                                        )
+                                    },
+                                    countryCode = uiState.displayCountryCode
+                                )
+                            }
                         }
                     }
                 }
@@ -300,6 +349,10 @@ private fun AchievementTrophyCard(
     countryCode: String
 ) {
     val tokens = MaishaKitTheme.tokens
+    val context = LocalContext.current
+    val view = LocalView.current
+    val feedbackManager = LocalFeedbackManager.current
+    val skipMotion = LocalReducedMotion.current || LocalPerformanceTier.current == PerformanceTier.LOW
     val unlocked = item.progress.unlocked
     val showProgress = !unlocked &&
         item.progressFraction != null &&
@@ -308,132 +361,206 @@ private fun AchievementTrophyCard(
 
     val rarityTone = rarityToneFor(item.achievement.rarity)
     val warmColors = tokens.resolve(Tone.WARM)
+    val medalTier = medalTierFor(item.achievement.rarity)
+    val categoryIcon = when (item.achievement.category) {
+        AchievementCategory.CAREER -> Icons.Rounded.Work
+        AchievementCategory.EDUCATION -> Icons.Rounded.School
+        AchievementCategory.FAMILY -> Icons.Rounded.Diversity3
+        AchievementCategory.WEALTH -> Icons.Rounded.AccountBalance
+        AchievementCategory.LONGEVITY -> Icons.Rounded.HourglassBottom
+        AchievementCategory.MISCHIEF -> Icons.Rounded.Gavel
+        AchievementCategory.WORLDLY -> Icons.Rounded.Public
+    }
+
+    var flipped by remember(item.achievement.id) { mutableStateOf(false) }
+    val rotationYAnim by animateFloatAsState(
+        targetValue = if (flipped) 180f else 0f,
+        animationSpec = if (skipMotion) snap() else tween(durationMillis = 360, easing = FastOutSlowInEasing),
+        label = "achievementStickerFlip"
+    )
+    val showBack = rotationYAnim > 90f
+    val dashedSlotColor = tokens.hairline
 
     Card(
         modifier = Modifier
             .fillMaxWidth()
-            .alpha(if (unlocked) 1f else 0.94f),
+            .testTag("achievement_sticker_card_${item.achievement.id}")
+            .graphicsLayer {
+                rotationY = rotationYAnim
+                cameraDistance = 12f * density
+            }
+            .clickable {
+                flipped = !flipped
+                feedbackManager.trigger(GameFeedbackEvent.CARD_FLIP, context, view)
+            }
+            .alpha(if (unlocked) 1f else 0.92f),
         shape = MaishaRadius.cardShape,
         colors = CardDefaults.cardColors(
-            containerColor = if (unlocked) warmColors.container else tokens.surface
+            containerColor = if (unlocked) warmColors.container else tokens.surfaceSunken
         ),
-        border = BorderStroke(
-            width = 1.dp,
-            color = if (unlocked) warmColors.border else tokens.hairline
-        ),
-        elevation = CardDefaults.cardElevation(defaultElevation = if (unlocked) 2.dp else 1.dp)
+        border = if (unlocked) {
+            BorderStroke(1.2.dp, warmColors.border)
+        } else {
+            null
+        },
+        elevation = CardDefaults.cardElevation(defaultElevation = if (unlocked) 3.dp else 0.dp)
     ) {
-        Box(modifier = Modifier.fillMaxWidth()) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(12.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.Top
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .then(
+                    if (!unlocked) {
+                        Modifier.drawBehind {
+                            val strokePx = 1.2.dp.toPx()
+                            val cornerPx = 16.dp.toPx()
+                            drawRoundRect(
+                                color = dashedSlotColor,
+                                style = Stroke(
+                                    width = strokePx,
+                                    pathEffect = PathEffect.dashPathEffect(floatArrayOf(10f, 8f), 0f)
+                                ),
+                                cornerRadius = CornerRadius(cornerPx, cornerPx)
+                            )
+                        }
+                    } else {
+                        Modifier
+                    }
+                )
+        ) {
+            if (!showBack) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(12.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    Box(
-                        modifier = Modifier
-                            .size(42.dp)
-                            .background(
-                                color = if (unlocked) {
-                                    warmColors.accent.copy(alpha = 0.20f)
-                                } else {
-                                    tokens.inkTertiary.copy(alpha = 0.14f)
-                                },
-                                shape = RoundedCornerShape(12.dp)
-                            ),
-                        contentAlignment = Alignment.Center
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.Top
                     ) {
-                        Icon(
-                            imageVector = when (item.achievement.category) {
-                                AchievementCategory.CAREER -> Icons.Rounded.Work
-                                AchievementCategory.EDUCATION -> Icons.Rounded.School
-                                AchievementCategory.FAMILY -> Icons.Rounded.Diversity3
-                                AchievementCategory.WEALTH -> Icons.Rounded.AccountBalance
-                                AchievementCategory.LONGEVITY -> Icons.Rounded.HourglassBottom
-                                AchievementCategory.MISCHIEF -> Icons.Rounded.Gavel
-                                AchievementCategory.WORLDLY -> Icons.Rounded.Public
-                            },
-                            contentDescription = null,
-                            tint = if (unlocked) warmColors.accent else tokens.inkSecondary,
-                            modifier = Modifier.size(22.dp)
-                        )
-                        if (!unlocked) {
-                            Icon(
-                                imageVector = Icons.Filled.Lock,
-                                contentDescription = null,
-                                tint = tokens.inkSecondary,
-                                modifier = Modifier
-                                    .align(Alignment.BottomEnd)
-                                    .size(16.dp)
-                                    .background(
-                                        tokens.surfaceElevated,
-                                        RoundedCornerShape(4.dp)
-                                    )
-                                    .padding(1.dp)
+                        Box(contentAlignment = Alignment.Center) {
+                            MedalBadgeArt(
+                                tier = medalTier,
+                                unlocked = unlocked,
+                                categoryIcon = categoryIcon,
+                                size = 54.dp
+                            )
+                            if (!unlocked) {
+                                Icon(
+                                    imageVector = Icons.Filled.Lock,
+                                    contentDescription = null,
+                                    tint = tokens.inkSecondary,
+                                    modifier = Modifier
+                                        .align(Alignment.BottomEnd)
+                                        .size(16.dp)
+                                        .background(
+                                            tokens.surfaceElevated,
+                                            RoundedCornerShape(4.dp)
+                                        )
+                                        .padding(1.dp)
+                                )
+                            }
+                        }
+
+                        FlowRow(horizontalArrangement = Arrangement.End) {
+                            StatusPill(
+                                label = stringResource(rarityLabelRes(item.achievement.rarity)),
+                                tone = rarityTone
                             )
                         }
                     }
 
-                    FlowRow(horizontalArrangement = Arrangement.End) {
-                        StatusPill(
-                            label = stringResource(rarityLabelRes(item.achievement.rarity)),
-                            tone = rarityTone
+                    Text(
+                        text = title,
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.SemiBold,
+                        color = if (unlocked) warmColors.accent else tokens.inkPrimary,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                    Text(
+                        text = description,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = tokens.inkSecondary,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis
+                    )
+
+                    if (showProgress) {
+                        val fraction = (item.progressFraction ?: 0f).coerceIn(0f, 1f)
+                        AlbumProgressStrip(
+                            fraction = fraction,
+                            accentColor = tokens.brand.accent,
+                            trackColor = tokens.inkTertiary.copy(alpha = 0.20f)
+                        )
+                        Text(
+                            text = progressLabel(
+                                unit = item.progressUnit,
+                                current = item.progressCurrent ?: 0,
+                                target = item.progressTarget ?: 1,
+                                countryCode = countryCode
+                            ),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = tokens.brand.accent,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
+
+                    if (unlocked && unlockDate != null) {
+                        Text(
+                            text = unlockDate,
+                            style = MaterialTheme.typography.labelSmall,
+                            color = tokens.brand.accent,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
                         )
                     }
                 }
-
-                Text(
-                    text = title,
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.SemiBold,
-                    color = if (unlocked) warmColors.accent else tokens.inkPrimary,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis
-                )
-                Text(
-                    text = description,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = tokens.inkSecondary,
-                    maxLines = 3,
-                    overflow = TextOverflow.Ellipsis
-                )
-
-                if (showProgress) {
-                    val fraction = (item.progressFraction ?: 0f).coerceIn(0f, 1f)
-                    LinearProgressIndicator(
-                        progress = { fraction },
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(6.dp),
-                        color = tokens.brand.accent,
-                        trackColor = tokens.inkTertiary.copy(alpha = 0.20f)
-                    )
+            } else {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .graphicsLayer { rotationY = 180f }
+                        .padding(12.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        StatusPill(
+                            label = stringResource(medalTierLabelRes(medalTier)),
+                            tone = rarityTone
+                        )
+                        StatusPill(
+                            label = stringResource(categoryLabelRes(item.achievement.category)),
+                            tone = Tone.NEUTRAL
+                        )
+                    }
                     Text(
-                        text = progressLabel(
-                            unit = item.progressUnit,
-                            current = item.progressCurrent ?: 0,
-                            target = item.progressTarget ?: 1,
-                            countryCode = countryCode
-                        ),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = tokens.brand.accent,
-                        maxLines = 1,
+                        text = title,
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.Bold,
+                        color = tokens.inkPrimary,
+                        maxLines = 2,
                         overflow = TextOverflow.Ellipsis
                     )
-                }
-
-                if (unlocked && unlockDate != null) {
                     Text(
-                        text = unlockDate,
+                        text = description,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = tokens.inkSecondary,
+                        maxLines = 5,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                    Spacer(modifier = Modifier.height(2.dp))
+                    Text(
+                        text = stringResource(R.string.album_tap_to_front),
                         style = MaterialTheme.typography.labelSmall,
                         color = tokens.brand.accent,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
+                        fontWeight = FontWeight.SemiBold
                     )
                 }
             }

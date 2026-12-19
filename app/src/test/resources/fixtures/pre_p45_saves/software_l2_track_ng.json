@@ -1,0 +1,41 @@
+{
+  "format": "maisha_slot_save",
+  "formatVersion": 1,
+  "lastSavedAtMillis": 1735689600000,
+  "character": {
+    "name": "Tunde Adeyemi",
+    "age": 29,
+    "gender": "MALE",
+    "stats": { "health": 80, "happiness": 72, "smarts": 90, "looks": 68, "money": 620000, "karma": 66 },
+    "birthYear": 1997,
+    "countryCode": "NG",
+    "birthCountryCode": "NG",
+    "citizenships": ["NG"],
+    "skills": [{ "type": "PROGRAMMING", "level": 82 }],
+    "education": { "stage": "GRADUATED", "currentGrade": 4, "gpa": 3.6, "universityMajor": "COMPUTER_SCIENCE", "courseOfStudy": "Computer Science" },
+    "career": {
+      "currentJob": {
+        "id": "software_developer",
+        "title": "Mid-Level Developer",
+        "minEducation": "GRADUATED",
+        "baseSalary": 1020000,
+        "level": 2,
+        "performanceScore": 84,
+        "skillBypass": "PROGRAMMING",
+        "minSkillLevel": 70
+      },
+      "jobHistory": ["IT Support"],
+      "yearsAtCurrentJob": 3,
+      "companyName": "Northwind Soft",
+      "performance": 84.0,
+      "stress": 36.0,
+      "bossRelationship": 62,
+      "promotionsEarned": 1,
+      "careerTrack": "SOFTWARE",
+      "trackLevel": 2,
+      "trackProgress": 60,
+      "acquiredLicenses": ["ENGINEERING_CHARTER", "EXECUTIVE_MBA"]
+    }
+  },
+  "triggeredEventIds": []
+}

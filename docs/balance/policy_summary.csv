@@ -1,0 +1,6 @@
+policy,lives,mean_lifespan,median_lifespan,university_pct,ppp_millionaire_pct,ppp_billionaire_pct,prison_pct,office_pct,marriage_pct,divorce_pct,bankruptcy_pct
+PASSIVE,15000,47.63,47,4.5,0.1,0.0,0.0,0.0,0.0,0.0,0.0
+STUDENT_FIRST,15000,28.32,28,0.0,73.6,0.0,0.0,0.0,61.8,0.0,0.0
+HUSTLER,15000,22.99,24,2.6,72.4,0.0,0.0,1.0,41.5,0.0,0.0
+CRIMINAL,15000,32.06,30,9.3,12.9,0.0,83.0,0.0,0.0,0.0,0.0
+BALANCED_RANDOM,15000,24.39,24,7.1,50.2,0.0,0.2,0.0,44.1,0.0,0.0

@@ -1,0 +1,1598 @@
+{
+  "events": [
+    {
+      "id": "jp_randoseru_walk_01",
+      "minAge": 6,
+      "maxAge": 11,
+      "text": "Organized neighborhood walking lines lead bright-capped first graders cleanly across {city} crossings.",
+      "weight": 4,
+      "tags": [
+        "health",
+        "school",
+        "positive"
+      ],
+      "choices": [
+        {
+          "label": "Hold crossing flag proudly alert",
+          "resultText": "Safety volunteers bow warmly and parents trust your calm steadiness cleanly.",
+          "statEffects": {
+            "karma": 4,
+            "health": 2,
+            "smarts": 2
+          },
+          "gpaEffect": 0.05
+        },
+        {
+          "label": "Sprint ahead teasing stragglers",
+          "resultText": "Loud playground energy stirs brief reprimands near school front gates cleanly.",
+          "statEffects": {
+            "happiness": 2,
+            "karma": -2
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_school_rumor",
+              "afterYears": [
+                1,
+                1
+              ],
+              "probability": 0.45,
+              "hint": "Crossing walk etiquette note."
+            }
+          ]
+        }
+      ],
+      "restrictedToCountry": "JP"
+    },
+    {
+      "id": "jp_randoseru_walk_01_world",
+      "minAge": 6,
+      "maxAge": 11,
+      "text": "Supervised neighborhood walking groups guide younger students safely across {city} mornings.",
+      "weight": 4,
+      "tags": [
+        "health",
+        "school",
+        "positive"
+      ],
+      "choices": [
+        {
+          "label": "Hold crossing flag proudly alert",
+          "resultText": "Safety volunteers bow warmly and parents trust your calm steadiness cleanly.",
+          "statEffects": {
+            "karma": 4,
+            "health": 2,
+            "smarts": 2
+          },
+          "gpaEffect": 0.05
+        },
+        {
+          "label": "Sprint ahead teasing stragglers",
+          "resultText": "Loud playground energy stirs brief reprimands near school front gates cleanly.",
+          "statEffects": {
+            "happiness": 2,
+            "karma": -2
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_school_rumor",
+              "afterYears": [
+                1,
+                1
+              ],
+              "probability": 0.45,
+              "hint": "Crossing walk etiquette note."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "jp_arc_mech_01",
+      "minAge": 7,
+      "maxAge": 12,
+      "text": "Summer break robotics craft kits at local electronics streets let kids assemble clean solar crabs calmly.",
+      "weight": 4,
+      "tags": [
+        "education",
+        "one_time"
+      ],
+      "choices": [
+        {
+          "label": "Solder tidy gear box cleanly slow",
+          "resultText": "Zero wobble glides smoothly past fair judges launching lasting engineering joy.",
+          "statEffects": {
+            "smarts": 5,
+            "happiness": 4
+          },
+          "skillXp": {
+            "PROGRAMMING": 3
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_skill_dividend",
+              "afterYears": [
+                2,
+                4
+              ],
+              "probability": 0.5,
+              "hint": "Robot fair craft."
+            }
+          ],
+          "setsConsequenceFlag": "jp_precision_maker",
+          "aptitudeBoost": "TECH_TINKERING"
+        },
+        {
+          "label": "Snap fragile gear tabs impatiently",
+          "resultText": "Wobbly side-scuttling draws warm laughter while parents hunt glue cleanly.",
+          "statEffects": {
+            "happiness": 3,
+            "smarts": 1
+          }
+        }
+      ],
+      "restrictedToCountry": "JP"
+    },
+    {
+      "id": "jp_arc_mech_01_world",
+      "minAge": 7,
+      "maxAge": 12,
+      "text": "Summer break science workshops invite kids to wire tiny clean solar-powered walking bots neatly.",
+      "weight": 4,
+      "tags": [
+        "education",
+        "one_time"
+      ],
+      "choices": [
+        {
+          "label": "Solder tidy gear box cleanly slow",
+          "resultText": "Zero wobble glides smoothly past fair judges launching lasting engineering joy.",
+          "statEffects": {
+            "smarts": 5,
+            "happiness": 4
+          },
+          "skillXp": {
+            "PROGRAMMING": 3
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_skill_dividend",
+              "afterYears": [
+                2,
+                4
+              ],
+              "probability": 0.5,
+              "hint": "Robot fair craft."
+            }
+          ],
+          "setsConsequenceFlag": "jp_precision_maker",
+          "aptitudeBoost": "TECH_TINKERING"
+        },
+        {
+          "label": "Snap fragile gear tabs impatiently",
+          "resultText": "Wobbly side-scuttling draws warm laughter while parents hunt glue cleanly.",
+          "statEffects": {
+            "happiness": 3,
+            "smarts": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "jp_bukatsu_clean_02",
+      "minAge": 8,
+      "maxAge": 12,
+      "text": "Daily post-lunch classroom sweeping duties teach quiet shared respect for clean wooden floors.",
+      "weight": 4,
+      "tags": [
+        "school",
+        "family"
+      ],
+      "choices": [
+        {
+          "label": "Polish desks & chalkboard trays neat",
+          "resultText": "Quiet teamwork finishes in ten brisk minutes with peaceful pride cleanly.",
+          "statEffects": {
+            "karma": 3,
+            "smarts": 2,
+            "health": 1
+          }
+        },
+        {
+          "label": "Fence playfully using long mops",
+          "resultText": "Spilled buckets turn peaceful room slippery until teachers call calm re-mops.",
+          "statEffects": {
+            "happiness": 3,
+            "karma": -2
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_school_rumor",
+              "afterYears": [
+                1,
+                1
+              ],
+              "probability": 0.4,
+              "hint": "Mop swordfight note."
+            }
+          ]
+        }
+      ],
+      "restrictedToCountry": "JP"
+    },
+    {
+      "id": "jp_bukatsu_clean_02_world",
+      "minAge": 8,
+      "maxAge": 12,
+      "text": "After-lunch student sweeping chores teach shared responsibility across tidy school hallways.",
+      "weight": 4,
+      "tags": [
+        "school",
+        "family"
+      ],
+      "choices": [
+        {
+          "label": "Polish desks & chalkboard trays neat",
+          "resultText": "Quiet teamwork finishes in ten brisk minutes with peaceful pride cleanly.",
+          "statEffects": {
+            "karma": 3,
+            "smarts": 2,
+            "health": 1
+          }
+        },
+        {
+          "label": "Fence playfully using long mops",
+          "resultText": "Spilled buckets turn peaceful room slippery until teachers call calm re-mops.",
+          "statEffects": {
+            "happiness": 3,
+            "karma": -2
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_school_rumor",
+              "afterYears": [
+                1,
+                1
+              ],
+              "probability": 0.4,
+              "hint": "Mop swordfight note."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "jp_matsuri_stall_03",
+      "minAge": 5,
+      "maxAge": 12,
+      "text": "Glowing evening {holidayName} summer festival lanterns flicker cleanly over goldfish scooping stalls.",
+      "weight": 4,
+      "tags": [
+        "holiday",
+        "family",
+        "positive"
+      ],
+      "choices": [
+        {
+          "label": "Use gentle wrist angle cleanly",
+          "resultText": "Delighted scoop saves delicate scoops effortlessly cleanly for warm applause.",
+          "statEffects": {
+            "smarts": 3,
+            "happiness": 6
+          },
+          "familyRelationshipEffect": 4
+        },
+        {
+          "label": "Plunge paper net flat into water",
+          "resultText": "Sudden splash wets crispy yukata sleeves smoothly alongside ice cream cheers.",
+          "statEffects": {
+            "happiness": 5,
+            "looks": -1
+          },
+          "familyRelationshipEffect": 2
+        }
+      ],
+      "restrictedToCountry": "JP"
+    },
+    {
+      "id": "jp_matsuri_stall_03_world",
+      "minAge": 5,
+      "maxAge": 12,
+      "text": "Bright evening {holidayName} summer stalls shine brightly above cold shaved-ice cups and wooden games.",
+      "weight": 4,
+      "tags": [
+        "holiday",
+        "family",
+        "positive"
+      ],
+      "choices": [
+        {
+          "label": "Use gentle wrist angle cleanly",
+          "resultText": "Delighted scoop saves delicate scoops effortlessly cleanly for warm applause.",
+          "statEffects": {
+            "smarts": 3,
+            "happiness": 6
+          },
+          "familyRelationshipEffect": 4
+        },
+        {
+          "label": "Plunge paper net flat into water",
+          "resultText": "Sudden splash wets crispy yukata sleeves smoothly alongside ice cream cheers.",
+          "statEffects": {
+            "happiness": 5,
+            "looks": -1
+          },
+          "familyRelationshipEffect": 2
+        }
+      ]
+    },
+    {
+      "id": "jp_arc_mech_02",
+      "minAge": 14,
+      "maxAge": 22,
+      "text": "Balancing evening juku prep for {secondaryExam} against grueling daily club training pushes stamina tight.",
+      "weight": 4,
+      "tags": [
+        "education",
+        "health",
+        "one_time",
+        "requires_event_jp_arc_mech_01"
+      ],
+      "choices": [
+        {
+          "label": "Build clean focused 90-min study block",
+          "resultText": "Calm laser routines clear university engineering hurdles free of collapse.",
+          "statEffects": {
+            "smarts": 5,
+            "health": 3
+          },
+          "gpaEffect": 0.2,
+          "skillXp": {
+            "PROGRAMMING": 5
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_skill_dividend",
+              "afterYears": [
+                1,
+                3
+              ],
+              "probability": 0.75,
+              "hint": "Engineering lab admit."
+            }
+          ]
+        },
+        {
+          "label": "Stay grinding club & midnight cram",
+          "resultText": "Ferocious loyalty shines at games right before autumn colds bench finals.",
+          "statEffects": {
+            "happiness": 3,
+            "health": -5,
+            "smarts": 2
+          },
+          "gpaEffect": 0.1,
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_burnout_flare",
+              "afterYears": [
+                1,
+                2
+              ],
+              "probability": 0.85,
+              "hint": "Double schedule exhaustion."
+            }
+          ]
+        }
+      ],
+      "requires_event": "jp_arc_mech_01",
+      "restrictedToCountry": "JP"
+    },
+    {
+      "id": "jp_arc_mech_02_world",
+      "minAge": 14,
+      "maxAge": 22,
+      "text": "Balancing late evening exam prep for {secondaryExam} against intense after-school athletics tests limits.",
+      "weight": 4,
+      "tags": [
+        "education",
+        "health",
+        "one_time",
+        "requires_event_jp_arc_mech_01_world"
+      ],
+      "choices": [
+        {
+          "label": "Build clean focused 90-min study block",
+          "resultText": "Calm laser routines clear university engineering hurdles free of collapse.",
+          "statEffects": {
+            "smarts": 5,
+            "health": 3
+          },
+          "gpaEffect": 0.2,
+          "skillXp": {
+            "PROGRAMMING": 5
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_skill_dividend",
+              "afterYears": [
+                1,
+                3
+              ],
+              "probability": 0.75,
+              "hint": "Engineering lab admit."
+            }
+          ]
+        },
+        {
+          "label": "Stay grinding club & midnight cram",
+          "resultText": "Ferocious loyalty shines at games right before autumn colds bench finals.",
+          "statEffects": {
+            "happiness": 3,
+            "health": -5,
+            "smarts": 2
+          },
+          "gpaEffect": 0.1,
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_burnout_flare",
+              "afterYears": [
+                1,
+                2
+              ],
+              "probability": 0.85,
+              "hint": "Double schedule exhaustion."
+            }
+          ]
+        }
+      ],
+      "requires_event": "jp_arc_mech_01_world"
+    },
+    {
+      "id": "jp_konbini_shift_04",
+      "minAge": 16,
+      "maxAge": 22,
+      "text": "Spotless 24-hour neighborhood convenience stores hire reliable students for crisp {moneyApp} counter work.",
+      "weight": 4,
+      "tags": [
+        "career",
+        "gig",
+        "finance"
+      ],
+      "choices": [
+        {
+          "label": "Work calm evening five-to-nine",
+          "resultText": "Punctual bows and exact change cover hobbies cleanly while grades stay crisp.",
+          "statEffects": {
+            "money": 3800,
+            "karma": 2,
+            "smarts": 1
+          },
+          "performanceEffect": 3
+        },
+        {
+          "label": "Take quiet high-pay midnight shifts",
+          "resultText": "Fat night wage stacks savings quickly beside drowsy morning lecture eyes.",
+          "statEffects": {
+            "money": 6200,
+            "health": -4
+          },
+          "gpaEffect": -0.2,
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_burnout_flare",
+              "afterYears": [
+                1,
+                2
+              ],
+              "probability": 0.75,
+              "hint": "Night konbini fatigue."
+            }
+          ]
+        }
+      ],
+      "restrictedToCountry": "JP"
+    },
+    {
+      "id": "jp_konbini_shift_04_world",
+      "minAge": 16,
+      "maxAge": 22,
+      "text": "Spotless late convenience shops hire punctual students for brisk evening register shifts.",
+      "weight": 4,
+      "tags": [
+        "career",
+        "gig",
+        "finance"
+      ],
+      "choices": [
+        {
+          "label": "Work calm evening five-to-nine",
+          "resultText": "Punctual bows and exact change cover hobbies cleanly while grades stay crisp.",
+          "statEffects": {
+            "money": 3800,
+            "karma": 2,
+            "smarts": 1
+          },
+          "performanceEffect": 3
+        },
+        {
+          "label": "Take quiet high-pay midnight shifts",
+          "resultText": "Fat night wage stacks savings quickly beside drowsy morning lecture eyes.",
+          "statEffects": {
+            "money": 6200,
+            "health": -4
+          },
+          "gpaEffect": -0.2,
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_burnout_flare",
+              "afterYears": [
+                1,
+                2
+              ],
+              "probability": 0.75,
+              "hint": "Night konbini fatigue."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "jp_commute_manner_05",
+      "minAge": 13,
+      "maxAge": 21,
+      "text": "Packed silent morning commuter trains keep backpacks pulled neatly forward free of speaker noise.",
+      "weight": 4,
+      "tags": [
+        "general",
+        "school"
+      ],
+      "choices": [
+        {
+          "label": "Wear front pack & mute chimes",
+          "resultText": "Effortless peaceful rides glide fast through {city} saving nervous bumps.",
+          "statEffects": {
+            "karma": 3,
+            "smarts": 1,
+            "health": 1
+          }
+        },
+        {
+          "label": "Watch unmuted gaming reels loudly",
+          "resultText": "Stiff silent glares fill the whole train car till next station exits.",
+          "statEffects": {
+            "happiness": 1,
+            "karma": -3
+          }
+        }
+      ],
+      "restrictedToCountry": "JP"
+    },
+    {
+      "id": "jp_commute_manner_05_world",
+      "minAge": 13,
+      "maxAge": 21,
+      "text": "Silent packed morning commuter rail lines expect backpacks held neatly forward out of aisles.",
+      "weight": 4,
+      "tags": [
+        "general",
+        "school"
+      ],
+      "choices": [
+        {
+          "label": "Wear front pack & mute chimes",
+          "resultText": "Effortless peaceful rides glide fast through {city} saving nervous bumps.",
+          "statEffects": {
+            "karma": 3,
+            "smarts": 1,
+            "health": 1
+          }
+        },
+        {
+          "label": "Watch unmuted gaming reels loudly",
+          "resultText": "Stiff silent glares fill the whole train car till next station exits.",
+          "statEffects": {
+            "happiness": 1,
+            "karma": -3
+          }
+        }
+      ]
+    },
+    {
+      "id": "jp_bento_budget_06",
+      "minAge": 18,
+      "maxAge": 22,
+      "text": "Sleek convenience-store lunches pile neatly beside effortless home-cooked rice-and-egg bento boxes.",
+      "weight": 4,
+      "tags": [
+        "finance",
+        "health"
+      ],
+      "choices": [
+        {
+          "label": "Prep five-minute tamago & greens box",
+          "resultText": "Fresh vegetables and clear savings add hefty cushions smoothly across semesters.",
+          "statEffects": {
+            "money": 2600,
+            "health": 4,
+            "smarts": 2
+          },
+          "skillXp": {
+            "COOKING": 5
+          }
+        },
+        {
+          "label": "Tap {moneyApp} snacks thrice daily",
+          "resultText": "Zero washing dishes saves fifteen minutes beside sneaky high salt bills.",
+          "statEffects": {
+            "money": -2400,
+            "health": -2,
+            "happiness": 2
+          }
+        }
+      ],
+      "restrictedToCountry": "JP"
+    },
+    {
+      "id": "jp_bento_budget_06_world",
+      "minAge": 18,
+      "maxAge": 22,
+      "text": "Quick prepared hot deli shelves compete daily against packing simple neat homemade lunchboxes.",
+      "weight": 4,
+      "tags": [
+        "finance",
+        "health"
+      ],
+      "choices": [
+        {
+          "label": "Prep five-minute tamago & greens box",
+          "resultText": "Fresh vegetables and clear savings add hefty cushions smoothly across semesters.",
+          "statEffects": {
+            "money": 2600,
+            "health": 4,
+            "smarts": 2
+          },
+          "skillXp": {
+            "COOKING": 5
+          }
+        },
+        {
+          "label": "Tap {moneyApp} snacks thrice daily",
+          "resultText": "Zero washing dishes saves fifteen minutes beside sneaky high salt bills.",
+          "statEffects": {
+            "money": -2400,
+            "health": -2,
+            "happiness": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "jp_shukatsu_hunt_07",
+      "minAge": 20,
+      "maxAge": 22,
+      "text": "Annual synchronized black-suit graduate recruiting parades sweep campuses cleanly testing calm nerve.",
+      "weight": 4,
+      "tags": [
+        "career",
+        "education"
+      ],
+      "choices": [
+        {
+          "label": "Research genuine craft teams deep",
+          "resultText": "Authentic questions land thoughtful offers skipping rigid toxic desks cleanly.",
+          "statEffects": {
+            "smarts": 4,
+            "happiness": 4,
+            "karma": 2
+          }
+        },
+        {
+          "label": "Blanket fifty flashy giants blindly",
+          "resultText": "Exhausted suit walks blur days until hollow offers drag Sunday morale.",
+          "statEffects": {
+            "money": -900,
+            "health": -3,
+            "happiness": -2
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_burnout_flare",
+              "afterYears": [
+                1,
+                2
+              ],
+              "probability": 0.7,
+              "hint": "Graduate hunt drain."
+            }
+          ]
+        }
+      ],
+      "restrictedToCountry": "JP"
+    },
+    {
+      "id": "jp_shukatsu_hunt_07_world",
+      "minAge": 20,
+      "maxAge": 22,
+      "text": "Synchronized campus corporate recruiting drives push strict interview schedules across senior spring.",
+      "weight": 4,
+      "tags": [
+        "career",
+        "education"
+      ],
+      "choices": [
+        {
+          "label": "Research genuine craft teams deep",
+          "resultText": "Authentic questions land thoughtful offers skipping rigid toxic desks cleanly.",
+          "statEffects": {
+            "smarts": 4,
+            "happiness": 4,
+            "karma": 2
+          }
+        },
+        {
+          "label": "Blanket fifty flashy giants blindly",
+          "resultText": "Exhausted suit walks blur days until hollow offers drag Sunday morale.",
+          "statEffects": {
+            "money": -900,
+            "health": -3,
+            "happiness": -2
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_burnout_flare",
+              "afterYears": [
+                1,
+                2
+              ],
+              "probability": 0.7,
+              "hint": "Graduate hunt drain."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "jp_arc_mech_03",
+      "minAge": 24,
+      "maxAge": 45,
+      "text": "Clean surgical-assistant micro-actuators earn global orders—turning toward your childhood gear precision.",
+      "weight": 4,
+      "tags": [
+        "career",
+        "health",
+        "one_time",
+        "requires_event_jp_arc_mech_02"
+      ],
+      "choices": [
+        {
+          "label": "Lead ultra-safe hospital quality wing",
+          "resultText": "Zero-fault mechanisms save trembling patients cleanly across global theaters.",
+          "statEffects": {
+            "money": 21000,
+            "karma": 7,
+            "smarts": 5
+          },
+          "performanceEffect": 9,
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_skill_dividend",
+              "afterYears": [
+                2,
+                5
+              ],
+              "probability": 0.85,
+              "hint": "Global med-tech award."
+            }
+          ]
+        },
+        {
+          "label": "Rush early speculative defense drone",
+          "resultText": "Steep short contracts clash softly with tight personal ethics peacefully.",
+          "statEffects": {
+            "money": 26000,
+            "karma": -3
+          },
+          "performanceEffect": 5
+        }
+      ],
+      "requires_event": "jp_arc_mech_02",
+      "restrictedToCountry": "JP"
+    },
+    {
+      "id": "jp_arc_mech_03_world",
+      "minAge": 24,
+      "maxAge": 45,
+      "text": "Medical micro-robotics startups court precision engineers recalling your crisp early actuator craft.",
+      "weight": 4,
+      "tags": [
+        "career",
+        "health",
+        "one_time",
+        "requires_event_jp_arc_mech_02_world"
+      ],
+      "choices": [
+        {
+          "label": "Lead ultra-safe hospital quality wing",
+          "resultText": "Zero-fault mechanisms save trembling patients cleanly across global theaters.",
+          "statEffects": {
+            "money": 21000,
+            "karma": 7,
+            "smarts": 5
+          },
+          "performanceEffect": 9,
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_skill_dividend",
+              "afterYears": [
+                2,
+                5
+              ],
+              "probability": 0.85,
+              "hint": "Global med-tech award."
+            }
+          ]
+        },
+        {
+          "label": "Rush early speculative defense drone",
+          "resultText": "Steep short contracts clash softly with tight personal ethics peacefully.",
+          "statEffects": {
+            "money": 26000,
+            "karma": -3
+          },
+          "performanceEffect": 5
+        }
+      ],
+      "requires_event": "jp_arc_mech_02_world"
+    },
+    {
+      "id": "jp_nomikai_night_08",
+      "minAge": 23,
+      "maxAge": 42,
+      "text": "Traditional after-work drinking dinners push late last-train sprints amid subtle promotion pressure.",
+      "weight": 4,
+      "tags": [
+        "career",
+        "health",
+        "requires_job",
+        "content_substance_use"
+      ],
+      "choices": [
+        {
+          "label": "Pour cheerful oolong & catch ten PM",
+          "resultText": "Genuine warm humor bonds bosses while guarding healthy 8-hour sleep cleanly.",
+          "statEffects": {
+            "health": 4,
+            "happiness": 4,
+            "karma": 2
+          },
+          "performanceEffect": 4
+        },
+        {
+          "label": "Match sake cups missing last rail",
+          "resultText": "Hilarious cab rides wipe weekly cash & wreck next-day stomach sharply.",
+          "statEffects": {
+            "money": -4200,
+            "health": -4,
+            "happiness": 2
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_burnout_flare",
+              "afterYears": [
+                1,
+                2
+              ],
+              "probability": 0.8,
+              "hint": "Last-train fatigue."
+            }
+          ]
+        }
+      ],
+      "restrictedToCountry": "JP"
+    },
+    {
+      "id": "jp_nomikai_night_08_world",
+      "minAge": 23,
+      "maxAge": 42,
+      "text": "Frequent late office bonding dinners tempt staying out past midnight amid subtle promotion pressure.",
+      "weight": 4,
+      "tags": [
+        "career",
+        "health",
+        "requires_job",
+        "content_substance_use"
+      ],
+      "choices": [
+        {
+          "label": "Pour cheerful oolong & catch ten PM",
+          "resultText": "Genuine warm humor bonds bosses while guarding healthy 8-hour sleep cleanly.",
+          "statEffects": {
+            "health": 4,
+            "happiness": 4,
+            "karma": 2
+          },
+          "performanceEffect": 4
+        },
+        {
+          "label": "Match sake cups missing last rail",
+          "resultText": "Hilarious cab rides wipe weekly cash & wreck next-day stomach sharply.",
+          "statEffects": {
+            "money": -4200,
+            "health": -4,
+            "happiness": 2
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_burnout_flare",
+              "afterYears": [
+                1,
+                2
+              ],
+              "probability": 0.8,
+              "hint": "Last-train fatigue."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "jp_earthquake_kit_09",
+      "minAge": 25,
+      "maxAge": 45,
+      "text": "Neighborhood emergency drills distribute fresh water & portable radio checklists across apartment blocks.",
+      "weight": 4,
+      "tags": [
+        "health",
+        "general",
+        "politics"
+      ],
+      "choices": [
+        {
+          "label": "Rotate crisp seven-day dry packs clean",
+          "resultText": "Calm calm readiness protects households safely when autumn typhoons knock power.",
+          "statEffects": {
+            "money": -1800,
+            "health": 4,
+            "karma": 3
+          }
+        },
+        {
+          "label": "Leave dusty stale tins untouched",
+          "resultText": "Quick Saturday afternoon stays free above dry brittle flashlights safely unchecked.",
+          "statEffects": {
+            "happiness": 1,
+            "health": -2
+          }
+        }
+      ],
+      "restrictedToCountry": "JP"
+    },
+    {
+      "id": "jp_earthquake_kit_09_world",
+      "minAge": 25,
+      "maxAge": 45,
+      "text": "Local emergency safety committees audit household water jugs & backup battery kits across blocks.",
+      "weight": 4,
+      "tags": [
+        "health",
+        "general",
+        "politics"
+      ],
+      "choices": [
+        {
+          "label": "Rotate crisp seven-day dry packs clean",
+          "resultText": "Calm calm readiness protects households safely when autumn typhoons knock power.",
+          "statEffects": {
+            "money": -1800,
+            "health": 4,
+            "karma": 3
+          }
+        },
+        {
+          "label": "Leave dusty stale tins untouched",
+          "resultText": "Quick Saturday afternoon stays free above dry brittle flashlights safely unchecked.",
+          "statEffects": {
+            "happiness": 1,
+            "health": -2
+          }
+        }
+      ]
+    },
+    {
+      "id": "jp_house_depre_10",
+      "minAge": 26,
+      "maxAge": 45,
+      "text": "Unlike Western booms, wooden suburbs lose building value steadily—making land vs rent math subtle.",
+      "weight": 4,
+      "tags": [
+        "finance",
+        "family"
+      ],
+      "choices": [
+        {
+          "label": "Buy modest transit-hub parcel smart",
+          "resultText": "Steady land access holds value calmly and spares tiring two-hour trains.",
+          "statEffects": {
+            "money": -8200,
+            "health": 3,
+            "smarts": 4
+          },
+          "familyRelationshipEffect": 4
+        },
+        {
+          "label": "Finance flashy shrinking outer build",
+          "resultText": "Warm garden deck feels cozy beside plunging resale value five winters on.",
+          "statEffects": {
+            "money": -13500,
+            "happiness": 4
+          },
+          "familyRelationshipEffect": 5,
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_debt_hangover",
+              "afterYears": [
+                2,
+                4
+              ],
+              "probability": 0.65,
+              "hint": "Steep depreciation hit."
+            }
+          ]
+        }
+      ],
+      "restrictedToCountry": "JP"
+    },
+    {
+      "id": "jp_house_depre_10_world",
+      "minAge": 26,
+      "maxAge": 45,
+      "text": "High suburban depreciation makes weighing clean custom home builds vs nimble central renting tricky.",
+      "weight": 4,
+      "tags": [
+        "finance",
+        "family"
+      ],
+      "choices": [
+        {
+          "label": "Buy modest transit-hub parcel smart",
+          "resultText": "Steady land access holds value calmly and spares tiring two-hour trains.",
+          "statEffects": {
+            "money": -8200,
+            "health": 3,
+            "smarts": 4
+          },
+          "familyRelationshipEffect": 4
+        },
+        {
+          "label": "Finance flashy shrinking outer build",
+          "resultText": "Warm garden deck feels cozy beside plunging resale value five winters on.",
+          "statEffects": {
+            "money": -13500,
+            "happiness": 4
+          },
+          "familyRelationshipEffect": 5,
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_debt_hangover",
+              "afterYears": [
+                2,
+                4
+              ],
+              "probability": 0.65,
+              "hint": "Steep depreciation hit."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "jp_karoshi_guard_11",
+      "minAge": 25,
+      "maxAge": 45,
+      "text": "Quiet overtime hours go unlogged cleanly when team deadlines crunch hard across {city} skyscrapers.",
+      "weight": 4,
+      "tags": [
+        "career",
+        "health",
+        "politics",
+        "requires_job"
+      ],
+      "choices": [
+        {
+          "label": "Enforce honest rest & clear handoffs",
+          "resultText": "Sustainable clear mornings slash bugs in half and earn modern manager awards.",
+          "statEffects": {
+            "health": 5,
+            "karma": 5,
+            "smarts": 2
+          },
+          "performanceEffect": 6
+        },
+        {
+          "label": "Sleep silently near desk chair",
+          "resultText": "Fierce endurance sparks chest tightness worrying partners sharply at home.",
+          "statEffects": {
+            "health": -6,
+            "happiness": -3
+          },
+          "performanceEffect": 3,
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_burnout_flare",
+              "afterYears": [
+                1,
+                2
+              ],
+              "probability": 0.9,
+              "hint": "Severe overwork fatigue."
+            }
+          ]
+        }
+      ],
+      "restrictedToCountry": "JP"
+    },
+    {
+      "id": "jp_karoshi_guard_11_world",
+      "minAge": 25,
+      "maxAge": 45,
+      "text": "Unspoken overtime pressures urge engineers to stay past eight PM quietly without logging sheets.",
+      "weight": 4,
+      "tags": [
+        "career",
+        "health",
+        "politics",
+        "requires_job"
+      ],
+      "choices": [
+        {
+          "label": "Enforce honest rest & clear handoffs",
+          "resultText": "Sustainable clear mornings slash bugs in half and earn modern manager awards.",
+          "statEffects": {
+            "health": 5,
+            "karma": 5,
+            "smarts": 2
+          },
+          "performanceEffect": 6
+        },
+        {
+          "label": "Sleep silently near desk chair",
+          "resultText": "Fierce endurance sparks chest tightness worrying partners sharply at home.",
+          "statEffects": {
+            "health": -6,
+            "happiness": -3
+          },
+          "performanceEffect": 3,
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_burnout_flare",
+              "afterYears": [
+                1,
+                2
+              ],
+              "probability": 0.9,
+              "hint": "Severe overwork fatigue."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "jp_kenko_check_12",
+      "minAge": 28,
+      "maxAge": 45,
+      "text": "Mandatory annual corporate medical checkups flag climbing waistlines & quiet stomach warnings politely.",
+      "weight": 4,
+      "tags": [
+        "health"
+      ],
+      "choices": [
+        {
+          "label": "Follow dietary fiber & walking swap",
+          "resultText": "Clean follow-up scans dissolve ulcers naturally without chronic meds.",
+          "statEffects": {
+            "health": 6,
+            "happiness": 3
+          }
+        },
+        {
+          "label": "Dismiss gentle clinic nurse note",
+          "resultText": "Busy calendar keeps turning right ahead of sudden gastric flare cramps.",
+          "statEffects": {
+            "health": -4,
+            "happiness": -2
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_clinic_followup",
+              "afterYears": [
+                1,
+                2
+              ],
+              "probability": 0.85,
+              "hint": "Gastric inflammation flare."
+            }
+          ]
+        }
+      ],
+      "restrictedToCountry": "JP"
+    },
+    {
+      "id": "jp_kenko_check_12_world",
+      "minAge": 28,
+      "maxAge": 45,
+      "text": "Routine annual comprehensive workplace medical panels spot minor digestive & stress trends early.",
+      "weight": 4,
+      "tags": [
+        "health"
+      ],
+      "choices": [
+        {
+          "label": "Follow dietary fiber & walking swap",
+          "resultText": "Clean follow-up scans dissolve ulcers naturally without chronic meds.",
+          "statEffects": {
+            "health": 6,
+            "happiness": 3
+          }
+        },
+        {
+          "label": "Dismiss gentle clinic nurse note",
+          "resultText": "Busy calendar keeps turning right ahead of sudden gastric flare cramps.",
+          "statEffects": {
+            "health": -4,
+            "happiness": -2
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_clinic_followup",
+              "afterYears": [
+                1,
+                2
+              ],
+              "probability": 0.85,
+              "hint": "Gastric inflammation flare."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "jp_akiya_craft_13",
+      "minAge": 48,
+      "maxAge": 78,
+      "text": "Quiet rural hillside timber houses sit vacant asking thoughtful hands to mend tatami & cedar eaves.",
+      "weight": 4,
+      "tags": [
+        "finance",
+        "family",
+        "health"
+      ],
+      "choices": [
+        {
+          "label": "Restore cozy weekend garden atelier",
+          "resultText": "Cedar joinery and mountain breezes spark luminous creative second-act health.",
+          "statEffects": {
+            "money": -8800,
+            "health": 5,
+            "happiness": 8
+          },
+          "familyRelationshipEffect": 5
+        },
+        {
+          "label": "Keep crisp tidy city flat simple",
+          "resultText": "Zero leaking roof chores preserve effortless elevator convenience cleanly past 80.",
+          "statEffects": {
+            "money": 4200,
+            "health": 2,
+            "happiness": 3
+          }
+        }
+      ],
+      "restrictedToCountry": "JP"
+    },
+    {
+      "id": "jp_akiya_craft_13_world",
+      "minAge": 48,
+      "maxAge": 78,
+      "text": "Vacant rural hillside cottages await patient renovations from urban retirees longing for quiet peaks.",
+      "weight": 4,
+      "tags": [
+        "finance",
+        "family",
+        "health"
+      ],
+      "choices": [
+        {
+          "label": "Restore cozy weekend garden atelier",
+          "resultText": "Cedar joinery and mountain breezes spark luminous creative second-act health.",
+          "statEffects": {
+            "money": -8800,
+            "health": 5,
+            "happiness": 8
+          },
+          "familyRelationshipEffect": 5
+        },
+        {
+          "label": "Keep crisp tidy city flat simple",
+          "resultText": "Zero leaking roof chores preserve effortless elevator convenience cleanly past 80.",
+          "statEffects": {
+            "money": 4200,
+            "health": 2,
+            "happiness": 3
+          }
+        }
+      ]
+    },
+    {
+      "id": "jp_teinen_bridge_14",
+      "minAge": 58,
+      "maxAge": 70,
+      "text": "Mandatory corporate retirement resets salary abruptly at sixty—opening calm advisory contract choices.",
+      "weight": 4,
+      "tags": [
+        "career",
+        "finance"
+      ],
+      "choices": [
+        {
+          "label": "Teach clean quality crafts to SMEs",
+          "resultText": "Respectful brisk consulting fees pad pensions without ruthless overtime.",
+          "statEffects": {
+            "money": 7500,
+            "smarts": 3,
+            "happiness": 5,
+            "karma": 4
+          }
+        },
+        {
+          "label": "Step fully into quiet bonsai mornings",
+          "resultText": "Calm peaceful mornings bloom smoothly over green tea within modest budgets.",
+          "statEffects": {
+            "health": 4,
+            "happiness": 6
+          }
+        }
+      ],
+      "restrictedToCountry": "JP"
+    },
+    {
+      "id": "jp_teinen_bridge_14_world",
+      "minAge": 58,
+      "maxAge": 70,
+      "text": "Standard age-60 corporate retirement ends fixed executive desks—opening agile mentorship consulting.",
+      "weight": 4,
+      "tags": [
+        "career",
+        "finance"
+      ],
+      "choices": [
+        {
+          "label": "Teach clean quality crafts to SMEs",
+          "resultText": "Respectful brisk consulting fees pad pensions without ruthless overtime.",
+          "statEffects": {
+            "money": 7500,
+            "smarts": 3,
+            "happiness": 5,
+            "karma": 4
+          }
+        },
+        {
+          "label": "Step fully into quiet bonsai mornings",
+          "resultText": "Calm peaceful mornings bloom smoothly over green tea within modest budgets.",
+          "statEffects": {
+            "health": 4,
+            "happiness": 6
+          }
+        }
+      ]
+    },
+    {
+      "id": "jp_radio_taiso_15",
+      "minAge": 55,
+      "maxAge": 90,
+      "text": "Crisp 6:30 AM park radio calisthenics chime softly across trees gathering spry neighbors in rows.",
+      "weight": 4,
+      "tags": [
+        "health",
+        "positive"
+      ],
+      "choices": [
+        {
+          "label": "Hit every morning park stamp card",
+          "resultText": "Supple shoulders and joyful waving faces keep independence crisp past ninety.",
+          "statEffects": {
+            "health": 7,
+            "happiness": 7,
+            "karma": 3
+          }
+        },
+        {
+          "label": "Stretch softly beside sunny kettle",
+          "resultText": "Gentle private comfort feels calm minus neighbor daily accountability checks.",
+          "statEffects": {
+            "health": 2,
+            "happiness": 3
+          }
+        }
+      ],
+      "restrictedToCountry": "JP"
+    },
+    {
+      "id": "jp_radio_taiso_15_world",
+      "minAge": 55,
+      "maxAge": 90,
+      "text": "Crisp sunrise neighborhood stretching chimes peacefully in park squares gathering retirees daily.",
+      "weight": 4,
+      "tags": [
+        "health",
+        "positive"
+      ],
+      "choices": [
+        {
+          "label": "Hit every morning park stamp card",
+          "resultText": "Supple shoulders and joyful waving faces keep independence crisp past ninety.",
+          "statEffects": {
+            "health": 7,
+            "happiness": 7,
+            "karma": 3
+          }
+        },
+        {
+          "label": "Stretch softly beside sunny kettle",
+          "resultText": "Gentle private comfort feels calm minus neighbor daily accountability checks.",
+          "statEffects": {
+            "health": 2,
+            "happiness": 3
+          }
+        }
+      ]
+    },
+    {
+      "id": "jp_onsen_club_16",
+      "minAge": 54,
+      "maxAge": 88,
+      "text": "Old schoolmates plan quiet seasonal hot-spring train inns celebrating decades free of hectic suits.",
+      "weight": 4,
+      "tags": [
+        "relationship",
+        "health"
+      ],
+      "choices": [
+        {
+          "label": "Soak deeply catching calm updates",
+          "resultText": "Steaming mineral calm heals aching joints and warms lifelong friendships.",
+          "statEffects": {
+            "money": -3200,
+            "health": 5,
+            "happiness": 8
+          }
+        },
+        {
+          "label": "Send crisp sweet treats declining stay",
+          "resultText": "Cozy restful home nights protect quiet savings cleanly without pack fatigue.",
+          "statEffects": {
+            "karma": 2,
+            "happiness": 2
+          }
+        }
+      ],
+      "restrictedToCountry": "JP"
+    },
+    {
+      "id": "jp_onsen_club_16_world",
+      "minAge": 54,
+      "maxAge": 88,
+      "text": "Longtime friends plan quiet hot-spring rail weekends celebrating calmer autumn chapters peacefully.",
+      "weight": 4,
+      "tags": [
+        "relationship",
+        "health"
+      ],
+      "choices": [
+        {
+          "label": "Soak deeply catching calm updates",
+          "resultText": "Steaming mineral calm heals aching joints and warms lifelong friendships.",
+          "statEffects": {
+            "money": -3200,
+            "health": 5,
+            "happiness": 8
+          }
+        },
+        {
+          "label": "Send crisp sweet treats declining stay",
+          "resultText": "Cozy restful home nights protect quiet savings cleanly without pack fatigue.",
+          "statEffects": {
+            "karma": 2,
+            "happiness": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "jp_boshin_memoir_17",
+      "minAge": 60,
+      "maxAge": 90,
+      "text": "Neighborhood civic disaster volunteers invite sharp seniors to map safe evacuation helpers calmly.",
+      "weight": 4,
+      "tags": [
+        "politics",
+        "positive",
+        "family"
+      ],
+      "choices": [
+        {
+          "label": "Anchor stairwell buddy phone list",
+          "resultText": "Mutual warm check-ins safeguard every elder flat during tremors seamlessly.",
+          "statEffects": {
+            "karma": 8,
+            "happiness": 6,
+            "smarts": 2
+          },
+          "familyRelationshipEffect": 4,
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_community_goodwill",
+              "afterYears": [
+                1,
+                3
+              ],
+              "probability": 0.85,
+              "hint": "Safe neighbor network."
+            }
+          ]
+        },
+        {
+          "label": "Keep personal emergency pack neat",
+          "resultText": "Prudent quiet self-reliance clears drawers cleanly without committee duties.",
+          "statEffects": {
+            "health": 2,
+            "karma": 2
+          }
+        }
+      ],
+      "restrictedToCountry": "JP"
+    },
+    {
+      "id": "jp_boshin_memoir_17_world",
+      "minAge": 60,
+      "maxAge": 90,
+      "text": "Community resilience planners invite alert seniors to coordinate peaceful neighborhood buddy lists.",
+      "weight": 4,
+      "tags": [
+        "politics",
+        "positive",
+        "family"
+      ],
+      "choices": [
+        {
+          "label": "Anchor stairwell buddy phone list",
+          "resultText": "Mutual warm check-ins safeguard every elder flat during tremors seamlessly.",
+          "statEffects": {
+            "karma": 8,
+            "happiness": 6,
+            "smarts": 2
+          },
+          "familyRelationshipEffect": 4,
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_community_goodwill",
+              "afterYears": [
+                1,
+                3
+              ],
+              "probability": 0.85,
+              "hint": "Safe neighbor network."
+            }
+          ]
+        },
+        {
+          "label": "Keep personal emergency pack neat",
+          "resultText": "Prudent quiet self-reliance clears drawers cleanly without committee duties.",
+          "statEffects": {
+            "health": 2,
+            "karma": 2
+          }
+        }
+      ]
+    }
+  ]
+}

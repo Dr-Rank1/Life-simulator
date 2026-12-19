@@ -27,10 +27,8 @@
     <string name="share_career_job_level">%1$s, Kiwango %2$d</string>
     <string name="share_career_former">Aliwahi kuwa %1$s</string>
     <string name="share_career_freespirit">Aliishi maisha kwa masharti yake</string>
-    <string name="share_family_married_kids">Ameoa/ameolewa na %1$s · watoto %2$d</string>
-    <string name="share_family_married">Ameoa/ameolewa na %1$s</string>
-    <string name="share_family_kids_only">Watoto %d, bila mwenzi</string>
-    <string name="share_family_never_settled">Hakujikita kamwe</string>
+<string name="share_family_married">Ameoa/ameolewa na %1$s</string>
+<string name="share_family_never_settled">Hakujikita kamwe</string>
     <string name="notification_channel_name">Ukumbusho wa maisha</string>
     <string name="notification_channel_description">Ukumbusho wa kirafiki wa kuangalia maisha yako ya Maisha</string>
     <string name="notification_daily_title">Maisha</string>
@@ -264,13 +262,10 @@
     <string name="format_upkeep_monthly">Matengenezo: %s/mwezi</string>
     <string name="label_heirloom">Urithi wa Kifamilia</string>
     <string name="label_heirloom_new">Mpya kwenye familia</string>
-    <string name="format_heirloom_generations">Imekuwa kwenye familia kwa vizazi %1$d</string>
-    <string name="heirloom_no_upkeep">Imepitishwa kizazi hadi kizazi — thamani huongezeka na haiwezi kuuzwa.</string>
+<string name="heirloom_no_upkeep">Imepitishwa kizazi hadi kizazi — thamani huongezeka na haiwezi kuuzwa.</string>
     <string name="format_asset_price_upkeep">%1$s · %2$s/mwezi</string>
     <string name="label_insufficient_funds">Fedha hazitoshi</string>
-    <string name="msg_in_prison">Gerezani — miaka %d iliyobaki</string>
-    <string name="msg_incarcerated">Kwa sasa gerezani — miaka %d iliyobaki</string>
-    <string name="section_health">Afya</string>
+<string name="section_health">Afya</string>
     <string name="section_opportunities">Fursa</string>
     <string name="care_public_clinic">Kliniki ya umma</string>
     <string name="care_nairobi_hospital">Nairobi Hospital</string>
@@ -532,8 +527,7 @@
     <string name="msg_child_need_marriage">Unahitaji kuwa na ndoa ili kupata mtoto.</string>
     <string name="msg_crime_got_away_log">Alitoroka na %1$s na akapata %2$s.</string>
     <string name="msg_crime_success">Imefanikiwa! Umepata %1$s.</string>
-    <string name="msg_crime_caught">Umekamatwa! Adhabu ya miaka %d.</string>
-    <string name="msg_crime_arrested">Umekamatwa! Chagua mwanasheria wako.</string>
+<string name="msg_crime_arrested">Umekamatwa! Chagua mwanasheria wako.</string>
     <string name="msg_trial_acquitted">Hukumu imekupatia haki! Kesi imefutwa!</string>
     <string name="msg_trial_no_prison_time">Umepatikana na hatia, lakini hukupata kifungo cha gerezani.</string>
     <string name="dialog_arrest_title">Umekamatwa!</string>
@@ -588,8 +582,7 @@
     <string name="section_integration">Kiwango cha ujumuishaji</string>
     <string name="section_passports_held">Pasipoti Zilizofanyika</string>
     <string name="section_immigration_office">Ofisi ya Uhamiaji</string>
-    <string name="immigration_status_summary">Visa ya sasa: %1$s · %2$d mwaka/miaka iliyosalia</string>
-    <string name="immigration_no_visa">hakuna</string>
+<string name="immigration_no_visa">hakuna</string>
     <string name="immigration_renew_visa_desc">Lipa ada za kisheria ili kuongeza muda wako wa kukaa. Gharama: %1$s</string>
     <string name="immigration_citizenship_desc">Fanya mtihani wa uraia na ulipe ada za kisheria (%1$s). Mafanikio hutoa uraia wa nchi mbili.</string>
     <string name="immigration_citizenship_locked">Maombi ya uraia hufunguliwa baada ya %1$d miaka nje ya nchi (una %2$d).</string>
@@ -599,8 +592,7 @@
     <string name="dialog_renew_visa_body">Ada za kisheria za %1$s zinahitajika ili kuchakata makaratasi. Hii haiwezi kurejeshwa.</string>
     <string name="dialog_apply_citizenship_title">Kuomba uraia?</string>
     <string name="dialog_apply_citizenship_body">Ada za kisheria za %1$s zinahitajika, na lazima upitishe mtihani wa uraia kulingana na werevu wako. Ada hazirudishwi ikiwa utashindwa.</string>
-    <string name="format_visa_status">Visa: %1$s (%2$d miaka imesalia)</string>
-    <string name="msg_visa_renewed">Visa yako imefanywa upya.</string>
+<string name="msg_visa_renewed">Visa yako imefanywa upya.</string>
     <string name="msg_visa_cannot_afford">Huwezi kumudu ada za visasisho.</string>
     <string name="msg_visa_ineligible">Huwezi kufanya upya visa hivi sasa.</string>
     <string name="msg_citizenship_granted">Sasa wewe ni raia - karibu kwenye pasipoti yako mpya.</string>
@@ -1054,17 +1046,13 @@
     <string name="year_recap_savings_interest">Savings grew by %1$s</string>
     <string name="year_recap_portfolio_up">Portfolio up %1$s</string>
     <string name="year_recap_portfolio_down">Portfolio down %1$s</string>
-    <string name="year_recap_visa_tick">Visa clock: %1$d years left</string>
-    <string name="year_recap_culture_shock">Homesickness hit hard abroad</string>
+<string name="year_recap_culture_shock">Homesickness hit hard abroad</string>
     <string name="year_recap_illness">Health took a hit</string>
     <string name="year_recap_promotion">You earned a promotion</string>
-    <string name="year_recap_quest_streak">Quest streak: %1$d years</string>
-    <string name="year_recap_quests_done">Finished %1$d year quests</string>
-    <string name="msg_year_quest_midyear_complete">Quest progress! %1$d complete</string>
+<string name="msg_year_quest_midyear_complete">Quest progress! %1$d complete</string>
     <string name="section_bucket_spotlight">Bucket list</string>
     <string name="bucket_spotlight_pending">In progress</string>
-    <string name="btn_show_earlier_years">Earlier years (%1$d)</string>
-    <string name="btn_collapse_earlier_years">Show less</string>
+<string name="btn_collapse_earlier_years">Show less</string>
     <string name="actions_subtitle">What will you do?</string>
     <string name="chip_actions_all">All</string>
     <string name="chip_actions_care">Care</string>
@@ -1140,18 +1128,7 @@
     <string name="chip_shop_car">Cars</string>
     <string name="chip_shop_motorbike">Bikes</string>
     <string name="chip_shop_heirloom">Heirlooms</string>
-    <plurals name="child_count">
-        <item quantity="zero">No children</item>
-        <item quantity="one">%d child</item>
-        <item quantity="other">%d children</item>
-    </plurals>
-    <plurals name="years_remaining">
-        <item quantity="one">%d year remaining</item>
-        <item quantity="other">%d years remaining</item>
-    </plurals>
-
-
-    <!-- Synced from EN (interim) -->
+<!-- Synced from EN (interim) -->
     <string name="tip_year_quests">Complete yearly quests on the Life tab for karma and streaks.</string>
     <string name="tip_leisure">Leisure on Actions boosts mood — pick something that fits your age.</string>
     <string name="tip_assets_markets">Savings and investments grow over Age Ups on the Assets Markets tab.</string>
@@ -1336,21 +1313,7 @@
     <string name="leisure_effect_museum">Huongeza akili na furaha kidogo.</string>
     <string name="msg_leisure_museum">Ulitembelea jumba la makumbusho na kuona %1$s.</string>
 
-    <!-- Plurals added for grammar accuracy -->
-    <plurals name="untreated_conditions_count">
-        <item quantity="one">Hali %d isiyotibiwa</item>
-        <item quantity="other">Hali %d zisizotibiwa</item>
-    </plurals>
-    <plurals name="eligible_jobs_count">
-        <item quantity="one">Kazi %d inayofaa</item>
-        <item quantity="other">Kazi %d zinazofaa</item>
-    </plurals>
-    <plurals name="actions_left_count">
-        <item quantity="one">Hatua %d Imebaki</item>
-        <item quantity="other">Hatua %d Zimebaki</item>
-    </plurals>
-
-    <!-- Life-Stage, Night School & Trade Academy -->
+<!-- Life-Stage, Night School & Trade Academy -->
     <string name="hud_status_infant">Mtoto Mchanga</string>
     <string name="hud_status_toddler">Mtoto Mdogo</string>
     <string name="hud_status_student">Mwanafunzi</string>
@@ -1427,11 +1390,17 @@
     <string name="btn_post_bail">Weka Dhamana (%1$s) · +8%% Nafasi</string>
     <string name="badge_bail_posted" formatted="false">Dhamana Imewekwa (+8% Mahakamani)</string>
     <string name="badge_no_bail_hold">Hakuna Dhamana (Hatari Kubwa)</string>
-    <string name="court_plea_reduced_exposure">Kikomo cha adhabu ya makubaliano: hadi miaka %1$d</string>
-    <string name="relation_grandchild">Mjukuu</string>
+<string name="relation_grandchild">Mjukuu</string>
     <string name="section_grandchildren">Wajukuu</string>
     <string name="msg_spend_time_grandchild">Ulitumia muda mzuri wa furaha na mjukuu wako %s.</string>
     <string name="badge_prenup_signed">Ana Mkataba wa Ndoa</string>
     <string name="badge_prenup_none">Bila Mkataba</string>
     <string name="will_disinherit_warning">Kumwondoa mwenzi au mtoto mtu mzima kutapunguza uhusiano (-12) na kuleta kinyongo cha urithi.</string>
+    <string name="simu_name">Simu</string>
+    <string name="simu_app_bank">Benki</string>
+    <string name="simu_app_feed">Mtandao</string>
+    <string name="simu_app_match">Uchumba</string>
+    <string name="simu_app_jobs">Kazi</string>
+    <string name="simu_app_news">Habari</string>
+    <string name="simu_app_contacts">Marafiki</string>
 </resources>

@@ -240,7 +240,7 @@ class PlayGamesService @Inject constructor() : CloudSaveGateway {
             else -> null
         }
 
-    // ── Leaderboards ─────────────────────────────────────────────────────
+    // ── Leaderboards & Achievements ─────────────────────────────────────
 
     /** Submits a score when the leaderboard ID is real/configured; returns true if submitted. */
     fun submitScore(activity: Activity, leaderboardId: String, score: Long): Boolean {
@@ -254,11 +254,35 @@ class PlayGamesService @Inject constructor() : CloudSaveGateway {
         }
     }
 
-    /** Returns an intent that shows the Play Games leaderboard UI. */
-    suspend fun getLeaderboardIntent(activity: Activity, leaderboardId: String): Intent =
-        leaderboardsClient(activity).getLeaderboardIntent(leaderboardId).await()
+    /** Unlocks a Play Games achievement when its Play Console ID is configured; fails gracefully otherwise. */
+    fun unlockAchievement(activity: Activity, achievementId: String): Boolean {
+        if (!LeaderboardIds.isConfigured(achievementId)) return false
+        return try {
+            PlayGames.getAchievementsClient(activity).unlock(achievementId)
+            true
+        } catch (e: Exception) {
+            Log.w(TAG, "Failed to unlock Play Games achievement $achievementId", e)
+            false
+        }
+    }
 
-    /** Returns an intent that shows all leaderboards. */
-    suspend fun getAllLeaderboardsIntent(activity: Activity): Intent =
-        leaderboardsClient(activity).allLeaderboardsIntent.await()
+    /** Returns an intent that shows the Play Games leaderboard UI, or null if not configured or unavailable. */
+    suspend fun getLeaderboardIntent(activity: Activity, leaderboardId: String): Intent? {
+        if (!LeaderboardIds.isConfigured(leaderboardId)) return null
+        return runCatching {
+            leaderboardsClient(activity).getLeaderboardIntent(leaderboardId).await()
+        }.onFailure { err ->
+            Log.w(TAG, "Failed to open leaderboard $leaderboardId", err)
+        }.getOrNull()
+    }
+
+    /** Returns an intent that shows all leaderboards, or null if none are configured or Play Games is unavailable. */
+    suspend fun getAllLeaderboardsIntent(activity: Activity): Intent? {
+        if (!LeaderboardIds.anyConfigured()) return null
+        return runCatching {
+            leaderboardsClient(activity).allLeaderboardsIntent.await()
+        }.onFailure { err ->
+            Log.w(TAG, "Failed to open Play Games leaderboards", err)
+        }.getOrNull()
+    }
 }

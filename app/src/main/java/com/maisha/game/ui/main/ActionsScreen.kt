@@ -27,6 +27,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material3.Icon
@@ -34,6 +35,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -45,6 +47,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
@@ -57,6 +60,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.maisha.game.R
 import com.maisha.game.data.CountryCatalog
+import com.maisha.game.ui.kit.rememberContextBannerCollapseState
+import com.maisha.game.ui.theme.LocalMaishaContext
 import com.maisha.game.data.EconomyScaler
 import com.maisha.game.data.model.Character
 import com.maisha.game.data.model.CrimeTarget
@@ -93,6 +98,8 @@ import com.maisha.game.ui.components.LeisureLifestyleBoardSheet
 import com.maisha.game.ui.components.PrisonYardBoard
 import com.maisha.game.ui.components.PrisonYardBoardSheet
 import com.maisha.game.ui.components.RelocationBoardSheet
+import com.maisha.game.ui.components.JuaMascot
+import com.maisha.game.ui.components.JuaPose
 import com.maisha.game.ui.components.ZoneHeaderTile
 import com.maisha.game.ui.kit.BannerSeverity
 import com.maisha.game.ui.kit.EmptyState
@@ -414,64 +421,91 @@ fun ActionsScreen(
                 ),
                 icon = AppIcons.NavActions,
                 tone = Tone.WARM,
+                vectorIllustration = { JuaMascot(pose = if (isToddler) JuaPose.WAVE else JuaPose.IDLE, size = 56.dp) },
                 modifier = Modifier
                     .align(Alignment.Center)
                     .padding(horizontal = 20.dp)
             )
         } else if (showPrisonActions || incarcerated) {
-            LazyColumn(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .testTag("actions_prison_list"),
-                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                if (crimeStatus.kind != CrimeStatusKind.CLEAR) {
-                    item(key = "prison_crime_status") {
-                        CrimeStatusBannerCard(
-                            statusKind = crimeStatus.kind,
-                            yearsRemaining = crimeStatus.yearsRemaining
+            val prisonListState = rememberLazyListState()
+            val prisonBannerState = rememberContextBannerCollapseState()
+            CompositionLocalProvider(LocalMaishaContext provides com.maisha.game.ui.theme.MaishaContext.PRISON) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .nestedScroll(
+                            prisonBannerState.createNestedScroll {
+                                prisonListState.firstVisibleItemIndex == 0 && prisonListState.firstVisibleItemScrollOffset == 0
+                            }
                         )
-                    }
-                }
-
-                item(key = "prison_primary_zone_header") {
-                    ZoneHeaderTile(
-                        zone = ActionZoneType.RISK,
-                        optionCount = PrisonActivity.entries.size,
-                        customTitle = stringResource(R.string.action_zone_prison_primary),
-                        customSubtitle = stringResource(R.string.action_zone_prison_subtitle),
-                        highlightBadge = stringResource(R.string.action_badge_inmate),
-                        isPrisonPrimary = true
+                ) {
+                    com.maisha.game.ui.kit.ContextHeaderBanner(
+                        context = com.maisha.game.ui.theme.MaishaContext.PRISON,
+                        title = stringResource(R.string.nav_actions),
+                        subtitle = stringResource(R.string.action_zone_prison_subtitle),
+                        leadingIcon = AppIcons.PrisonBars,
+                        scrollOffsetPx = prisonBannerState.scrollOffsetPx,
+                        collapseRangePx = prisonBannerState.collapseRangePx,
+                        expandedHeight = 96.dp,
+                        collapsedHeight = 56.dp
                     )
-                }
-
-                item(key = "prison_yard_primary_card") {
-                    ActionCard(
-                        icon = AppIcons.forActionCategory(ActionCategoryIcon.PRISON),
-                        title = stringResource(R.string.act_cat_prison_title),
-                        description = stringResource(R.string.act_cat_prison_desc),
-                        outcomePromise = stringResource(R.string.action_promise_prison),
-                        energyCost = 2,
-                        riskLevel = ActivityRiskLevel.UNDERWORLD,
-                        trailingBadge = stringResource(R.string.action_badge_inmate),
-                        accent = ActionCardAccent.RISK,
-                        onClick = { activeActionSheet = ActionSheet.PRISON }
-                    )
-                }
-
-                item(key = "prison_yard_primary_board") {
-                    PrisonYardBoard(
-                        character = character,
-                        crimeEngine = crimeEngine,
-                        onPerformActivity = { activity ->
-                            when (activity) {
-                                PrisonActivity.PRISON_ESCAPE_ATTEMPT -> pendingConfirm = PendingAction.PrisonEscape
-                                PrisonActivity.PRISON_YARD_GANG -> pendingConfirm = PendingAction.PrisonGang
-                                else -> onPerformPrisonActivity(activity)
+                    LazyColumn(
+                        state = prisonListState,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .weight(1f)
+                            .testTag("actions_prison_list"),
+                        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
+                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        if (crimeStatus.kind != CrimeStatusKind.CLEAR) {
+                            item(key = "prison_crime_status") {
+                                CrimeStatusBannerCard(
+                                    statusKind = crimeStatus.kind,
+                                    yearsRemaining = crimeStatus.yearsRemaining
+                                )
                             }
                         }
-                    )
+
+                        item(key = "prison_primary_zone_header") {
+                            ZoneHeaderTile(
+                                zone = ActionZoneType.RISK,
+                                optionCount = PrisonActivity.entries.size,
+                                customTitle = stringResource(R.string.action_zone_prison_primary),
+                                customSubtitle = stringResource(R.string.action_zone_prison_subtitle),
+                                highlightBadge = stringResource(R.string.action_badge_inmate),
+                                isPrisonPrimary = true
+                            )
+                        }
+
+                        item(key = "prison_yard_primary_card") {
+                            ActionCard(
+                                icon = AppIcons.forActionCategory(ActionCategoryIcon.PRISON),
+                                title = stringResource(R.string.act_cat_prison_title),
+                                description = stringResource(R.string.act_cat_prison_desc),
+                                outcomePromise = stringResource(R.string.action_promise_prison),
+                                energyCost = 2,
+                                riskLevel = ActivityRiskLevel.UNDERWORLD,
+                                trailingBadge = stringResource(R.string.action_badge_inmate),
+                                accent = ActionCardAccent.RISK,
+                                onClick = { activeActionSheet = ActionSheet.PRISON }
+                            )
+                        }
+
+                        item(key = "prison_yard_primary_board") {
+                            PrisonYardBoard(
+                                character = character,
+                                crimeEngine = crimeEngine,
+                                onPerformActivity = { activity ->
+                                    when (activity) {
+                                        PrisonActivity.PRISON_ESCAPE_ATTEMPT -> pendingConfirm = PendingAction.PrisonEscape
+                                        PrisonActivity.PRISON_YARD_GANG -> pendingConfirm = PendingAction.PrisonGang
+                                        else -> onPerformPrisonActivity(activity)
+                                    }
+                                }
+                            )
+                        }
+                    }
                 }
             }
         } else {
@@ -488,14 +522,41 @@ fun ActionsScreen(
                 (if (showDoubleLife) 1 else 0)
 
             val feedListState = remember(character.name, character.birthYear, character.generationNumber) { LazyListState() }
-            LazyColumn(
-                state = feedListState,
-                modifier = Modifier
-                    .fillMaxSize()
-                    .testTag("actions_feed_list"),
-                contentPadding = PaddingValues(start = 16.dp, top = 10.dp, end = 16.dp, bottom = 28.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
+            val feedBannerState = rememberContextBannerCollapseState()
+            val actionsContext = if (crimeStatus.kind != CrimeStatusKind.CLEAR) {
+                com.maisha.game.ui.theme.MaishaContext.CRIME
+            } else {
+                com.maisha.game.ui.theme.MaishaContext.LEISURE
+            }
+            CompositionLocalProvider(LocalMaishaContext provides actionsContext) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .nestedScroll(
+                            feedBannerState.createNestedScroll {
+                                feedListState.firstVisibleItemIndex == 0 && feedListState.firstVisibleItemScrollOffset == 0
+                            }
+                        )
+                ) {
+                    com.maisha.game.ui.kit.ContextHeaderBanner(
+                        context = actionsContext,
+                        title = stringResource(R.string.nav_actions),
+                        subtitle = stringResource(R.string.action_suggested_subtitle),
+                        leadingIcon = AppIcons.NavActions,
+                        scrollOffsetPx = feedBannerState.scrollOffsetPx,
+                        collapseRangePx = feedBannerState.collapseRangePx,
+                        expandedHeight = 96.dp,
+                        collapsedHeight = 56.dp
+                    )
+                    LazyColumn(
+                        state = feedListState,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .weight(1f)
+                            .testTag("actions_feed_list"),
+                        contentPadding = PaddingValues(start = 16.dp, top = 10.dp, end = 16.dp, bottom = 28.dp),
+                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
                 if (crimeStatus.kind != CrimeStatusKind.CLEAR) {
                     item(key = "civilian_crime_status") {
                         CrimeStatusBannerCard(
@@ -816,6 +877,8 @@ fun ActionsScreen(
                             }
                         }
                     }
+                }
+            }
                 }
             }
         }
@@ -1196,7 +1259,7 @@ private fun RiskZoneGateTile(
 private fun CrimeStatusBannerCard(statusKind: CrimeStatusKind, yearsRemaining: Int) {
     val message = when (statusKind) {
         CrimeStatusKind.AWAITING_TRIAL -> stringResource(R.string.crime_status_awaiting_trial)
-        CrimeStatusKind.INCARCERATED -> "${stringResource(R.string.msg_in_prison, yearsRemaining)} · ${stringResource(R.string.crime_status_parole_hint)}"
+        CrimeStatusKind.INCARCERATED -> "${pluralStringResource(R.plurals.msg_in_prison, yearsRemaining, yearsRemaining)} · ${stringResource(R.string.crime_status_parole_hint)}"
         CrimeStatusKind.CLEAR -> return
     }
     InlineBanner(

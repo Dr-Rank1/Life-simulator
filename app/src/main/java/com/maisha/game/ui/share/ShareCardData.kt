@@ -7,8 +7,10 @@ import com.maisha.game.data.model.AchievementCategory
 import com.maisha.game.data.model.AncestryEntry
 import com.maisha.game.data.model.AssetType
 import com.maisha.game.data.model.AvatarConfig
+import com.maisha.game.data.model.AvatarOutfitStyle
 import com.maisha.game.data.model.FamilyCrestSpec
 import com.maisha.game.data.model.Person
+import com.maisha.game.domain.DeathCause
 import com.maisha.game.domain.LifeCurvePoint
 import com.maisha.game.domain.LifeHighlight
 import com.maisha.game.domain.LifeRibbon
@@ -60,7 +62,12 @@ data class ShareCardData(
     val highlights: List<LifeHighlight> = emptyList(),
     val ancestryHistory: List<AncestryEntry> = emptyList(),
     val keyFamilyMembers: List<Person> = emptyList(),
-    val crestSpec: FamilyCrestSpec? = null
+    val crestSpec: FamilyCrestSpec? = null,
+    val frameId: String? = null,
+    val backgroundPlateId: String? = null,
+    val outfitStyle: AvatarOutfitStyle? = null,
+    val deathCause: DeathCause = DeathCause.OLD_AGE,
+    val yearsSinceDeath: Int = 0
 )
 
 object ShareCardDimensions {

@@ -1,0 +1,1580 @@
+{
+  "events": [
+    {
+      "id": "fr_boulangerie_01",
+      "minAge": 5,
+      "maxAge": 11,
+      "text": "Morning errands down cobbled streets fetch warm crusty baguettes right out of steaming village ovens.",
+      "weight": 4,
+      "tags": [
+        "family",
+        "general"
+      ],
+      "choices": [
+        {
+          "label": "Guard whole crisp loaf clean home",
+          "resultText": "Proud grandparents toast warm buttered ends praising sweet patience.",
+          "statEffects": {
+            "karma": 3,
+            "happiness": 4
+          },
+          "familyRelationshipEffect": 4
+        },
+        {
+          "label": "Nibble hot crusty heel halfway",
+          "resultText": "Blissful warm chew wins teasing giggles over noticeably shorter loaves.",
+          "statEffects": {
+            "happiness": 5,
+            "karma": 1
+          },
+          "familyRelationshipEffect": 2
+        }
+      ],
+      "restrictedToCountry": "FR"
+    },
+    {
+      "id": "fr_boulangerie_01_world",
+      "minAge": 5,
+      "maxAge": 11,
+      "text": "Morning neighborhood bakery errands bring home crisp golden loaves warm from gleaming brick ovens.",
+      "weight": 4,
+      "tags": [
+        "family",
+        "general"
+      ],
+      "choices": [
+        {
+          "label": "Guard whole crisp loaf clean home",
+          "resultText": "Proud grandparents toast warm buttered ends praising sweet patience.",
+          "statEffects": {
+            "karma": 3,
+            "happiness": 4
+          },
+          "familyRelationshipEffect": 4
+        },
+        {
+          "label": "Nibble hot crusty heel halfway",
+          "resultText": "Blissful warm chew wins teasing giggles over noticeably shorter loaves.",
+          "statEffects": {
+            "happiness": 5,
+            "karma": 1
+          },
+          "familyRelationshipEffect": 2
+        }
+      ]
+    },
+    {
+      "id": "fr_arc_agro_01",
+      "minAge": 7,
+      "maxAge": 12,
+      "text": "Rural school garden plots invite young classes to track soil warmth & wildflower bee counts all spring.",
+      "weight": 4,
+      "tags": [
+        "education",
+        "health",
+        "one_time"
+      ],
+      "choices": [
+        {
+          "label": "Sketch neat seasonal soil diaries",
+          "resultText": "Careful observation roots quiet biology passion smoothly past primary bells.",
+          "statEffects": {
+            "smarts": 5,
+            "karma": 2,
+            "health": 2
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_skill_dividend",
+              "afterYears": [
+                2,
+                4
+              ],
+              "probability": 0.5,
+              "hint": "Science field diary."
+            }
+          ],
+          "setsConsequenceFlag": "fr_botany_notes",
+          "aptitudeBoost": "ACADEMICS"
+        },
+        {
+          "label": "Chase buzzing bumblebees loudly",
+          "resultText": "Giggling sprints stir sunny afternoons warmly without neat plant charts.",
+          "statEffects": {
+            "happiness": 4,
+            "health": 1
+          }
+        }
+      ],
+      "restrictedToCountry": "FR"
+    },
+    {
+      "id": "fr_arc_agro_01_world",
+      "minAge": 7,
+      "maxAge": 12,
+      "text": "Elementary courtyard vegetable beds invite pupils to log soil blooms and native pollinators all spring.",
+      "weight": 4,
+      "tags": [
+        "education",
+        "health",
+        "one_time"
+      ],
+      "choices": [
+        {
+          "label": "Sketch neat seasonal soil diaries",
+          "resultText": "Careful observation roots quiet biology passion smoothly past primary bells.",
+          "statEffects": {
+            "smarts": 5,
+            "karma": 2,
+            "health": 2
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_skill_dividend",
+              "afterYears": [
+                2,
+                4
+              ],
+              "probability": 0.5,
+              "hint": "Science field diary."
+            }
+          ],
+          "setsConsequenceFlag": "fr_botany_notes",
+          "aptitudeBoost": "ACADEMICS"
+        },
+        {
+          "label": "Chase buzzing bumblebees loudly",
+          "resultText": "Giggling sprints stir sunny afternoons warmly without neat plant charts.",
+          "statEffects": {
+            "happiness": 4,
+            "health": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "fr_mercredi_club_02",
+      "minAge": 7,
+      "maxAge": 12,
+      "text": "Wednesday sports clubs debate judo mats versus quiet afternoon brass ensembles at local halls.",
+      "weight": 4,
+      "tags": [
+        "health",
+        "education"
+      ],
+      "choices": [
+        {
+          "label": "Learn disciplined judo falls clean",
+          "resultText": "Graceful balance protects wrists cleanly for life and trims playground spills.",
+          "statEffects": {
+            "health": 4,
+            "smarts": 2
+          },
+          "skillXp": {
+            "MARTIAL_ARTS": 5
+          }
+        },
+        {
+          "label": "Dive straight into chaotic street tag",
+          "resultText": "Wild rooftop alley games delight neighborhood packs smoothly till dusk.",
+          "statEffects": {
+            "happiness": 4,
+            "health": -1
+          }
+        }
+      ],
+      "restrictedToCountry": "FR"
+    },
+    {
+      "id": "fr_mercredi_club_02_world",
+      "minAge": 7,
+      "maxAge": 12,
+      "text": "Midweek school-free afternoons offer noisy martial-arts gyms versus gentle community music halls.",
+      "weight": 4,
+      "tags": [
+        "health",
+        "education"
+      ],
+      "choices": [
+        {
+          "label": "Learn disciplined judo falls clean",
+          "resultText": "Graceful balance protects wrists cleanly for life and trims playground spills.",
+          "statEffects": {
+            "health": 4,
+            "smarts": 2
+          },
+          "skillXp": {
+            "MARTIAL_ARTS": 5
+          }
+        },
+        {
+          "label": "Dive straight into chaotic street tag",
+          "resultText": "Wild rooftop alley games delight neighborhood packs smoothly till dusk.",
+          "statEffects": {
+            "happiness": 4,
+            "health": -1
+          }
+        }
+      ]
+    },
+    {
+      "id": "fr_brevet_note_03",
+      "minAge": 9,
+      "maxAge": 12,
+      "text": "Rigid red ink grading notes loom sharply at parent conferences sparking tears over neat handwriting.",
+      "weight": 4,
+      "tags": [
+        "education",
+        "family"
+      ],
+      "choices": [
+        {
+          "label": "Break tough dictation calmly daily",
+          "resultText": "Measured five-minute drills dissolve panic and bump marks upward cleanly.",
+          "statEffects": {
+            "smarts": 4,
+            "happiness": 2
+          },
+          "gpaEffect": 0.1,
+          "familyRelationshipEffect": 2
+        },
+        {
+          "label": "Tuck graded sheet under sofa",
+          "resultText": "Quiet evening escapes brief scolding right until school portal pings Friday.",
+          "statEffects": {
+            "happiness": 1,
+            "karma": -2
+          },
+          "familyRelationshipEffect": -3,
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_trust_fracture",
+              "afterYears": [
+                1,
+                2
+              ],
+              "probability": 0.7,
+              "hint": "Hidden school sheet."
+            }
+          ]
+        }
+      ],
+      "restrictedToCountry": "FR"
+    },
+    {
+      "id": "fr_brevet_note_03_world",
+      "minAge": 9,
+      "maxAge": 12,
+      "text": "Strict red-ink grading benchmarks loom ahead of school conferences sparking mild perfection worries.",
+      "weight": 4,
+      "tags": [
+        "education",
+        "family"
+      ],
+      "choices": [
+        {
+          "label": "Break tough dictation calmly daily",
+          "resultText": "Measured five-minute drills dissolve panic and bump marks upward cleanly.",
+          "statEffects": {
+            "smarts": 4,
+            "happiness": 2
+          },
+          "gpaEffect": 0.1,
+          "familyRelationshipEffect": 2
+        },
+        {
+          "label": "Tuck graded sheet under sofa",
+          "resultText": "Quiet evening escapes brief scolding right until school portal pings Friday.",
+          "statEffects": {
+            "happiness": 1,
+            "karma": -2
+          },
+          "familyRelationshipEffect": -3,
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_trust_fracture",
+              "afterYears": [
+                1,
+                2
+              ],
+              "probability": 0.7,
+              "hint": "Hidden school sheet."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fr_arc_agro_02",
+      "minAge": 15,
+      "maxAge": 22,
+      "text": "Before {secondaryExam}, lycée philosophy essays collide brightly against practical agronomy & solar tracks.",
+      "weight": 4,
+      "tags": [
+        "education",
+        "career",
+        "one_time",
+        "requires_event_fr_arc_agro_01"
+      ],
+      "choices": [
+        {
+          "label": "Pair clean biology labs & essays",
+          "resultText": "Synthesizing sharp essays with practical soil data wins top lycée mentions.",
+          "statEffects": {
+            "smarts": 5,
+            "karma": 3
+          },
+          "gpaEffect": 0.2,
+          "skillXp": {
+            "WRITING": 5
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_skill_dividend",
+              "afterYears": [
+                1,
+                3
+              ],
+              "probability": 0.75,
+              "hint": "Agronomy research nod."
+            }
+          ]
+        },
+        {
+          "label": "Skip labs to debate cafes late",
+          "resultText": "Sparkling existential midnight talks thrill benches as grades dip softly.",
+          "statEffects": {
+            "happiness": 4,
+            "smarts": 1
+          },
+          "gpaEffect": -0.15
+        }
+      ],
+      "requires_event": "fr_arc_agro_01",
+      "restrictedToCountry": "FR"
+    },
+    {
+      "id": "fr_arc_agro_02_world",
+      "minAge": 15,
+      "maxAge": 22,
+      "text": "Before {secondaryExam}, abstract ethics essays compete loudly against hands-on sustainable land science.",
+      "weight": 4,
+      "tags": [
+        "education",
+        "career",
+        "one_time",
+        "requires_event_fr_arc_agro_01_world"
+      ],
+      "choices": [
+        {
+          "label": "Pair clean biology labs & essays",
+          "resultText": "Synthesizing sharp essays with practical soil data wins top lycée mentions.",
+          "statEffects": {
+            "smarts": 5,
+            "karma": 3
+          },
+          "gpaEffect": 0.2,
+          "skillXp": {
+            "WRITING": 5
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_skill_dividend",
+              "afterYears": [
+                1,
+                3
+              ],
+              "probability": 0.75,
+              "hint": "Agronomy research nod."
+            }
+          ]
+        },
+        {
+          "label": "Skip labs to debate cafes late",
+          "resultText": "Sparkling existential midnight talks thrill benches as grades dip softly.",
+          "statEffects": {
+            "happiness": 4,
+            "smarts": 1
+          },
+          "gpaEffect": -0.15
+        }
+      ],
+      "requires_event": "fr_arc_agro_01_world"
+    },
+    {
+      "id": "fr_crous_canteen_04",
+      "minAge": 18,
+      "maxAge": 22,
+      "text": "Tight student budgets rely cleanly on affordable warm university canteens—tempting flashy street crêpes.",
+      "weight": 4,
+      "tags": [
+        "finance",
+        "health"
+      ],
+      "choices": [
+        {
+          "label": "Favor balanced hot student halls",
+          "resultText": "Savings glide effortlessly through winters while iron & warmth stay crisp.",
+          "statEffects": {
+            "money": 2200,
+            "health": 4
+          }
+        },
+        {
+          "label": "Blow food budget cafés nightly",
+          "resultText": "Cozy café glow vanishes quickly when rent transfer checks flash red.",
+          "statEffects": {
+            "money": -2800,
+            "happiness": 4
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_debt_hangover",
+              "afterYears": [
+                1,
+                2
+              ],
+              "probability": 0.7,
+              "hint": "Short rent month."
+            }
+          ]
+        }
+      ],
+      "restrictedToCountry": "FR"
+    },
+    {
+      "id": "fr_crous_canteen_04_world",
+      "minAge": 18,
+      "maxAge": 22,
+      "text": "Lean student living budgets depend on warm subsidized dining halls—tempting pricey street treats.",
+      "weight": 4,
+      "tags": [
+        "finance",
+        "health"
+      ],
+      "choices": [
+        {
+          "label": "Favor balanced hot student halls",
+          "resultText": "Savings glide effortlessly through winters while iron & warmth stay crisp.",
+          "statEffects": {
+            "money": 2200,
+            "health": 4
+          }
+        },
+        {
+          "label": "Blow food budget cafés nightly",
+          "resultText": "Cozy café glow vanishes quickly when rent transfer checks flash red.",
+          "statEffects": {
+            "money": -2800,
+            "happiness": 4
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_debt_hangover",
+              "afterYears": [
+                1,
+                2
+              ],
+              "probability": 0.7,
+              "hint": "Short rent month."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fr_metro_strike_05",
+      "minAge": 16,
+      "maxAge": 22,
+      "text": "Autumn transit strikes shutter lines suddenly on the crisp morning of key oral {secondaryExam} tests.",
+      "weight": 4,
+      "tags": [
+        "education",
+        "general"
+      ],
+      "choices": [
+        {
+          "label": "Leave dawn on foot / city bike",
+          "resultText": "Energetic arrival ahead of bell charms examiners immediately cleanly.",
+          "statEffects": {
+            "health": 3,
+            "smarts": 2
+          },
+          "gpaEffect": 0.1
+        },
+        {
+          "label": "Hope afternoon trains resume fast",
+          "resultText": "Missed oral session demands complex summer retake queues sadly cleanly.",
+          "statEffects": {
+            "happiness": -3,
+            "smarts": -1
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_school_rumor",
+              "afterYears": [
+                1,
+                2
+              ],
+              "probability": 0.7,
+              "hint": "Exam reschedule queue."
+            }
+          ]
+        }
+      ],
+      "restrictedToCountry": "FR"
+    },
+    {
+      "id": "fr_metro_strike_05_world",
+      "minAge": 16,
+      "maxAge": 22,
+      "text": "Sudden citywide transit work stoppages stall lines cleanly on exam morning.",
+      "weight": 4,
+      "tags": [
+        "education",
+        "general"
+      ],
+      "choices": [
+        {
+          "label": "Leave dawn on foot / city bike",
+          "resultText": "Energetic arrival ahead of bell charms examiners immediately cleanly.",
+          "statEffects": {
+            "health": 3,
+            "smarts": 2
+          },
+          "gpaEffect": 0.1
+        },
+        {
+          "label": "Hope afternoon trains resume fast",
+          "resultText": "Missed oral session demands complex summer retake queues sadly cleanly.",
+          "statEffects": {
+            "happiness": -3,
+            "smarts": -1
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_school_rumor",
+              "afterYears": [
+                1,
+                2
+              ],
+              "probability": 0.7,
+              "hint": "Exam reschedule queue."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fr_lydia_dinner_06",
+      "minAge": 17,
+      "maxAge": 22,
+      "text": "Cozy candlelit student dinners run late; crisp {moneyApp} tabs pile quietly while exams loom.",
+      "weight": 4,
+      "tags": [
+        "relationship",
+        "finance",
+        "content_substance_use"
+      ],
+      "choices": [
+        {
+          "label": "Bring honest homemade tart cleanly",
+          "resultText": "Host cheers warmly and cooks twice as often saving wallets cleanly.",
+          "statEffects": {
+            "money": 1200,
+            "karma": 4,
+            "happiness": 4
+          },
+          "skillXp": {
+            "COOKING": 4
+          }
+        },
+        {
+          "label": "Round out costly wine pours evenly",
+          "resultText": "Velvet midnight laughter leaves aching pockets on Monday breakfast runs.",
+          "statEffects": {
+            "money": -2600,
+            "happiness": 5,
+            "health": -2
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_debt_hangover",
+              "afterYears": [
+                1,
+                2
+              ],
+              "probability": 0.65,
+              "hint": "Wine dinner tab."
+            }
+          ]
+        }
+      ],
+      "restrictedToCountry": "FR"
+    },
+    {
+      "id": "fr_lydia_dinner_06_world",
+      "minAge": 17,
+      "maxAge": 22,
+      "text": "Cozy evening student dinners run late; quick {moneyApp} bar tabs mount faster than stipends.",
+      "weight": 4,
+      "tags": [
+        "relationship",
+        "finance",
+        "content_substance_use"
+      ],
+      "choices": [
+        {
+          "label": "Bring honest homemade tart cleanly",
+          "resultText": "Host cheers warmly and cooks twice as often saving wallets cleanly.",
+          "statEffects": {
+            "money": 1200,
+            "karma": 4,
+            "happiness": 4
+          },
+          "skillXp": {
+            "COOKING": 4
+          }
+        },
+        {
+          "label": "Round out costly wine pours evenly",
+          "resultText": "Velvet midnight laughter leaves aching pockets on Monday breakfast runs.",
+          "statEffects": {
+            "money": -2600,
+            "happiness": 5,
+            "health": -2
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_debt_hangover",
+              "afterYears": [
+                1,
+                2
+              ],
+              "probability": 0.65,
+              "hint": "Wine dinner tab."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fr_apprentice_chef_07",
+      "minAge": 17,
+      "maxAge": 22,
+      "text": "Busy bistro kitchens offer proud crisp apprentice wages—demanding brutal split afternoon shifts.",
+      "weight": 4,
+      "tags": [
+        "career",
+        "health"
+      ],
+      "choices": [
+        {
+          "label": "Master clean prep & sauce speed",
+          "resultText": "Disciplined crisp sauces win glowing senior chef letters everywhere cleanly.",
+          "statEffects": {
+            "money": 4800,
+            "smarts": 3
+          },
+          "skillXp": {
+            "COOKING": 7
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_skill_dividend",
+              "afterYears": [
+                2,
+                4
+              ],
+              "probability": 0.7,
+              "hint": "Master kitchen craft."
+            }
+          ]
+        },
+        {
+          "label": "Cut corners during late dinner rush",
+          "resultText": "Searing pan tempers flare smoothly ending brief stint before spring.",
+          "statEffects": {
+            "happiness": -2,
+            "karma": -2
+          },
+          "schedules": [
+            {
+              "eventId": "consequence_work_review",
+              "afterYears": [
+                1,
+                2
+              ],
+              "probability": 0.75,
+              "hint": "Sharp kitchen critique."
+            }
+          ]
+        }
+      ],
+      "restrictedToCountry": "FR"
+    },
+    {
+      "id": "fr_apprentice_chef_07_world",
+      "minAge": 17,
+      "maxAge": 22,
+      "text": "Ambitious bistro kitchens offer structured paid chef apprenticeships beside grueling split shifts.",
+      "weight": 4,
+      "tags": [
+        "career",
+        "health"
+      ],
+      "choices": [
+        {
+          "label": "Master clean prep & sauce speed",
+          "resultText": "Disciplined crisp sauces win glowing senior chef letters everywhere cleanly.",
+          "statEffects": {
+            "money": 4800,
+            "smarts": 3
+          },
+          "skillXp": {
+            "COOKING": 7
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_skill_dividend",
+              "afterYears": [
+                2,
+                4
+              ],
+              "probability": 0.7,
+              "hint": "Master kitchen craft."
+            }
+          ]
+        },
+        {
+          "label": "Cut corners during late dinner rush",
+          "resultText": "Searing pan tempers flare smoothly ending brief stint before spring.",
+          "statEffects": {
+            "happiness": -2,
+            "karma": -2
+          },
+          "schedules": [
+            {
+              "eventId": "consequence_work_review",
+              "afterYears": [
+                1,
+                2
+              ],
+              "probability": 0.75,
+              "hint": "Sharp kitchen critique."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fr_arc_agro_03",
+      "minAge": 24,
+      "maxAge": 44,
+      "text": "Regional agricultural chambers launch drought-resilient urban greenbelts—inviting your steady ecological leads.",
+      "weight": 4,
+      "tags": [
+        "career",
+        "politics",
+        "one_time",
+        "requires_event_fr_arc_agro_02"
+      ],
+      "choices": [
+        {
+          "label": "Scale farmer-owned seed cooperatives",
+          "resultText": "Drought harvests stay buoyant cleanly and municipalities adopt your charter widely.",
+          "statEffects": {
+            "money": 17500,
+            "karma": 7,
+            "smarts": 4
+          },
+          "performanceEffect": 8,
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_community_goodwill",
+              "afterYears": [
+                2,
+                4
+              ],
+              "probability": 0.85,
+              "hint": "Regional ecology honors."
+            }
+          ]
+        },
+        {
+          "label": "Patent exclusive corporate seed mixes",
+          "resultText": "Heavy licensing deals pay fast dividends beside sharp local farm protests.",
+          "statEffects": {
+            "money": 24500,
+            "karma": -4
+          },
+          "performanceEffect": 4
+        }
+      ],
+      "requires_event": "fr_arc_agro_02",
+      "restrictedToCountry": "FR"
+    },
+    {
+      "id": "fr_arc_agro_03_world",
+      "minAge": 24,
+      "maxAge": 44,
+      "text": "Regional municipal ministries launch resilient urban farm belts—inviting your experienced leadership.",
+      "weight": 4,
+      "tags": [
+        "career",
+        "politics",
+        "one_time",
+        "requires_event_fr_arc_agro_02_world"
+      ],
+      "choices": [
+        {
+          "label": "Scale farmer-owned seed cooperatives",
+          "resultText": "Drought harvests stay buoyant cleanly and municipalities adopt your charter widely.",
+          "statEffects": {
+            "money": 17500,
+            "karma": 7,
+            "smarts": 4
+          },
+          "performanceEffect": 8,
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_community_goodwill",
+              "afterYears": [
+                2,
+                4
+              ],
+              "probability": 0.85,
+              "hint": "Regional ecology honors."
+            }
+          ]
+        },
+        {
+          "label": "Patent exclusive corporate seed mixes",
+          "resultText": "Heavy licensing deals pay fast dividends beside sharp local farm protests.",
+          "statEffects": {
+            "money": 24500,
+            "karma": -4
+          },
+          "performanceEffect": 4
+        }
+      ],
+      "requires_event": "fr_arc_agro_02_world"
+    },
+    {
+      "id": "fr_workweek_35_08",
+      "minAge": 24,
+      "maxAge": 45,
+      "text": "Protective 35-hour office laws guard long lunches cleanly while ambitious startup teams whisper unpaid sprints.",
+      "weight": 4,
+      "tags": [
+        "career",
+        "health",
+        "requires_job"
+      ],
+      "choices": [
+        {
+          "label": "Guard evening gym & brisk dinner",
+          "resultText": "Rested crisp Mondays beat sloppy burnt-out peers over long years cleanly.",
+          "statEffects": {
+            "health": 5,
+            "happiness": 4,
+            "karma": 2
+          },
+          "performanceEffect": 4
+        },
+        {
+          "label": "Answer slack quietly past ten PM",
+          "resultText": "Silent burnout builds slowly while impatient leads expect eternal instant ping.",
+          "statEffects": {
+            "money": 3800,
+            "health": -4
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_burnout_flare",
+              "afterYears": [
+                1,
+                2
+              ],
+              "probability": 0.8,
+              "hint": "Unpaid after-hours strain."
+            }
+          ]
+        }
+      ],
+      "restrictedToCountry": "FR"
+    },
+    {
+      "id": "fr_workweek_35_08_world",
+      "minAge": 24,
+      "maxAge": 45,
+      "text": "Strong labor work-hour protections guard calm evenings while ambitious startups whisper unpaid crunches.",
+      "weight": 4,
+      "tags": [
+        "career",
+        "health",
+        "requires_job"
+      ],
+      "choices": [
+        {
+          "label": "Guard evening gym & brisk dinner",
+          "resultText": "Rested crisp Mondays beat sloppy burnt-out peers over long years cleanly.",
+          "statEffects": {
+            "health": 5,
+            "happiness": 4,
+            "karma": 2
+          },
+          "performanceEffect": 4
+        },
+        {
+          "label": "Answer slack quietly past ten PM",
+          "resultText": "Silent burnout builds slowly while impatient leads expect eternal instant ping.",
+          "statEffects": {
+            "money": 3800,
+            "health": -4
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_burnout_flare",
+              "afterYears": [
+                1,
+                2
+              ],
+              "probability": 0.8,
+              "hint": "Unpaid after-hours strain."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fr_amap_panier_09",
+      "minAge": 25,
+      "maxAge": 45,
+      "text": "Neighborhood direct-farm vegetable subscriptions ask upfront season commitments without choosing contents.",
+      "weight": 4,
+      "tags": [
+        "health",
+        "finance"
+      ],
+      "choices": [
+        {
+          "label": "Commit crisp seasonal baskets whole",
+          "resultText": "Creative root soups slash clinic visits cleanly and anchor neighborhood chats.",
+          "statEffects": {
+            "money": -2100,
+            "health": 5,
+            "happiness": 4
+          },
+          "skillXp": {
+            "COOKING": 5
+          }
+        },
+        {
+          "label": "Wait buying neat uniform supermarket",
+          "resultText": "Predictable effortless dinners win convenience over muddy home scrubbing.",
+          "statEffects": {
+            "money": -2600,
+            "happiness": 1
+          }
+        }
+      ],
+      "restrictedToCountry": "FR"
+    },
+    {
+      "id": "fr_amap_panier_09_world",
+      "minAge": 25,
+      "maxAge": 45,
+      "text": "Direct regional farm crate subscriptions require prepaid season dues before random weekly harvests.",
+      "weight": 4,
+      "tags": [
+        "health",
+        "finance"
+      ],
+      "choices": [
+        {
+          "label": "Commit crisp seasonal baskets whole",
+          "resultText": "Creative root soups slash clinic visits cleanly and anchor neighborhood chats.",
+          "statEffects": {
+            "money": -2100,
+            "health": 5,
+            "happiness": 4
+          },
+          "skillXp": {
+            "COOKING": 5
+          }
+        },
+        {
+          "label": "Wait buying neat uniform supermarket",
+          "resultText": "Predictable effortless dinners win convenience over muddy home scrubbing.",
+          "statEffects": {
+            "money": -2600,
+            "happiness": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "fr_droit_de_grève_10",
+      "minAge": 26,
+      "maxAge": 45,
+      "text": "Workplace staffing cuts stir tense morning assemblies weighing calm mediation vs blocking delivery bays.",
+      "weight": 4,
+      "tags": [
+        "politics",
+        "career",
+        "requires_job"
+      ],
+      "choices": [
+        {
+          "label": "Broker realistic staggered buyouts",
+          "resultText": "Dignified compromises save five essential roles cleanly with board respect.",
+          "statEffects": {
+            "karma": 5,
+            "smarts": 3,
+            "happiness": 3
+          },
+          "performanceEffect": 5
+        },
+        {
+          "label": "Stay home avoiding tense picket line",
+          "resultText": "Peaceful afternoon garden wins silence amidst divided lunchrooms Monday.",
+          "statEffects": {
+            "happiness": 1,
+            "karma": -2
+          }
+        }
+      ],
+      "restrictedToCountry": "FR"
+    },
+    {
+      "id": "fr_droit_de_grève_10_world",
+      "minAge": 26,
+      "maxAge": 45,
+      "text": "Company staffing restructures spark heated morning assemblies pitting quiet mediation against walkouts.",
+      "weight": 4,
+      "tags": [
+        "politics",
+        "career",
+        "requires_job"
+      ],
+      "choices": [
+        {
+          "label": "Broker realistic staggered buyouts",
+          "resultText": "Dignified compromises save five essential roles cleanly with board respect.",
+          "statEffects": {
+            "karma": 5,
+            "smarts": 3,
+            "happiness": 3
+          },
+          "performanceEffect": 5
+        },
+        {
+          "label": "Stay home avoiding tense picket line",
+          "resultText": "Peaceful afternoon garden wins silence amidst divided lunchrooms Monday.",
+          "statEffects": {
+            "happiness": 1,
+            "karma": -2
+          }
+        }
+      ]
+    },
+    {
+      "id": "fr_mutuelle_check_11",
+      "minAge": 25,
+      "maxAge": 45,
+      "text": "Comprehensive complementary health coverage quietly sits unread in HR drawers while optical bills approach.",
+      "weight": 4,
+      "tags": [
+        "health",
+        "finance"
+      ],
+      "choices": [
+        {
+          "label": "Book routine optical & spine review",
+          "resultText": "Fresh progressive glasses & posture tweaks erase stiff afternoon headaches.",
+          "statEffects": {
+            "health": 5,
+            "smarts": 2,
+            "money": -600
+          }
+        },
+        {
+          "label": "Discard mailers assuming total health",
+          "resultText": "Crisp afternoon schedules skip minor nagging aches until sciatica shouts.",
+          "statEffects": {
+            "health": -3,
+            "happiness": -2
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_clinic_followup",
+              "afterYears": [
+                1,
+                2
+              ],
+              "probability": 0.75,
+              "hint": "Skipped preventive exam."
+            }
+          ]
+        }
+      ],
+      "restrictedToCountry": "FR"
+    },
+    {
+      "id": "fr_mutuelle_check_11_world",
+      "minAge": 25,
+      "maxAge": 45,
+      "text": "Employer supplemental health stipends sit half-used while dental and optical exams come overdue.",
+      "weight": 4,
+      "tags": [
+        "health",
+        "finance"
+      ],
+      "choices": [
+        {
+          "label": "Book routine optical & spine review",
+          "resultText": "Fresh progressive glasses & posture tweaks erase stiff afternoon headaches.",
+          "statEffects": {
+            "health": 5,
+            "smarts": 2,
+            "money": -600
+          }
+        },
+        {
+          "label": "Discard mailers assuming total health",
+          "resultText": "Crisp afternoon schedules skip minor nagging aches until sciatica shouts.",
+          "statEffects": {
+            "health": -3,
+            "happiness": -2
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_clinic_followup",
+              "afterYears": [
+                1,
+                2
+              ],
+              "probability": 0.75,
+              "hint": "Skipped preventive exam."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fr_chateau_rent_12",
+      "minAge": 24,
+      "maxAge": 44,
+      "text": "Tiny steep-stair attic studios in {city} demand creative budgeting beside lush sunlit commuter towns.",
+      "weight": 4,
+      "tags": [
+        "finance",
+        "relationship"
+      ],
+      "choices": [
+        {
+          "label": "Pick bright rail-line town calmly",
+          "resultText": "Sunny balconies recharge creative projects cleanly while rent stays sustainable.",
+          "statEffects": {
+            "money": 4200,
+            "health": 4,
+            "happiness": 4
+          }
+        },
+        {
+          "label": "Squeeze into historic tiny garret",
+          "resultText": "Magical streetlamp walks charm dates smoothly beside cramped wet laundry.",
+          "statEffects": {
+            "money": -4800,
+            "looks": 2,
+            "happiness": 3
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_debt_hangover",
+              "afterYears": [
+                1,
+                2
+              ],
+              "probability": 0.55,
+              "hint": "Steep city attic rent."
+            }
+          ]
+        }
+      ],
+      "restrictedToCountry": "FR"
+    },
+    {
+      "id": "fr_chateau_rent_12_world",
+      "minAge": 24,
+      "maxAge": 44,
+      "text": "Charming historic downtown attic studios cost half your salary vs spacious sunlit suburban towns.",
+      "weight": 4,
+      "tags": [
+        "finance",
+        "relationship"
+      ],
+      "choices": [
+        {
+          "label": "Pick bright rail-line town calmly",
+          "resultText": "Sunny balconies recharge creative projects cleanly while rent stays sustainable.",
+          "statEffects": {
+            "money": 4200,
+            "health": 4,
+            "happiness": 4
+          }
+        },
+        {
+          "label": "Squeeze into historic tiny garret",
+          "resultText": "Magical streetlamp walks charm dates smoothly beside cramped wet laundry.",
+          "statEffects": {
+            "money": -4800,
+            "looks": 2,
+            "happiness": 3
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_debt_hangover",
+              "afterYears": [
+                1,
+                2
+              ],
+              "probability": 0.55,
+              "hint": "Steep city attic rent."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fr_retraite_age_13",
+      "minAge": 52,
+      "maxAge": 68,
+      "text": "Shifting public pension contribution rules spur anxious calculator nights over buying missing student quarters.",
+      "weight": 4,
+      "tags": [
+        "finance"
+      ],
+      "choices": [
+        {
+          "label": "Audit compound payback cleanly calmly",
+          "resultText": "Clean math confirms early buyback breaks even fast and boosts monthly floors.",
+          "statEffects": {
+            "money": -7200,
+            "smarts": 4,
+            "happiness": 3
+          }
+        },
+        {
+          "label": "Keep private cash flexible liquid",
+          "resultText": "Accessible savings cushion surprises now smoothly beside modest lifetime pension.",
+          "statEffects": {
+            "money": 5400,
+            "happiness": 2
+          }
+        }
+      ],
+      "restrictedToCountry": "FR"
+    },
+    {
+      "id": "fr_retraite_age_13_world",
+      "minAge": 52,
+      "maxAge": 68,
+      "text": "Changing national pension eligibility rules tempt buying back old college contribution years upfront.",
+      "weight": 4,
+      "tags": [
+        "finance"
+      ],
+      "choices": [
+        {
+          "label": "Audit compound payback cleanly calmly",
+          "resultText": "Clean math confirms early buyback breaks even fast and boosts monthly floors.",
+          "statEffects": {
+            "money": -7200,
+            "smarts": 4,
+            "happiness": 3
+          }
+        },
+        {
+          "label": "Keep private cash flexible liquid",
+          "resultText": "Accessible savings cushion surprises now smoothly beside modest lifetime pension.",
+          "statEffects": {
+            "money": 5400,
+            "happiness": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "fr_petanque_14",
+      "minAge": 54,
+      "maxAge": 88,
+      "text": "Gravel plane-tree village courts ring warmly with iron boules clacking & lively playful measurements.",
+      "weight": 4,
+      "tags": [
+        "health",
+        "relationship",
+        "positive"
+      ],
+      "choices": [
+        {
+          "label": "Show up Tuesday throwing clean points",
+          "resultText": "Gentle squatting stretches legs nicely while sparking joyful community rivalries.",
+          "statEffects": {
+            "health": 5,
+            "happiness": 7,
+            "karma": 2
+          }
+        },
+        {
+          "label": "Watch calmly from sunny terrace",
+          "resultText": "Crisp afternoon breezes cheer friends warmly without bending backs down.",
+          "statEffects": {
+            "happiness": 4
+          }
+        }
+      ],
+      "restrictedToCountry": "FR"
+    },
+    {
+      "id": "fr_petanque_14_world",
+      "minAge": 54,
+      "maxAge": 88,
+      "text": "Shaded gravel neighborhood squares ring cheerfully every afternoon with gentle iron-ball toss games.",
+      "weight": 4,
+      "tags": [
+        "health",
+        "relationship",
+        "positive"
+      ],
+      "choices": [
+        {
+          "label": "Show up Tuesday throwing clean points",
+          "resultText": "Gentle squatting stretches legs nicely while sparking joyful community rivalries.",
+          "statEffects": {
+            "health": 5,
+            "happiness": 7,
+            "karma": 2
+          }
+        },
+        {
+          "label": "Watch calmly from sunny terrace",
+          "resultText": "Crisp afternoon breezes cheer friends warmly without bending backs down.",
+          "statEffects": {
+            "happiness": 4
+          }
+        }
+      ]
+    },
+    {
+      "id": "fr_marche_vol_15",
+      "minAge": 48,
+      "maxAge": 82,
+      "text": "Saturday open markets welcome older stewards greeting shy newcomers & defending fair local farm prices.",
+      "weight": 4,
+      "tags": [
+        "politics",
+        "positive"
+      ],
+      "choices": [
+        {
+          "label": "Organize surplus unsold bread rescue",
+          "resultText": "Hot crisp surplus feeds evening shelters effortlessly without waste.",
+          "statEffects": {
+            "karma": 7,
+            "happiness": 7,
+            "health": 1
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_community_goodwill",
+              "afterYears": [
+                1,
+                3
+              ],
+              "probability": 0.85,
+              "hint": "Market bread rescue acclaim."
+            }
+          ]
+        },
+        {
+          "label": "Drop crisp euro notes in charity jar",
+          "resultText": "Kind quiet help speeds neatly home before drizzle reaches cobbled paths.",
+          "statEffects": {
+            "money": -1800,
+            "karma": 4,
+            "happiness": 3
+          }
+        }
+      ],
+      "restrictedToCountry": "FR"
+    },
+    {
+      "id": "fr_marche_vol_15_world",
+      "minAge": 48,
+      "maxAge": 82,
+      "text": "Weekend neighborhood markets seek trusted stewards welcoming families & balancing small vendor tables.",
+      "weight": 4,
+      "tags": [
+        "politics",
+        "positive"
+      ],
+      "choices": [
+        {
+          "label": "Organize surplus unsold bread rescue",
+          "resultText": "Hot crisp surplus feeds evening shelters effortlessly without waste.",
+          "statEffects": {
+            "karma": 7,
+            "happiness": 7,
+            "health": 1
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_community_goodwill",
+              "afterYears": [
+                1,
+                3
+              ],
+              "probability": 0.85,
+              "hint": "Market bread rescue acclaim."
+            }
+          ]
+        },
+        {
+          "label": "Drop crisp euro notes in charity jar",
+          "resultText": "Kind quiet help speeds neatly home before drizzle reaches cobbled paths.",
+          "statEffects": {
+            "money": -1800,
+            "karma": 4,
+            "happiness": 3
+          }
+        }
+      ]
+    },
+    {
+      "id": "fr_chateau_wine_16",
+      "minAge": 50,
+      "maxAge": 84,
+      "text": "Old cellar dusty bottles age cleanly beneath stairs—stirring mild curiosity around shared Sunday toasts.",
+      "weight": 4,
+      "tags": [
+        "family",
+        "content_substance_use"
+      ],
+      "choices": [
+        {
+          "label": "Uncork cleanly over grandkid feast",
+          "resultText": "Mellow laughter turns priceless memories around clinking crystal calmly.",
+          "statEffects": {
+            "happiness": 8,
+            "karma": 3
+          },
+          "familyRelationshipEffect": 7
+        },
+        {
+          "label": "Keep sealed hoarding collector cash",
+          "resultText": "Dusty pristine labels wait silent inside dark shelves missing loud hugs.",
+          "statEffects": {
+            "money": 4800,
+            "happiness": 1
+          }
+        }
+      ],
+      "restrictedToCountry": "FR"
+    },
+    {
+      "id": "fr_chateau_wine_16_world",
+      "minAge": 50,
+      "maxAge": 84,
+      "text": "Aged dusty vintage bottles rest peacefully downstairs—prompting warm celebration toast plans cleanly.",
+      "weight": 4,
+      "tags": [
+        "family",
+        "content_substance_use"
+      ],
+      "choices": [
+        {
+          "label": "Uncork cleanly over grandkid feast",
+          "resultText": "Mellow laughter turns priceless memories around clinking crystal calmly.",
+          "statEffects": {
+            "happiness": 8,
+            "karma": 3
+          },
+          "familyRelationshipEffect": 7
+        },
+        {
+          "label": "Keep sealed hoarding collector cash",
+          "resultText": "Dusty pristine labels wait silent inside dark shelves missing loud hugs.",
+          "statEffects": {
+            "money": 4800,
+            "happiness": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "fr_memoire_village_17",
+      "minAge": 56,
+      "maxAge": 88,
+      "text": "School children visit neighborhood seniors asking what everyday kitchens smelled like fifty years earlier.",
+      "weight": 4,
+      "tags": [
+        "education",
+        "family"
+      ],
+      "choices": [
+        {
+          "label": "Bring old brass waffle iron live",
+          "resultText": "Delighted wide eyes trace crisp patterns while history leaps warmly alive.",
+          "statEffects": {
+            "karma": 6,
+            "happiness": 8,
+            "smarts": 2
+          },
+          "familyRelationshipEffect": 4
+        },
+        {
+          "label": "Mail brief typed anecdotes neat",
+          "resultText": "Calm neat pages brighten lessons smoothly without noisy classroom visits.",
+          "statEffects": {
+            "karma": 3,
+            "smarts": 2
+          }
+        }
+      ],
+      "restrictedToCountry": "FR"
+    },
+    {
+      "id": "fr_memoire_village_17_world",
+      "minAge": 56,
+      "maxAge": 88,
+      "text": "Local primary classes visit retired neighbors asking about old games, kitchens, and wartime thrift.",
+      "weight": 4,
+      "tags": [
+        "education",
+        "family"
+      ],
+      "choices": [
+        {
+          "label": "Bring old brass waffle iron live",
+          "resultText": "Delighted wide eyes trace crisp patterns while history leaps warmly alive.",
+          "statEffects": {
+            "karma": 6,
+            "happiness": 8,
+            "smarts": 2
+          },
+          "familyRelationshipEffect": 4
+        },
+        {
+          "label": "Mail brief typed anecdotes neat",
+          "resultText": "Calm neat pages brighten lessons smoothly without noisy classroom visits.",
+          "statEffects": {
+            "karma": 3,
+            "smarts": 2
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -20,6 +20,7 @@ import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -33,11 +34,16 @@ import androidx.compose.ui.unit.dp
 import com.maisha.game.R
 import com.maisha.game.data.CatalogAsset
 import com.maisha.game.data.EconomyScaler
-import com.maisha.game.data.IllustrationCatalog
 import com.maisha.game.data.model.AssetType
 import com.maisha.game.data.model.Character
 import com.maisha.game.data.model.CreditRatingTier
 import com.maisha.game.domain.FinanceEngine
+import com.maisha.game.ui.illustrations.AssetDetailLevel
+import com.maisha.game.ui.illustrations.AssetPaintSwatchPicker
+import com.maisha.game.ui.illustrations.IllustratedAssetPlate
+import com.maisha.game.ui.illustrations.resolveArchetypeForCatalog
+import com.maisha.game.ui.illustrations.resolveAssetTierBand
+import com.maisha.game.ui.illustrations.resolveDefaultPaintVariantForCatalogId
 import com.maisha.game.ui.kit.AgeLockChip
 import com.maisha.game.ui.kit.BannerSeverity
 import com.maisha.game.ui.kit.InlineBanner
@@ -46,6 +52,7 @@ import com.maisha.game.ui.kit.LedgeButtonSize
 import com.maisha.game.ui.kit.LedgeButtonVariant
 import com.maisha.game.ui.kit.LedgeCard
 import com.maisha.game.ui.kit.LedgeCardVariant
+import com.maisha.game.ui.kit.MoneyText
 import com.maisha.game.ui.kit.PriceChip
 import com.maisha.game.ui.kit.SheetScaffold
 import com.maisha.game.ui.kit.StatusPill
@@ -68,6 +75,7 @@ fun WealthShopAssetCard(
     prestigeBadge: String? = null,
     onBuyCash: () -> Unit,
     onConfigureMortgage: (() -> Unit)? = null,
+    onPaintSelected: (Int) -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val tokens = MaishaKitTheme.tokens
@@ -82,6 +90,15 @@ fun WealthShopAssetCard(
     val canAffordCash = ageUnlocked && character.stats.money >= scaledPrice
     val affordability = remember(character, scaledPrice) {
         financeEngine.estimateAffordability(character, scaledPrice)
+    }
+    val archetype = remember(item.id, item.type, item.name, item.purchasePrice) {
+        resolveArchetypeForCatalog(item.id, item.type, item.name, item.purchasePrice)
+    }
+    val tierBand = remember(item.purchasePrice, item.type, item.isHeirloom) {
+        resolveAssetTierBand(item.purchasePrice, item.type, item.isHeirloom)
+    }
+    var selectedPaint by remember(item.id) {
+        mutableIntStateOf(resolveDefaultPaintVariantForCatalogId(item.id))
     }
 
     val (affordLabel, affordFraction, affordTone) = when (affordability) {
@@ -117,11 +134,18 @@ fun WealthShopAssetCard(
             modifier = Modifier.fillMaxWidth(),
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            AssetHeroImage(
-                ref = IllustrationCatalog.getIllustrationForCatalogAsset(item.id),
-                height = 132.dp,
-                contentDescription = item.name,
-                cornerRadius = 10.dp
+            IllustratedAssetPlate(
+                archetype = archetype,
+                tierBand = tierBand,
+                paintIndex = selectedPaint,
+                detail = AssetDetailLevel.CARD_120,
+                condition = 100,
+                countryCode = countryCode,
+                catalogId = item.id,
+                height = 128.dp,
+                showConditionBadge = false,
+                showTierBadge = true,
+                contentDescriptionText = item.name
             )
 
             Row(
@@ -129,31 +153,61 @@ fun WealthShopAssetCard(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.Top
             ) {
-                Column(
-                    modifier = Modifier.weight(1f),
-                    verticalArrangement = Arrangement.spacedBy(3.dp)
-                ) {
-                    Text(
-                        text = item.name,
-                        style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.Bold,
-                        color = tokens.inkPrimary,
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                    Text(
-                        text = stringResource(
-                            R.string.format_upkeep_monthly,
-                            formatMoney(scaledUpkeep, countryCode)
-                        ),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = tokens.inkTertiary
-                    )
-                }
+                Text(
+                    text = item.name,
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.Bold,
+                    color = tokens.inkPrimary,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f)
+                )
                 Spacer(modifier = Modifier.size(8.dp))
                 PriceChip(
                     formattedPrice = formatMoney(scaledPrice, countryCode),
                     affordable = canAffordCash
+                )
+            }
+            val upkeepFmt = stringResource(R.string.format_upkeep_monthly, "__AMT__")
+            val upkeepParts = remember(upkeepFmt) { upkeepFmt.split("__AMT__", limit = 2) }
+            val upkeepPrefix = upkeepParts.getOrNull(0).orEmpty().trim()
+            val upkeepSuffix = upkeepParts.getOrNull(1).orEmpty().trim()
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
+                if (upkeepPrefix.isNotEmpty()) {
+                    Text(
+                        text = upkeepPrefix,
+                        style = MaterialTheme.typography.labelSmall,
+                        color = tokens.inkSecondary
+                    )
+                }
+                MoneyText(
+                    amount = scaledUpkeep,
+                    countryCode = countryCode,
+                    style = MaterialTheme.typography.labelSmall,
+                    fontWeight = FontWeight.SemiBold,
+                    color = tokens.inkSecondary,
+                    enableSparkle = false
+                )
+                if (upkeepSuffix.isNotEmpty()) {
+                    Text(
+                        text = upkeepSuffix,
+                        style = MaterialTheme.typography.labelSmall,
+                        color = tokens.inkSecondary
+                    )
+                }
+            }
+
+            if (item.type != AssetType.HEIRLOOM && item.type != AssetType.LAND) {
+                AssetPaintSwatchPicker(
+                    selectedIndex = selectedPaint,
+                    onSelect = { idx ->
+                        selectedPaint = idx
+                        onPaintSelected(idx)
+                    }
                 )
             }
 
@@ -265,6 +319,7 @@ fun MortgageConfiguratorSheet(
         subtitle = "${item.name} · ${formatMoney(scaledPrice, character.countryCode)}",
         leadingIcon = AppIcons.forAssetCategory(AssetCategoryIcon.REAL_ESTATE),
         tone = Tone.BRAND,
+        context = com.maisha.game.ui.theme.MaishaContext.FINANCE,
         sheetState = sheetState,
         onDismiss = onDismiss,
         modifier = modifier,

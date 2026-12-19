@@ -9,10 +9,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.Paint
+import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
@@ -105,12 +108,18 @@ fun FadingCardArtwork(
                             center = Offset(width * (if (isRtl) 0.44f else 0.56f), height * 0.50f),
                             radius = (size.maxDimension * 0.50f).coerceAtLeast(1f)
                         )
+                        val layerPaint = Paint()
+                        val boundsRect = Rect(Offset.Zero, size)
                         onDrawWithContent {
                             if (size.width <= 1f || size.height <= 1f) return@onDrawWithContent
-                            drawContent()
-                            drawRect(brush = hBrush, blendMode = BlendMode.DstIn)
-                            drawRect(brush = vBrush, blendMode = BlendMode.DstIn)
-                            drawRect(brush = rBrush, blendMode = BlendMode.DstIn)
+                            drawIntoCanvas { canvas ->
+                                canvas.saveLayer(boundsRect, layerPaint)
+                                drawContent()
+                                drawRect(brush = hBrush, blendMode = BlendMode.DstIn)
+                                drawRect(brush = vBrush, blendMode = BlendMode.DstIn)
+                                drawRect(brush = rBrush, blendMode = BlendMode.DstIn)
+                                canvas.restore()
+                            }
                         }
                     }
             )

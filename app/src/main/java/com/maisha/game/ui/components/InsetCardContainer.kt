@@ -19,10 +19,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.maisha.game.ui.theme.BorderCardSlate
-import com.maisha.game.ui.theme.InkSecondary
-import com.maisha.game.ui.theme.PaperWhite
-import com.maisha.game.ui.theme.SlateDivider
+import com.maisha.game.ui.theme.MaishaKitTheme
 
 /**
  * Standard inset grouped card container (BitLife / iOS Settings style).
@@ -44,7 +41,7 @@ fun InsetCardContainer(
                 text = title.uppercase(),
                 style = MaterialTheme.typography.labelSmall,
                 fontWeight = FontWeight.Bold,
-                color = InkSecondary,
+                color = MaishaKitTheme.tokens.inkSecondary,
                 fontSize = 11.sp,
                 letterSpacing = 0.8.sp,
                 modifier = Modifier.padding(horizontal = 4.dp, vertical = 2.dp)
@@ -53,8 +50,8 @@ fun InsetCardContainer(
         Card(
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(16.dp),
-            colors = CardDefaults.cardColors(containerColor = PaperWhite),
-            border = BorderStroke(1.dp, BorderCardSlate),
+            colors = CardDefaults.cardColors(containerColor = MaishaKitTheme.tokens.surface),
+            border = BorderStroke(1.dp, MaishaKitTheme.tokens.hairline),
             elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
         ) {
             Column(modifier = Modifier.fillMaxWidth()) {
@@ -75,6 +72,6 @@ fun InsetDivider(
     HorizontalDivider(
         modifier = if (insetStart) modifier.padding(start = 56.dp) else modifier,
         thickness = 1.dp,
-        color = SlateDivider
+        color = MaishaKitTheme.tokens.hairline
     )
 }

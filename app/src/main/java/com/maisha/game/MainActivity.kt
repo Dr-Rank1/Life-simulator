@@ -27,9 +27,11 @@ import com.maisha.game.ads.AdManager
 import com.maisha.game.data.local.CharacterRepository
 import com.maisha.game.data.local.SettingsRepository
 import com.maisha.game.data.local.SlotAutosaveCoordinator
+import com.maisha.game.feedback.AudioDirector
 import com.maisha.game.feedback.FeedbackManager
 import com.maisha.game.performance.ColdStartTracker
 import com.maisha.game.performance.PerformanceTierMonitor
+import com.maisha.game.ui.feedback.LocalAudioDirector
 import com.maisha.game.ui.feedback.LocalFeedbackManager
 import com.maisha.game.ui.navigation.MaishaNavHost
 import com.maisha.game.ui.navigation.Routes
@@ -53,10 +55,16 @@ class MainActivity : ComponentActivity() {
     lateinit var adManager: AdManager
 
     @Inject
+    lateinit var playReviewManager: com.maisha.game.feedback.PlayReviewManager
+
+    @Inject
     lateinit var settingsRepository: SettingsRepository
 
     @Inject
     lateinit var feedbackManager: FeedbackManager
+
+    @Inject
+    lateinit var audioDirector: AudioDirector
 
     @Inject
     lateinit var performanceTierMonitor: PerformanceTierMonitor
@@ -118,6 +126,7 @@ class MainActivity : ComponentActivity() {
             if (!appReady) return@setContent
             val performanceTier by performanceTierMonitor.resolvedTier.collectAsStateWithLifecycle()
             val reduceMotionPref by settingsRepository.reduceMotion.collectAsStateWithLifecycle(initialValue = false)
+            val gyroParallaxPref by settingsRepository.gyroParallaxEnabled.collectAsStateWithLifecycle(initialValue = false)
             val textScaleMultiplier by settingsRepository.textScaleMultiplier.collectAsStateWithLifecycle(initialValue = 1.0f)
             val isDark = isSystemInDarkTheme()
             var showSunriseSplash by rememberSaveable {
@@ -127,12 +136,17 @@ class MainActivity : ComponentActivity() {
                 darkTheme = isDark,
                 performanceTier = performanceTier,
                 reducedMotion = reduceMotionPref || systemReducedMotion,
-                textScaleMultiplier = textScaleMultiplier
+                textScaleMultiplier = textScaleMultiplier,
+                gyroParallaxEnabled = gyroParallaxPref
             ) {
-                CompositionLocalProvider(LocalFeedbackManager provides feedbackManager) {
+                CompositionLocalProvider(
+                    LocalFeedbackManager provides feedbackManager,
+                    LocalAudioDirector provides audioDirector
+                ) {
                     Box(modifier = Modifier.fillMaxSize()) {
                         MaishaApp(
                             adManager = adManager,
+                            playReviewManager = playReviewManager,
                             startDestination = startDestination,
                             deepLinkSlotId = deepLinkSlotId.takeIf { it >= 0 }
                         )
@@ -177,6 +191,7 @@ class MainActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         systemReducedMotion = isSystemReducedMotionEnabled(this)
+        audioDirector.refreshDeviceRingerState()
         billingManager.refreshPurchases()
         lifecycleScope.launch {
             settingsRepository.updateLastOpenedTimestamp()
@@ -192,6 +207,7 @@ class MainActivity : ComponentActivity() {
 @Composable
 private fun MaishaApp(
     adManager: AdManager,
+    playReviewManager: com.maisha.game.feedback.PlayReviewManager,
     startDestination: String,
     deepLinkSlotId: Int?
 ) {
@@ -200,6 +216,7 @@ private fun MaishaApp(
         navController = navController,
         startDestination = startDestination,
         adManager = adManager,
+        playReviewManager = playReviewManager,
         deepLinkSlotId = deepLinkSlotId
     )
 }

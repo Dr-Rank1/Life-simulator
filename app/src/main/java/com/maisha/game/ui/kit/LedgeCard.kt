@@ -42,11 +42,17 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.maisha.game.feedback.HapticType
+import com.maisha.game.performance.PerformanceTier
 import com.maisha.game.ui.feedback.LocalFeedbackManager
+import com.maisha.game.ui.theme.LocalMaishaContext
+import com.maisha.game.ui.theme.LocalPerformanceTier
 import com.maisha.game.ui.theme.LocalReducedMotion
 import com.maisha.game.ui.theme.MaishaKitTheme
+import com.maisha.game.ui.theme.MaishaPatternType
 import com.maisha.game.ui.theme.MaishaRadius
+import com.maisha.game.ui.theme.MaishaSurface
 import com.maisha.game.ui.theme.Tone
+import com.maisha.game.ui.theme.maishaSurface
 
 /**
  * Surface hierarchy variants for [LedgeCard].
@@ -94,10 +100,19 @@ fun LedgeCard(
     onClick: (() -> Unit)? = null,
     enabled: Boolean = true,
     contentDescription: String? = null,
+    surfaceRecipe: MaishaSurface? = null,
+    pattern: MaishaPatternType? = null,
     content: @Composable ColumnScope.() -> Unit
 ) {
     val tokens = MaishaKitTheme.tokens
+    val lowTier = LocalPerformanceTier.current == PerformanceTier.LOW
+    val contextPalette = LocalMaishaContext.current?.palette(tokens.isDark)
     val toneColors = tokens.resolve(tone)
+    val resolvedRecipe = surfaceRecipe ?: LocalMaishaContext.current?.surfaceRecipe ?: when (variant) {
+        LedgeCardVariant.TINTED -> MaishaSurface.ENAMEL
+        LedgeCardVariant.SUNKEN -> MaishaSurface.CLOTH
+        LedgeCardVariant.RAISED, LedgeCardVariant.FLAT -> MaishaSurface.PAPER
+    }
     val reducedMotion = LocalReducedMotion.current
     val feedbackManager = runCatching { LocalFeedbackManager.current }.getOrNull()
     val view = LocalView.current
@@ -123,30 +138,51 @@ fun LedgeCard(
 
     val faceBackground: Color = when (variant) {
         LedgeCardVariant.FLAT -> {
-            if (tone == Tone.NEUTRAL) tokens.surface else lerp(tokens.surface, toneColors.container, 0.45f)
+            if (tone == Tone.NEUTRAL) {
+                if (contextPalette != null) lerp(tokens.surface, contextPalette.cardTint, 0.55f)
+                else tokens.surface
+            } else {
+                lerp(tokens.surface, toneColors.container, 0.45f)
+            }
         }
         LedgeCardVariant.RAISED -> {
-            if (tone == Tone.NEUTRAL) tokens.surface else lerp(tokens.surface, toneColors.container, 0.35f)
+            if (tone == Tone.NEUTRAL) {
+                if (contextPalette != null) lerp(tokens.surface, contextPalette.cardTint, 0.42f)
+                else tokens.surface
+            } else {
+                lerp(tokens.surface, toneColors.container, 0.35f)
+            }
         }
         LedgeCardVariant.TINTED -> toneColors.container
         LedgeCardVariant.SUNKEN -> {
-            if (tone == Tone.NEUTRAL) tokens.surfaceSunken else lerp(tokens.surfaceSunken, toneColors.container, 0.35f)
+            if (tone == Tone.NEUTRAL) {
+                if (contextPalette != null) lerp(tokens.surfaceSunken, contextPalette.cardTint, 0.48f)
+                else tokens.surfaceSunken
+            } else {
+                lerp(tokens.surfaceSunken, toneColors.container, 0.35f)
+            }
         }
     }
 
     val borderColor: Color = when (variant) {
-        LedgeCardVariant.FLAT, LedgeCardVariant.SUNKEN -> {
-            if (tone == Tone.NEUTRAL) tokens.hairline else toneColors.border
-        }
+        LedgeCardVariant.FLAT, LedgeCardVariant.SUNKEN,
         LedgeCardVariant.RAISED, LedgeCardVariant.TINTED -> {
-            if (tone == Tone.NEUTRAL) tokens.hairline else toneColors.border
+            if (tone == Tone.NEUTRAL) {
+                if (contextPalette != null) lerp(tokens.hairline, contextPalette.cardBorder, 0.72f)
+                else tokens.hairline
+            } else {
+                toneColors.border
+            }
         }
     }
 
     val ledgeColor: Color = when {
         ledgeDp <= 0.dp -> Color.Transparent
         !enabled && onClick != null -> tokens.muted.ledge
-        tone == Tone.NEUTRAL -> tokens.neutral.ledge
+        tone == Tone.NEUTRAL -> {
+            if (contextPalette != null) lerp(tokens.neutral.ledge, contextPalette.cardBorder, 0.65f)
+            else tokens.neutral.ledge
+        }
         else -> toneColors.border
     }
 
@@ -242,14 +278,23 @@ fun LedgeCard(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .clip(shape)
-                .background(faceBackground)
-                .border(
-                    BorderStroke(
-                        width = if (isFocused) 2.5.dp else 1.dp,
-                        color = if (isFocused) tokens.brand.accent else borderColor
-                    ),
-                    shape
+                .maishaSurface(
+                    recipe = resolvedRecipe,
+                    tone = tone,
+                    tokens = tokens,
+                    lowTier = lowTier,
+                    cornerRadius = cornerRadius,
+                    customBaseColor = if (surfaceRecipe == null) faceBackground else null,
+                    borderColorOverride = if (isFocused) tokens.brand.accent else borderColor,
+                    includeOuterShadow = false,
+                    pattern = pattern
+                )
+                .then(
+                    if (isFocused) {
+                        Modifier.border(BorderStroke(2.5.dp, tokens.brand.accent), shape)
+                    } else {
+                        Modifier
+                    }
                 )
                 .padding(contentPadding)
         ) {

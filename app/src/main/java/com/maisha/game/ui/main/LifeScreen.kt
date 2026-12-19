@@ -97,6 +97,7 @@ import com.maisha.game.ui.components.computeTabActionCounts
 import com.maisha.game.ui.kit.LedgeButton
 import com.maisha.game.ui.kit.LedgeButtonSize
 import com.maisha.game.ui.kit.LedgeButtonVariant
+import com.maisha.game.ui.kit.MaishaSparkline
 import com.maisha.game.ui.kit.SectionHeader
 import com.maisha.game.ui.theme.LocalReducedMotion
 import com.maisha.game.ui.theme.MaishaKitTheme
@@ -168,6 +169,7 @@ import com.maisha.game.domain.NerveInput
 import com.maisha.game.domain.PushLuckAction
 import com.maisha.game.ui.moments.MomentHost
 import com.maisha.game.ui.components.CharacterDossierSheet
+import com.maisha.game.ui.components.LocalLifeWardrobeActions
 import com.maisha.game.ui.components.CrimePushLuckSheet
 import com.maisha.game.ui.components.DoubleLifeSheet
 import com.maisha.game.ui.components.EdgeGlowOverlay
@@ -200,39 +202,15 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.ui.text.TextStyle
 import com.maisha.game.ui.components.ActionDockWithCenterAge
 import com.maisha.game.ui.components.FadingCardArtwork
-import com.maisha.game.ui.theme.AccentPink
+import com.maisha.game.ui.components.computeYearRingProgress
 import com.maisha.game.ui.theme.AmberWarning
-import com.maisha.game.ui.theme.CardAzureBg
-import com.maisha.game.ui.theme.CardAzureBorder
-import com.maisha.game.ui.theme.CardLavenderBg
-import com.maisha.game.ui.theme.CardLavenderBorder
-import com.maisha.game.ui.theme.CardMintBg
-import com.maisha.game.ui.theme.CardMintBorder
 import com.maisha.game.ui.theme.CrimsonDanger
 import com.maisha.game.ui.theme.EmeraldCash
-import com.maisha.game.ui.theme.EmeraldCashSoft
-import com.maisha.game.ui.theme.HairlineBorder
-import com.maisha.game.ui.theme.HeroForestEnd
-import com.maisha.game.ui.theme.HeroForestStart
-import com.maisha.game.ui.theme.HeroGoldBadge
-import com.maisha.game.ui.theme.LifeGreenPressed
-import com.maisha.game.ui.theme.ObsidianBg
-import com.maisha.game.ui.theme.OffWhitePrimary
 import com.maisha.game.ui.theme.RoyalIndigo
-import com.maisha.game.ui.theme.RoyalIndigoSoft
-import com.maisha.game.ui.theme.SlateNavyCard
-import com.maisha.game.ui.theme.SlateNavyElevated
-import com.maisha.game.ui.theme.SlateNavyMuted
 import com.maisha.game.ui.theme.StatKarma
-import com.maisha.game.ui.theme.SteelSecondary
-import com.maisha.game.ui.theme.SteelTertiary
-import com.maisha.game.ui.theme.SurfaceMuted
 import com.maisha.game.ui.theme.TabularFigures
 import com.maisha.game.ui.theme.TealPrimary
 import com.maisha.game.ui.theme.icons.rounded.ChevronRight
-import com.maisha.game.ui.theme.BorderCardSlate
-import com.maisha.game.ui.theme.CanvasBg
-import com.maisha.game.ui.theme.DeepSlate
 import com.maisha.game.ui.components.MainTab
 import com.maisha.game.ui.components.MaishaBottomNav
 import com.maisha.game.ui.components.MaishaIcon
@@ -244,44 +222,27 @@ import com.maisha.game.ui.components.StatBar
 import com.maisha.game.ui.components.StatType
 import com.maisha.game.ui.components.color
 import com.maisha.game.ui.feedback.FeedbackEffect
+import com.maisha.game.ui.feedback.LocalAudioDirector
 import com.maisha.game.ui.illustrations.EmptyStateIllustration
 import com.maisha.game.ui.navigation.NavAnimations
 import com.maisha.game.ui.theme.AppIcons
-import com.maisha.game.ui.theme.CardHoneyBg
-import com.maisha.game.ui.theme.CardRoseBg
-import com.maisha.game.ui.theme.CardRoseBorder
-import com.maisha.game.ui.theme.CoralNegative
-import com.maisha.game.ui.theme.CreamBg
-import com.maisha.game.ui.theme.CreamMuted
-import com.maisha.game.ui.theme.CrimsonDangerSoft
-import com.maisha.game.ui.theme.GoldAccent
-import com.maisha.game.ui.theme.Hairline
 import com.maisha.game.ui.theme.icons.rounded.EmojiEvents
-import com.maisha.game.ui.theme.HairlineSoft
-import com.maisha.game.ui.theme.InkPrimary
-import com.maisha.game.ui.theme.InkSecondary
-import com.maisha.game.ui.theme.InkTertiary
-import com.maisha.game.ui.theme.LifeGreen
-import com.maisha.game.ui.theme.LifeGreenSoft
 
 import com.maisha.game.ui.theme.MaishaRadius
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.LinearProgressIndicator
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.rememberModalBottomSheetState
+import com.maisha.game.ui.kit.SheetScaffold
+import com.maisha.game.ui.theme.MaishaContext
 import com.maisha.game.ui.components.DockedStatStrip
+import com.maisha.game.ui.components.StatHistorySheet
+import com.maisha.game.ui.kit.MoneyText
 import com.maisha.game.ui.theme.MaishaSpacing
-import com.maisha.game.ui.theme.NavyDeep
-import com.maisha.game.ui.theme.NavyElevated
-import com.maisha.game.ui.theme.OutlineInk
-import com.maisha.game.ui.theme.PaperWhite
 import com.maisha.game.ui.theme.StatHealth
 import com.maisha.game.ui.theme.StatHappiness
 import com.maisha.game.ui.theme.StatLooks
 import com.maisha.game.ui.theme.StatMoney
 import com.maisha.game.ui.theme.StatSmarts
-import com.maisha.game.ui.theme.SuccessGreen
-import com.maisha.game.ui.theme.TealLight
 import com.maisha.game.ui.theme.TealPrimary
 import com.maisha.game.util.formatMoney
 
@@ -358,6 +319,7 @@ fun LifeScreen(
     onDismissJobInterview: () -> Unit = {},
     onCareerMessageDismissed: () -> Unit,
     onPurchaseAsset: (String) -> Unit,
+    onSelectShopAssetPaint: (String, Int) -> Unit = { _, _ -> },
     onPurchaseWithMortgage: (String, Int, Int) -> Unit = { _, _, _ -> },
     onSellAsset: (String) -> Unit,
     onRepairAsset: (String) -> Unit,
@@ -520,7 +482,7 @@ fun LifeScreen(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ) {
-            AppLoadingIndicator()
+            AppLoadingIndicator(includeSkeletonList = true)
         }
         return
     }
@@ -557,7 +519,7 @@ fun LifeScreen(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ) {
-            AppLoadingIndicator()
+            AppLoadingIndicator(showMascot = false)
         }
         return
     }
@@ -567,6 +529,31 @@ fun LifeScreen(
             type = celebration,
             onDismiss = onCelebrationDismissed
         )
+    }
+
+    val audioDirector = LocalAudioDirector.current
+    LaunchedEffect(
+        character.age,
+        character.alive,
+        character.stats.health,
+        character.stats.happiness,
+        character.criminalRecord.currentlyIncarcerated,
+        character.education.stage,
+        character.career.currentJob?.id
+    ) {
+        audioDirector?.updateForCharacter(character)
+    }
+    LaunchedEffect(
+        uiState.currentEvent != null,
+        uiState.currentCelebration != null,
+        uiState.currentAchievementDialog != null,
+        character.criminalRecord.awaitingTrial
+    ) {
+        val dialogVisible = uiState.currentEvent != null ||
+            uiState.currentCelebration != null ||
+            uiState.currentAchievementDialog != null ||
+            character.criminalRecord.awaitingTrial
+        audioDirector?.setDialogDucked(dialogVisible)
     }
 
     uiState.currentEvent?.let { event ->
@@ -597,7 +584,9 @@ fun LifeScreen(
             AchievementUnlockedDialog(
                 achievement = achievement,
                 countryCode = uiState.character?.countryCode ?: "XX",
-                onDismiss = onAchievementDialogDismissed
+                onDismiss = onAchievementDialogDismissed,
+                characterName = character.name,
+                queueRemaining = (uiState.pendingAchievementQueue.size - 1).coerceAtLeast(0)
             )
         }
     }
@@ -621,6 +610,8 @@ fun LifeScreen(
     var showQuestsSheet by rememberSaveable { mutableStateOf(false) }
     var showDossierSheet by rememberSaveable { mutableStateOf(false) }
     var showFinancialBreakdown by rememberSaveable { mutableStateOf(false) }
+    var showSimuSheet by rememberSaveable { mutableStateOf(false) }
+    var inspectedStat by rememberSaveable { mutableStateOf<StatType?>(null) }
     var selectedWorldHeadline by remember { mutableStateOf<WorldHeadline?>(null) }
 
     val incarcerated = character.criminalRecord.currentlyIncarcerated
@@ -653,6 +644,8 @@ fun LifeScreen(
     val onDismissFinancialSheet = remember { { showFinancialBreakdown = false } }
     val onOpenQuestsSheet = remember { { showQuestsSheet = true } }
     val onDismissQuestsSheet = remember { { showQuestsSheet = false } }
+    val onOpenSimuSheet = remember { { showSimuSheet = true } }
+    val onDismissSimuSheet = remember { { showSimuSheet = false } }
     val onSelectTab: (MainTab) -> Unit = remember(activeTourStep, onDismissTourStep) {
         { tab ->
             if (tab == MainTab.ACTIONS && activeTourStep == GuidedTourStep.ACTIONS_TAB) {
@@ -675,10 +668,13 @@ fun LifeScreen(
         if (selectedTab in disabledTabs) {
             selectedTabOrdinal = MainTab.LIFE.ordinal
         }
+        if (incarcerated && showSimuSheet) {
+            showSimuSheet = false
+        }
     }
 
     val snackbarHostState = rememberFamilySnackbarHostState()
-    val prisonBackground = if (incarcerated) NavyElevated else MaterialTheme.colorScheme.background
+    val prisonBackground = if (incarcerated) MaishaKitTheme.tokens.surfaceElevated else MaterialTheme.colorScheme.background
 
     LaunchedEffect(uiState.lifePulseMessage) {
         uiState.lifePulseMessage?.let { message ->
@@ -709,9 +705,14 @@ fun LifeScreen(
     }
 
     if (showDossierSheet) {
+        val wardrobeActions = LocalLifeWardrobeActions.current
         CharacterDossierSheet(
             character = character,
             netWorth = uiState.netWorth,
+            equippedFrameId = uiState.equippedFrameId,
+            unlockedFrameIds = uiState.unlockedFrameIds,
+            onSelectOutfitPreset = wardrobeActions.onSelectOutfitPreset,
+            onSelectFrameAndPlate = wardrobeActions.onSelectFrameAndPlate,
             onDismiss = onDismissDossierSheet
         )
     }
@@ -729,6 +730,48 @@ fun LifeScreen(
         WorldHeadlineDetailSheet(
             headline = headline,
             onDismiss = { selectedWorldHeadline = null }
+        )
+    }
+
+    if (showSimuSheet && SimuHubHelper.isSimuAvailable(character)) {
+        SimuSheet(
+            uiState = uiState,
+            onDismiss = onDismissSimuSheet,
+            onDepositCountryInstrument = onDepositCountryInstrument,
+            onWithdrawCountryInstrument = onWithdrawCountryInstrument,
+            onRepayCreditLine = onRepayCreditLine,
+            onRepayStudentLoan = onRepayStudentLoan,
+            onSendRemittance = onSendRemittance,
+            onCreateSocialAccount = onCreateSocialAccount,
+            onPostSocialContent = onPostSocialContent,
+            onBrandSponsorship = onBrandSponsorship,
+            onCreatorCollab = onCreatorCollab,
+            onDigitalDetox = onDigitalDetox,
+            onMonetizeSocialAds = onMonetizeSocialAccount,
+            onHandleSocialDrama = onHandleSocialDrama,
+            onTrainTalent = onTrainTalent,
+            onSignEndorsement = onSignEndorsement,
+            onDropEndorsement = onDropEndorsement,
+            onLeaveCareerTrack = onLeaveCareerTrack,
+            onStartCareerTrack = onStartCareerTrack,
+            onPracticeCareerTrack = onPracticeCareerTrack,
+            onFindDate = onFindDate,
+            onStartDating = onStartDating,
+            onApplyForJob = onApplyForJob,
+            onStartJobInterview = onStartJobInterview,
+            onAnswerJobInterview = onAnswerJobInterview,
+            onDismissJobInterview = onDismissJobInterview,
+            onWorkPartTime = onWorkPartTime,
+            onExecuteSideHustle = onExecuteSideHustle,
+            onQuitPartTimeJob = onQuitPartTimeJob,
+            onRestStudentEnergy = onRestStudentEnergy,
+            onSelectWorldHeadline = { selectedWorldHeadline = it },
+            onFamilyMemberSelected = { person ->
+                showSimuSheet = false
+                selectedTabOrdinal = MainTab.FAMILY.ordinal
+                onFamilyMemberSelected(person)
+            },
+            onFamilyInteraction = onFamilyInteraction
         )
     }
 
@@ -850,28 +893,39 @@ fun LifeScreen(
         kotlin.math.round(character.career.stress).toInt()
     } else null
 
+    inspectedStat?.let { stat ->
+        StatHistorySheet(
+            character = character,
+            statType = stat,
+            activeEnergy = activeEnergy,
+            activeStress = activeStress,
+            onOpenDossier = {
+                inspectedStat = null
+                onOpenDossierSheet()
+            },
+            onDismiss = { inspectedStat = null }
+        )
+    }
+
     val kitTokens = MaishaKitTheme.tokens
     val reducedMotion = LocalReducedMotion.current
-    var previousAge by rememberSaveable { mutableIntStateOf(character.age) }
+    var settledAge by rememberSaveable { mutableIntStateOf(character.age) }
     var ageUpSequenceActive by remember { mutableStateOf(false) }
-    var ageUpRecapVisible by remember { mutableStateOf(true) }
     var ageUpSkipped by remember { mutableStateOf(false) }
+    val isAwaitingRecapDelay = !reducedMotion && !ageUpSkipped && character.age == settledAge + 1
+    val ageUpRecapVisible = !isAwaitingRecapDelay
 
     LaunchedEffect(character.age, reducedMotion) {
-        val steppedUp = character.age == previousAge + 1
-        previousAge = character.age
+        val steppedUp = character.age == settledAge + 1
         if (!steppedUp || reducedMotion) {
+            settledAge = character.age
             ageUpSequenceActive = false
             ageUpSkipped = false
-            ageUpRecapVisible = true
         } else {
             ageUpSkipped = false
             ageUpSequenceActive = true
-            ageUpRecapVisible = false
             delay(300L)
-            if (!ageUpSkipped) {
-                ageUpRecapVisible = true
-            }
+            settledAge = character.age
             delay(MaishaMotion.AGE_UP_MAX_DURATION_MS - 300L)
             ageUpSequenceActive = false
         }
@@ -951,7 +1005,7 @@ fun LifeScreen(
                 awaitEachGesture {
                     awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
                     ageUpSkipped = true
-                    ageUpRecapVisible = true
+                    settledAge = character.age
                     ageUpSequenceActive = false
                 }
             }
@@ -960,6 +1014,34 @@ fun LifeScreen(
         val pendingDeltasImm = remember(uiState.pendingStatDeltas) { uiState.pendingStatDeltas.toImmutableList() }
         val tabBadges = remember(character, uiState.projectedCashFlow.netCashFlow) {
             computeTabActionCounts(character, uiState.projectedCashFlow.netCashFlow)
+        }
+        val yearRing = remember(character, uiState.yearQuests, uiState.yearQuestProgress) {
+            computeYearRingProgress(
+                character = character,
+                yearQuests = uiState.yearQuests,
+                yearQuestProgress = uiState.yearQuestProgress
+            )
+        }
+        var feedScrollPx by remember(selectedTab, character.age) { mutableFloatStateOf(0f) }
+        val topBarElevationScrollConnection = remember(selectedTab, character.age) {
+            object : NestedScrollConnection {
+                override fun onPostScroll(
+                    consumed: Offset,
+                    available: Offset,
+                    source: NestedScrollSource
+                ): Offset {
+                    feedScrollPx = (feedScrollPx - consumed.y).coerceAtLeast(0f)
+                    return Offset.Zero
+                }
+            }
+        }
+        val simuBadges = remember(
+            character,
+            uiState.projectedCashFlow,
+            uiState.datingProspects,
+            uiState.eligibleJobs
+        ) {
+            SimuHubHelper.computeSimuBadges(character, uiState)
         }
         val showMiniOrbsInTopBar by remember(selectedTab, isWideLayout) {
             derivedStateOf {
@@ -990,7 +1072,15 @@ fun LifeScreen(
                     onExpandFinances = onOpenFinancialSheet,
                     onOpenSettings = onOpenSettings,
                     onExpandHero = if (!isWideLayout && selectedTab == MainTab.LIFE) onExpandHero else null,
+                    simuBadgeCount = simuBadges.total,
+                    onOpenSimu = onOpenSimuSheet,
                     frameId = uiState.equippedFrameId,
+                    scrollOffsetPx = if (selectedTab == MainTab.LIFE) {
+                        maxOf(feedScrollPx, -heroOffsetPx)
+                    } else {
+                        feedScrollPx
+                    },
+                    hazeState = hazeState,
                     modifier = Modifier.semantics { traversalIndex = 0f }
                 )
             },
@@ -1022,6 +1112,8 @@ fun LifeScreen(
                         tabBadges = tabBadges,
                         showTopBorder = true,
                         containerColor = kitTokens.surface.copy(alpha = if (hazeState != null) 0.90f else 0.98f),
+                        yearCompletedSegments = yearRing.completedSegments,
+                        yearTotalSegments = yearRing.totalSegments,
                         modifier = dockModifier
                     )
                 }
@@ -1065,12 +1157,14 @@ fun LifeScreen(
                         onTabSelected = onSelectTab,
                         onOpenQuests = onOpenQuestsSheet,
                         onExpandFinances = onOpenFinancialSheet,
+                        onInspectStat = { inspectedStat = it },
                         onSelectWorldHeadline = { selectedWorldHeadline = it },
                         showStatOrbsCoachMark = activeTourStep == GuidedTourStep.STAT_ORBS,
                         onDismissStatOrbsCoachMark = { onDismissTourStep(OnboardingTips.TOUR_STAT_ORBS) },
                         onSkipGuidedTour = onSkipGuidedTour,
                         ageUpRecapVisible = ageUpRecapVisible,
                         skipAgeUpAnimation = ageUpSkipped,
+                        onFeedAtTop = { feedScrollPx = 0f },
                         modifier = Modifier.fillMaxSize()
                     )
             MainTab.FAMILY -> FamilyScreen(
@@ -1199,6 +1293,7 @@ fun LifeScreen(
                 uiState = uiState,
                 snackbarHostState = snackbarHostState,
                 onPurchaseAsset = onPurchaseAsset,
+                onSelectShopAssetPaint = onSelectShopAssetPaint,
                 onPurchaseWithMortgage = onPurchaseWithMortgage,
                 onSellAsset = onSellAsset,
                 onRepairAsset = onRepairAsset,
@@ -1291,6 +1386,7 @@ fun LifeScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
+                .nestedScroll(topBarElevationScrollConnection)
                 .then(if (hazeState != null) Modifier.hazeSource(state = hazeState) else Modifier)
         ) {
             if (isWideLayout) {
@@ -1309,6 +1405,8 @@ fun LifeScreen(
                             !character.criminalRecord.awaitingTrial,
                         isAgingUp = uiState.isAgingUp,
                         currentAge = character.age,
+                        yearCompletedSegments = yearRing.completedSegments,
+                        yearTotalSegments = yearRing.totalSegments,
                         modifier = Modifier.semantics { traversalIndex = 3f }
                     )
 
@@ -1328,6 +1426,7 @@ fun LifeScreen(
                                 onDeltaFinished = onStatDeltaFinished,
                                 onOpenDossier = onOpenDossierSheet,
                                 onExpandFinances = onOpenFinancialSheet,
+                                onInspectStat = { inspectedStat = it },
                                 skipAgeUpAnimation = ageUpSkipped,
                                 frameId = uiState.equippedFrameId,
                                 modifier = Modifier
@@ -1414,11 +1513,11 @@ private fun GameNotificationHost(
         Card(
             shape = RoundedCornerShape(16.dp),
             colors = CardDefaults.cardColors(
-                containerColor = Color(0xFF0E3B2F)
+                containerColor = com.maisha.game.ui.theme.MonumentPalettes.QuestBannerBg
             ),
             border = BorderStroke(
                 width = 1.dp,
-                color = if (isQuestOrChallenge) HeroGoldBadge.copy(alpha = 0.65f) else EmeraldCash.copy(alpha = 0.55f)
+                color = if (isQuestOrChallenge) MaishaKitTheme.tokens.heroGoldBadge.copy(alpha = 0.65f) else EmeraldCash.copy(alpha = 0.55f)
             ),
             elevation = CardDefaults.cardElevation(defaultElevation = 8.dp),
             modifier = Modifier
@@ -1437,14 +1536,14 @@ private fun GameNotificationHost(
                         .size(32.dp)
                         .clip(CircleShape)
                         .background(
-                            if (isQuestOrChallenge) HeroGoldBadge.copy(alpha = 0.18f) else Color.White.copy(alpha = 0.14f)
+                            if (isQuestOrChallenge) MaishaKitTheme.tokens.heroGoldBadge.copy(alpha = 0.18f) else Color.White.copy(alpha = 0.14f)
                         ),
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
                         imageVector = if (isQuestOrChallenge) AppIcons.Achievements else AppIcons.NavActions,
                         contentDescription = null,
-                        tint = if (isQuestOrChallenge) HeroGoldBadge else Color(0xFF6EE7B7),
+                        tint = if (isQuestOrChallenge) MaishaKitTheme.tokens.heroGoldBadge else com.maisha.game.ui.theme.MonumentPalettes.QuestBannerIcon,
                         modifier = Modifier.size(18.dp)
                     )
                 }
@@ -1469,7 +1568,7 @@ private fun GameNotificationHost(
                             text = actionLabel,
                             style = MaterialTheme.typography.labelMedium,
                             fontWeight = FontWeight.Bold,
-                            color = HeroGoldBadge
+                            color = MaishaKitTheme.tokens.heroGoldBadge
                         )
                     }
                 } else {
@@ -1519,12 +1618,14 @@ private fun LifeTabContent(
     onTabSelected: (MainTab) -> Unit = {},
     onOpenQuests: () -> Unit = {},
     onExpandFinances: () -> Unit = {},
+    onInspectStat: ((StatType) -> Unit)? = null,
     onSelectWorldHeadline: (WorldHeadline) -> Unit = {},
     showStatOrbsCoachMark: Boolean = false,
     onDismissStatOrbsCoachMark: () -> Unit = {},
     onSkipGuidedTour: () -> Unit = {},
     ageUpRecapVisible: Boolean = true,
     skipAgeUpAnimation: Boolean = false,
+    onFeedAtTop: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val tokens = MaishaKitTheme.tokens
@@ -1555,6 +1656,16 @@ private fun LifeTabContent(
     }
 
     val listState = rememberLazyListState()
+    val feedAtTop by remember(collapseFraction) {
+        derivedStateOf {
+            collapseFraction <= 0.01f &&
+                listState.firstVisibleItemIndex == 0 &&
+                listState.firstVisibleItemScrollOffset == 0
+        }
+    }
+    LaunchedEffect(feedAtTop) {
+        if (feedAtTop) onFeedAtTop()
+    }
     val coroutineScope = rememberCoroutineScope()
     val showScrollToTop by remember {
         derivedStateOf { listState.firstVisibleItemIndex >= 4 }
@@ -1666,6 +1777,8 @@ private fun LifeTabContent(
                 heroHeightDp = heroHeightDp,
                 collapseFraction = collapseFraction,
                 onOpenDossier = onViewCharacterStats,
+                onExpandFinances = onExpandFinances,
+                onInspectStat = onInspectStat,
                 skipAgeUpAnimation = skipAgeUpAnimation,
                 frameId = uiState.equippedFrameId,
                 modifier = Modifier.semantics { traversalIndex = 1f }
@@ -1855,7 +1968,7 @@ private fun LifeTabContent(
                     if (!journalExpanded && hiddenJournalCount > 0) {
                         item(key = "journal_show_earlier") {
                             LedgeButton(
-                                text = stringResource(R.string.btn_show_earlier_years, hiddenJournalCount),
+                                text = pluralStringResource(R.plurals.btn_show_earlier_years, hiddenJournalCount, hiddenJournalCount),
                                 onClick = onExpandJournal,
                                 variant = LedgeButtonVariant.SECONDARY,
                                 size = LedgeButtonSize.SMALL,
@@ -1940,6 +2053,18 @@ private fun LifeTabContent(
 
 private const val JOURNAL_VISIBLE_CAP = 30
 
+private fun buildFinancialSparklineSeries(history: List<Int>, current: Int): ImmutableList<Float> {
+    val series = history.map { it.toFloat() }.toMutableList()
+    val currentF = current.toFloat()
+    if (series.isEmpty() || series.last() != currentF) {
+        series.add(currentF)
+    }
+    if (series.size == 1) {
+        series.add(series.first())
+    }
+    return series.toImmutableList()
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun FinancialBreakdownSheet(
@@ -1963,69 +2088,14 @@ private fun FinancialBreakdownSheet(
     val annualSalary = character.career.currentJob?.baseSalary ?: 0
     val cashFlow = projectedCashFlow
 
-    ModalBottomSheet(
-        onDismissRequest = onDismiss,
+    SheetScaffold(
+        title = stringResource(R.string.hud_financial_breakdown_title),
+        leadingIcon = AppIcons.NavAssets,
+        tone = Tone.POSITIVE,
+        context = MaishaContext.FINANCE,
         sheetState = sheetState,
-        containerColor = SlateNavyCard,
-        tonalElevation = 8.dp,
-        dragHandle = {
-            Surface(
-                modifier = Modifier.padding(vertical = 10.dp),
-                color = SlateNavyMuted,
-                shape = RoundedCornerShape(2.dp)
-            ) {
-                Box(modifier = Modifier.size(width = 36.dp, height = 4.dp))
-            }
-        }
+        onDismiss = onDismiss
     ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 20.dp)
-                .padding(bottom = 28.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp)
-        ) {
-            // Header
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .size(32.dp)
-                            .clip(RoundedCornerShape(8.dp))
-                            .background(EmeraldCashSoft),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Icon(
-                            imageVector = AppIcons.NavAssets,
-                            contentDescription = null,
-                            tint = EmeraldCash,
-                            modifier = Modifier.size(18.dp)
-                        )
-                    }
-                    Text(
-                        text = stringResource(R.string.hud_financial_breakdown_title),
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold,
-                        color = OffWhitePrimary
-                    )
-                }
-                IconButton(onClick = onDismiss, modifier = Modifier.size(28.dp)) {
-                    Icon(
-                        imageVector = Icons.Filled.Close,
-                        contentDescription = stringResource(R.string.hud_btn_close),
-                        tint = SteelSecondary,
-                        modifier = Modifier.size(18.dp)
-                    )
-                }
-            }
-
             // Top Summary Cards: Cash on Hand & Net Worth
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -2033,7 +2103,7 @@ private fun FinancialBreakdownSheet(
             ) {
                 Surface(
                     modifier = Modifier.weight(1f),
-                    color = SlateNavyMuted,
+                    color = MaishaKitTheme.tokens.surfaceSunken,
                     shape = RoundedCornerShape(10.dp),
                     border = BorderStroke(1.dp, EmeraldCash.copy(alpha = 0.35f))
                 ) {
@@ -2041,126 +2111,161 @@ private fun FinancialBreakdownSheet(
                         Text(
                             text = stringResource(R.string.hud_cash_on_hand),
                             style = MaterialTheme.typography.labelSmall,
-                            color = SteelSecondary,
+                            color = MaishaKitTheme.tokens.inkSecondary,
                             fontSize = 10.sp
                         )
                         Spacer(modifier = Modifier.height(2.dp))
-                        Text(
-                            text = formatMoney(character.stats.money, character.countryCode),
-                            style = TabularFigures,
-                            fontSize = 15.sp,
-                            color = EmeraldCash
+                        MoneyText(
+                            amount = character.stats.money,
+                            countryCode = character.countryCode,
+                            style = TabularFigures.copy(fontSize = 15.sp),
+                            usePositiveColor = character.stats.money >= 0
+                        )
+                        Spacer(modifier = Modifier.height(6.dp))
+                        val cashSeries = remember(character.yearSnapshots, character.stats.money) {
+                            buildFinancialSparklineSeries(
+                                history = character.yearSnapshots.map { it.cash },
+                                current = character.stats.money
+                            )
+                        }
+                        MaishaSparkline(
+                            values = cashSeries,
+                            tone = if (character.stats.money >= 0) Tone.POSITIVE else Tone.DANGER,
+                            modifier = Modifier.fillMaxWidth(),
+                            height = 24.dp,
+                            contentDescriptionText = null
                         )
                     }
                 }
 
                 Surface(
                     modifier = Modifier.weight(1f),
-                    color = SlateNavyMuted,
+                    color = MaishaKitTheme.tokens.surfaceSunken,
                     shape = RoundedCornerShape(10.dp),
-                    border = BorderStroke(1.dp, HairlineBorder)
+                    border = BorderStroke(1.dp, MaishaKitTheme.tokens.hairline)
                 ) {
                     Column(modifier = Modifier.padding(10.dp)) {
                         Text(
                             text = stringResource(R.string.hud_net_worth),
                             style = MaterialTheme.typography.labelSmall,
-                            color = SteelSecondary,
+                            color = MaishaKitTheme.tokens.inkSecondary,
                             fontSize = 10.sp
                         )
                         Spacer(modifier = Modifier.height(2.dp))
-                        Text(
-                            text = formatMoney(netWorth, character.countryCode),
-                            style = TabularFigures,
-                            fontSize = 15.sp,
-                            color = OffWhitePrimary
+                        MoneyText(
+                            amount = netWorth,
+                            countryCode = character.countryCode,
+                            style = TabularFigures.copy(fontSize = 15.sp)
+                        )
+                        Spacer(modifier = Modifier.height(6.dp))
+                        val netWorthSeries = remember(character.yearSnapshots, netWorth) {
+                            buildFinancialSparklineSeries(
+                                history = character.yearSnapshots.map { it.netWorth },
+                                current = netWorth
+                            )
+                        }
+                        MaishaSparkline(
+                            values = netWorthSeries,
+                            tone = if (netWorth >= 0) Tone.BRAND else Tone.DANGER,
+                            modifier = Modifier.fillMaxWidth(),
+                            height = 24.dp,
+                            contentDescriptionText = null
                         )
                     }
                 }
             }
 
-            HorizontalDivider(color = HairlineBorder, thickness = 1.dp)
+            HorizontalDivider(color = MaishaKitTheme.tokens.hairline, thickness = 1.dp)
 
             // Assets Section
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 FinancialBreakdownRow(
                     label = stringResource(R.string.hud_assets_val),
-                    value = formatMoney(propertyVehiclesVal, character.countryCode)
+                    amount = propertyVehiclesVal,
+                    countryCode = character.countryCode
                 )
                 if (businessVal > 0) {
                     FinancialBreakdownRow(
                         label = stringResource(R.string.hud_business_val),
-                        value = formatMoney(businessVal, character.countryCode)
+                        amount = businessVal,
+                        countryCode = character.countryCode
                     )
                 }
                 if (character.savingsBalance > 0) {
                     FinancialBreakdownRow(
                         label = stringResource(R.string.hud_savings_val),
-                        value = formatMoney(character.savingsBalance, character.countryCode)
+                        amount = character.savingsBalance,
+                        countryCode = character.countryCode
                     )
                 }
                 if (character.investmentPortfolioValue > 0) {
                     FinancialBreakdownRow(
                         label = stringResource(R.string.hud_portfolio_val),
-                        value = formatMoney(character.investmentPortfolioValue, character.countryCode)
+                        amount = character.investmentPortfolioValue,
+                        countryCode = character.countryCode
                     )
                 }
             }
 
             // Liabilities Section (if any)
             if (mortgagesVal > 0 || studentLoanVal > 0) {
-                HorizontalDivider(color = HairlineBorder, thickness = 1.dp)
+                HorizontalDivider(color = MaishaKitTheme.tokens.hairline, thickness = 1.dp)
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     if (mortgagesVal > 0) {
                         FinancialBreakdownRow(
                             label = stringResource(R.string.hud_mortgage_val),
-                            value = "-" + formatMoney(mortgagesVal, character.countryCode),
-                            valueColor = CrimsonDanger
+                            amount = -mortgagesVal,
+                            countryCode = character.countryCode
                         )
                     }
                     if (studentLoanVal > 0) {
                         FinancialBreakdownRow(
                             label = stringResource(R.string.hud_student_loan_val),
-                            value = "-" + formatMoney(studentLoanVal, character.countryCode),
-                            valueColor = CrimsonDanger
+                            amount = -studentLoanVal,
+                            countryCode = character.countryCode
                         )
                     }
                 }
             }
 
-            HorizontalDivider(color = HairlineBorder, thickness = 1.dp)
+            HorizontalDivider(color = MaishaKitTheme.tokens.hairline, thickness = 1.dp)
 
             // Annual Cashflow Section
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 FinancialBreakdownRow(
                     label = stringResource(R.string.hud_annual_salary),
-                    value = formatMoney(annualSalary, character.countryCode),
-                    valueColor = if (annualSalary > 0) EmeraldCash else SteelSecondary
+                    amount = annualSalary,
+                    countryCode = character.countryCode,
+                    usePositiveColor = annualSalary > 0
                 )
                 if (cashFlow.totalDeductions > 0) {
                     FinancialBreakdownRow(
                         label = stringResource(R.string.hud_annual_expenses),
-                        value = "-" + formatMoney(cashFlow.totalDeductions, character.countryCode),
-                        valueColor = CrimsonDanger
+                        amount = -cashFlow.totalDeductions,
+                        countryCode = character.countryCode
                     )
                 }
                 if (cashFlow.netCashFlow != 0) {
                     val isPositive = cashFlow.netCashFlow > 0
                     FinancialBreakdownRow(
                         label = stringResource(R.string.hud_net_cashflow),
-                        value = (if (isPositive) "+" else "") + formatMoney(cashFlow.netCashFlow, character.countryCode),
-                        valueColor = if (isPositive) EmeraldCash else CrimsonDanger
+                        amount = cashFlow.netCashFlow,
+                        countryCode = character.countryCode,
+                        showPositiveSign = true,
+                        usePositiveColor = isPositive
                     )
                 }
             }
         }
-    }
 }
 
 @Composable
 private fun FinancialBreakdownRow(
     label: String,
-    value: String,
-    valueColor: Color = OffWhitePrimary
+    amount: Int,
+    countryCode: String,
+    showPositiveSign: Boolean = false,
+    usePositiveColor: Boolean = false
 ) {
     Row(
         modifier = Modifier.fillMaxWidth(),
@@ -2170,13 +2275,15 @@ private fun FinancialBreakdownRow(
         Text(
             text = label,
             style = MaterialTheme.typography.bodySmall,
-            color = SteelSecondary
+            color = MaishaKitTheme.tokens.inkSecondary
         )
-        Text(
-            text = value,
-            style = TabularFigures,
-            fontSize = 13.sp,
-            color = valueColor
+        MoneyText(
+            amount = amount,
+            countryCode = countryCode,
+            style = TabularFigures.copy(fontSize = 13.sp),
+            showPositiveSign = showPositiveSign,
+            usePositiveColor = usePositiveColor,
+            enableSparkle = false
         )
     }
 }
@@ -2193,30 +2300,25 @@ private fun YearQuestsSheet(
     onDismiss: () -> Unit
 ) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-    ModalBottomSheet(
-        onDismissRequest = onDismiss,
+    SheetScaffold(
+        title = stringResource(R.string.section_year_quests),
+        subtitle = "${progress.count { it.completed }}/${quests.size}",
+        leadingIcon = AppIcons.Achievements,
+        tone = Tone.WARM,
+        context = MaishaContext.LEGACY,
         sheetState = sheetState,
-        containerColor = PaperWhite,
-        shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp)
+        onDismiss = onDismiss
     ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = 20.dp)
-                .padding(bottom = 32.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp)
-        ) {
             if (weeklyChallenge != null) {
                 Card(
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(16.dp),
                     colors = CardDefaults.cardColors(
-                        containerColor = if (weeklyChallengeCompleted) LifeGreenSoft.copy(alpha = 0.5f) else GoldAccent.copy(alpha = 0.12f)
+                        containerColor = if (weeklyChallengeCompleted) MaishaKitTheme.tokens.positive.container.copy(alpha = 0.5f) else MaishaKitTheme.tokens.warning.accent.copy(alpha = 0.12f)
                     ),
                     border = androidx.compose.foundation.BorderStroke(
                         1.dp,
-                        if (weeklyChallengeCompleted) LifeGreenSoft else GoldAccent.copy(alpha = 0.35f)
+                        if (weeklyChallengeCompleted) MaishaKitTheme.tokens.positive.container else MaishaKitTheme.tokens.warning.accent.copy(alpha = 0.35f)
                     )
                 ) {
                     Column(
@@ -2235,33 +2337,33 @@ private fun YearQuestsSheet(
                                 Icon(
                                     imageVector = Icons.Rounded.EmojiEvents,
                                     contentDescription = null,
-                                    tint = GoldAccent,
+                                    tint = MaishaKitTheme.tokens.warning.accent,
                                     modifier = Modifier.size(18.dp)
                                 )
                                 Text(
                                     text = stringResource(R.string.section_weekly_challenge),
                                     style = MaterialTheme.typography.labelMedium,
                                     fontWeight = FontWeight.Bold,
-                                    color = GoldAccent
+                                    color = MaishaKitTheme.tokens.warning.accent
                                 )
                             }
                             Text(
                                 text = if (weeklyChallengeCompleted) stringResource(R.string.challenge_status_completed) else stringResource(R.string.challenge_status_in_progress),
                                 style = MaterialTheme.typography.labelSmall,
                                 fontWeight = FontWeight.Bold,
-                                color = if (weeklyChallengeCompleted) LifeGreen else InkSecondary
+                                color = if (weeklyChallengeCompleted) MaishaKitTheme.tokens.positive.accent else MaishaKitTheme.tokens.inkSecondary
                             )
                         }
                         Text(
                             text = resolveChallengeTitle(weeklyChallenge.titleKey),
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold,
-                            color = InkPrimary
+                            color = MaishaKitTheme.tokens.inkPrimary
                         )
                         Text(
                             text = resolveChallengeDesc(weeklyChallenge.descriptionKey),
                             style = MaterialTheme.typography.bodySmall,
-                            color = InkSecondary
+                            color = MaishaKitTheme.tokens.inkSecondary
                         )
                     }
                 }
@@ -2279,21 +2381,21 @@ private fun YearQuestsSheet(
                             text = stringResource(R.string.section_bucket_list),
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold,
-                            color = InkPrimary
+                            color = MaishaKitTheme.tokens.inkPrimary
                         )
                         Text(
                             text = "${bucketList.count { it.completed }}/${bucketList.size}",
                             style = MaterialTheme.typography.titleSmall,
                             fontWeight = FontWeight.Bold,
-                            color = GoldAccent
+                            color = MaishaKitTheme.tokens.warning.accent
                         )
                     }
                     activeBucketGoals.forEach { goal ->
                         Card(
                             modifier = Modifier.fillMaxWidth(),
                             shape = RoundedCornerShape(14.dp),
-                            colors = CardDefaults.cardColors(containerColor = CreamMuted),
-                            border = androidx.compose.foundation.BorderStroke(1.dp, Hairline)
+                            colors = CardDefaults.cardColors(containerColor = MaishaKitTheme.tokens.surfaceSunken),
+                            border = androidx.compose.foundation.BorderStroke(1.dp, MaishaKitTheme.tokens.hairline)
                         ) {
                             Row(
                                 modifier = Modifier
@@ -2310,7 +2412,7 @@ private fun YearQuestsSheet(
                                         text = bucketSpotlightTitle(goal.kind),
                                         style = MaterialTheme.typography.bodyMedium,
                                         fontWeight = FontWeight.Bold,
-                                        color = InkPrimary
+                                        color = MaishaKitTheme.tokens.inkPrimary
                                     )
                                     if (goal.commitmentPaid > 0) {
                                         Text(
@@ -2319,21 +2421,21 @@ private fun YearQuestsSheet(
                                                 formatMoney(goal.commitmentPaid, countryCode)
                                             ),
                                             style = MaterialTheme.typography.labelSmall,
-                                            color = InkSecondary
+                                            color = MaishaKitTheme.tokens.inkSecondary
                                         )
                                     }
                                 }
                                 Box(
                                     modifier = Modifier
                                         .clip(RoundedCornerShape(99.dp))
-                                        .background(GoldAccent.copy(alpha = 0.15f))
+                                        .background(MaishaKitTheme.tokens.warning.accent.copy(alpha = 0.15f))
                                         .padding(horizontal = 10.dp, vertical = 4.dp)
                                 ) {
                                     Text(
                                         text = stringResource(R.string.bucket_spotlight_pending),
                                         style = MaterialTheme.typography.labelSmall,
                                         fontWeight = FontWeight.Bold,
-                                        color = GoldAccent
+                                        color = MaishaKitTheme.tokens.warning.accent
                                     )
                                 }
                             }
@@ -2342,30 +2444,11 @@ private fun YearQuestsSheet(
                 }
             }
 
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    text = stringResource(R.string.section_year_quests),
-                    style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.Bold,
-                    color = InkPrimary
-                )
-                Text(
-                    text = "${progress.count { it.completed }}/${quests.size}",
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.Bold,
-                    color = GoldAccent
-                )
-            }
-
             if (quests.isEmpty()) {
                 Text(
                     text = stringResource(R.string.tip_year_quests),
                     style = MaterialTheme.typography.bodyMedium,
-                    color = InkSecondary
+                    color = MaishaKitTheme.tokens.inkSecondary
                 )
             } else {
                 quests.forEach { quest ->
@@ -2376,9 +2459,9 @@ private fun YearQuestsSheet(
                         modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(14.dp),
                         colors = CardDefaults.cardColors(
-                            containerColor = if (done) LifeGreenSoft.copy(alpha = 0.5f) else CreamMuted
+                            containerColor = if (done) MaishaKitTheme.tokens.positive.container.copy(alpha = 0.5f) else MaishaKitTheme.tokens.surfaceSunken
                         ),
-                        border = androidx.compose.foundation.BorderStroke(1.dp, if (done) LifeGreenSoft else Hairline)
+                        border = androidx.compose.foundation.BorderStroke(1.dp, if (done) MaishaKitTheme.tokens.positive.container else MaishaKitTheme.tokens.hairline)
                     ) {
                         Column(
                             modifier = Modifier.padding(12.dp),
@@ -2393,13 +2476,13 @@ private fun YearQuestsSheet(
                                     text = yearQuestTitle(quest, countryCode),
                                     style = MaterialTheme.typography.bodyMedium,
                                     fontWeight = FontWeight.SemiBold,
-                                    color = InkPrimary
+                                    color = MaishaKitTheme.tokens.inkPrimary
                                 )
                                 Text(
                                     text = if (done) stringResource(R.string.year_quest_complete_badge) else stringResource(R.string.year_quest_progress, current.coerceAtMost(quest.target), quest.target),
                                     style = MaterialTheme.typography.labelSmall,
                                     fontWeight = FontWeight.Bold,
-                                    color = if (done) LifeGreen else InkSecondary
+                                    color = if (done) MaishaKitTheme.tokens.positive.accent else MaishaKitTheme.tokens.inkSecondary
                                 )
                             }
                             if (!done) {
@@ -2409,8 +2492,8 @@ private fun YearQuestsSheet(
                                         .fillMaxWidth()
                                         .height(6.dp)
                                         .clip(RoundedCornerShape(3.dp)),
-                                    color = GoldAccent,
-                                    trackColor = Hairline
+                                    color = MaishaKitTheme.tokens.warning.accent,
+                                    trackColor = MaishaKitTheme.tokens.hairline
                                 )
                             }
                             Row(
@@ -2429,7 +2512,7 @@ private fun YearQuestsSheet(
                                 Text(
                                     text = rewardText,
                                     style = MaterialTheme.typography.labelSmall,
-                                    color = GoldAccent,
+                                    color = MaishaKitTheme.tokens.warning.accent,
                                     fontWeight = FontWeight.SemiBold
                                 )
                                 val tabHintRes = when (quest.kind) {
@@ -2455,7 +2538,6 @@ private fun YearQuestsSheet(
                     }
                 }
             }
-        }
     }
 }
 
@@ -2469,7 +2551,7 @@ private fun HeroChip(text: String, bg: Color, fg: Color) {
         modifier = Modifier
             .clip(RoundedCornerShape(99.dp))
             .background(bg)
-            .border(1.dp, Hairline, RoundedCornerShape(99.dp))
+            .border(1.dp, MaishaKitTheme.tokens.hairline, RoundedCornerShape(99.dp))
             .padding(horizontal = 9.dp, vertical = 3.dp),
         maxLines = 1,
         overflow = TextOverflow.Ellipsis
@@ -2551,7 +2633,7 @@ private fun CharacterHeader(
             Icon(
                 imageVector = Icons.Filled.AccountCircle,
                 contentDescription = stringResource(R.string.content_desc_view_full_life),
-                tint = GoldAccent,
+                tint = MaishaKitTheme.tokens.warning.accent,
                 modifier = Modifier.size(28.dp)
             )
         }
@@ -2621,13 +2703,12 @@ private fun StatsCard(stats: Stats, netWorth: Int, countryCode: String) {
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
-                Text(
-                    text = formatMoney(netWorth, countryCode),
+                MoneyText(
+                    amount = netWorth,
+                    countryCode = countryCode,
                     style = MaterialTheme.typography.labelLarge,
                     fontWeight = FontWeight.SemiBold,
-                    color = GoldAccent,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
+                    color = MaishaKitTheme.tokens.warning.accent
                 )
             }
         }
@@ -2649,10 +2730,10 @@ private fun StatusInfoCard(
     Card(
         modifier = Modifier
             .fillMaxWidth()
-            .border(1.dp, com.maisha.game.ui.theme.CardTealBorder, MaishaRadius.cardShape),
+            .border(1.dp, MaishaKitTheme.tokens.pastels.teal.border, MaishaRadius.cardShape),
         shape = MaishaRadius.cardShape,
         colors = CardDefaults.cardColors(
-            containerColor = com.maisha.game.ui.theme.CardTealBg
+            containerColor = MaishaKitTheme.tokens.pastels.teal.container
         ),
         elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
     ) {
@@ -2665,7 +2746,7 @@ private fun StatusInfoCard(
                 icon = { MaishaIcon(AppIcons.Wealth, contentDescription = null, size = 22.dp) },
                 label = stringResource(R.string.label_cash),
                 value = formatMoney(character.stats.money, countryCode),
-                valueColor = GoldAccent
+                valueColor = MaishaKitTheme.tokens.warning.accent
             )
             StatusInfoRow(
                 icon = { MaishaIcon(AppIcons.Wealth, contentDescription = null, size = 22.dp) },
@@ -2703,7 +2784,7 @@ private fun StatusInfoCard(
             Text(
                 text = stringResource(R.string.section_lifestyle_pulse),
                 style = MaterialTheme.typography.labelSmall,
-                color = InkTertiary,
+                color = MaishaKitTheme.tokens.inkTertiary,
                 fontWeight = FontWeight.Bold
             )
             FlowRow(
@@ -2712,8 +2793,8 @@ private fun StatusInfoCard(
             ) {
                 HeroChip(
                     text = livingStandardLabel(character.lifestyle.livingStandard),
-                    bg = LifeGreen.copy(alpha = 0.12f),
-                    fg = LifeGreen
+                    bg = MaishaKitTheme.tokens.positive.accent.copy(alpha = 0.12f),
+                    fg = MaishaKitTheme.tokens.positive.accent
                 )
                 if (character.lifestyle.hasHealthInsurance) {
                     HeroChip(
@@ -2808,10 +2889,10 @@ private fun StatusInfoRow(
 private fun EventLogStrip(entry: String, ageTag: Int) {
     val tone = remember(entry) { EventLogClassifier.classify(entry) }
     val dot = when (tone) {
-        EventLogTone.MILESTONE -> GoldAccent
-        EventLogTone.POSITIVE -> SuccessGreen
-        EventLogTone.NEGATIVE -> CoralNegative
-        EventLogTone.NEUTRAL -> InkTertiary
+        EventLogTone.MILESTONE -> MaishaKitTheme.tokens.warning.accent
+        EventLogTone.POSITIVE -> MaishaKitTheme.tokens.positive.accent
+        EventLogTone.NEGATIVE -> MaishaKitTheme.tokens.danger.accent
+        EventLogTone.NEUTRAL -> MaishaKitTheme.tokens.inkTertiary
     }
     val isMilestone = tone == EventLogTone.MILESTONE
 
@@ -2826,14 +2907,14 @@ private fun EventLogStrip(entry: String, ageTag: Int) {
                     text = stringResource(R.string.format_age, ageTag).uppercase(),
                     style = MaterialTheme.typography.labelSmall,
                     fontWeight = FontWeight.Bold,
-                    color = InkTertiary,
+                    color = MaishaKitTheme.tokens.inkTertiary,
                     letterSpacing = 0.8.sp
                 )
                 Box(
                     modifier = Modifier
                         .weight(1f)
                         .height(1.dp)
-                        .background(HairlineSoft)
+                        .background(MaishaKitTheme.tokens.surfaceSunken)
                 )
             }
         }
@@ -2844,10 +2925,10 @@ private fun EventLogStrip(entry: String, ageTag: Int) {
                     if (isMilestone) {
                         Modifier
                             .clip(RoundedCornerShape(8.dp))
-                            .background(GoldAccent.copy(alpha = 0.10f))
+                            .background(MaishaKitTheme.tokens.warning.accent.copy(alpha = 0.10f))
                             .border(
                                 width = 1.dp,
-                                color = GoldAccent.copy(alpha = 0.40f),
+                                color = MaishaKitTheme.tokens.warning.accent.copy(alpha = 0.40f),
                                 shape = RoundedCornerShape(8.dp)
                             )
                             .padding(horizontal = 10.dp, vertical = 6.dp)
@@ -2893,8 +2974,8 @@ private fun YearQuestsCard(
             .clip(RoundedCornerShape(16.dp))
             .clickable(onClick = onOpenQuests),
         shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = CardMintBg),
-        border = BorderStroke(1.dp, CardMintBorder),
+        colors = CardDefaults.cardColors(containerColor = MaishaKitTheme.tokens.pastels.mint.container),
+        border = BorderStroke(1.dp, MaishaKitTheme.tokens.pastels.mint.border),
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
     ) {
         Box(modifier = Modifier.fillMaxWidth()) {
@@ -2925,14 +3006,14 @@ private fun YearQuestsCard(
                     Icon(
                         imageVector = AppIcons.Achievements,
                         contentDescription = null,
-                        tint = GoldAccent,
+                        tint = MaishaKitTheme.tokens.warning.accent,
                         modifier = Modifier.size(16.dp)
                     )
                     Text(
                         text = stringResource(R.string.section_year_quests).uppercase(),
                         style = MaterialTheme.typography.labelSmall,
                         fontWeight = FontWeight.Bold,
-                        color = GoldAccent,
+                        color = MaishaKitTheme.tokens.warning.accent,
                         letterSpacing = 0.6.sp
                     )
                 }
@@ -2946,13 +3027,13 @@ private fun YearQuestsCard(
                         style = com.maisha.game.ui.theme.TabularFigures.copy(
                             fontSize = 12.sp,
                             fontWeight = FontWeight.Bold,
-                            color = if (completedCount == totalCount) LifeGreen else GoldAccent
+                            color = if (completedCount == totalCount) MaishaKitTheme.tokens.positive.accent else MaishaKitTheme.tokens.warning.accent
                         )
                     )
                     Icon(
                         imageVector = Icons.Rounded.ChevronRight,
                         contentDescription = null,
-                        tint = InkSecondary,
+                        tint = MaishaKitTheme.tokens.inkSecondary,
                         modifier = Modifier.size(14.dp)
                     )
                 }
@@ -2994,8 +3075,8 @@ private fun YearQuestsCard(
                     modifier = Modifier
                         .fillMaxWidth()
                         .clip(RoundedCornerShape(10.dp))
-                        .background(SlateNavyCard.copy(alpha = 0.90f))
-                        .border(0.5.dp, CardMintBorder.copy(alpha = 0.8f), RoundedCornerShape(10.dp))
+                        .background(MaishaKitTheme.tokens.surface.copy(alpha = 0.90f))
+                        .border(0.5.dp, MaishaKitTheme.tokens.pastels.mint.border.copy(alpha = 0.8f), RoundedCornerShape(10.dp))
                         .padding(10.dp),
                     verticalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
@@ -3008,7 +3089,7 @@ private fun YearQuestsCard(
                             text = yearQuestTitle(quest, countryCode),
                             style = MaterialTheme.typography.bodyMedium,
                             fontWeight = FontWeight.SemiBold,
-                            color = InkPrimary,
+                            color = MaishaKitTheme.tokens.inkPrimary,
                             modifier = Modifier.weight(1f)
                         )
                         Spacer(modifier = Modifier.width(8.dp))
@@ -3017,13 +3098,13 @@ private fun YearQuestsCard(
                                 modifier = Modifier
                                     .shimmer()
                                     .clip(RoundedCornerShape(99.dp))
-                                    .background(LifeGreenSoft)
+                                    .background(MaishaKitTheme.tokens.positive.container)
                                     .padding(horizontal = 8.dp, vertical = 2.dp)
                             ) {
                                 Text(
                                     text = stringResource(R.string.year_quest_complete_badge),
                                     style = MaterialTheme.typography.labelSmall,
-                                    color = LifeGreenPressed,
+                                    color = MaishaKitTheme.tokens.positive.pressed,
                                     fontWeight = FontWeight.Bold,
                                     fontSize = 10.sp
                                 )
@@ -3032,7 +3113,7 @@ private fun YearQuestsCard(
                             Box(
                                 modifier = Modifier
                                     .clip(RoundedCornerShape(99.dp))
-                                    .background(RoyalIndigoSoft)
+                                    .background(MaishaKitTheme.tokens.brand.container)
                                     .clickable { onNavigateToTab(targetTab) }
                                     .padding(horizontal = 8.dp, vertical = 3.dp)
                             ) {
@@ -3064,8 +3145,8 @@ private fun YearQuestsCard(
                             .fillMaxWidth()
                             .height(5.dp)
                             .clip(RoundedCornerShape(3.dp)),
-                        color = if (done) LifeGreen else GoldAccent,
-                        trackColor = HairlineBorder
+                        color = if (done) MaishaKitTheme.tokens.positive.accent else MaishaKitTheme.tokens.warning.accent,
+                        trackColor = MaishaKitTheme.tokens.hairline
                     )
 
                     Row(
@@ -3084,7 +3165,7 @@ private fun YearQuestsCard(
                         Text(
                             text = rewardString,
                             style = MaterialTheme.typography.labelSmall,
-                            color = GoldAccent,
+                            color = MaishaKitTheme.tokens.warning.accent,
                             fontSize = 10.sp,
                             fontWeight = FontWeight.Medium
                         )
@@ -3094,7 +3175,7 @@ private fun YearQuestsCard(
                             else stringResource(R.string.year_quest_progress, current.coerceAtMost(quest.target), quest.target),
                             style = com.maisha.game.ui.theme.TabularFigures.copy(
                                 fontSize = 10.sp,
-                                color = InkSecondary,
+                                color = MaishaKitTheme.tokens.inkSecondary,
                                 fontWeight = FontWeight.SemiBold
                             )
                         )
@@ -3185,7 +3266,7 @@ private fun YearFocusStrip(
         text = stringResource(R.string.section_year_focus),
         style = MaterialTheme.typography.labelMedium,
         fontWeight = FontWeight.Bold,
-        color = InkTertiary,
+        color = MaishaKitTheme.tokens.inkTertiary,
         letterSpacing = 0.8.sp
     )
     Text(
@@ -3201,9 +3282,9 @@ private fun YearRecapCard(lines: List<String>, onDismiss: () -> Unit) {
     Card(
         modifier = Modifier
             .fillMaxWidth()
-            .border(1.dp, com.maisha.game.ui.theme.CardHoneyBorder, MaishaRadius.cardShape),
+            .border(1.dp, MaishaKitTheme.tokens.pastels.honey.border, MaishaRadius.cardShape),
         shape = MaishaRadius.cardShape,
-        colors = CardDefaults.cardColors(containerColor = com.maisha.game.ui.theme.CardHoneyBg)
+        colors = CardDefaults.cardColors(containerColor = MaishaKitTheme.tokens.pastels.honey.container)
     ) {
         Column(
             modifier = Modifier.padding(12.dp),
@@ -3218,7 +3299,7 @@ private fun YearRecapCard(lines: List<String>, onDismiss: () -> Unit) {
                     text = stringResource(R.string.section_year_recap),
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.SemiBold,
-                    color = InkPrimary
+                    color = MaishaKitTheme.tokens.inkPrimary
                 )
                 Text(
                     text = stringResource(R.string.btn_dismiss_year_recap),
@@ -3235,7 +3316,7 @@ private fun YearRecapCard(lines: List<String>, onDismiss: () -> Unit) {
                 Text(
                     text = "• $line",
                     style = MaterialTheme.typography.bodySmall,
-                    color = InkPrimary
+                    color = MaishaKitTheme.tokens.inkPrimary
                 )
             }
         }
@@ -3254,8 +3335,8 @@ private fun BucketSpotlightRow(
             .clip(RoundedCornerShape(16.dp))
             .clickable(onClick = onOpenBucketList),
         shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = CardLavenderBg),
-        border = BorderStroke(1.dp, CardLavenderBorder),
+        colors = CardDefaults.cardColors(containerColor = MaishaKitTheme.tokens.pastels.lavender.container),
+        border = BorderStroke(1.dp, MaishaKitTheme.tokens.pastels.lavender.border),
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
     ) {
         Box(modifier = Modifier.fillMaxWidth()) {
@@ -3284,14 +3365,14 @@ private fun BucketSpotlightRow(
                     modifier = Modifier
                         .size(38.dp)
                         .clip(RoundedCornerShape(10.dp))
-                        .background(GoldAccent.copy(alpha = 0.16f))
-                        .border(1.dp, GoldAccent.copy(alpha = 0.35f), RoundedCornerShape(10.dp)),
+                        .background(MaishaKitTheme.tokens.warning.accent.copy(alpha = 0.16f))
+                        .border(1.dp, MaishaKitTheme.tokens.warning.accent.copy(alpha = 0.35f), RoundedCornerShape(10.dp)),
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
                         imageVector = AppIcons.Smarts,
                         contentDescription = null,
-                        tint = GoldAccent,
+                        tint = MaishaKitTheme.tokens.warning.accent,
                         modifier = Modifier.size(20.dp)
                     )
                 }
@@ -3299,7 +3380,7 @@ private fun BucketSpotlightRow(
                     Text(
                         text = stringResource(R.string.section_bucket_spotlight).uppercase(),
                         style = MaterialTheme.typography.labelSmall,
-                        color = GoldAccent,
+                        color = MaishaKitTheme.tokens.warning.accent,
                         fontWeight = FontWeight.Bold,
                         letterSpacing = 0.6.sp,
                         fontSize = 10.sp
@@ -3308,7 +3389,7 @@ private fun BucketSpotlightRow(
                         text = bucketSpotlightTitle(goal.kind),
                         style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.Bold,
-                        color = InkPrimary
+                        color = MaishaKitTheme.tokens.inkPrimary
                     )
                     if (goal.commitmentPaid > 0) {
                         Text(
@@ -3317,7 +3398,7 @@ private fun BucketSpotlightRow(
                                 formatMoney(goal.commitmentPaid, countryCode)
                             ),
                             style = MaterialTheme.typography.labelSmall,
-                            color = InkSecondary,
+                            color = MaishaKitTheme.tokens.inkSecondary,
                             fontSize = 11.sp
                         )
                     }
@@ -3327,7 +3408,7 @@ private fun BucketSpotlightRow(
             Box(
                 modifier = Modifier
                     .clip(RoundedCornerShape(99.dp))
-                    .background(GoldAccent.copy(alpha = 0.16f))
+                    .background(MaishaKitTheme.tokens.warning.accent.copy(alpha = 0.16f))
                     .padding(horizontal = 10.dp, vertical = 4.dp)
             ) {
                 Row(
@@ -3337,14 +3418,14 @@ private fun BucketSpotlightRow(
                     Text(
                         text = stringResource(R.string.bucket_spotlight_pending),
                         style = MaterialTheme.typography.labelSmall,
-                        color = GoldAccent,
+                        color = MaishaKitTheme.tokens.warning.accent,
                         fontWeight = FontWeight.Bold,
                         fontSize = 11.sp
                     )
                     Icon(
                         imageVector = Icons.Rounded.ChevronRight,
                         contentDescription = null,
-                        tint = GoldAccent,
+                        tint = MaishaKitTheme.tokens.warning.accent,
                         modifier = Modifier.size(12.dp)
                     )
                 }
@@ -3373,7 +3454,7 @@ private fun RecentMilestonesRow(milestoneIds: List<String>) {
             text = stringResource(R.string.section_recent_milestones),
             style = MaterialTheme.typography.labelMedium,
             fontWeight = FontWeight.Bold,
-            color = InkTertiary,
+            color = MaishaKitTheme.tokens.inkTertiary,
             letterSpacing = 0.8.sp
         )
         recent.forEach { id ->
@@ -3384,13 +3465,13 @@ private fun RecentMilestonesRow(milestoneIds: List<String>) {
                 Icon(
                     imageVector = Icons.Rounded.Check,
                     contentDescription = null,
-                    tint = GoldAccent,
+                    tint = MaishaKitTheme.tokens.warning.accent,
                     modifier = Modifier.size(16.dp)
                 )
                 Text(
                     text = milestoneTitle(id),
                     style = MaterialTheme.typography.bodyMedium,
-                    color = InkPrimary,
+                    color = MaishaKitTheme.tokens.inkPrimary,
                     fontWeight = FontWeight.Medium
                 )
             }

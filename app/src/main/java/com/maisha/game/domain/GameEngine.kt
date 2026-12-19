@@ -425,13 +425,13 @@ class GameEngine @Inject constructor(
         contentComfort: ContentComfortSettings = ContentComfortSettings(),
         rng: GameRandom = GameRandom.unseeded()
     ): AgeUpResult {
-        val eligible = eventRepository.getEligibleEvents(
+        val event = eventRepository.pickRandomEligibleEvents(
             age = 0,
             usedIds = triggeredEventIds,
-            contentComfort = contentComfort
-        )
-        val event = eventRepository.pickRandomEvent(eligible, random = rng.asKotlinRandom())
-            ?: return AgeUpResult.NoEvent
+            contentComfort = contentComfort,
+            count = 1,
+            random = rng.asKotlinRandom()
+        ).firstOrNull() ?: return AgeUpResult.NoEvent
         return AgeUpResult.SingleEvent(event)
     }
 
@@ -1192,8 +1192,8 @@ class GameEngine @Inject constructor(
         financeEngine.evictTenant(character, assetId)
 
     /** Delegates to [FinanceEngine.purchaseAsset]. */
-    fun purchaseAsset(character: Character, catalogId: String): PurchaseResult {
-        return financeEngine.purchaseAsset(character, catalogId)
+    fun purchaseAsset(character: Character, catalogId: String, paintVariant: Int = -1): PurchaseResult {
+        return financeEngine.purchaseAsset(character, catalogId, paintVariant = paintVariant)
     }
 
     /** Delegates to [FinanceEngine.purchaseWithMortgage]. */
@@ -1201,9 +1201,10 @@ class GameEngine @Inject constructor(
         character: Character,
         catalogId: String,
         downPaymentPercent: Int = 20,
-        termYears: Int = 30
+        termYears: Int = 30,
+        paintVariant: Int = -1
     ): FinanceEngine.MortgagePurchaseResult =
-        financeEngine.purchaseWithMortgage(character, catalogId, downPaymentPercent, termYears)
+        financeEngine.purchaseWithMortgage(character, catalogId, downPaymentPercent, termYears, paintVariant = paintVariant)
 
     /** Delegates to [FinanceEngine.sellAsset]. */
     fun investFunds(character: Character, amount: Int): FinanceEngine.InvestmentResult =
@@ -1255,6 +1256,16 @@ class GameEngine @Inject constructor(
 
     fun setPlannedWorkEffort(character: Character, effort: WorkEffort): Character =
         careerEngine.setPlannedWorkEffort(character, effort)
+
+    fun selectCareerBranch(character: Character, branchId: String): Character =
+        careerEngine.selectCareerBranch(character, branchId)
+
+    fun trainCompetency(
+        character: Character,
+        action: com.maisha.game.data.model.TrainingActionType,
+        focusCompetency: com.maisha.game.data.model.CompetencyType? = null
+    ): com.maisha.game.domain.career.TrainingResult =
+        careerEngine.trainCompetency(character, action, focusCompetency)
 
     fun performOfficeAction(
         character: Character,
@@ -1766,8 +1777,18 @@ class GameEngine @Inject constructor(
     fun completeExamSprintMoment(result: MomentResult): ExamFocusResult =
         MomentEngine.examSprintResult(result)
 
-    fun completeHaggleMoment(character: Character, catalogId: String, result: MomentResult): PurchaseResult =
-        financeEngine.purchaseAssetWithDiscount(character, catalogId, MomentEngine.haggleDiscountPercent(result))
+    fun completeHaggleMoment(
+        character: Character,
+        catalogId: String,
+        result: MomentResult,
+        paintVariant: Int = -1
+    ): PurchaseResult =
+        financeEngine.purchaseAssetWithDiscount(
+            character = character,
+            assetCatalogId = catalogId,
+            discountPercent = MomentEngine.haggleDiscountPercent(result),
+            paintVariant = paintVariant
+        )
 
     fun completeDatingBanterMoment(character: Character, prospect: Person, result: MomentResult): StartDatingResult {
         val roll = GameRandom.forCharacter(character).nextFloat()
@@ -1986,7 +2007,18 @@ class GameEngine @Inject constructor(
         rng: GameRandom
     ): Character {
         val afterWork = when {
-            character.career.isRetired || character.career.currentJob == null -> character
+            character.career.isRetired -> character
+            character.career.currentJob == null -> {
+                var idle = if (character.age >= CareerEngine.MIN_JOB_AGE) {
+                    val marketRng = GameRandom.seeded(
+                        character.rngSeed xor (character.age.toLong() * 0x9E3779B97F4A7C15UL.toLong())
+                    )
+                    com.maisha.game.domain.career.JobMarketEngine.tickNetworkAndMarketYear(character, marketRng)
+                } else character
+                idle = com.maisha.game.domain.career.CountryWorkEngine.tickCountryCareerSystemsYear(idle)
+                idle = com.maisha.game.domain.career.SeparationAndComebackEngine.tickUnemployedYear(idle)
+                com.maisha.game.domain.career.FreelanceAndLeapEngine.tickFreelanceYear(idle, rng)
+            }
             else -> careerEngine.workYear(character, character.career.plannedWorkEffort, rng)
         }
         return careerEngine.tickCareerTrackYear(afterWork)
@@ -2145,6 +2177,15 @@ class GameEngine @Inject constructor(
         if (character.career.currentJob == null) return null
 
         val jobTitle = character.career.currentJob!!.title
+
+        val (afterCorp, corpOutcome) = com.maisha.game.domain.career.EmployerEngine.evaluateActiveEmployerCorporateEvent(
+            character = character,
+            rng = rng
+        )
+        if (corpOutcome != null) {
+            val event = com.maisha.game.domain.career.EmployerEngine.buildCorporateLifeEvent(afterCorp, corpOutcome)
+            return afterCorp to AgeUpResult.SingleEvent(event)
+        }
 
         if (careerEngine.shouldTriggerDownsizing(character, rng)) {
             val (afterDownsizing, formerTitle) = careerEngine.applyDownsizing(character)
@@ -2306,19 +2347,18 @@ class GameEngine @Inject constructor(
             }
         }
 
-        val eligible = eventRepository.getEligibleEvents(
-            age = character.age,
-            usedIds = triggeredEventIds,
-            character = character,
-            contentComfort = contentComfort
-        ).toMutableList()
-
-        repeat(eventCount - pickedEvents.size) {
-            if (eligible.isEmpty()) return@repeat
-            val event = eventRepository.pickRandomEvent(eligible, character, rng.asKotlinRandom())
-                ?: return@repeat
-            pickedEvents.add(event)
-            eligible.remove(event)
+        val remainingCount = eventCount - pickedEvents.size
+        if (remainingCount > 0) {
+            pickedEvents.addAll(
+                eventRepository.pickRandomEligibleEvents(
+                    age = character.age,
+                    usedIds = triggeredEventIds,
+                    character = character,
+                    contentComfort = contentComfort,
+                    count = remainingCount,
+                    random = rng.asKotlinRandom()
+                )
+            )
         }
 
         return pickedEvents

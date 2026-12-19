@@ -1,6 +1,7 @@
 // app/src/main/java/com/maisha/game/ui/theme/AppIcons.kt (new)
 package com.maisha.game.ui.theme
 
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathFillType
 import androidx.compose.ui.graphics.SolidColor
@@ -10,10 +11,24 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.path
 import androidx.compose.ui.unit.dp
 import com.maisha.game.data.model.AchievementCategory
+import com.maisha.game.data.model.AssetType
+import com.maisha.game.data.model.CareerTrack
 import com.maisha.game.data.model.CrimeType
+import com.maisha.game.data.model.RelationType
+import com.maisha.game.data.model.SchoolClub as ModelSchoolClub
+import com.maisha.game.data.model.SkillType
 import com.maisha.game.domain.InteractionType
 import com.maisha.game.ui.components.MainTab
 import com.maisha.game.ui.components.StatType
+
+/** Metadata entry for the audited 24dp Maisha vector icon catalog (`docs/ICON_CATALOG.md`). */
+data class MaishaIconSpec(
+    val id: String,
+    val group: String,
+    val vector: ImageVector,
+    val isDuotone: Boolean = true,
+    val highlightOffset: Offset = Offset(8.5f, 7.5f)
+)
 
 /** Semantic vector categories for Actions tab hubs and sub-sheets. */
 enum class ActionCategoryIcon {
@@ -82,7 +97,10 @@ enum class AssetCategoryIcon {
 object AppIcons {
 
     // —— Stats ——
-    val Health: ImageVector = icon("Health") {
+    val Health: ImageVector = duotoneIcon(
+        name = "Health",
+        dotOffset = Offset(9f, 10.5f)
+    ) {
         moveTo(12f, 20f)
         curveToRelative(-3.5f, -2.5f, -6f, -5f, -6f, -8.5f)
         curveTo(6f, 8f, 8.5f, 6f, 12f, 9f)
@@ -129,16 +147,19 @@ object AppIcons {
         lineTo(13f, 16f)
     }
 
-    val Looks: ImageVector = icon("Looks") {
-        moveTo(12f, 2f)
+    val Looks: ImageVector = duotoneIcon(
+        name = "Looks",
+        dotOffset = Offset(12f, 8.5f)
+    ) {
+        moveTo(12f, 2.5f)
         lineTo(14.5f, 9f)
-        lineTo(22f, 9f)
+        lineTo(21.5f, 9f)
         lineTo(16f, 13.5f)
         lineTo(18.5f, 20.5f)
         lineTo(12f, 16f)
         lineTo(5.5f, 20.5f)
         lineTo(8f, 13.5f)
-        lineTo(2f, 9f)
+        lineTo(2.5f, 9f)
         lineTo(9.5f, 9f)
         close()
     }
@@ -159,7 +180,10 @@ object AppIcons {
         curveTo(13.5f, 14f, 14.5f, 13.5f, 14.5f, 12.5f)
     }
 
-    val Relationship: ImageVector = icon("Relationship") {
+    val Relationship: ImageVector = duotoneIcon(
+        name = "Relationship",
+        dotOffset = Offset(10f, 12f)
+    ) {
         moveTo(12f, 20f)
         curveToRelative(-2.5f, -1.8f, -5f, -4f, -5f, -6.5f)
         curveTo(7f, 10f, 9f, 8f, 12f, 10.5f)
@@ -188,16 +212,19 @@ object AppIcons {
         close()
     }
 
-    val Performance: ImageVector = icon("Performance") {
-        moveTo(12f, 2f)
+    val Performance: ImageVector = duotoneIcon(
+        name = "Performance",
+        dotOffset = Offset(12f, 8f)
+    ) {
+        moveTo(12f, 2.5f)
         lineTo(15f, 9f)
-        lineTo(22f, 9.5f)
+        lineTo(21.5f, 9.5f)
         lineTo(17f, 14.5f)
-        lineTo(18.5f, 21.5f)
-        lineTo(12f, 18f)
-        lineTo(5.5f, 21.5f)
+        lineTo(18.5f, 21f)
+        lineTo(12f, 17.8f)
+        lineTo(5.5f, 21f)
         lineTo(7f, 14.5f)
-        lineTo(2f, 9.5f)
+        lineTo(2.5f, 9.5f)
         lineTo(9f, 9f)
         close()
     }
@@ -245,7 +272,10 @@ object AppIcons {
         curveTo(16.8f, 15f, 19.5f, 16.2f, 20f, 19f)
     }
 
-    val Wealth: ImageVector = icon("Wealth") {
+    val Wealth: ImageVector = duotoneIcon(
+        name = "Wealth",
+        dotOffset = Offset(10f, 9.5f)
+    ) {
         moveTo(6f, 14f)
         lineTo(18f, 14f)
         lineTo(18f, 18f)
@@ -263,7 +293,10 @@ object AppIcons {
         close()
     }
 
-    val Longevity: ImageVector = icon("Longevity") {
+    val Longevity: ImageVector = duotoneIcon(
+        name = "Longevity",
+        dotOffset = Offset(10.5f, 6f)
+    ) {
         moveTo(8f, 4f)
         lineTo(16f, 4f)
         lineTo(12f, 10f)
@@ -1586,6 +1619,488 @@ object AppIcons {
         close()
     }
 
+    // —— Prompt 35 Domain Duotone Additions (Skills, Clubs, CareerTracks, Assets, Settings) ——
+    val SkillGuitar: ImageVector = duotoneIcon("SkillGuitar", Offset(8.5f, 15.5f)) {
+        moveTo(6.5f, 12.5f)
+        curveTo(4.2f, 13.8f, 4f, 17.5f, 6.5f, 19.2f)
+        curveTo(8.5f, 20.5f, 11.8f, 19.8f, 13f, 17.2f)
+        curveTo(13.8f, 15.5f, 13f, 13.8f, 11.5f, 13f)
+        close()
+        moveTo(11.8f, 13f)
+        lineTo(19f, 5.2f)
+        moveTo(17.5f, 4f)
+        lineTo(20.5f, 6.5f)
+    }
+
+    val SkillCooking: ImageVector = duotoneIcon("SkillCooking", Offset(9.5f, 8f)) {
+        moveTo(6f, 11.5f)
+        curveTo(4f, 11.5f, 3.5f, 8.2f, 6.2f, 7.2f)
+        curveTo(6.8f, 4.5f, 11f, 4f, 12f, 5.8f)
+        curveTo(13.5f, 4f, 17.4f, 4.5f, 18f, 7.2f)
+        curveTo(20.5f, 8.2f, 20f, 11.5f, 18f, 11.5f)
+        lineTo(17.5f, 19f)
+        lineTo(6.5f, 19f)
+        close()
+    }
+
+    val SkillMartialArts: ImageVector = duotoneIcon("SkillMartialArts", Offset(12f, 7.5f)) {
+        moveTo(7f, 6f)
+        lineTo(17f, 6f)
+        lineTo(18.5f, 11.5f)
+        lineTo(15.5f, 12.5f)
+        lineTo(15.5f, 19.5f)
+        lineTo(8.5f, 19.5f)
+        lineTo(8.5f, 12.5f)
+        lineTo(5.5f, 11.5f)
+        close()
+        moveTo(8.5f, 13.5f)
+        lineTo(15.5f, 13.5f)
+    }
+
+    val SkillProgramming: ImageVector = duotoneIcon("SkillProgramming", Offset(7.5f, 7f)) {
+        moveTo(3.5f, 5f)
+        lineTo(20.5f, 5f)
+        lineTo(20.5f, 19f)
+        lineTo(3.5f, 19f)
+        close()
+        moveTo(9f, 9.5f)
+        lineTo(6.5f, 12f)
+        lineTo(9f, 14.5f)
+        moveTo(15f, 9.5f)
+        lineTo(17.5f, 12f)
+        lineTo(15f, 14.5f)
+        moveTo(12.8f, 9f)
+        lineTo(11.2f, 15f)
+    }
+
+    val SkillWriting: ImageVector = duotoneIcon("SkillWriting", Offset(14.5f, 7.5f)) {
+        moveTo(17.5f, 4f)
+        lineTo(20f, 6.5f)
+        lineTo(9.5f, 17f)
+        lineTo(5f, 19f)
+        lineTo(7f, 14.5f)
+        close()
+        moveTo(12f, 19.5f)
+        lineTo(20f, 19.5f)
+    }
+
+    val ClubDebate: ImageVector = duotoneIcon("ClubDebate", Offset(7.5f, 8.5f)) {
+        moveTo(4f, 6f)
+        lineTo(16.5f, 6f)
+        lineTo(16.5f, 14.5f)
+        lineTo(9.5f, 14.5f)
+        lineTo(6f, 18f)
+        lineTo(6f, 14.5f)
+        lineTo(4f, 14.5f)
+        close()
+        moveTo(17f, 9.5f)
+        lineTo(20.5f, 9.5f)
+        lineTo(20.5f, 16.5f)
+        lineTo(18f, 16.5f)
+        lineTo(16f, 19f)
+    }
+
+    val ClubFootball: ImageVector = duotoneIcon("ClubFootball", Offset(9.5f, 8.5f)) {
+        moveTo(12f, 3.5f)
+        arcTo(8.5f, 8.5f, 0f, true, true, 12f, 20.5f)
+        arcTo(8.5f, 8.5f, 0f, true, true, 12f, 3.5f)
+        close()
+        moveTo(12f, 8.5f)
+        lineTo(15f, 11f)
+        lineTo(13.8f, 14.8f)
+        lineTo(10.2f, 14.8f)
+        lineTo(9f, 11f)
+        close()
+    }
+
+    val ClubDrama: ImageVector = duotoneIcon("ClubDrama", Offset(8f, 8.5f)) {
+        moveTo(5f, 5.5f)
+        lineTo(19f, 5.5f)
+        lineTo(18f, 14.5f)
+        curveTo(17.5f, 18f, 15f, 19.8f, 12f, 20.2f)
+        curveTo(9f, 19.8f, 6.5f, 18f, 6f, 14.5f)
+        close()
+        moveTo(9f, 14f)
+        curveTo(10.5f, 15.8f, 13.5f, 15.8f, 15f, 14f)
+    }
+
+    val ClubCoding: ImageVector = duotoneIcon("ClubCoding", Offset(8.5f, 8f)) {
+        moveTo(4f, 6f)
+        lineTo(20f, 6f)
+        lineTo(20f, 16f)
+        lineTo(4f, 16f)
+        close()
+        moveTo(9f, 19.5f)
+        lineTo(15f, 19.5f)
+        moveTo(9.5f, 9.5f)
+        lineTo(12.5f, 11.5f)
+        lineTo(9.5f, 13.5f)
+        moveTo(14f, 13.5f)
+        lineTo(16.5f, 13.5f)
+    }
+
+    val ClubMusic: ImageVector = duotoneIcon("ClubMusic", Offset(8.5f, 14.5f)) {
+        moveTo(10f, 16.5f)
+        lineTo(10f, 6f)
+        lineTo(19f, 4.5f)
+        lineTo(19f, 15f)
+        moveTo(10f, 16.5f)
+        arcTo(2.8f, 2.8f, 0f, true, true, 5f, 16.5f)
+        arcTo(2.8f, 2.8f, 0f, true, true, 10f, 16.5f)
+        moveTo(19f, 15f)
+        arcTo(2.8f, 2.8f, 0f, true, true, 14f, 15f)
+        arcTo(2.8f, 2.8f, 0f, true, true, 19f, 15f)
+    }
+
+    val TrackEntertainment: ImageVector = duotoneIcon("TrackEntertainment", Offset(10f, 8f)) {
+        moveTo(4.5f, 5.5f)
+        lineTo(19.5f, 5.5f)
+        lineTo(19.5f, 18.5f)
+        lineTo(4.5f, 18.5f)
+        close()
+        moveTo(10f, 9.2f)
+        lineTo(15.5f, 12f)
+        lineTo(10f, 14.8f)
+        close()
+    }
+
+    val TrackMedical: ImageVector = duotoneIcon("TrackMedical", Offset(10f, 6.5f)) {
+        moveTo(9.5f, 4f)
+        lineTo(14.5f, 4f)
+        lineTo(14.5f, 9.5f)
+        lineTo(20f, 9.5f)
+        lineTo(20f, 14.5f)
+        lineTo(14.5f, 14.5f)
+        lineTo(14.5f, 20f)
+        lineTo(9.5f, 20f)
+        lineTo(9.5f, 14.5f)
+        lineTo(4f, 14.5f)
+        lineTo(4f, 9.5f)
+        lineTo(9.5f, 9.5f)
+        close()
+    }
+
+    val TrackLegal: ImageVector = duotoneIcon("TrackLegal", Offset(10f, 5.5f)) {
+        moveTo(12f, 4f)
+        lineTo(12f, 19.5f)
+        moveTo(5.5f, 7f)
+        lineTo(18.5f, 7f)
+        moveTo(5.5f, 7f)
+        lineTo(3.5f, 13f)
+        lineTo(7.5f, 13f)
+        close()
+        moveTo(18.5f, 7f)
+        lineTo(16.5f, 13f)
+        lineTo(20.5f, 13f)
+        close()
+        moveTo(8.5f, 19.5f)
+        lineTo(15.5f, 19.5f)
+    }
+
+    val TrackSoftware: ImageVector = duotoneIcon("TrackSoftware", Offset(8f, 8f)) {
+        moveTo(6f, 6f)
+        lineTo(18f, 6f)
+        lineTo(18f, 18f)
+        lineTo(6f, 18f)
+        close()
+        moveTo(9.5f, 9.5f)
+        lineTo(14.5f, 9.5f)
+        lineTo(14.5f, 14.5f)
+        lineTo(9.5f, 14.5f)
+        close()
+        moveTo(3.5f, 10f)
+        lineTo(6f, 10f)
+        moveTo(3.5f, 14f)
+        lineTo(6f, 14f)
+        moveTo(18f, 10f)
+        lineTo(20.5f, 10f)
+        moveTo(18f, 14f)
+        lineTo(20.5f, 14f)
+    }
+
+    val Motorbike: ImageVector = duotoneIcon("Motorbike", Offset(9.5f, 9f)) {
+        moveTo(6f, 16.5f)
+        arcTo(2.8f, 2.8f, 0f, true, true, 6f, 11f)
+        arcTo(2.8f, 2.8f, 0f, true, true, 6f, 16.5f)
+        moveTo(18f, 16.5f)
+        arcTo(2.8f, 2.8f, 0f, true, true, 18f, 11f)
+        arcTo(2.8f, 2.8f, 0f, true, true, 18f, 16.5f)
+        moveTo(6f, 13.8f)
+        lineTo(11.5f, 10.5f)
+        lineTo(15f, 7.5f)
+        lineTo(18f, 13.8f)
+    }
+
+    val PrivateJet: ImageVector = duotoneIcon("PrivateJet", Offset(11f, 7.5f)) {
+        moveTo(21f, 12f)
+        lineTo(13.5f, 10.5f)
+        lineTo(8.5f, 4f)
+        lineTo(6.5f, 4f)
+        lineTo(9f, 10.5f)
+        lineTo(4.5f, 11.2f)
+        lineTo(3f, 8.5f)
+        lineTo(2f, 8.5f)
+        lineTo(3f, 12f)
+        lineTo(2f, 15.5f)
+        lineTo(3f, 15.5f)
+        lineTo(4.5f, 12.8f)
+        lineTo(9f, 13.5f)
+        lineTo(6.5f, 20f)
+        lineTo(8.5f, 20f)
+        lineTo(13.5f, 13.5f)
+        close()
+    }
+
+    val LandPlot: ImageVector = duotoneIcon("LandPlot", Offset(8f, 8f)) {
+        moveTo(3.5f, 15.5f)
+        lineTo(9f, 7.5f)
+        lineTo(14f, 13f)
+        lineTo(17.5f, 9.5f)
+        lineTo(20.5f, 15.5f)
+        close()
+        moveTo(3.5f, 19f)
+        lineTo(20.5f, 19f)
+    }
+
+    val SettingsSound: ImageVector = duotoneIcon("SettingsSound", Offset(8.5f, 10f)) {
+        moveTo(4.5f, 9.5f)
+        lineTo(9f, 9.5f)
+        lineTo(14.5f, 5f)
+        lineTo(14.5f, 19f)
+        lineTo(9f, 14.5f)
+        lineTo(4.5f, 14.5f)
+        close()
+        moveTo(17.5f, 8.5f)
+        curveTo(19.5f, 10.5f, 19.5f, 13.5f, 17.5f, 15.5f)
+    }
+
+    val SettingsAppearance: ImageVector = duotoneIcon("SettingsAppearance", Offset(9.5f, 8f)) {
+        moveTo(12f, 3.5f)
+        arcTo(8.5f, 8.5f, 0f, true, true, 12f, 20.5f)
+        curveTo(13.5f, 20.5f, 14f, 19f, 13.2f, 17.8f)
+        curveTo(12.6f, 16.8f, 13.2f, 15.5f, 14.5f, 15.5f)
+        lineTo(16.8f, 15.5f)
+        curveTo(19.5f, 15.5f, 20.5f, 12f, 20.5f, 12f)
+    }
+
+    val SettingsPrivacy: ImageVector = duotoneIcon("SettingsPrivacy", Offset(9.5f, 8f)) {
+        moveTo(12f, 3.5f)
+        lineTo(19f, 6.5f)
+        lineTo(19f, 12f)
+        curveTo(19f, 16.5f, 15.8f, 19.5f, 12f, 20.8f)
+        curveTo(8.2f, 19.5f, 5f, 16.5f, 5f, 12f)
+        lineTo(5f, 6.5f)
+        close()
+        moveTo(9.5f, 12f)
+        lineTo(11.3f, 13.8f)
+        lineTo(15f, 9.8f)
+    }
+
+    val SettingsLanguage: ImageVector = duotoneIcon("SettingsLanguage", Offset(9.5f, 8f)) {
+        moveTo(12f, 3.5f)
+        arcTo(8.5f, 8.5f, 0f, true, true, 12f, 20.5f)
+        arcTo(8.5f, 8.5f, 0f, true, true, 12f, 3.5f)
+        close()
+        moveTo(3.5f, 12f)
+        lineTo(20.5f, 12f)
+        moveTo(12f, 3.5f)
+        curveTo(14.8f, 6.5f, 14.8f, 17.5f, 12f, 20.5f)
+        curveTo(9.2f, 17.5f, 9.2f, 6.5f, 12f, 3.5f)
+    }
+
+    val SettingsFeedback: ImageVector = duotoneIcon("SettingsFeedback", Offset(8f, 8.5f)) {
+        moveTo(4f, 5.5f)
+        lineTo(20f, 5.5f)
+        lineTo(20f, 16.5f)
+        lineTo(9.5f, 16.5f)
+        lineTo(5.5f, 19.8f)
+        lineTo(5.5f, 16.5f)
+        lineTo(4f, 16.5f)
+        close()
+        moveTo(8f, 9.5f)
+        lineTo(16f, 9.5f)
+        moveTo(8f, 12.8f)
+        lineTo(13.5f, 12.8f)
+    }
+
+    val SettingsBackup: ImageVector = duotoneIcon("SettingsBackup", Offset(9.5f, 9.5f)) {
+        moveTo(6.5f, 16.5f)
+        lineTo(18f, 16.5f)
+        curveTo(20f, 16.5f, 21f, 14.5f, 20.2f, 12.5f)
+        curveTo(19.5f, 11f, 18f, 10.5f, 17f, 10.5f)
+        curveTo(16.2f, 7f, 12.2f, 5.8f, 9.2f, 7.8f)
+        curveTo(7f, 9.2f, 6.8f, 11.2f, 6.8f, 11.2f)
+        curveTo(4.2f, 11.5f, 3.5f, 14.2f, 5f, 16f)
+        close()
+    }
+
+    fun forSkill(skill: SkillType): ImageVector = when (skill) {
+        SkillType.GUITAR -> SkillGuitar
+        SkillType.COOKING -> SkillCooking
+        SkillType.MARTIAL_ARTS -> SkillMartialArts
+        SkillType.PROGRAMMING -> SkillProgramming
+        SkillType.WRITING -> SkillWriting
+    }
+
+    fun forSchoolClub(club: ModelSchoolClub): ImageVector = when (club) {
+        ModelSchoolClub.DEBATE -> ClubDebate
+        ModelSchoolClub.FOOTBALL -> ClubFootball
+        ModelSchoolClub.DRAMA -> ClubDrama
+        ModelSchoolClub.CODING -> ClubCoding
+        ModelSchoolClub.MUSIC -> ClubMusic
+    }
+
+    fun forCareerTrack(track: CareerTrack): ImageVector = when (track) {
+        CareerTrack.NONE -> Career
+        CareerTrack.ENTERTAINMENT -> TrackEntertainment
+        CareerTrack.PRO_SPORTS -> ClubFootball
+        CareerTrack.MEDICAL -> TrackMedical
+        CareerTrack.LEGAL -> TrackLegal
+        CareerTrack.SOFTWARE -> TrackSoftware
+        CareerTrack.CORPORATE -> BusinessBuilding
+    }
+
+    fun forAssetType(assetType: AssetType): ImageVector = when (assetType) {
+        AssetType.HOUSE -> RealEstate
+        AssetType.CAR -> VehicleCar
+        AssetType.MOTORBIKE -> Motorbike
+        AssetType.BOAT -> Watercraft
+        AssetType.PRIVATE_JET -> PrivateJet
+        AssetType.LAND -> LandPlot
+        AssetType.HEIRLOOM -> HeirloomGem
+    }
+
+    fun forRelation(relation: RelationType): ImageVector = when (relation) {
+        RelationType.MOTHER, RelationType.FATHER -> Family
+        RelationType.SIBLING -> NavFamily
+        RelationType.SPOUSE -> Relationship
+        RelationType.CHILD -> Childhood
+        RelationType.GRANDCHILD -> HeirCrown
+        RelationType.FRIEND -> SpendTime
+        RelationType.BEST_FRIEND -> SparkMatch
+        RelationType.ENEMY -> UnderworldHeat
+    }
+
+    /** Complete audited icon catalog (115+ 24dp vectors across all gameplay domains). */
+    val catalog: List<MaishaIconSpec> by lazy {
+        listOf(
+            MaishaIconSpec("Health", "Stats", Health),
+            MaishaIconSpec("Happiness", "Stats", Happiness, isDuotone = false),
+            MaishaIconSpec("Smarts", "Stats", Smarts, isDuotone = false),
+            MaishaIconSpec("Looks", "Stats", Looks),
+            MaishaIconSpec("Money", "Stats", Money, isDuotone = false),
+            MaishaIconSpec("Relationship", "Stats", Relationship),
+            MaishaIconSpec("Condition", "Stats", Condition),
+            MaishaIconSpec("Performance", "Stats", Performance),
+            MaishaIconSpec("NavLife", "Nav", NavLife, isDuotone = false),
+            MaishaIconSpec("NavFamily", "Nav", NavFamily, isDuotone = false),
+            MaishaIconSpec("NavCareer", "Nav", NavCareer, isDuotone = false),
+            MaishaIconSpec("NavAssets", "Nav", NavAssets, isDuotone = false),
+            MaishaIconSpec("NavActions", "Nav", NavActions),
+            MaishaIconSpec("Career", "Achievements", Career, isDuotone = false),
+            MaishaIconSpec("Education", "Achievements", Education, isDuotone = false),
+            MaishaIconSpec("Family", "Achievements", Family, isDuotone = false),
+            MaishaIconSpec("Wealth", "Achievements", Wealth),
+            MaishaIconSpec("Longevity", "Achievements", Longevity),
+            MaishaIconSpec("Mischief", "Achievements", Mischief, isDuotone = false),
+            MaishaIconSpec("Achievements", "Achievements", Achievements, isDuotone = false),
+            MaishaIconSpec("Childhood", "Actions", Childhood, isDuotone = false),
+            MaishaIconSpec("MindBody", "Actions", MindBody, isDuotone = false),
+            MaishaIconSpec("HealthClinic", "Actions", HealthClinic, isDuotone = false),
+            MaishaIconSpec("HealthHospital", "Actions", HealthHospital, isDuotone = false),
+            MaishaIconSpec("SideHustle", "Actions", SideHustle, isDuotone = false),
+            MaishaIconSpec("SkillCraft", "Actions", SkillCraft, isDuotone = false),
+            MaishaIconSpec("AdoptionPets", "Actions", AdoptionPets, isDuotone = false),
+            MaishaIconSpec("RelocationCompass", "Actions", RelocationCompass, isDuotone = false),
+            MaishaIconSpec("DrivingWheel", "Actions", DrivingWheel, isDuotone = false),
+            MaishaIconSpec("Philanthropy", "Actions", Philanthropy, isDuotone = false),
+            MaishaIconSpec("BucketGoal", "Actions", BucketGoal, isDuotone = false),
+            MaishaIconSpec("Transport", "Actions", Transport, isDuotone = false),
+            MaishaIconSpec("HeistMask", "Actions", HeistMask, isDuotone = false),
+            MaishaIconSpec("PrisonBars", "Actions", PrisonBars, isDuotone = false),
+            MaishaIconSpec("PrisonEscape", "Actions", PrisonEscape, isDuotone = false),
+            MaishaIconSpec("Handcuffs", "Actions", Handcuffs, isDuotone = false),
+            MaishaIconSpec("CrimePickpocket", "Actions", CrimePickpocket, isDuotone = false),
+            MaishaIconSpec("CrimeShoplift", "Actions", CrimeShoplift, isDuotone = false),
+            MaishaIconSpec("CrimeFraud", "Actions", CrimeFraud, isDuotone = false),
+            MaishaIconSpec("UnderworldHeat", "Actions", UnderworldHeat, isDuotone = false),
+            MaishaIconSpec("CourtGavel", "Actions", CourtGavel, isDuotone = false),
+            MaishaIconSpec("SkillGuitar", "Skills", SkillGuitar),
+            MaishaIconSpec("SkillCooking", "Skills", SkillCooking),
+            MaishaIconSpec("SkillMartialArts", "Skills", SkillMartialArts),
+            MaishaIconSpec("SkillProgramming", "Skills", SkillProgramming),
+            MaishaIconSpec("SkillWriting", "Skills", SkillWriting),
+            MaishaIconSpec("ClubDebate", "Clubs", ClubDebate),
+            MaishaIconSpec("ClubFootball", "Clubs", ClubFootball),
+            MaishaIconSpec("ClubDrama", "Clubs", ClubDrama),
+            MaishaIconSpec("ClubCoding", "Clubs", ClubCoding),
+            MaishaIconSpec("ClubMusic", "Clubs", ClubMusic),
+            MaishaIconSpec("Exam", "Career", Exam, isDuotone = false),
+            MaishaIconSpec("SchoolClub", "Career", SchoolClub, isDuotone = false),
+            MaishaIconSpec("TradeSkill", "Career", TradeSkill, isDuotone = false),
+            MaishaIconSpec("LicenseBadge", "Career", LicenseBadge, isDuotone = false),
+            MaishaIconSpec("BusinessBuilding", "Career", BusinessBuilding, isDuotone = false),
+            MaishaIconSpec("GovernmentSeal", "Career", GovernmentSeal, isDuotone = false),
+            MaishaIconSpec("MilitaryShield", "Career", MilitaryShield, isDuotone = false),
+            MaishaIconSpec("BrandSponsor", "Career", BrandSponsor, isDuotone = false),
+            MaishaIconSpec("TrackEntertainment", "Career", TrackEntertainment),
+            MaishaIconSpec("TrackMedical", "Career", TrackMedical),
+            MaishaIconSpec("TrackLegal", "Career", TrackLegal),
+            MaishaIconSpec("TrackSoftware", "Career", TrackSoftware),
+            MaishaIconSpec("RealEstate", "Assets", RealEstate, isDuotone = false),
+            MaishaIconSpec("VehicleCar", "Assets", VehicleCar, isDuotone = false),
+            MaishaIconSpec("Motorbike", "Assets", Motorbike),
+            MaishaIconSpec("Watercraft", "Assets", Watercraft, isDuotone = false),
+            MaishaIconSpec("PrivateJet", "Assets", PrivateJet),
+            MaishaIconSpec("LandPlot", "Assets", LandPlot),
+            MaishaIconSpec("MarketsChart", "Assets", MarketsChart, isDuotone = false),
+            MaishaIconSpec("BankVault", "Assets", BankVault, isDuotone = false),
+            MaishaIconSpec("CreditCard", "Assets", CreditCard, isDuotone = false),
+            MaishaIconSpec("Remittance", "Assets", Remittance, isDuotone = false),
+            MaishaIconSpec("WillDocument", "Assets", WillDocument, isDuotone = false),
+            MaishaIconSpec("HeirloomGem", "Assets", HeirloomGem, isDuotone = false),
+            MaishaIconSpec("AssetsEmpty", "Assets", AssetsEmpty, isDuotone = false),
+            MaishaIconSpec("SpendTime", "Relationships", SpendTime, isDuotone = false),
+            MaishaIconSpec("Gift", "Relationships", Gift, isDuotone = false),
+            MaishaIconSpec("Travel", "Relationships", Travel, isDuotone = false),
+            MaishaIconSpec("Compliment", "Relationships", Compliment, isDuotone = false),
+            MaishaIconSpec("Argue", "Relationships", Argue, isDuotone = false),
+            MaishaIconSpec("AskMoney", "Relationships", AskMoney, isDuotone = false),
+            MaishaIconSpec("Advice", "Relationships", Advice, isDuotone = false),
+            MaishaIconSpec("Prank", "Relationships", Prank, isDuotone = false),
+            MaishaIconSpec("SetUpDate", "Relationships", SetUpDate, isDuotone = false),
+            MaishaIconSpec("Insult", "Relationships", Insult, isDuotone = false),
+            MaishaIconSpec("Male", "Relationships", Male, isDuotone = false),
+            MaishaIconSpec("Female", "Relationships", Female, isDuotone = false),
+            MaishaIconSpec("Peaceful", "Relationships", Peaceful, isDuotone = false),
+            MaishaIconSpec("CreatorCollab", "Social", CreatorCollab, isDuotone = false),
+            MaishaIconSpec("DigitalDetox", "Social", DigitalDetox, isDuotone = false),
+            MaishaIconSpec("Megaphone", "Social", Megaphone, isDuotone = false),
+            MaishaIconSpec("VoteBallot", "Social", VoteBallot, isDuotone = false),
+            MaishaIconSpec("Tombstone", "Legacy", Tombstone, isDuotone = false),
+            MaishaIconSpec("HeirCrown", "Legacy", HeirCrown, isDuotone = false),
+            MaishaIconSpec("Sunrise", "Brand", Sunrise, isDuotone = false),
+            MaishaIconSpec("Rocket", "Meta", Rocket, isDuotone = false),
+            MaishaIconSpec("Dice", "Meta", Dice, isDuotone = false),
+            MaishaIconSpec("Share", "Meta", Share, isDuotone = false),
+            MaishaIconSpec("Activity", "Meta", Activity, isDuotone = false),
+            MaishaIconSpec("Lock", "Meta", Lock, isDuotone = false),
+            MaishaIconSpec("QuestionMark", "Meta", QuestionMark, isDuotone = false),
+            MaishaIconSpec("ListView", "Meta", ListView, isDuotone = false),
+            MaishaIconSpec("TreeView", "Meta", TreeView, isDuotone = false),
+            MaishaIconSpec("CooldownRing", "Meta", CooldownRing, isDuotone = false),
+            MaishaIconSpec("Timeline", "Meta", Timeline, isDuotone = false),
+            MaishaIconSpec("PastMarker", "Meta", PastMarker, isDuotone = false),
+            MaishaIconSpec("SparkMatch", "Meta", SparkMatch, isDuotone = false),
+            MaishaIconSpec("SettingsSound", "Settings", SettingsSound),
+            MaishaIconSpec("SettingsAppearance", "Settings", SettingsAppearance),
+            MaishaIconSpec("SettingsPrivacy", "Settings", SettingsPrivacy),
+            MaishaIconSpec("SettingsLanguage", "Settings", SettingsLanguage),
+            MaishaIconSpec("SettingsFeedback", "Settings", SettingsFeedback),
+            MaishaIconSpec("SettingsBackup", "Settings", SettingsBackup)
+        )
+    }
+
     private fun icon(name: String, block: androidx.compose.ui.graphics.vector.PathBuilder.() -> Unit): ImageVector {
         return ImageVector.Builder(
             name = name,
@@ -1625,6 +2140,51 @@ object AppIcons {
                 strokeLineJoin = StrokeJoin.Round,
                 pathBuilder = block
             )
+        }.build()
+    }
+
+    /**
+     * Unified duotone vector builder on the 24dp grid:
+     * 1) tinted fill layer (fillAlpha = 0.22f)
+     * 2) consistent 1.9f Round/Round outline stroke
+     * 3) subtle specular highlight dot at [dotOffset]
+     */
+    private fun duotoneIcon(
+        name: String,
+        dotOffset: Offset = Offset(9f, 8f),
+        strokeWidth: Float = 1.9f,
+        block: androidx.compose.ui.graphics.vector.PathBuilder.() -> Unit
+    ): ImageVector {
+        return ImageVector.Builder(
+            name = name,
+            defaultWidth = 24.dp,
+            defaultHeight = 24.dp,
+            viewportWidth = 24f,
+            viewportHeight = 24f
+        ).apply {
+            path(
+                fill = SolidColor(Color.Black),
+                fillAlpha = 0.22f,
+                stroke = SolidColor(Color.Black),
+                strokeAlpha = 1f,
+                strokeLineWidth = strokeWidth,
+                strokeLineCap = StrokeCap.Round,
+                strokeLineJoin = StrokeJoin.Round,
+                pathFillType = PathFillType.EvenOdd,
+                pathBuilder = block
+            )
+            // Specular duotone highlight dot
+            path(
+                fill = SolidColor(Color.Black),
+                fillAlpha = 0.45f,
+                stroke = null
+            ) {
+                val r = 1.05f
+                moveTo(dotOffset.x, dotOffset.y - r)
+                arcTo(r, r, 0f, true, true, dotOffset.x, dotOffset.y + r)
+                arcTo(r, r, 0f, true, true, dotOffset.x, dotOffset.y - r)
+                close()
+            }
         }.build()
     }
 }

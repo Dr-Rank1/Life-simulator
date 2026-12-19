@@ -1,0 +1,844 @@
+{
+  "mappings": [
+    {
+      "jobId": "software_developer",
+      "pathId": "tech_software",
+      "entryRoleLevel": 1,
+      "preferredBranchId": "core"
+    },
+    {
+      "jobId": "cloud_systems_specialist",
+      "pathId": "tech_cloud_infra",
+      "entryRoleLevel": 4,
+      "preferredBranchId": "core"
+    },
+    {
+      "jobId": "it_support_in",
+      "pathId": "tech_cloud_infra",
+      "entryRoleLevel": 1,
+      "preferredBranchId": "core"
+    },
+    {
+      "jobId": "project_manager",
+      "pathId": "tech_product_management",
+      "entryRoleLevel": 1,
+      "preferredBranchId": "core"
+    },
+    {
+      "jobId": "call_centre_agent",
+      "pathId": "tech_bpo_customer_ops",
+      "entryRoleLevel": 1,
+      "preferredBranchId": "core"
+    },
+    {
+      "jobId": "bpo_agent",
+      "pathId": "tech_bpo_customer_ops",
+      "entryRoleLevel": 1,
+      "preferredBranchId": "core"
+    },
+    {
+      "jobId": "doctor",
+      "pathId": "healthcare_medicine",
+      "entryRoleLevel": 1,
+      "preferredBranchId": "core"
+    },
+    {
+      "jobId": "chief_surgeon",
+      "pathId": "healthcare_medicine",
+      "entryRoleLevel": 7,
+      "preferredBranchId": "surgeon_specialist"
+    },
+    {
+      "jobId": "nurse",
+      "pathId": "healthcare_nursing",
+      "entryRoleLevel": 1,
+      "preferredBranchId": "core"
+    },
+    {
+      "jobId": "nhs_porter",
+      "pathId": "healthcare_nursing",
+      "entryRoleLevel": 1,
+      "preferredBranchId": "core"
+    },
+    {
+      "jobId": "pharmacist",
+      "pathId": "healthcare_pharmacy_dental",
+      "entryRoleLevel": 1,
+      "preferredBranchId": "core"
+    },
+    {
+      "jobId": "dentist",
+      "pathId": "healthcare_pharmacy_dental",
+      "entryRoleLevel": 1,
+      "preferredBranchId": "core"
+    },
+    {
+      "jobId": "paramedic",
+      "pathId": "healthcare_emergency_ems",
+      "entryRoleLevel": 1,
+      "preferredBranchId": "core"
+    },
+    {
+      "jobId": "lawyer",
+      "pathId": "law_practice",
+      "entryRoleLevel": 1,
+      "preferredBranchId": "core"
+    },
+    {
+      "jobId": "senior_trial_partner",
+      "pathId": "law_practice",
+      "entryRoleLevel": 8,
+      "preferredBranchId": "litigation_manager"
+    },
+    {
+      "jobId": "social_worker",
+      "pathId": "law_social_advocacy",
+      "entryRoleLevel": 1,
+      "preferredBranchId": "core"
+    },
+    {
+      "jobId": "banker",
+      "pathId": "finance_banking_exec",
+      "entryRoleLevel": 1,
+      "preferredBranchId": "core"
+    },
+    {
+      "jobId": "managing_director",
+      "pathId": "finance_banking_exec",
+      "entryRoleLevel": 7,
+      "preferredBranchId": "manager"
+    },
+    {
+      "jobId": "accountant",
+      "pathId": "finance_accounting",
+      "entryRoleLevel": 1,
+      "preferredBranchId": "core"
+    },
+    {
+      "jobId": "bank_teller",
+      "pathId": "finance_retail_teller",
+      "entryRoleLevel": 1,
+      "preferredBranchId": "core"
+    },
+    {
+      "jobId": "mpesa_agent",
+      "pathId": "finance_retail_teller",
+      "entryRoleLevel": 1,
+      "preferredBranchId": "core"
+    },
+    {
+      "jobId": "hr_officer",
+      "pathId": "finance_people_hr",
+      "entryRoleLevel": 1,
+      "preferredBranchId": "core"
+    },
+    {
+      "jobId": "teacher",
+      "pathId": "edu_schooling",
+      "entryRoleLevel": 1,
+      "preferredBranchId": "core"
+    },
+    {
+      "jobId": "librarian",
+      "pathId": "edu_higher_library",
+      "entryRoleLevel": 2,
+      "preferredBranchId": "core"
+    },
+    {
+      "jobId": "professor",
+      "pathId": "edu_higher_library",
+      "entryRoleLevel": 4,
+      "preferredBranchId": "core"
+    },
+    {
+      "jobId": "martial_arts_instructor",
+      "pathId": "edu_coaching_sports",
+      "entryRoleLevel": 1,
+      "preferredBranchId": "core"
+    },
+    {
+      "jobId": "cricket_coach",
+      "pathId": "edu_coaching_sports",
+      "entryRoleLevel": 1,
+      "preferredBranchId": "core"
+    },
+    {
+      "jobId": "football_youth_coach",
+      "pathId": "edu_coaching_sports",
+      "entryRoleLevel": 1,
+      "preferredBranchId": "core"
+    },
+    {
+      "jobId": "ski_instructor",
+      "pathId": "edu_coaching_sports",
+      "entryRoleLevel": 1,
+      "preferredBranchId": "core"
+    },
+    {
+      "jobId": "construction_worker",
+      "pathId": "trades_construction",
+      "entryRoleLevel": 1,
+      "preferredBranchId": "core"
+    },
+    {
+      "jobId": "commercial_site_foreman",
+      "pathId": "trades_construction",
+      "entryRoleLevel": 5,
+      "preferredBranchId": "manager"
+    },
+    {
+      "jobId": "electrician",
+      "pathId": "trades_electrical",
+      "entryRoleLevel": 1,
+      "preferredBranchId": "core"
+    },
+    {
+      "jobId": "industrial_electrical_lead",
+      "pathId": "trades_electrical",
+      "entryRoleLevel": 5,
+      "preferredBranchId": "specialist"
+    },
+    {
+      "jobId": "mechanic",
+      "pathId": "trades_automotive_mech",
+      "entryRoleLevel": 1,
+      "preferredBranchId": "core"
+    },
+    {
+      "jobId": "master_diagnostic_tech",
+      "pathId": "trades_automotive_mech",
+      "entryRoleLevel": 5,
+      "preferredBranchId": "specialist"
+    },
+    {
+      "jobId": "plumber",
+      "pathId": "trades_plumbing_sanitation",
+      "entryRoleLevel": 1,
+      "preferredBranchId": "core"
+    },
+    {
+      "jobId": "engineer",
+      "pathId": "trades_architecture_eng",
+      "entryRoleLevel": 1,
+      "preferredBranchId": "core"
+    },
+    {
+      "jobId": "architect",
+      "pathId": "trades_architecture_eng",
+      "entryRoleLevel": 1,
+      "preferredBranchId": "core"
+    },
+    {
+      "jobId": "principal_chartered_engineer",
+      "pathId": "trades_architecture_eng",
+      "entryRoleLevel": 6,
+      "preferredBranchId": "specialist"
+    },
+    {
+      "jobId": "factory_worker",
+      "pathId": "mfg_factory_assembly",
+      "entryRoleLevel": 1,
+      "preferredBranchId": "core"
+    },
+    {
+      "jobId": "autoworker",
+      "pathId": "mfg_factory_assembly",
+      "entryRoleLevel": 1,
+      "preferredBranchId": "core"
+    },
+    {
+      "jobId": "maquiladora_operator",
+      "pathId": "mfg_factory_assembly",
+      "entryRoleLevel": 1,
+      "preferredBranchId": "core"
+    },
+    {
+      "jobId": "warehouse_worker",
+      "pathId": "mfg_warehousing",
+      "entryRoleLevel": 1,
+      "preferredBranchId": "core"
+    },
+    {
+      "jobId": "atelier_assistant",
+      "pathId": "mfg_artisan_textiles",
+      "entryRoleLevel": 1,
+      "preferredBranchId": "core"
+    },
+    {
+      "jobId": "textile_weaver",
+      "pathId": "mfg_artisan_textiles",
+      "entryRoleLevel": 1,
+      "preferredBranchId": "core"
+    },
+    {
+      "jobId": "batik_artisan",
+      "pathId": "mfg_artisan_textiles",
+      "entryRoleLevel": 1,
+      "preferredBranchId": "core"
+    },
+    {
+      "jobId": "farmer",
+      "pathId": "agri_farming_estates",
+      "entryRoleLevel": 1,
+      "preferredBranchId": "core"
+    },
+    {
+      "jobId": "tea_estate_plucker",
+      "pathId": "agri_farming_estates",
+      "entryRoleLevel": 1,
+      "preferredBranchId": "core"
+    },
+    {
+      "jobId": "wine_farm_worker",
+      "pathId": "agri_farming_estates",
+      "entryRoleLevel": 1,
+      "preferredBranchId": "core"
+    },
+    {
+      "jobId": "ranch_hand",
+      "pathId": "agri_farming_estates",
+      "entryRoleLevel": 1,
+      "preferredBranchId": "core"
+    },
+    {
+      "jobId": "lumberjack",
+      "pathId": "agri_farming_estates",
+      "entryRoleLevel": 1,
+      "preferredBranchId": "core"
+    },
+    {
+      "jobId": "vigneron",
+      "pathId": "agri_farming_estates",
+      "entryRoleLevel": 1,
+      "preferredBranchId": "core"
+    },
+    {
+      "jobId": "rice_farmer_jp",
+      "pathId": "agri_farming_estates",
+      "entryRoleLevel": 1,
+      "preferredBranchId": "core"
+    },
+    {
+      "jobId": "rice_farmer_ph",
+      "pathId": "agri_farming_estates",
+      "entryRoleLevel": 1,
+      "preferredBranchId": "core"
+    },
+    {
+      "jobId": "palm_plantation_worker",
+      "pathId": "agri_farming_estates",
+      "entryRoleLevel": 1,
+      "preferredBranchId": "core"
+    },
+    {
+      "jobId": "coffee_harvester",
+      "pathId": "agri_farming_estates",
+      "entryRoleLevel": 1,
+      "preferredBranchId": "core"
+    },
+    {
+      "jobId": "cotton_ginner",
+      "pathId": "agri_farming_estates",
+      "entryRoleLevel": 1,
+      "preferredBranchId": "core"
+    },
+    {
+      "jobId": "seafarer",
+      "pathId": "agri_maritime_fisheries",
+      "entryRoleLevel": 1,
+      "preferredBranchId": "core"
+    },
+    {
+      "jobId": "north_sea_fisher",
+      "pathId": "agri_maritime_fisheries",
+      "entryRoleLevel": 1,
+      "preferredBranchId": "core"
+    },
+    {
+      "jobId": "chef",
+      "pathId": "agri_culinary_brewing",
+      "entryRoleLevel": 1,
+      "preferredBranchId": "core"
+    },
+    {
+      "jobId": "executive_head_chef",
+      "pathId": "agri_culinary_brewing",
+      "entryRoleLevel": 6,
+      "preferredBranchId": "specialist"
+    },
+    {
+      "jobId": "boulanger",
+      "pathId": "agri_culinary_brewing",
+      "entryRoleLevel": 1,
+      "preferredBranchId": "core"
+    },
+    {
+      "jobId": "brewer",
+      "pathId": "agri_culinary_brewing",
+      "entryRoleLevel": 1,
+      "preferredBranchId": "core"
+    },
+    {
+      "jobId": "baker_de",
+      "pathId": "agri_culinary_brewing",
+      "entryRoleLevel": 1,
+      "preferredBranchId": "core"
+    },
+    {
+      "jobId": "sushi_apprentice",
+      "pathId": "agri_culinary_brewing",
+      "entryRoleLevel": 1,
+      "preferredBranchId": "core"
+    },
+    {
+      "jobId": "taqueria_cook",
+      "pathId": "agri_culinary_brewing",
+      "entryRoleLevel": 1,
+      "preferredBranchId": "core"
+    },
+    {
+      "jobId": "airline_captain",
+      "pathId": "transport_aviation",
+      "entryRoleLevel": 6,
+      "preferredBranchId": "specialist"
+    },
+    {
+      "jobId": "driver",
+      "pathId": "transport_heavy_freight",
+      "entryRoleLevel": 1,
+      "preferredBranchId": "core"
+    },
+    {
+      "jobId": "delivery_driver",
+      "pathId": "transport_heavy_freight",
+      "entryRoleLevel": 1,
+      "preferredBranchId": "core"
+    },
+    {
+      "jobId": "trucker",
+      "pathId": "transport_heavy_freight",
+      "entryRoleLevel": 1,
+      "preferredBranchId": "core"
+    },
+    {
+      "jobId": "ice_road_driver",
+      "pathId": "transport_heavy_freight",
+      "entryRoleLevel": 1,
+      "preferredBranchId": "core"
+    },
+    {
+      "jobId": "taxi_driver",
+      "pathId": "transport_passenger_transit",
+      "entryRoleLevel": 1,
+      "preferredBranchId": "core"
+    },
+    {
+      "jobId": "bus_driver",
+      "pathId": "transport_passenger_transit",
+      "entryRoleLevel": 1,
+      "preferredBranchId": "core"
+    },
+    {
+      "jobId": "matatu_conductor",
+      "pathId": "transport_passenger_transit",
+      "entryRoleLevel": 1,
+      "preferredBranchId": "core"
+    },
+    {
+      "jobId": "boda_boda_rider",
+      "pathId": "transport_passenger_transit",
+      "entryRoleLevel": 1,
+      "preferredBranchId": "core"
+    },
+    {
+      "jobId": "danfo_conductor",
+      "pathId": "transport_passenger_transit",
+      "entryRoleLevel": 1,
+      "preferredBranchId": "core"
+    },
+    {
+      "jobId": "okada_rider",
+      "pathId": "transport_passenger_transit",
+      "entryRoleLevel": 1,
+      "preferredBranchId": "core"
+    },
+    {
+      "jobId": "minibus_taxi_conductor",
+      "pathId": "transport_passenger_transit",
+      "entryRoleLevel": 1,
+      "preferredBranchId": "core"
+    },
+    {
+      "jobId": "microbus_driver",
+      "pathId": "transport_passenger_transit",
+      "entryRoleLevel": 1,
+      "preferredBranchId": "core"
+    },
+    {
+      "jobId": "nile_felucca_captain",
+      "pathId": "transport_passenger_transit",
+      "entryRoleLevel": 1,
+      "preferredBranchId": "core"
+    },
+    {
+      "jobId": "black_cab_driver",
+      "pathId": "transport_passenger_transit",
+      "entryRoleLevel": 1,
+      "preferredBranchId": "core"
+    },
+    {
+      "jobId": "metro_driver_fr",
+      "pathId": "transport_passenger_transit",
+      "entryRoleLevel": 1,
+      "preferredBranchId": "core"
+    },
+    {
+      "jobId": "train_conductor_de",
+      "pathId": "transport_passenger_transit",
+      "entryRoleLevel": 1,
+      "preferredBranchId": "core"
+    },
+    {
+      "jobId": "auto_rickshaw_driver",
+      "pathId": "transport_passenger_transit",
+      "entryRoleLevel": 1,
+      "preferredBranchId": "core"
+    },
+    {
+      "jobId": "shinkansen_attendant",
+      "pathId": "transport_passenger_transit",
+      "entryRoleLevel": 1,
+      "preferredBranchId": "core"
+    },
+    {
+      "jobId": "jeepney_driver",
+      "pathId": "transport_passenger_transit",
+      "entryRoleLevel": 1,
+      "preferredBranchId": "core"
+    },
+    {
+      "jobId": "angkot_driver",
+      "pathId": "transport_passenger_transit",
+      "entryRoleLevel": 1,
+      "preferredBranchId": "core"
+    },
+    {
+      "jobId": "mototaxi_rider",
+      "pathId": "transport_passenger_transit",
+      "entryRoleLevel": 1,
+      "preferredBranchId": "core"
+    },
+    {
+      "jobId": "waiter",
+      "pathId": "hosp_food_beverage",
+      "entryRoleLevel": 1,
+      "preferredBranchId": "core"
+    },
+    {
+      "jobId": "bartender",
+      "pathId": "hosp_food_beverage",
+      "entryRoleLevel": 1,
+      "preferredBranchId": "core"
+    },
+    {
+      "jobId": "pub_landlord",
+      "pathId": "hosp_food_beverage",
+      "entryRoleLevel": 1,
+      "preferredBranchId": "core"
+    },
+    {
+      "jobId": "fast_food_shift_lead",
+      "pathId": "hosp_food_beverage",
+      "entryRoleLevel": 1,
+      "preferredBranchId": "core"
+    },
+    {
+      "jobId": "cleaner",
+      "pathId": "hosp_hotels_facilities",
+      "entryRoleLevel": 1,
+      "preferredBranchId": "core"
+    },
+    {
+      "jobId": "receptionist",
+      "pathId": "hosp_hotels_facilities",
+      "entryRoleLevel": 2,
+      "preferredBranchId": "core"
+    },
+    {
+      "jobId": "hotel_clerk",
+      "pathId": "hosp_hotels_facilities",
+      "entryRoleLevel": 2,
+      "preferredBranchId": "core"
+    },
+    {
+      "jobId": "safari_guide",
+      "pathId": "hosp_eco_cultural_tourism",
+      "entryRoleLevel": 1,
+      "preferredBranchId": "core"
+    },
+    {
+      "jobId": "safari_ranger",
+      "pathId": "hosp_eco_cultural_tourism",
+      "entryRoleLevel": 1,
+      "preferredBranchId": "core"
+    },
+    {
+      "jobId": "cairo_tour_guide",
+      "pathId": "hosp_eco_cultural_tourism",
+      "entryRoleLevel": 1,
+      "preferredBranchId": "core"
+    },
+    {
+      "jobId": "bali_guide",
+      "pathId": "hosp_eco_cultural_tourism",
+      "entryRoleLevel": 1,
+      "preferredBranchId": "core"
+    },
+    {
+      "jobId": "cancun_tour_guide",
+      "pathId": "hosp_eco_cultural_tourism",
+      "entryRoleLevel": 1,
+      "preferredBranchId": "core"
+    },
+    {
+      "jobId": "shop_attendant",
+      "pathId": "retail_store_ops",
+      "entryRoleLevel": 1,
+      "preferredBranchId": "core"
+    },
+    {
+      "jobId": "cashier",
+      "pathId": "retail_store_ops",
+      "entryRoleLevel": 1,
+      "preferredBranchId": "core"
+    },
+    {
+      "jobId": "konbini_clerk",
+      "pathId": "retail_store_ops",
+      "entryRoleLevel": 1,
+      "preferredBranchId": "core"
+    },
+    {
+      "jobId": "market_trader_ng",
+      "pathId": "retail_store_ops",
+      "entryRoleLevel": 1,
+      "preferredBranchId": "core"
+    },
+    {
+      "jobId": "salesperson",
+      "pathId": "retail_b2b_sales",
+      "entryRoleLevel": 1,
+      "preferredBranchId": "core"
+    },
+    {
+      "jobId": "marketing_manager",
+      "pathId": "retail_growth_marketing",
+      "entryRoleLevel": 1,
+      "preferredBranchId": "core"
+    },
+    {
+      "jobId": "hairdresser",
+      "pathId": "retail_personal_grooming",
+      "entryRoleLevel": 1,
+      "preferredBranchId": "core"
+    },
+    {
+      "jobId": "journalist",
+      "pathId": "media_journalism",
+      "entryRoleLevel": 1,
+      "preferredBranchId": "core"
+    },
+    {
+      "jobId": "content_creator",
+      "pathId": "media_creator_influencer",
+      "entryRoleLevel": 2,
+      "preferredBranchId": "core"
+    },
+    {
+      "jobId": "brand_ambassador",
+      "pathId": "media_creator_influencer",
+      "entryRoleLevel": 3,
+      "preferredBranchId": "core"
+    },
+    {
+      "jobId": "professional_streamer",
+      "pathId": "media_creator_influencer",
+      "entryRoleLevel": 4,
+      "preferredBranchId": "core"
+    },
+    {
+      "jobId": "session_musician",
+      "pathId": "media_stage_music",
+      "entryRoleLevel": 1,
+      "preferredBranchId": "core"
+    },
+    {
+      "jobId": "broadway_usher",
+      "pathId": "media_stage_music",
+      "entryRoleLevel": 1,
+      "preferredBranchId": "core"
+    },
+    {
+      "jobId": "nollywood_extra",
+      "pathId": "media_stage_music",
+      "entryRoleLevel": 1,
+      "preferredBranchId": "core"
+    },
+    {
+      "jobId": "mariachi_musician",
+      "pathId": "media_stage_music",
+      "entryRoleLevel": 1,
+      "preferredBranchId": "core"
+    },
+    {
+      "jobId": "photographer",
+      "pathId": "media_photography",
+      "entryRoleLevel": 1,
+      "preferredBranchId": "core"
+    },
+    {
+      "jobId": "civil_servant",
+      "pathId": "public_civil_admin",
+      "entryRoleLevel": 1,
+      "preferredBranchId": "core"
+    },
+    {
+      "jobId": "diplomat",
+      "pathId": "public_diplomacy",
+      "entryRoleLevel": 1,
+      "preferredBranchId": "core"
+    },
+    {
+      "jobId": "oilfield_roustabout",
+      "pathId": "energy_petroleum_field",
+      "entryRoleLevel": 1,
+      "preferredBranchId": "core"
+    },
+    {
+      "jobId": "oil_field_technician",
+      "pathId": "energy_petroleum_field",
+      "entryRoleLevel": 1,
+      "preferredBranchId": "core"
+    },
+    {
+      "jobId": "oil_sands_operator",
+      "pathId": "energy_petroleum_field",
+      "entryRoleLevel": 1,
+      "preferredBranchId": "core"
+    },
+    {
+      "jobId": "offshore_oil_tech",
+      "pathId": "energy_petroleum_field",
+      "entryRoleLevel": 1,
+      "preferredBranchId": "core"
+    },
+    {
+      "jobId": "mine_driller",
+      "pathId": "energy_mining_extraction",
+      "entryRoleLevel": 1,
+      "preferredBranchId": "core"
+    },
+    {
+      "jobId": "military_private",
+      "pathId": "defense_military",
+      "entryRoleLevel": 1,
+      "preferredBranchId": "core"
+    },
+    {
+      "jobId": "military_sergeant",
+      "pathId": "defense_military",
+      "entryRoleLevel": 3,
+      "preferredBranchId": "core"
+    },
+    {
+      "jobId": "military_general",
+      "pathId": "defense_military",
+      "entryRoleLevel": 9,
+      "preferredBranchId": "manager"
+    },
+    {
+      "jobId": "police_officer",
+      "pathId": "security_law_enforcement",
+      "entryRoleLevel": 1,
+      "preferredBranchId": "core"
+    },
+    {
+      "jobId": "firefighter",
+      "pathId": "security_law_enforcement",
+      "entryRoleLevel": 1,
+      "preferredBranchId": "core"
+    },
+    {
+      "jobId": "security_guard",
+      "pathId": "security_private_guard",
+      "entryRoleLevel": 1,
+      "preferredBranchId": "core"
+    },
+    {
+      "jobId": "scientist",
+      "pathId": "science_r_and_d",
+      "entryRoleLevel": 1,
+      "preferredBranchId": "core"
+    },
+    {"jobId": "county_extension_ke", "pathId": "public_civil_admin", "entryRoleLevel": 1, "preferredBranchId": "core"},
+    {"jobId": "coast_steward_ke", "pathId": "hosp_hotels_facilities", "entryRoleLevel": 1, "preferredBranchId": "core"},
+    {"jobId": "nairobi_fintech_ops", "pathId": "finance_banking_exec", "entryRoleLevel": 1, "preferredBranchId": "core"},
+    {"jobId": "horticulture_grader_ke", "pathId": "agri_farming_estates", "entryRoleLevel": 1, "preferredBranchId": "core"},
+    {"jobId": "lagos_fintech_ops", "pathId": "finance_banking_exec", "entryRoleLevel": 1, "preferredBranchId": "core"},
+    {"jobId": "abuja_civil_liaison", "pathId": "public_civil_admin", "entryRoleLevel": 1, "preferredBranchId": "core"},
+    {"jobId": "cocoa_buyer_ng", "pathId": "agri_farming_estates", "entryRoleLevel": 1, "preferredBranchId": "core"},
+    {"jobId": "solar_installer_ng", "pathId": "trades_electrical", "entryRoleLevel": 1, "preferredBranchId": "core"},
+    {"jobId": "jozi_credit_analyst", "pathId": "finance_banking_exec", "entryRoleLevel": 1, "preferredBranchId": "core"},
+    {"jobId": "cape_orchard_lead", "pathId": "agri_farming_estates", "entryRoleLevel": 1, "preferredBranchId": "core"},
+    {"jobId": "seta_welding_tech", "pathId": "trades_construction", "entryRoleLevel": 1, "preferredBranchId": "core"},
+    {"jobId": "durban_port_clerk", "pathId": "transport_heavy_freight", "entryRoleLevel": 1, "preferredBranchId": "core"},
+    {"jobId": "red_sea_dive_guide", "pathId": "hosp_eco_cultural_tourism", "entryRoleLevel": 1, "preferredBranchId": "core"},
+    {"jobId": "suez_port_clerk", "pathId": "transport_heavy_freight", "entryRoleLevel": 1, "preferredBranchId": "core"},
+    {"jobId": "nubian_ceramic_artisan", "pathId": "mfg_artisan_textiles", "entryRoleLevel": 1, "preferredBranchId": "core"},
+    {"jobId": "delta_agronomist", "pathId": "agri_farming_estates", "entryRoleLevel": 1, "preferredBranchId": "core"},
+    {"jobId": "midwest_grain_tech", "pathId": "agri_farming_estates", "entryRoleLevel": 1, "preferredBranchId": "core"},
+    {"jobId": "freight_broker_us", "pathId": "transport_heavy_freight", "entryRoleLevel": 1, "preferredBranchId": "core"},
+    {"jobId": "qa_tester_us", "pathId": "tech_software", "entryRoleLevel": 1, "preferredBranchId": "core"},
+    {"jobId": "county_emt_us", "pathId": "healthcare_emergency_ems", "entryRoleLevel": 1, "preferredBranchId": "core"},
+    {"jobId": "coastal_ferry_mate", "pathId": "agri_maritime_fisheries", "entryRoleLevel": 1, "preferredBranchId": "core"},
+    {"jobId": "boreal_forestry_tech", "pathId": "agri_farming_estates", "entryRoleLevel": 1, "preferredBranchId": "core"},
+    {"jobId": "prairie_ag_operator", "pathId": "agri_farming_estates", "entryRoleLevel": 1, "preferredBranchId": "core"},
+    {"jobId": "maritime_lobster_crew", "pathId": "agri_maritime_fisheries", "entryRoleLevel": 1, "preferredBranchId": "core"},
+    {"jobId": "rail_signaller_gb", "pathId": "transport_passenger_transit", "entryRoleLevel": 1, "preferredBranchId": "core"},
+    {"jobId": "city_compliance_gb", "pathId": "finance_banking_exec", "entryRoleLevel": 1, "preferredBranchId": "core"},
+    {"jobId": "cotswolds_joiner_gb", "pathId": "trades_construction", "entryRoleLevel": 1, "preferredBranchId": "core"},
+    {"jobId": "offshore_wind_gb", "pathId": "trades_electrical", "entryRoleLevel": 1, "preferredBranchId": "core"},
+    {"jobId": "tgv_coordinator_fr", "pathId": "transport_passenger_transit", "entryRoleLevel": 1, "preferredBranchId": "core"},
+    {"jobId": "normandy_fromager", "pathId": "agri_culinary_brewing", "entryRoleLevel": 1, "preferredBranchId": "core"},
+    {"jobId": "lyon_lab_tech_fr", "pathId": "science_r_and_d", "entryRoleLevel": 1, "preferredBranchId": "core"},
+    {"jobId": "riviera_concierge_fr", "pathId": "hosp_hotels_facilities", "entryRoleLevel": 1, "preferredBranchId": "core"},
+    {"jobId": "mechatroniker_de", "pathId": "mfg_factory_assembly", "entryRoleLevel": 1, "preferredBranchId": "core"},
+    {"jobId": "optics_tech_de", "pathId": "mfg_factory_assembly", "entryRoleLevel": 1, "preferredBranchId": "core"},
+    {"jobId": "hamburg_port_de", "pathId": "transport_heavy_freight", "entryRoleLevel": 1, "preferredBranchId": "core"},
+    {"jobId": "ruhr_grid_tech_de", "pathId": "trades_electrical", "entryRoleLevel": 1, "preferredBranchId": "core"},
+    {"jobId": "bengaluru_qa_in", "pathId": "tech_software", "entryRoleLevel": 1, "preferredBranchId": "core"},
+    {"jobId": "mumbai_customs_in", "pathId": "transport_heavy_freight", "entryRoleLevel": 1, "preferredBranchId": "core"},
+    {"jobId": "punjab_coop_in", "pathId": "agri_farming_estates", "entryRoleLevel": 1, "preferredBranchId": "core"},
+    {"jobId": "jaipur_guide_in", "pathId": "hosp_eco_cultural_tourism", "entryRoleLevel": 1, "preferredBranchId": "core"},
+    {"jobId": "cnc_precision_jp", "pathId": "mfg_factory_assembly", "entryRoleLevel": 1, "preferredBranchId": "core"},
+    {"jobId": "osaka_izakaya_jp", "pathId": "hosp_food_beverage", "entryRoleLevel": 1, "preferredBranchId": "core"},
+    {"jobId": "hokkaido_dairy_jp", "pathId": "agri_farming_estates", "entryRoleLevel": 1, "preferredBranchId": "core"},
+    {"jobId": "kobe_logistics_jp", "pathId": "transport_heavy_freight", "entryRoleLevel": 1, "preferredBranchId": "core"},
+    {"jobId": "luzon_solar_ph", "pathId": "trades_electrical", "entryRoleLevel": 1, "preferredBranchId": "core"},
+    {"jobId": "cebu_dive_guide_ph", "pathId": "hosp_eco_cultural_tourism", "entryRoleLevel": 1, "preferredBranchId": "core"},
+    {"jobId": "davao_agri_export_ph", "pathId": "agri_farming_estates", "entryRoleLevel": 1, "preferredBranchId": "core"},
+    {"jobId": "manila_bpo_lead_ph", "pathId": "tech_bpo_customer_ops", "entryRoleLevel": 1, "preferredBranchId": "core"},
+    {"jobId": "jakarta_ecom_id", "pathId": "retail_growth_marketing", "entryRoleLevel": 1, "preferredBranchId": "core"},
+    {"jobId": "surabaya_marine_id", "pathId": "transport_heavy_freight", "entryRoleLevel": 1, "preferredBranchId": "core"},
+    {"jobId": "sumatra_roaster_id", "pathId": "agri_culinary_brewing", "entryRoleLevel": 1, "preferredBranchId": "core"},
+    {"jobId": "nusantara_rail_id", "pathId": "transport_passenger_transit", "entryRoleLevel": 1, "preferredBranchId": "core"},
+    {"jobId": "sp_fintech_ops_br", "pathId": "finance_banking_exec", "entryRoleLevel": 1, "preferredBranchId": "core"},
+    {"jobId": "cerrado_agro_br", "pathId": "agri_farming_estates", "entryRoleLevel": 1, "preferredBranchId": "core"},
+    {"jobId": "rio_concierge_br", "pathId": "hosp_hotels_facilities", "entryRoleLevel": 1, "preferredBranchId": "core"},
+    {"jobId": "aviation_mech_br", "pathId": "mfg_factory_assembly", "entryRoleLevel": 1, "preferredBranchId": "core"},
+    {"jobId": "monterrey_cnc_mx", "pathId": "mfg_factory_assembly", "entryRoleLevel": 1, "preferredBranchId": "core"},
+    {"jobId": "gdl_dev_tester_mx", "pathId": "tech_software", "entryRoleLevel": 1, "preferredBranchId": "core"},
+    {"jobId": "veracruz_port_mx", "pathId": "transport_heavy_freight", "entryRoleLevel": 1, "preferredBranchId": "core"},
+    {"jobId": "oaxaca_mezcal_mx", "pathId": "agri_culinary_brewing", "entryRoleLevel": 1, "preferredBranchId": "core"}
+  ]
+}

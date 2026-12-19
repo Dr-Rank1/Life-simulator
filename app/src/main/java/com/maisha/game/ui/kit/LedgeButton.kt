@@ -18,10 +18,10 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import com.maisha.game.ui.components.MaishaButtonPulseDots
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -30,8 +30,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -52,10 +56,15 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.maisha.game.R
 import com.maisha.game.feedback.HapticType
+import com.maisha.game.performance.PerformanceTier
 import com.maisha.game.ui.feedback.LocalFeedbackManager
+import com.maisha.game.ui.theme.LocalPerformanceTier
 import com.maisha.game.ui.theme.LocalReducedMotion
 import com.maisha.game.ui.theme.MaishaKitTheme
+import com.maisha.game.ui.theme.MaishaSurface
+import com.maisha.game.ui.theme.SurfaceAssetCache
 import com.maisha.game.ui.theme.Tone
+import com.maisha.game.ui.theme.shiftOklabLightness
 
 /**
  * Visual hierarchy variants for [LedgeButton].
@@ -137,14 +146,21 @@ fun LedgeButton(
     enabled: Boolean = true,
     loading: Boolean = false,
     hapticType: HapticType = HapticType.LIGHT_TAP,
-    contentDescription: String? = null
+    contentDescription: String? = null,
+    surfaceRecipe: MaishaSurface? = null
 ) {
     val tokens = MaishaKitTheme.tokens
+    val lowTier = LocalPerformanceTier.current == PerformanceTier.LOW
     val resolvedTone = tone ?: when (variant) {
         LedgeButtonVariant.PRIMARY -> Tone.BRAND
         LedgeButtonVariant.SECONDARY -> Tone.NEUTRAL
         LedgeButtonVariant.DANGER -> Tone.DANGER
         LedgeButtonVariant.GHOST -> Tone.NEUTRAL
+    }
+    val resolvedRecipe = surfaceRecipe ?: when (variant) {
+        LedgeButtonVariant.PRIMARY, LedgeButtonVariant.DANGER -> MaishaSurface.ENAMEL
+        LedgeButtonVariant.SECONDARY -> MaishaSurface.PAPER
+        LedgeButtonVariant.GHOST -> null
     }
     val toneColors = tokens.resolve(resolvedTone)
     val reducedMotion = LocalReducedMotion.current
@@ -185,12 +201,16 @@ fun LedgeButton(
         }
         !canPress -> Brush.verticalGradient(listOf(tokens.muted.container, tokens.surfaceSunken))
         variant == LedgeButtonVariant.SECONDARY -> {
-            val top = if (pressed) toneColors.pressed else toneColors.container
-            val bottom = if (pressed) tokens.surfaceElevated else tokens.surface
+            val top = (if (pressed) toneColors.pressed else toneColors.container).shiftOklabLightness(0.05f)
+            val bottom = (if (pressed) tokens.surfaceElevated else tokens.surface).shiftOklabLightness(-0.04f)
             Brush.verticalGradient(listOf(top, bottom))
         }
-        pressed -> Brush.verticalGradient(listOf(toneColors.pressed, toneColors.ledge))
-        else -> Brush.verticalGradient(listOf(toneColors.accent, toneColors.pressed))
+        pressed -> Brush.verticalGradient(
+            listOf(toneColors.pressed.shiftOklabLightness(0.03f), toneColors.ledge)
+        )
+        else -> Brush.verticalGradient(
+            listOf(toneColors.accent.shiftOklabLightness(0.04f), toneColors.pressed.shiftOklabLightness(-0.03f))
+        )
     }
 
     val contentColor = when {
@@ -281,6 +301,47 @@ fun LedgeButton(
                 .heightIn(min = (size.minHeight - ledgeDp).coerceAtLeast(44.dp))
                 .clip(shape)
                 .background(faceBrush)
+                .drawWithCache {
+                    val grainBrush = if (!lowTier && resolvedRecipe == MaishaSurface.PAPER) {
+                        SurfaceAssetCache.grainShaderBrush()
+                    } else {
+                        null
+                    }
+                    val area = this.size
+                    val enamelBrush = if (resolvedRecipe == MaishaSurface.ENAMEL && canPress && !pressed) {
+                        Brush.verticalGradient(
+                            0f to Color.White.copy(alpha = if (tokens.isDark) 0.14f else 0.24f),
+                            0.46f to Color.White.copy(alpha = 0f),
+                            endY = area.height * 0.48f
+                        )
+                    } else {
+                        null
+                    }
+                    val rimPx = 1.dp.toPx()
+                    val rimColor = Color.White.copy(
+                        alpha = when {
+                            variant == LedgeButtonVariant.GHOST -> 0f
+                            tokens.isDark -> 0.16f
+                            else -> 0.35f
+                        }
+                    )
+                    onDrawBehind {
+                        if (grainBrush != null) {
+                            drawRect(grainBrush, alpha = 0.04f, blendMode = BlendMode.Overlay)
+                        }
+                        if (enamelBrush != null) {
+                            drawRect(enamelBrush, size = Size(area.width, area.height * 0.48f))
+                        }
+                        if (rimColor.alpha > 0f) {
+                            drawLine(
+                                color = rimColor,
+                                start = Offset(rimPx * 2f, rimPx * 0.6f),
+                                end = Offset(area.width - rimPx * 2f, rimPx * 0.6f),
+                                strokeWidth = rimPx
+                            )
+                        }
+                    }
+                }
                 .then(if (borderStroke != null) Modifier.border(borderStroke, shape) else Modifier)
                 .padding(horizontal = size.horizontalPadding, vertical = 10.dp),
             contentAlignment = Alignment.Center
@@ -290,11 +351,7 @@ fun LedgeButton(
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 if (loading) {
-                    CircularProgressIndicator(
-                        modifier = Modifier.size(size.iconSize),
-                        color = contentColor,
-                        strokeWidth = 2.dp
-                    )
+                    MaishaButtonPulseDots(color = contentColor)
                 } else if (leadingIcon != null) {
                     Icon(
                         imageVector = leadingIcon,

@@ -82,26 +82,26 @@ fun GuidedTourCoachCard(
     modifier: Modifier = Modifier
 ) {
     val tokens = MaishaKitTheme.tokens
-    val (titleRes, bodyRes, icon) = when (step) {
+    val (titleRes, bodyRes, juaPose) = when (step) {
         GuidedTourStep.AGE_UP -> Triple(
             R.string.tour_age_up_title,
             R.string.tour_age_up_body,
-            AppIcons.Sunrise
+            JuaPose.POINT
         )
         GuidedTourStep.STAT_ORBS -> Triple(
             R.string.tour_stat_orbs_title,
             R.string.tour_stat_orbs_body,
-            AppIcons.Health
+            JuaPose.WAVE
         )
         GuidedTourStep.ACTIONS_TAB -> Triple(
             R.string.tour_actions_tab_title,
             R.string.tour_actions_tab_body,
-            AppIcons.NavActions
+            JuaPose.POINT
         )
         GuidedTourStep.FIRST_EVENT -> Triple(
             R.string.tour_first_event_title,
             R.string.tour_first_event_body,
-            AppIcons.Dice
+            JuaPose.THINK
         )
     }
     val isLastOnLifeOrEvent = step == GuidedTourStep.ACTIONS_TAB || step == GuidedTourStep.FIRST_EVENT
@@ -118,20 +118,10 @@ fun GuidedTourCoachCard(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            Box(
-                modifier = Modifier
-                    .size(34.dp)
-                    .clip(CircleShape)
-                    .background(tokens.brand.accent),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    imageVector = icon,
-                    contentDescription = null,
-                    tint = tokens.brand.onAccent,
-                    modifier = Modifier.size(18.dp)
-                )
-            }
+            JuaMascot(
+                pose = juaPose,
+                size = 44.dp
+            )
             Column(modifier = Modifier.weight(1f)) {
                 StatusPill(
                     label = stringResource(

@@ -44,15 +44,9 @@ import com.maisha.game.ui.theme.AmberWarning
 import com.maisha.game.ui.theme.AppIcons
 import com.maisha.game.ui.theme.CrimsonDanger
 import com.maisha.game.ui.theme.EmeraldCash
-import com.maisha.game.ui.theme.HairlineBorder
-import com.maisha.game.ui.theme.OffWhitePrimary
 import com.maisha.game.ui.theme.RoyalIndigo
-import com.maisha.game.ui.theme.SlateNavyCard
-import com.maisha.game.ui.theme.SlateNavyElevated
-import com.maisha.game.ui.theme.SlateNavyMuted
-import com.maisha.game.ui.theme.SteelSecondary
-import com.maisha.game.ui.theme.SteelTertiary
 import com.maisha.game.ui.theme.TabularFigures
+import com.maisha.game.ui.theme.MaishaKitTheme
 
 /**
  * Tactile drill-down row inspired by BitLife and Another Life:
@@ -104,7 +98,7 @@ fun DrillDownRow(
                 leadingContent()
             } else if (icon != null) {
                 val badgeColor = when {
-                    isAgeLocked -> SteelTertiary
+                    isAgeLocked -> MaishaKitTheme.tokens.inkTertiary
                     iconTint != Color.Unspecified && iconTint != Color.Transparent -> iconTint
                     else -> EmeraldCash
                 }
@@ -119,7 +113,7 @@ fun DrillDownRow(
                     Icon(
                         imageVector = if (isAgeLocked) AppIcons.Lock else icon,
                         contentDescription = null,
-                        tint = if (isAgeLocked) SteelTertiary else badgeColor,
+                        tint = if (isAgeLocked) MaishaKitTheme.tokens.inkTertiary else badgeColor,
                         modifier = Modifier.size(20.dp)
                     )
                 }
@@ -134,7 +128,7 @@ fun DrillDownRow(
                     text = title,
                     style = MaterialTheme.typography.bodyLarge,
                     fontWeight = FontWeight.Bold,
-                    color = if (isRowEnabled) OffWhitePrimary else SteelTertiary,
+                    color = if (isRowEnabled) MaishaKitTheme.tokens.inkPrimary else MaishaKitTheme.tokens.inkTertiary,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     fontSize = 15.sp
@@ -143,7 +137,7 @@ fun DrillDownRow(
                     Spacer(modifier = Modifier.height(2.dp))
                     Text(
                         text = subtitle,
-                        style = TabularFigures.copy(fontSize = 12.sp, color = if (isRowEnabled) SteelSecondary else SteelTertiary, fontWeight = FontWeight.Normal),
+                        style = TabularFigures.copy(fontSize = 12.sp, color = if (isRowEnabled) MaishaKitTheme.tokens.inkSecondary else MaishaKitTheme.tokens.inkTertiary, fontWeight = FontWeight.Normal),
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
@@ -164,7 +158,7 @@ fun DrillDownRow(
                             ) {
                                 Text(
                                     text = pricePill,
-                                    style = TabularFigures.copy(fontSize = 10.sp, color = if (isRowEnabled) EmeraldCash else SteelTertiary, fontWeight = FontWeight.Bold)
+                                    style = TabularFigures.copy(fontSize = 10.sp, color = if (isRowEnabled) EmeraldCash else MaishaKitTheme.tokens.inkTertiary, fontWeight = FontWeight.Bold)
                                 )
                             }
                         }
@@ -223,8 +217,8 @@ fun DrillDownRow(
                 Box(
                     modifier = Modifier
                         .clip(RoundedCornerShape(8.dp))
-                        .background(SlateNavyMuted)
-                        .border(1.dp, HairlineBorder, RoundedCornerShape(8.dp))
+                        .background(MaishaKitTheme.tokens.surfaceSunken)
+                        .border(1.dp, MaishaKitTheme.tokens.hairline, RoundedCornerShape(8.dp))
                         .padding(horizontal = 8.dp, vertical = 4.dp),
                     contentAlignment = Alignment.Center
                 ) {
@@ -235,14 +229,14 @@ fun DrillDownRow(
                         Icon(
                             imageVector = AppIcons.Lock,
                             contentDescription = null,
-                            tint = SteelSecondary,
+                            tint = MaishaKitTheme.tokens.inkSecondary,
                             modifier = Modifier.size(12.dp)
                         )
                         Text(
                             text = lockBadgeText,
                             style = MaterialTheme.typography.labelSmall,
                             fontWeight = FontWeight.Bold,
-                            color = SteelSecondary,
+                            color = MaishaKitTheme.tokens.inkSecondary,
                             fontSize = 11.sp
                         )
                     }
@@ -271,15 +265,15 @@ fun DrillDownRow(
                 Icon(
                     imageVector = Icons.Rounded.ChevronRight,
                     contentDescription = null,
-                    tint = if (isRowEnabled) SteelSecondary else SteelTertiary,
+                    tint = if (isRowEnabled) MaishaKitTheme.tokens.inkSecondary else MaishaKitTheme.tokens.inkTertiary,
                     modifier = Modifier.size(20.dp)
                 )
             }
         }
     }
 
-    val cardBg = if (isRowEnabled) lerp(SlateNavyCard, effectiveTint, 0.06f) else SlateNavyMuted
-    val cardBorderColor = if (isRowEnabled) effectiveTint.copy(alpha = 0.24f) else HairlineBorder
+    val cardBg = if (isRowEnabled) lerp(MaishaKitTheme.tokens.surface, effectiveTint, 0.06f) else MaishaKitTheme.tokens.surfaceSunken
+    val cardBorderColor = if (isRowEnabled) effectiveTint.copy(alpha = 0.24f) else MaishaKitTheme.tokens.hairline
 
     Card(
         modifier = modifier
@@ -296,7 +290,7 @@ fun DrillDownRow(
         shape = RoundedCornerShape(14.dp),
         colors = CardDefaults.cardColors(
             containerColor = cardBg,
-            disabledContainerColor = SlateNavyMuted
+            disabledContainerColor = MaishaKitTheme.tokens.surfaceSunken
         ),
         elevation = CardDefaults.cardElevation(defaultElevation = if (isRowEnabled) 2.dp else 0.dp),
         border = BorderStroke(1.dp, cardBorderColor)

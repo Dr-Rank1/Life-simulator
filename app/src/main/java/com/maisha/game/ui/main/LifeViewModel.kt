@@ -156,6 +156,7 @@ import com.maisha.game.feedback.GameFeedbackEvent
 import com.maisha.game.ui.avatar.EventOutcome
 import com.maisha.game.ui.avatar.ExpressionResolver
 import com.maisha.game.ui.celebration.CelebrationType
+import com.maisha.game.ui.celebration.feedbackEventForCelebration
 import com.maisha.game.ui.components.StatDeltaEvent
 import com.maisha.game.ui.components.StatType
 import com.maisha.game.feedback.HapticType
@@ -241,10 +242,13 @@ data class LifeUiState(
     val isCreatorPass: Boolean = false,
     val isDailyLife: Boolean = false,
     val equippedFrameId: String = DailyStreakState.DEFAULT_FRAME_ID,
+    val unlockedFrameIds: Set<String> = setOf(DailyStreakState.DEFAULT_FRAME_ID, "frame_bronze"),
     val showOutcomeRerollRewardedAd: Boolean = false,
     val outcomeRerollNonce: Int = 0,
     val hasRerolledCurrentEvent: Boolean = false,
-    val outcomeRerollMessage: String? = null
+    val outcomeRerollMessage: String? = null,
+    val requestInAppReview: Boolean = false,
+    val recentNegativeEventForReview: Boolean = false
 )
 
 @HiltViewModel
@@ -330,6 +334,9 @@ class LifeViewModel @Inject constructor(
     /** Skip mid-year quest refresh while Age Up is rewriting quests + snapshot. */
     private var suppressQuestRefresh: Boolean = false
 
+    /** Selected shop paint swatch per catalogId chosen prior to cash/haggle or mortgage purchase. */
+    private val pendingPurchasePaints = mutableMapOf<String, Int>()
+
     private val _uiState = MutableStateFlow(LifeUiState())
     val uiState: StateFlow<LifeUiState> = _uiState.asStateFlow()
 
@@ -397,6 +404,18 @@ class LifeViewModel @Inject constructor(
                         equippedFrameId = frameId
                     )
                 }
+            }
+        }
+        viewModelScope.launch {
+            collectionsRepository.summaryFlow.collect { summary ->
+                val unlocked = summary.categories
+                    .firstOrNull { it.category == com.maisha.game.domain.CollectionCategory.PORTRAIT_FRAMES }
+                    ?.items
+                    ?.filter { it.unlocked }
+                    ?.map { it.entry.id }
+                    ?.toSet()
+                    .orEmpty() + DailyStreakState.DEFAULT_FRAME_ID + "frame_bronze"
+                _uiState.update { it.copy(unlockedFrameIds = unlocked) }
             }
         }
         viewModelScope.launch {
@@ -728,6 +747,10 @@ class LifeViewModel @Inject constructor(
         _uiState.update { it.copy(showInterstitialAd = false) }
     }
 
+    fun onInAppReviewHandled() {
+        _uiState.update { it.copy(requestInAppReview = false) }
+    }
+
     fun onRequestOutcomeReroll() {
         val state = _uiState.value
         if (state.currentEvent == null || state.hasRerolledCurrentEvent) return
@@ -805,6 +828,12 @@ class LifeViewModel @Inject constructor(
             val updatedSeenTips = settingsRepository.getSeenTipsSnapshot()
             val statDeltas = buildStatDeltas(statsBefore, updatedCharacter.stats)
             val updatedTriggeredIds = triggeredEventIds
+            val isNegativeOutcome = !updatedCharacter.alive ||
+                updatedCharacter.criminalRecord.currentlyIncarcerated ||
+                updatedCharacter.criminalRecord.awaitingTrial ||
+                EventRepository.NEGATIVE_TAG in currentEvent.tags ||
+                updatedCharacter.stats.happiness < statsBefore.happiness ||
+                updatedCharacter.stats.health < statsBefore.health
             _uiState.update {
                 it.copy(
                     character = updatedCharacter,
@@ -814,6 +843,7 @@ class LifeViewModel @Inject constructor(
                     pendingEvents = if (updatedCharacter.alive) remaining else emptyList(),
                     hasRerolledCurrentEvent = false,
                     outcomeRerollMessage = null,
+                    recentNegativeEventForReview = isNegativeOutcome,
                     navigateToLifeSummary = !updatedCharacter.alive || it.navigateToLifeSummary,
                     eligibleJobs = careerEngine.getEligibleJobs(updatedCharacter),
                     netWorth = financeEngine.calculateNetWorth(updatedCharacter),
@@ -985,7 +1015,15 @@ class LifeViewModel @Inject constructor(
                 }
                 is ActiveMoment.Haggle -> {
                     val discount = MomentEngine.haggleDiscountPercent(result)
-                    when (val purchase = gameEngine.completeHaggleMoment(character, moment.catalogId, result)) {
+                    val chosenPaint = pendingPurchasePaints.remove(moment.catalogId) ?: -1
+                    when (
+                        val purchase = gameEngine.completeHaggleMoment(
+                            character = character,
+                            catalogId = moment.catalogId,
+                            result = result,
+                            paintVariant = chosenPaint
+                        )
+                    ) {
                         is PurchaseResult.Success -> {
                             persistImmediate(purchase.character)
                             processMidLifeAchievements(purchase.character)
@@ -1179,7 +1217,12 @@ class LifeViewModel @Inject constructor(
         if (!character.alive) return
 
         viewModelScope.launch {
-            when (val result = gameEngine.retire(character)) {
+            when (
+                val result = com.maisha.game.domain.career.LateCareerAndLegacyEngine.retireWithGoldenHandshake(
+                    character = character,
+                    careerEngine = careerEngine
+                )
+            ) {
                 is RetirementResult.Success -> {
                     val updatedCharacter = result.character
                     persist(updatedCharacter)
@@ -1480,6 +1523,33 @@ class LifeViewModel @Inject constructor(
         }
     }
 
+    fun onSelectShopAssetPaint(catalogId: String, paintVariant: Int) {
+        pendingPurchasePaints[catalogId] = paintVariant
+    }
+
+    fun onSelectOutfitPreset(presetId: String?) {
+        val character = _uiState.value.character ?: return
+        if (!character.alive) return
+        val nextAvatar = character.avatarConfig.copy(outfitPresetId = presetId)
+        val updated = character.copy(avatarConfig = nextAvatar)
+        _uiState.update { it.copy(character = updated) }
+        viewModelScope.launch {
+            persist(updated)
+        }
+    }
+
+    fun onSelectFrameAndPlate(frameId: String, plateId: String?) {
+        val character = _uiState.value.character ?: return
+        val updated = character.copy(
+            avatarConfig = character.avatarConfig.copy(backgroundPlateId = plateId)
+        )
+        _uiState.update { it.copy(character = updated, equippedFrameId = frameId) }
+        viewModelScope.launch {
+            collectionsRepository.equipPortraitFrame(frameId)
+            persist(updated)
+        }
+    }
+
     fun onPurchaseAsset(catalogId: String) {
         val character = _uiState.value.character ?: return
         if (!character.alive) return
@@ -1515,7 +1585,16 @@ class LifeViewModel @Inject constructor(
         if (!character.alive) return
 
         viewModelScope.launch {
-            when (val result = gameEngine.purchaseWithMortgage(character, catalogId, downPaymentPercent, termYears)) {
+            val chosenPaint = pendingPurchasePaints.remove(catalogId) ?: -1
+            when (
+                val result = gameEngine.purchaseWithMortgage(
+                    character = character,
+                    catalogId = catalogId,
+                    downPaymentPercent = downPaymentPercent,
+                    termYears = termYears,
+                    paintVariant = chosenPaint
+                )
+            ) {
                 is FinanceEngine.MortgagePurchaseResult.Success -> {
                     persist(result.character)
                     processMidLifeAchievements(result.character)
@@ -1942,6 +2021,424 @@ class LifeViewModel @Inject constructor(
                     careerMessage = context.getString(R.string.msg_work_effort_set)
                 )
             }
+        }
+    }
+
+    fun onSelectCareerBranch(branchId: String) {
+        val character = _uiState.value.character ?: return
+        if (!character.alive) return
+        viewModelScope.launch {
+            val updated = gameEngine.selectCareerBranch(character, branchId)
+            persist(updated)
+            _uiState.update { it.copy(character = updated) }
+        }
+    }
+
+    fun onTrainCompetency(
+        action: com.maisha.game.data.model.TrainingActionType,
+        focusCompetency: com.maisha.game.data.model.CompetencyType?
+    ) {
+        val character = _uiState.value.character ?: return
+        if (!character.alive) return
+        viewModelScope.launch {
+            when (val res = gameEngine.trainCompetency(character, action, focusCompetency)) {
+                is com.maisha.game.domain.career.TrainingResult.Success -> {
+                    persist(res.character)
+                    _uiState.update {
+                        it.copy(
+                            character = res.character,
+                            eligibleJobs = careerEngine.getEligibleJobs(res.character),
+                            careerMessage = res.message
+                        )
+                    }
+                }
+                is com.maisha.game.domain.career.TrainingResult.Failed -> {
+                    _uiState.update { it.copy(careerMessage = res.message) }
+                }
+            }
+        }
+    }
+
+    fun onSetYearPlan(plan: com.maisha.game.data.model.YearPlan) {
+        val character = _uiState.value.character ?: return
+        if (!character.alive) return
+        val updated = careerEngine.setYearPlan(character, plan)
+        viewModelScope.launch { persist(updated) }
+        _uiState.update { it.copy(character = updated) }
+    }
+
+    fun onApplyAutoYearPlan(effort: com.maisha.game.data.model.WorkEffort) {
+        val character = _uiState.value.character ?: return
+        if (!character.alive) return
+        val updated = careerEngine.setPlannedWorkEffort(character, effort)
+        viewModelScope.launch { persist(updated) }
+        _uiState.update { it.copy(character = updated) }
+    }
+
+    fun onStartStretchProject(template: com.maisha.game.data.model.StretchProject) {
+        val character = _uiState.value.character ?: return
+        if (!character.alive) return
+        val updated = com.maisha.game.domain.career.WorkYearEngine.startStretchProject(character, template)
+        viewModelScope.launch { persist(updated) }
+        _uiState.update { it.copy(character = updated) }
+    }
+
+    fun onShareStretchProject(projectId: String, coworkerId: String) {
+        val character = _uiState.value.character ?: return
+        if (!character.alive) return
+        val updated = com.maisha.game.domain.career.WorkYearEngine.shareStretchProject(character, projectId, coworkerId)
+        viewModelScope.launch { persist(updated) }
+        _uiState.update { it.copy(character = updated) }
+    }
+
+    fun onAppealPerformanceReview() {
+        val character = _uiState.value.character ?: return
+        if (!character.alive) return
+        val updated = com.maisha.game.domain.career.WorkYearEngine.appealPerformanceReview(character)
+        viewModelScope.launch { persist(updated) }
+        _uiState.update { it.copy(character = updated) }
+    }
+
+    fun onDismissReviewDay() {
+        val character = _uiState.value.character ?: return
+        val updated = com.maisha.game.domain.career.WorkYearEngine.dismissReviewDay(character)
+        viewModelScope.launch { persist(updated) }
+        _uiState.update { it.copy(character = updated) }
+    }
+
+    fun onSubmitJobApplication(jobId: String, referralContactId: String?) {
+        val character = _uiState.value.character ?: return
+        if (!character.alive) return
+        val (updated, app) = com.maisha.game.domain.career.JobMarketEngine.submitApplication(
+            character = character,
+            jobId = jobId,
+            referralContactId = referralContactId
+        )
+        viewModelScope.launch { persist(updated) }
+        _uiState.update {
+            it.copy(
+                character = updated,
+                careerMessage = if (app != null) {
+                    "Applied for ${app.jobTitle} at ${app.employer.name} (${app.stage.name.lowercase()})."
+                } else {
+                    "Application could not be submitted (max 5 open or cooldown active)."
+                }
+            )
+        }
+    }
+
+    fun onNegotiateOffer(offerId: String, tactic: com.maisha.game.domain.NegotiationTactics, askPercent: Int) {
+        val character = _uiState.value.character ?: return
+        if (!character.alive) return
+        val outcome = com.maisha.game.domain.career.JobMarketEngine.negotiateJobOffer(
+            character = character,
+            offerId = offerId,
+            tactic = tactic,
+            requestedAskPercent = askPercent
+        )
+        viewModelScope.launch { persist(outcome.character) }
+        _uiState.update { it.copy(character = outcome.character, careerMessage = outcome.message) }
+    }
+
+    fun onAcceptJobOffer(offerId: String, mode: com.maisha.game.data.model.ResignationMode) {
+        val character = _uiState.value.character ?: return
+        if (!character.alive) return
+        val updated = com.maisha.game.domain.career.JobMarketEngine.acceptOffer(character, offerId, mode)
+        viewModelScope.launch { persist(updated) }
+        _uiState.update {
+            it.copy(
+                character = updated,
+                eligibleJobs = careerEngine.getEligibleJobs(updated),
+                careerMessage = if (updated.career.activeCounterOffer != null) {
+                    "${updated.career.activeCounterOffer.employerName} sent a counter-offer!"
+                } else {
+                    updated.career.currentJob?.let { j -> "Joined ${updated.career.companyName} as ${j.title}!" }
+                }
+            )
+        }
+    }
+
+    fun onResolveCounterOffer(acceptCounter: Boolean, mode: com.maisha.game.data.model.ResignationMode) {
+        val character = _uiState.value.character ?: return
+        val updated = com.maisha.game.domain.career.JobMarketEngine.resolveCounterOffer(character, acceptCounter, mode)
+        viewModelScope.launch { persist(updated) }
+        _uiState.update {
+            it.copy(
+                character = updated,
+                eligibleJobs = careerEngine.getEligibleJobs(updated),
+                careerMessage = if (acceptCounter) "Accepted your current employer's counter-offer!" else "Completed move to new employer."
+            )
+        }
+    }
+
+    fun onResignWithNotice(mode: com.maisha.game.data.model.ResignationMode) {
+        val character = _uiState.value.character ?: return
+        val updated = com.maisha.game.domain.career.JobMarketEngine.resignCurrentJob(character, mode)
+        viewModelScope.launch { persist(updated) }
+        _uiState.update {
+            it.copy(
+                character = updated,
+                eligibleJobs = careerEngine.getEligibleJobs(updated),
+                careerMessage = "Resigned from your position."
+            )
+        }
+    }
+
+    fun onReconnectNetworkContact(contactId: String) {
+        val character = _uiState.value.character ?: return
+        val updated = com.maisha.game.domain.career.JobMarketEngine.reconnectWithContact(character, contactId)
+        viewModelScope.launch { persist(updated) }
+        _uiState.update { it.copy(character = updated) }
+    }
+
+    fun onLaunchPanelInterviewForApp(applicationId: String) {
+        val character = _uiState.value.character ?: return
+        val app = character.career.openApplications.firstOrNull { it.id == applicationId } ?: return
+        val session = com.maisha.game.domain.career.JobMarketEngine.generatePanelInterview(character, app)
+        // Resolve panel immediately via ActiveMoment/JobInterviewDialog if desired
+        _uiState.update { it.copy(activeJobInterview = session) }
+    }
+
+    fun onCashOutEquityGrant(grantId: String) {
+        val character = _uiState.value.character ?: return
+        if (!character.alive) return
+        val (updated, payout) = com.maisha.game.domain.career.CompensationEngine.cashOutEquityGrant(character, grantId)
+        if (payout <= 0) return
+        viewModelScope.launch { persist(updated) }
+        _uiState.update {
+            it.copy(
+                character = updated,
+                careerMessage = "Cashed out vested shares for ${com.maisha.game.util.formatMoney(payout, character.countryCode)}!"
+            )
+        }
+    }
+
+    fun onResolveRivalLoss(response: String) {
+        val character = _uiState.value.character ?: return
+        if (!character.alive) return
+        val updated = com.maisha.game.domain.career.WorkplaceV2Engine.resolveRivalLossChoice(character, response)
+        viewModelScope.launch { persist(updated) }
+        _uiState.update {
+            it.copy(
+                character = updated,
+                careerMessage = "Resolved promotion rivalry outcome."
+            )
+        }
+    }
+
+    fun onAdoptProtege(personId: String) {
+        val character = _uiState.value.character ?: return
+        if (!character.alive) return
+        val (updated, message) = com.maisha.game.domain.career.WorkplaceV2Engine.adoptProtege(character, personId)
+        viewModelScope.launch { persist(updated) }
+        _uiState.update { it.copy(character = updated, careerMessage = message) }
+    }
+
+    fun onManagerAction(personId: String?, action: com.maisha.game.data.model.ManagerReportAction) {
+        val character = _uiState.value.character ?: return
+        if (!character.alive) return
+        val (updated, message) = com.maisha.game.domain.career.WorkplaceV2Engine.performManagerAction(
+            character = character,
+            personId = personId,
+            action = action
+        )
+        viewModelScope.launch { persist(updated) }
+        _uiState.update { it.copy(character = updated, careerMessage = message) }
+    }
+
+    fun onExecuteExecDecision(type: com.maisha.game.data.model.ExecDecisionType) {
+        val character = _uiState.value.character ?: return
+        if (!character.alive) return
+        val (updated, message) = com.maisha.game.domain.career.WorkplaceV2Engine.executeStrategicDecision(character, type)
+        viewModelScope.launch { persist(updated) }
+        _uiState.update { it.copy(character = updated, careerMessage = message) }
+    }
+
+    fun onJobModeAction(actionId: String) {
+        val character = _uiState.value.character ?: return
+        if (!character.alive) return
+        val outcome = com.maisha.game.domain.career.modes.JobModeEngine.performDeskAction(character, actionId)
+        viewModelScope.launch { persist(outcome.character) }
+        _uiState.update { it.copy(character = outcome.character, careerMessage = outcome.message) }
+    }
+
+    fun onCountryWorkAction(actionId: String) {
+        val character = _uiState.value.character ?: return
+        if (!character.alive) return
+        val (updated, message) = when {
+            actionId == "CIVIL_EXAM" -> com.maisha.game.domain.career.CountryWorkEngine.sitCivilServiceExam(character)
+            actionId == "APPRENTICESHIP" -> com.maisha.game.domain.career.CountryWorkEngine.enrollCountryApprenticeship(character)
+            actionId == "NATIONAL_SERVICE" -> com.maisha.game.domain.career.CountryWorkEngine.completeNationalServiceYear(character)
+            actionId == "INFORMAL_SHIFT" -> com.maisha.game.domain.career.CountryWorkEngine.workInformalRole(character)
+            actionId.startsWith("OVERSEAS:") -> {
+                val host = actionId.removePrefix("OVERSEAS:").takeIf { it.isNotBlank() }
+                com.maisha.game.domain.career.CountryWorkEngine.startOverseasContract(character, host)
+            }
+            else -> character to "No country pathway action taken."
+        }
+        viewModelScope.launch { persist(updated) }
+        _uiState.update { it.copy(character = updated, careerMessage = message) }
+    }
+
+    fun onWorkLifeAction(action: com.maisha.game.data.model.LeaveActionType) {
+        val character = _uiState.value.character ?: return
+        if (!character.alive) return
+        val (updated, message) = com.maisha.game.domain.career.WorkLifeEngine.takeLeaveAction(character, action)
+        viewModelScope.launch { persist(updated) }
+        _uiState.update { it.copy(character = updated, careerMessage = message) }
+    }
+
+    fun onSelectGapExplanation(reason: com.maisha.game.data.model.GapExplanationReason) {
+        val character = _uiState.value.character ?: return
+        if (!character.alive) return
+        val (updated, message) = com.maisha.game.domain.career.SeparationAndComebackEngine.selectGapExplanation(character, reason)
+        viewModelScope.launch { persist(updated) }
+        _uiState.update { it.copy(character = updated, careerMessage = message) }
+    }
+
+    fun onComebackAction(action: com.maisha.game.data.model.ComebackActionType) {
+        val character = _uiState.value.character ?: return
+        if (!character.alive) return
+        val (updated, message) = com.maisha.game.domain.career.SeparationAndComebackEngine.performComebackAction(
+            character = character,
+            action = action,
+            businessEngine = com.maisha.game.domain.BusinessEngine(financeEngine)
+        )
+        viewModelScope.launch { persist(updated) }
+        _uiState.update {
+            it.copy(
+                character = updated,
+                careerMessage = message,
+                netWorth = financeEngine.calculateNetWorth(updated)
+            )
+        }
+    }
+
+    fun onEnterFreelance() {
+        val character = _uiState.value.character ?: return
+        if (!character.alive) return
+        val (updated, message) = com.maisha.game.domain.career.FreelanceAndLeapEngine.enterFreelanceMode(character)
+        applyCareer2Mutation(updated, message)
+    }
+
+    fun onWorkGigShift(gigType: com.maisha.game.data.model.GigWorkType) {
+        val character = _uiState.value.character ?: return
+        if (!character.alive) return
+        val (updated, message) = com.maisha.game.domain.career.FreelanceAndLeapEngine.workGigShift(character, gigType)
+        applyCareer2Mutation(updated, message)
+    }
+
+    fun onPitchFreelanceClient() {
+        val character = _uiState.value.character ?: return
+        if (!character.alive) return
+        val (updated, message) = com.maisha.game.domain.career.FreelanceAndLeapEngine.pitchNewClient(character)
+        applyCareer2Mutation(updated, message)
+    }
+
+    fun onCollectFreelanceReceivables() {
+        val character = _uiState.value.character ?: return
+        if (!character.alive) return
+        val (updated, message) = com.maisha.game.domain.career.FreelanceAndLeapEngine.collectReceivables(character)
+        applyCareer2Mutation(updated, message)
+    }
+
+    fun onContributeVoluntaryPension(amountScaled: Int) {
+        val character = _uiState.value.character ?: return
+        if (!character.alive) return
+        val (updated, message) = com.maisha.game.domain.career.FreelanceAndLeapEngine.contributeVoluntaryPension(character, amountScaled)
+        applyCareer2Mutation(updated, message)
+    }
+
+    fun onTakeLeapToStartup(
+        name: String,
+        industry: com.maisha.game.data.model.BusinessIndustry,
+        investmentScaled: Int
+    ) {
+        val character = _uiState.value.character ?: return
+        if (!character.alive) return
+        val (updated, message) = com.maisha.game.domain.career.FreelanceAndLeapEngine.takeLeapToStartup(
+            character = character,
+            businessName = name,
+            industry = industry,
+            investmentScaled = investmentScaled,
+            businessEngine = com.maisha.game.domain.BusinessEngine(financeEngine)
+        )
+        applyCareer2Mutation(updated, message)
+    }
+
+    fun onSpinOutIntrapreneur(ventureName: String) {
+        val character = _uiState.value.character ?: return
+        if (!character.alive) return
+        val (updated, message) = com.maisha.game.domain.career.FreelanceAndLeapEngine.spinOutInternalVenture(
+            character = character,
+            ventureName = ventureName,
+            businessEngine = com.maisha.game.domain.BusinessEngine(financeEngine)
+        )
+        applyCareer2Mutation(updated, message)
+    }
+
+    fun onActivatePhasedRetirement() {
+        val character = _uiState.value.character ?: return
+        if (!character.alive) return
+        val (updated, message) = com.maisha.game.domain.career.LateCareerAndLegacyEngine.activatePhasedRetirement(character)
+        applyCareer2Mutation(updated, message)
+    }
+
+    fun onRetireGoldenHandshake() {
+        val character = _uiState.value.character ?: return
+        if (!character.alive) return
+        when (
+            val result = com.maisha.game.domain.career.LateCareerAndLegacyEngine.retireWithGoldenHandshake(
+                character = character,
+                careerEngine = careerEngine
+            )
+        ) {
+            is RetirementResult.Success -> applyCareer2Mutation(
+                updated = result.character,
+                message = context.getString(R.string.msg_retired)
+            )
+            RetirementResult.Ineligible -> _uiState.update {
+                it.copy(careerMessage = "Reach age ${CareerEngine.MIN_RETIREMENT_AGE} in an active role to trigger a Golden Handshake retirement.")
+            }
+        }
+    }
+
+    fun onDismissRetirementFarewell() {
+        val character = _uiState.value.character ?: return
+        val updated = com.maisha.game.domain.career.LateCareerAndLegacyEngine.dismissRetirementFarewell(character)
+        applyCareer2Mutation(updated, null)
+    }
+
+    fun onPostRetirementConsult() {
+        val character = _uiState.value.character ?: return
+        if (!character.alive) return
+        val (updated, message) = com.maisha.game.domain.career.LateCareerAndLegacyEngine.postRetirementConsultingShift(character)
+        applyCareer2Mutation(updated, message)
+    }
+
+    fun onUnretire() {
+        val character = _uiState.value.character ?: return
+        if (!character.alive) return
+        val (updated, message) = com.maisha.game.domain.career.LateCareerAndLegacyEngine.unretireIntoAdvisoryRole(character)
+        applyCareer2Mutation(updated, message)
+    }
+
+    fun onContestAgeBiasRefresh() {
+        val character = _uiState.value.character ?: return
+        if (!character.alive) return
+        val (updated, message) = com.maisha.game.domain.career.LateCareerAndLegacyEngine.contestAgeBiasAndRefreshSkills(character)
+        applyCareer2Mutation(updated, message)
+    }
+
+    private fun applyCareer2Mutation(updated: Character, message: String?) {
+        viewModelScope.launch { persist(updated) }
+        _uiState.update {
+            it.copy(
+                character = updated,
+                careerMessage = message ?: it.careerMessage,
+                eligibleJobs = careerEngine.getEligibleJobs(updated),
+                netWorth = financeEngine.calculateNetWorth(updated)
+            )
         }
     }
 
@@ -4779,7 +5276,7 @@ class LifeViewModel @Inject constructor(
                 is TrialResult.Acquitted -> {
                     persistImmediate(result.character)
                     enqueueFeedback(
-                        FeedbackCue(sound = SoundEffect.EVENT_POSITIVE, haptic = HapticType.SUCCESS)
+                        FeedbackCue(sound = SoundEffect.GAVEL, haptic = HapticType.SUCCESS)
                     )
                     _uiState.update {
                         it.copy(
@@ -4793,13 +5290,21 @@ class LifeViewModel @Inject constructor(
                 is TrialResult.Sentenced -> {
                     persistImmediate(result.character)
                     val message = if (result.sentenceYears > 0) {
-                        context.getString(R.string.msg_crime_caught, result.sentenceYears)
+                        context.resources.getQuantityString(
+                            R.plurals.msg_crime_caught,
+                            result.sentenceYears,
+                            result.sentenceYears
+                        )
                     } else {
                         context.getString(R.string.msg_trial_no_prison_time)
                     }
                     if (result.sentenceYears > 0) {
                         enqueueFeedback(
-                            FeedbackCue(sound = SoundEffect.EVENT_NEGATIVE, haptic = HapticType.WARNING)
+                            FeedbackCue(sound = SoundEffect.CELL_DOOR, haptic = HapticType.WARNING)
+                        )
+                    } else {
+                        enqueueFeedback(
+                            FeedbackCue(sound = SoundEffect.GAVEL, haptic = HapticType.LIGHT_TAP)
                         )
                     }
                     _uiState.update {
@@ -4836,7 +5341,7 @@ class LifeViewModel @Inject constructor(
                 is DoctorResult.Treated -> {
                     persist(result.character)
                     appendStatDeltas(buildStatDeltas(statsBefore, result.character.stats, character.countryCode))
-                    enqueueFeedback(FeedbackCue(sound = SoundEffect.EVENT_POSITIVE, haptic = HapticType.SUCCESS))
+                    enqueueFeedback(FeedbackCue(sound = SoundEffect.HOSPITAL_BEEP, haptic = HapticType.SUCCESS))
                     _uiState.update {
                         it.copy(
                             character = result.character,
@@ -5194,7 +5699,12 @@ class LifeViewModel @Inject constructor(
                         )
                     }
                     appendStatDeltas(deltas)
-                    enqueueFeedback(FeedbackCue(sound = SoundEffect.BUTTON_TAP, haptic = HapticType.LIGHT_TAP))
+                    enqueueFeedback(
+                        FeedbackCue(
+                            sound = if (result.levelGained > 0) SoundEffect.LEVEL_UP else SoundEffect.TAP_WARM,
+                            haptic = if (result.levelGained > 0) HapticType.SUCCESS else HapticType.LIGHT_TAP
+                        )
+                    )
                     _uiState.update {
                         it.copy(
                             character = result.character,
@@ -5728,9 +6238,19 @@ class LifeViewModel @Inject constructor(
     fun onAchievementDialogDismissed() {
         _uiState.update { state ->
             val remaining = state.pendingAchievementQueue.drop(1)
+            val nextDialog = remaining.firstOrNull()
+            val canPromptReview = nextDialog == null &&
+                state.currentCelebration == null &&
+                !state.deferredInterstitialAd &&
+                !state.showInterstitialAd &&
+                state.character?.alive == true &&
+                !state.character.criminalRecord.currentlyIncarcerated &&
+                !state.character.criminalRecord.awaitingTrial &&
+                !state.recentNegativeEventForReview
             state.copy(
                 pendingAchievementQueue = remaining,
-                currentAchievementDialog = remaining.firstOrNull()
+                currentAchievementDialog = nextDialog,
+                requestInAppReview = state.requestInAppReview || canPromptReview
             )
         }
         maybeReleaseDeferredInterstitial()
@@ -5739,9 +6259,19 @@ class LifeViewModel @Inject constructor(
     fun onCelebrationDismissed() {
         _uiState.update { state ->
             val remaining = state.pendingCelebrationQueue.drop(1)
+            val nextCelebration = remaining.firstOrNull()
+            val canPromptReview = nextCelebration == null &&
+                state.currentAchievementDialog == null &&
+                !state.deferredInterstitialAd &&
+                !state.showInterstitialAd &&
+                state.character?.alive == true &&
+                !state.character.criminalRecord.currentlyIncarcerated &&
+                !state.character.criminalRecord.awaitingTrial &&
+                !state.recentNegativeEventForReview
             state.copy(
                 pendingCelebrationQueue = remaining,
-                currentCelebration = remaining.firstOrNull()
+                currentCelebration = nextCelebration,
+                requestInAppReview = state.requestInAppReview || canPromptReview
             )
         }
         maybeReleaseDeferredInterstitial()
@@ -5802,17 +6332,14 @@ class LifeViewModel @Inject constructor(
             val queue = state.pendingAchievementQueue + achievements
             state.copy(
                 pendingAchievementQueue = queue,
-                currentAchievementDialog = state.currentAchievementDialog ?: queue.firstOrNull(),
-                pendingFeedbackCues = state.pendingFeedbackCues + FeedbackCue(
-                    sound = SoundEffect.ACHIEVEMENT_UNLOCK,
-                    haptic = HapticType.SUCCESS
-                )
+                currentAchievementDialog = state.currentAchievementDialog ?: queue.firstOrNull()
             )
         }
         enqueueCelebration(CelebrationType.ACHIEVEMENT)
     }
 
     private fun enqueueCelebration(type: CelebrationType) {
+        enqueueFeedback(FeedbackManager.feedbackCueFor(feedbackEventForCelebration(type)))
         _uiState.update { state ->
             val queue = state.pendingCelebrationQueue + type
             state.copy(
@@ -6160,10 +6687,8 @@ class LifeViewModel @Inject constructor(
                             weeklyChallengeCompleted = true,
                             weeklyChallengeClaimSuccessMessage = rewardMsg,
                             pendingCelebrationQueue = it.pendingCelebrationQueue + CelebrationType.ACHIEVEMENT,
-                            pendingFeedbackCues = it.pendingFeedbackCues + FeedbackCue(
-                                sound = SoundEffect.ACHIEVEMENT_UNLOCK,
-                                haptic = HapticType.SUCCESS
-                            )
+                            pendingFeedbackCues = it.pendingFeedbackCues +
+                                FeedbackManager.feedbackCueFor(feedbackEventForCelebration(CelebrationType.ACHIEVEMENT))
                         )
                     }
                 }
@@ -6206,8 +6731,9 @@ class LifeViewModel @Inject constructor(
                 R.string.year_recap_portfolio_down,
                 formatMoney(fact.value, countryCode)
             )
-            YearRecapBuilder.FactType.VISA_TICK -> context.getString(
-                R.string.year_recap_visa_tick,
+            YearRecapBuilder.FactType.VISA_TICK -> context.resources.getQuantityString(
+                R.plurals.year_recap_visa_tick,
+                fact.value,
                 fact.value
             )
             YearRecapBuilder.FactType.CULTURE_SHOCK ->
@@ -6216,12 +6742,14 @@ class LifeViewModel @Inject constructor(
                 context.getString(R.string.year_recap_illness)
             YearRecapBuilder.FactType.PROMOTION ->
                 context.getString(R.string.year_recap_promotion)
-            YearRecapBuilder.FactType.QUEST_STREAK -> context.getString(
-                R.string.year_recap_quest_streak,
+            YearRecapBuilder.FactType.QUEST_STREAK -> context.resources.getQuantityString(
+                R.plurals.year_recap_quest_streak,
+                fact.value,
                 fact.value
             )
-            YearRecapBuilder.FactType.QUESTS_DONE -> context.getString(
-                R.string.year_recap_quests_done,
+            YearRecapBuilder.FactType.QUESTS_DONE -> context.resources.getQuantityString(
+                R.plurals.year_recap_quests_done,
+                fact.value,
                 fact.value
             )
         }

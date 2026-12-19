@@ -145,24 +145,50 @@ object ContentSafetyCatalog {
         event: LifeEvent,
         comfort: ContentComfortSettings
     ): Boolean {
-        val detectedTags = detectCategories(event).map { it.tag }
-        val effectiveTags = if (detectedTags.isEmpty()) {
-            event.tags.toSet()
-        } else {
-            event.tags.toSet() + detectedTags
+        if (comfort.allowViolenceAndCrime &&
+            comfort.allowMatureRomance &&
+            comfort.allowSubstanceUse &&
+            comfort.allowDeathAndSelfHarm
+        ) {
+            return true
         }
-        val blocksViolence = !comfort.allowViolenceAndCrime && (
-            TAG_VIOLENCE_AND_CRIME in effectiveTags ||
-                "crime" in effectiveTags ||
-                "prison" in effectiveTags ||
-                "requires_incarcerated" in effectiveTags
-            )
-        val blocksRomance = !comfort.allowMatureRomance && TAG_MATURE_ROMANCE in effectiveTags
-        val blocksSubstance = !comfort.allowSubstanceUse && TAG_SUBSTANCE_USE in effectiveTags
-        val blocksDeathSelfHarm = !comfort.allowDeathAndSelfHarm && (
-            TAG_DEATH_AND_SELF_HARM in effectiveTags || TAG_SELF_HARM_SUPPORT in effectiveTags
-            )
-        return !(blocksViolence || blocksRomance || blocksSubstance || blocksDeathSelfHarm)
+
+        val tags = event.tags
+        var cachedText: String? = null
+        fun text(): String = cachedText ?: combinedText(event).also { cachedText = it }
+
+        if (!comfort.allowViolenceAndCrime) {
+            if (tags.any {
+                    it == TAG_VIOLENCE_AND_CRIME ||
+                        it == "crime" ||
+                        it == "prison" ||
+                        it == "requires_incarcerated"
+                } ||
+                event.choices.any { !it.triggersCrime.isNullOrBlank() } ||
+                violenceCrimePatterns.any { it.containsMatchIn(text()) }
+            ) {
+                return false
+            }
+        }
+        if (!comfort.allowMatureRomance) {
+            if (TAG_MATURE_ROMANCE in tags || matureRomancePatterns.any { it.containsMatchIn(text()) }) {
+                return false
+            }
+        }
+        if (!comfort.allowSubstanceUse) {
+            if (TAG_SUBSTANCE_USE in tags || substanceUsePatterns.any { it.containsMatchIn(text()) }) {
+                return false
+            }
+        }
+        if (!comfort.allowDeathAndSelfHarm) {
+            if (TAG_DEATH_AND_SELF_HARM in tags ||
+                TAG_SELF_HARM_SUPPORT in tags ||
+                deathAndSelfHarmPatterns.any { it.containsMatchIn(text()) }
+            ) {
+                return false
+            }
+        }
+        return true
     }
 
     /**

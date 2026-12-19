@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="child_count">
+        <item quantity="zero">Hakuna watoto</item>
+        <item quantity="one">Mtoto %d</item>
+        <item quantity="other">Watoto %d</item>
+    </plurals>
+    <plurals name="years_remaining">
+        <item quantity="one">Mwaka %d uliobaki</item>
+        <item quantity="other">Miaka %d iliyobaki</item>
+    </plurals>
+    <plurals name="untreated_conditions_count">
+        <item quantity="one">Hali %d isiyotibiwa</item>
+        <item quantity="other">Hali %d zisizotibiwa</item>
+    </plurals>
+    <plurals name="eligible_jobs_count">
+        <item quantity="one">Kazi %d inayofaa</item>
+        <item quantity="other">Kazi %d zinazofaa</item>
+    </plurals>
+    <plurals name="actions_left_count">
+        <item quantity="one">Hatua %d Imebaki</item>
+        <item quantity="other">Hatua %d Zimebaki</item>
+    </plurals>
+    <plurals name="life_year_events_count">
+        <item quantity="one">tukio %1$d</item>
+        <item quantity="other">matukio %1$d</item>
+    </plurals>
+    <plurals name="actions_zone_count">
+        <item quantity="one">chaguo %1$d</item>
+        <item quantity="other">machaguo %1$d</item>
+    </plurals>
+    <plurals name="immigration_status_summary">
+        <item quantity="one">Visa ya sasa: %1$s · mwaka %2$d umesalia</item>
+        <item quantity="other">Visa ya sasa: %1$s · miaka %2$d imesalia</item>
+    </plurals>
+    <plurals name="visa_years_chip">
+        <item quantity="one">mwaka %d</item>
+        <item quantity="other">miaka %d</item>
+    </plurals>
+    <plurals name="format_visa_status">
+        <item quantity="one">Visa: %1$s (mwaka %2$d umesalia)</item>
+        <item quantity="other">Visa: %1$s (miaka %2$d imesalia)</item>
+    </plurals>
+    <plurals name="msg_in_prison">
+        <item quantity="one">Gerezani — mwaka %d umebaki</item>
+        <item quantity="other">Gerezani — miaka %d imebaki</item>
+    </plurals>
+    <plurals name="msg_incarcerated">
+        <item quantity="one">Kwa sasa gerezani — mwaka %d umebaki</item>
+        <item quantity="other">Kwa sasa gerezani — miaka %d imebaki</item>
+    </plurals>
+    <plurals name="msg_crime_caught">
+        <item quantity="one">Umekamatwa! Adhabu ya mwaka %d.</item>
+        <item quantity="other">Umekamatwa! Adhabu ya miaka %d.</item>
+    </plurals>
+    <plurals name="year_recap_visa_tick">
+        <item quantity="one">Muda wa visa: mwaka %1$d umebaki</item>
+        <item quantity="other">Muda wa visa: miaka %1$d imebaki</item>
+    </plurals>
+    <plurals name="year_recap_quest_streak">
+        <item quantity="one">Mfululizo wa malengo: mwaka %1$d</item>
+        <item quantity="other">Mfululizo wa malengo: miaka %1$d</item>
+    </plurals>
+    <plurals name="year_recap_quests_done">
+        <item quantity="one">Umekamilisha lengo %1$d la mwaka</item>
+        <item quantity="other">Umekamilisha malengo %1$d ya mwaka</item>
+    </plurals>
+    <plurals name="btn_show_earlier_years">
+        <item quantity="one">Mwaka wa awali (%1$d)</item>
+        <item quantity="other">Miaka ya awali (%1$d)</item>
+    </plurals>
+    <plurals name="share_family_married_kids">
+        <item quantity="one">Alioa/Aliolewa na %1$s · mtoto %2$d</item>
+        <item quantity="other">Alioa/Aliolewa na %1$s · watoto %2$d</item>
+    </plurals>
+    <plurals name="share_family_kids_only">
+        <item quantity="one">Mtoto %d, bila mwenzi</item>
+        <item quantity="other">Watoto %d, bila mwenzi</item>
+    </plurals>
+    <plurals name="format_heirloom_generations">
+        <item quantity="one">Katika familia kwa kizazi %1$d</item>
+        <item quantity="other">Katika familia kwa vizazi %1$d</item>
+    </plurals>
+    <plurals name="court_plea_reduced_exposure">
+        <item quantity="one">Kikomo cha adhabu ya makubaliano: hadi mwaka %1$d</item>
+        <item quantity="other">Kikomo cha adhabu ya makubaliano: hadi miaka %1$d</item>
+    </plurals>
+    <plurals name="highlight_title_crime_arrested">
+        <item quantity="one">Alikamatwa (mara %1$d)</item>
+        <item quantity="other">Alikamatwa (mara %1$d)</item>
+    </plurals>
+    <plurals name="highlight_title_crime_escape">
+        <item quantity="one">Alitoroka gerezani (mara %1$d)</item>
+        <item quantity="other">Alitoroka gerezani (mara %1$d)</item>
+    </plurals>
+    <plurals name="will_estate_preserved_fmt">
+        <item quantity="one">Mali %1$d iliyohifadhiwa hurithishwa moja kwa moja.</item>
+        <item quantity="other">Mali %1$d zilizohifadhiwa hurithishwa moja kwa moja.</item>
+    </plurals>
+    <plurals name="ancestry_vault_heirlooms_count">
+        <item quantity="zero">hakuna kumbukumbu za urithi</item>
+        <item quantity="one">urithi %1$d</item>
+        <item quantity="other">urithi %1$d</item>
+    </plurals>
+    <plurals name="ancestry_vault_estates_count">
+        <item quantity="zero">hakuna mali za ukoo</item>
+        <item quantity="one">mali %1$d ya ukoo</item>
+        <item quantity="other">mali %1$d za ukoo</item>
+    </plurals>
+</resources>

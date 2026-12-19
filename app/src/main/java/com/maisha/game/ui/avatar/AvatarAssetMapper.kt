@@ -12,25 +12,18 @@ import com.maisha.game.data.model.Expression
 import com.maisha.game.data.model.EyewearStyle
 import com.maisha.game.data.model.FacialHairStyle
 
+import com.maisha.game.ui.theme.AvatarPalettes
+
 /**
  * Maps [AvatarConfig] / age / expression to local vector drawable layers.
  * Missing combinations resolve to [R.drawable.avatar_transparent] so rendering never throws.
  */
 object AvatarAssetMapper {
 
-    private val skinTones = listOf(
-        Color(0xFFFFDBAC), Color(0xFFFFE0BD), Color(0xFFE8B88A), Color(0xFFD4A574),
-        Color(0xFFC68642), Color(0xFF8D5524), Color(0xFF6B4423), Color(0xFF4A2912)
-    )
-    private val hairColors = listOf(
-        Color(0xFF1A1A1A), Color(0xFF4A3728), Color(0xFF8B6914),
-        Color(0xFFB8860B), Color(0xFF6B4423), Color(0xFF808080)
-    )
-    private val outfitColors = listOf(
-        Color(0xFF1A8A8A), Color(0xFF2E5AAC), Color(0xFFE85D5D), Color(0xFFF4B942),
-        Color(0xFF7E57C2), Color(0xFF4CAF50), Color(0xFFCE93D8), Color(0xFF455A64)
-    )
-    private val seniorGrey = Color(0xFFB0B0B0)
+    private val skinTones = AvatarPalettes.skinTones
+    private val hairColors = AvatarPalettes.hairColors
+    private val outfitColors = AvatarPalettes.outfitColors
+    private val seniorGrey = AvatarPalettes.seniorGrey
 
     /** Hair styles drawn behind the head (long / voluminous). */
     private val backHairStyles = setOf(4, 5, 7)
@@ -168,7 +161,9 @@ object AvatarAssetMapper {
         facialFeature = config.facialFeature?.takeIf { it in 0 until AvatarConfig.FACIAL_FEATURE_COUNT },
         facialHair = config.facialHair,
         eyewear = config.eyewear,
-        agingDetails = config.agingDetails
+        agingDetails = config.agingDetails,
+        outfitPresetId = config.outfitPresetId,
+        backgroundPlateId = config.backgroundPlateId
     )
 
     /**

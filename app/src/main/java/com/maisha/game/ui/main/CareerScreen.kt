@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -57,6 +58,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -71,6 +73,7 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -134,8 +137,14 @@ import com.maisha.game.ui.components.AcademicDossierCard
 import com.maisha.game.ui.components.BusinessProgressionCard
 import com.maisha.game.ui.components.CareerAdvisorPanel
 import com.maisha.game.ui.components.CareerHeroCard
+import com.maisha.game.ui.components.CareerSectionMedallion
+import com.maisha.game.ui.components.CareerTimelineSection
+import com.maisha.game.ui.components.FreelanceHubHeroCard
+import com.maisha.game.ui.components.JobSeekerOrApprenticeHeroCard
+import com.maisha.game.ui.kit.SkeletonCard
 import com.maisha.game.ui.components.CategoryFilterChipRow
 import com.maisha.game.ui.components.ClubProgressAndRivalPanel
+import com.maisha.game.ui.components.ClubShieldBadge
 import com.maisha.game.ui.components.ConfirmActionDialog
 import com.maisha.game.ui.components.ConfirmSeverity
 import com.maisha.game.ui.components.ConfirmableActionHost
@@ -156,30 +165,41 @@ import com.maisha.game.ui.components.StatType
 import com.maisha.game.ui.components.TabPageHero
 import com.maisha.game.ui.components.UniversityProgressOverview
 import com.maisha.game.ui.components.WorkplaceRosterSheet
+import com.maisha.game.ui.components.LocalCareer2Actions
+import com.maisha.game.domain.career.CompetencyEngine
+import com.maisha.game.domain.career.EmployerEngine
+import com.maisha.game.domain.career.WorkLifeEngine
+import com.maisha.game.domain.career.modes.JobModeEngine
+import com.maisha.game.ui.components.CompetenciesAndTrainingSheet
+import com.maisha.game.ui.components.CompensationBreakdownSheet
+import com.maisha.game.ui.components.EmployerProfileCard
+import com.maisha.game.ui.components.JobLossRecoverySheet
+import com.maisha.game.ui.components.JobMarketBoardSheet
+import com.maisha.game.ui.components.JobModeWorkDeskSheet
+import com.maisha.game.ui.components.FreelanceAndLeapSheet
+import com.maisha.game.ui.components.GoldenHandshakeFarewellModal
+import com.maisha.game.ui.components.RetirementPlannerSheet
+import com.maisha.game.ui.components.CareerTimelineSheet
+import com.maisha.game.ui.components.ReviewDaySceneModal
+import com.maisha.game.ui.components.WorkCultureCard
+import com.maisha.game.ui.components.WorkLifeBalanceSheet
+import com.maisha.game.ui.components.YearPlanSheet
+import com.maisha.game.ui.components.ratingString
 import com.maisha.game.ui.components.rememberConfirmableAction
 import com.maisha.game.ui.illustrations.EmptyStateIllustration
 import com.maisha.game.ui.illustrations.EmptyStateIllustrationView
 import com.maisha.game.ui.kit.EmptyState
+import com.maisha.game.ui.kit.ContextHeaderBanner
+import com.maisha.game.ui.kit.SheetScaffold
 import com.maisha.game.ui.kit.StatusPill
+import com.maisha.game.ui.kit.rememberContextBannerCollapseState
 import com.maisha.game.ui.theme.AppIcons
-import com.maisha.game.ui.theme.BorderCardSlate
-import com.maisha.game.ui.theme.CardMintBg
-import com.maisha.game.ui.theme.CardMintBorder
-import com.maisha.game.ui.theme.CoralNegative
-import com.maisha.game.ui.theme.CreamBg
-import com.maisha.game.ui.theme.CreamMuted
-import com.maisha.game.ui.theme.GoldAccent
-import com.maisha.game.ui.theme.InkPrimary
-import com.maisha.game.ui.theme.InkSecondary
-import com.maisha.game.ui.theme.InkTertiary
-import com.maisha.game.ui.theme.LifeGreen
+import com.maisha.game.ui.theme.LocalMaishaContext
+import com.maisha.game.ui.theme.MaishaContext
 import com.maisha.game.ui.theme.MaishaKitTheme
 import com.maisha.game.ui.theme.MaishaRadius
 import com.maisha.game.ui.theme.MaishaSpacing
-import com.maisha.game.ui.theme.NavyDeep
-import com.maisha.game.ui.theme.PaperWhite
 import com.maisha.game.ui.theme.RoyalIndigo
-import com.maisha.game.ui.theme.SuccessGreen
 import com.maisha.game.ui.theme.TealPrimary
 import com.maisha.game.ui.theme.Tone
 import com.maisha.game.util.formatMoney
@@ -191,7 +211,7 @@ private val schoolUiEngine by lazy { EducationEngine(RelocationEngine()) }
 
 private enum class CareerCategory { ALL, WORK, SCHOOL, BUSINESS, POLITICS }
 
-private enum class CareerSheet { NONE, CLASSMATES, CLUBS, UNIVERSITY, FAME, JOBS, JOB_LISTINGS, LICENSES, TRADE_SCHOOL }
+private enum class CareerSheet { NONE, CLASSMATES, CLUBS, UNIVERSITY, FAME, JOBS, JOB_LISTINGS, LICENSES, TRADE_SCHOOL, COMPETENCIES, YEAR_PLAN, JOB_MARKET, COMPENSATION, WORK_DESK, WORK_LIFE, JOB_LOSS, FREELANCE_LEAP, RETIREMENT_PLANNER, CAREER_TIMELINE }
 
 private enum class CareerListContentType {
     Banner,
@@ -570,7 +590,7 @@ fun CareerScreen(
     val isIncarcerated = character.criminalRecord.currentlyIncarcerated
     val isMilitaryCareer = currentJob?.isMilitary == true
     val showDeploymentBanner = character.career.pendingDeployment || character.career.isDeployed
-    val militaryAccent = Color(0xFF556B2F) // olive drab
+    val militaryAccent = com.maisha.game.ui.theme.MonumentPalettes.MilitaryOlive // olive drab
     val eligibleIds = eligibleJobs.map { it.id }.toSet()
     val canStartBusiness = character.alive &&
         character.age >= BusinessEngine.MIN_BUSINESS_AGE &&
@@ -655,6 +675,16 @@ fun CareerScreen(
             CareerSheet.JOB_LISTINGS -> !isIncarcerated && !isRetired && character.age >= 18
             CareerSheet.LICENSES -> !isIncarcerated && character.age >= CareerEngine.MIN_LICENSE_AGE
             CareerSheet.TRADE_SCHOOL -> !isIncarcerated && character.age >= EducationEngine.TRADE_ACADEMY_MIN_AGE
+            CareerSheet.COMPETENCIES -> !isIncarcerated && !isRetired && character.age >= CompetencyEngine.MIN_TRAINING_AGE
+            CareerSheet.YEAR_PLAN -> !isIncarcerated && !isRetired && character.career.currentJob != null
+            CareerSheet.JOB_MARKET -> !isIncarcerated && !isRetired && character.age >= CareerEngine.MIN_JOB_AGE
+            CareerSheet.COMPENSATION -> !isIncarcerated && !isRetired && character.career.currentJob != null
+            CareerSheet.WORK_DESK -> !isIncarcerated && !isRetired && JobModeEngine.isModeActiveAndEnabled(character)
+            CareerSheet.WORK_LIFE -> !isIncarcerated && !isRetired && character.career.currentJob != null
+            CareerSheet.JOB_LOSS -> !isIncarcerated && !isRetired && character.age >= CareerEngine.MIN_JOB_AGE
+            CareerSheet.FREELANCE_LEAP -> !isIncarcerated && !isRetired && character.age >= CareerEngine.MIN_JOB_AGE
+            CareerSheet.RETIREMENT_PLANNER -> !isIncarcerated && character.age >= CareerEngine.MIN_JOB_AGE
+            CareerSheet.CAREER_TIMELINE -> !isIncarcerated && character.age >= CareerEngine.MIN_JOB_AGE
         }
         if (!valid) activeCareerSheet = CareerSheet.NONE
     }
@@ -669,35 +699,88 @@ fun CareerScreen(
         }
     }
 
-    Column(
-        modifier = modifier
-            .fillMaxSize()
-            .background(MaishaKitTheme.tokens.canvas)
-            .padding(horizontal = 12.dp, vertical = 6.dp)
-            .semantics { isTraversalGroup = true }
-    ) {
-        if (character.age >= 6 && visibleCategories.size > 1) {
-            CategoryFilterChipRow(
-                labels = categoryLabels,
-                selectedIndex = visibleCategories.indexOf(category).coerceAtLeast(0),
-                onSelected = { idx ->
-                    visibleCategories.getOrNull(idx)?.let { selectedCategoryName = it.name }
-                },
-                modifier = Modifier
-                    .padding(bottom = 8.dp)
-                    .semantics { traversalIndex = 0f }
-            )
+    val careerListState = rememberLazyListState()
+    val bannerState = rememberContextBannerCollapseState()
+    val careerContext = when {
+        isIncarcerated -> MaishaContext.PRISON
+        category == CareerCategory.BUSINESS -> MaishaContext.BUSINESS
+        category == CareerCategory.POLITICS -> MaishaContext.POLITICS
+        category == CareerCategory.SCHOOL ||
+            (category == CareerCategory.ALL && isActivelyEnrolled && character.career.currentJob == null) -> MaishaContext.EDUCATION
+        else -> MaishaContext.CAREER
+    }
+    val careerHeroIcon = when (careerContext) {
+        MaishaContext.PRISON -> AppIcons.PrisonBars
+        MaishaContext.BUSINESS -> AppIcons.BusinessBuilding
+        MaishaContext.POLITICS -> AppIcons.GovernmentSeal
+        MaishaContext.EDUCATION -> AppIcons.Education
+        else -> AppIcons.Career
+    }
+    val careerHeroSubtitle = character.career.currentJob?.title
+        ?: if (isRetired) {
+            stringResource(R.string.career_subtitle_retired)
+        } else if (isActivelyEnrolled) {
+            stringResource(R.string.section_school_life)
+        } else {
+            character.countryCode
         }
-        LazyColumn(
-            modifier = Modifier
+
+    CompositionLocalProvider(LocalMaishaContext provides careerContext) {
+        Column(
+            modifier = modifier
                 .fillMaxSize()
-                .semantics {
-                    isTraversalGroup = true
-                    traversalIndex = 1f
-                },
-            contentPadding = PaddingValues(bottom = 20.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp)
+                .background(MaishaKitTheme.tokens.canvas)
+                .nestedScroll(
+                    bannerState.createNestedScroll {
+                        careerListState.firstVisibleItemIndex == 0 && careerListState.firstVisibleItemScrollOffset == 0
+                    }
+                )
+                .semantics { isTraversalGroup = true }
         ) {
+            ContextHeaderBanner(
+                context = careerContext,
+                title = stringResource(R.string.screen_career),
+                subtitle = careerHeroSubtitle,
+                leadingIcon = careerHeroIcon,
+                scrollOffsetPx = bannerState.scrollOffsetPx,
+                collapseRangePx = bannerState.collapseRangePx,
+                expandedHeight = 96.dp,
+                collapsedHeight = 56.dp
+            )
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .weight(1f)
+                    .padding(horizontal = 12.dp, vertical = 6.dp)
+            ) {
+                if (character.age >= 6 && visibleCategories.size > 1) {
+                    CategoryFilterChipRow(
+                        labels = categoryLabels,
+                        selectedIndex = visibleCategories.indexOf(category).coerceAtLeast(0),
+                        onSelected = { idx ->
+                            visibleCategories.getOrNull(idx)?.let { selectedCategoryName = it.name }
+                        },
+                        modifier = Modifier
+                            .padding(bottom = 8.dp)
+                            .semantics { traversalIndex = 0f }
+                    )
+                }
+                LazyColumn(
+                    state = careerListState,
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .semantics {
+                            isTraversalGroup = true
+                            traversalIndex = 1f
+                        },
+                    contentPadding = PaddingValues(bottom = 20.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+            if (uiState.isLoading) {
+                items(3) {
+                    SkeletonCard(modifier = Modifier.fillMaxWidth())
+                }
+            }
             if (showDeploymentBanner) {
                 item(
                     key = "deployment_banner",
@@ -753,13 +836,13 @@ fun CareerScreen(
                                 modifier = Modifier
                                     .size(56.dp)
                                     .clip(RoundedCornerShape(28.dp))
-                                    .background(LifeGreen.copy(alpha = 0.12f)),
+                                    .background(MaishaKitTheme.tokens.positive.accent.copy(alpha = 0.12f)),
                                 contentAlignment = Alignment.Center
                             ) {
                                 Icon(
                                     imageVector = Icons.Rounded.Stroller,
                                     contentDescription = null,
-                                    tint = LifeGreen,
+                                    tint = MaishaKitTheme.tokens.positive.accent,
                                     modifier = Modifier.size(32.dp)
                                 )
                             }
@@ -887,7 +970,7 @@ fun CareerScreen(
                                     title = stringResource(R.string.section_school_clubs),
                                     subtitle = character.education.schoolClub?.name ?: "Join a club or sports team",
                                     icon = Icons.Rounded.EmojiEvents,
-                                    iconTint = GoldAccent,
+                                    iconTint = MaishaKitTheme.tokens.warning.accent,
                                     trailingBadge = if (character.education.schoolClub != null) "Member" else null,
                                     insideContainer = true,
                                     onClick = { activeCareerSheet = CareerSheet.CLUBS }
@@ -901,7 +984,7 @@ fun CareerScreen(
                                     title = stringResource(R.string.section_university_dashboard),
                                     subtitle = character.education.universityMajor?.courseLabel ?: "Degrees, Tuition & Loans",
                                     icon = Icons.Rounded.School,
-                                    iconTint = LifeGreen,
+                                    iconTint = MaishaKitTheme.tokens.positive.accent,
                                     insideContainer = true,
                                     onClick = { activeCareerSheet = CareerSheet.UNIVERSITY }
                                 )
@@ -930,6 +1013,7 @@ fun CareerScreen(
                                 key = "current_job",
                                 contentType = CareerListContentType.WorkState
                             ) {
+                                val selectBranch = LocalCareer2Actions.current.onSelectCareerBranch
                                 CurrentJobCard(
                                     character = character,
                                     canRetire = character.age >= MIN_RETIREMENT_AGE,
@@ -937,11 +1021,34 @@ fun CareerScreen(
                                     onQuitJob = onQuitJob,
                                     onRetire = { retireConfirm.request(Unit) },
                                     onSetWorkEffort = onSetWorkEffort,
+                                    onSelectCareerBranch = selectBranch,
                                     onOfficeAction = onOfficeAction,
                                     onWorkplaceAction = onWorkplaceAction,
                                     onWorkPipDeliverable = onWorkPipDeliverable,
-                                    onRebutPipWithHR = onRebutPipWithHR
+                                    onRebutPipWithHR = onRebutPipWithHR,
+                                    onOpenYearPlan = { activeCareerSheet = CareerSheet.YEAR_PLAN }
                                 )
+                            }
+                        }
+                        !isActivelyEnrolled && character.age >= CareerEngine.MIN_JOB_AGE -> {
+                            item(
+                                key = "non_employed_hero",
+                                contentType = CareerListContentType.WorkState
+                            ) {
+                                val actions2 = LocalCareer2Actions.current
+                                if (character.career.freelanceState.isFreelancing) {
+                                    FreelanceHubHeroCard(
+                                        character = character,
+                                        onOpenFreelanceHub = { activeCareerSheet = CareerSheet.FREELANCE_LEAP }
+                                    )
+                                } else {
+                                    JobSeekerOrApprenticeHeroCard(
+                                        character = character,
+                                        hireChancePct = hireChance,
+                                        onOpenJobMarket = { activeCareerSheet = CareerSheet.JOB_MARKET },
+                                        onOpenRecovery = { activeCareerSheet = CareerSheet.JOB_LOSS }
+                                    )
+                                }
                             }
                         }
                     }
@@ -997,7 +1104,7 @@ fun CareerScreen(
                                             "Browse positions in ${character.countryCode}"
                                         },
                                         icon = Icons.Rounded.Work,
-                                        iconTint = LifeGreen,
+                                        iconTint = MaishaKitTheme.tokens.positive.accent,
                                         enabled = canWorkFullTime,
                                         trailingBadge = if (canWorkFullTime && eligibleJobs.isNotEmpty()) {
                                             pluralStringResource(R.plurals.eligible_jobs_count, eligibleJobs.size, eligibleJobs.size)
@@ -1030,7 +1137,7 @@ fun CareerScreen(
                                         title = stringResource(R.string.section_fame_talent_hub),
                                         subtitle = "Training, gigs & endorsements",
                                         icon = Icons.Rounded.Star,
-                                        iconTint = GoldAccent,
+                                        iconTint = MaishaKitTheme.tokens.warning.accent,
                                         insideContainer = true,
                                         onClick = { activeCareerSheet = CareerSheet.FAME }
                                     )
@@ -1068,6 +1175,136 @@ fun CareerScreen(
                                         },
                                         insideContainer = true,
                                         onClick = { activeCareerSheet = CareerSheet.TRADE_SCHOOL }
+                                    )
+                                    hasWorkRowAbove = true
+                                }
+
+                                if (!isRetired && character.age >= CareerEngine.MIN_JOB_AGE) {
+                                    InsetDivider()
+                                    DrillDownRow(
+                                        title = stringResource(R.string.section_job_market),
+                                        subtitle = stringResource(R.string.desc_job_market),
+                                        icon = AppIcons.Career,
+                                        iconTint = MaishaKitTheme.tokens.positive.accent,
+                                        trailingBadge = character.career.pendingOffers.takeIf { it.isNotEmpty() }?.size?.let { "$it offers" },
+                                        insideContainer = true,
+                                        onClick = { activeCareerSheet = CareerSheet.JOB_MARKET }
+                                    )
+                                }
+
+                                if (currentJob != null && !isRetired) {
+                                    InsetDivider()
+                                    DrillDownRow(
+                                        title = stringResource(R.string.section_compensation),
+                                        subtitle = stringResource(R.string.desc_compensation),
+                                        icon = AppIcons.Wealth,
+                                        iconTint = MaishaKitTheme.tokens.positive.accent,
+                                        insideContainer = true,
+                                        onClick = { activeCareerSheet = CareerSheet.COMPENSATION }
+                                    )
+                                    InsetDivider()
+                                    val (satNow, wlNow) = WorkLifeEngine.evaluateWorkLifeSnapshot(character)
+                                    DrillDownRow(
+                                        title = stringResource(R.string.section_work_life),
+                                        subtitle = stringResource(R.string.desc_work_life_fmt, wlNow.weeklyHoursWorked, wlNow.commuteHoursPerWeek),
+                                        icon = AppIcons.Health,
+                                        iconTint = MaishaKitTheme.tokens.brand.accent,
+                                        trailingBadge = "$satNow%",
+                                        insideContainer = true,
+                                        onClick = { activeCareerSheet = CareerSheet.WORK_LIFE }
+                                    )
+                                }
+
+                                val deskSnapshot = if (currentJob != null && !isRetired) {
+                                    JobModeEngine.describeDeskSnapshot(character)
+                                } else {
+                                    null
+                                }
+                                if (deskSnapshot != null) {
+                                    InsetDivider()
+                                    DrillDownRow(
+                                        title = stringResource(R.string.section_work_desk),
+                                        subtitle = deskSnapshot.stageSubtitle,
+                                        icon = AppIcons.Career,
+                                        iconTint = MaishaKitTheme.tokens.brand.accent,
+                                        trailingBadge = "${deskSnapshot.actionsRemaining}/${deskSnapshot.maxActionsPerYear}",
+                                        insideContainer = true,
+                                        onClick = { activeCareerSheet = CareerSheet.WORK_DESK }
+                                    )
+                                }
+
+                                if (!isRetired && character.age >= CompetencyEngine.MIN_TRAINING_AGE) {
+                                    if (hasWorkRowAbove) InsetDivider()
+                                    val fitReport = careerEngine.roleFitReport(character)
+                                    DrillDownRow(
+                                        title = stringResource(R.string.section_competencies_training),
+                                        subtitle = stringResource(R.string.desc_competencies_training),
+                                        icon = AppIcons.Performance,
+                                        iconTint = MaishaKitTheme.tokens.brand.accent,
+                                        trailingBadge = if (currentJob != null) "${fitReport.fitScore}%" else null,
+                                        insideContainer = true,
+                                        onClick = { activeCareerSheet = CareerSheet.COMPETENCIES }
+                                    )
+                                }
+
+                                if (!isRetired && character.age >= CareerEngine.MIN_JOB_AGE &&
+                                    (currentJob == null || character.career.unemploymentState.isActive || character.career.unemploymentGapYears > 0)
+                                ) {
+                                    InsetDivider()
+                                    DrillDownRow(
+                                        title = stringResource(R.string.section_jobloss_recovery),
+                                        subtitle = stringResource(R.string.desc_jobloss_recovery_fmt, character.career.unemploymentState.savingsRunwayMonths),
+                                        icon = AppIcons.Career,
+                                        iconTint = MaishaKitTheme.tokens.warning.accent,
+                                        trailingBadge = if (character.career.unemploymentState.isActive) "${character.career.unemploymentState.savingsRunwayMonths}m" else null,
+                                        insideContainer = true,
+                                        onClick = { activeCareerSheet = CareerSheet.JOB_LOSS }
+                                    )
+                                }
+
+                                if (!isRetired && character.age >= CareerEngine.MIN_JOB_AGE) {
+                                    InsetDivider()
+                                    DrillDownRow(
+                                        title = stringResource(R.string.section_freelance_leap),
+                                        subtitle = stringResource(R.string.desc_freelance_leap),
+                                        leadingContent = {
+                                            CareerSectionMedallion(icon = AppIcons.Wealth, tone = Tone.POSITIVE)
+                                        },
+                                        trailingBadge = if (character.career.freelanceState.isFreelancing) "ACTIVE" else null,
+                                        insideContainer = true,
+                                        onClick = { activeCareerSheet = CareerSheet.FREELANCE_LEAP }
+                                    )
+                                }
+
+                                if (character.age >= CareerEngine.MIN_JOB_AGE) {
+                                    InsetDivider()
+                                    DrillDownRow(
+                                        title = stringResource(R.string.section_retire_planner),
+                                        subtitle = stringResource(R.string.desc_retire_planner),
+                                        leadingContent = {
+                                            CareerSectionMedallion(icon = AppIcons.Career, tone = Tone.BRAND)
+                                        },
+                                        insideContainer = true,
+                                        onClick = { activeCareerSheet = CareerSheet.RETIREMENT_PLANNER }
+                                    )
+                                    InsetDivider()
+                                    DrillDownRow(
+                                        title = stringResource(R.string.section_career_timeline),
+                                        subtitle = stringResource(R.string.desc_career_timeline),
+                                        leadingContent = {
+                                            CareerSectionMedallion(icon = AppIcons.Performance, tone = Tone.INFO)
+                                        },
+                                        insideContainer = true,
+                                        onClick = { activeCareerSheet = CareerSheet.CAREER_TIMELINE }
+                                    )
+                                }
+
+                                if (character.age >= CareerEngine.MIN_JOB_AGE) {
+                                    InsetDivider()
+                                    val actions2 = LocalCareer2Actions.current
+                                    WorkCultureCard(
+                                        character = character,
+                                        onCountryWorkAction = actions2.onCountryWorkAction
                                     )
                                 }
                             }
@@ -1191,454 +1428,484 @@ fun CareerScreen(
                     }
                 }
             }
+            }
         }
+    }
 
         when (activeCareerSheet) {
             CareerSheet.CLASSMATES -> {
-                ModalBottomSheet(
-                    onDismissRequest = { activeCareerSheet = CareerSheet.NONE },
-                    sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-                    containerColor = MaishaKitTheme.tokens.surface,
-                    shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp)
+                SheetScaffold(
+                    title = stringResource(R.string.section_school_life),
+                    leadingIcon = AppIcons.Education,
+                    tone = Tone.BRAND,
+                    context = MaishaContext.EDUCATION,
+                    onDismiss = { activeCareerSheet = CareerSheet.NONE }
                 ) {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(16.dp)
-                            .verticalScroll(rememberScrollState())
-                    ) {
-                        SchoolLifeSectionCard(
-                            character = character,
-                            onPerformSchoolActivity = onPerformSchoolActivity,
-                            onSchoolPersonInteraction = onSchoolPersonInteraction,
-                            onResolveExpulsionHearing = onResolveExpulsionHearing,
-                            onServeDetention = onServeDetention,
-                            onApologizeToPrincipal = onApologizeToPrincipal
-                        )
-                    }
+                    SchoolLifeSectionCard(
+                        character = character,
+                        onPerformSchoolActivity = onPerformSchoolActivity,
+                        onSchoolPersonInteraction = onSchoolPersonInteraction,
+                        onResolveExpulsionHearing = onResolveExpulsionHearing,
+                        onServeDetention = onServeDetention,
+                        onApologizeToPrincipal = onApologizeToPrincipal
+                    )
                 }
             }
             CareerSheet.CLUBS -> {
-                ModalBottomSheet(
-                    onDismissRequest = { activeCareerSheet = CareerSheet.NONE },
-                    sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-                    containerColor = MaishaKitTheme.tokens.surface,
-                    shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp)
+                SheetScaffold(
+                    title = stringResource(R.string.section_school_clubs),
+                    leadingIcon = AppIcons.SchoolClub,
+                    tone = Tone.WARM,
+                    context = MaishaContext.EDUCATION,
+                    onDismiss = { activeCareerSheet = CareerSheet.NONE }
                 ) {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(16.dp)
-                            .verticalScroll(rememberScrollState())
-                    ) {
-                        SchoolClubSectionCard(
-                            character = character,
-                            onJoinSchoolClub = onJoinSchoolClub,
-                            onPerformClubActivity = onPerformClubActivity,
-                            onClaimClubMajorEvent = onClaimClubMajorEvent,
-                            onHostClubFundraiser = onHostClubFundraiser,
-                            onChallengeRivalSchool = onChallengeRivalSchool,
-                            onLeadClubStrategy = onLeadClubStrategy,
-                            onMentorClubJunior = onMentorClubJunior,
-                            onLeaveSchoolClub = onLeaveSchoolClub
-                        )
-                    }
+                    SchoolClubSectionCard(
+                        character = character,
+                        onJoinSchoolClub = onJoinSchoolClub,
+                        onPerformClubActivity = onPerformClubActivity,
+                        onClaimClubMajorEvent = onClaimClubMajorEvent,
+                        onHostClubFundraiser = onHostClubFundraiser,
+                        onChallengeRivalSchool = onChallengeRivalSchool,
+                        onLeadClubStrategy = onLeadClubStrategy,
+                        onMentorClubJunior = onMentorClubJunior,
+                        onLeaveSchoolClub = onLeaveSchoolClub
+                    )
                 }
             }
             CareerSheet.UNIVERSITY -> {
-                ModalBottomSheet(
-                    onDismissRequest = { activeCareerSheet = CareerSheet.NONE },
-                    sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-                    containerColor = MaishaKitTheme.tokens.surface,
-                    shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp)
+                SheetScaffold(
+                    title = stringResource(R.string.section_university_dashboard),
+                    leadingIcon = AppIcons.Education,
+                    tone = Tone.POSITIVE,
+                    context = MaishaContext.EDUCATION,
+                    onDismiss = { activeCareerSheet = CareerSheet.NONE }
                 ) {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(16.dp)
-                            .verticalScroll(rememberScrollState())
-                    ) {
-                        UniversityDashboardCard(
-                            character = character,
-                            onEnrollInUniversity = onEnrollInUniversity,
-                            onCampusJob = onCampusJob,
-                            onInternship = onInternship,
-                            onRepayStudentLoan = onRepayStudentLoan,
-                            onStartCareerTrack = onStartCareerTrack,
-                            onCampusMixer = onCampusMixer,
-                            onProfessorOfficeHours = onProfessorOfficeHours,
-                            onExamAllNighter = onExamAllNighter,
-                            onCampusRivalryPrank = onCampusRivalryPrank,
-                            onTriggerExamFocusCheck = onTriggerExamFocusCheck
-                        )
-                    }
+                    UniversityDashboardCard(
+                        character = character,
+                        onEnrollInUniversity = onEnrollInUniversity,
+                        onCampusJob = onCampusJob,
+                        onInternship = onInternship,
+                        onRepayStudentLoan = onRepayStudentLoan,
+                        onStartCareerTrack = onStartCareerTrack,
+                        onCampusMixer = onCampusMixer,
+                        onProfessorOfficeHours = onProfessorOfficeHours,
+                        onExamAllNighter = onExamAllNighter,
+                        onCampusRivalryPrank = onCampusRivalryPrank,
+                        onTriggerExamFocusCheck = onTriggerExamFocusCheck
+                    )
                 }
             }
             CareerSheet.FAME -> {
-                ModalBottomSheet(
-                    onDismissRequest = { activeCareerSheet = CareerSheet.NONE },
-                    sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-                    containerColor = MaishaKitTheme.tokens.surface,
-                    shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp)
+                SheetScaffold(
+                    title = stringResource(R.string.section_fame_talent_hub),
+                    leadingIcon = AppIcons.CreatorCollab,
+                    tone = Tone.WARM,
+                    context = MaishaContext.FAME,
+                    onDismiss = { activeCareerSheet = CareerSheet.NONE }
                 ) {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(16.dp)
-                            .verticalScroll(rememberScrollState())
-                    ) {
-                        FameSocialMediaBoard(
-                            character = character,
-                            careerEngine = careerEngine,
-                            onCreateAccount = onCreateSocialAccount,
-                            onPostContent = onPostSocialContent,
-                            onBrandSponsorship = onBrandSponsorship,
-                            onCreatorCollab = onCreatorCollab,
-                            onDigitalDetox = onDigitalDetox,
-                            onMonetizeAds = onMonetizeSocialAds,
-                            onHandleDrama = onHandleSocialDrama,
-                            onTrainTalent = onTrainTalent,
-                            onSignEndorsement = onSignEndorsement,
-                            onDropEndorsement = onDropEndorsement,
-                            onLeaveCareerTrack = onLeaveCareerTrack,
-                            onStartCareerTrack = onStartCareerTrack,
-                            onPracticeCareerTrack = onPracticeCareerTrack
-                        )
-                    }
+                    FameSocialMediaBoard(
+                        character = character,
+                        careerEngine = careerEngine,
+                        onCreateAccount = onCreateSocialAccount,
+                        onPostContent = onPostSocialContent,
+                        onBrandSponsorship = onBrandSponsorship,
+                        onCreatorCollab = onCreatorCollab,
+                        onDigitalDetox = onDigitalDetox,
+                        onMonetizeAds = onMonetizeSocialAds,
+                        onHandleDrama = onHandleSocialDrama,
+                        onTrainTalent = onTrainTalent,
+                        onSignEndorsement = onSignEndorsement,
+                        onDropEndorsement = onDropEndorsement,
+                        onLeaveCareerTrack = onLeaveCareerTrack,
+                        onStartCareerTrack = onStartCareerTrack,
+                        onPracticeCareerTrack = onPracticeCareerTrack
+                    )
                 }
             }
             CareerSheet.JOBS -> {
-                ModalBottomSheet(
-                    onDismissRequest = { activeCareerSheet = CareerSheet.NONE },
-                    sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-                    containerColor = MaishaKitTheme.tokens.surface,
-                    shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp)
+                SheetScaffold(
+                    title = stringResource(R.string.section_part_time_marketplace),
+                    leadingIcon = AppIcons.SideHustle,
+                    tone = Tone.INFO,
+                    context = MaishaContext.CAREER,
+                    onDismiss = { activeCareerSheet = CareerSheet.NONE }
                 ) {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(16.dp)
-                            .verticalScroll(rememberScrollState())
-                    ) {
-                        JobsAndSideHustlesCard(
-                            character = character,
-                            careerEngine = careerEngine,
-                            onWorkPartTime = onWorkPartTime,
-                            onExecuteSideHustle = onExecuteSideHustle,
-                            onQuitPartTimeJob = onQuitPartTimeJob,
-                            onRestStudentEnergy = onRestStudentEnergy
-                        )
-                    }
+                    JobsAndSideHustlesCard(
+                        character = character,
+                        careerEngine = careerEngine,
+                        onWorkPartTime = onWorkPartTime,
+                        onExecuteSideHustle = onExecuteSideHustle,
+                        onQuitPartTimeJob = onQuitPartTimeJob,
+                        onRestStudentEnergy = onRestStudentEnergy
+                    )
                 }
             }
             CareerSheet.JOB_LISTINGS -> {
-                ModalBottomSheet(
-                    onDismissRequest = { activeCareerSheet = CareerSheet.NONE },
-                    sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-                    containerColor = MaishaKitTheme.tokens.surface,
-                    shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp)
+                SheetScaffold(
+                    title = stringResource(R.string.section_job_listings),
+                    subtitle = hireChance?.let { stringResource(R.string.format_hire_outlook, it) },
+                    leadingIcon = AppIcons.Career,
+                    tone = Tone.INFO,
+                    context = MaishaContext.CAREER,
+                    onDismiss = { activeCareerSheet = CareerSheet.NONE }
                 ) {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(16.dp)
-                            .verticalScroll(rememberScrollState()),
-                        verticalArrangement = Arrangement.spacedBy(10.dp)
-                    ) {
-                        Text(
-                            text = stringResource(R.string.section_job_listings),
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold
+                    if (eligibleJobs.isEmpty()) {
+                        EmptyStateCard(
+                            illustration = EmptyStateIllustration.ACTIONS,
+                            title = stringResource(R.string.screen_career),
+                            message = stringResource(R.string.empty_career_no_eligible)
                         )
-                        if (hireChance != null) {
-                            Text(
-                                text = stringResource(R.string.format_hire_outlook, hireChance),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = InkTertiary
+                    } else {
+                        val countryJobs = JobPool.getJobsForCountry(character.countryCode)
+                        countryJobs.forEach { job ->
+                            val isEligible = job.id in eligibleIds
+                            val reason = jobIneligibilityReason(character, job)
+                            JobOpportunityCard(
+                                character = character,
+                                job = job,
+                                countryCode = character.countryCode,
+                                isEligible = isEligible,
+                                ineligibilityReason = reason,
+                                onApply = {
+                                    activeCareerSheet = CareerSheet.NONE
+                                    onStartJobInterview(job.id)
+                                }
                             )
                         }
-                        if (eligibleJobs.isEmpty()) {
-                            EmptyStateCard(
-                                illustration = EmptyStateIllustration.ACTIONS,
-                                title = stringResource(R.string.screen_career),
-                                message = stringResource(R.string.empty_career_no_eligible)
-                            )
-                        } else {
-                            val countryJobs = JobPool.getJobsForCountry(character.countryCode)
-                            countryJobs.forEach { job ->
-                                val isEligible = job.id in eligibleIds
-                                val reason = jobIneligibilityReason(character, job)
-                                JobOpportunityCard(
-                                    character = character,
-                                    job = job,
-                                    countryCode = character.countryCode,
-                                    isEligible = isEligible,
-                                    ineligibilityReason = reason,
-                                    onApply = {
-                                        activeCareerSheet = CareerSheet.NONE
-                                        onStartJobInterview(job.id)
-                                    }
-                                )
-                            }
-                        }
-                        Spacer(modifier = Modifier.height(24.dp))
                     }
                 }
             }
             CareerSheet.LICENSES -> {
-                ModalBottomSheet(
-                    onDismissRequest = { activeCareerSheet = CareerSheet.NONE },
-                    sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-                    containerColor = MaishaKitTheme.tokens.surface,
-                    shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp)
+                SheetScaffold(
+                    title = stringResource(R.string.section_professional_licenses),
+                    subtitle = stringResource(R.string.desc_professional_licenses),
+                    leadingIcon = AppIcons.LicenseBadge,
+                    tone = Tone.BRAND,
+                    context = MaishaContext.CAREER,
+                    onDismiss = { activeCareerSheet = CareerSheet.NONE }
                 ) {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(16.dp)
-                            .verticalScroll(rememberScrollState()),
-                        verticalArrangement = Arrangement.spacedBy(10.dp)
-                    ) {
-                        Text(
-                            text = stringResource(R.string.section_professional_licenses),
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold
-                        )
-                        Text(
-                            text = stringResource(R.string.desc_professional_licenses),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = InkSecondary
-                        )
-                        CareerLicense.entries.forEach { license ->
-                            val earned = license in character.career.acquiredLicenses
-                            val eligible = careerEngine.canSitLicenseExam(character, license)
-                            val fee = careerEngine.licenseExamFee(character, license)
-                            Surface(
-                                shape = RoundedCornerShape(14.dp),
-                                color = if (earned) CardMintBg else MaterialTheme.colorScheme.surface,
-                                border = BorderStroke(
-                                    1.dp,
-                                    if (earned) CardMintBorder else BorderCardSlate
-                                ),
-                                modifier = Modifier.fillMaxWidth()
-                            ) {
-                                Row(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .padding(12.dp),
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(10.dp)
-                                ) {
-                                    Column(modifier = Modifier.weight(1f)) {
-                                        Text(
-                                            text = careerEngine.licenseLabel(license),
-                                            style = MaterialTheme.typography.titleSmall,
-                                            fontWeight = FontWeight.Bold,
-                                            color = InkPrimary
-                                        )
-                                        Text(
-                                            text = when (license) {
-                                                CareerLicense.MEDICAL_BOARD -> "Unlocks Chief Surgeon · Req: Medicine/Nursing or Smarts 72+"
-                                                CareerLicense.BAR_EXAM -> "Unlocks Senior Trial Partner · Req: Law or Smarts 70+"
-                                                CareerLicense.ENGINEERING_CHARTER -> "Unlocks Principal Chartered Engineer · Req: Engineering/CS or Smarts 68+"
-                                                CareerLicense.FLIGHT_COMMERCIAL -> "Unlocks Airline Captain · Req: Driver License, Health 65+, Smarts 60+"
-                                                CareerLicense.EXECUTIVE_MBA -> "Unlocks Managing Director · Req: Business, Promotion or Smarts 65+"
-                                            },
-                                            style = MaterialTheme.typography.bodySmall,
-                                            color = InkSecondary
-                                        )
-                                    }
-                                    if (earned) {
-                                        Surface(
-                                            shape = RoundedCornerShape(99.dp),
-                                            color = SuccessGreen.copy(alpha = 0.14f)
-                                        ) {
-                                            Text(
-                                                text = stringResource(R.string.badge_license_earned),
-                                                style = MaterialTheme.typography.labelSmall,
-                                                fontWeight = FontWeight.Bold,
-                                                color = SuccessGreen,
-                                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
-                                            )
-                                        }
-                                    } else if (!character.career.isRetired) {
-                                        Button(
-                                            onClick = { onTakeLicenseExam(license) },
-                                            enabled = eligible && character.stats.money >= fee,
-                                            shape = RoundedCornerShape(10.dp),
-                                            colors = ButtonDefaults.buttonColors(containerColor = RoyalIndigo)
-                                        ) {
-                                            Text(
-                                                text = "${stringResource(R.string.btn_sit_license_exam)} (${formatMoney(fee, character.countryCode)})",
-                                                style = MaterialTheme.typography.labelSmall,
-                                                fontWeight = FontWeight.Bold
-                                            )
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                        Spacer(modifier = Modifier.height(24.dp))
-                    }
-                }
-            }
-            CareerSheet.TRADE_SCHOOL -> {
-                ModalBottomSheet(
-                    onDismissRequest = { activeCareerSheet = CareerSheet.NONE },
-                    sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-                    containerColor = MaishaKitTheme.tokens.surface,
-                    shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp)
-                ) {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(16.dp)
-                            .verticalScroll(rememberScrollState()),
-                        verticalArrangement = Arrangement.spacedBy(10.dp)
-                    ) {
-                        Text(
-                            text = stringResource(R.string.section_trade_academy),
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold,
-                            color = InkPrimary
-                        )
-                        Text(
-                            text = stringResource(R.string.desc_trade_academy),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = InkSecondary
-                        )
-
-                        if (character.education.nightSchoolAttendedThisYear) {
-                            Surface(
-                                shape = RoundedCornerShape(10.dp),
-                                color = com.maisha.game.ui.theme.CardHoneyBg,
-                                border = BorderStroke(1.dp, com.maisha.game.ui.theme.CardHoneyBorder),
-                                modifier = Modifier.fillMaxWidth()
-                            ) {
-                                Text(
-                                    text = stringResource(R.string.msg_adult_edu_done_year),
-                                    style = MaterialTheme.typography.labelMedium,
-                                    color = GoldAccent,
-                                    fontWeight = FontWeight.SemiBold,
-                                    modifier = Modifier.padding(10.dp)
-                                )
-                            }
-                        }
-
-                        if (schoolUiEngine.canEarnAdultSecondaryDiploma(character) ||
-                            (character.age >= 19 && character.education.stage != SchoolStage.GRADUATED &&
-                                !(character.education.stage == SchoolStage.SECONDARY && character.education.kcseGrade != null))
+                    CareerLicense.entries.forEach { license ->
+                        val earned = license in character.career.acquiredLicenses
+                        val eligible = careerEngine.canSitLicenseExam(character, license)
+                        val fee = careerEngine.licenseExamFee(character, license)
+                        Surface(
+                            shape = RoundedCornerShape(14.dp),
+                            color = if (earned) MaishaKitTheme.tokens.pastels.mint.container else MaterialTheme.colorScheme.surface,
+                            border = BorderStroke(
+                                1.dp,
+                                if (earned) MaishaKitTheme.tokens.pastels.mint.border else MaishaKitTheme.tokens.hairline
+                            ),
+                            modifier = Modifier.fillMaxWidth()
                         ) {
-                            val gedCost = schoolUiEngine.adultNightSchoolCost(character.countryCode)
-                            val canEnrollGed = schoolUiEngine.canEarnAdultSecondaryDiploma(character)
-                            Surface(
-                                shape = RoundedCornerShape(14.dp),
-                                color = com.maisha.game.ui.theme.CardAzureBg,
-                                border = BorderStroke(1.dp, com.maisha.game.ui.theme.CardAzureBorder),
-                                modifier = Modifier.fillMaxWidth()
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(12.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(10.dp)
                             ) {
-                                Column(
-                                    modifier = Modifier.padding(14.dp),
-                                    verticalArrangement = Arrangement.spacedBy(8.dp)
-                                ) {
+                                Column(modifier = Modifier.weight(1f)) {
                                     Text(
-                                        text = stringResource(R.string.adult_ged_title),
+                                        text = careerEngine.licenseLabel(license),
                                         style = MaterialTheme.typography.titleSmall,
                                         fontWeight = FontWeight.Bold,
-                                        color = RoyalIndigo
+                                        color = MaishaKitTheme.tokens.inkPrimary
                                     )
                                     Text(
-                                        text = stringResource(R.string.adult_ged_desc),
+                                        text = when (license) {
+                                            CareerLicense.MEDICAL_BOARD -> "Unlocks Chief Surgeon · Req: Medicine/Nursing or Smarts 72+"
+                                            CareerLicense.BAR_EXAM -> "Unlocks Senior Trial Partner · Req: Law or Smarts 70+"
+                                            CareerLicense.ENGINEERING_CHARTER -> "Unlocks Principal Chartered Engineer · Req: Engineering/CS or Smarts 68+"
+                                            CareerLicense.FLIGHT_COMMERCIAL -> "Unlocks Airline Captain · Req: Driver License, Health 65+, Smarts 60+"
+                                            CareerLicense.EXECUTIVE_MBA -> "Unlocks Managing Director · Req: Business, Promotion or Smarts 65+"
+                                        },
                                         style = MaterialTheme.typography.bodySmall,
-                                        color = InkSecondary
+                                        color = MaishaKitTheme.tokens.inkSecondary
                                     )
-                                    Button(
-                                        onClick = onEarnAdultSecondaryDiploma,
-                                        enabled = canEnrollGed && character.stats.money >= gedCost,
-                                        shape = RoundedCornerShape(10.dp),
-                                        colors = ButtonDefaults.buttonColors(containerColor = RoyalIndigo),
-                                        modifier = Modifier.fillMaxWidth()
+                                }
+                                if (earned) {
+                                    Surface(
+                                        shape = RoundedCornerShape(99.dp),
+                                        color = MaishaKitTheme.tokens.positive.accent.copy(alpha = 0.14f)
                                     ) {
                                         Text(
-                                            text = stringResource(
-                                                R.string.btn_enroll_ged,
-                                                formatMoney(gedCost, character.countryCode)
-                                            ),
+                                            text = stringResource(R.string.badge_license_earned),
+                                            style = MaterialTheme.typography.labelSmall,
+                                            fontWeight = FontWeight.Bold,
+                                            color = MaishaKitTheme.tokens.positive.accent,
+                                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
+                                        )
+                                    }
+                                } else if (!character.career.isRetired) {
+                                    Button(
+                                        onClick = { onTakeLicenseExam(license) },
+                                        enabled = eligible && character.stats.money >= fee,
+                                        shape = RoundedCornerShape(10.dp),
+                                        colors = ButtonDefaults.buttonColors(containerColor = RoyalIndigo)
+                                    ) {
+                                        Text(
+                                            text = "${stringResource(R.string.btn_sit_license_exam)} (${formatMoney(fee, character.countryCode)})",
+                                            style = MaterialTheme.typography.labelSmall,
                                             fontWeight = FontWeight.Bold
                                         )
                                     }
                                 }
                             }
                         }
+                    }
+                }
+            }
+            CareerSheet.TRADE_SCHOOL -> {
+                SheetScaffold(
+                    title = stringResource(R.string.section_trade_academy),
+                    subtitle = stringResource(R.string.desc_trade_academy),
+                    leadingIcon = AppIcons.TradeSkill,
+                    tone = Tone.INFO,
+                    context = MaishaContext.EDUCATION,
+                    onDismiss = { activeCareerSheet = CareerSheet.NONE }
+                ) {
+                    if (character.education.nightSchoolAttendedThisYear) {
+                        Surface(
+                            shape = RoundedCornerShape(10.dp),
+                            color = MaishaKitTheme.tokens.pastels.honey.container,
+                            border = BorderStroke(1.dp, MaishaKitTheme.tokens.pastels.honey.border),
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Text(
+                                text = stringResource(R.string.msg_adult_edu_done_year),
+                                style = MaterialTheme.typography.labelMedium,
+                                color = MaishaKitTheme.tokens.warning.accent,
+                                fontWeight = FontWeight.SemiBold,
+                                modifier = Modifier.padding(10.dp)
+                            )
+                        }
+                    }
 
-                        TradeCertificate.entries.forEach { cert ->
-                            val earned = cert in character.education.tradeCertificates
-                            val eligible = schoolUiEngine.canEarnTradeCertificate(character, cert)
-                            val fee = schoolUiEngine.tradeCertificateCost(character, cert)
-                            Surface(
-                                shape = RoundedCornerShape(14.dp),
-                                color = if (earned) CardMintBg else MaterialTheme.colorScheme.surface,
-                                border = BorderStroke(1.dp, if (earned) CardMintBorder else BorderCardSlate),
-                                modifier = Modifier.fillMaxWidth()
+                    if (schoolUiEngine.canEarnAdultSecondaryDiploma(character) ||
+                        (character.age >= 19 && character.education.stage != SchoolStage.GRADUATED &&
+                            !(character.education.stage == SchoolStage.SECONDARY && character.education.kcseGrade != null))
+                    ) {
+                        val gedCost = schoolUiEngine.adultNightSchoolCost(character.countryCode)
+                        val canEnrollGed = schoolUiEngine.canEarnAdultSecondaryDiploma(character)
+                        Surface(
+                            shape = RoundedCornerShape(14.dp),
+                            color = MaishaKitTheme.tokens.pastels.azure.container,
+                            border = BorderStroke(1.dp, MaishaKitTheme.tokens.pastels.azure.border),
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Column(
+                                modifier = Modifier.padding(14.dp),
+                                verticalArrangement = Arrangement.spacedBy(8.dp)
                             ) {
-                                Row(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .padding(12.dp),
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                                Text(
+                                    text = stringResource(R.string.adult_ged_title),
+                                    style = MaterialTheme.typography.titleSmall,
+                                    fontWeight = FontWeight.Bold,
+                                    color = RoyalIndigo
+                                )
+                                Text(
+                                    text = stringResource(R.string.adult_ged_desc),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaishaKitTheme.tokens.inkSecondary
+                                )
+                                Button(
+                                    onClick = onEarnAdultSecondaryDiploma,
+                                    enabled = canEnrollGed && character.stats.money >= gedCost,
+                                    shape = RoundedCornerShape(10.dp),
+                                    colors = ButtonDefaults.buttonColors(containerColor = RoyalIndigo),
+                                    modifier = Modifier.fillMaxWidth()
                                 ) {
-                                    Column(modifier = Modifier.weight(1f)) {
+                                    Text(
+                                        text = stringResource(
+                                            R.string.btn_enroll_ged,
+                                            formatMoney(gedCost, character.countryCode)
+                                        ),
+                                        fontWeight = FontWeight.Bold
+                                    )
+                                }
+                            }
+                        }
+                    }
+
+                    TradeCertificate.entries.forEach { cert ->
+                        val earned = cert in character.education.tradeCertificates
+                        val eligible = schoolUiEngine.canEarnTradeCertificate(character, cert)
+                        val fee = schoolUiEngine.tradeCertificateCost(character, cert)
+                        Surface(
+                            shape = RoundedCornerShape(14.dp),
+                            color = if (earned) MaishaKitTheme.tokens.pastels.mint.container else MaterialTheme.colorScheme.surface,
+                            border = BorderStroke(1.dp, if (earned) MaishaKitTheme.tokens.pastels.mint.border else MaishaKitTheme.tokens.hairline),
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(12.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(10.dp)
+                            ) {
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Text(
+                                        text = cert.title,
+                                        style = MaterialTheme.typography.titleSmall,
+                                        fontWeight = FontWeight.Bold,
+                                        color = MaishaKitTheme.tokens.inkPrimary
+                                    )
+                                    Text(
+                                        text = "${cert.unlockedJobTitle} · ${cert.description}",
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaishaKitTheme.tokens.inkSecondary
+                                    )
+                                }
+                                if (earned) {
+                                    Surface(
+                                        shape = RoundedCornerShape(99.dp),
+                                        color = MaishaKitTheme.tokens.positive.accent.copy(alpha = 0.14f)
+                                    ) {
                                         Text(
-                                            text = cert.title,
-                                            style = MaterialTheme.typography.titleSmall,
+                                            text = stringResource(R.string.badge_certified),
+                                            style = MaterialTheme.typography.labelSmall,
                                             fontWeight = FontWeight.Bold,
-                                            color = InkPrimary
-                                        )
-                                        Text(
-                                            text = "${cert.unlockedJobTitle} · ${cert.description}",
-                                            style = MaterialTheme.typography.bodySmall,
-                                            color = InkSecondary
+                                            color = MaishaKitTheme.tokens.positive.accent,
+                                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
                                         )
                                     }
-                                    if (earned) {
-                                        Surface(
-                                            shape = RoundedCornerShape(99.dp),
-                                            color = SuccessGreen.copy(alpha = 0.14f)
-                                        ) {
-                                            Text(
-                                                text = stringResource(R.string.badge_certified),
-                                                style = MaterialTheme.typography.labelSmall,
-                                                fontWeight = FontWeight.Bold,
-                                                color = SuccessGreen,
-                                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
-                                            )
-                                        }
-                                    } else {
-                                        Button(
-                                            onClick = { onEarnTradeCertificate(cert) },
-                                            enabled = eligible && character.stats.money >= fee,
-                                            shape = RoundedCornerShape(10.dp),
-                                            colors = ButtonDefaults.buttonColors(containerColor = TealPrimary)
-                                        ) {
-                                            Text(
-                                                text = stringResource(
-                                                    R.string.btn_certify_trade,
-                                                    formatMoney(fee, character.countryCode)
-                                                ),
-                                                style = MaterialTheme.typography.labelSmall,
-                                                fontWeight = FontWeight.Bold
-                                            )
-                                        }
+                                } else {
+                                    Button(
+                                        onClick = { onEarnTradeCertificate(cert) },
+                                        enabled = eligible && character.stats.money >= fee,
+                                        shape = RoundedCornerShape(10.dp),
+                                        colors = ButtonDefaults.buttonColors(containerColor = TealPrimary)
+                                    ) {
+                                        Text(
+                                            text = stringResource(
+                                                R.string.btn_certify_trade,
+                                                formatMoney(fee, character.countryCode)
+                                            ),
+                                            style = MaterialTheme.typography.labelSmall,
+                                            fontWeight = FontWeight.Bold
+                                        )
                                     }
                                 }
                             }
                         }
-                        Spacer(modifier = Modifier.height(24.dp))
                     }
                 }
             }
+            CareerSheet.COMPETENCIES -> {
+                val trainAction = LocalCareer2Actions.current.onTrainCompetency
+                CompetenciesAndTrainingSheet(
+                    character = character,
+                    onTrainCompetency = trainAction,
+                    onDismiss = { activeCareerSheet = CareerSheet.NONE }
+                )
+            }
+            CareerSheet.YEAR_PLAN -> {
+                val actions2 = LocalCareer2Actions.current
+                YearPlanSheet(
+                    character = character,
+                    onSetYearPlan = actions2.onSetYearPlan,
+                    onApplyAutoPreset = actions2.onApplyAutoYearPlan,
+                    onStartStretchProject = actions2.onStartStretchProject,
+                    onShareStretchProject = actions2.onShareStretchProject,
+                    onDismiss = { activeCareerSheet = CareerSheet.NONE }
+                )
+            }
+            CareerSheet.JOB_MARKET -> {
+                val actions2 = LocalCareer2Actions.current
+                JobMarketBoardSheet(
+                    character = character,
+                    onSubmitApplication = actions2.onSubmitJobApplication,
+                    onNegotiateOffer = actions2.onNegotiateOffer,
+                    onAcceptOffer = actions2.onAcceptJobOffer,
+                    onResolveCounterOffer = actions2.onResolveCounterOffer,
+                    onResignWithNotice = actions2.onResignWithNotice,
+                    onReconnectContact = actions2.onReconnectNetworkContact,
+                    onLaunchPanelInterview = actions2.onLaunchPanelInterviewForApp,
+                    onDismiss = { activeCareerSheet = CareerSheet.NONE }
+                )
+            }
+            CareerSheet.COMPENSATION -> {
+                val actions2 = LocalCareer2Actions.current
+                CompensationBreakdownSheet(
+                    character = character,
+                    onCashOutEquityGrant = actions2.onCashOutEquityGrant,
+                    onDismiss = { activeCareerSheet = CareerSheet.NONE }
+                )
+            }
+            CareerSheet.WORK_DESK -> {
+                val actions2 = LocalCareer2Actions.current
+                JobModeWorkDeskSheet(
+                    character = character,
+                    onPerformAction = actions2.onJobModeAction,
+                    onDismiss = { activeCareerSheet = CareerSheet.NONE }
+                )
+            }
+            CareerSheet.WORK_LIFE -> {
+                val actions2 = LocalCareer2Actions.current
+                WorkLifeBalanceSheet(
+                    character = character,
+                    onLeaveAction = actions2.onWorkLifeAction,
+                    onDismiss = { activeCareerSheet = CareerSheet.NONE }
+                )
+            }
+            CareerSheet.JOB_LOSS -> {
+                val actions2 = LocalCareer2Actions.current
+                JobLossRecoverySheet(
+                    character = character,
+                    onSelectGapExplanation = actions2.onSelectGapExplanation,
+                    onComebackAction = actions2.onComebackAction,
+                    onDismiss = { activeCareerSheet = CareerSheet.NONE }
+                )
+            }
+            CareerSheet.FREELANCE_LEAP -> {
+                val actions2 = LocalCareer2Actions.current
+                FreelanceAndLeapSheet(
+                    character = character,
+                    onEnterFreelance = actions2.onEnterFreelance,
+                    onWorkGigShift = actions2.onWorkGigShift,
+                    onPitchClient = actions2.onPitchFreelanceClient,
+                    onCollectReceivables = actions2.onCollectFreelanceReceivables,
+                    onContributeVoluntaryPension = actions2.onContributeVoluntaryPension,
+                    onTakeLeapToStartup = actions2.onTakeLeapToStartup,
+                    onSpinOutIntrapreneur = actions2.onSpinOutIntrapreneur,
+                    onDismiss = { activeCareerSheet = CareerSheet.NONE }
+                )
+            }
+            CareerSheet.RETIREMENT_PLANNER -> {
+                val actions2 = LocalCareer2Actions.current
+                RetirementPlannerSheet(
+                    character = character,
+                    onActivatePhasedRetirement = actions2.onActivatePhasedRetirement,
+                    onRetireGoldenHandshake = actions2.onRetireGoldenHandshake,
+                    onPostRetirementConsult = actions2.onPostRetirementConsult,
+                    onUnretire = actions2.onUnretire,
+                    onContestAgeBiasRefresh = actions2.onContestAgeBiasRefresh,
+                    onDismiss = { activeCareerSheet = CareerSheet.NONE }
+                )
+            }
+            CareerSheet.CAREER_TIMELINE -> {
+                CareerTimelineSheet(
+                    character = character,
+                    onDismiss = { activeCareerSheet = CareerSheet.NONE }
+                )
+            }
             CareerSheet.NONE -> Unit
+        }
+        val reviewActions = LocalCareer2Actions.current
+        character.career.pendingReviewSummary?.let { pendingReview ->
+            ReviewDaySceneModal(
+                character = character,
+                review = pendingReview,
+                onAppeal = reviewActions.onAppealPerformanceReview,
+                onDismiss = reviewActions.onDismissReviewDay
+            )
+        }
+        if (character.career.careerLegacy.pendingRetirementFarewell) {
+            GoldenHandshakeFarewellModal(
+                character = character,
+                onDismiss = reviewActions.onDismissRetirementFarewell
+            )
         }
     }
 }
@@ -1650,8 +1917,8 @@ private fun BusinessCard(
     onSell: () -> Unit
 ) {
     val profitColor = when {
-        business.lastYearProfit > 0 -> SuccessGreen
-        business.lastYearProfit < 0 -> CoralNegative
+        business.lastYearProfit > 0 -> MaishaKitTheme.tokens.positive.accent
+        business.lastYearProfit < 0 -> MaishaKitTheme.tokens.danger.accent
         else -> MaterialTheme.colorScheme.onSurfaceVariant
     }
     val profitLabel = when {
@@ -1929,14 +2196,14 @@ private fun UniversityDashboardCard(
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = MaishaRadius.cardShape,
-        colors = CardDefaults.cardColors(containerColor = com.maisha.game.ui.theme.CardAzureBg),
-        border = BorderStroke(1.dp, com.maisha.game.ui.theme.CardAzureBorder)
+        colors = CardDefaults.cardColors(containerColor = MaishaKitTheme.tokens.pastels.azure.container),
+        border = BorderStroke(1.dp, MaishaKitTheme.tokens.pastels.azure.border)
     ) {
         Column(modifier = Modifier.padding(14.dp)) {
             Text(
                 text = stringResource(R.string.section_university_dashboard),
                 style = MaterialTheme.typography.labelMedium,
-                color = GoldAccent
+                color = MaishaKitTheme.tokens.warning.accent
             )
 
             if (inUniversity) {
@@ -2076,14 +2343,14 @@ private fun UniversityDashboardCard(
                         title = stringResource(R.string.university_action_office_hours_title),
                         subtitle = stringResource(R.string.university_action_office_hours_desc),
                         icon = AppIcons.Education,
-                        iconTint = LifeGreen,
+                        iconTint = MaishaKitTheme.tokens.positive.accent,
                         onClick = onProfessorOfficeHours
                     )
                     DrillDownRow(
                         title = stringResource(R.string.university_action_all_nighter_title),
                         subtitle = stringResource(R.string.university_action_all_nighter_desc),
                         icon = AppIcons.Performance,
-                        iconTint = GoldAccent,
+                        iconTint = MaishaKitTheme.tokens.warning.accent,
                         onClick = onExamAllNighter
                     )
                     DrillDownRow(
@@ -2097,7 +2364,7 @@ private fun UniversityDashboardCard(
                         title = stringResource(R.string.university_action_prank_title),
                         subtitle = stringResource(R.string.university_action_prank_desc),
                         icon = AppIcons.Mischief,
-                        iconTint = CoralNegative,
+                        iconTint = MaishaKitTheme.tokens.danger.accent,
                         onClick = onCampusRivalryPrank
                     )
                 }
@@ -2188,21 +2455,15 @@ private fun UniversityDashboardCard(
             }
 
             fundingMajor?.let { major ->
-                val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-                ModalBottomSheet(
-                    onDismissRequest = { fundingMajor = null },
-                    sheetState = sheetState
-                ) {
-                    UniversityFundingSheet(
-                        character = character,
-                        major = major,
-                        onConfirm = { funding ->
-                            onEnrollInUniversity(major, funding)
-                            fundingMajor = null
-                        },
-                        onDismiss = { fundingMajor = null }
-                    )
-                }
+                UniversityFundingSheet(
+                    character = character,
+                    major = major,
+                    onConfirm = { funding ->
+                        onEnrollInUniversity(major, funding)
+                        fundingMajor = null
+                    },
+                    onDismiss = { fundingMajor = null }
+                )
             }
 
             if (showLoan) {
@@ -2213,7 +2474,7 @@ private fun UniversityDashboardCard(
                         formatMoney(education.studentLoanBalance, character.countryCode)
                     ),
                     style = MaterialTheme.typography.bodySmall,
-                    color = CoralNegative
+                    color = MaishaKitTheme.tokens.danger.accent
                 )
                 if (character.stats.money > 0) {
                     Spacer(modifier = Modifier.height(6.dp))
@@ -2266,7 +2527,7 @@ private fun UniversityDashboardCard(
                         graduationHonorsLabel(education.graduationHonors)
                     ),
                     style = MaterialTheme.typography.bodySmall,
-                    color = GoldAccent
+                    color = MaishaKitTheme.tokens.warning.accent
                 )
             }
         }
@@ -2290,10 +2551,10 @@ private fun MajorSelectionCard(
             .clip(shape)
             .border(
                 width = 1.dp,
-                color = if (eligible) TealPrimary.copy(alpha = 0.35f) else CreamBg,
+                color = if (eligible) TealPrimary.copy(alpha = 0.35f) else MaishaKitTheme.tokens.canvas,
                 shape = shape
             )
-            .background(if (eligible) Color.White else CreamBg)
+            .background(if (eligible) Color.White else MaishaKitTheme.tokens.canvas)
             .alpha(if (eligible) 1f else 0.72f)
             .clickable(enabled = eligible, onClick = onClick)
             .padding(10.dp)
@@ -2305,7 +2566,7 @@ private fun MajorSelectionCard(
             Icon(
                 imageVector = universityMajorIcon(major),
                 contentDescription = null,
-                tint = if (eligible) TealPrimary else InkTertiary,
+                tint = if (eligible) TealPrimary else MaishaKitTheme.tokens.inkTertiary,
                 modifier = Modifier.size(20.dp)
             )
             Text(
@@ -2320,7 +2581,7 @@ private fun MajorSelectionCard(
                 Icon(
                     imageVector = Icons.Filled.Lock,
                     contentDescription = stringResource(R.string.university_major_locked),
-                    tint = InkTertiary,
+                    tint = MaishaKitTheme.tokens.inkTertiary,
                     modifier = Modifier.size(14.dp)
                 )
             }
@@ -2330,7 +2591,7 @@ private fun MajorSelectionCard(
             modifier = Modifier
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(8.dp))
-                .background(CreamBg)
+                .background(MaishaKitTheme.tokens.canvas)
                 .padding(horizontal = 6.dp, vertical = 4.dp)
         ) {
             Text(
@@ -2340,7 +2601,7 @@ private fun MajorSelectionCard(
                     lockHint?.takeIf { it.isNotBlank() } ?: prerequisiteBadge
                 },
                 style = MaterialTheme.typography.labelSmall,
-                color = if (eligible) TealPrimary else CoralNegative,
+                color = if (eligible) TealPrimary else MaishaKitTheme.tokens.danger.accent,
                 maxLines = 3,
                 overflow = TextOverflow.Ellipsis
             )
@@ -2354,13 +2615,14 @@ private fun MajorSelectionCard(
         Text(
             text = stringResource(R.string.university_major_unlocks, unlockPreview),
             style = MaterialTheme.typography.labelSmall,
-            color = InkPrimary,
+            color = MaishaKitTheme.tokens.inkPrimary,
             maxLines = 2,
             overflow = TextOverflow.Ellipsis
         )
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun UniversityFundingSheet(
     character: Character,
@@ -2378,31 +2640,39 @@ private fun UniversityFundingSheet(
     }
     var selectedFunding by remember { mutableStateOf(UniversityFunding.LOAN) }
 
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .verticalScroll(rememberScrollState())
-            .padding(horizontal = 16.dp)
-            .padding(bottom = 28.dp)
+    SheetScaffold(
+        title = stringResource(
+            R.string.university_funding_sheet_title,
+            universityMajorTitle(major)
+        ),
+        subtitle = stringResource(
+            R.string.university_tuition_label,
+            formatMoney(tuition, character.countryCode)
+        ) + " · " + stringResource(R.string.university_major_years, major.programYears),
+        leadingIcon = AppIcons.Education,
+        tone = Tone.BRAND,
+        context = MaishaContext.EDUCATION,
+        onDismiss = onDismiss,
+        bottomBar = {
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Button(
+                    onClick = { onConfirm(selectedFunding) },
+                    enabled = selectedFunding != UniversityFunding.CASH || canPayCash,
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(12.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = TealPrimary)
+                ) {
+                    Text(stringResource(R.string.university_confirm_enroll))
+                }
+                TextButton(
+                    onClick = onDismiss,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text(stringResource(R.string.btn_cancel))
+                }
+            }
+        }
     ) {
-        Text(
-            text = stringResource(
-                R.string.university_funding_sheet_title,
-                universityMajorTitle(major)
-            ),
-            style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.Bold
-        )
-        Spacer(modifier = Modifier.height(4.dp))
-        Text(
-            text = stringResource(
-                R.string.university_tuition_label,
-                formatMoney(tuition, character.countryCode)
-            ) + " · " + stringResource(R.string.university_major_years, major.programYears),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-        Spacer(modifier = Modifier.height(6.dp))
         Text(
             text = stringResource(
                 R.string.university_major_unlocks,
@@ -2411,13 +2681,11 @@ private fun UniversityFundingSheet(
             style = MaterialTheme.typography.labelSmall,
             color = TealPrimary
         )
-        Spacer(modifier = Modifier.height(14.dp))
         Text(
             text = stringResource(R.string.university_pick_funding),
             style = MaterialTheme.typography.labelMedium,
             fontWeight = FontWeight.SemiBold
         )
-        Spacer(modifier = Modifier.height(8.dp))
 
         FundingOptionRow(
             selected = selectedFunding == UniversityFunding.CASH,
@@ -2462,23 +2730,6 @@ private fun UniversityFundingSheet(
             ) + " — " + stringResource(R.string.university_funding_scholarship_detail),
             onClick = { selectedFunding = UniversityFunding.SCHOLARSHIP }
         )
-
-        Spacer(modifier = Modifier.height(16.dp))
-        Button(
-            onClick = { onConfirm(selectedFunding) },
-            enabled = selectedFunding != UniversityFunding.CASH || canPayCash,
-            modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(12.dp),
-            colors = ButtonDefaults.buttonColors(containerColor = TealPrimary)
-        ) {
-            Text(stringResource(R.string.university_confirm_enroll))
-        }
-        TextButton(
-            onClick = onDismiss,
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            Text(stringResource(R.string.btn_cancel))
-        }
     }
 }
 
@@ -2497,9 +2748,9 @@ private fun FundingOptionRow(
             .border(
                 width = if (selected) 2.dp else 1.dp,
                 color = when {
-                    !enabled -> CreamBg
+                    !enabled -> MaishaKitTheme.tokens.canvas
                     selected -> TealPrimary
-                    else -> CreamBg
+                    else -> MaishaKitTheme.tokens.canvas
                 },
                 shape = RoundedCornerShape(12.dp)
             )
@@ -2612,9 +2863,9 @@ private fun EducationSectionCard(
     }
     val bannerColor = when {
         education.plannedCheatOnExam || education.examStress >= 70 || preparedness < 40 ->
-            CoralNegative.copy(alpha = 0.14f)
-        preparedness >= 70 -> SuccessGreen.copy(alpha = 0.14f)
-        else -> GoldAccent.copy(alpha = 0.14f)
+            MaishaKitTheme.tokens.danger.accent.copy(alpha = 0.14f)
+        preparedness >= 70 -> MaishaKitTheme.tokens.positive.accent.copy(alpha = 0.14f)
+        else -> MaishaKitTheme.tokens.warning.accent.copy(alpha = 0.14f)
     }
 
     if (studyEffortEnabled) {
@@ -2668,9 +2919,9 @@ private fun EducationSectionCard(
                                         style = MaterialTheme.typography.labelMedium,
                                         fontWeight = FontWeight.Bold,
                                         color = when {
-                                            preparedness < 40 || education.examStress >= 70 -> CoralNegative
-                                            preparedness >= 70 -> SuccessGreen
-                                            else -> GoldAccent
+                                            preparedness < 40 || education.examStress >= 70 -> MaishaKitTheme.tokens.danger.accent
+                                            preparedness >= 70 -> MaishaKitTheme.tokens.positive.accent
+                                            else -> MaishaKitTheme.tokens.warning.accent
                                         }
                                     )
                                     Text(
@@ -2717,7 +2968,7 @@ private fun EducationSectionCard(
                                         Text(
                                             text = stringResource(R.string.exam_cheat_plan_active),
                                             style = MaterialTheme.typography.labelSmall,
-                                            color = CoralNegative,
+                                            color = MaishaKitTheme.tokens.danger.accent,
                                             modifier = Modifier.padding(top = 4.dp)
                                         )
                                     }
@@ -2857,7 +3108,7 @@ private fun EducationSectionCard(
                 Text(
                     text = stringResource(R.string.label_education),
                     style = MaterialTheme.typography.labelMedium,
-                    color = GoldAccent
+                    color = MaishaKitTheme.tokens.warning.accent
                 )
                 if (schoolUiEngine.hasDisciplineWarning(character)) {
                     Spacer(modifier = Modifier.height(6.dp))
@@ -2929,14 +3180,14 @@ private fun SchoolLifeSectionCard(
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = MaishaRadius.cardShape,
-        colors = CardDefaults.cardColors(containerColor = com.maisha.game.ui.theme.CardAzureBg),
-        border = BorderStroke(1.dp, com.maisha.game.ui.theme.CardAzureBorder)
+        colors = CardDefaults.cardColors(containerColor = MaishaKitTheme.tokens.pastels.azure.container),
+        border = BorderStroke(1.dp, MaishaKitTheme.tokens.pastels.azure.border)
     ) {
         Column(modifier = Modifier.padding(14.dp)) {
             Text(
                 text = stringResource(R.string.section_school_life),
                 style = MaterialTheme.typography.labelMedium,
-                color = GoldAccent
+                color = MaishaKitTheme.tokens.warning.accent
             )
             if (schoolUiEngine.hasDisciplineWarning(character)) {
                 Spacer(modifier = Modifier.height(6.dp))
@@ -3170,24 +3421,19 @@ private fun SchoolLifeSectionCard(
     }
 
     selectedPerson?.let { person ->
-        val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-        ModalBottomSheet(
-            onDismissRequest = { selectedPersonId = null },
-            sheetState = sheetState
-        ) {
-            SchoolPersonActionSheet(
-                character = character,
-                person = person,
-                onAction = { action ->
-                    onSchoolPersonInteraction(person.id, action)
-                    selectedPersonId = null
-                },
-                onDismiss = { selectedPersonId = null }
-            )
-        }
+        SchoolPersonActionSheet(
+            character = character,
+            person = person,
+            onAction = { action ->
+                onSchoolPersonInteraction(person.id, action)
+                selectedPersonId = null
+            },
+            onDismiss = { selectedPersonId = null }
+        )
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun SchoolPersonActionSheet(
     character: Character,
@@ -3209,12 +3455,16 @@ private fun SchoolPersonActionSheet(
         }
     }
 
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .verticalScroll(rememberScrollState())
-            .padding(horizontal = 16.dp)
-            .padding(bottom = 28.dp)
+    SheetScaffold(
+        title = person.name,
+        subtitle = buildString {
+            append(schoolRoleLabel(person.role))
+            person.subject?.let { append(" · ").append(it) }
+        },
+        leadingIcon = AppIcons.Education,
+        tone = Tone.BRAND,
+        context = MaishaContext.EDUCATION,
+        onDismiss = onDismiss
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
@@ -3296,14 +3546,14 @@ private fun SchoolPersonActionSheet(
                 else -> stringResource(R.string.school_secret_locked)
             },
             style = MaterialTheme.typography.bodyMedium,
-            color = if (person.secretRevealed) CoralNegative else MaterialTheme.colorScheme.onSurfaceVariant
+            color = if (person.secretRevealed) MaishaKitTheme.tokens.danger.accent else MaterialTheme.colorScheme.onSurfaceVariant
         )
 
         Spacer(modifier = Modifier.height(14.dp))
         Text(
             text = stringResource(R.string.section_school_person_actions),
             style = MaterialTheme.typography.labelMedium,
-            color = GoldAccent
+            color = MaishaKitTheme.tokens.warning.accent
         )
         Spacer(modifier = Modifier.height(8.dp))
 
@@ -3361,11 +3611,15 @@ private fun SchoolPersonCard(
     onClick: () -> Unit
 ) {
     val (roleLabelRes, roleBg, roleTextColor) = when (person.role) {
-        SchoolRole.BULLY -> Triple(R.string.school_role_bully, CoralNegative.copy(alpha = 0.15f), CoralNegative)
-        SchoolRole.CRUSH -> Triple(R.string.school_role_crush, Color(0xFFFCE4EC), Color(0xFFE91E63))
+        SchoolRole.BULLY -> Triple(R.string.school_role_bully, MaishaKitTheme.tokens.danger.accent.copy(alpha = 0.15f), MaishaKitTheme.tokens.danger.accent)
+        SchoolRole.CRUSH -> Triple(
+            R.string.school_role_crush,
+            MaishaKitTheme.tokens.pastels.rose.container,
+            MaishaKitTheme.tokens.accentPink
+        )
         SchoolRole.TEACHER -> Triple(R.string.school_role_teacher, TealPrimary.copy(alpha = 0.15f), TealPrimary)
-        SchoolRole.BEST_CLASSMATE -> Triple(R.string.school_role_best, GoldAccent.copy(alpha = 0.2f), GoldAccent)
-        SchoolRole.CLASSMATE -> Triple(R.string.school_role_classmate, CreamMuted, InkSecondary)
+        SchoolRole.BEST_CLASSMATE -> Triple(R.string.school_role_best, MaishaKitTheme.tokens.warning.accent.copy(alpha = 0.2f), MaishaKitTheme.tokens.warning.accent)
+        SchoolRole.CLASSMATE -> Triple(R.string.school_role_classmate, MaishaKitTheme.tokens.surfaceSunken, MaishaKitTheme.tokens.inkSecondary)
     }
 
     Card(
@@ -3373,8 +3627,8 @@ private fun SchoolPersonCard(
             .fillMaxWidth()
             .clickable(onClick = onClick),
         shape = RoundedCornerShape(12.dp),
-        colors = CardDefaults.cardColors(containerColor = com.maisha.game.ui.theme.SlateNavyCard),
-        border = BorderStroke(1.dp, com.maisha.game.ui.theme.HairlineBorder)
+        colors = CardDefaults.cardColors(containerColor = MaishaKitTheme.tokens.surface),
+        border = BorderStroke(1.dp, MaishaKitTheme.tokens.hairline)
     ) {
         Column(modifier = Modifier.padding(14.dp)) {
             Row(
@@ -3410,7 +3664,7 @@ private fun SchoolPersonCard(
                             text = person.name,
                             style = MaterialTheme.typography.bodyLarge,
                             fontWeight = FontWeight.Bold,
-                            color = com.maisha.game.ui.theme.OffWhitePrimary,
+                            color = MaishaKitTheme.tokens.inkPrimary,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                             modifier = Modifier.weight(1f, fill = false)
@@ -3432,14 +3686,14 @@ private fun SchoolPersonCard(
                         if (person.clique != SchoolClique.UNAFFILIATED) {
                             Surface(
                                 shape = RoundedCornerShape(4.dp),
-                                color = com.maisha.game.ui.theme.SlateNavyMuted,
-                                border = BorderStroke(0.5.dp, com.maisha.game.ui.theme.HairlineBorder)
+                                color = MaishaKitTheme.tokens.surfaceSunken,
+                                border = BorderStroke(0.5.dp, MaishaKitTheme.tokens.hairline)
                             ) {
                                 Text(
                                     text = person.clique.name.lowercase().replaceFirstChar { it.uppercase() },
                                     style = MaterialTheme.typography.labelSmall,
                                     fontWeight = FontWeight.Bold,
-                                    color = com.maisha.game.ui.theme.SteelSecondary,
+                                    color = MaishaKitTheme.tokens.inkSecondary,
                                     modifier = Modifier.padding(horizontal = 5.dp, vertical = 1.dp),
                                     fontSize = 9.sp
                                 )
@@ -3457,7 +3711,7 @@ private fun SchoolPersonCard(
                             }
                         }.ifEmpty { stringResource(R.string.school_role_classmate) },
                         style = MaterialTheme.typography.bodySmall,
-                        color = com.maisha.game.ui.theme.SteelSecondary,
+                        color = MaishaKitTheme.tokens.inkSecondary,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                         fontSize = 11.sp
@@ -3488,7 +3742,7 @@ private fun SchoolPersonCard(
                             .fillMaxWidth()
                             .height(4.dp)
                             .clip(RoundedCornerShape(2.dp))
-                            .background(com.maisha.game.ui.theme.SlateNavyMuted)
+                            .background(MaishaKitTheme.tokens.surfaceSunken)
                     ) {
                         Box(
                             modifier = Modifier
@@ -3510,11 +3764,11 @@ private fun SchoolPersonCard(
                     .height(4.dp)
                     .clip(RoundedCornerShape(2.dp)),
                 color = when {
-                    person.relationshipLevel >= 70 -> SuccessGreen
+                    person.relationshipLevel >= 70 -> MaishaKitTheme.tokens.positive.accent
                     person.relationshipLevel >= 40 -> TealPrimary
-                    else -> CoralNegative
+                    else -> MaishaKitTheme.tokens.danger.accent
                 },
-                trackColor = CreamMuted
+                trackColor = MaishaKitTheme.tokens.surfaceSunken
             )
 
             Spacer(modifier = Modifier.height(8.dp))
@@ -3527,7 +3781,7 @@ private fun SchoolPersonCard(
                     SchoolRole.BULLY -> {
                         SchoolActionChip(
                             label = stringResource(R.string.school_chip_stand_up),
-                            color = CoralNegative,
+                            color = MaishaKitTheme.tokens.danger.accent,
                             onClick = { onAction(SchoolPersonAction.INSULT) },
                             modifier = Modifier.weight(1f)
                         )
@@ -3541,13 +3795,13 @@ private fun SchoolPersonCard(
                     SchoolRole.CRUSH -> {
                         SchoolActionChip(
                             label = stringResource(R.string.school_chip_flirt),
-                            color = Color(0xFFE91E63),
+                            color = MaishaKitTheme.tokens.accentPink,
                             onClick = { onAction(SchoolPersonAction.COMPLIMENT) },
                             modifier = Modifier.weight(1f)
                         )
                         SchoolActionChip(
                             label = stringResource(R.string.school_chip_ask_out),
-                            color = GoldAccent,
+                            color = MaishaKitTheme.tokens.warning.accent,
                             onClick = { onAction(SchoolPersonAction.ASK_OUT) },
                             modifier = Modifier.weight(1f)
                         )
@@ -3561,7 +3815,7 @@ private fun SchoolPersonCard(
                         )
                         SchoolActionChip(
                             label = stringResource(R.string.school_chip_ask_help),
-                            color = GoldAccent,
+                            color = MaishaKitTheme.tokens.warning.accent,
                             onClick = { onAction(SchoolPersonAction.COMPLIMENT) },
                             modifier = Modifier.weight(1f)
                         )
@@ -3575,13 +3829,13 @@ private fun SchoolPersonCard(
                         )
                         SchoolActionChip(
                             label = stringResource(R.string.school_chip_compliment),
-                            color = GoldAccent,
+                            color = MaishaKitTheme.tokens.warning.accent,
                             onClick = { onAction(SchoolPersonAction.COMPLIMENT) },
                             modifier = Modifier.weight(1f)
                         )
                         SchoolActionChip(
                             label = stringResource(R.string.school_chip_hangout),
-                            color = InkSecondary,
+                            color = MaishaKitTheme.tokens.inkSecondary,
                             onClick = { onAction(SchoolPersonAction.PASS_NOTE) },
                             modifier = Modifier.weight(1f)
                         )
@@ -3644,7 +3898,7 @@ private fun DisciplineStatusBanner(character: Character) {
             containerColor = if (severe) {
                 MaterialTheme.colorScheme.error.copy(alpha = 0.12f)
             } else {
-                GoldAccent.copy(alpha = 0.14f)
+                MaishaKitTheme.tokens.warning.accent.copy(alpha = 0.14f)
             }
         )
     ) {
@@ -3655,7 +3909,7 @@ private fun DisciplineStatusBanner(character: Character) {
                 color = if (severe) {
                     MaterialTheme.colorScheme.error
                 } else {
-                    GoldAccent
+                    MaishaKitTheme.tokens.warning.accent
                 },
                 fontWeight = FontWeight.SemiBold
             )
@@ -3777,7 +4031,7 @@ private fun ChildhoodAptitudeCard(
                 Icon(
                     imageVector = Icons.Rounded.AutoAwesome,
                     contentDescription = null,
-                    tint = GoldAccent,
+                    tint = MaishaKitTheme.tokens.warning.accent,
                     modifier = Modifier.size(20.dp)
                 )
                 Text(
@@ -3895,7 +4149,7 @@ private fun PassionMasteryCard(
                     Icon(
                         imageVector = AppIcons.SkillCraft,
                         contentDescription = null,
-                        tint = GoldAccent,
+                        tint = MaishaKitTheme.tokens.warning.accent,
                         modifier = Modifier.size(20.dp)
                     )
                     Text(
@@ -4109,7 +4363,7 @@ private fun ParentalTrustCurfewCard(
                 Icon(
                     imageVector = Icons.Rounded.Schedule,
                     contentDescription = null,
-                    tint = GoldAccent,
+                    tint = MaishaKitTheme.tokens.warning.accent,
                     modifier = Modifier.size(20.dp)
                 )
                 Text(
@@ -4182,14 +4436,14 @@ private fun SchoolClubSectionCard(
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = MaishaRadius.cardShape,
-        colors = CardDefaults.cardColors(containerColor = com.maisha.game.ui.theme.CardAzureBg),
-        border = BorderStroke(1.dp, com.maisha.game.ui.theme.CardAzureBorder)
+        colors = CardDefaults.cardColors(containerColor = MaishaKitTheme.tokens.pastels.azure.container),
+        border = BorderStroke(1.dp, MaishaKitTheme.tokens.pastels.azure.border)
     ) {
         Column(modifier = Modifier.padding(14.dp)) {
             Text(
                 text = stringResource(R.string.section_school_clubs),
                 style = MaterialTheme.typography.labelMedium,
-                color = GoldAccent
+                color = MaishaKitTheme.tokens.warning.accent
             )
             Text(
                 text = stringResource(R.string.club_manage_hint),
@@ -4211,21 +4465,33 @@ private fun SchoolClubSectionCard(
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Text(
-                                text = schoolClubLabel(activeClub),
-                                style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.Bold,
-                                color = InkPrimary
-                            )
+                            Row(
+                                modifier = Modifier.weight(1f),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                ClubShieldBadge(
+                                    clubName = schoolClubLabel(activeClub),
+                                    tone = Tone.WARNING,
+                                    categorySeed = activeClub.ordinal,
+                                    size = 30.dp
+                                )
+                                Text(
+                                    text = schoolClubLabel(activeClub),
+                                    style = MaterialTheme.typography.titleMedium,
+                                    fontWeight = FontWeight.Bold,
+                                    color = MaishaKitTheme.tokens.inkPrimary
+                                )
+                            }
                             Surface(
                                 shape = RoundedCornerShape(8.dp),
-                                color = GoldAccent.copy(alpha = 0.15f)
+                                color = MaishaKitTheme.tokens.warning.accent.copy(alpha = 0.15f)
                             ) {
                                 Text(
                                     text = rankTitle,
                                     style = MaterialTheme.typography.labelSmall,
                                     fontWeight = FontWeight.Bold,
-                                    color = GoldAccent,
+                                    color = MaishaKitTheme.tokens.warning.accent,
                                     modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
                                 )
                             }
@@ -4253,9 +4519,9 @@ private fun SchoolClubSectionCard(
                                     color = when {
                                         isCurrent -> TealPrimary
                                         isPast -> TealPrimary.copy(alpha = 0.15f)
-                                        else -> CreamMuted
+                                        else -> MaishaKitTheme.tokens.surfaceSunken
                                     },
-                                    border = if (isCurrent) null else BorderStroke(0.5.dp, BorderCardSlate)
+                                    border = if (isCurrent) null else BorderStroke(0.5.dp, MaishaKitTheme.tokens.hairline)
                                 ) {
                                     Row(
                                         modifier = Modifier.padding(vertical = 6.dp, horizontal = 4.dp),
@@ -4269,7 +4535,7 @@ private fun SchoolClubSectionCard(
                                             tint = when {
                                                 isCurrent -> Color.White
                                                 isPast -> TealPrimary
-                                                else -> InkTertiary
+                                                else -> MaishaKitTheme.tokens.inkTertiary
                                             }
                                         )
                                         Spacer(modifier = Modifier.width(4.dp))
@@ -4280,7 +4546,7 @@ private fun SchoolClubSectionCard(
                                             color = when {
                                                 isCurrent -> Color.White
                                                 isPast -> TealPrimary
-                                                else -> InkTertiary
+                                                else -> MaishaKitTheme.tokens.inkTertiary
                                             },
                                             maxLines = 1
                                         )
@@ -4305,16 +4571,16 @@ private fun SchoolClubSectionCard(
                         // Progress Badges
                         val badges = buildList {
                             if (character.education.clubAwardsWon > 0) {
-                                add(stringResource(R.string.club_trophies_label, character.education.clubAwardsWon) to GoldAccent)
+                                add(stringResource(R.string.club_trophies_label, character.education.clubAwardsWon) to MaishaKitTheme.tokens.warning.accent)
                             }
                             if (scholarshipHint > 0) {
-                                add(stringResource(R.string.club_scholarship_status) to LifeGreen)
+                                add(stringResource(R.string.club_scholarship_status) to MaishaKitTheme.tokens.positive.accent)
                             }
                             if (character.education.clubMajorEventReady) {
                                 add(stringResource(R.string.club_major_event_ready) to TealPrimary)
                             }
                             if (character.education.clubLetterJacket) {
-                                add(stringResource(R.string.label_club_letter_jacket) to InkSecondary)
+                                add(stringResource(R.string.label_club_letter_jacket) to MaishaKitTheme.tokens.inkSecondary)
                             }
                         }
 
@@ -4378,7 +4644,7 @@ private fun SchoolClubSectionCard(
                                         .height(6.dp)
                                         .clip(RoundedCornerShape(3.dp)),
                                     color = TealPrimary,
-                                    trackColor = CreamMuted
+                                    trackColor = MaishaKitTheme.tokens.surfaceSunken
                                 )
                             }
                             Column(modifier = Modifier.weight(1f)) {
@@ -4395,7 +4661,7 @@ private fun SchoolClubSectionCard(
                                         text = "$rivalryIntensity%",
                                         style = MaterialTheme.typography.labelSmall,
                                         fontWeight = FontWeight.Bold,
-                                        color = CoralNegative
+                                        color = MaishaKitTheme.tokens.danger.accent
                                     )
                                 }
                                 Spacer(modifier = Modifier.height(3.dp))
@@ -4405,8 +4671,8 @@ private fun SchoolClubSectionCard(
                                         .fillMaxWidth()
                                         .height(6.dp)
                                         .clip(RoundedCornerShape(3.dp)),
-                                    color = CoralNegative,
-                                    trackColor = CreamMuted
+                                    color = MaishaKitTheme.tokens.danger.accent,
+                                    trackColor = MaishaKitTheme.tokens.surfaceSunken
                                 )
                             }
                         }
@@ -4437,7 +4703,7 @@ private fun SchoolClubSectionCard(
                                     schoolUiEngine.clubMajorEventTitle(activeClub)
                                 ),
                                 style = MaterialTheme.typography.labelSmall,
-                                color = GoldAccent
+                                color = MaishaKitTheme.tokens.warning.accent
                             )
                         }
                         Spacer(modifier = Modifier.height(10.dp))
@@ -4564,7 +4830,7 @@ private fun SchoolClubSectionCard(
                                 onClick = onClaimClubMajorEvent,
                                 modifier = Modifier.fillMaxWidth(),
                                 shape = RoundedCornerShape(12.dp),
-                                colors = ButtonDefaults.buttonColors(containerColor = GoldAccent)
+                                colors = ButtonDefaults.buttonColors(containerColor = MaishaKitTheme.tokens.warning.accent)
                             ) {
                                 Text(stringResource(R.string.btn_club_major_event))
                             }
@@ -4630,7 +4896,7 @@ private fun schoolClubLabel(club: SchoolClub): String = when (club) {
 }
 
 @Composable
-private fun JobsAndSideHustlesCard(
+internal fun JobsAndSideHustlesCard(
     character: Character,
     careerEngine: CareerEngine,
     onWorkPartTime: (PartTimeJob) -> Unit,
@@ -4677,7 +4943,7 @@ private fun JobsAndSideHustlesCard(
                 text = stringResource(R.string.section_part_time_marketplace),
                 style = MaterialTheme.typography.labelLarge,
                 fontWeight = FontWeight.SemiBold,
-                color = InkPrimary
+                color = MaishaKitTheme.tokens.inkPrimary
             )
             PartTimeJob.entries.forEach { job ->
                 PartTimeJobMarketCard(
@@ -4692,8 +4958,8 @@ private fun JobsAndSideHustlesCard(
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 shape = MaishaRadius.cardShape,
-                colors = CardDefaults.cardColors(containerColor = com.maisha.game.ui.theme.CardTealBg),
-                border = BorderStroke(1.dp, com.maisha.game.ui.theme.CardTealBorder)
+                colors = CardDefaults.cardColors(containerColor = MaishaKitTheme.tokens.pastels.teal.container),
+                border = BorderStroke(1.dp, MaishaKitTheme.tokens.pastels.teal.border)
             ) {
                 Column(
                     modifier = Modifier.padding(16.dp),
@@ -4703,7 +4969,7 @@ private fun JobsAndSideHustlesCard(
                         text = stringResource(R.string.section_side_hustles),
                         style = MaterialTheme.typography.labelLarge,
                         fontWeight = FontWeight.Medium,
-                        color = InkPrimary
+                        color = MaishaKitTheme.tokens.inkPrimary
                     )
                     youthHustles.forEach { type ->
                         val available = careerEngine.isSideHustleAvailable(character, type)
@@ -4743,8 +5009,8 @@ private fun FameAndTalentHubCard(
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = MaishaRadius.cardShape,
-        colors = CardDefaults.cardColors(containerColor = com.maisha.game.ui.theme.CardAzureBg),
-        border = BorderStroke(1.dp, com.maisha.game.ui.theme.CardAzureBorder)
+        colors = CardDefaults.cardColors(containerColor = MaishaKitTheme.tokens.pastels.azure.container),
+        border = BorderStroke(1.dp, MaishaKitTheme.tokens.pastels.azure.border)
     ) {
         Column(
             modifier = Modifier.padding(16.dp),
@@ -4754,12 +5020,12 @@ private fun FameAndTalentHubCard(
                 text = stringResource(R.string.section_fame_talent_hub),
                 style = MaterialTheme.typography.titleSmall,
                 fontWeight = FontWeight.SemiBold,
-                color = GoldAccent
+                color = MaishaKitTheme.tokens.warning.accent
             )
             Text(
                 text = stringResource(R.string.fame_hub_hint),
                 style = MaterialTheme.typography.labelSmall,
-                color = InkTertiary
+                color = MaishaKitTheme.tokens.inkTertiary
             )
             Text(
                 text = stringResource(
@@ -4767,7 +5033,7 @@ private fun FameAndTalentHubCard(
                     careerEngine.fameBandLabel(character.career.fame)
                 ),
                 style = MaterialTheme.typography.labelMedium,
-                color = LifeGreen
+                color = MaishaKitTheme.tokens.positive.accent
             )
             Text(
                 text = stringResource(R.string.fame_rating_label, character.career.fame),
@@ -4805,7 +5071,7 @@ private fun FameAndTalentHubCard(
                         careerEngine.trackStageLabel(track, character.career.trackLevel)
                     ),
                     style = MaterialTheme.typography.bodyMedium,
-                    color = LifeGreen
+                    color = MaishaKitTheme.tokens.positive.accent
                 )
                 if (roadmap.isNotEmpty()) {
                     Text(
@@ -4814,7 +5080,7 @@ private fun FameAndTalentHubCard(
                             roadmap.joinToString(" → ")
                         ),
                         style = MaterialTheme.typography.labelSmall,
-                        color = InkTertiary
+                        color = MaishaKitTheme.tokens.inkTertiary
                     )
                 }
             }
@@ -4825,7 +5091,7 @@ private fun FameAndTalentHubCard(
                         formatMoney(character.career.endorsementPayoutPerYear, character.countryCode)
                     ),
                     style = MaterialTheme.typography.bodySmall,
-                    color = GoldAccent
+                    color = MaishaKitTheme.tokens.warning.accent
                 )
                 OutlinedButton(
                     onClick = onDropEndorsement,
@@ -4837,7 +5103,7 @@ private fun FameAndTalentHubCard(
                 Text(
                     text = stringResource(R.string.endorsement_none),
                     style = MaterialTheme.typography.labelSmall,
-                    color = InkTertiary
+                    color = MaishaKitTheme.tokens.inkTertiary
                 )
                 OutlinedButton(
                     onClick = onSignEndorsement,
@@ -4945,14 +5211,14 @@ private fun CareerTrackSectionCard(
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = MaishaRadius.cardShape,
-        colors = CardDefaults.cardColors(containerColor = com.maisha.game.ui.theme.CardAzureBg),
-        border = BorderStroke(1.dp, com.maisha.game.ui.theme.CardAzureBorder)
+        colors = CardDefaults.cardColors(containerColor = MaishaKitTheme.tokens.pastels.azure.container),
+        border = BorderStroke(1.dp, MaishaKitTheme.tokens.pastels.azure.border)
     ) {
         Column(modifier = Modifier.padding(14.dp)) {
             Text(
                 text = stringResource(R.string.section_career_tracks),
                 style = MaterialTheme.typography.labelMedium,
-                color = GoldAccent
+                color = MaishaKitTheme.tokens.warning.accent
             )
             Spacer(modifier = Modifier.height(6.dp))
             when (character.career.careerTrack) {
@@ -5034,19 +5300,21 @@ private fun CurrentJobCard(
     onQuitJob: () -> Unit,
     onRetire: () -> Unit,
     onSetWorkEffort: (com.maisha.game.data.model.WorkEffort) -> Unit,
+    onSelectCareerBranch: (String) -> Unit = {},
     onOfficeAction: (OfficeAction) -> Unit,
     onWorkplaceAction: (String, WorkplaceAction) -> Unit = { _, _ -> },
     onWorkPipDeliverable: () -> Unit = {},
-    onRebutPipWithHR: () -> Unit = {}
+    onRebutPipWithHR: () -> Unit = {},
+    onOpenYearPlan: () -> Unit = {}
 ) {
     val job = character.career.currentJob ?: return
     val resources = LocalContext.current.resources
     val careerEngine = remember { CareerEngine(HealthEngine(), RelocationEngine()) }
-    val militaryAccent = Color(0xFF556B2F)
+    val militaryAccent = com.maisha.game.ui.theme.MonumentPalettes.MilitaryOlive
     val cardColor = if (job.isMilitary) {
         militaryAccent.copy(alpha = 0.22f)
     } else {
-        Color.White
+        MaishaKitTheme.tokens.surface
     }
     val effortOutlook = when (character.career.plannedWorkEffort) {
         WorkEffort.COAST -> stringResource(R.string.work_effort_outlook_coast)
@@ -5084,8 +5352,21 @@ private fun CurrentJobCard(
             character = character,
             job = job,
             promoReady = promoReady,
-            projection = promotionProjection
+            projection = promotionProjection,
+            onSelectBranch = onSelectCareerBranch
         )
+
+        val activeEmployer = character.career.currentEmployerId?.let { character.career.employersById[it] }
+            ?: EmployerEngine.ensureEmployerInitialized(character).let { ensured ->
+                ensured.career.currentEmployerId?.let { ensured.career.employersById[it] }
+            }
+        if (activeEmployer != null) {
+            EmployerProfileCard(
+                employer = activeEmployer,
+                countryCode = character.countryCode,
+                compact = false
+            )
+        }
 
         CareerAdvisorPanel(
             projection = promotionProjection,
@@ -5212,6 +5493,26 @@ private fun CurrentJobCard(
                 }
             }
 
+            Spacer(modifier = Modifier.height(6.dp))
+            OutlinedButton(
+                onClick = onOpenYearPlan,
+                enabled = character.alive,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text(
+                    text = stringResource(R.string.year_plan_customize_cta),
+                    maxLines = 1
+                )
+            }
+            character.career.lastPerformanceReview?.let { rev ->
+                Spacer(modifier = Modifier.height(4.dp))
+                Text(
+                    text = stringResource(R.string.review_last_pill_fmt, "${ratingString(rev.rating)} (${rev.score}/100)"),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaishaKitTheme.tokens.inkSecondary
+                )
+            }
+
             if (canRetire) {
                 Spacer(modifier = Modifier.height(8.dp))
                 Text(
@@ -5220,7 +5521,7 @@ private fun CurrentJobCard(
                         formatMoney(retirementPensionEstimate, character.countryCode)
                     ),
                     style = MaterialTheme.typography.labelMedium,
-                    color = GoldAccent,
+                    color = MaishaKitTheme.tokens.warning.accent,
                     fontWeight = FontWeight.SemiBold
                 )
                 Spacer(modifier = Modifier.height(8.dp))
@@ -5229,7 +5530,7 @@ private fun CurrentJobCard(
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(12.dp),
                     colors = ButtonDefaults.buttonColors(
-                        containerColor = GoldAccent,
+                        containerColor = MaishaKitTheme.tokens.warning.accent,
                         contentColor = MaterialTheme.colorScheme.onPrimary
                     )
                 ) {
@@ -5277,22 +5578,24 @@ private fun OfficeMeterColumn(
                 .height(10.dp)
                 .clip(RoundedCornerShape(6.dp)),
             color = barColor,
-            trackColor = CreamBg
+            trackColor = MaishaKitTheme.tokens.canvas
         )
     }
 }
 
+@Composable
 private fun performanceMeterColor(value: Int): Color = when {
-    value >= 80 -> SuccessGreen
-    value >= 50 -> TealPrimary
-    value >= 30 -> GoldAccent
-    else -> CoralNegative
+    value >= 80 -> MaishaKitTheme.tokens.positive.accent
+    value >= 50 -> MaishaKitTheme.tokens.info.accent
+    value >= 30 -> MaishaKitTheme.tokens.warning.accent
+    else -> MaishaKitTheme.tokens.danger.accent
 }
 
+@Composable
 private fun stressMeterColor(value: Int): Color = when {
-    value >= 80 -> CoralNegative
-    value >= 55 -> GoldAccent
-    else -> SuccessGreen
+    value >= 80 -> MaishaKitTheme.tokens.danger.accent
+    value >= 55 -> MaishaKitTheme.tokens.warning.accent
+    else -> MaishaKitTheme.tokens.positive.accent
 }
 
 @Composable
@@ -5306,7 +5609,7 @@ private fun WorkplaceRelationshipsCard(character: Character) {
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(12.dp),
-        colors = CardDefaults.cardColors(containerColor = CreamBg)
+        colors = CardDefaults.cardColors(containerColor = MaishaKitTheme.tokens.canvas)
     ) {
         Column(modifier = Modifier.padding(12.dp)) {
             Text(
@@ -5407,12 +5710,13 @@ private fun relationshipStandingLabel(score: Int): String = when {
     else -> stringResource(R.string.relationship_standing_hostile)
 }
 
+@Composable
 private fun relationshipStandingColor(score: Int): Color = when {
-    score >= 50 -> SuccessGreen
+    score >= 50 -> MaishaKitTheme.tokens.positive.accent
     score >= 20 -> TealPrimary
-    score >= -10 -> InkTertiary
-    score >= -40 -> GoldAccent
-    else -> CoralNegative
+    score >= -10 -> MaishaKitTheme.tokens.inkTertiary
+    score >= -40 -> MaishaKitTheme.tokens.warning.accent
+    else -> MaishaKitTheme.tokens.danger.accent
 }
 
 @Composable
@@ -5714,7 +6018,7 @@ private fun PoliticsSection(
             onClick = onLaunchCampaign,
             modifier = Modifier.fillMaxWidth(),
             shape = MaishaRadius.buttonShape,
-            colors = ButtonDefaults.buttonColors(containerColor = GoldAccent, contentColor = InkPrimary)
+            colors = ButtonDefaults.buttonColors(containerColor = MaishaKitTheme.tokens.warning.accent, contentColor = MaishaKitTheme.tokens.inkPrimary)
         ) {
             Text(
                 stringResource(
@@ -5817,8 +6121,8 @@ private fun PipAlertCard(
     Card(
         modifier = modifier.fillMaxWidth(),
         shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = CoralNegative.copy(alpha = 0.08f)),
-        border = androidx.compose.foundation.BorderStroke(1.dp, CoralNegative.copy(alpha = 0.4f))
+        colors = CardDefaults.cardColors(containerColor = MaishaKitTheme.tokens.danger.accent.copy(alpha = 0.08f)),
+        border = androidx.compose.foundation.BorderStroke(1.dp, MaishaKitTheme.tokens.danger.accent.copy(alpha = 0.4f))
     ) {
         Column(
             modifier = Modifier
@@ -5832,7 +6136,7 @@ private fun PipAlertCard(
             ) {
                 Surface(
                     shape = RoundedCornerShape(6.dp),
-                    color = CoralNegative
+                    color = MaishaKitTheme.tokens.danger.accent
                 ) {
                     Text(
                         text = stringResource(R.string.pip_active_badge),
@@ -5846,7 +6150,7 @@ private fun PipAlertCard(
                     text = stringResource(R.string.pip_alert_title),
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.Bold,
-                    color = CoralNegative
+                    color = MaishaKitTheme.tokens.danger.accent
                 )
             }
             Text(
@@ -5863,7 +6167,7 @@ private fun PipAlertCard(
                     onClick = onWorkDeliverable,
                     enabled = !character.career.pipDeliverableCompletedThisYear,
                     shape = RoundedCornerShape(10.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = CoralNegative),
+                    colors = ButtonDefaults.buttonColors(containerColor = MaishaKitTheme.tokens.danger.accent),
                     modifier = Modifier.weight(1f)
                 ) {
                     Text(

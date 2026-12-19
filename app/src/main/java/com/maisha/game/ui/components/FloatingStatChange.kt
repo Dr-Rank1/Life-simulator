@@ -29,13 +29,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.maisha.game.ui.theme.CoralNegative
-import com.maisha.game.ui.theme.PaperWhite
-import com.maisha.game.ui.theme.SlateNavyElevated
-import com.maisha.game.ui.theme.SuccessGreen
 import kotlin.math.roundToInt
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.coroutines.delay
+import com.maisha.game.ui.theme.MaishaKitTheme
 
 private const val LARGE_DELTA_THRESHOLD = 25_000
 private const val STAGGER_DELAY_MS = 100
@@ -77,7 +74,7 @@ fun FloatingStatChange(
     }
 
     val sign = if (event.delta > 0) "+" else ""
-    val color = if (event.delta >= 0) SuccessGreen else CoralNegative
+    val color = if (event.delta >= 0) MaishaKitTheme.tokens.positive.accent else MaishaKitTheme.tokens.danger.accent
     val deltaText = event.displayText ?: "$sign${event.delta}"
 
     Box(
@@ -88,7 +85,7 @@ fun FloatingStatChange(
     ) {
         Surface(
             shape = RoundedCornerShape(12.dp),
-            color = SlateNavyElevated.copy(alpha = 0.94f),
+            color = MaishaKitTheme.tokens.surfaceElevated.copy(alpha = 0.94f),
             border = BorderStroke(1.dp, color.copy(alpha = 0.45f)),
             shadowElevation = 3.dp
         ) {
@@ -112,7 +109,7 @@ fun FloatingStatChange(
                 if (label.isNotEmpty()) {
                     Text(
                         text = label,
-                        color = PaperWhite.copy(alpha = 0.9f),
+                        color = MaishaKitTheme.tokens.surface.copy(alpha = 0.9f),
                         fontSize = 11.sp,
                         fontWeight = FontWeight.Medium
                     )

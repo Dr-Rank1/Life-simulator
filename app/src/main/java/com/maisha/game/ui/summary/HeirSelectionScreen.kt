@@ -62,29 +62,15 @@ import com.maisha.game.ui.components.FadingCardArtwork
 import com.maisha.game.ui.feedback.LocalFeedbackManager
 import com.maisha.game.ui.theme.AmberWarning
 import com.maisha.game.ui.theme.AppIcons
-import com.maisha.game.ui.theme.CardAzureBg
-import com.maisha.game.ui.theme.CardAzureBorder
-import com.maisha.game.ui.theme.CardHoneyBg
-import com.maisha.game.ui.theme.CardHoneyBorder
-import com.maisha.game.ui.theme.CardMintBg
-import com.maisha.game.ui.theme.CardMintBorder
 import com.maisha.game.ui.theme.EmeraldCash
-import com.maisha.game.ui.theme.EmeraldCashSoft
-import com.maisha.game.ui.theme.GoldAccent
-import com.maisha.game.ui.theme.HairlineBorder
-import com.maisha.game.ui.theme.OffWhitePrimary
 import com.maisha.game.ui.theme.RoyalIndigo
-import com.maisha.game.ui.theme.SlateNavyCard
-import com.maisha.game.ui.theme.SlateNavyElevated
-import com.maisha.game.ui.theme.SlateNavyMuted
 import com.maisha.game.ui.theme.StatHealth
 import com.maisha.game.ui.theme.StatSmarts
-import com.maisha.game.ui.theme.SteelSecondary
-import com.maisha.game.ui.theme.SteelTertiary
 import com.maisha.game.ui.theme.TabularFigures
 import com.maisha.game.ui.theme.TealPrimary
 import com.maisha.game.util.formatMoney
 import com.valentinilk.shimmer.shimmer
+import com.maisha.game.ui.theme.MaishaKitTheme
 
 /**
  * Dramatic dynasty heir succession dialog.
@@ -143,8 +129,8 @@ fun HeirSelectionDialog(
                 .widthIn(max = 520.dp)
                 .heightIn(max = 660.dp),
             shape = RoundedCornerShape(22.dp),
-            colors = CardDefaults.cardColors(containerColor = SlateNavyCard),
-            border = BorderStroke(1.5.dp, GoldAccent.copy(alpha = 0.5f)),
+            colors = CardDefaults.cardColors(containerColor = MaishaKitTheme.tokens.surface),
+            border = BorderStroke(1.5.dp, MaishaKitTheme.tokens.warning.accent.copy(alpha = 0.5f)),
             elevation = CardDefaults.cardElevation(defaultElevation = 8.dp)
         ) {
             Column(
@@ -161,14 +147,14 @@ fun HeirSelectionDialog(
                         modifier = Modifier
                             .size(42.dp)
                             .clip(CircleShape)
-                            .background(GoldAccent.copy(alpha = 0.2f))
-                            .border(1.dp, GoldAccent.copy(alpha = 0.5f), CircleShape),
+                            .background(MaishaKitTheme.tokens.warning.accent.copy(alpha = 0.2f))
+                            .border(1.dp, MaishaKitTheme.tokens.warning.accent.copy(alpha = 0.5f), CircleShape),
                         contentAlignment = Alignment.Center
                     ) {
                         Icon(
                             imageVector = AppIcons.HeirCrown,
                             contentDescription = null,
-                            tint = GoldAccent,
+                            tint = MaishaKitTheme.tokens.warning.accent,
                             modifier = Modifier.size(24.dp)
                         )
                     }
@@ -177,12 +163,12 @@ fun HeirSelectionDialog(
                             text = stringResource(R.string.heir_dynasty_succession),
                             style = MaterialTheme.typography.titleLarge,
                             fontWeight = FontWeight.Bold,
-                            color = GoldAccent
+                            color = MaishaKitTheme.tokens.warning.accent
                         )
                         Text(
                             text = stringResource(R.string.heir_selection_subtitle, slotNumber),
                             style = MaterialTheme.typography.bodySmall,
-                            color = SteelSecondary
+                            color = MaishaKitTheme.tokens.inkSecondary
                         )
                     }
                 }
@@ -192,8 +178,8 @@ fun HeirSelectionDialog(
                     Card(
                         modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(14.dp),
-                        colors = CardDefaults.cardColors(containerColor = CardHoneyBg),
-                        border = BorderStroke(1.dp, CardHoneyBorder)
+                        colors = CardDefaults.cardColors(containerColor = MaishaKitTheme.tokens.pastels.honey.container),
+                        border = BorderStroke(1.dp, MaishaKitTheme.tokens.pastels.honey.border)
                     ) {
                         Column(
                             modifier = Modifier.padding(12.dp),
@@ -202,14 +188,14 @@ fun HeirSelectionDialog(
                             if (!legacyStamp.isNullOrBlank()) {
                                 Surface(
                                     shape = RoundedCornerShape(6.dp),
-                                    color = GoldAccent.copy(alpha = 0.22f),
-                                    border = BorderStroke(1.dp, GoldAccent.copy(alpha = 0.5f))
+                                    color = MaishaKitTheme.tokens.warning.accent.copy(alpha = 0.22f),
+                                    border = BorderStroke(1.dp, MaishaKitTheme.tokens.warning.accent.copy(alpha = 0.5f))
                                 ) {
                                     Text(
                                         text = legacyStamp,
                                         style = MaterialTheme.typography.labelSmall,
                                         fontWeight = FontWeight.ExtraBold,
-                                        color = GoldAccent,
+                                        color = MaishaKitTheme.tokens.warning.accent,
                                         modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
                                     )
                                 }
@@ -218,14 +204,14 @@ fun HeirSelectionDialog(
                                 text = stringResource(R.string.heir_torch_carrying, deceasedName),
                                 style = MaterialTheme.typography.bodyMedium,
                                 fontWeight = FontWeight.Bold,
-                                color = OffWhitePrimary
+                                color = MaishaKitTheme.tokens.inkPrimary
                             )
                             if (!epitaphText.isNullOrBlank()) {
                                 Text(
                                     text = "\"$epitaphText\"",
                                     style = MaterialTheme.typography.bodySmall,
                                     fontStyle = FontStyle.Italic,
-                                    color = SteelSecondary
+                                    color = MaishaKitTheme.tokens.inkSecondary
                                 )
                             }
                         }
@@ -254,15 +240,15 @@ fun HeirSelectionDialog(
                         .height(48.dp),
                     shape = RoundedCornerShape(14.dp),
                     colors = ButtonDefaults.outlinedButtonColors(
-                        containerColor = SlateNavyElevated,
-                        contentColor = SteelSecondary
+                        containerColor = MaishaKitTheme.tokens.surfaceElevated,
+                        contentColor = MaishaKitTheme.tokens.inkSecondary
                     ),
-                    border = BorderStroke(1.dp, HairlineBorder)
+                    border = BorderStroke(1.dp, MaishaKitTheme.tokens.hairline)
                 ) {
                     Text(
                         text = stringResource(R.string.btn_cancel),
                         style = MaterialTheme.typography.labelLarge,
-                        color = SteelSecondary
+                        color = MaishaKitTheme.tokens.inkSecondary
                     )
                 }
             }
@@ -307,11 +293,11 @@ private fun HeirDossierCard(
             .semantics { role = Role.Button },
         shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(
-            containerColor = if (preview.isPrimaryBeneficiary) CardMintBg else CardAzureBg
+            containerColor = if (preview.isPrimaryBeneficiary) MaishaKitTheme.tokens.pastels.mint.container else MaishaKitTheme.tokens.pastels.azure.container
         ),
         border = BorderStroke(
             1.2.dp,
-            if (preview.isPrimaryBeneficiary) CardMintBorder else CardAzureBorder
+            if (preview.isPrimaryBeneficiary) MaishaKitTheme.tokens.pastels.mint.border else MaishaKitTheme.tokens.pastels.azure.border
         ),
         elevation = CardDefaults.cardElevation(defaultElevation = 3.dp)
     ) {
@@ -342,8 +328,8 @@ private fun HeirDossierCard(
                     modifier = Modifier
                         .size(56.dp)
                         .clip(CircleShape)
-                        .background(SlateNavyCard)
-                        .border(1.5.dp, GoldAccent, CircleShape)
+                        .background(MaishaKitTheme.tokens.surface)
+                        .border(1.5.dp, MaishaKitTheme.tokens.warning.accent, CircleShape)
                 ) {
                     ProceduralAvatarPortrait(
                         config = heir.avatarConfig,
@@ -364,7 +350,7 @@ private fun HeirDossierCard(
                             text = heir.name,
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold,
-                            color = OffWhitePrimary,
+                            color = MaishaKitTheme.tokens.inkPrimary,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
                         )
@@ -373,7 +359,7 @@ private fun HeirDossierCard(
                     Text(
                         text = "${stringResource(R.string.format_age, heir.age)} · ${heir.occupation}",
                         style = MaterialTheme.typography.bodySmall,
-                        color = SteelSecondary,
+                        color = MaishaKitTheme.tokens.inkSecondary,
                         fontWeight = FontWeight.Medium,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
@@ -409,7 +395,7 @@ private fun HeirDossierCard(
                     contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
                     shape = RoundedCornerShape(12.dp),
                     colors = ButtonDefaults.buttonColors(
-                        containerColor = GoldAccent,
+                        containerColor = MaishaKitTheme.tokens.warning.accent,
                         contentColor = Color.Black
                     ),
                     elevation = ButtonDefaults.buttonElevation(defaultElevation = 2.dp)
@@ -442,14 +428,14 @@ private fun HeirDossierCard(
                 Icon(
                     imageVector = AppIcons.Relationship,
                     contentDescription = null,
-                    tint = Color(0xFFE11D48),
+                    tint = MaishaKitTheme.tokens.stats.relationship,
                     modifier = Modifier.size(14.dp)
                 )
                 Text(
                     text = stringResource(R.string.heir_relationship_bond, preview.relationshipLevel),
                     style = MaterialTheme.typography.labelSmall,
                     fontWeight = FontWeight.SemiBold,
-                    color = SteelSecondary,
+                    color = MaishaKitTheme.tokens.inkSecondary,
                     fontSize = 11.sp,
                     modifier = Modifier.width(105.dp)
                 )
@@ -458,14 +444,14 @@ private fun HeirDossierCard(
                         .weight(1f)
                         .height(5.dp)
                         .clip(RoundedCornerShape(3.dp))
-                        .background(SlateNavyMuted)
+                        .background(MaishaKitTheme.tokens.surfaceSunken)
                 ) {
                     Box(
                         modifier = Modifier
                             .fillMaxHeight()
                             .fillMaxWidth((preview.relationshipLevel / 100f).coerceIn(0f, 1f))
                             .clip(RoundedCornerShape(3.dp))
-                            .background(Color(0xFFE11D48))
+                            .background(MaishaKitTheme.tokens.stats.relationship)
                     )
                 }
             }
@@ -490,7 +476,7 @@ private fun HeirDossierCard(
                 HeirStatMicroPill(
                     name = stringResource(R.string.stat_looks),
                     value = heir.stats.looks,
-                    color = Color(0xFF8B5CF6),
+                    color = MaishaKitTheme.tokens.stats.karma,
                     modifier = Modifier.weight(1f)
                 )
                 HeirStatMicroPill(
@@ -505,8 +491,8 @@ private fun HeirDossierCard(
             if (preview.inheritanceCash > 0 || preview.estateSharePercent > 0) {
                 Surface(
                     shape = RoundedCornerShape(10.dp),
-                    color = GoldAccent.copy(alpha = 0.12f),
-                    border = BorderStroke(1.dp, GoldAccent.copy(alpha = 0.35f)),
+                    color = MaishaKitTheme.tokens.warning.accent.copy(alpha = 0.12f),
+                    border = BorderStroke(1.dp, MaishaKitTheme.tokens.warning.accent.copy(alpha = 0.35f)),
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Row(
@@ -521,7 +507,7 @@ private fun HeirDossierCard(
                             Icon(
                                 imageVector = AppIcons.Money,
                                 contentDescription = null,
-                                tint = GoldAccent,
+                                tint = MaishaKitTheme.tokens.warning.accent,
                                 modifier = Modifier.size(16.dp)
                             )
                             Text(
@@ -533,7 +519,7 @@ private fun HeirDossierCard(
                                 style = TabularFigures.copy(
                                     fontSize = 11.sp,
                                     fontWeight = FontWeight.Bold,
-                                    color = OffWhitePrimary
+                                    color = MaishaKitTheme.tokens.inkPrimary
                                 )
                             )
                         }
@@ -541,7 +527,7 @@ private fun HeirDossierCard(
                         if (preview.inheritedBusinessesCount > 0) {
                             Surface(
                                 shape = RoundedCornerShape(6.dp),
-                                color = EmeraldCashSoft,
+                                color = MaishaKitTheme.tokens.positive.container,
                                 border = BorderStroke(1.dp, EmeraldCash.copy(alpha = 0.45f))
                             ) {
                                 Text(
@@ -590,8 +576,8 @@ private fun HeirStatMicroPill(
     Surface(
         modifier = modifier,
         shape = RoundedCornerShape(8.dp),
-        color = SlateNavyCard,
-        border = BorderStroke(1.dp, HairlineBorder)
+        color = MaishaKitTheme.tokens.surface,
+        border = BorderStroke(1.dp, MaishaKitTheme.tokens.hairline)
     ) {
         Column(
             modifier = Modifier.padding(horizontal = 4.dp, vertical = 4.dp),
@@ -601,7 +587,7 @@ private fun HeirStatMicroPill(
             Text(
                 text = name,
                 style = MaterialTheme.typography.labelSmall,
-                color = SteelSecondary,
+                color = MaishaKitTheme.tokens.inkSecondary,
                 fontSize = 9.sp,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis

@@ -1,7 +1,13 @@
 package com.maisha.game.ui.collections
 
 import androidx.annotation.StringRes
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.snap
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -19,26 +25,30 @@ import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.ScrollableTabRow
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -54,18 +64,30 @@ import com.maisha.game.domain.CollectionEntryStatus
 import com.maisha.game.domain.CollectionsCatalog
 import com.maisha.game.domain.CollectionsSnapshot
 import com.maisha.game.domain.DailyStreakState
+import com.maisha.game.feedback.GameFeedbackEvent
+import com.maisha.game.performance.PerformanceTier
 import com.maisha.game.ui.achievements.rarityLabelRes
 import com.maisha.game.ui.achievements.rarityToneFor
 import com.maisha.game.ui.avatar.AvatarImage
+import com.maisha.game.ui.celebration.CompletionRingBadge
+import com.maisha.game.ui.celebration.MedalBadgeArt
+import com.maisha.game.ui.celebration.albumPageCurl
+import com.maisha.game.ui.celebration.medalTierFor
+import com.maisha.game.ui.celebration.medalTierLabelRes
 import com.maisha.game.ui.components.AppLoadingIndicator
 import com.maisha.game.ui.components.CountryFlag
+import com.maisha.game.ui.feedback.LocalFeedbackManager
 import com.maisha.game.ui.kit.LedgeButton
 import com.maisha.game.ui.kit.LedgeButtonSize
 import com.maisha.game.ui.kit.LedgeButtonVariant
 import com.maisha.game.ui.kit.LedgeCard
 import com.maisha.game.ui.kit.LedgeCardVariant
 import com.maisha.game.ui.kit.StatusPill
-import com.maisha.game.ui.theme.MaishaFontFamily
+import com.maisha.game.ui.theme.AppIcons
+import com.maisha.game.ui.theme.LocalMaishaFontFamily
+import com.maisha.game.ui.theme.LocalPerformanceTier
+import com.maisha.game.ui.theme.LocalReducedMotion
+import com.maisha.game.ui.theme.icons.rounded.Public
 import com.maisha.game.ui.theme.MaishaKitTheme
 import com.maisha.game.ui.theme.MaishaTheme
 import com.maisha.game.ui.theme.Tone
@@ -81,6 +103,8 @@ fun CollectionsScreen(
     modifier: Modifier = Modifier
 ) {
     val tokens = MaishaKitTheme.tokens
+    val lowTier = LocalPerformanceTier.current == PerformanceTier.LOW
+    val reducedMotion = LocalReducedMotion.current
     val categories = uiState.categories
     val pagerState = rememberPagerState(pageCount = { categories.size.coerceAtLeast(1) })
     val scope = rememberCoroutineScope()
@@ -89,28 +113,19 @@ fun CollectionsScreen(
         modifier = modifier.fillMaxSize(),
         containerColor = tokens.canvas,
         topBar = {
-            TopAppBar(
-                title = {
-                    Text(
-                        text = stringResource(R.string.screen_collections_title),
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        fontWeight = FontWeight.Bold
-                    )
-                },
-                navigationIcon = {
-                    IconButton(onClick = onBack, modifier = Modifier.size(48.dp)) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = stringResource(R.string.content_desc_back)
-                        )
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = tokens.surfaceElevated,
-                    titleContentColor = tokens.inkPrimary,
-                    navigationIconContentColor = tokens.inkPrimary
-                )
+            com.maisha.game.ui.kit.ContextHeaderBanner(
+                context = com.maisha.game.ui.theme.MaishaContext.LEGACY,
+                title = stringResource(R.string.screen_collections_title),
+                subtitle = stringResource(
+                    R.string.collections_overall_fmt,
+                    uiState.totalUnlocked,
+                    uiState.totalPossible,
+                    uiState.overallPercent
+                ),
+                leadingIcon = com.maisha.game.ui.theme.AppIcons.HeirloomGem,
+                expandedHeight = 96.dp,
+                collapsedHeight = 56.dp,
+                onBack = onBack
             )
         }
     ) { innerPadding ->
@@ -122,7 +137,7 @@ fun CollectionsScreen(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Center
             ) {
-                AppLoadingIndicator()
+                AppLoadingIndicator(includeSkeletonList = true)
             }
             return@Scaffold
         }
@@ -165,19 +180,25 @@ fun CollectionsScreen(
                                 uiState.overallPercent
                             ),
                             style = MaterialTheme.typography.titleSmall,
-                            fontFamily = MaishaFontFamily,
+                            fontFamily = LocalMaishaFontFamily.current,
                             fontWeight = FontWeight.Bold,
                             color = tokens.inkPrimary
                         )
-                        LinearProgressIndicator(
-                            progress = { (uiState.overallPercent / 100f).coerceIn(0f, 1f) },
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(8.dp),
-                            color = tokens.warm.accent,
-                            trackColor = tokens.inkTertiary.copy(alpha = 0.22f)
+                        Text(
+                            text = stringResource(R.string.album_tap_to_flip),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = tokens.inkSecondary,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
                         )
                     }
+                    CompletionRingBadge(
+                        percent = uiState.overallPercent,
+                        unlockedCount = uiState.totalUnlocked,
+                        totalCount = uiState.totalPossible,
+                        tone = Tone.WARM,
+                        size = 76.dp
+                    )
                 }
             }
 
@@ -241,8 +262,17 @@ fun CollectionsScreen(
                         .fillMaxSize()
                         .padding(horizontal = 12.dp)
                 ) { page ->
+                    val pageOffset = (pagerState.currentPage - page) + pagerState.currentPageOffsetFraction
                     val summary = categories[page]
-                    Column(modifier = Modifier.fillMaxSize()) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .albumPageCurl(
+                                pageOffset = pageOffset,
+                                lowTier = lowTier,
+                                reducedMotion = reducedMotion
+                            )
+                    ) {
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -298,9 +328,23 @@ private fun CollectionItemCard(
     onEquipFrame: (String) -> Unit
 ) {
     val tokens = MaishaKitTheme.tokens
+    val context = LocalContext.current
+    val view = LocalView.current
+    val feedbackManager = LocalFeedbackManager.current
+    val skipMotion = LocalReducedMotion.current || LocalPerformanceTier.current == PerformanceTier.LOW
     val entry = status.entry
     val unlocked = status.unlocked
     val tone = if (unlocked) rarityToneFor(entry.rarity) else Tone.MUTED
+    val medalTier = medalTierFor(entry.rarity)
+
+    var flipped by remember(entry.id, entry.category) { mutableStateOf(false) }
+    val rotY by animateFloatAsState(
+        targetValue = if (flipped) 180f else 0f,
+        animationSpec = if (skipMotion) snap() else tween(durationMillis = 360, easing = FastOutSlowInEasing),
+        label = "collectionStickerFlip"
+    )
+    val showBack = rotY > 90f
+    val dashedSlotColor = tokens.hairline
 
     LedgeCard(
         variant = if (unlocked) LedgeCardVariant.TINTED else LedgeCardVariant.SUNKEN,
@@ -309,49 +353,129 @@ private fun CollectionItemCard(
         contentPadding = PaddingValues(12.dp),
         modifier = Modifier
             .fillMaxWidth()
-            .alpha(if (unlocked) 1f else 0.85f)
-    ) {
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            FlowRow(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalArrangement = Arrangement.spacedBy(4.dp)
-            ) {
-                StatusPill(
-                    label = stringResource(rarityLabelRes(entry.rarity)),
-                    tone = rarityToneFor(entry.rarity)
-                )
-                if (isEquippedFrame) {
-                    StatusPill(
-                        label = stringResource(R.string.collections_equipped_tag),
-                        tone = Tone.POSITIVE
-                    )
-                } else {
-                    StatusPill(
-                        label = stringResource(
-                            if (unlocked) R.string.collections_unlocked_tag else R.string.collections_locked_tag
-                        ),
-                        tone = if (unlocked) Tone.POSITIVE else Tone.MUTED,
-                        leadingIcon = if (unlocked) null else Icons.Filled.Lock
-                    )
-                }
+            .testTag("collection_sticker_card_${entry.id}")
+            .graphicsLayer {
+                rotationY = rotY
+                cameraDistance = 12f * density
             }
-
-            if (entry.category == CollectionCategory.PORTRAIT_FRAMES) {
-                val frameSpec = CollectionsCatalog.frameSpecOrDefault(entry.id)
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+            .then(
+                if (!unlocked) {
+                    Modifier.drawBehind {
+                        val strokePx = 1.2.dp.toPx()
+                        val cornerPx = 14.dp.toPx()
+                        drawRoundRect(
+                            color = dashedSlotColor,
+                            style = Stroke(
+                                width = strokePx,
+                                pathEffect = PathEffect.dashPathEffect(floatArrayOf(10f, 8f), 0f)
+                            ),
+                            cornerRadius = CornerRadius(cornerPx, cornerPx)
+                        )
+                    }
+                } else {
+                    Modifier
+                }
+            )
+            .clickable {
+                flipped = !flipped
+                feedbackManager.trigger(GameFeedbackEvent.CARD_FLIP, context, view)
+            }
+            .alpha(if (unlocked) 1f else 0.86f)
+    ) {
+        if (!showBack) {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                FlowRow(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
-                    AvatarImage(
-                        config = AvatarConfig.DEFAULT,
-                        size = 40.dp,
-                        age = 24,
-                        expression = Expression.HAPPY,
-                        frameId = entry.id,
-                        useCachedBitmap = true
+                    StatusPill(
+                        label = stringResource(rarityLabelRes(entry.rarity)),
+                        tone = rarityToneFor(entry.rarity)
                     )
-                    Column {
+                    if (isEquippedFrame) {
+                        StatusPill(
+                            label = stringResource(R.string.collections_equipped_tag),
+                            tone = Tone.POSITIVE
+                        )
+                    } else {
+                        StatusPill(
+                            label = stringResource(
+                                if (unlocked) R.string.collections_unlocked_tag else R.string.collections_locked_tag
+                            ),
+                            tone = if (unlocked) Tone.POSITIVE else Tone.MUTED,
+                            leadingIcon = if (unlocked) null else Icons.Filled.Lock
+                        )
+                    }
+                }
+
+                if (entry.category == CollectionCategory.PORTRAIT_FRAMES) {
+                    val frameSpec = CollectionsCatalog.frameSpecOrDefault(entry.id)
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        AvatarImage(
+                            config = AvatarConfig.DEFAULT,
+                            size = 40.dp,
+                            age = 24,
+                            expression = Expression.HAPPY,
+                            frameId = entry.id,
+                            useCachedBitmap = true,
+                            modifier = Modifier.alpha(if (unlocked) 1f else 0.45f)
+                        )
+                        Column {
+                            Text(
+                                text = resolveEntryLabel(entry),
+                                style = MaterialTheme.typography.titleSmall,
+                                fontWeight = FontWeight.SemiBold,
+                                color = tokens.inkPrimary,
+                                maxLines = 2,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                            val hintText = resolveStringKeyOrFallback(frameSpec.unlockHintKey, "")
+                            if (hintText.isNotBlank()) {
+                                Text(
+                                    text = hintText,
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = tokens.inkSecondary,
+                                    maxLines = 2,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                            }
+                        }
+                    }
+                    if (unlocked && !isEquippedFrame) {
+                        LedgeButton(
+                            text = stringResource(R.string.collections_btn_equip),
+                            onClick = { onEquipFrame(entry.id) },
+                            variant = LedgeButtonVariant.SECONDARY,
+                            size = LedgeButtonSize.SMALL,
+                            tone = Tone.WARM,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .testTag("equip_frame_${entry.id}")
+                        )
+                    }
+                } else {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        if (entry.countryCode != null) {
+                            CountryFlag(
+                                countryCode = entry.countryCode,
+                                size = 28.dp,
+                                modifier = Modifier.alpha(if (unlocked) 1f else 0.35f)
+                            )
+                        } else {
+                            MedalBadgeArt(
+                                tier = medalTier,
+                                unlocked = unlocked,
+                                categoryIcon = collectionCategoryIcon(entry.category),
+                                size = 38.dp
+                            )
+                        }
                         Text(
                             text = resolveEntryLabel(entry),
                             style = MaterialTheme.typography.titleSmall,
@@ -360,50 +484,74 @@ private fun CollectionItemCard(
                             maxLines = 2,
                             overflow = TextOverflow.Ellipsis
                         )
-                        val hintText = resolveStringKeyOrFallback(frameSpec.unlockHintKey, "")
-                        if (hintText.isNotBlank()) {
-                            Text(
-                                text = hintText,
-                                style = MaterialTheme.typography.labelSmall,
-                                color = tokens.inkSecondary,
-                                maxLines = 2,
-                                overflow = TextOverflow.Ellipsis
-                            )
-                        }
                     }
                 }
-                if (unlocked && !isEquippedFrame) {
-                    LedgeButton(
-                        text = stringResource(R.string.collections_btn_equip),
-                        onClick = { onEquipFrame(entry.id) },
-                        variant = LedgeButtonVariant.SECONDARY,
-                        size = LedgeButtonSize.SMALL,
-                        tone = Tone.WARM,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .testTag("equip_frame_${entry.id}")
-                    )
-                }
+            }
+        } else {
+            val loreHint = if (entry.category == CollectionCategory.PORTRAIT_FRAMES) {
+                val frameSpec = CollectionsCatalog.frameSpecOrDefault(entry.id)
+                resolveStringKeyOrFallback(frameSpec.unlockHintKey, "")
             } else {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ""
+            }.ifBlank {
+                stringResource(
+                    if (unlocked) R.string.album_sticker_unlocked_hint else R.string.album_sticker_locked_hint
+                )
+            }
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .graphicsLayer { rotationY = 180f },
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                FlowRow(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
-                    entry.countryCode?.let { code ->
-                        CountryFlag(countryCode = code, size = 24.dp)
-                    }
-                    Text(
-                        text = resolveEntryLabel(entry),
-                        style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.SemiBold,
-                        color = tokens.inkPrimary,
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis
+                    StatusPill(
+                        label = stringResource(medalTierLabelRes(medalTier)),
+                        tone = rarityToneFor(entry.rarity)
+                    )
+                    StatusPill(
+                        label = stringResource(collectionCategoryLabelRes(entry.category)),
+                        tone = Tone.NEUTRAL
                     )
                 }
+                Text(
+                    text = resolveEntryLabel(entry),
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.Bold,
+                    color = tokens.inkPrimary,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis
+                )
+                Text(
+                    text = loreHint,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = tokens.inkSecondary,
+                    maxLines = 4,
+                    overflow = TextOverflow.Ellipsis
+                )
+                Text(
+                    text = stringResource(R.string.album_tap_to_front),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = tokens.brand.accent,
+                    fontWeight = FontWeight.SemiBold
+                )
             }
         }
     }
+}
+
+private fun collectionCategoryIcon(category: CollectionCategory) = when (category) {
+    CollectionCategory.RIBBONS -> AppIcons.Achievements
+    CollectionCategory.TITLES -> AppIcons.Sunrise
+    CollectionCategory.PORTRAIT_FRAMES -> AppIcons.NavLife
+    CollectionCategory.HEIRLOOMS -> AppIcons.HeirloomGem
+    CollectionCategory.COUNTRIES -> Icons.Rounded.Public
+    CollectionCategory.CAREERS -> AppIcons.BusinessBuilding
+    CollectionCategory.ENDINGS -> AppIcons.Tombstone
 }
 
 @Composable

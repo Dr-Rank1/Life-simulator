@@ -83,6 +83,7 @@ fun DoubleLifeSheet(
         subtitle = stringResource(R.string.sheet_double_life_subtitle),
         leadingIcon = AppIcons.forActionCategory(ActionCategoryIcon.DOUBLE_LIFE),
         tone = if (secret != null && secret.exposureRisk >= 75) Tone.DANGER else Tone.WARM,
+        context = com.maisha.game.ui.theme.MaishaContext.CRIME,
         onDismiss = onDismiss
     ) {
         DoubleLifeBoard(

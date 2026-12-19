@@ -23,7 +23,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.maisha.game.data.model.IllustrationRef
 import com.maisha.game.data.model.ResourceType
-import com.maisha.game.ui.theme.CreamBg
+import com.maisha.game.ui.theme.MaishaKitTheme
 
 /**
  * Single call site for object illustrations — vector or raster bundled resources.
@@ -115,7 +115,7 @@ fun AssetHeroImage(
 
     if (resId == 0) {
         Box(
-            modifier = imageModifier.background(CreamBg),
+            modifier = imageModifier.background(MaishaKitTheme.tokens.canvas),
             contentAlignment = Alignment.Center
         ) {}
         return

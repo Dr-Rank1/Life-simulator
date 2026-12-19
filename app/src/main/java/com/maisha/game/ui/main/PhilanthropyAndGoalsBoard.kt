@@ -54,6 +54,7 @@ fun PhilanthropyGoalsSheet(
         subtitle = stringResource(R.string.act_cat_philanthropy_desc),
         leadingIcon = AppIcons.forActionCategory(ActionCategoryIcon.PHILANTHROPY),
         tone = Tone.WARM,
+        context = com.maisha.game.ui.theme.MaishaContext.LEGACY,
         onDismiss = onDismiss
     ) {
         PhilanthropyGoalsBoard(
@@ -200,6 +201,7 @@ fun ChildhoodActionsSheet(
         },
         leadingIcon = AppIcons.forActionCategory(ActionCategoryIcon.CHILDHOOD),
         tone = Tone.POSITIVE,
+        context = com.maisha.game.ui.theme.MaishaContext.FAMILY,
         onDismiss = onDismiss
     ) {
         if (showStudySession) {
@@ -261,6 +263,7 @@ fun LoveFamilyAdoptionSheet(
         subtitle = stringResource(R.string.act_cat_adoption_desc),
         leadingIcon = AppIcons.forActionCategory(ActionCategoryIcon.LOVE_FAMILY),
         tone = Tone.BRAND,
+        context = com.maisha.game.ui.theme.MaishaContext.FAMILY,
         onDismiss = onDismiss
     ) {
         if (showAdoptPetActions) {

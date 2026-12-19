@@ -1,0 +1,180 @@
+{
+  "industries": [
+    {
+      "id": "technology",
+      "titleKey": "cind_technology",
+      "defaultTitle": "Technology & Digital",
+      "worldSector": "TECH",
+      "baseSalaryKenya": 820000,
+      "agingCompetencyTags": [
+        "TECHNICAL",
+        "ANALYTICAL"
+      ]
+    },
+    {
+      "id": "healthcare",
+      "titleKey": "cind_healthcare",
+      "defaultTitle": "Healthcare & Medicine",
+      "worldSector": "HEALTHCARE",
+      "baseSalaryKenya": 780000,
+      "agingCompetencyTags": [
+        "TECHNICAL",
+        "CARE_EMPATHY"
+      ]
+    },
+    {
+      "id": "law_justice",
+      "titleKey": "cind_law_justice",
+      "defaultTitle": "Law & Justice",
+      "worldSector": "FINANCE",
+      "baseSalaryKenya": 850000,
+      "agingCompetencyTags": [
+        "ANALYTICAL",
+        "NEGOTIATION"
+      ]
+    },
+    {
+      "id": "finance",
+      "titleKey": "cind_finance",
+      "defaultTitle": "Finance & Banking",
+      "worldSector": "FINANCE",
+      "baseSalaryKenya": 680000,
+      "agingCompetencyTags": [
+        "FINANCE",
+        "ANALYTICAL"
+      ]
+    },
+    {
+      "id": "education",
+      "titleKey": "cind_education",
+      "defaultTitle": "Education & Academia",
+      "worldSector": "PUBLIC_SERVICE",
+      "baseSalaryKenya": 480000,
+      "agingCompetencyTags": [
+        "COMMUNICATION",
+        "CARE_EMPATHY"
+      ]
+    },
+    {
+      "id": "construction_trades",
+      "titleKey": "cind_construction_trades",
+      "defaultTitle": "Construction & Trades",
+      "worldSector": "TRADES_TRANSIT",
+      "baseSalaryKenya": 340000,
+      "agingCompetencyTags": [
+        "MANUAL_TRADE",
+        "ORGANISATION"
+      ]
+    },
+    {
+      "id": "manufacturing",
+      "titleKey": "cind_manufacturing",
+      "defaultTitle": "Manufacturing & Industrial",
+      "worldSector": "TRADES_TRANSIT",
+      "baseSalaryKenya": 280000,
+      "agingCompetencyTags": [
+        "MANUAL_TRADE",
+        "TECHNICAL"
+      ]
+    },
+    {
+      "id": "agriculture_food",
+      "titleKey": "cind_agriculture_food",
+      "defaultTitle": "Agriculture & Food",
+      "worldSector": "TRADES_TRANSIT",
+      "baseSalaryKenya": 220000,
+      "agingCompetencyTags": [
+        "MANUAL_TRADE",
+        "RESILIENCE"
+      ]
+    },
+    {
+      "id": "transport_logistics",
+      "titleKey": "cind_transport_logistics",
+      "defaultTitle": "Transport & Logistics",
+      "worldSector": "TRADES_TRANSIT",
+      "baseSalaryKenya": 300000,
+      "agingCompetencyTags": [
+        "ORGANISATION",
+        "RESILIENCE"
+      ]
+    },
+    {
+      "id": "hospitality_tourism",
+      "titleKey": "cind_hospitality_tourism",
+      "defaultTitle": "Hospitality & Tourism",
+      "worldSector": "SERVICES_HOSPITALITY",
+      "baseSalaryKenya": 250000,
+      "agingCompetencyTags": [
+        "COMMUNICATION",
+        "CARE_EMPATHY"
+      ]
+    },
+    {
+      "id": "retail_sales",
+      "titleKey": "cind_retail_sales",
+      "defaultTitle": "Retail & Sales",
+      "worldSector": "SERVICES_HOSPITALITY",
+      "baseSalaryKenya": 240000,
+      "agingCompetencyTags": [
+        "SALES",
+        "COMMUNICATION"
+      ]
+    },
+    {
+      "id": "media_creative",
+      "titleKey": "cind_media_creative",
+      "defaultTitle": "Media, Arts & Creator",
+      "worldSector": "MEDIA_CREATOR",
+      "baseSalaryKenya": 420000,
+      "agingCompetencyTags": [
+        "CREATIVITY",
+        "COMMUNICATION"
+      ]
+    },
+    {
+      "id": "public_service",
+      "titleKey": "cind_public_service",
+      "defaultTitle": "Public Service & Civic",
+      "worldSector": "PUBLIC_SERVICE",
+      "baseSalaryKenya": 460000,
+      "agingCompetencyTags": [
+        "ORGANISATION",
+        "COMMUNICATION"
+      ]
+    },
+    {
+      "id": "energy_mining",
+      "titleKey": "cind_energy_mining",
+      "defaultTitle": "Energy & Mining",
+      "worldSector": "TRADES_TRANSIT",
+      "baseSalaryKenya": 520000,
+      "agingCompetencyTags": [
+        "TECHNICAL",
+        "RESILIENCE"
+      ]
+    },
+    {
+      "id": "security_military",
+      "titleKey": "cind_security_military",
+      "defaultTitle": "Security & Defense",
+      "worldSector": "PUBLIC_SERVICE",
+      "baseSalaryKenya": 320000,
+      "agingCompetencyTags": [
+        "RESILIENCE",
+        "LEADERSHIP"
+      ]
+    },
+    {
+      "id": "science_research",
+      "titleKey": "cind_science_research",
+      "defaultTitle": "Science & Research",
+      "worldSector": "TECH",
+      "baseSalaryKenya": 820000,
+      "agingCompetencyTags": [
+        "ANALYTICAL",
+        "TECHNICAL"
+      ]
+    }
+  ]
+}

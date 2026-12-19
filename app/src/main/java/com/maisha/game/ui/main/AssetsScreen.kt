@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -37,6 +38,7 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -50,7 +52,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -87,9 +91,9 @@ import com.maisha.game.domain.EstateTaxCatalog
 import com.maisha.game.domain.FinanceEngine
 import com.maisha.game.domain.GameEngine
 import com.maisha.game.domain.LegacyEngine
+import com.maisha.game.domain.LifeArchetypeEngine
 import com.maisha.game.domain.LeisureActivity
 import com.maisha.game.ui.components.AllocationDonutCard
-import com.maisha.game.ui.components.AssetHeroImage
 import com.maisha.game.ui.components.CashFlowWaterfallCard
 import com.maisha.game.ui.components.ConfirmActionDialog
 import com.maisha.game.ui.components.ConfirmSeverity
@@ -107,8 +111,16 @@ import com.maisha.game.ui.components.StatBar
 import com.maisha.game.ui.components.StatType
 import com.maisha.game.ui.components.WealthShopAssetCard
 import com.maisha.game.ui.components.rememberConfirmableAction
+import com.maisha.game.ui.illustrations.AssetDetailLevel
+import com.maisha.game.ui.illustrations.AssetIllustrationView
+import com.maisha.game.ui.illustrations.IllustratedAssetPlate
+import com.maisha.game.ui.illustrations.resolveArchetypeForOwnedAsset
+import com.maisha.game.ui.illustrations.resolveAssetTierBand
+import com.maisha.game.ui.illustrations.resolvePaintVariantForOwnedAsset
 import com.maisha.game.ui.kit.AgeLockChip
 import com.maisha.game.ui.kit.BannerSeverity
+import com.maisha.game.ui.kit.DesignedEmptyState
+import com.maisha.game.ui.kit.DesignedStateScene
 import com.maisha.game.ui.kit.EmptyState
 import com.maisha.game.ui.kit.InlineBanner
 import com.maisha.game.ui.kit.LedgeButton
@@ -117,6 +129,7 @@ import com.maisha.game.ui.kit.LedgeButtonVariant
 import com.maisha.game.ui.kit.LedgeCard
 import com.maisha.game.ui.kit.LedgeCardVariant
 import com.maisha.game.ui.kit.ListRow
+import com.maisha.game.ui.kit.MoneyText
 import com.maisha.game.ui.kit.SectionHeader
 import com.maisha.game.ui.kit.StatusPill
 import com.maisha.game.ui.kit.TagChip
@@ -140,6 +153,7 @@ fun AssetsScreen(
     uiState: LifeUiState,
     snackbarHostState: SnackbarHostState,
     onPurchaseAsset: (String) -> Unit,
+    onSelectShopAssetPaint: (String, Int) -> Unit = { _, _ -> },
     onPurchaseWithMortgage: (String, Int, Int) -> Unit = { _, _, _ -> },
     onSellAsset: (String) -> Unit,
     onRepairAsset: (String) -> Unit,
@@ -406,19 +420,40 @@ fun AssetsScreen(
         )
     }
 
-    Column(
-        modifier = modifier
-            .fillMaxSize()
-            .background(tokens.canvas)
-            .padding(horizontal = 12.dp, vertical = 6.dp)
-            .semantics { isTraversalGroup = true }
-    ) {
-        LazyColumn(
-            modifier = Modifier
+    val assetsListState = rememberLazyListState()
+    val bannerState = com.maisha.game.ui.kit.rememberContextBannerCollapseState()
+    val assetsContext = com.maisha.game.ui.theme.MaishaContext.FINANCE
+    CompositionLocalProvider(com.maisha.game.ui.theme.LocalMaishaContext provides assetsContext) {
+        Column(
+            modifier = modifier
                 .fillMaxSize()
-                .semantics { traversalIndex = 0f },
-            verticalArrangement = Arrangement.spacedBy(12.dp)
+                .background(tokens.canvas)
+                .nestedScroll(
+                    bannerState.createNestedScroll {
+                        assetsListState.firstVisibleItemIndex == 0 && assetsListState.firstVisibleItemScrollOffset == 0
+                    }
+                )
+                .semantics { isTraversalGroup = true }
         ) {
+            com.maisha.game.ui.kit.ContextHeaderBanner(
+                context = assetsContext,
+                title = stringResource(R.string.screen_assets),
+                subtitle = formatMoney(netWorth, character.countryCode),
+                leadingIcon = AppIcons.NavAssets,
+                scrollOffsetPx = bannerState.scrollOffsetPx,
+                collapseRangePx = bannerState.collapseRangePx,
+                expandedHeight = 96.dp,
+                collapsedHeight = 56.dp
+            )
+            LazyColumn(
+                state = assetsListState,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .weight(1f)
+                    .padding(horizontal = 12.dp, vertical = 4.dp)
+                    .semantics { traversalIndex = 0f },
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
             item(key = "finance_summary_card") {
                 FinanceSummaryCard(
                     character = character,
@@ -486,12 +521,16 @@ fun AssetsScreen(
                 }
 
                 item(key = "minor_net_worth_history") {
+                    val milestonePins = remember(character.unlockedMilestoneIds, character.age, character.eventLog.size) {
+                        LifeArchetypeEngine.extractMilestonePins(character)
+                    }
                     NetWorthHistoryChartCard(
                         snapshots = character.yearSnapshots,
                         currentAge = character.age,
                         currentNetWorth = netWorth,
                         currentCash = character.stats.money,
-                        countryCode = character.countryCode
+                        countryCode = character.countryCode,
+                        milestonePins = milestonePins
                     )
                 }
 
@@ -740,12 +779,16 @@ fun AssetsScreen(
                     }
 
                     item(key = "net_worth_line_chart") {
+                        val milestonePins = remember(character.unlockedMilestoneIds, character.age, character.eventLog.size) {
+                            LifeArchetypeEngine.extractMilestonePins(character)
+                        }
                         NetWorthHistoryChartCard(
                             snapshots = character.yearSnapshots,
                             currentAge = character.age,
                             currentNetWorth = netWorth,
                             currentCash = character.stats.money,
-                            countryCode = character.countryCode
+                            countryCode = character.countryCode,
+                            milestonePins = milestonePins
                         )
                     }
 
@@ -864,12 +907,7 @@ fun AssetsScreen(
 
                     if (character.assets.isEmpty()) {
                         item(key = "empty_owned_assets") {
-                            EmptyState(
-                                title = stringResource(R.string.section_owned_count, 0),
-                                body = stringResource(R.string.empty_assets),
-                                icon = AppIcons.Sunrise,
-                                tone = Tone.WARM
-                            )
+                            DesignedEmptyState(scene = DesignedStateScene.NO_ASSETS)
                         }
                     } else {
                         itemsIndexed(character.assets, key = { idx, asset -> "${asset.id}_$idx" }) { _, asset ->
@@ -935,7 +973,8 @@ fun AssetsScreen(
                             onBuyCash = { onPurchaseAsset(catalogItem.id) },
                             onConfigureMortgage = if (catalogItem.type == AssetType.HOUSE) {
                                 { mortgageTargetItem = catalogItem }
-                            } else null
+                            } else null,
+                            onPaintSelected = { paintIdx -> onSelectShopAssetPaint(catalogItem.id, paintIdx) }
                         )
                     }
                 }
@@ -943,6 +982,7 @@ fun AssetsScreen(
 
             item(key = "assets_bottom_spacer") { Spacer(modifier = Modifier.height(16.dp)) }
         }
+    }
     }
 
     if (showInvestDialog) {
@@ -1023,6 +1063,7 @@ fun AssetsScreen(
             countryCode = character.countryCode,
             activePerkIds = character.activeFamilyPerkIds,
             preservedAssetsCount = character.assets.count { it.isPreservedAcrossGenerations() },
+            ownedAssets = character.assets,
             onDismiss = { showWillEditor = false },
             onSave = { will ->
                 onSaveWill(will)
@@ -1071,6 +1112,7 @@ fun AssetsScreen(
                     activeAssetSheet = AssetSheet.NONE
                     mortgageTargetItem = item
                 },
+                onSelectShopAssetPaint = onSelectShopAssetPaint,
                 onDismiss = { activeAssetSheet = AssetSheet.NONE }
             )
         }
@@ -1094,6 +1136,7 @@ fun AssetsScreen(
                     activeAssetSheet = AssetSheet.NONE
                     onPurchaseAsset(item.id)
                 },
+                onSelectShopAssetPaint = onSelectShopAssetPaint,
                 onDismiss = { activeAssetSheet = AssetSheet.NONE }
             )
         }
@@ -1595,6 +1638,7 @@ internal fun WillEditorDialog(
     countryCode: String,
     activePerkIds: List<String> = emptyList(),
     preservedAssetsCount: Int = 0,
+    ownedAssets: List<Asset> = emptyList(),
     onDismiss: () -> Unit,
     onSave: (Map<String, Int>) -> Unit,
     onClear: () -> Unit
@@ -1792,7 +1836,7 @@ internal fun WillEditorDialog(
                                 )
                             },
                             style = MaterialTheme.typography.labelSmall,
-                            color = if (estTax > 0) tokens.warning.accent else tokens.inkSecondary
+                            color = if (estTax > 0) tokens.warning.onContainer else tokens.inkSecondary
                         )
                         Text(
                             text = stringResource(
@@ -1805,9 +1849,9 @@ internal fun WillEditorDialog(
                         )
                         if (preservedAssetsCount > 0) {
                             Text(
-                                text = stringResource(R.string.will_estate_preserved_fmt, preservedAssetsCount),
+                                text = pluralStringResource(R.plurals.will_estate_preserved_fmt, preservedAssetsCount, preservedAssetsCount),
                                 style = MaterialTheme.typography.labelSmall,
-                                color = tokens.warm.accent
+                                color = tokens.warm.onContainer
                             )
                         }
                     }
@@ -1818,6 +1862,70 @@ internal fun WillEditorDialog(
                         message = stringResource(R.string.will_disinherit_warning),
                         severity = BannerSeverity.WARNING
                     )
+                }
+
+                if (ownedAssets.isNotEmpty()) {
+                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Text(
+                            text = stringResource(R.string.will_assets_preview_title, ownedAssets.size),
+                            style = MaterialTheme.typography.labelLarge,
+                            fontWeight = FontWeight.Bold,
+                            color = tokens.inkPrimary
+                        )
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .horizontalScroll(rememberScrollState()),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            ownedAssets.take(6).forEach { asset ->
+                                val thumbArchetype = resolveArchetypeForOwnedAsset(asset)
+                                val thumbPaint = resolvePaintVariantForOwnedAsset(asset)
+                                val preserved = asset.isPreservedAcrossGenerations()
+                                LedgeCard(
+                                    variant = LedgeCardVariant.FLAT,
+                                    tone = if (preserved) Tone.WARM else Tone.NEUTRAL,
+                                    hasLedge = false,
+                                    cornerRadius = 10.dp,
+                                    contentPadding = PaddingValues(6.dp)
+                                ) {
+                                    Row(
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                    ) {
+                                        Box(modifier = Modifier.size(42.dp)) {
+                                            AssetIllustrationView(
+                                                archetype = thumbArchetype,
+                                                detail = AssetDetailLevel.THUMBNAIL_56,
+                                                paintIndex = thumbPaint,
+                                                condition = asset.condition,
+                                                countryCode = countryCode,
+                                                catalogId = asset.catalogId.orEmpty()
+                                            )
+                                        }
+                                        Column {
+                                            Text(
+                                                text = asset.name,
+                                                style = MaterialTheme.typography.labelSmall,
+                                                fontWeight = FontWeight.Bold,
+                                                color = tokens.inkPrimary,
+                                                maxLines = 1,
+                                                overflow = TextOverflow.Ellipsis
+                                            )
+                                            Text(
+                                                text = stringResource(
+                                                    if (preserved) R.string.will_asset_preserved
+                                                    else R.string.will_asset_liquidated
+                                                ),
+                                                style = MaterialTheme.typography.labelSmall,
+                                                color = if (preserved) tokens.warm.onContainer else tokens.inkSecondary
+                                            )
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
                 }
             }
         },
@@ -1891,11 +1999,23 @@ private fun OwnedAssetCard(
         contentDescription = asset.name
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            AssetHeroImage(
-                ref = IllustrationCatalog.getIllustrationForOwnedAsset(asset),
-                height = if (isHeirloom) 116.dp else 128.dp,
-                contentDescription = asset.name,
-                cornerRadius = 10.dp
+            val ownedArchetype = remember(asset) { resolveArchetypeForOwnedAsset(asset) }
+            val ownedTierBand = remember(asset) {
+                resolveAssetTierBand(asset.purchasePrice, asset.type, asset.isHeirloom)
+            }
+            val ownedPaint = remember(asset) { resolvePaintVariantForOwnedAsset(asset) }
+            IllustratedAssetPlate(
+                archetype = ownedArchetype,
+                tierBand = ownedTierBand,
+                paintIndex = ownedPaint,
+                detail = AssetDetailLevel.CARD_120,
+                condition = asset.condition,
+                countryCode = countryCode,
+                catalogId = asset.catalogId.orEmpty(),
+                height = if (isHeirloom) 114.dp else 124.dp,
+                showConditionBadge = !isHeirloom,
+                showTierBadge = true,
+                contentDescriptionText = asset.name
             )
 
             Row(
@@ -1916,7 +2036,7 @@ private fun OwnedAssetCard(
                         HeirloomBadge()
                         Text(
                             text = if (generationsHeld > 0) {
-                                stringResource(R.string.format_heirloom_generations, generationsHeld)
+                                pluralStringResource(R.plurals.format_heirloom_generations, generationsHeld, generationsHeld)
                             } else {
                                 stringResource(R.string.label_heirloom_new)
                             },
@@ -1931,11 +2051,13 @@ private fun OwnedAssetCard(
                         )
                     }
                 }
-                Text(
-                    text = formatMoney(asset.currentValue, countryCode),
+                MoneyText(
+                    amount = asset.currentValue,
+                    countryCode = countryCode,
                     style = MaterialTheme.typography.labelLarge,
                     fontWeight = FontWeight.Bold,
-                    color = tokens.warm.accent
+                    color = tokens.warm.accent,
+                    enableSparkle = false
                 )
                 if (delta > 0) {
                     Icon(
@@ -2191,9 +2313,10 @@ private fun FinanceSummaryCard(
     LedgeCard(
         modifier = modifier.fillMaxWidth(),
         variant = LedgeCardVariant.TINTED,
-        tone = Tone.POSITIVE
+        tone = Tone.POSITIVE,
+        contentPadding = PaddingValues(12.dp)
     ) {
-        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             FlowRow(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -2223,7 +2346,7 @@ private fun FinanceSummaryCard(
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(10.dp))
                     .background(tokens.surface)
-                    .padding(horizontal = 12.dp, vertical = 10.dp),
+                    .padding(horizontal = 12.dp, vertical = 7.dp),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {

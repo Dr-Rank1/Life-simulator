@@ -26,6 +26,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.maisha.game.R
 import com.maisha.game.data.CountryCatalog
+import com.maisha.game.ui.theme.MaishaKitTheme
 
 /**
  * Renders a country flag using Unicode regional-indicator sequence.
@@ -51,8 +52,8 @@ fun CountryFlag(
             modifier = modifier
                 .size(width = size + 6.dp, height = size)
                 .clip(RoundedCornerShape(6.dp))
-                .background(com.maisha.game.ui.theme.CardTealBg)
-                .border(1.dp, com.maisha.game.ui.theme.CardTealBorder, RoundedCornerShape(6.dp))
+                .background(MaishaKitTheme.tokens.pastels.teal.container)
+                .border(1.dp, MaishaKitTheme.tokens.pastels.teal.border, RoundedCornerShape(6.dp))
                 .semantics { contentDescription = flagDescription },
             contentAlignment = Alignment.Center
         ) {

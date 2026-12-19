@@ -1,6 +1,7 @@
 # Privacy Policy — Maisha (Life Simulator)
 
 **Last updated:** 18 December 2026  
+**App Version:** 1.1.0 (build 4)  
 **Package:** `com.maisha.game`  
 **Repository:** [https://github.com/Dr-Rank1/Life-simulator](https://github.com/Dr-Rank1/Life-simulator)
 
@@ -65,13 +66,15 @@ During character creation, tapping **Random Name** may optionally request a firs
 
 ---
 
-## 5. Advertising (Unity Ads)
+## 5. Advertising & Regional Consent Controls (Unity Ads)
 
 Maisha displays ads provided by **Unity Ads**:
 - **Ad Formats & Pacing:** Banners on the life summary screen, conservative policy-gated interstitial ads on age-ups (no interstitials on day one or the first 20 age-ups, at least 4 minutes apart, capped at 6 per session, and suppressed during active events, near death, or within 10 minutes of a rewarded ad), and optional user-initiated rewarded video ads for **Second Wind** (premature death revive), **Reroll Event Outcome** (once per event), and **Double Daily Life Reward** (`2x` Legacy Points on Daily Life summary).
+- **EEA / UK Consent & Non-Behavioral Default:** Personalized advertising is **off by default** (`gdpr.consent = false`, `user.nonbehavioral = true`). In Settings &rarr; Privacy, players can explicitly enable or withdraw **Personalized Ads (EEA / UK Consent)** or enforce **Non-Behavioral Ads (Under-Age Mode)** at any time. Both flags are persisted in Android DataStore and applied before Unity Ads initialization (`UnityAds.setUserConsent`, `UnityAds.setNonBehavioral`, and `MetaData`).
+- **Release Mode:** Debug builds use Unity test ads (`USE_TEST_ADS = true`); release builds disable test mode (`USE_TEST_ADS = false`) unless explicitly overridden at build time.
 - **Ad-Free Option:** Players can permanently remove all banner and interstitial advertisements by purchasing the "Ad-Free Dynasty" unlock via Google Play Billing.
-- **Data Collection by Unity Ads:** Unity Ads may collect advertising identifiers (e.g., Android Advertising ID), approximate location derived from IP, and technical device specifications as outlined in [Unity's Privacy Policy](https://unity.com/legal/privacy-policy).
-- **User Control:** You can reset or opt out of personalized advertising at any time via Android System Settings (`Settings` &rarr; `Google` &rarr; `Ads`).
+- **Data Collection by Unity Ads:** Subject to your consent settings, Unity Ads may collect advertising identifiers (e.g., Android Advertising ID), approximate location derived from IP, and technical device specifications as outlined in [Unity's Privacy Policy](https://unity.com/legal/privacy-policy).
+- **User Control:** In addition to Maisha's in-app Privacy switches, you can reset or opt out of personalized advertising at any time via Android System Settings (`Settings` &rarr; `Google` &rarr; `Ads`).
 - We do not sell, rent, or trade your personal data.
 
 ---
@@ -93,12 +96,18 @@ If granted notification permissions on Android 13+ (API 33+), Maisha schedules c
 
 ---
 
-## 8. Life Summary Sharing & External Support Links
+## 8. Sharing, Feedback Diagnostics & In-App Reviews
 
 When you tap **Share My Life** on the Life Summary or Tombstone screen:
 - A graphic summary card is generated entirely in device memory.
 - The image is saved temporarily to local device cache and opened via the standard Android System Share Sheet (`Intent.ACTION_SEND`).
 - Maisha does not upload, track, or inspect your shared images.
+
+When you optionally tap **Send Feedback & Diagnostics** in Settings:
+- An anonymized text summary (`maisha_diagnostics.txt`) containing only app version, Android SDK level, device model, selected language, audio/accessibility/comfort settings, privacy flags, and slot occupancy counts is written to local app cache and shared via Android `FileProvider` (`Intent.ACTION_SEND`).
+- No character names, financial balances, emails, save JSON payloads, or advertising identifiers are ever included. Nothing is sent automatically in the background.
+
+Maisha also integrates **Google Play In-App Review** (`com.google.android.play:review-ktx`), strictly gated on-device so prompts are never shown on the first session, never after character death or negative events, and no more than once every 90 days.
 
 When a health or crisis-themed story event displays a **Need support? Visit findahelpline.com** card, tapping it launches the external global directory (`https://findahelpline.com`) in your device browser via `Intent.ACTION_VIEW` with zero analytics, tracking parameters, or personal data transmitted by Maisha.
 
@@ -106,7 +115,7 @@ When a health or crisis-themed story event displays a **Need support? Visit find
 
 ## 9. Children’s Privacy
 
-Maisha is designed as a general-audience life simulation game. We do not knowingly solicit or collect personal information from children under 13 (or under the applicable age of digital consent in your jurisdiction). Unity Ads privacy controls and COPPA/age-gate rules are configured at the Unity Monetization Dashboard level.
+Maisha is rated for teen/general audiences (12+ / IARC Teen). We do not knowingly solicit or collect personal information from children under 13 (or under the applicable age of digital consent in your jurisdiction). Players or guardians can toggle **Non-Behavioral Ads (Under-Age Mode)** in Settings &rarr; Privacy to lock Unity Ads into strictly non-personalized contextual serving alongside Unity Monetization Dashboard controls.
 
 ---
 

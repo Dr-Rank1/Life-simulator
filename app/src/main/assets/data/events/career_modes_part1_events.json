@@ -1,0 +1,400 @@
+{
+  "events": [
+    {
+      "id": "mode_med_icu_triage",
+      "minAge": 22,
+      "maxAge": 72,
+      "text": "Three emergency admissions arrive at once while the senior registrar is stuck in surgery. Your ward nurses look to you to prioritize beds.",
+      "weight": 6,
+      "tags": ["career", "requires_job", "requires_flag_jobmode_medical"],
+      "choices": [
+        {
+          "label": "Run strict rapid-triage protocol",
+          "statEffects": {"smarts": 2, "happiness": 2, "health": -2},
+          "performanceEffect": 6,
+          "resultText": "You stabilize all three patients cleanly and earn praise across the hospital floor."
+        },
+        {
+          "label": "Consult pharmacy & delegate routine",
+          "statEffects": {"happiness": 3},
+          "performanceEffect": 3,
+          "resultText": "Team coordination keeps the unit calm and error-free through the rush."
+        }
+      ]
+    },
+    {
+      "id": "mode_med_rare_diagnosis",
+      "minAge": 23,
+      "maxAge": 72,
+      "text": "A puzzled patient visits with recurring fevers missed by three clinics. Deeper lab review points toward a subtle autoimmune trigger.",
+      "weight": 5,
+      "tags": ["career", "requires_job", "requires_flag_jobmode_medical"],
+      "choices": [
+        {
+          "label": "Order targeted autoimmune panel",
+          "statEffects": {"smarts": 3, "karma": 4, "happiness": 4},
+          "performanceEffect": 7,
+          "resultText": "Targeted treatment relieves weeks of suffering, drawing a heartfelt thank-you note."
+        },
+        {
+          "label": "Refer conservatively to specialist",
+          "statEffects": {"karma": 2},
+          "performanceEffect": 2,
+          "resultText": "Your safe escalation gets the patient specialist care without delay."
+        }
+      ]
+    },
+    {
+      "id": "mode_med_night_fatigue",
+      "minAge": 22,
+      "maxAge": 65,
+      "text": "After back-to-back night call shifts, you notice your focus dipping before prescribing high-risk ward medication.",
+      "weight": 5,
+      "tags": ["career", "requires_job", "requires_flag_jobmode_medical"],
+      "choices": [
+        {
+          "label": "Double-check dosing with ward lead",
+          "statEffects": {"karma": 3, "health": -2},
+          "performanceEffect": 4,
+          "resultText": "Safety checks catch a subtle decimal mismatch before administration."
+        },
+        {
+          "label": "Trade morning rounds for rest",
+          "statEffects": {"health": 4, "happiness": 2},
+          "performanceEffect": -2,
+          "resultText": "Stepping back protects patient safety and restores your stamina."
+        }
+      ]
+    },
+    {
+      "id": "mode_med_outreach_camp",
+      "minAge": 24,
+      "maxAge": 75,
+      "text": "Your clinic organizes a weekend rural screening camp using regional public transport to reach underserved families.",
+      "weight": 5,
+      "tags": ["career", "requires_job", "requires_flag_jobmode_medical"],
+      "choices": [
+        {
+          "label": "Lead diagnostics at camp",
+          "statEffects": {"karma": 6, "happiness": 4, "health": -2},
+          "performanceEffect": 4,
+          "resultText": "Dozens receive early blood-pressure and maternal follow-up care."
+        },
+        {
+          "label": "Sponsor supply kits from stipends",
+          "statEffects": {"money": -1500, "karma": 5},
+          "performanceEffect": 2,
+          "resultText": "Community leaders thank your team for stocking essential clinic supplies."
+        }
+      ]
+    },
+    {
+      "id": "mode_med_pharma_rep",
+      "minAge": 25,
+      "maxAge": 72,
+      "text": "A medical supplier offers paid conference hospitality in exchange for featuring their costly brand drug on standard clinic protocols.",
+      "weight": 4,
+      "tags": ["career", "requires_job", "requires_flag_jobmode_medical"],
+      "choices": [
+        {
+          "label": "Stick to generic evidence formulary",
+          "statEffects": {"karma": 5, "happiness": 2},
+          "performanceEffect": 3,
+          "resultText": "Patients keep affordable treatments and the ethics board notes your integrity."
+        },
+        {
+          "label": "Attend symposium & disclose grant",
+          "statEffects": {"money": 3000, "karma": -3},
+          "performanceEffect": 1,
+          "resultText": "The honorarium helps bills, though peers debate formulary neutrality."
+        }
+      ]
+    },
+    {
+      "id": "mode_med_journal_case_study",
+      "minAge": 25,
+      "maxAge": 74,
+      "text": "Your complex surgical recovery case draws interest from a regional medical journal seeking a co-authored clinical paper.",
+      "weight": 4,
+      "tags": ["career", "requires_job", "requires_flag_jobmode_medical", "one_time"],
+      "choices": [
+        {
+          "label": "Publish rigorous outcome paper",
+          "statEffects": {"smarts": 4, "happiness": 5, "health": -1},
+          "performanceEffect": 6,
+          "resultText": "Peers cite your protocol across teaching hospitals in {city}."
+        },
+        {
+          "label": "Share slide deck in grand rounds",
+          "statEffects": {"smarts": 2, "happiness": 3},
+          "performanceEffect": 4,
+          "resultText": "Junior residents thank you for practical teaching takeaways."
+        }
+      ]
+    },
+    {
+      "id": "mode_legal_pro_bono_clinic",
+      "minAge": 22,
+      "maxAge": 75,
+      "text": "Small shopkeepers face sudden eviction notices over a murky municipal lease clause right during peak billable quarter.",
+      "weight": 6,
+      "tags": ["career", "requires_job", "requires_flag_jobmode_legal"],
+      "choices": [
+        {
+          "label": "Take case pro bono & seek stay",
+          "statEffects": {"karma": 6, "happiness": 5, "health": -2},
+          "performanceEffect": 3,
+          "resultText": "Your emergency stay buys twelve families time to renegotiate fair terms."
+        },
+        {
+          "label": "Refer to legal aid with template",
+          "statEffects": {"karma": 2, "happiness": 1},
+          "performanceEffect": 2,
+          "resultText": "You protect your core caseload while equipping clinics with strong briefs."
+        }
+      ]
+    },
+    {
+      "id": "mode_legal_missing_discovery",
+      "minAge": 24,
+      "maxAge": 75,
+      "text": "Hours before trial motions close, you spot an inconvenient ledger memo buried in client discovery files.",
+      "weight": 5,
+      "tags": ["career", "requires_job", "requires_flag_jobmode_legal"],
+      "choices": [
+        {
+          "label": "Disclose under procedural rules",
+          "statEffects": {"karma": 6, "happiness": 2},
+          "performanceEffect": 4,
+          "resultText": "The bench commends your candor; your bar reputation rises cleanly."
+        },
+        {
+          "label": "Press opposing counsel to settle",
+          "statEffects": {"money": 5000, "karma": -4},
+          "performanceEffect": 3,
+          "resultText": "A quiet pre-trial settlement saves face, though rumors linger in chambers."
+        }
+      ]
+    },
+    {
+      "id": "mode_legal_appellate_oral",
+      "minAge": 26,
+      "maxAge": 75,
+      "text": "An appellate panel grills you with pointed statutory questions midway through your closing constitutional argument.",
+      "weight": 5,
+      "tags": ["career", "requires_job", "requires_flag_jobmode_legal"],
+      "choices": [
+        {
+          "label": "Pivot straight to precedent text",
+          "statEffects": {"smarts": 3, "happiness": 4},
+          "performanceEffect": 7,
+          "resultText": "Your crisp citation anchors the record and earns nods from the bench."
+        },
+        {
+          "label": "Request supplemental brief time",
+          "statEffects": {"happiness": -1},
+          "performanceEffect": 2,
+          "resultText": "You avoid overreaching orally and file a solid written addendum."
+        }
+      ]
+    },
+    {
+      "id": "mode_legal_partner_pitch",
+      "minAge": 28,
+      "maxAge": 72,
+      "text": "Managing partners weigh your client retention metrics against another candidate's blockbuster corporate retainer.",
+      "weight": 4,
+      "tags": ["career", "requires_job", "requires_flag_jobmode_legal", "one_time"],
+      "choices": [
+        {
+          "label": "Pitch recurring advisory book",
+          "statEffects": {"smarts": 2, "money": 8000, "happiness": 4},
+          "performanceEffect": 6,
+          "resultText": "The committee values predictable client renewals and raises your share."
+        },
+        {
+          "label": "Lead cross-border compliance desk",
+          "statEffects": {"smarts": 3, "happiness": 3},
+          "performanceEffect": 5,
+          "resultText": "Your niche practice opens steady regional referrals."
+        }
+      ]
+    },
+    {
+      "id": "mode_legal_court_docket_backlog",
+      "minAge": 25,
+      "maxAge": 75,
+      "text": "Court corridors are packed with delayed civil filings and frustrated litigants demanding faster scheduling orders.",
+      "weight": 5,
+      "tags": ["career", "requires_job", "requires_flag_jobmode_legal"],
+      "choices": [
+        {
+          "label": "Adopt streamlined mediation list",
+          "statEffects": {"karma": 4, "happiness": 4},
+          "performanceEffect": 5,
+          "resultText": "Half the calendar settles amicably within ten days."
+        },
+        {
+          "label": "Hold strict marathon status calls",
+          "statEffects": {"health": -3, "karma": 2},
+          "performanceEffect": 4,
+          "resultText": "Terse deadlines clear the backlog, leaving chambers exhausted."
+        }
+      ]
+    },
+    {
+      "id": "mode_legal_bar_cle_ethics",
+      "minAge": 24,
+      "maxAge": 74,
+      "text": "Your local bar society invites you to teach junior advocates about client trust accounting and fee transparency.",
+      "weight": 5,
+      "tags": ["career", "requires_job", "requires_flag_jobmode_legal"],
+      "choices": [
+        {
+          "label": "Teach interactive workshop",
+          "statEffects": {"karma": 4, "smarts": 2, "happiness": 3},
+          "performanceEffect": 3,
+          "resultText": "Young counsel praise your real-world checklists; partners take notice."
+        },
+        {
+          "label": "Publish open practice guide",
+          "statEffects": {"smarts": 2, "happiness": 2},
+          "performanceEffect": 2,
+          "resultText": "Firms across the city adopt your sample engagement templates."
+        }
+      ]
+    },
+    {
+      "id": "mode_sw_prod_outage_2am",
+      "minAge": 20,
+      "maxAge": 70,
+      "text": "Your pager fires during heavy evening traffic: checkout webhooks are queueing up after a late schema deployment.",
+      "weight": 6,
+      "tags": ["career", "requires_job", "requires_flag_jobmode_software"],
+      "choices": [
+        {
+          "label": "Roll back cleanly & write postmortem",
+          "statEffects": {"smarts": 2, "health": -2, "happiness": 3},
+          "performanceEffect": 7,
+          "resultText": "Error rates drop to zero in 14 minutes and VP notes your blameless postmortem."
+        },
+        {
+          "label": "Hot-patch worker pool under load",
+          "statEffects": {"health": -3, "happiness": 1},
+          "performanceEffect": 4,
+          "resultText": "Traffic stabilizes fast, though cleanup follow-up lands on tomorrow's sprint."
+        }
+      ]
+    },
+    {
+      "id": "mode_sw_legacy_rewrite_debate",
+      "minAge": 21,
+      "maxAge": 70,
+      "text": "Product wants three flagship features by Friday, but the core billing service hasn't had a refactor in three eras.",
+      "weight": 6,
+      "tags": ["career", "requires_job", "requires_flag_jobmode_software"],
+      "choices": [
+        {
+          "label": "Carve strangler-fig API boundary",
+          "statEffects": {"smarts": 3, "happiness": 3},
+          "performanceEffect": 6,
+          "resultText": "You ship the core flow cleanly while isolating legacy coupling behind tests."
+        },
+        {
+          "label": "Ship requested UI flags first",
+          "statEffects": {"happiness": -1},
+          "performanceEffect": 3,
+          "resultText": "Product hits deadline, though engineering debt grows quietly under the hood."
+        }
+      ]
+    },
+    {
+      "id": "mode_sw_oss_maintainer_breakout",
+      "minAge": 20,
+      "maxAge": 70,
+      "text": "A weekend open-source CLI tool you published suddenly hits developer trending charts with enterprise pull requests.",
+      "weight": 5,
+      "tags": ["career", "requires_job", "requires_flag_jobmode_software", "one_time"],
+      "choices": [
+        {
+          "label": "Maintain clean docs & sponsors",
+          "statEffects": {"money": 4500, "smarts": 3, "happiness": 5},
+          "performanceEffect": 4,
+          "resultText": "Maintainer sponsorships arrive and tech recruiters bookmark your Git profile."
+        },
+        {
+          "label": "Tag co-maintainers cleanly",
+          "statEffects": {"karma": 4, "happiness": 4},
+          "performanceEffect": 3,
+          "resultText": "Shared governance keeps quality steady without burning your weekends."
+        }
+      ]
+    },
+    {
+      "id": "mode_sw_era_stack_shift",
+      "minAge": 22,
+      "maxAge": 72,
+      "text": "A wave of AI-assisted tooling reshapes team workflows overnight; half your codebase conventions feel dated.",
+      "weight": 5,
+      "tags": ["career", "requires_job", "requires_flag_jobmode_software"],
+      "choices": [
+        {
+          "label": "Lead internal migration guild",
+          "statEffects": {"smarts": 4, "happiness": 3},
+          "performanceEffect": 6,
+          "resultText": "Your structured eval harnesses boost team throughput across the org."
+        },
+        {
+          "label": "Audit security & prompt limits",
+          "statEffects": {"smarts": 3, "karma": 2},
+          "performanceEffect": 5,
+          "resultText": "Leadership adopts your guardrails before rolling changes to production."
+        }
+      ]
+    },
+    {
+      "id": "mode_sw_conference_talk",
+      "minAge": 22,
+      "maxAge": 72,
+      "text": "Regional developers invite you to speak on resilient architecture via your engineering meetup circuit.",
+      "weight": 5,
+      "tags": ["career", "requires_job", "requires_flag_jobmode_software"],
+      "choices": [
+        {
+          "label": "Present deep-dive live demo",
+          "statEffects": {"smarts": 2, "happiness": 5},
+          "performanceEffect": 5,
+          "resultText": "Standing room applause earns warm inbound invitations from partner teams."
+        },
+        {
+          "label": "Co-present with junior mentee",
+          "statEffects": {"karma": 5, "happiness": 4},
+          "performanceEffect": 4,
+          "resultText": "Sharing the stage cements your reputation as an empowering senior engineer."
+        }
+      ]
+    },
+    {
+      "id": "mode_sw_zero_day_patch",
+      "minAge": 21,
+      "maxAge": 72,
+      "text": "A critical open-source dependency flags a severe security advisory minutes before weekend release freeze.",
+      "weight": 5,
+      "tags": ["career", "requires_job", "requires_flag_jobmode_software"],
+      "choices": [
+        {
+          "label": "Coordinate staged patch deploy",
+          "statEffects": {"smarts": 3, "health": -1, "happiness": 2},
+          "performanceEffect": 6,
+          "resultText": "Automated canary verification passes with zero customer impact."
+        },
+        {
+          "label": "Block release train until audited",
+          "statEffects": {"karma": 3},
+          "performanceEffect": 3,
+          "resultText": "Caution holds Friday launches steady; InfoSec thanks you for discipline."
+        }
+      ]
+    }
+  ]
+}

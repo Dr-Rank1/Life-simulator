@@ -67,6 +67,7 @@ fun PetDetailSheet(
         subtitle = "$speciesLabel · ${stringResource(R.string.format_age, pet.age)}",
         leadingIcon = Icons.Rounded.Pets,
         tone = speciesTone,
+        context = com.maisha.game.ui.theme.MaishaContext.FAMILY,
         onDismiss = onDismiss
     ) {
         LedgeCard(

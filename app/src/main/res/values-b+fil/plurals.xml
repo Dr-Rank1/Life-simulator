@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="child_count">
+        <item quantity="one">%d anak</item>
+        <item quantity="other">%d na anak</item>
+    </plurals>
+    <plurals name="years_remaining">
+        <item quantity="one">%d taon na lang</item>
+        <item quantity="other">%d taon na lang</item>
+    </plurals>
+    <plurals name="untreated_conditions_count">
+        <item quantity="one">%d kondisyong hindi pa nagagamot</item>
+        <item quantity="other">%d kondisyong hindi pa nagagamot</item>
+    </plurals>
+    <plurals name="eligible_jobs_count">
+        <item quantity="one">%d kuwalipikado</item>
+        <item quantity="other">%d na kuwalipikado</item>
+    </plurals>
+    <plurals name="actions_left_count">
+        <item quantity="one">%d aksyon na lang</item>
+        <item quantity="other">%d na aksyon na lang</item>
+    </plurals>
+    <plurals name="life_year_events_count">
+        <item quantity="one">%1$d pangyayari</item>
+        <item quantity="other">%1$d na pangyayari</item>
+    </plurals>
+    <plurals name="actions_zone_count">
+        <item quantity="one">%1$d opsyon</item>
+        <item quantity="other">%1$d na opsyon</item>
+    </plurals>
+    <plurals name="immigration_status_summary">
+        <item quantity="one">Kasalukuyang visa: %1$s · %2$d taon na lang</item>
+        <item quantity="other">Kasalukuyang visa: %1$s · %2$d taon na lang</item>
+    </plurals>
+    <plurals name="visa_years_chip">
+        <item quantity="one">%d tn</item>
+        <item quantity="other">%d tn</item>
+    </plurals>
+    <plurals name="format_visa_status">
+        <item quantity="one">Visa: %1$s (%2$d taon na lang)</item>
+        <item quantity="other">Visa: %1$s (%2$d taon na lang)</item>
+    </plurals>
+    <plurals name="msg_in_prison">
+        <item quantity="one">Nakakulong — %d taon na lang</item>
+        <item quantity="other">Nakakulong — %d taon na lang</item>
+    </plurals>
+    <plurals name="msg_incarcerated">
+        <item quantity="one">Nakakulong ngayon — %d taon na lang</item>
+        <item quantity="other">Nakakulong ngayon — %d taon na lang</item>
+    </plurals>
+    <plurals name="msg_crime_caught">
+        <item quantity="one">Nahuli! Nasentensyahan ng %d taon.</item>
+        <item quantity="other">Nahuli! Nasentensyahan ng %d taon.</item>
+    </plurals>
+    <plurals name="year_recap_visa_tick">
+        <item quantity="one">Oras ng visa: %1$d taon na lang</item>
+        <item quantity="other">Oras ng visa: %1$d taon na lang</item>
+    </plurals>
+    <plurals name="year_recap_quest_streak">
+        <item quantity="one">Sunod-sunod na quest: %1$d taon</item>
+        <item quantity="other">Sunod-sunod na quest: %1$d taon</item>
+    </plurals>
+    <plurals name="year_recap_quests_done">
+        <item quantity="one">Natapos ang %1$d taunang quest</item>
+        <item quantity="other">Natapos ang %1$d na taunang quest</item>
+    </plurals>
+    <plurals name="btn_show_earlier_years">
+        <item quantity="one">Nakaraang taon (%1$d)</item>
+        <item quantity="other">Mga nakaraang taon (%1$d)</item>
+    </plurals>
+    <plurals name="share_family_married_kids">
+        <item quantity="one">Kasal kay %1$s · %2$d anak</item>
+        <item quantity="other">Kasal kay %1$s · %2$d na anak</item>
+    </plurals>
+    <plurals name="share_family_kids_only">
+        <item quantity="one">%d anak, walang asawa</item>
+        <item quantity="other">%d na anak, walang asawa</item>
+    </plurals>
+    <plurals name="format_heirloom_generations">
+        <item quantity="one">Sa pamilya sa loob ng %1$d henerasyon</item>
+        <item quantity="other">Sa pamilya sa loob ng %1$d na henerasyon</item>
+    </plurals>
+    <plurals name="court_plea_reduced_exposure">
+        <item quantity="one">Pinakamataas sa plea bargain: hanggang %1$d taon</item>
+        <item quantity="other">Pinakamataas sa plea bargain: hanggang %1$d taon</item>
+    </plurals>
+    <plurals name="highlight_title_crime_arrested">
+        <item quantity="one">Naaresto (%1$d beses)</item>
+        <item quantity="other">Naaresto (%1$d na beses)</item>
+    </plurals>
+    <plurals name="highlight_title_crime_escape">
+        <item quantity="one">Nakatakas sa kulungan (%1$d beses)</item>
+        <item quantity="other">Nakatakas sa kulungan (%1$d na beses)</item>
+    </plurals>
+    <plurals name="will_estate_preserved_fmt">
+        <item quantity="one">%1$d iningatang ari-arian ang direktang ipapamana nang buo.</item>
+        <item quantity="other">%1$d na iningatang ari-arian ang direktang ipapamana nang buo.</item>
+    </plurals>
+    <plurals name="ancestry_vault_heirlooms_count">
+        <item quantity="zero">0 pamana</item>
+        <item quantity="one">%1$d pamana</item>
+        <item quantity="other">%1$d na pamana</item>
+    </plurals>
+    <plurals name="ancestry_vault_estates_count">
+        <item quantity="zero">0 lupain ng angkan</item>
+        <item quantity="one">%1$d lupain ng angkan</item>
+        <item quantity="other">%1$d na lupain ng angkan</item>
+    </plurals>
+</resources>

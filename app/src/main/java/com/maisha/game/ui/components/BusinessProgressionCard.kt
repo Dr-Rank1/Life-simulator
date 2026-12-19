@@ -43,19 +43,9 @@ import com.maisha.game.data.model.Business
 import com.maisha.game.data.model.BusinessIndustry
 import com.maisha.game.data.model.CompanyStage
 import com.maisha.game.ui.theme.AppIcons
-import com.maisha.game.ui.theme.BorderCardSlate
-import com.maisha.game.ui.theme.CardTealBg
-import com.maisha.game.ui.theme.CardTealBorder
-import com.maisha.game.ui.theme.CoralNegative
-import com.maisha.game.ui.theme.CreamBg
-import com.maisha.game.ui.theme.GoldAccent
-import com.maisha.game.ui.theme.InkPrimary
-import com.maisha.game.ui.theme.InkSecondary
-import com.maisha.game.ui.theme.InkTertiary
-import com.maisha.game.ui.theme.PaperWhite
-import com.maisha.game.ui.theme.SuccessGreen
 import com.maisha.game.ui.theme.TealPrimary
 import com.maisha.game.util.formatMoney
+import com.maisha.game.ui.theme.MaishaKitTheme
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -82,8 +72,8 @@ fun BusinessProgressionCard(
     Card(
         modifier = modifier.fillMaxWidth(),
         shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = CardTealBg),
-        border = BorderStroke(1.dp, CardTealBorder),
+        colors = CardDefaults.cardColors(containerColor = MaishaKitTheme.tokens.pastels.teal.container),
+        border = BorderStroke(1.dp, MaishaKitTheme.tokens.pastels.teal.border),
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
     ) {
         Box(modifier = Modifier.fillMaxWidth()) {
@@ -130,7 +120,7 @@ fun BusinessProgressionCard(
                             text = business.name,
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold,
-                            color = InkPrimary,
+                            color = MaishaKitTheme.tokens.inkPrimary,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
                         )
@@ -141,7 +131,7 @@ fun BusinessProgressionCard(
                                 businessIndustryText(business.industry)
                             },
                             style = MaterialTheme.typography.labelSmall,
-                            color = InkTertiary,
+                            color = MaishaKitTheme.tokens.inkTertiary,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
                         )
@@ -150,8 +140,8 @@ fun BusinessProgressionCard(
 
                 Surface(
                     shape = RoundedCornerShape(12.dp),
-                    color = GoldAccent.copy(alpha = 0.14f),
-                    border = BorderStroke(1.dp, GoldAccent.copy(alpha = 0.45f))
+                    color = MaishaKitTheme.tokens.warning.accent.copy(alpha = 0.14f),
+                    border = BorderStroke(1.dp, MaishaKitTheme.tokens.warning.accent.copy(alpha = 0.45f))
                 ) {
                     Text(
                         text = stringResource(
@@ -161,7 +151,7 @@ fun BusinessProgressionCard(
                         ),
                         style = MaterialTheme.typography.labelSmall,
                         fontWeight = FontWeight.Bold,
-                        color = InkPrimary,
+                        color = MaishaKitTheme.tokens.inkPrimary,
                         modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
@@ -178,8 +168,8 @@ fun BusinessProgressionCard(
             // Comparative Financial Flow: Revenue vs. Burn & Valuation
             Surface(
                 shape = RoundedCornerShape(12.dp),
-                color = PaperWhite,
-                border = BorderStroke(1.dp, BorderCardSlate),
+                color = MaishaKitTheme.tokens.surface,
+                border = BorderStroke(1.dp, MaishaKitTheme.tokens.hairline),
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Column(
@@ -195,7 +185,7 @@ fun BusinessProgressionCard(
                             Text(
                                 text = stringResource(R.string.label_annual_revenue),
                                 style = MaterialTheme.typography.labelSmall,
-                                color = InkTertiary
+                                color = MaishaKitTheme.tokens.inkTertiary
                             )
                             Text(
                                 text = stringResource(
@@ -204,7 +194,7 @@ fun BusinessProgressionCard(
                                 ),
                                 style = MaterialTheme.typography.labelMedium,
                                 fontWeight = FontWeight.Bold,
-                                color = SuccessGreen
+                                color = MaishaKitTheme.tokens.positive.accent
                             )
                         }
 
@@ -212,11 +202,11 @@ fun BusinessProgressionCard(
                             Text(
                                 text = stringResource(R.string.label_net_cashflow),
                                 style = MaterialTheme.typography.labelSmall,
-                                color = InkTertiary
+                                color = MaishaKitTheme.tokens.inkTertiary
                             )
                             Surface(
                                 shape = RoundedCornerShape(6.dp),
-                                color = if (isProfitable) SuccessGreen.copy(alpha = 0.12f) else CoralNegative.copy(alpha = 0.12f)
+                                color = if (isProfitable) MaishaKitTheme.tokens.positive.accent.copy(alpha = 0.12f) else MaishaKitTheme.tokens.danger.accent.copy(alpha = 0.12f)
                             ) {
                                 Text(
                                     text = if (isProfitable) {
@@ -226,7 +216,7 @@ fun BusinessProgressionCard(
                                     },
                                     style = MaterialTheme.typography.labelSmall,
                                     fontWeight = FontWeight.Bold,
-                                    color = if (isProfitable) SuccessGreen else CoralNegative,
+                                    color = if (isProfitable) MaishaKitTheme.tokens.positive.accent else MaishaKitTheme.tokens.danger.accent,
                                     modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
                                 )
                             }
@@ -236,7 +226,7 @@ fun BusinessProgressionCard(
                             Text(
                                 text = stringResource(R.string.label_burn_rate),
                                 style = MaterialTheme.typography.labelSmall,
-                                color = InkTertiary
+                                color = MaishaKitTheme.tokens.inkTertiary
                             )
                             Text(
                                 text = stringResource(
@@ -245,7 +235,7 @@ fun BusinessProgressionCard(
                                 ),
                                 style = MaterialTheme.typography.labelMedium,
                                 fontWeight = FontWeight.Bold,
-                                color = CoralNegative
+                                color = MaishaKitTheme.tokens.danger.accent
                             )
                         }
                     }
@@ -259,19 +249,19 @@ fun BusinessProgressionCard(
                             .fillMaxWidth()
                             .height(8.dp)
                             .clip(RoundedCornerShape(4.dp))
-                            .background(BorderCardSlate)
+                            .background(MaishaKitTheme.tokens.hairline)
                     ) {
                         Box(
                             modifier = Modifier
                                 .weight(revenueShare)
                                 .height(8.dp)
-                                .background(SuccessGreen)
+                                .background(MaishaKitTheme.tokens.positive.accent)
                         )
                         Box(
                             modifier = Modifier
                                 .weight(1f - revenueShare)
                                 .height(8.dp)
-                                .background(CoralNegative)
+                                .background(MaishaKitTheme.tokens.danger.accent)
                         )
                     }
 
@@ -288,7 +278,7 @@ fun BusinessProgressionCard(
                                 stringResource(R.string.label_cashflow_burning)
                             },
                             style = MaterialTheme.typography.labelSmall,
-                            color = if (isProfitable) SuccessGreen else CoralNegative,
+                            color = if (isProfitable) MaishaKitTheme.tokens.positive.accent else MaishaKitTheme.tokens.danger.accent,
                             fontWeight = FontWeight.SemiBold
                         )
 
@@ -318,13 +308,13 @@ fun BusinessProgressionCard(
                     Text(
                         text = "${stringResource(R.string.label_team_morale)}: ${business.teamMorale}% ($moraleLabel)",
                         style = MaterialTheme.typography.labelSmall,
-                        color = InkSecondary
+                        color = MaishaKitTheme.tokens.inkSecondary
                     )
                     Text(
                         text = stringResource(R.string.format_business_employees, business.employeeCount),
                         style = MaterialTheme.typography.labelSmall,
                         fontWeight = FontWeight.SemiBold,
-                        color = InkPrimary
+                        color = MaishaKitTheme.tokens.inkPrimary
                     )
                 }
                 LinearProgressIndicator(
@@ -333,8 +323,8 @@ fun BusinessProgressionCard(
                         .fillMaxWidth()
                         .height(6.dp)
                         .clip(RoundedCornerShape(3.dp)),
-                    color = if (business.teamMorale >= 50) SuccessGreen else CoralNegative,
-                    trackColor = BorderCardSlate
+                    color = if (business.teamMorale >= 50) MaishaKitTheme.tokens.positive.accent else MaishaKitTheme.tokens.danger.accent,
+                    trackColor = MaishaKitTheme.tokens.hairline
                 )
 
                 // Product Quality Row
@@ -351,9 +341,9 @@ fun BusinessProgressionCard(
                     Text(
                         text = "${stringResource(R.string.label_product_quality)}: ${business.productQuality}% ($qualityLabel)",
                         style = MaterialTheme.typography.labelSmall,
-                        color = InkSecondary
+                        color = MaishaKitTheme.tokens.inkSecondary
                     )
-                    val profitColor = if (business.lastYearProfit >= 0) SuccessGreen else CoralNegative
+                    val profitColor = if (business.lastYearProfit >= 0) MaishaKitTheme.tokens.positive.accent else MaishaKitTheme.tokens.danger.accent
                     val profitText = if (business.lastYearProfit >= 0) {
                         stringResource(R.string.format_business_profit, formatMoney(business.lastYearProfit, countryCode))
                     } else {
@@ -373,7 +363,7 @@ fun BusinessProgressionCard(
                         .height(6.dp)
                         .clip(RoundedCornerShape(3.dp)),
                     color = TealPrimary,
-                    trackColor = BorderCardSlate
+                    trackColor = MaishaKitTheme.tokens.hairline
                 )
             }
 
@@ -381,13 +371,13 @@ fun BusinessProgressionCard(
             if (business.actionDoneThisYear) {
                 Surface(
                     shape = RoundedCornerShape(8.dp),
-                    color = CreamBg,
+                    color = MaishaKitTheme.tokens.canvas,
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Text(
                         text = stringResource(R.string.msg_business_action_done),
                         style = MaterialTheme.typography.labelSmall,
-                        color = InkTertiary,
+                        color = MaishaKitTheme.tokens.inkTertiary,
                         modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
                     )
                 }
@@ -433,11 +423,11 @@ fun BusinessProgressionCard(
                             onClick = { onRaiseCapital(business) },
                             enabled = !business.actionDoneThisYear,
                             shape = RoundedCornerShape(10.dp),
-                            border = BorderStroke(1.dp, GoldAccent)
+                            border = BorderStroke(1.dp, MaishaKitTheme.tokens.warning.accent)
                         ) {
-                            Icon(AppIcons.Money, contentDescription = null, tint = GoldAccent, modifier = Modifier.size(16.dp))
+                            Icon(AppIcons.Money, contentDescription = null, tint = MaishaKitTheme.tokens.warning.accent, modifier = Modifier.size(16.dp))
                             Spacer(Modifier.width(6.dp))
-                            Text(stringResource(R.string.btn_raise_capital), color = GoldAccent)
+                            Text(stringResource(R.string.btn_raise_capital), color = MaishaKitTheme.tokens.warning.accent)
                         }
                     }
 
@@ -470,11 +460,11 @@ fun BusinessProgressionCard(
                     OutlinedButton(
                         onClick = { onSellBusiness(business) },
                         shape = RoundedCornerShape(10.dp),
-                        border = BorderStroke(1.dp, SuccessGreen)
+                        border = BorderStroke(1.dp, MaishaKitTheme.tokens.positive.accent)
                     ) {
                         Text(
                             text = stringResource(R.string.format_founder_cashout, formatMoney(founderStake, countryCode)),
-                            color = SuccessGreen
+                            color = MaishaKitTheme.tokens.positive.accent
                         )
                     }
 
@@ -482,11 +472,11 @@ fun BusinessProgressionCard(
                     OutlinedButton(
                         onClick = { onLiquidateBusiness(business) },
                         shape = RoundedCornerShape(10.dp),
-                        border = BorderStroke(1.dp, CoralNegative)
+                        border = BorderStroke(1.dp, MaishaKitTheme.tokens.danger.accent)
                     ) {
                         Text(
                             text = stringResource(R.string.format_liquidation_recovery, formatMoney(liquidationEstimate, countryCode)),
-                            color = CoralNegative
+                            color = MaishaKitTheme.tokens.danger.accent
                         )
                     }
                 }
@@ -511,7 +501,7 @@ private fun CompanyStageMilestoneStepper(
         modifier = modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(12.dp))
-            .background(CreamBg)
+            .background(MaishaKitTheme.tokens.canvas)
             .padding(vertical = 10.dp, horizontal = 8.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp)
     ) {
@@ -525,13 +515,13 @@ private fun CompanyStageMilestoneStepper(
                 val isCurrent = index == currentIndex
 
                 val nodeBg = when {
-                    isCurrent -> GoldAccent
+                    isCurrent -> MaishaKitTheme.tokens.warning.accent
                     isCompleted -> TealPrimary
-                    else -> BorderCardSlate
+                    else -> MaishaKitTheme.tokens.hairline
                 }
                 val textColor = when {
-                    isCurrent || isCompleted -> PaperWhite
-                    else -> InkTertiary
+                    isCurrent || isCompleted -> MaishaKitTheme.tokens.surface
+                    else -> MaishaKitTheme.tokens.inkTertiary
                 }
 
                 // Node Circle
@@ -541,7 +531,7 @@ private fun CompanyStageMilestoneStepper(
                         .clip(CircleShape)
                         .background(nodeBg)
                         .then(
-                            if (isCurrent) Modifier.border(2.dp, InkPrimary, CircleShape) else Modifier
+                            if (isCurrent) Modifier.border(2.dp, MaishaKitTheme.tokens.inkPrimary, CircleShape) else Modifier
                         ),
                     contentAlignment = Alignment.Center
                 ) {
@@ -561,7 +551,7 @@ private fun CompanyStageMilestoneStepper(
                             .height(3.dp)
                             .padding(horizontal = 2.dp)
                             .background(
-                                if (index < currentIndex) TealPrimary else BorderCardSlate
+                                if (index < currentIndex) TealPrimary else MaishaKitTheme.tokens.hairline
                             )
                     )
                 }
@@ -577,13 +567,13 @@ private fun CompanyStageMilestoneStepper(
             Text(
                 text = stringResource(R.string.label_stage_stepper_step, currentIndex + 1),
                 style = MaterialTheme.typography.labelSmall,
-                color = InkTertiary
+                color = MaishaKitTheme.tokens.inkTertiary
             )
             Text(
                 text = stageLabel(currentStage),
                 style = MaterialTheme.typography.labelSmall,
                 fontWeight = FontWeight.Bold,
-                color = GoldAccent
+                color = MaishaKitTheme.tokens.warning.accent
             )
         }
     }

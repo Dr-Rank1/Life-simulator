@@ -37,21 +37,9 @@ import com.maisha.game.R
 import com.maisha.game.domain.WeeklyChallenge
 import com.maisha.game.domain.WeeklyChallengeProgress
 import com.maisha.game.ui.theme.AppIcons
-import com.maisha.game.ui.theme.CardHoneyBg
-import com.maisha.game.ui.theme.CardHoneyBorder
-import com.maisha.game.ui.theme.CardMintBg
-import com.maisha.game.ui.theme.CardMintBorder
-import com.maisha.game.ui.theme.GoldAccent
-import com.maisha.game.ui.theme.HairlineSoft
-import com.maisha.game.ui.theme.InkPrimary
-import com.maisha.game.ui.theme.InkSecondary
-import com.maisha.game.ui.theme.LifeGreen
-import com.maisha.game.ui.theme.LifeGreenPressed
-import com.maisha.game.ui.theme.LifeGreenSoft
-import com.maisha.game.ui.theme.PaperWhite
 import com.maisha.game.ui.theme.RoyalIndigo
-import com.maisha.game.ui.theme.SurfaceMuted
 import com.valentinilk.shimmer.shimmer
+import com.maisha.game.ui.theme.MaishaKitTheme
 
 /**
  * Prominent weekly challenge card displayed on LifeScreen.
@@ -93,14 +81,14 @@ fun WeeklyChallengeCard(
             .clickable(onClick = onClick),
         shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(
-            containerColor = if (isClaimed) CardMintBg else CardHoneyBg
+            containerColor = if (isClaimed) MaishaKitTheme.tokens.pastels.mint.container else MaishaKitTheme.tokens.pastels.honey.container
         ),
         border = BorderStroke(
             width = if (readyToClaim) 1.5.dp else 1.dp,
             color = when {
-                isClaimed -> CardMintBorder
-                readyToClaim -> GoldAccent
-                else -> CardHoneyBorder
+                isClaimed -> MaishaKitTheme.tokens.pastels.mint.border
+                readyToClaim -> MaishaKitTheme.tokens.warning.accent
+                else -> MaishaKitTheme.tokens.pastels.honey.border
             }
         ),
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
@@ -134,14 +122,14 @@ fun WeeklyChallengeCard(
                     Icon(
                         imageVector = Icons.Rounded.EmojiEvents,
                         contentDescription = null,
-                        tint = GoldAccent,
+                        tint = MaishaKitTheme.tokens.warning.accent,
                         modifier = Modifier.size(16.dp)
                     )
                     Text(
                         text = stringResource(R.string.section_weekly_challenge).uppercase(),
                         style = MaterialTheme.typography.labelSmall,
                         fontWeight = FontWeight.Bold,
-                        color = GoldAccent,
+                        color = MaishaKitTheme.tokens.warning.accent,
                         letterSpacing = 0.6.sp
                     )
                 }
@@ -150,7 +138,7 @@ fun WeeklyChallengeCard(
                     Box(
                         modifier = Modifier
                             .clip(RoundedCornerShape(99.dp))
-                            .background(SurfaceMuted)
+                            .background(MaishaKitTheme.tokens.surfaceSunken)
                             .padding(horizontal = 8.dp, vertical = 3.dp)
                     ) {
                         Row(
@@ -160,14 +148,14 @@ fun WeeklyChallengeCard(
                             Icon(
                                 imageVector = Icons.Rounded.Timer,
                                 contentDescription = null,
-                                tint = InkSecondary,
+                                tint = MaishaKitTheme.tokens.inkSecondary,
                                 modifier = Modifier.size(12.dp)
                             )
                             Text(
                                 text = timeRemaining,
                                 style = MaterialTheme.typography.labelSmall,
                                 fontWeight = FontWeight.SemiBold,
-                                color = InkSecondary,
+                                color = MaishaKitTheme.tokens.inkSecondary,
                                 fontSize = 11.sp
                             )
                         }
@@ -185,7 +173,7 @@ fun WeeklyChallengeCard(
                     text = resolveChallengeTitleString(challenge.titleKey),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
-                    color = InkPrimary,
+                    color = MaishaKitTheme.tokens.inkPrimary,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f, fill = false)
@@ -211,7 +199,7 @@ fun WeeklyChallengeCard(
                     Text(
                         text = "$completedCount/$totalCount completed",
                         style = MaterialTheme.typography.bodySmall,
-                        color = InkSecondary,
+                        color = MaishaKitTheme.tokens.inkSecondary,
                         fontSize = 12.sp
                     )
 
@@ -219,7 +207,7 @@ fun WeeklyChallengeCard(
                         text = "${(fraction * 100).toInt()}%",
                         style = MaterialTheme.typography.labelSmall,
                         fontWeight = FontWeight.Bold,
-                        color = if (isCompleted) LifeGreen else GoldAccent,
+                        color = if (isCompleted) MaishaKitTheme.tokens.positive.accent else MaishaKitTheme.tokens.warning.accent,
                         fontSize = 12.sp
                     )
                 }
@@ -230,8 +218,8 @@ fun WeeklyChallengeCard(
                         .fillMaxWidth()
                         .height(6.dp)
                         .clip(RoundedCornerShape(3.dp)),
-                    color = if (isCompleted) LifeGreen else GoldAccent,
-                    trackColor = HairlineSoft
+                    color = if (isCompleted) MaishaKitTheme.tokens.positive.accent else MaishaKitTheme.tokens.warning.accent,
+                    trackColor = MaishaKitTheme.tokens.surfaceSunken
                 )
 
                 // Rewards preview & Jump action cue
@@ -247,13 +235,13 @@ fun WeeklyChallengeCard(
                         Icon(
                             imageVector = AppIcons.Wealth,
                             contentDescription = null,
-                            tint = GoldAccent,
+                            tint = MaishaKitTheme.tokens.warning.accent,
                             modifier = Modifier.size(12.dp)
                         )
                         Text(
                             text = "+${challenge.reward.karmaBonus} Karma · Ribbon",
                             style = MaterialTheme.typography.labelSmall,
-                            color = GoldAccent,
+                            color = MaishaKitTheme.tokens.warning.accent,
                             fontWeight = FontWeight.Medium,
                             fontSize = 11.sp
                         )
@@ -262,7 +250,7 @@ fun WeeklyChallengeCard(
                     Text(
                         text = if (isCompleted) stringResource(R.string.challenge_card_badge_ready) else stringResource(R.string.btn_view),
                         style = MaterialTheme.typography.labelSmall,
-                        color = if (isCompleted) LifeGreen else RoyalIndigo,
+                        color = if (isCompleted) MaishaKitTheme.tokens.positive.accent else RoyalIndigo,
                         fontWeight = FontWeight.Bold,
                         fontSize = 11.sp
                     )
@@ -283,18 +271,18 @@ private fun StatusPill(
 ) {
     val (bg, fg, label) = when {
         isClaimed -> Triple(
-            LifeGreenSoft,
-            LifeGreenPressed,
+            MaishaKitTheme.tokens.positive.container,
+            MaishaKitTheme.tokens.positive.pressed,
             stringResource(R.string.challenge_card_badge_claimed)
         )
         isCompleted -> Triple(
-            GoldAccent.copy(alpha = 0.16f),
-            GoldAccent,
+            MaishaKitTheme.tokens.warning.accent.copy(alpha = 0.16f),
+            MaishaKitTheme.tokens.warning.accent,
             stringResource(R.string.challenge_card_badge_ready)
         )
         else -> Triple(
-            SurfaceMuted,
-            InkSecondary,
+            MaishaKitTheme.tokens.surfaceSunken,
+            MaishaKitTheme.tokens.inkSecondary,
             stringResource(R.string.challenge_card_badge_in_progress)
         )
     }

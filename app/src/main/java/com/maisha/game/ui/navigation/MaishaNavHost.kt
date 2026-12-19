@@ -3,6 +3,7 @@ package com.maisha.game.ui.navigation
 
 import android.app.Activity
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -17,6 +18,10 @@ import androidx.navigation.navArgument
 import com.maisha.game.BuildConfig
 import com.maisha.game.ads.AdManager
 import com.maisha.game.ui.avatar.AvatarPickerScreen
+import com.maisha.game.ui.components.Career2Actions
+import com.maisha.game.ui.components.LifeWardrobeActions
+import com.maisha.game.ui.components.LocalCareer2Actions
+import com.maisha.game.ui.components.LocalLifeWardrobeActions
 import com.maisha.game.ui.kit.KitGalleryScreen
 import com.maisha.game.ui.charactercreation.CharacterCreationScreen
 import com.maisha.game.ui.charactercreation.CharacterCreationViewModel
@@ -71,6 +76,7 @@ fun MaishaNavHost(
     navController: NavHostController,
     startDestination: String,
     adManager: AdManager,
+    playReviewManager: com.maisha.game.feedback.PlayReviewManager? = null,
     deepLinkSlotId: Int? = null
 ) {
     val activity = LocalContext.current as? Activity
@@ -89,8 +95,8 @@ fun MaishaNavHost(
         startDestination = startDestination,
         enterTransition = { NavAnimations.enterForward(reducedMotion) },
         exitTransition = { NavAnimations.exitForward(reducedMotion) },
-        popEnterTransition = { NavAnimations.enterBack(reducedMotion) },
-        popExitTransition = { NavAnimations.exitBack(reducedMotion) }
+        popEnterTransition = { NavAnimations.predictivePopEnter(reducedMotion) },
+        popExitTransition = { NavAnimations.predictivePopExit(reducedMotion) }
     ) {
         composable(
             route = Routes.ONBOARDING,
@@ -124,8 +130,8 @@ fun MaishaNavHost(
             route = Routes.SLOT_PICKER,
             enterTransition = { NavAnimations.fadeThroughEnter(reducedMotion) },
             exitTransition = { NavAnimations.fadeThroughExit(reducedMotion) },
-            popEnterTransition = { NavAnimations.fadeThroughEnter(reducedMotion) },
-            popExitTransition = { NavAnimations.fadeThroughExit(reducedMotion) }
+            popEnterTransition = { NavAnimations.fadeThroughPopEnter(reducedMotion) },
+            popExitTransition = { NavAnimations.fadeThroughPopExit(reducedMotion) }
         ) {
             val viewModel: SlotPickerViewModel = hiltViewModel()
             val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -295,8 +301,8 @@ fun MaishaNavHost(
             arguments = listOf(slotIdArgument),
             enterTransition = { NavAnimations.fadeThroughEnter(reducedMotion) },
             exitTransition = { NavAnimations.fadeThroughExit(reducedMotion) },
-            popEnterTransition = { NavAnimations.fadeThroughEnter(reducedMotion) },
-            popExitTransition = { NavAnimations.fadeThroughExit(reducedMotion) }
+            popEnterTransition = { NavAnimations.fadeThroughPopEnter(reducedMotion) },
+            popExitTransition = { NavAnimations.fadeThroughPopExit(reducedMotion) }
         ) {
             val slotId = it.arguments?.getInt("slotId") ?: 0
             val viewModel: LifeViewModel = hiltViewModel()
@@ -332,6 +338,19 @@ fun MaishaNavHost(
                 }
             }
 
+            LaunchedEffect(uiState.requestInAppReview, activity) {
+                if (uiState.requestInAppReview) {
+                    if (activity != null && playReviewManager != null) {
+                        playReviewManager.requestReviewIfEligible(
+                            activity = activity,
+                            characterAlive = uiState.character?.alive == true,
+                            recentNegativeEvent = uiState.recentNegativeEventForReview
+                        )
+                    }
+                    viewModel.onInAppReviewHandled()
+                }
+            }
+
             LaunchedEffect(uiState.showOutcomeRerollRewardedAd, activity) {
                 if (uiState.showOutcomeRerollRewardedAd && activity != null) {
                     adManager.showRewardedIfReady(
@@ -348,6 +367,58 @@ fun MaishaNavHost(
                 }
             }
 
+            val wardrobeActions = remember(viewModel) {
+                LifeWardrobeActions(
+                    onSelectOutfitPreset = viewModel::onSelectOutfitPreset,
+                    onSelectFrameAndPlate = viewModel::onSelectFrameAndPlate
+                )
+            }
+            val career2Actions = remember(viewModel) {
+                Career2Actions(
+                    onSelectCareerBranch = viewModel::onSelectCareerBranch,
+                    onTrainCompetency = viewModel::onTrainCompetency,
+                    onSetYearPlan = viewModel::onSetYearPlan,
+                    onApplyAutoYearPlan = viewModel::onApplyAutoYearPlan,
+                    onStartStretchProject = viewModel::onStartStretchProject,
+                    onShareStretchProject = viewModel::onShareStretchProject,
+                    onAppealPerformanceReview = viewModel::onAppealPerformanceReview,
+                    onDismissReviewDay = viewModel::onDismissReviewDay,
+                    onSubmitJobApplication = viewModel::onSubmitJobApplication,
+                    onNegotiateOffer = viewModel::onNegotiateOffer,
+                    onAcceptJobOffer = viewModel::onAcceptJobOffer,
+                    onResolveCounterOffer = viewModel::onResolveCounterOffer,
+                    onResignWithNotice = viewModel::onResignWithNotice,
+                    onReconnectNetworkContact = viewModel::onReconnectNetworkContact,
+                    onLaunchPanelInterviewForApp = viewModel::onLaunchPanelInterviewForApp,
+                    onCashOutEquityGrant = viewModel::onCashOutEquityGrant,
+                    onResolveRivalLoss = viewModel::onResolveRivalLoss,
+                    onAdoptProtege = viewModel::onAdoptProtege,
+                    onManagerAction = viewModel::onManagerAction,
+                    onExecuteExecDecision = viewModel::onExecuteExecDecision,
+                    onJobModeAction = viewModel::onJobModeAction,
+                    onCountryWorkAction = viewModel::onCountryWorkAction,
+                    onWorkLifeAction = viewModel::onWorkLifeAction,
+                    onSelectGapExplanation = viewModel::onSelectGapExplanation,
+                    onComebackAction = viewModel::onComebackAction,
+                    onEnterFreelance = viewModel::onEnterFreelance,
+                    onWorkGigShift = viewModel::onWorkGigShift,
+                    onPitchFreelanceClient = viewModel::onPitchFreelanceClient,
+                    onCollectFreelanceReceivables = viewModel::onCollectFreelanceReceivables,
+                    onContributeVoluntaryPension = viewModel::onContributeVoluntaryPension,
+                    onTakeLeapToStartup = viewModel::onTakeLeapToStartup,
+                    onSpinOutIntrapreneur = viewModel::onSpinOutIntrapreneur,
+                    onActivatePhasedRetirement = viewModel::onActivatePhasedRetirement,
+                    onRetireGoldenHandshake = viewModel::onRetireGoldenHandshake,
+                    onDismissRetirementFarewell = viewModel::onDismissRetirementFarewell,
+                    onPostRetirementConsult = viewModel::onPostRetirementConsult,
+                    onUnretire = viewModel::onUnretire,
+                    onContestAgeBiasRefresh = viewModel::onContestAgeBiasRefresh
+                )
+            }
+            CompositionLocalProvider(
+                LocalLifeWardrobeActions provides wardrobeActions,
+                LocalCareer2Actions provides career2Actions
+            ) {
             LifeScreen(
                 uiState = uiState,
                 onAgeUp = viewModel::onAgeUp,
@@ -420,6 +491,7 @@ fun MaishaNavHost(
                 onMingleWithSchoolClique = viewModel::onMingleWithSchoolClique,
                 onRequestCurfewExtension = viewModel::onRequestCurfewExtension,
                 onPurchaseAsset = viewModel::onPurchaseAsset,
+                onSelectShopAssetPaint = viewModel::onSelectShopAssetPaint,
                 onPurchaseWithMortgage = viewModel::onPurchaseWithMortgage,
                 onSellAsset = viewModel::onSellAsset,
                 onRepairAsset = viewModel::onRepairAsset,
@@ -574,6 +646,7 @@ fun MaishaNavHost(
                 onHandleSocialDrama = viewModel::onHandleSocialDrama,
                 onRequestOutcomeReroll = viewModel::onRequestOutcomeReroll
             )
+            }
 
             NotificationPermissionEffect(
                 requestPermission = uiState.requestNotificationPermission,
@@ -585,8 +658,8 @@ fun MaishaNavHost(
             route = Routes.SETTINGS,
             enterTransition = { NavAnimations.fadeThroughEnter(reducedMotion) },
             exitTransition = { NavAnimations.fadeThroughExit(reducedMotion) },
-            popEnterTransition = { NavAnimations.fadeThroughEnter(reducedMotion) },
-            popExitTransition = { NavAnimations.fadeThroughExit(reducedMotion) }
+            popEnterTransition = { NavAnimations.fadeThroughPopEnter(reducedMotion) },
+            popExitTransition = { NavAnimations.fadeThroughPopExit(reducedMotion) }
         ) {
             val viewModel: SettingsViewModel = hiltViewModel()
             val settingsState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -630,12 +703,18 @@ fun MaishaNavHost(
                 onDataTransferStatusDismissed = viewModel::onDataTransferStatusDismissed,
                 onPerformanceTierSelected = viewModel::onPerformanceTierSettingSelected,
                 onReduceMotionChanged = viewModel::onReduceMotionChanged,
+                onGyroParallaxChanged = viewModel::onGyroParallaxChanged,
                 onTextScaleSelected = viewModel::onTextScaleSelected,
                 onHapticIntensityChanged = viewModel::onHapticIntensityChanged,
+                onMusicChanged = viewModel::onMusicChanged,
+                onMusicVolumeChanged = viewModel::onMusicVolumeChanged,
+                onSfxVolumeChanged = viewModel::onSfxVolumeChanged,
                 onAllowViolenceAndCrimeChanged = viewModel::onAllowViolenceAndCrimeChanged,
                 onAllowMatureRomanceChanged = viewModel::onAllowMatureRomanceChanged,
                 onAllowSubstanceUseChanged = viewModel::onAllowSubstanceUseChanged,
                 onAllowDeathAndSelfHarmChanged = viewModel::onAllowDeathAndSelfHarmChanged,
+                onAdPersonalizationConsentChanged = viewModel::onAdPersonalizationConsentChanged,
+                onUnderAgeAdRestrictedChanged = viewModel::onUnderAgeAdRestrictedChanged,
                 onReplayGuidedTour = viewModel::onReplayGuidedTour,
                 onOpenKitGallery = if (BuildConfig.DEBUG) {
                     { navController.navigate(Routes.KIT_GALLERY) }
@@ -700,8 +779,8 @@ fun MaishaNavHost(
             route = Routes.ACHIEVEMENTS,
             enterTransition = { NavAnimations.fadeThroughEnter(reducedMotion) },
             exitTransition = { NavAnimations.fadeThroughExit(reducedMotion) },
-            popEnterTransition = { NavAnimations.fadeThroughEnter(reducedMotion) },
-            popExitTransition = { NavAnimations.fadeThroughExit(reducedMotion) }
+            popEnterTransition = { NavAnimations.fadeThroughPopEnter(reducedMotion) },
+            popExitTransition = { NavAnimations.fadeThroughPopExit(reducedMotion) }
         ) {
             val viewModel: AchievementsViewModel = hiltViewModel()
             val achievementsState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -718,8 +797,8 @@ fun MaishaNavHost(
             route = Routes.COLLECTIONS,
             enterTransition = { NavAnimations.fadeThroughEnter(reducedMotion) },
             exitTransition = { NavAnimations.fadeThroughExit(reducedMotion) },
-            popEnterTransition = { NavAnimations.fadeThroughEnter(reducedMotion) },
-            popExitTransition = { NavAnimations.fadeThroughExit(reducedMotion) }
+            popEnterTransition = { NavAnimations.fadeThroughPopEnter(reducedMotion) },
+            popExitTransition = { NavAnimations.fadeThroughPopExit(reducedMotion) }
         ) {
             val viewModel: CollectionsViewModel = hiltViewModel()
             val collectionsState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -737,8 +816,8 @@ fun MaishaNavHost(
             arguments = listOf(slotIdArgument),
             enterTransition = { NavAnimations.fadeThroughEnter(reducedMotion) },
             exitTransition = { NavAnimations.fadeThroughExit(reducedMotion) },
-            popEnterTransition = { NavAnimations.fadeThroughEnter(reducedMotion) },
-            popExitTransition = { NavAnimations.fadeThroughExit(reducedMotion) }
+            popEnterTransition = { NavAnimations.fadeThroughPopEnter(reducedMotion) },
+            popExitTransition = { NavAnimations.fadeThroughPopExit(reducedMotion) }
         ) {
             val viewModel: LifeSummaryViewModel = hiltViewModel()
             val uiState by viewModel.uiState.collectAsStateWithLifecycle()

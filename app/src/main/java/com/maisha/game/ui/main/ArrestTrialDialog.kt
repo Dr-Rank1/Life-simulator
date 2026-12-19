@@ -38,6 +38,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -50,23 +51,10 @@ import com.maisha.game.data.model.TrialDefenseStrategy
 import com.maisha.game.domain.CrimeEngine
 import com.maisha.game.ui.components.FadingCardArtwork
 import com.maisha.game.ui.theme.AppIcons
-import com.maisha.game.ui.theme.BorderCardSlate
-import com.maisha.game.ui.theme.CardCoralBg
-import com.maisha.game.ui.theme.CardCoralBorder
-import com.maisha.game.ui.theme.CardMintBg
-import com.maisha.game.ui.theme.CardMintBorder
-import com.maisha.game.ui.theme.CoralNegative
-import com.maisha.game.ui.theme.CreamBg
 import com.maisha.game.ui.theme.EmeraldCash
-import com.maisha.game.ui.theme.GoldAccent
-import com.maisha.game.ui.theme.HeroForestStart
-import com.maisha.game.ui.theme.InkPrimary
-import com.maisha.game.ui.theme.InkSecondary
-import com.maisha.game.ui.theme.InkTertiary
-import com.maisha.game.ui.theme.PaperWhite
-import com.maisha.game.ui.theme.SuccessGreen
 import com.maisha.game.ui.theme.TealPrimary
 import com.maisha.game.util.formatMoney
+import com.maisha.game.ui.theme.MaishaKitTheme
 
 @Composable
 fun ArrestTrialDialog(
@@ -103,7 +91,7 @@ fun ArrestTrialDialog(
 
     AlertDialog(
         onDismissRequest = { },
-        containerColor = Color(0xFFFFFAF5),
+        containerColor = MaishaKitTheme.tokens.surface,
         shape = RoundedCornerShape(20.dp),
         title = {
             Row(
@@ -113,14 +101,14 @@ fun ArrestTrialDialog(
             ) {
                 Surface(
                     shape = RoundedCornerShape(10.dp),
-                    color = CoralNegative.copy(alpha = 0.12f),
+                    color = MaishaKitTheme.tokens.danger.accent.copy(alpha = 0.12f),
                     modifier = Modifier.size(42.dp)
                 ) {
                     Box(contentAlignment = Alignment.Center) {
                         Icon(
                             imageVector = AppIcons.CourtGavel,
                             contentDescription = null,
-                            tint = CoralNegative,
+                            tint = MaishaKitTheme.tokens.danger.accent,
                             modifier = Modifier.size(24.dp)
                         )
                     }
@@ -135,16 +123,16 @@ fun ArrestTrialDialog(
                             text = stringResource(R.string.court_proceedings_title),
                             fontWeight = FontWeight.Bold,
                             style = MaterialTheme.typography.titleMedium,
-                            color = InkPrimary
+                            color = MaishaKitTheme.tokens.inkPrimary
                         )
                         Surface(
                             shape = RoundedCornerShape(4.dp),
-                            color = BorderCardSlate.copy(alpha = 0.5f)
+                            color = MaishaKitTheme.tokens.hairline.copy(alpha = 0.5f)
                         ) {
                             Text(
                                 text = stringResource(R.string.court_docket_case_no, docketNumber),
                                 style = MaterialTheme.typography.labelSmall,
-                                color = InkTertiary,
+                                color = MaishaKitTheme.tokens.inkTertiary,
                                 modifier = Modifier.padding(horizontal = 4.dp, vertical = 2.dp)
                             )
                         }
@@ -152,7 +140,7 @@ fun ArrestTrialDialog(
                     Text(
                         text = stringResource(R.string.court_case_heading, character.name),
                         style = MaterialTheme.typography.bodySmall,
-                        color = InkSecondary
+                        color = MaishaKitTheme.tokens.inkSecondary
                     )
                 }
             }
@@ -167,8 +155,8 @@ fun ArrestTrialDialog(
                 // Charge & Sentence Exposure Badge
                 Surface(
                     shape = RoundedCornerShape(12.dp),
-                    color = CardCoralBg,
-                    border = BorderStroke(1.dp, CardCoralBorder),
+                    color = MaishaKitTheme.tokens.pastels.coral.container,
+                    border = BorderStroke(1.dp, MaishaKitTheme.tokens.pastels.coral.border),
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Box(modifier = Modifier.fillMaxWidth()) {
@@ -198,33 +186,35 @@ fun ArrestTrialDialog(
                                     text = stringResource(R.string.court_charge_dossier, crimeName),
                                     style = MaterialTheme.typography.labelMedium,
                                     fontWeight = FontWeight.Bold,
-                                    color = CoralNegative
+                                    color = MaishaKitTheme.tokens.danger.accent
                                 )
                                 Surface(
                                     shape = RoundedCornerShape(6.dp),
-                                    color = CoralNegative.copy(alpha = 0.14f)
+                                    color = MaishaKitTheme.tokens.danger.accent.copy(alpha = 0.14f)
                                 ) {
                                     Text(
                                         text = "Arrest #${record.timesArrested}",
                                         style = MaterialTheme.typography.labelSmall,
                                         fontWeight = FontWeight.Bold,
-                                        color = CoralNegative,
+                                        color = MaishaKitTheme.tokens.danger.accent,
                                         modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
                                     )
                                 }
                             }
                             Text(
                                 text = if (selectedStrategy == TrialDefenseStrategy.PLEA_BARGAIN && maxSentence > 0) {
-                                    stringResource(
-                                        R.string.court_plea_reduced_exposure,
-                                        ((maxSentence * 0.5f).toInt()).coerceAtLeast(1)
+                                    val pleaYears = ((maxSentence * 0.5f).toInt()).coerceAtLeast(1)
+                                    pluralStringResource(
+                                        R.plurals.court_plea_reduced_exposure,
+                                        pleaYears,
+                                        pleaYears
                                     )
                                 } else {
                                     stringResource(R.string.court_max_sentence_warning, maxSentence)
                                 },
                                 style = MaterialTheme.typography.bodySmall,
                                 fontWeight = FontWeight.SemiBold,
-                                color = CoralNegative
+                                color = MaishaKitTheme.tokens.danger.accent
                             )
                         }
                     }
@@ -234,15 +224,15 @@ fun ArrestTrialDialog(
                 if (record.bailPosted) {
                     Surface(
                         shape = RoundedCornerShape(10.dp),
-                        color = CardMintBg,
-                        border = BorderStroke(1.dp, CardMintBorder),
+                        color = MaishaKitTheme.tokens.pastels.mint.container,
+                        border = BorderStroke(1.dp, MaishaKitTheme.tokens.pastels.mint.border),
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Text(
                             text = stringResource(R.string.badge_bail_posted),
                             style = MaterialTheme.typography.labelSmall,
                             fontWeight = FontWeight.Bold,
-                            color = SuccessGreen,
+                            color = MaishaKitTheme.tokens.positive.accent,
                             modifier = Modifier.padding(horizontal = 10.dp, vertical = 7.dp)
                         )
                     }
@@ -261,19 +251,19 @@ fun ArrestTrialDialog(
                             ),
                             style = MaterialTheme.typography.labelMedium,
                             fontWeight = FontWeight.Bold,
-                            color = if (character.stats.money >= bailFee) TealPrimary else InkTertiary
+                            color = if (character.stats.money >= bailFee) TealPrimary else MaishaKitTheme.tokens.inkTertiary
                         )
                     }
                 } else {
                     Surface(
                         shape = RoundedCornerShape(10.dp),
-                        color = BorderCardSlate.copy(alpha = 0.35f),
+                        color = MaishaKitTheme.tokens.hairline.copy(alpha = 0.35f),
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Text(
                             text = stringResource(R.string.badge_no_bail_hold),
                             style = MaterialTheme.typography.labelSmall,
-                            color = InkSecondary,
+                            color = MaishaKitTheme.tokens.inkSecondary,
                             modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
                         )
                     }
@@ -284,7 +274,7 @@ fun ArrestTrialDialog(
                     text = stringResource(R.string.label_tactical_stance),
                     style = MaterialTheme.typography.labelMedium,
                     fontWeight = FontWeight.Bold,
-                    color = InkPrimary
+                    color = MaishaKitTheme.tokens.inkPrimary
                 )
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     TrialDefenseStrategy.entries.chunked(2).forEach { pair ->
@@ -297,10 +287,10 @@ fun ArrestTrialDialog(
                                 Surface(
                                     onClick = { selectedStrategy = tactic },
                                     shape = RoundedCornerShape(10.dp),
-                                    color = if (active) CardMintBg else PaperWhite,
+                                    color = if (active) MaishaKitTheme.tokens.pastels.mint.container else MaishaKitTheme.tokens.surface,
                                     border = BorderStroke(
                                         1.dp,
-                                        if (active) EmeraldCash else BorderCardSlate
+                                        if (active) EmeraldCash else MaishaKitTheme.tokens.hairline
                                     ),
                                     modifier = Modifier.weight(1f)
                                 ) {
@@ -309,14 +299,14 @@ fun ArrestTrialDialog(
                                             text = tactic.label,
                                             style = MaterialTheme.typography.labelSmall,
                                             fontWeight = FontWeight.Bold,
-                                            color = if (active) EmeraldCash else InkPrimary,
+                                            color = if (active) EmeraldCash else MaishaKitTheme.tokens.inkPrimary,
                                             maxLines = 1,
                                             overflow = TextOverflow.Ellipsis
                                         )
                                         Text(
                                             text = tactic.summary,
                                             style = MaterialTheme.typography.labelSmall,
-                                            color = InkSecondary,
+                                            color = MaishaKitTheme.tokens.inkSecondary,
                                             maxLines = 2,
                                             overflow = TextOverflow.Ellipsis
                                         )
@@ -338,12 +328,12 @@ fun ArrestTrialDialog(
                             text = stringResource(R.string.court_prosecution_meter, prosecutionStrength),
                             style = MaterialTheme.typography.labelSmall,
                             fontWeight = FontWeight.Bold,
-                            color = CoralNegative
+                            color = MaishaKitTheme.tokens.danger.accent
                         )
                         Text(
                             text = if (prosecutionStrength >= 70) "Overwhelming Proof" else "Contested Proof",
                             style = MaterialTheme.typography.labelSmall,
-                            color = InkTertiary
+                            color = MaishaKitTheme.tokens.inkTertiary
                         )
                     }
                     LinearProgressIndicator(
@@ -352,8 +342,8 @@ fun ArrestTrialDialog(
                             .fillMaxWidth()
                             .height(8.dp)
                             .clip(RoundedCornerShape(4.dp)),
-                        color = CoralNegative,
-                        trackColor = CardCoralBorder.copy(alpha = 0.55f)
+                        color = MaishaKitTheme.tokens.danger.accent,
+                        trackColor = MaishaKitTheme.tokens.pastels.coral.border.copy(alpha = 0.55f)
                     )
 
                     // Defendant Mitigations Chips
@@ -378,14 +368,14 @@ fun ArrestTrialDialog(
                         }
                         Surface(
                             shape = RoundedCornerShape(6.dp),
-                            color = if (karmaMitigation > 0) SuccessGreen.copy(alpha = 0.12f) else BorderCardSlate.copy(alpha = 0.5f),
+                            color = if (karmaMitigation > 0) MaishaKitTheme.tokens.positive.accent.copy(alpha = 0.12f) else MaishaKitTheme.tokens.hairline.copy(alpha = 0.5f),
                             modifier = Modifier.weight(1f)
                         ) {
                             Text(
                                 text = stringResource(R.string.label_karma_mitigation, karmaMitigation),
                                 style = MaterialTheme.typography.labelSmall,
                                 fontWeight = FontWeight.SemiBold,
-                                color = if (karmaMitigation > 0) SuccessGreen else InkTertiary,
+                                color = if (karmaMitigation > 0) MaishaKitTheme.tokens.positive.accent else MaishaKitTheme.tokens.inkTertiary,
                                 modifier = Modifier.padding(horizontal = 6.dp, vertical = 3.dp),
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis
@@ -399,7 +389,7 @@ fun ArrestTrialDialog(
                     text = stringResource(R.string.label_defense_strategy),
                     style = MaterialTheme.typography.labelMedium,
                     fontWeight = FontWeight.Bold,
-                    color = InkPrimary
+                    color = MaishaKitTheme.tokens.inkPrimary
                 )
 
                 // 1. Public Defender Card
@@ -454,7 +444,7 @@ fun ArrestTrialDialog(
                 },
                 shape = RoundedCornerShape(12.dp),
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = if (selectedTier == LawyerTier.EXPENSIVE) Color(0xFFB45309) else HeroForestStart,
+                    containerColor = if (selectedTier == LawyerTier.EXPENSIVE) MaishaKitTheme.tokens.warning.pressed else MaishaKitTheme.tokens.heroBannerStart,
                     contentColor = Color.White
                 ),
                 modifier = Modifier
@@ -489,12 +479,12 @@ private fun DefenseCounselCard(
         enabled = enabled,
         shape = RoundedCornerShape(12.dp),
         colors = CardDefaults.cardColors(
-            containerColor = if (selected) CardMintBg else lerp(PaperWhite, GoldAccent, 0.03f),
-            disabledContainerColor = BorderCardSlate.copy(alpha = 0.3f)
+            containerColor = if (selected) MaishaKitTheme.tokens.pastels.mint.container else lerp(MaishaKitTheme.tokens.surface, MaishaKitTheme.tokens.warning.accent, 0.03f),
+            disabledContainerColor = MaishaKitTheme.tokens.hairline.copy(alpha = 0.3f)
         ),
         border = BorderStroke(
             width = if (selected) 2.dp else 1.dp,
-            color = if (selected) EmeraldCash else BorderCardSlate
+            color = if (selected) EmeraldCash else MaishaKitTheme.tokens.hairline
         ),
         modifier = Modifier.fillMaxWidth()
     ) {
@@ -517,7 +507,7 @@ private fun DefenseCounselCard(
                         modifier = Modifier
                             .size(18.dp)
                             .clip(CircleShape)
-                            .background(if (selected) TealPrimary else BorderCardSlate),
+                            .background(if (selected) TealPrimary else MaishaKitTheme.tokens.hairline),
                         contentAlignment = Alignment.Center
                     ) {
                         if (selected) {
@@ -525,7 +515,7 @@ private fun DefenseCounselCard(
                                 modifier = Modifier
                                     .size(8.dp)
                                     .clip(CircleShape)
-                                    .background(PaperWhite)
+                                    .background(MaishaKitTheme.tokens.surface)
                             )
                         }
                     }
@@ -533,19 +523,19 @@ private fun DefenseCounselCard(
                         text = title,
                         style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.Bold,
-                        color = if (enabled) InkPrimary else InkTertiary
+                        color = if (enabled) MaishaKitTheme.tokens.inkPrimary else MaishaKitTheme.tokens.inkTertiary
                     )
                 }
 
                 Surface(
                     shape = RoundedCornerShape(6.dp),
-                    color = if (acquittalOdds >= 50) SuccessGreen.copy(alpha = 0.15f) else GoldAccent.copy(alpha = 0.15f)
+                    color = if (acquittalOdds >= 50) MaishaKitTheme.tokens.positive.accent.copy(alpha = 0.15f) else MaishaKitTheme.tokens.warning.accent.copy(alpha = 0.15f)
                 ) {
                     Text(
                         text = "$acquittalOdds% Odds",
                         style = MaterialTheme.typography.labelSmall,
                         fontWeight = FontWeight.Bold,
-                        color = if (acquittalOdds >= 50) SuccessGreen else GoldAccent,
+                        color = if (acquittalOdds >= 50) MaishaKitTheme.tokens.positive.accent else MaishaKitTheme.tokens.warning.accent,
                         modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
                     )
                 }
@@ -554,7 +544,7 @@ private fun DefenseCounselCard(
             Text(
                 text = description,
                 style = MaterialTheme.typography.bodySmall,
-                color = if (enabled) InkSecondary else InkTertiary
+                color = if (enabled) MaishaKitTheme.tokens.inkSecondary else MaishaKitTheme.tokens.inkTertiary
             )
 
             Row(
@@ -566,13 +556,13 @@ private fun DefenseCounselCard(
                     text = feeLabel,
                     style = MaterialTheme.typography.labelSmall,
                     fontWeight = FontWeight.Bold,
-                    color = if (enabled) GoldAccent else InkTertiary
+                    color = if (enabled) MaishaKitTheme.tokens.warning.accent else MaishaKitTheme.tokens.inkTertiary
                 )
                 Text(
                     text = riskOutlook,
                     style = MaterialTheme.typography.labelSmall,
                     fontWeight = FontWeight.SemiBold,
-                    color = if (selected) TealPrimary else InkTertiary
+                    color = if (selected) TealPrimary else MaishaKitTheme.tokens.inkTertiary
                 )
             }
         }

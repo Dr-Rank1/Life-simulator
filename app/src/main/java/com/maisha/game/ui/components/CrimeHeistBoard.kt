@@ -92,6 +92,7 @@ fun CrimeHeistBoardSheet(
         },
         leadingIcon = AppIcons.forActionCategory(ActionCategoryIcon.CRIME),
         tone = Tone.DANGER,
+        context = com.maisha.game.ui.theme.MaishaContext.CRIME,
         onDismiss = onDismiss
     ) {
         CrimeHeistBoard(

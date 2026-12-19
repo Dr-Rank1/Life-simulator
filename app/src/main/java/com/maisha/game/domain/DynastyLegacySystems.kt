@@ -260,7 +260,12 @@ object FamilyPerkCatalog {
             ((character.generationNumber - 1).coerceAtLeast(0) * 4).coerceAtMost(24)
         val milestonePoints = (character.unlockedMilestoneIds.size * 2).coerceAtMost(14)
         val heirloomPoints = (character.assets.count { it.isHeirloom || it.isFamilyEstate } * 2).coerceAtMost(8)
-        return (agePoints + wealthPoints + dynastyPoints + milestonePoints + heirloomPoints).coerceIn(5, 90)
+        val careerLegacyPoints = (
+            (character.career.careerLegacy.awardsWon.size * 2) +
+                (character.career.managementState.protegeGraduations * 2) +
+                if (character.career.careerLegacy.publicationsOrPatents > 0) 2 else 0
+            ).coerceAtMost(8)
+        return (agePoints + wealthPoints + dynastyPoints + milestonePoints + heirloomPoints + careerLegacyPoints).coerceIn(5, 90)
     }
 }
 

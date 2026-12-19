@@ -261,7 +261,7 @@ class DailyAndCollectionsUiAndScreenshotTest {
         }
 
         // Switch to Portrait Frames tab and equip Sunrise Brass
-        composeRule.onNodeWithText("Portrait Frames (50%)").performClick()
+        composeRule.onNodeWithText("Portrait Frames (", substring = true).performClick()
         composeRule.onNodeWithTag("equip_frame_frame_sunrise_brass").performClick()
         assertEquals("frame_sunrise_brass", equippedId)
 

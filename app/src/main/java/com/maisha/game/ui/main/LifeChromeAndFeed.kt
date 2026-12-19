@@ -2,6 +2,7 @@ package com.maisha.game.ui.main
 
 import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.animateIntAsState
@@ -49,23 +50,31 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -83,6 +92,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.maisha.game.R
+import com.maisha.game.ui.theme.icons.rounded.PhoneAndroid
 import com.maisha.game.data.model.BucketGoal
 import com.maisha.game.data.model.BucketGoalKind
 import com.maisha.game.data.model.Character
@@ -98,33 +108,51 @@ import com.maisha.game.domain.YearQuest
 import com.maisha.game.domain.YearQuestProgress
 import com.maisha.game.domain.YearRecapBuilder
 import com.maisha.game.performance.PerformanceTier
+import com.maisha.game.ui.avatar.resolveCharacterOutfitStyle
 import com.maisha.game.ui.components.CountryFlag
 import com.maisha.game.ui.components.FloatingStatDeltaPill
 import com.maisha.game.ui.components.LifeArchetypeStrings
-import com.maisha.game.ui.components.WorldUiHelper
 import com.maisha.game.ui.components.MainTab
 import com.maisha.game.ui.components.PersonAvatar
 import com.maisha.game.ui.components.StageBackdropCanvas
 import com.maisha.game.ui.components.StatDeltaEvent
 import com.maisha.game.ui.components.StatType
+import com.maisha.game.ui.components.WorldUiHelper
+import com.maisha.game.ui.components.heroAmbientPortraitTint
+import com.maisha.game.ui.components.previousYearDeltaFor
 import com.maisha.game.ui.components.resolveStageBackdrop
 import com.maisha.game.ui.kit.DeltaChip
 import com.maisha.game.ui.kit.LedgeCard
 import com.maisha.game.ui.kit.LedgeCardVariant
 import com.maisha.game.ui.kit.ListRow
 import com.maisha.game.ui.kit.MiniStatOrb
+import com.maisha.game.ui.kit.MoneyText
 import com.maisha.game.ui.kit.RollingMoneyText
 import com.maisha.game.ui.kit.SectionHeader
+import kotlin.math.PI
+import kotlin.math.abs
+import kotlin.math.roundToInt
+import kotlin.math.sin
 import com.maisha.game.ui.kit.StatOrb
 import com.maisha.game.ui.kit.StatOrbData
 import com.maisha.game.ui.kit.StatOrbRow
 import com.maisha.game.ui.kit.StatusPill
 import com.maisha.game.ui.kit.TagChip
+import com.maisha.game.ui.celebration.MedalBadgeArt
+import com.maisha.game.ui.celebration.MedalTier
 import com.maisha.game.ui.theme.AppIcons
 import com.maisha.game.ui.theme.LocalPerformanceTier
 import com.maisha.game.ui.theme.LocalReducedMotion
 import com.maisha.game.ui.theme.MaishaKitTheme
+import com.maisha.game.ui.theme.MaishaSurface
+import com.maisha.game.ui.theme.NavChromePalettes
+import com.maisha.game.ui.theme.maishaSurface
+import dev.chrisbanes.haze.HazeState
+import dev.chrisbanes.haze.hazeEffect
+import dev.chrisbanes.haze.materials.ExperimentalHazeMaterialsApi
+import dev.chrisbanes.haze.materials.HazeMaterials
 import com.maisha.game.ui.theme.MaishaMotion
+import com.maisha.game.ui.theme.MedalPalettes
 import com.maisha.game.ui.theme.TabularFigures
 import com.maisha.game.ui.theme.Tone
 import com.maisha.game.ui.theme.icons.filled.ChevronRight
@@ -332,6 +360,7 @@ internal fun computeJumpToAges(allBlocks: List<LifeYearBlock>): ImmutableList<In
  * cash pill (opens financial breakdown), Settings gear, and collapsed mini stat orbs with anchored
  * [FloatingStatDeltaPill] overlays when the hero collapses on scroll or when viewing non-Life tabs.
  */
+@OptIn(ExperimentalHazeMaterialsApi::class)
 @Composable
 internal fun LifeTopBar(
     character: Character,
@@ -345,11 +374,16 @@ internal fun LifeTopBar(
     onExpandFinances: () -> Unit,
     onOpenSettings: () -> Unit,
     onExpandHero: (() -> Unit)? = null,
+    simuBadgeCount: Int = 0,
+    onOpenSimu: (() -> Unit)? = null,
     frameId: String? = null,
+    scrollOffsetPx: Float = 0f,
+    hazeState: HazeState? = null,
     modifier: Modifier = Modifier
 ) {
     val tokens = MaishaKitTheme.tokens
     val reducedMotion = LocalReducedMotion.current
+    val lowTier = LocalPerformanceTier.current == PerformanceTier.LOW
     val incarcerated = character.criminalRecord.currentlyIncarcerated
     val occupationText = resolveLocalizedOccupation(character)
     val formattedCash = formatMoney(character.stats.money, character.countryCode)
@@ -375,11 +409,90 @@ internal fun LifeTopBar(
         )
     }
 
+    val scrollElevationRangePx = with(baseDensity) { 40.dp.toPx() }.coerceAtLeast(1f)
+    val targetElevation = (scrollOffsetPx / scrollElevationRangePx).coerceIn(0f, 1f)
+    val elevationFraction by animateFloatAsState(
+        targetValue = if (lowTier) if (targetElevation >= 0.5f) 1f else 0f else targetElevation,
+        animationSpec = if (reducedMotion || lowTier) {
+            snap()
+        } else {
+            tween(durationMillis = MaishaMotion.DURATION_MICRO_MS, easing = MaishaMotion.EasingStandard)
+        },
+        label = "topBarScrollElevation"
+    )
+    val glossColor = if (tokens.isDark) NavChromePalettes.TopBarGlossDark else NavChromePalettes.TopBarGlossLight
+    val glassSurfaceModifier = if (lowTier) {
+        Modifier.background(containerBg)
+    } else {
+        Modifier
+            .then(
+                if (hazeState != null) {
+                    Modifier.hazeEffect(
+                        state = hazeState,
+                        style = HazeMaterials.thin(containerColor = containerBg)
+                    )
+                } else {
+                    Modifier
+                }
+            )
+            .maishaSurface(
+                recipe = MaishaSurface.GLASS,
+                tone = if (incarcerated) Tone.DANGER else Tone.NEUTRAL,
+                tokens = tokens,
+                lowTier = false,
+                cornerRadius = 0.dp,
+                customBaseColor = containerBg.copy(alpha = 0.90f),
+                borderColorOverride = Color.Transparent,
+                includeOuterShadow = false
+            )
+            .drawWithCache {
+                val glossBrush = Brush.linearGradient(
+                    0.0f to glossColor,
+                    0.42f to glossColor.copy(alpha = glossColor.alpha * 0.28f),
+                    1.0f to Color.Transparent,
+                    start = Offset(0f, 0f),
+                    end = Offset(size.width * 0.72f, size.height)
+                )
+                onDrawBehind {
+                    drawRect(brush = glossBrush)
+                }
+            }
+    }
+
+    var previousMoney by remember { mutableLongStateOf(character.stats.money.toLong()) }
+    var previousAge by remember { mutableIntStateOf(character.age) }
+    var lastSparkledDeltaId by remember { mutableLongStateOf(-1L) }
+    val coinSparkleProgress = remember { Animatable(0f) }
+    val hasPositiveDeltaEvent = cashDelta != null && cashDelta.delta > 0
+    val sparkleKey = if (hasPositiveDeltaEvent) cashDelta!!.id else character.stats.money.toLong()
+    LaunchedEffect(sparkleKey, character.age, reducedMotion, lowTier) {
+        val currentCash = character.stats.money.toLong()
+        val sameAgeIncrease = character.age == previousAge && currentCash > previousMoney
+        val explicitDeltaTrigger = hasPositiveDeltaEvent && cashDelta!!.id != lastSparkledDeltaId
+        previousMoney = currentCash
+        previousAge = character.age
+        if (explicitDeltaTrigger) {
+            lastSparkledDeltaId = cashDelta!!.id
+        }
+        if ((sameAgeIncrease || explicitDeltaTrigger) && !reducedMotion && !lowTier) {
+            coinSparkleProgress.snapTo(0f)
+            coinSparkleProgress.animateTo(
+                targetValue = 1f,
+                animationSpec = tween(durationMillis = 520, easing = MaishaMotion.EasingEmphasized)
+            )
+        }
+    }
+
     CompositionLocalProvider(LocalDensity provides topBarDensity) {
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .background(containerBg)
+            .graphicsLayer {
+                if (!lowTier) {
+                    shadowElevation = elevationFraction * 7.dp.toPx()
+                }
+            }
+            .then(glassSurfaceModifier)
     ) {
         Row(
             modifier = Modifier
@@ -423,7 +536,11 @@ internal fun LifeTopBar(
                         useCachedBitmap = true,
                         hideFromAccessibility = true,
                         seed = "${character.gender.name}-${character.name}",
-                        frameId = frameId
+                        frameId = frameId,
+                        outfitStyle = resolveCharacterOutfitStyle(character),
+                        countryCode = character.countryCode,
+                        backgroundPlateId = character.avatarConfig.backgroundPlateId ?: frameId,
+                        generationNumber = character.generationNumber
                     )
                 }
             }
@@ -461,37 +578,42 @@ internal fun LifeTopBar(
 
                 Spacer(modifier = Modifier.height(2.dp))
 
-                AnimatedContent(
-                    targetState = showMiniOrbs,
-                    transitionSpec = {
-                        if (reducedMotion) fadeIn(snap()) togetherWith fadeOut(snap())
-                        else fadeIn(tween(180)) togetherWith fadeOut(tween(150))
-                    },
-                    label = "topBarMiniOrbs"
-                ) { collapsed ->
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(6.dp)
-                    ) {
-                        AnimatedContent(
-                            targetState = character.age,
-                            transitionSpec = { MaishaMotion.ageFlipTransition(reducedMotion) },
-                            label = "topBarAgeFlip"
-                        ) { displayAge ->
-                            Text(
-                                text = stringResource(R.string.format_age, displayAge),
-                                style = MaterialTheme.typography.labelSmall.copy(
-                                    fontFeatureSettings = "tnum"
-                                ),
-                                fontWeight = FontWeight.Bold,
-                                color = if (incarcerated) tokens.danger.onContainer else tokens.brand.onContainer,
-                                maxLines = 1,
-                                modifier = Modifier
-                                    .clip(RoundedCornerShape(6.dp))
-                                    .background(if (incarcerated) tokens.danger.container else tokens.brand.container)
-                                    .padding(horizontal = 5.dp, vertical = 1.dp)
-                            )
-                        }
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    AnimatedContent(
+                        targetState = character.age,
+                        transitionSpec = { MaishaMotion.ageFlipTransition(reducedMotion) },
+                        label = "topBarAgeFlip"
+                    ) { displayAge ->
+                        Text(
+                            text = stringResource(R.string.format_age, displayAge),
+                            style = MaterialTheme.typography.labelSmall.copy(
+                                fontFeatureSettings = "tnum"
+                            ),
+                            fontWeight = FontWeight.Bold,
+                            color = if (incarcerated) tokens.danger.onContainer else tokens.brand.onContainer,
+                            maxLines = 1,
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(6.dp))
+                                .background(if (incarcerated) tokens.danger.container else tokens.brand.container)
+                                .padding(horizontal = 5.dp, vertical = 1.dp)
+                        )
+                    }
+                    AnimatedContent(
+                        targetState = showMiniOrbs,
+                        transitionSpec = {
+                            if (reducedMotion) {
+                                fadeIn(snap()) togetherWith fadeOut(snap())
+                            } else {
+                                fadeIn(tween(durationMillis = 120, delayMillis = 60)) togetherWith
+                                    fadeOut(tween(durationMillis = 60))
+                            }
+                        },
+                        label = "topBarMiniOrbs",
+                        modifier = Modifier.weight(1f)
+                    ) { collapsed ->
                         if (collapsed) {
                             MiniTopBarOrbStrip(
                                 character = character,
@@ -512,8 +634,7 @@ internal fun LifeTopBar(
                                 fontWeight = FontWeight.SemiBold,
                                 color = if (incarcerated) tokens.danger.onContainer else tokens.inkSecondary,
                                 maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                                modifier = Modifier.weight(1f)
+                                overflow = TextOverflow.Ellipsis
                             )
                         }
                     }
@@ -524,7 +645,7 @@ internal fun LifeTopBar(
             Box(
                 modifier = Modifier
                     .heightIn(min = 48.dp)
-                    .widthIn(min = 48.dp, max = 160.dp)
+                    .widthIn(min = 48.dp, max = 132.dp)
                     .clip(RoundedCornerShape(12.dp))
                     .clickable(onClick = onExpandFinances)
                     .semantics(mergeDescendants = true) {
@@ -533,10 +654,24 @@ internal fun LifeTopBar(
                     },
                 contentAlignment = Alignment.Center
             ) {
+                val sparkleActive = coinSparkleProgress.value in 0.01f..0.99f
                 Surface(
                     shape = RoundedCornerShape(10.dp),
                     color = tokens.positive.container,
-                    border = BorderStroke(1.dp, tokens.positive.border)
+                    border = BorderStroke(
+                        width = if (sparkleActive) 1.5.dp else 1.dp,
+                        color = if (sparkleActive) NavChromePalettes.CoinSparkleGold else tokens.positive.border
+                    ),
+                    modifier = Modifier.drawWithContent {
+                        drawContent()
+                        if (sparkleActive) {
+                            drawCoinGainSparkles(
+                                progress = coinSparkleProgress.value,
+                                sparkleGold = NavChromePalettes.CoinSparkleGold,
+                                sparkleHighlight = NavChromePalettes.CoinSparkleHighlight
+                            )
+                        }
+                    }
                 ) {
                     Row(
                         modifier = Modifier.padding(horizontal = 6.dp, vertical = 5.dp),
@@ -579,6 +714,50 @@ internal fun LifeTopBar(
                 }
             }
 
+            if (onOpenSimu != null && SimuHubHelper.isSimuAvailable(character)) {
+                val simuCd = if (simuBadgeCount > 0) {
+                    stringResource(R.string.simu_open_cd, simuBadgeCount)
+                } else {
+                    stringResource(R.string.simu_open_cd_empty)
+                }
+                Box(
+                    modifier = Modifier
+                        .size(48.dp)
+                        .clip(CircleShape)
+                        .clickable(onClick = onOpenSimu)
+                        .testTag("simu_top_bar_button")
+                        .semantics(mergeDescendants = true) {
+                            role = Role.Button
+                            contentDescription = simuCd
+                        },
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.PhoneAndroid,
+                        contentDescription = null,
+                        tint = tokens.brand.accent,
+                        modifier = Modifier.size(20.dp)
+                    )
+                    if (simuBadgeCount > 0) {
+                        Surface(
+                            modifier = Modifier
+                                .align(Alignment.TopEnd)
+                                .padding(top = 4.dp, end = 3.dp),
+                            shape = CircleShape,
+                            color = tokens.danger.accent
+                        ) {
+                            Text(
+                                text = if (simuBadgeCount > 99) "99+" else simuBadgeCount.toString(),
+                                style = MaterialTheme.typography.labelSmall.copy(fontSize = 9.sp, lineHeight = 10.sp),
+                                fontWeight = FontWeight.Black,
+                                color = tokens.danger.onAccent,
+                                modifier = Modifier.padding(horizontal = 4.dp, vertical = 1.dp)
+                            )
+                        }
+                    }
+                }
+            }
+
             // Settings button (>= 48dp touch target)
             IconButton(
                 onClick = onOpenSettings,
@@ -592,8 +771,49 @@ internal fun LifeTopBar(
                 )
             }
         }
-        HorizontalDivider(thickness = 1.dp, color = bottomBorder)
+        HorizontalDivider(
+            thickness = 1.dp,
+            color = bottomBorder.copy(alpha = 0.35f + 0.65f * elevationFraction)
+        )
     }
+    }
+}
+
+private fun DrawScope.drawCoinGainSparkles(
+    progress: Float,
+    sparkleGold: Color,
+    sparkleHighlight: Color
+) {
+    if (progress <= 0.01f || progress >= 0.99f) return
+    val fade = sin(progress * PI.toFloat()).coerceIn(0f, 1f)
+    val centers = arrayOf(
+        Offset(size.width * 0.16f, size.height * 0.22f - progress * 8f),
+        Offset(size.width * 0.84f, size.height * 0.18f - progress * 10f),
+        Offset(size.width * 0.48f, size.height * 0.08f - progress * 12f),
+        Offset(size.width * 0.92f, size.height * 0.72f - progress * 6f)
+    )
+    for (i in centers.indices) {
+        val c = centers[i]
+        val r = (3.5f + (i % 2) * 1.5f) * (0.65f + 0.5f * fade)
+        drawLine(
+            color = sparkleGold.copy(alpha = fade * 0.92f),
+            start = Offset(c.x - r, c.y),
+            end = Offset(c.x + r, c.y),
+            strokeWidth = 1.6f,
+            cap = StrokeCap.Round
+        )
+        drawLine(
+            color = sparkleGold.copy(alpha = fade * 0.92f),
+            start = Offset(c.x, c.y - r),
+            end = Offset(c.x, c.y + r),
+            strokeWidth = 1.6f,
+            cap = StrokeCap.Round
+        )
+        drawCircle(
+            color = sparkleHighlight.copy(alpha = fade),
+            radius = r * 0.34f,
+            center = c
+        )
     }
 }
 
@@ -693,12 +913,17 @@ internal fun buildHeroOrbItems(
     onDeltaFinished: (Long) -> Unit,
     showFloatingPills: Boolean,
     onOrbClick: () -> Unit,
+    onInspectStat: ((StatType) -> Unit)? = null,
     skipAgeUpAnimation: Boolean = false
 ): ImmutableList<StatOrbData> {
     val healthDelta = remember(pendingDeltas) { pendingDeltas.find { it.type == StatType.HEALTH }?.delta ?: 0 }
     val happyDelta = remember(pendingDeltas) { pendingDeltas.find { it.type == StatType.HAPPINESS }?.delta ?: 0 }
     val smartsDelta = remember(pendingDeltas) { pendingDeltas.find { it.type == StatType.SMARTS }?.delta ?: 0 }
     val looksDelta = remember(pendingDeltas) { pendingDeltas.find { it.type == StatType.LOOKS }?.delta ?: 0 }
+
+    val healthPrevDelta = remember(character) { previousYearDeltaFor(character, StatType.HEALTH, character.stats.health) }
+    val happyPrevDelta = remember(character) { previousYearDeltaFor(character, StatType.HAPPINESS, character.stats.happiness) }
+    val smartsPrevDelta = remember(character) { previousYearDeltaFor(character, StatType.SMARTS, character.stats.smarts) }
 
     val list = ArrayList<StatOrbData>(5)
     list.add(
@@ -708,7 +933,9 @@ internal fun buildHeroOrbItems(
             value = character.stats.health,
             icon = AppIcons.Health,
             delta = healthDelta,
-            onClick = onOrbClick,
+            previousYearDelta = healthPrevDelta,
+            animateWave = true,
+            onClick = { onInspectStat?.invoke(StatType.HEALTH) ?: onOrbClick() },
             floatingDeltaOverlay = statDeltaOverlay(
                 statType = StatType.HEALTH,
                 pendingDeltas = pendingDeltas,
@@ -726,7 +953,9 @@ internal fun buildHeroOrbItems(
             value = character.stats.happiness,
             icon = AppIcons.Happiness,
             delta = happyDelta,
-            onClick = onOrbClick,
+            previousYearDelta = happyPrevDelta,
+            animateWave = true,
+            onClick = { onInspectStat?.invoke(StatType.HAPPINESS) ?: onOrbClick() },
             floatingDeltaOverlay = statDeltaOverlay(
                 statType = StatType.HAPPINESS,
                 pendingDeltas = pendingDeltas,
@@ -744,7 +973,9 @@ internal fun buildHeroOrbItems(
             value = character.stats.smarts,
             icon = AppIcons.Smarts,
             delta = smartsDelta,
-            onClick = onOrbClick,
+            previousYearDelta = smartsPrevDelta,
+            animateWave = true,
+            onClick = { onInspectStat?.invoke(StatType.SMARTS) ?: onOrbClick() },
             floatingDeltaOverlay = statDeltaOverlay(
                 statType = StatType.SMARTS,
                 pendingDeltas = pendingDeltas,
@@ -762,7 +993,8 @@ internal fun buildHeroOrbItems(
             value = character.stats.looks,
             icon = AppIcons.Looks,
             delta = looksDelta,
-            onClick = onOrbClick,
+            animateWave = true,
+            onClick = { onInspectStat?.invoke(StatType.LOOKS) ?: onOrbClick() },
             floatingDeltaOverlay = statDeltaOverlay(
                 statType = StatType.LOOKS,
                 pendingDeltas = pendingDeltas,
@@ -782,7 +1014,8 @@ internal fun buildHeroOrbItems(
                 value = activeEnergy,
                 icon = AppIcons.NavActions,
                 delta = energyDelta,
-                onClick = onOrbClick,
+                animateWave = true,
+                onClick = { onInspectStat?.invoke(StatType.ENERGY) ?: onOrbClick() },
                 floatingDeltaOverlay = statDeltaOverlay(
                     statType = StatType.ENERGY,
                     pendingDeltas = pendingDeltas,
@@ -803,7 +1036,8 @@ internal fun buildHeroOrbItems(
                 icon = AppIcons.UnderworldHeat,
                 delta = stressDelta,
                 invertPolarity = true,
-                onClick = onOrbClick,
+                animateWave = true,
+                onClick = { onInspectStat?.invoke(StatType.STRESS) ?: onOrbClick() },
                 floatingDeltaOverlay = statDeltaOverlay(
                     statType = StatType.STRESS,
                     pendingDeltas = pendingDeltas,
@@ -818,16 +1052,187 @@ internal fun buildHeroOrbItems(
     return list.toImmutableList()
 }
 
-internal val COMPACT_HERO_MAX_HEIGHT = 220.dp
+@Composable
+private fun HeroAgeRing(
+    age: Int,
+    incarcerated: Boolean,
+    modifier: Modifier = Modifier
+) {
+    val tokens = MaishaKitTheme.tokens
+    val ringTone = if (incarcerated) Tone.DANGER else Tone.WARM
+    val ringColors = tokens.resolve(ringTone)
+    val trackColor = tokens.hairline
+    val fillFraction = (age.coerceIn(0, 100) / 100f).coerceAtLeast(0.05f)
+    val cd = stringResource(R.string.hero_age_ring_cd, age)
+
+    Box(
+        modifier = modifier
+            .size(48.dp)
+            .clip(CircleShape)
+            .background(tokens.surface.copy(alpha = 0.88f))
+            .drawBehind {
+                val strokeW = 3.dp.toPx()
+                val inset = strokeW / 2f + 1.5.dp.toPx()
+                val arcSize = Size(
+                    (size.width - inset * 2f).coerceAtLeast(4f),
+                    (size.height - inset * 2f).coerceAtLeast(4f)
+                )
+                val tl = Offset(inset, inset)
+                val stroke = Stroke(width = strokeW, cap = StrokeCap.Round)
+                drawArc(
+                    color = trackColor,
+                    startAngle = 0f,
+                    sweepAngle = 360f,
+                    useCenter = false,
+                    topLeft = tl,
+                    size = arcSize,
+                    style = stroke
+                )
+                drawArc(
+                    color = ringColors.accent,
+                    startAngle = -90f,
+                    sweepAngle = fillFraction * 360f,
+                    useCenter = false,
+                    topLeft = tl,
+                    size = arcSize,
+                    style = stroke
+                )
+            }
+            .semantics { contentDescription = cd },
+        contentAlignment = Alignment.Center
+    ) {
+        val baseDensity = LocalDensity.current
+        val clampedDensity = remember(baseDensity) {
+            Density(baseDensity.density, baseDensity.fontScale.coerceAtMost(1.25f))
+        }
+        CompositionLocalProvider(LocalDensity provides clampedDensity) {
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Text(
+                    text = "$age",
+                    style = TabularFigures.copy(fontSize = 15.sp, lineHeight = 16.sp),
+                    fontWeight = FontWeight.Black,
+                    color = tokens.inkPrimary,
+                    maxLines = 1
+                )
+                Text(
+                    text = stringResource(R.string.hero_age_ring_label),
+                    style = MaterialTheme.typography.labelSmall.copy(fontSize = 7.sp, lineHeight = 8.sp),
+                    fontWeight = FontWeight.Bold,
+                    color = ringColors.onContainer,
+                    maxLines = 1
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun NetWorthDeltaPill(
+    character: Character,
+    netWorth: Int,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val tokens = MaishaKitTheme.tokens
+    val prevSnapshot = remember(character.yearSnapshots, character.age) {
+        character.yearSnapshots
+            .filter { it.age < character.age }
+            .maxByOrNull { it.age }
+    }
+    val pctChange = remember(netWorth, prevSnapshot) {
+        val prev = prevSnapshot?.netWorth ?: return@remember null
+        if (prev == 0) {
+            if (netWorth > 0) 100 else if (netWorth < 0) -100 else 0
+        } else {
+            (((netWorth - prev).toDouble() / abs(prev).toDouble()) * 100.0).roundToInt().coerceIn(-999, 999)
+        }
+    }
+    val pillTone = when {
+        netWorth < 0 -> Tone.DANGER
+        pctChange != null && pctChange < 0 -> Tone.WARNING
+        else -> Tone.POSITIVE
+    }
+    val pillColors = tokens.resolve(pillTone)
+    val formattedPct = pctChange?.let { pct ->
+        val arrow = when {
+            pct > 0 -> "\u25B2"
+            pct < 0 -> "\u25BC"
+            else -> "\u2022"
+        }
+        val sign = if (pct > 0) "+" else ""
+        "$arrow$sign$pct%"
+    }
+    val formattedMoney = remember(netWorth, character.countryCode) {
+        formatMoney(netWorth, character.countryCode)
+    }
+    val cd = if (formattedPct != null) {
+        stringResource(R.string.hero_net_worth_pill_pct_cd, formattedMoney, formattedPct)
+    } else {
+        stringResource(R.string.hero_net_worth_pill_cd, formattedMoney)
+    }
+
+    Surface(
+        modifier = modifier
+            .clip(RoundedCornerShape(99.dp))
+            .clickable(onClick = onClick)
+            .semantics(mergeDescendants = true) {
+                role = Role.Button
+                contentDescription = cd
+            },
+        shape = RoundedCornerShape(99.dp),
+        color = tokens.surface.copy(alpha = 0.88f),
+        border = BorderStroke(1.dp, pillColors.border)
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(4.dp)
+        ) {
+            Text(
+                text = stringResource(R.string.hero_net_worth_label),
+                style = MaterialTheme.typography.labelSmall.copy(fontSize = 9.5.sp),
+                fontWeight = FontWeight.SemiBold,
+                color = tokens.inkSecondary,
+                maxLines = 1
+            )
+            MoneyText(
+                amount = netWorth,
+                countryCode = character.countryCode,
+                style = TabularFigures.copy(fontSize = 11.5.sp),
+                fontWeight = FontWeight.Black,
+                usePositiveColor = netWorth >= 0,
+                enableSparkle = false,
+                revealExactOnTap = false
+            )
+            if (formattedPct != null) {
+                val pctColor = when {
+                    (pctChange ?: 0) > 0 -> tokens.positive.accent
+                    (pctChange ?: 0) < 0 -> tokens.danger.accent
+                    else -> tokens.inkSecondary
+                }
+                Text(
+                    text = formattedPct,
+                    style = TabularFigures.copy(fontSize = 10.sp),
+                    fontWeight = FontWeight.Bold,
+                    color = pctColor,
+                    maxLines = 1
+                )
+            }
+        }
+    }
+}
+
+internal val COMPACT_HERO_MAX_HEIGHT = 232.dp
 
 internal fun compactHeroMaxHeightForFontScale(fontScale: Float): Dp =
-    if (fontScale >= 1.45f) 326.dp else COMPACT_HERO_MAX_HEIGHT
+    if (fontScale >= 1.45f) 340.dp else COMPACT_HERO_MAX_HEIGHT
 
 /**
- * Collapsing Hero Scene (`220.dp -> 0.dp`, expanding cleanly to `326.dp` at large font scales)
+ * Collapsing Hero Scene (`224.dp -> 0.dp`, expanding cleanly to `334.dp` at large font scales)
  * rendered directly above the compact Life feed inside a vertical [Column] so it never overlaps
  * or covers the feed on short `640.dp` viewports.
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun CompactLifeHeroScene(
     character: Character,
@@ -840,6 +1245,8 @@ internal fun CompactLifeHeroScene(
     heroHeightDp: Dp,
     collapseFraction: Float,
     onOpenDossier: () -> Unit,
+    onExpandFinances: () -> Unit = {},
+    onInspectStat: ((StatType) -> Unit)? = null,
     modifier: Modifier = Modifier,
     skipAgeUpAnimation: Boolean = false,
     frameId: String? = null
@@ -880,12 +1287,28 @@ internal fun CompactLifeHeroScene(
         onDeltaFinished = onDeltaFinished,
         showFloatingPills = collapseFraction < 0.5f,
         onOrbClick = onOpenDossier,
+        onInspectStat = onInspectStat,
         skipAgeUpAnimation = skipAgeUpAnimation
     )
 
     val fadeBg = tokens.canvas
     val isLargeScale = LocalDensity.current.fontScale >= 1.45f
     val maxHeroHeight = compactHeroMaxHeightForFontScale(LocalDensity.current.fontScale)
+    val portraitAmbientTint = remember(
+        stageType,
+        character.countryCode,
+        character.age,
+        character.stats.health,
+        tokens.isDark
+    ) {
+        heroAmbientPortraitTint(
+            stageType = stageType,
+            countryCode = character.countryCode,
+            age = character.age,
+            health = character.stats.health,
+            darkTheme = tokens.isDark
+        )
+    }
     Box(
         modifier = modifier
             .fillMaxWidth()
@@ -903,6 +1326,10 @@ internal fun CompactLifeHeroScene(
         ) {
             StageBackdropCanvas(
                 stageType = stageType,
+                countryCode = character.countryCode,
+                age = character.age,
+                health = character.stats.health,
+                scrollCollapseFraction = collapseFraction,
                 modifier = Modifier.fillMaxSize()
             )
             // Bottom canvas fade keeps orbs & chapter title crisp across both light & dark backdrops.
@@ -929,12 +1356,6 @@ internal fun CompactLifeHeroScene(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clip(RoundedCornerShape(16.dp))
-                        .clickable(onClick = onOpenDossier)
-                        .semantics(mergeDescendants = true) {
-                            role = Role.Button
-                            contentDescription = heroAvatarCd
-                        }
                         .padding(horizontal = 4.dp, vertical = 2.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(12.dp)
@@ -942,11 +1363,48 @@ internal fun CompactLifeHeroScene(
                     Box(
                         modifier = Modifier
                             .size(heroAvatarOuter)
+                            .drawBehind {
+                                val ovalTop = size.height * 0.86f
+                                drawOval(
+                                    brush = Brush.radialGradient(
+                                        colors = listOf(Color.Black.copy(alpha = if (tokens.isDark) 0.42f else 0.20f), Color.Transparent),
+                                        center = Offset(size.width * 0.5f, ovalTop),
+                                        radius = size.width * 0.52f
+                                    ),
+                                    topLeft = Offset(size.width * 0.06f, ovalTop - size.height * 0.08f),
+                                    size = Size(size.width * 0.88f, size.height * 0.16f)
+                                )
+                            }
                             .clip(RoundedCornerShape(22.dp))
+                            .clickable(onClick = onOpenDossier)
+                            .semantics(mergeDescendants = true) {
+                                role = Role.Button
+                                contentDescription = heroAvatarCd
+                            }
                             .background(tokens.surface.copy(alpha = 0.85f))
                             .border(2.dp, stageAccent.accent, RoundedCornerShape(22.dp)),
                         contentAlignment = Alignment.Center
                     ) {
+                        val heroOutfitStyle = remember(
+                            character,
+                            character.age,
+                            character.career.currentJob,
+                            character.education.stage,
+                            character.family,
+                            character.criminalRecord.currentlyIncarcerated,
+                            character.avatarConfig.outfitPresetId
+                        ) { resolveCharacterOutfitStyle(character) }
+                        var statReactionNonce by remember { mutableIntStateOf(0) }
+                        var statReactionPositive by remember { mutableStateOf<Boolean?>(null) }
+                        LaunchedEffect(pendingDeltas) {
+                            if (pendingDeltas.isNotEmpty()) {
+                                val deltaSum = pendingDeltas.sumOf { it.delta }
+                                if (deltaSum != 0) {
+                                    statReactionPositive = deltaSum > 0
+                                    statReactionNonce++
+                                }
+                            }
+                        }
                         PersonAvatar(
                             avatarConfig = character.avatarConfig,
                             size = heroAvatarInner,
@@ -956,7 +1414,15 @@ internal fun CompactLifeHeroScene(
                             useCachedBitmap = false,
                             hideFromAccessibility = true,
                             seed = "${character.gender.name}-${character.name}",
-                            frameId = frameId
+                            frameId = frameId,
+                            ambientTint = portraitAmbientTint,
+                            outfitStyle = heroOutfitStyle,
+                            countryCode = character.countryCode,
+                            backgroundPlateId = character.avatarConfig.backgroundPlateId ?: frameId,
+                            generationNumber = character.generationNumber,
+                            animateHero = true,
+                            statReactionNonce = statReactionNonce,
+                            statReactionPositive = statReactionPositive
                         )
                     }
 
@@ -964,11 +1430,21 @@ internal fun CompactLifeHeroScene(
                         modifier = Modifier.weight(1f),
                         verticalArrangement = Arrangement.spacedBy(4.dp)
                     ) {
-                        StatusPill(
-                            label = stringResource(R.string.life_hero_chapter_fmt, occupationText),
-                            tone = if (incarcerated) Tone.DANGER else Tone.WARM,
-                            leadingIcon = if (incarcerated) AppIcons.Lock else AppIcons.Sunrise
-                        )
+                        FlowRow(
+                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                            verticalArrangement = Arrangement.spacedBy(4.dp)
+                        ) {
+                            StatusPill(
+                                label = stringResource(R.string.life_hero_chapter_fmt, occupationText),
+                                tone = if (incarcerated) Tone.DANGER else Tone.WARM,
+                                leadingIcon = if (incarcerated) AppIcons.Lock else AppIcons.Sunrise
+                            )
+                            NetWorthDeltaPill(
+                                character = character,
+                                netWorth = netWorth,
+                                onClick = onExpandFinances
+                            )
+                        }
                         Text(
                             text = displayChapterTitle,
                             style = MaterialTheme.typography.titleMedium,
@@ -978,6 +1454,11 @@ internal fun CompactLifeHeroScene(
                             overflow = TextOverflow.Ellipsis
                         )
                     }
+
+                    HeroAgeRing(
+                        age = character.age,
+                        incarcerated = incarcerated
+                    )
                 }
 
                 Box(
@@ -1021,6 +1502,7 @@ internal fun WideLifeHeroPane(
     onDeltaFinished: (Long) -> Unit,
     onOpenDossier: () -> Unit,
     onExpandFinances: () -> Unit,
+    onInspectStat: ((StatType) -> Unit)? = null,
     modifier: Modifier = Modifier,
     skipAgeUpAnimation: Boolean = false,
     frameId: String? = null
@@ -1062,6 +1544,7 @@ internal fun WideLifeHeroPane(
         onDeltaFinished = onDeltaFinished,
         showFloatingPills = true,
         onOrbClick = onOpenDossier,
+        onInspectStat = onInspectStat,
         skipAgeUpAnimation = skipAgeUpAnimation
     )
 
@@ -1078,8 +1561,26 @@ internal fun WideLifeHeroPane(
                 )
             }
     ) {
+        val wideAmbientTint = remember(
+            stageType,
+            character.countryCode,
+            character.age,
+            character.stats.health,
+            tokens.isDark
+        ) {
+            heroAmbientPortraitTint(
+                stageType = stageType,
+                countryCode = character.countryCode,
+                age = character.age,
+                health = character.stats.health,
+                darkTheme = tokens.isDark
+            )
+        }
         StageBackdropCanvas(
             stageType = stageType,
+            countryCode = character.countryCode,
+            age = character.age,
+            health = character.stats.health,
             modifier = Modifier
                 .fillMaxWidth()
                 .height(220.dp)
@@ -1128,19 +1629,34 @@ internal fun WideLifeHeroPane(
                     useCachedBitmap = false,
                     hideFromAccessibility = true,
                     seed = "${character.gender.name}-${character.name}",
-                    frameId = frameId
+                    frameId = frameId,
+                    ambientTint = wideAmbientTint,
+                    outfitStyle = resolveCharacterOutfitStyle(character),
+                    countryCode = character.countryCode,
+                    backgroundPlateId = character.avatarConfig.backgroundPlateId ?: frameId,
+                    generationNumber = character.generationNumber,
+                    animateHero = true
                 )
             }
 
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(4.dp)
+                verticalArrangement = Arrangement.spacedBy(6.dp)
             ) {
-                StatusPill(
-                    label = stringResource(R.string.life_hero_chapter_fmt, occupationText),
-                    tone = if (incarcerated) Tone.DANGER else Tone.WARM,
-                    leadingIcon = if (incarcerated) AppIcons.Lock else AppIcons.Sunrise
-                )
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    HeroAgeRing(
+                        age = character.age,
+                        incarcerated = incarcerated
+                    )
+                    StatusPill(
+                        label = stringResource(R.string.life_hero_chapter_fmt, occupationText),
+                        tone = if (incarcerated) Tone.DANGER else Tone.WARM,
+                        leadingIcon = if (incarcerated) AppIcons.Lock else AppIcons.Sunrise
+                    )
+                }
                 Text(
                     text = displayChapterTitle,
                     style = MaterialTheme.typography.titleMedium,
@@ -1169,8 +1685,10 @@ internal fun WideLifeHeroPane(
                             value = item.value,
                             icon = item.icon,
                             delta = item.delta,
+                            previousYearDelta = item.previousYearDelta,
                             invertPolarity = item.invertPolarity,
                             size = 46.dp,
+                            animateWave = item.animateWave,
                             onClick = item.onClick,
                             floatingDeltaOverlay = item.floatingDeltaOverlay,
                             modifier = Modifier.widthIn(min = 66.dp)
@@ -1179,12 +1697,9 @@ internal fun WideLifeHeroPane(
                 }
             }
 
-            ListRow(
-                title = stringResource(R.string.label_net_worth),
-                subtitle = formatMoney(animatedNetWorth, character.countryCode),
-                icon = AppIcons.MarketsChart,
-                tone = if (netWorth >= 0) Tone.POSITIVE else Tone.DANGER,
-                variant = LedgeCardVariant.FLAT,
+            NetWorthDeltaPill(
+                character = character,
+                netWorth = animatedNetWorth,
                 onClick = onExpandFinances
             )
         }
@@ -1319,12 +1834,12 @@ private fun AnimatedYearRecapFactRow(
         YearRecapBuilder.FactType.SAVINGS_INTEREST -> stringResource(R.string.year_recap_savings_interest, formatMoney(currentVal, countryCode))
         YearRecapBuilder.FactType.PORTFOLIO_UP -> stringResource(R.string.year_recap_portfolio_up, formatMoney(currentVal, countryCode))
         YearRecapBuilder.FactType.PORTFOLIO_DOWN -> stringResource(R.string.year_recap_portfolio_down, formatMoney(currentVal, countryCode))
-        YearRecapBuilder.FactType.VISA_TICK -> stringResource(R.string.year_recap_visa_tick, currentVal)
+        YearRecapBuilder.FactType.VISA_TICK -> pluralStringResource(R.plurals.year_recap_visa_tick, currentVal, currentVal)
         YearRecapBuilder.FactType.CULTURE_SHOCK -> stringResource(R.string.year_recap_culture_shock)
         YearRecapBuilder.FactType.ILLNESS -> stringResource(R.string.year_recap_illness)
         YearRecapBuilder.FactType.PROMOTION -> stringResource(R.string.year_recap_promotion)
-        YearRecapBuilder.FactType.QUEST_STREAK -> stringResource(R.string.year_recap_quest_streak, currentVal)
-        YearRecapBuilder.FactType.QUESTS_DONE -> stringResource(R.string.year_recap_quests_done, currentVal)
+        YearRecapBuilder.FactType.QUEST_STREAK -> pluralStringResource(R.plurals.year_recap_quest_streak, currentVal, currentVal)
+        YearRecapBuilder.FactType.QUESTS_DONE -> pluralStringResource(R.plurals.year_recap_quests_done, currentVal, currentVal)
     }
     val rowTone = when (fact.type) {
         YearRecapBuilder.FactType.CASH_DOWN,
@@ -2072,12 +2587,70 @@ internal fun YearStoryBubbleRow(
                 bottom = if (isLastInYear) 10.dp else 4.dp
             )
     ) {
+        val skipMotion = LocalReducedMotion.current || LocalPerformanceTier.current == PerformanceTier.LOW
+        val foilShimmer = remember(entry.text, age, isMilestoneEntry, skipMotion) {
+            androidx.compose.animation.core.Animatable(if (isMilestoneEntry && !skipMotion) 0f else 1f)
+        }
+        LaunchedEffect(entry.text, age, isMilestoneEntry, skipMotion) {
+            if (isMilestoneEntry && !skipMotion) {
+                foilShimmer.snapTo(0f)
+                foilShimmer.animateTo(
+                    1f,
+                    androidx.compose.animation.core.tween(
+                        durationMillis = 760,
+                        easing = androidx.compose.animation.core.FastOutSlowInEasing
+                    )
+                )
+            } else {
+                foilShimmer.snapTo(1f)
+            }
+        }
         Surface(
             shape = RoundedCornerShape(14.dp),
             color = bubbleBg,
-            border = BorderStroke(1.dp, bubbleBorder),
+            border = BorderStroke(if (isMilestoneEntry) 1.3.dp else 1.dp, bubbleBorder),
             modifier = Modifier
                 .fillMaxWidth()
+                .then(
+                    if (isMilestoneEntry) {
+                        Modifier
+                            .testTag("feed_milestone_foil_card")
+                            .drawWithCache {
+                                val cornerSheen = Brush.linearGradient(
+                                    colors = listOf(
+                                        MedalPalettes.FoilGoldEdge.copy(alpha = 0.14f),
+                                        Color.Transparent
+                                    ),
+                                    start = Offset.Zero,
+                                    end = Offset(size.width * 0.45f, size.height * 0.65f)
+                                )
+                                val sweepBrush = Brush.linearGradient(
+                                    colors = listOf(
+                                        Color.Transparent,
+                                        MedalPalettes.FoilGoldCore.copy(alpha = 0.46f),
+                                        Color.Transparent
+                                    ),
+                                    start = Offset.Zero,
+                                    end = Offset(size.width * 0.28f, size.height * 0.5f)
+                                )
+                                onDrawWithContent {
+                                    drawContent()
+                                    drawRect(brush = cornerSheen)
+                                    val t = foilShimmer.value
+                                    if (!skipMotion && t > 0.01f && t < 0.99f) {
+                                        val sweepX = -size.width * 0.25f + t * size.width * 1.5f
+                                        drawRect(
+                                            brush = sweepBrush,
+                                            topLeft = Offset(sweepX, 0f),
+                                            size = androidx.compose.ui.geometry.Size(size.width * 0.34f, size.height)
+                                        )
+                                    }
+                                }
+                            }
+                    } else {
+                        Modifier
+                    }
+                )
                 .semantics(mergeDescendants = true) {
                     contentDescription = bubbleCd
                 }
@@ -2089,20 +2662,30 @@ internal fun YearStoryBubbleRow(
                 verticalAlignment = Alignment.Top,
                 horizontalArrangement = Arrangement.spacedBy(10.dp)
             ) {
-                Box(
-                    modifier = Modifier
-                        .size(34.dp)
-                        .clip(CircleShape)
-                        .background(toneColors.container)
-                        .border(1.dp, toneColors.border, CircleShape),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(
-                        imageVector = category.icon,
-                        contentDescription = stringResource(category.labelRes),
-                        tint = toneColors.accent,
-                        modifier = Modifier.size(16.dp)
+                if (isMilestoneEntry) {
+                    MedalBadgeArt(
+                        tier = MedalTier.GOLD,
+                        unlocked = true,
+                        categoryIcon = category.icon,
+                        playRevealShine = !skipMotion,
+                        size = 36.dp
                     )
+                } else {
+                    Box(
+                        modifier = Modifier
+                            .size(34.dp)
+                            .clip(CircleShape)
+                            .background(toneColors.container)
+                            .border(1.dp, toneColors.border, CircleShape),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(
+                            imageVector = category.icon,
+                            contentDescription = stringResource(category.labelRes),
+                            tint = toneColors.accent,
+                            modifier = Modifier.size(16.dp)
+                        )
+                    }
                 }
 
                 Column(

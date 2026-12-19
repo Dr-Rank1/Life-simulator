@@ -34,6 +34,7 @@ import com.maisha.game.data.remote.PlayGamesService
 import com.maisha.game.domain.AchievementEngine
 import com.maisha.game.domain.DailyLifeEngine
 import com.maisha.game.domain.DailyLifeScoreResult
+import com.maisha.game.domain.DailyStreakState
 import com.maisha.game.domain.DeathCause
 import com.maisha.game.domain.FamilyCrestResolver
 import com.maisha.game.domain.FamilyPerkCatalog
@@ -47,6 +48,7 @@ import com.maisha.game.domain.MilestonePin
 import com.maisha.game.domain.MortalityEngine
 import com.maisha.game.ui.components.LifeArchetypeStrings
 import com.maisha.game.ui.main.EducationFormatter
+import com.maisha.game.ui.avatar.resolveCharacterOutfitStyle
 import com.maisha.game.ui.share.ShareAchievementBadge
 import com.maisha.game.ui.share.ShareCardData
 import com.maisha.game.ui.share.ShareCardTemplate
@@ -57,6 +59,7 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -130,7 +133,10 @@ data class LifeSummaryUiState(
     val dailyShareText: String? = null,
     val dailyLeaderboardSubmitted: Boolean = false,
     val dailyRewardMessage: String? = null,
-    val rewardAdPurpose: SummaryRewardAdPurpose = SummaryRewardAdPurpose.SECOND_WIND
+    val rewardAdPurpose: SummaryRewardAdPurpose = SummaryRewardAdPurpose.SECOND_WIND,
+    val equippedFrameId: String = DailyStreakState.DEFAULT_FRAME_ID,
+    val deathCause: DeathCause = DeathCause.OLD_AGE,
+    val yearsSinceDeath: Int = 0
 )
 
 enum class SummaryRewardAdPurpose {
@@ -241,6 +247,18 @@ class LifeSummaryViewModel @Inject constructor(
                     }
 
                     val cause = mortalityEngine.parseDeathCause(character) ?: DeathCause.OLD_AGE
+                    val calendarYearsElapsed = (
+                        java.util.Calendar.getInstance().get(java.util.Calendar.YEAR) -
+                            (character.birthYear + character.age)
+                        ).coerceAtLeast(0)
+                    val realHoursElapsed = if (result.game.lastSavedAtMillis > 0L) {
+                        ((System.currentTimeMillis() - result.game.lastSavedAtMillis) / 3_600_000L)
+                            .toInt()
+                            .coerceAtLeast(0)
+                    } else {
+                        0
+                    }
+                    val yearsSinceDeath = (calendarYearsElapsed + realHoursElapsed).coerceIn(0, 30)
                     val highlights = character.eventLog
                         .filter { !it.startsWith("::DEATH:") }
                         .take(5)
@@ -294,6 +312,7 @@ class LifeSummaryViewModel @Inject constructor(
                         netWorth = netWorth,
                         deathCause = cause
                     )
+                    val equippedFrameId = collectionsRepository.equippedFrameIdFlow.first()
                     var dailyOutcomeScore: DailyLifeScoreResult? = null
                     var dailyDayNum = 0
                     var dailyBest = 0
@@ -379,6 +398,8 @@ class LifeSummaryViewModel @Inject constructor(
                             shareCardData = buildShareCardData(
                                 character = character,
                                 deathCauseLabel = deathLabel,
+                                deathCause = cause,
+                                yearsSinceDeath = yearsSinceDeath,
                                 netWorth = netWorth,
                                 unlockedAchievementIds = unlockedIds,
                                 ribbon = ribbon,
@@ -386,8 +407,12 @@ class LifeSummaryViewModel @Inject constructor(
                                 legacyStamp = legacyStamp,
                                 curvePoints = lifeCurve,
                                 milestonePins = milestonePins,
-                                highlights = scoredHighlights
+                                highlights = scoredHighlights,
+                                equippedFrameId = equippedFrameId
                             ),
+                            deathCause = cause,
+                            yearsSinceDeath = yearsSinceDeath,
+                            equippedFrameId = equippedFrameId,
                             eligibleHeirs = if (isDaily) emptyList() else legacyEngine.eligibleHeirs(character),
                             heirPreviews = if (isDaily) emptyList() else legacyEngine.previewHeirCandidates(character),
                             isDailyLife = isDaily,
@@ -648,6 +673,8 @@ class LifeSummaryViewModel @Inject constructor(
     private fun buildShareCardData(
         character: Character,
         deathCauseLabel: String,
+        deathCause: DeathCause = DeathCause.OLD_AGE,
+        yearsSinceDeath: Int = 0,
         netWorth: Int,
         unlockedAchievementIds: List<String>,
         ribbon: com.maisha.game.domain.LifeRibbon,
@@ -655,7 +682,8 @@ class LifeSummaryViewModel @Inject constructor(
         legacyStamp: String,
         curvePoints: List<LifeCurvePoint>,
         milestonePins: List<MilestonePin>,
-        highlights: List<LifeHighlight>
+        highlights: List<LifeHighlight>,
+        equippedFrameId: String = DailyStreakState.DEFAULT_FRAME_ID
     ): ShareCardData {
         val (topStatLabel, topStatValue) = topStatForShare(character)
         val badges = unlockedAchievementIds
@@ -706,7 +734,12 @@ class LifeSummaryViewModel @Inject constructor(
             highlights = highlights,
             ancestryHistory = character.ancestryHistory,
             keyFamilyMembers = keyFamily,
-            crestSpec = FamilyCrestResolver.resolveForCharacter(character)
+            crestSpec = FamilyCrestResolver.resolveForCharacter(character),
+            frameId = equippedFrameId,
+            backgroundPlateId = character.avatarConfig.backgroundPlateId ?: equippedFrameId,
+            outfitStyle = resolveCharacterOutfitStyle(character),
+            deathCause = deathCause,
+            yearsSinceDeath = yearsSinceDeath
         )
     }
 
@@ -784,13 +817,18 @@ class LifeSummaryViewModel @Inject constructor(
         val spouse = character.family.firstOrNull { it.relation == RelationType.SPOUSE }
         val kids = character.family.count { it.relation == RelationType.CHILD }
         return when {
-            spouse != null && kids > 0 -> context.getString(
-                R.string.share_family_married_kids,
+            spouse != null && kids > 0 -> context.resources.getQuantityString(
+                R.plurals.share_family_married_kids,
+                kids,
                 spouse.name,
                 kids
             )
             spouse != null -> context.getString(R.string.share_family_married, spouse.name)
-            kids > 0 -> context.getString(R.string.share_family_kids_only, kids)
+            kids > 0 -> context.resources.getQuantityString(
+                R.plurals.share_family_kids_only,
+                kids,
+                kids
+            )
             else -> context.getString(R.string.share_family_never_settled)
         }
     }

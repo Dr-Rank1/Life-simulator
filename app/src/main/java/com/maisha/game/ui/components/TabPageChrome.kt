@@ -26,12 +26,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.maisha.game.ui.theme.EmeraldCash
-import com.maisha.game.ui.theme.Hairline
-import com.maisha.game.ui.theme.HeroForestEnd
-import com.maisha.game.ui.theme.HeroForestStart
-import com.maisha.game.ui.theme.HeroGoldBadge
-import com.maisha.game.ui.theme.InkSecondary
-import com.maisha.game.ui.theme.PaperWhite
+import com.maisha.game.ui.theme.MaishaKitTheme
 
 /** Other tabs: Forest emerald game hero header with bright cash pill. */
 @Composable
@@ -49,7 +44,7 @@ fun TabPageHero(
             .fillMaxWidth()
             .background(
                 Brush.horizontalGradient(
-                    colors = listOf(HeroForestStart, HeroForestEnd)
+                    colors = listOf(MaishaKitTheme.tokens.heroBannerStart, MaishaKitTheme.tokens.heroBannerEnd)
                 )
             )
     ) {
@@ -91,14 +86,14 @@ fun TabPageHero(
             }
             Surface(
                 shape = RoundedCornerShape(10.dp),
-                color = Color(0x330F172A),
-                border = BorderStroke(1.dp, HeroGoldBadge.copy(alpha = 0.45f))
+                color = MaishaKitTheme.tokens.scrim.copy(alpha = 0.25f),
+                border = BorderStroke(1.dp, MaishaKitTheme.tokens.heroGoldBadge.copy(alpha = 0.45f))
             ) {
                 Text(
                     text = primaryChip,
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Black,
-                    color = HeroGoldBadge,
+                    color = MaishaKitTheme.tokens.heroGoldBadge,
                     maxLines = 1,
                     modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
                 )
@@ -126,11 +121,11 @@ fun CategoryFilterChipRow(
                 text = label,
                 style = MaterialTheme.typography.labelMedium,
                 fontWeight = if (active) FontWeight.Bold else FontWeight.Medium,
-                color = if (active) Color.White else InkSecondary,
+                color = if (active) Color.White else MaishaKitTheme.tokens.inkSecondary,
                 modifier = Modifier
                     .clip(RoundedCornerShape(99.dp))
-                    .background(if (active) EmeraldCash else PaperWhite)
-                    .border(1.dp, if (active) Color.Transparent else Hairline, RoundedCornerShape(99.dp))
+                    .background(if (active) EmeraldCash else MaishaKitTheme.tokens.surface)
+                    .border(1.dp, if (active) Color.Transparent else MaishaKitTheme.tokens.hairline, RoundedCornerShape(99.dp))
                     .clickable { onSelected(index) }
                     .padding(horizontal = 14.dp, vertical = 7.dp)
             )

@@ -23,4 +23,12 @@ object LeaderboardIds {
 
     fun isConfigured(leaderboardId: String): Boolean =
         leaderboardId.isNotBlank() && !leaderboardId.contains("placeholder", ignoreCase = true)
+
+    fun anyConfigured(): Boolean = listOf(
+        NET_WORTH,
+        LONGEST_LIFE,
+        GENERATIONS,
+        HAPPINESS,
+        DAILY_LIFE
+    ).any(::isConfigured)
 }

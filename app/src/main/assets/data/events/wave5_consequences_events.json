@@ -1,0 +1,260 @@
+{
+  "events": [
+    {
+      "id": "wave5_conseq_debt_hangover",
+      "minAge": 13,
+      "maxAge": 99,
+      "text": "An overlooked invoice and accumulated fees catch up with your {moneyApp} ledger today.",
+      "weight": 4,
+      "tags": [
+        "finance",
+        "negative",
+        "scheduled_only"
+      ],
+      "choices": [
+        {
+          "label": "Settle the balance immediately",
+          "resultText": "You clear the arrears and protect your credit standing.",
+          "statEffects": {
+            "money": -2800,
+            "happiness": -2
+          }
+        },
+        {
+          "label": "Negotiate an installment plan",
+          "resultText": "You pay a partial fee and commit to tighter monthly budgets.",
+          "statEffects": {
+            "money": -1200,
+            "karma": 1,
+            "smarts": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "wave5_conseq_burnout_flare",
+      "minAge": 13,
+      "maxAge": 99,
+      "text": "Months of skipping sleep and pushing past limits trigger exhaustion before breakfast.",
+      "weight": 4,
+      "tags": [
+        "health",
+        "negative",
+        "scheduled_only"
+      ],
+      "choices": [
+        {
+          "label": "Take real rest and fluids",
+          "resultText": "You clear two days from your calendar and let your body recover.",
+          "statEffects": {
+            "health": 3,
+            "money": -600,
+            "happiness": 2
+          }
+        },
+        {
+          "label": "Push through on coffee anyway",
+          "resultText": "You meet today's errands but feel noticeably more drained afterward.",
+          "statEffects": {
+            "health": -4,
+            "smarts": 1,
+            "happiness": -3
+          }
+        }
+      ]
+    },
+    {
+      "id": "wave5_conseq_community_goodwill",
+      "minAge": 5,
+      "maxAge": 99,
+      "text": "Neighbors remember an earlier favor you did and pitch in to help you unexpectedly.",
+      "weight": 4,
+      "tags": [
+        "general",
+        "positive",
+        "scheduled_only"
+      ],
+      "choices": [
+        {
+          "label": "Accept their help warmly",
+          "resultText": "Fresh baskets, errands shared, and kind words brighten your whole week.",
+          "statEffects": {
+            "happiness": 5,
+            "karma": 2
+          },
+          "familyRelationshipEffect": 2
+        },
+        {
+          "label": "Pay it forward locally",
+          "resultText": "You pass half the kindness along to someone else on your street.",
+          "statEffects": {
+            "karma": 4,
+            "happiness": 3,
+            "money": -400
+          }
+        }
+      ]
+    },
+    {
+      "id": "wave5_conseq_skill_dividend",
+      "minAge": 12,
+      "maxAge": 99,
+      "text": "Steady hours you poured into practice earlier suddenly open an unexpected side invitation.",
+      "weight": 4,
+      "tags": [
+        "career",
+        "positive",
+        "scheduled_only"
+      ],
+      "choices": [
+        {
+          "label": "Accept the paid showcase",
+          "resultText": "Your practiced craft holds up smoothly under scrutiny.",
+          "statEffects": {
+            "money": 2400,
+            "happiness": 4
+          },
+          "performanceEffect": 3
+        },
+        {
+          "label": "Lead a free beginner clinic",
+          "resultText": "You coach newcomers and earn lasting respect in your circle.",
+          "statEffects": {
+            "karma": 4,
+            "smarts": 2,
+            "happiness": 3
+          }
+        }
+      ]
+    },
+    {
+      "id": "wave5_conseq_trust_fracture",
+      "minAge": 5,
+      "maxAge": 99,
+      "text": "An unresolved shortcut from earlier resurfaces in conversation at home and cools the room.",
+      "weight": 4,
+      "tags": [
+        "family",
+        "relationship",
+        "negative",
+        "scheduled_only"
+      ],
+      "choices": [
+        {
+          "label": "Apologize honestly without excuses",
+          "resultText": "The air clears slowly, leaving room to rebuild trust.",
+          "statEffects": {
+            "karma": 3,
+            "happiness": -1
+          },
+          "familyRelationshipEffect": 3,
+          "parentalTrustEffect": 4
+        },
+        {
+          "label": "Defend yourself and change topics",
+          "resultText": "Tension lingers across dinner despite polite small talk.",
+          "statEffects": {
+            "happiness": -3
+          },
+          "familyRelationshipEffect": -4,
+          "parentalTrustEffect": -5
+        }
+      ]
+    },
+    {
+      "id": "wave5_conseq_audit_letter",
+      "minAge": 18,
+      "maxAge": 99,
+      "text": "A formal administrative review questions paperwork tied to a choice you made earlier.",
+      "weight": 4,
+      "tags": [
+        "finance",
+        "career",
+        "negative",
+        "scheduled_only"
+      ],
+      "choices": [
+        {
+          "label": "Submit full receipts and records",
+          "resultText": "Inspectors verify most entries; a small admin surcharge still applies.",
+          "statEffects": {
+            "money": -2200,
+            "smarts": 1,
+            "happiness": -1
+          },
+          "karmaEffect": 2
+        },
+        {
+          "label": "Contest through formal mediation",
+          "resultText": "Mediation cuts the surcharge in half after an afternoon of forms.",
+          "statEffects": {
+            "money": -1100,
+            "smarts": 2,
+            "happiness": -2
+          }
+        }
+      ]
+    },
+    {
+      "id": "wave5_conseq_school_rumor",
+      "minAge": 6,
+      "maxAge": 22,
+      "text": "Word travels down the hallway about how you handled an earlier dilemma on campus.",
+      "weight": 4,
+      "tags": [
+        "education",
+        "school",
+        "scheduled_only"
+      ],
+      "choices": [
+        {
+          "label": "Own your side calmly",
+          "resultText": "Peers respect straightforward answers and the hallway chatter fades.",
+          "statEffects": {
+            "happiness": 1,
+            "karma": 2
+          },
+          "parentalTrustEffect": 2
+        },
+        {
+          "label": "Keep your head down in class",
+          "resultText": "Teachers focus on coursework, though class group work feels stiff.",
+          "statEffects": {
+            "smarts": 2,
+            "happiness": -2
+          }
+        }
+      ]
+    },
+    {
+      "id": "wave5_conseq_clinic_followup",
+      "minAge": 2,
+      "maxAge": 99,
+      "text": "A routine follow-up check catches lingering minor symptoms from earlier in the season.",
+      "weight": 4,
+      "tags": [
+        "health",
+        "scheduled_only"
+      ],
+      "choices": [
+        {
+          "label": "Follow the nurse's full plan",
+          "resultText": "Simple dietary tweaks and rest restore your baseline steadily.",
+          "statEffects": {
+            "health": 4,
+            "money": -500
+          }
+        },
+        {
+          "label": "Pick up over-the-counter relief",
+          "resultText": "Symptom relief is mild, though recovery takes an extra month.",
+          "statEffects": {
+            "health": 1,
+            "money": -250,
+            "happiness": -1
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -2,8 +2,11 @@
 package com.maisha.game.ui.feedback
 
 import androidx.compose.runtime.compositionLocalOf
+import com.maisha.game.feedback.AudioDirector
 import com.maisha.game.feedback.FeedbackManager
 
 val LocalFeedbackManager = compositionLocalOf<FeedbackManager> {
     error("FeedbackManager not provided")
 }
+
+val LocalAudioDirector = compositionLocalOf<AudioDirector?> { null }

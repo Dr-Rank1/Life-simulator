@@ -34,7 +34,6 @@ import com.maisha.game.R
 import com.maisha.game.data.AssetCatalog
 import com.maisha.game.data.CatalogAsset
 import com.maisha.game.data.HeirloomLoreCatalog
-import com.maisha.game.data.IllustrationCatalog
 import com.maisha.game.ui.components.heirloomBuffRes
 import com.maisha.game.ui.components.heirloomStoryRes
 import com.maisha.game.data.model.AnnualCashFlow
@@ -46,10 +45,14 @@ import com.maisha.game.data.model.PortfolioAllocation
 import com.maisha.game.data.model.PortfolioStrategy
 import com.maisha.game.domain.FinanceEngine
 import com.maisha.game.domain.LeisureActivity
-import com.maisha.game.ui.components.AssetHeroImage
 import com.maisha.game.ui.components.ConfirmActionDialog
 import com.maisha.game.ui.components.ConfirmSeverity
 import com.maisha.game.ui.components.WealthShopAssetCard
+import com.maisha.game.ui.illustrations.AssetDetailLevel
+import com.maisha.game.ui.illustrations.IllustratedAssetPlate
+import com.maisha.game.ui.illustrations.resolveArchetypeForOwnedAsset
+import com.maisha.game.ui.illustrations.resolveAssetTierBand
+import com.maisha.game.ui.illustrations.resolvePaintVariantForOwnedAsset
 import com.maisha.game.ui.kit.EmptyState
 import com.maisha.game.ui.kit.InlineBanner
 import com.maisha.game.ui.kit.BannerSeverity
@@ -59,6 +62,7 @@ import com.maisha.game.ui.kit.LedgeButtonVariant
 import com.maisha.game.ui.kit.LedgeCard
 import com.maisha.game.ui.kit.LedgeCardVariant
 import com.maisha.game.ui.kit.ListRow
+import com.maisha.game.ui.kit.MoneyText
 import com.maisha.game.ui.kit.SheetScaffold
 import com.maisha.game.ui.kit.StatusPill
 import com.maisha.game.ui.kit.TagChip
@@ -78,6 +82,7 @@ internal fun RealEstateMarketSheet(
     onSelectOwnedHouse: (Asset) -> Unit,
     onBuyCash: (CatalogAsset) -> Unit,
     onConfigureMortgage: (CatalogAsset) -> Unit,
+    onSelectShopAssetPaint: (String, Int) -> Unit = { _, _ -> },
     onDismiss: () -> Unit
 ) {
     val tokens = MaishaKitTheme.tokens
@@ -86,6 +91,7 @@ internal fun RealEstateMarketSheet(
         title = stringResource(R.string.asset_cat_real_estate),
         leadingIcon = AppIcons.forAssetCategory(AssetCategoryIcon.REAL_ESTATE),
         tone = Tone.POSITIVE,
+        context = com.maisha.game.ui.theme.MaishaContext.FINANCE,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
         onDismiss = onDismiss
     ) {
@@ -142,7 +148,8 @@ internal fun RealEstateMarketSheet(
                 financeEngine = financeEngine,
                 prestigeBadge = if (isPrestigeEligible) stringResource(R.string.label_prestige_mortgage) else null,
                 onBuyCash = { onBuyCash(item) },
-                onConfigureMortgage = { onConfigureMortgage(item) }
+                onConfigureMortgage = { onConfigureMortgage(item) },
+                onPaintSelected = { paint -> onSelectShopAssetPaint(item.id, paint) }
             )
         }
     }
@@ -156,6 +163,7 @@ internal fun VehiclesMarketSheet(
     vehiclesCatalog: List<CatalogAsset>,
     onSelectOwnedVehicle: (Asset) -> Unit,
     onBuyCash: (CatalogAsset) -> Unit,
+    onSelectShopAssetPaint: (String, Int) -> Unit = { _, _ -> },
     onDismiss: () -> Unit
 ) {
     val tokens = MaishaKitTheme.tokens
@@ -169,6 +177,7 @@ internal fun VehiclesMarketSheet(
         title = stringResource(R.string.asset_cat_vehicles),
         leadingIcon = AppIcons.forAssetCategory(AssetCategoryIcon.VEHICLES),
         tone = Tone.INFO,
+        context = com.maisha.game.ui.theme.MaishaContext.FINANCE,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
         onDismiss = onDismiss
     ) {
@@ -217,7 +226,8 @@ internal fun VehiclesMarketSheet(
                 item = item,
                 character = character,
                 financeEngine = financeEngine,
-                onBuyCash = { onBuyCash(item) }
+                onBuyCash = { onBuyCash(item) },
+                onPaintSelected = { paint -> onSelectShopAssetPaint(item.id, paint) }
             )
         }
     }
@@ -239,6 +249,7 @@ internal fun MarketsSheet(
         title = stringResource(R.string.asset_cat_markets),
         leadingIcon = AppIcons.forAssetCategory(AssetCategoryIcon.MARKETS),
         tone = Tone.BRAND,
+        context = com.maisha.game.ui.theme.MaishaContext.FINANCE,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
         onDismiss = onDismiss
     ) {
@@ -280,6 +291,7 @@ internal fun LivingStandardSheet(
         title = stringResource(R.string.asset_cat_living),
         leadingIcon = AppIcons.forAssetCategory(AssetCategoryIcon.LIVING_STANDARD),
         tone = Tone.WARM,
+        context = com.maisha.game.ui.theme.MaishaContext.LEISURE,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
         onDismiss = onDismiss
     ) {
@@ -291,7 +303,7 @@ internal fun LivingStandardSheet(
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 internal fun SelectedAssetDetailSheet(
     asset: Asset,
@@ -321,36 +333,74 @@ internal fun SelectedAssetDetailSheet(
             else -> AppIcons.forAssetCategory(AssetCategoryIcon.VEHICLES)
         },
         tone = Tone.BRAND,
+        context = if (asset.type == AssetType.HEIRLOOM) {
+            com.maisha.game.ui.theme.MaishaContext.LEGACY
+        } else {
+            com.maisha.game.ui.theme.MaishaContext.FINANCE
+        },
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
         onDismiss = onDismiss
     ) {
-        AssetHeroImage(
-            ref = IllustrationCatalog.getIllustrationForOwnedAsset(asset),
-            height = 130.dp,
-            contentDescription = asset.name,
-            cornerRadius = 14.dp
+        val detailArchetype = remember(asset) { resolveArchetypeForOwnedAsset(asset) }
+        val detailTierBand = remember(asset) {
+            resolveAssetTierBand(asset.purchasePrice, asset.type, asset.isHeirloom)
+        }
+        val detailPaint = remember(asset) { resolvePaintVariantForOwnedAsset(asset) }
+        IllustratedAssetPlate(
+            archetype = detailArchetype,
+            tierBand = detailTierBand,
+            paintIndex = detailPaint,
+            detail = AssetDetailLevel.HERO_220,
+            condition = asset.condition,
+            countryCode = character.countryCode,
+            catalogId = asset.catalogId.orEmpty(),
+            height = 128.dp,
+            showConditionBadge = true,
+            showTierBadge = true,
+            contentDescriptionText = asset.name
         )
 
         LedgeCard(variant = LedgeCardVariant.SUNKEN, tone = Tone.NEUTRAL) {
-            Row(
+            FlowRow(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp)
             ) {
-                Text(
-                    text = stringResource(R.string.asset_action_value_fmt, formatMoney(asset.currentValue, character.countryCode)),
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.Bold,
-                    color = tokens.warm.accent
-                )
-                Text(
-                    text = stringResource(
-                        R.string.asset_action_equity_fmt,
-                        formatMoney((asset.currentValue - asset.mortgageBalance).coerceAtLeast(0), character.countryCode)
-                    ),
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.Bold,
-                    color = tokens.positive.accent
-                )
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = stringResource(R.string.asset_value_label),
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.SemiBold,
+                        color = tokens.inkSecondary
+                    )
+                    MoneyText(
+                        amount = asset.currentValue,
+                        countryCode = character.countryCode,
+                        style = MaterialTheme.typography.titleSmall,
+                        color = tokens.warm.accent
+                    )
+                }
+                val equityVal = (asset.currentValue - asset.mortgageBalance).coerceAtLeast(0)
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = stringResource(R.string.asset_equity_label),
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.SemiBold,
+                        color = tokens.inkSecondary
+                    )
+                    MoneyText(
+                        amount = equityVal,
+                        countryCode = character.countryCode,
+                        style = MaterialTheme.typography.titleSmall,
+                        usePositiveColor = true
+                    )
+                }
             }
             Text(
                 text = stringResource(
@@ -475,6 +525,32 @@ internal fun SelectedAssetDetailSheet(
             }
         }
 
+        if (asset.type == AssetType.BOAT) {
+            ListRow(
+                title = stringResource(R.string.leisure_yacht_day_title),
+                subtitle = stringResource(R.string.leisure_yacht_day_desc),
+                icon = AppIcons.Travel,
+                tone = Tone.INFO,
+                onClick = {
+                    onDismiss()
+                    onPerformLeisure(LeisureActivity.YACHT_DAY)
+                }
+            )
+        }
+
+        if (asset.type == AssetType.PRIVATE_JET) {
+            ListRow(
+                title = stringResource(R.string.leisure_private_jet_title),
+                subtitle = stringResource(R.string.leisure_private_jet_desc),
+                icon = AppIcons.Travel,
+                tone = Tone.WARM,
+                onClick = {
+                    onDismiss()
+                    onPerformLeisure(LeisureActivity.PRIVATE_JET_TRIP)
+                }
+            )
+        }
+
         if (!asset.isHeirloom && !asset.servicedThisYear) {
             val serviceFee = (financeEngine.calculateRepairCost(asset, character.countryCode) * 0.4f).toInt().coerceAtLeast(1_500)
             ListRow(
@@ -562,32 +638,6 @@ internal fun SelectedAssetDetailSheet(
             )
         }
 
-        if (asset.type == AssetType.BOAT) {
-            ListRow(
-                title = stringResource(R.string.leisure_yacht_day_title),
-                subtitle = stringResource(R.string.leisure_yacht_day_desc),
-                icon = AppIcons.Travel,
-                tone = Tone.INFO,
-                onClick = {
-                    onDismiss()
-                    onPerformLeisure(LeisureActivity.YACHT_DAY)
-                }
-            )
-        }
-
-        if (asset.type == AssetType.PRIVATE_JET) {
-            ListRow(
-                title = stringResource(R.string.leisure_private_jet_title),
-                subtitle = stringResource(R.string.leisure_private_jet_desc),
-                icon = AppIcons.Travel,
-                tone = Tone.WARM,
-                onClick = {
-                    onDismiss()
-                    onPerformLeisure(LeisureActivity.PRIVATE_JET_TRIP)
-                }
-            )
-        }
-
         if (!asset.isHeirloom) {
             ListRow(
                 title = stringResource(R.string.btn_sell),
@@ -624,6 +674,7 @@ internal fun CashFlowLedgerSheet(
         subtitle = stringResource(R.string.ledger_subtitle),
         leadingIcon = AppIcons.MarketsChart,
         tone = netTone,
+        context = com.maisha.game.ui.theme.MaishaContext.FINANCE,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
         onDismiss = onDismiss
     ) {
@@ -661,6 +712,27 @@ internal fun CashFlowLedgerSheet(
             )
             Spacer(modifier = Modifier.height(6.dp))
             LedgerRow(stringResource(R.string.ledger_salary), formatMoney(cashFlow.salaryIncome, character.countryCode), isIncome = true)
+            if (cashFlow.bonusIncome > 0) {
+                LedgerRow(stringResource(R.string.ledger_bonus), formatMoney(cashFlow.bonusIncome, character.countryCode), isIncome = true)
+            }
+            if (cashFlow.commissionIncome > 0) {
+                LedgerRow(stringResource(R.string.ledger_commission), formatMoney(cashFlow.commissionIncome, character.countryCode), isIncome = true)
+            }
+            if (cashFlow.overtimeIncome > 0) {
+                LedgerRow(stringResource(R.string.ledger_overtime), formatMoney(cashFlow.overtimeIncome, character.countryCode), isIncome = true)
+            }
+            if (cashFlow.allowanceIncome > 0) {
+                LedgerRow(stringResource(R.string.ledger_allowances), formatMoney(cashFlow.allowanceIncome, character.countryCode), isIncome = true)
+            }
+            if (cashFlow.thirteenthMonthIncome > 0) {
+                LedgerRow(stringResource(R.string.ledger_thirteenth_month), formatMoney(cashFlow.thirteenthMonthIncome, character.countryCode), isIncome = true)
+            }
+            if (cashFlow.severanceIncome > 0) {
+                LedgerRow(stringResource(R.string.ledger_severance), formatMoney(cashFlow.severanceIncome, character.countryCode), isIncome = true)
+            }
+            if (cashFlow.unemploymentBenefitIncome > 0) {
+                LedgerRow(stringResource(R.string.ledger_unemployment_benefit), formatMoney(cashFlow.unemploymentBenefitIncome, character.countryCode), isIncome = true)
+            }
             if (cashFlow.partTimeIncome > 0) {
                 LedgerRow(stringResource(R.string.ledger_part_time), formatMoney(cashFlow.partTimeIncome, character.countryCode), isIncome = true)
             }
@@ -691,6 +763,9 @@ internal fun CashFlowLedgerSheet(
             )
             Spacer(modifier = Modifier.height(6.dp))
             LedgerRow(stringResource(R.string.ledger_tax), formatMoney(cashFlow.incomeTax, character.countryCode), isIncome = false)
+            if (cashFlow.pensionEmployeeContribution > 0) {
+                LedgerRow(stringResource(R.string.ledger_pension_deduct), formatMoney(cashFlow.pensionEmployeeContribution, character.countryCode), isIncome = false)
+            }
             LedgerRow(stringResource(R.string.ledger_living), formatMoney(cashFlow.livingCost, character.countryCode), isIncome = false)
             if (cashFlow.mortgagePayments > 0) {
                 LedgerRow(stringResource(R.string.ledger_mortgage), formatMoney(cashFlow.mortgagePayments, character.countryCode), isIncome = false)
@@ -708,6 +783,27 @@ internal fun CashFlowLedgerSheet(
                 LedgerRow(stringResource(R.string.ledger_pet_upkeep), formatMoney(cashFlow.petUpkeep, character.countryCode), isIncome = false)
             }
             LedgerRow(stringResource(R.string.ledger_deductions_total), formatMoney(cashFlow.totalDeductions, character.countryCode), isIncome = false, isTotal = true)
+        }
+
+        if (cashFlow.employerPensionMatch > 0 || cashFlow.employerInsuranceValue > 0 || cashFlow.equityVestingValue > 0) {
+            LedgeCard(variant = LedgeCardVariant.FLAT, tone = Tone.BRAND, hasLedge = false) {
+                Text(
+                    text = stringResource(R.string.ledger_section_benefits_noncash),
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.Bold,
+                    color = tokens.brand.accent
+                )
+                Spacer(modifier = Modifier.height(6.dp))
+                if (cashFlow.employerPensionMatch > 0) {
+                    LedgerRow(stringResource(R.string.ledger_employer_pension_match), formatMoney(cashFlow.employerPensionMatch, character.countryCode), isIncome = true)
+                }
+                if (cashFlow.employerInsuranceValue > 0) {
+                    LedgerRow(stringResource(R.string.ledger_employer_insurance), formatMoney(cashFlow.employerInsuranceValue, character.countryCode), isIncome = true)
+                }
+                if (cashFlow.equityVestingValue > 0) {
+                    LedgerRow(stringResource(R.string.ledger_vested_equity), formatMoney(cashFlow.equityVestingValue, character.countryCode), isIncome = true)
+                }
+            }
         }
     }
 }
@@ -791,6 +887,7 @@ internal fun DebtLiabilitiesSheet(
         subtitle = stringResource(R.string.debt_sheet_subtitle),
         leadingIcon = AppIcons.forAssetCategory(AssetCategoryIcon.CREDIT_DEBT),
         tone = if (creditBalance > 0 || mortgagedHouses.isNotEmpty()) Tone.DANGER else Tone.INFO,
+        context = com.maisha.game.ui.theme.MaishaContext.FINANCE,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
         onDismiss = onDismiss
     ) {

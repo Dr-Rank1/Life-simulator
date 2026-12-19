@@ -14,8 +14,8 @@ import androidx.compose.ui.unit.dp
 /** Refined surface outlines and card shapes for modern life-sim chrome. */
 object ComicStyle {
     val outline: Dp = 1.dp
-    val ink: Color = Hairline
-    val paper: Color = PaperWhite
+    val ink: Color = LightMaishaKitTokens.hairline
+    val paper: Color = LightMaishaKitTokens.surface
     val cardShape: RoundedCornerShape = RoundedCornerShape(16.dp)
     val pillShape: RoundedCornerShape = RoundedCornerShape(20.dp)
     val bubbleShape: RoundedCornerShape = RoundedCornerShape(24.dp)

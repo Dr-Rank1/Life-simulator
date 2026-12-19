@@ -1,0 +1,36 @@
+{
+  "format": "maisha_slot_save",
+  "formatVersion": 1,
+  "lastSavedAtMillis": 1735689600000,
+  "character": {
+    "name": "Jordan Ramirez",
+    "age": 42,
+    "gender": "MALE",
+    "stats": { "health": 78, "happiness": 74, "smarts": 75, "looks": 64, "money": 310000, "karma": 80 },
+    "birthYear": 1984,
+    "countryCode": "US",
+    "birthCountryCode": "US",
+    "citizenships": ["US"],
+    "education": { "stage": "SECONDARY", "currentGrade": 4, "kcseGrade": "B" },
+    "career": {
+      "currentJob": {
+        "id": "military_general",
+        "title": "Captain",
+        "minEducation": "NONE",
+        "baseSalary": 395000,
+        "level": 5,
+        "performanceScore": 91,
+        "isMilitary": true
+      },
+      "jobHistory": ["Private", "Sergeant"],
+      "yearsAtCurrentJob": 5,
+      "companyName": "Public Defense Command",
+      "performance": 91.0,
+      "stress": 48.0,
+      "bossRelationship": 70,
+      "promotionsEarned": 4,
+      "pendingDeployment": true
+    }
+  },
+  "triggeredEventIds": []
+}

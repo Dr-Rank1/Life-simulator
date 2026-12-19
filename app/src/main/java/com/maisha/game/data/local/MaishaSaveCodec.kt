@@ -2,6 +2,11 @@ package com.maisha.game.data.local
 
 import com.maisha.game.data.model.Character
 import com.maisha.game.data.model.computeCharacterNetWorth
+import com.maisha.game.domain.career.CareerGraphService
+import com.maisha.game.domain.career.CompetencyEngine
+import com.maisha.game.domain.career.EmployerEngine
+import com.maisha.game.domain.career.JobMarketEngine
+import com.maisha.game.domain.career.WorkYearEngine
 import com.maisha.game.util.SerializationUtils
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.encodeToString
@@ -79,7 +84,28 @@ internal object MaishaSaveCodec {
         if (doc.character.name.isBlank() || doc.character.age < 0) {
             return MaishaSaveDecodeResult.InvalidFormat("Invalid character identity or age")
         }
-        return MaishaSaveDecodeResult.Success(doc)
+        val migratedCareer = CareerGraphService.migrateCareerState(
+            doc.character.career,
+            doc.character.countryCode
+        )
+        val withMigratedCareer = if (migratedCareer != doc.character.career) {
+            doc.character.copy(career = migratedCareer)
+        } else {
+            doc.character
+        }
+        val normalizedChar = JobMarketEngine.ensureCvTimelineSynced(
+            WorkYearEngine.ensureAnnualGoalsInitialized(
+                EmployerEngine.ensureEmployerInitialized(
+                    CompetencyEngine.ensureCompetenciesInitialized(withMigratedCareer)
+                )
+            )
+        )
+        val migratedDoc = if (normalizedChar != doc.character) {
+            doc.copy(character = normalizedChar)
+        } else {
+            doc
+        }
+        return MaishaSaveDecodeResult.Success(migratedDoc)
     }
 
     fun metadataFor(character: Character, savedAtMillis: Long): SaveSlotMetadata = SaveSlotMetadata(

@@ -45,16 +45,21 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.maisha.game.R
+import com.maisha.game.performance.PerformanceTier
 import com.maisha.game.ui.components.ActivityRiskLevel
 import com.maisha.game.ui.theme.ActionCategoryIcon
 import com.maisha.game.ui.theme.AppIcons
 import com.maisha.game.ui.theme.AssetCategoryIcon
 import com.maisha.game.ui.theme.CareerCategoryIcon
+import com.maisha.game.ui.theme.LocalPerformanceTier
 import com.maisha.game.ui.theme.MaishaKitTheme
+import com.maisha.game.ui.theme.MaishaPatternType
+import com.maisha.game.ui.theme.MaishaSurface
 import com.maisha.game.ui.theme.MaishaTheme
 import com.maisha.game.ui.theme.Tone
 import com.maisha.game.ui.theme.icons.rounded.Psychology
 import com.maisha.game.ui.theme.icons.rounded.WbSunny
+import com.maisha.game.ui.theme.surface
 import kotlinx.collections.immutable.persistentListOf
 
 /**
@@ -69,14 +74,20 @@ fun KitGalleryScreen(
     modifier: Modifier = Modifier
 ) {
     var darkTheme by remember { mutableStateOf(false) }
+    var lowTier by remember { mutableStateOf(false) }
     var reducedMotion by remember { mutableStateOf(false) }
     var loadingButtons by remember { mutableStateOf(false) }
     var showSampleSheet by remember { mutableStateOf(false) }
     var statSample by remember { mutableIntStateOf(78) }
     var lastDelta by remember { mutableIntStateOf(4) }
     val backCd = stringResource(R.string.content_desc_back)
+    val inheritedTier = LocalPerformanceTier.current
 
-    MaishaTheme(darkTheme = darkTheme, reducedMotion = reducedMotion) {
+    MaishaTheme(
+        darkTheme = darkTheme,
+        performanceTier = if (lowTier) PerformanceTier.LOW else inheritedTier,
+        reducedMotion = reducedMotion
+    ) {
         val tokens = MaishaKitTheme.tokens
         Scaffold(
             modifier = modifier.fillMaxSize(),
@@ -133,6 +144,11 @@ fun KitGalleryScreen(
                         label = darkLabel,
                         checked = darkTheme,
                         onCheckedChange = { darkTheme = it }
+                    )
+                    GalleryToggleRow(
+                        label = stringResource(R.string.kit_gallery_low_tier),
+                        checked = lowTier,
+                        onCheckedChange = { lowTier = it }
                     )
                     GalleryToggleRow(
                         label = motionLabel,
@@ -429,6 +445,30 @@ fun KitGalleryShowcaseSections(
     }
 
     SectionHeader(
+        title = stringResource(R.string.kit_gallery_surfaces_title),
+        subtitle = stringResource(R.string.kit_gallery_surfaces_subtitle),
+        icon = AppIcons.Sunrise,
+        tone = Tone.WARM
+    )
+    SurfaceRecipesShowcaseSection()
+
+    SectionHeader(
+        title = stringResource(R.string.kit_gallery_patterns_title),
+        subtitle = stringResource(R.string.kit_gallery_patterns_subtitle),
+        icon = AppIcons.HeirloomGem,
+        tone = Tone.INFO
+    )
+    PatternLibraryShowcaseSection()
+
+    SectionHeader(
+        title = stringResource(R.string.kit_gallery_medallions_title),
+        subtitle = stringResource(R.string.kit_gallery_medallions_subtitle),
+        icon = AppIcons.Achievements,
+        tone = Tone.BRAND
+    )
+    MedallionsShowcaseSection()
+
+    SectionHeader(
         title = "Audited Category Vectors",
         subtitle = "Actions, Career & Assets geometric icons",
         icon = AppIcons.HeirloomGem,
@@ -487,4 +527,159 @@ fun KitGalleryShowcaseSections(
         }
     }
     Spacer(modifier = Modifier.height(16.dp))
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun SurfaceRecipesShowcaseSection(modifier: Modifier = Modifier) {
+    val tokens = MaishaKitTheme.tokens
+    val specs = listOf(
+        Triple(MaishaSurface.PAPER, Tone.NEUTRAL, "Paper · 4% procedural grain"),
+        Triple(MaishaSurface.ENAMEL, Tone.WARM, "Enamel · glossy top highlight"),
+        Triple(MaishaSurface.GLASS, Tone.INFO, "Glass · frosted / solid on Low"),
+        Triple(MaishaSurface.METAL, Tone.NEUTRAL, "Metal · brushed diagonal bands"),
+        Triple(MaishaSurface.STONE, Tone.NEUTRAL, "Stone · carved mineral grain"),
+        Triple(MaishaSurface.CLOTH, Tone.POSITIVE, "Cloth · woven textile finish")
+    )
+    Column(
+        modifier = modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(10.dp)
+    ) {
+        specs.chunked(2).forEach { rowSpecs ->
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                rowSpecs.forEach { (recipe, tone, subtitle) ->
+                    Column(
+                        modifier = Modifier
+                            .weight(1f)
+                            .surface(recipe = recipe, tone = tone)
+                            .padding(12.dp),
+                        verticalArrangement = Arrangement.spacedBy(4.dp)
+                    ) {
+                        Text(
+                            text = recipe.name.lowercase().replaceFirstChar { it.uppercase() },
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.Bold,
+                            color = tokens.inkPrimary,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                        Text(
+                            text = subtitle,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = tokens.inkSecondary,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun MedallionsShowcaseSection(modifier: Modifier = Modifier) {
+    Column(
+        modifier = modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(10.dp)
+    ) {
+        LedgeCard(variant = LedgeCardVariant.FLAT, hasLedge = false) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Medallion(
+                    icon = AppIcons.SkillGuitar,
+                    size = MedallionSize.SM,
+                    shape = MedallionShape.CIRCLE,
+                    tone = Tone.BRAND
+                )
+                Medallion(
+                    icon = AppIcons.ClubFootball,
+                    size = MedallionSize.MD,
+                    shape = MedallionShape.ROUNDED_SQUARE,
+                    tone = Tone.POSITIVE,
+                    state = MedallionState.NEW
+                )
+                Medallion(
+                    icon = AppIcons.HeirloomGem,
+                    size = MedallionSize.LG,
+                    shape = MedallionShape.CIRCLE,
+                    tone = Tone.WARM,
+                    state = MedallionState.SELECTED
+                )
+                Medallion(
+                    icon = AppIcons.PrivateJet,
+                    size = MedallionSize.XL,
+                    shape = MedallionShape.ROUNDED_SQUARE,
+                    tone = Tone.INFO,
+                    state = MedallionState.LOCKED
+                )
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun PatternLibraryShowcaseSection(modifier: Modifier = Modifier) {
+    val tokens = MaishaKitTheme.tokens
+    val sampleCountries = listOf(
+        MaishaPatternType.WAVES to "JP",
+        MaishaPatternType.BUNTING to "MX",
+        MaishaPatternType.LATTICE to "IN / DE",
+        MaishaPatternType.WEAVE to "KE",
+        MaishaPatternType.CHEVRON to "NG",
+        MaishaPatternType.DIAMOND to "ZA",
+        MaishaPatternType.HEX to "EG",
+        MaishaPatternType.STRIPES to "US",
+        MaishaPatternType.DOTS to "GB",
+        MaishaPatternType.SCALES to "FR / ID",
+        MaishaPatternType.SUNBURST to "PH / BR",
+        MaishaPatternType.CONTOUR_LINES to "CA / XX"
+    )
+    FlowRow(
+        modifier = modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        sampleCountries.forEach { (pattern, countryTag) ->
+            val shortName = if (pattern == MaishaPatternType.CONTOUR_LINES) {
+                "contours"
+            } else {
+                pattern.name.lowercase()
+            }
+            Box(
+                modifier = Modifier
+                    .size(width = 100.dp, height = 64.dp)
+                    .surface(
+                        recipe = MaishaSurface.PAPER,
+                        tone = Tone.NEUTRAL,
+                        cornerRadius = 12.dp,
+                        includeOuterShadow = false,
+                        pattern = pattern,
+                        patternAlpha = 0.10f
+                    )
+                    .padding(6.dp)
+            ) {
+                Text(
+                    text = "$shortName\n$countryTag",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = tokens.inkPrimary,
+                    fontWeight = FontWeight.SemiBold,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier
+                        .align(Alignment.BottomStart)
+                        .background(tokens.surface.copy(alpha = 0.85f), RoundedCornerShape(6.dp))
+                        .padding(horizontal = 4.dp, vertical = 2.dp)
+                )
+            }
+        }
+    }
 }

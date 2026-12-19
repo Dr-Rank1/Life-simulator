@@ -72,9 +72,12 @@ import com.maisha.game.data.CountryCatalog
 import com.maisha.game.data.local.MAX_SLOTS
 import com.maisha.game.performance.PerformanceTier
 import com.maisha.game.performance.PerformanceTierSetting
+import com.maisha.game.ui.components.AdFreeThankYouBanner
 import com.maisha.game.ui.components.ConfirmActionDialog
 import com.maisha.game.ui.components.ConfirmSeverity
 import com.maisha.game.ui.components.CountryFlagWithName
+import com.maisha.game.ui.components.InlineOfflineFlavorNotice
+import com.maisha.game.ui.kit.ContextHeaderBanner
 import com.maisha.game.ui.kit.LedgeButton
 import com.maisha.game.ui.kit.LedgeButtonSize
 import com.maisha.game.ui.kit.LedgeButtonVariant
@@ -82,14 +85,18 @@ import com.maisha.game.ui.kit.LedgeCard
 import com.maisha.game.ui.kit.LedgeCardVariant
 import com.maisha.game.ui.kit.StatusPill
 import com.maisha.game.ui.theme.AppIcons
-import com.maisha.game.ui.theme.MaishaFontFamily
+import com.maisha.game.ui.theme.LocalMaishaFontFamily
+import com.maisha.game.ui.theme.MaishaContext
 import com.maisha.game.ui.theme.MaishaKitTheme
 import com.maisha.game.ui.theme.Tone
+import com.maisha.game.ui.theme.fontFamilyForLanguageTag
 import com.maisha.game.ui.theme.icons.filled.Download
 import com.maisha.game.ui.theme.icons.filled.Flag
 import com.maisha.game.ui.theme.icons.filled.MusicNote
 import com.maisha.game.ui.theme.icons.filled.Upload
 import com.maisha.game.ui.theme.icons.filled.Vibration
+import com.maisha.game.ui.theme.icons.rounded.Security
+import com.maisha.game.ui.theme.icons.rounded.Shield
 import com.maisha.game.ui.theme.icons.rounded.WarningAmber
 import com.maisha.game.util.LocaleManager
 import com.maisha.game.util.formatMoney
@@ -124,14 +131,22 @@ fun SettingsScreen(
     onDataTransferStatusDismissed: () -> Unit = {},
     onPerformanceTierSelected: (PerformanceTierSetting) -> Unit = {},
     onReduceMotionChanged: (Boolean) -> Unit = {},
+    onGyroParallaxChanged: (Boolean) -> Unit = {},
     onTextScaleSelected: (Float) -> Unit = {},
     onHapticIntensityChanged: (Float) -> Unit = {},
+    onMusicChanged: (Boolean) -> Unit = {},
+    onMusicVolumeChanged: (Float) -> Unit = {},
+    onSfxVolumeChanged: (Float) -> Unit = {},
     onAllowViolenceAndCrimeChanged: (Boolean) -> Unit = {},
     onAllowMatureRomanceChanged: (Boolean) -> Unit = {},
     onAllowSubstanceUseChanged: (Boolean) -> Unit = {},
     onAllowDeathAndSelfHarmChanged: (Boolean) -> Unit = {},
+    onAdPersonalizationConsentChanged: (Boolean) -> Unit = {},
+    onUnderAgeAdRestrictedChanged: (Boolean) -> Unit = {},
     onReplayGuidedTour: () -> Unit = {},
     onOpenKitGallery: (() -> Unit)? = null,
+    isAdFree: Boolean = false,
+    isOfflineFlavor: Boolean = false,
     modifier: Modifier = Modifier
 ) {
     val tokens = MaishaKitTheme.tokens
@@ -185,6 +200,7 @@ fun SettingsScreen(
         )
     }
 
+    val scrollState = rememberScrollState()
     Scaffold(
         modifier = modifier
             .fillMaxSize()
@@ -192,32 +208,15 @@ fun SettingsScreen(
             .windowInsetsPadding(WindowInsets.safeDrawing),
         containerColor = tokens.canvas,
         topBar = {
-            TopAppBar(
-                title = {
-                    Text(
-                        text = stringResource(R.string.settings_screen_title),
-                        fontFamily = MaishaFontFamily,
-                        fontWeight = FontWeight.Bold,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                },
-                navigationIcon = {
-                    IconButton(
-                        onClick = onBack,
-                        modifier = Modifier.size(48.dp)
-                    ) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = stringResource(R.string.content_desc_back)
-                        )
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = tokens.surface,
-                    titleContentColor = tokens.inkPrimary,
-                    navigationIconContentColor = tokens.inkPrimary
-                )
+            ContextHeaderBanner(
+                context = MaishaContext.CAREER,
+                title = stringResource(R.string.settings_screen_title),
+                subtitle = stringResource(R.string.settings_banner_subtitle),
+                leadingIcon = AppIcons.SettingsAppearance,
+                scrollOffsetPx = scrollState.value.toFloat(),
+                expandedHeight = 96.dp,
+                collapsedHeight = 56.dp,
+                onBack = onBack
             )
         }
     ) { innerPadding ->
@@ -226,20 +225,70 @@ fun SettingsScreen(
                 .fillMaxSize()
                 .padding(innerPadding)
                 .padding(horizontal = 14.dp, vertical = 10.dp)
-                .verticalScroll(rememberScrollState()),
+                .verticalScroll(scrollState),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            // 1. Sound
+            if (isAdFree) {
+                AdFreeThankYouBanner()
+            }
+            if (isOfflineFlavor) {
+                InlineOfflineFlavorNotice()
+            }
+            // 1. Sound (Music, Effects, Haptics)
             SettingsSectionCard(
                 title = stringResource(R.string.settings_section_sound),
                 tone = Tone.WARM
             ) {
+                SettingsToggleRow(
+                    label = stringResource(R.string.settings_music_toggle),
+                    description = stringResource(R.string.settings_music_desc),
+                    checked = uiState.musicEnabled,
+                    onCheckedChange = onMusicChanged,
+                    thumbIcon = Icons.Filled.MusicNote
+                )
+                SettingsSliderRow(
+                    title = stringResource(R.string.settings_music_volume_title),
+                    description = stringResource(
+                        if (uiState.musicEnabled) R.string.settings_music_volume_desc
+                        else R.string.settings_music_volume_disabled
+                    ),
+                    value = uiState.musicVolume,
+                    enabled = uiState.musicEnabled,
+                    valueLabel = stringResource(
+                        R.string.settings_haptic_intensity_value,
+                        (uiState.musicVolume.coerceIn(0f, 1f) * 100f).roundToInt()
+                    ),
+                    contentDescriptionText = stringResource(
+                        R.string.settings_music_volume_cd,
+                        (uiState.musicVolume.coerceIn(0f, 1f) * 100f).roundToInt()
+                    ),
+                    onValueChange = onMusicVolumeChanged
+                )
+                HorizontalDivider(color = tokens.hairline)
                 SettingsToggleRow(
                     label = stringResource(R.string.settings_sound_effects_toggle),
                     description = stringResource(R.string.settings_sound_desc),
                     checked = uiState.soundEnabled,
                     onCheckedChange = onSoundChanged,
                     thumbIcon = Icons.Filled.MusicNote
+                )
+                SettingsSliderRow(
+                    title = stringResource(R.string.settings_effects_volume_title),
+                    description = stringResource(
+                        if (uiState.soundEnabled) R.string.settings_effects_volume_desc
+                        else R.string.settings_effects_volume_disabled
+                    ),
+                    value = uiState.sfxVolume,
+                    enabled = uiState.soundEnabled,
+                    valueLabel = stringResource(
+                        R.string.settings_haptic_intensity_value,
+                        (uiState.sfxVolume.coerceIn(0f, 1f) * 100f).roundToInt()
+                    ),
+                    contentDescriptionText = stringResource(
+                        R.string.settings_effects_volume_cd,
+                        (uiState.sfxVolume.coerceIn(0f, 1f) * 100f).roundToInt()
+                    ),
+                    onValueChange = onSfxVolumeChanged
                 )
                 HorizontalDivider(color = tokens.hairline)
                 SettingsToggleRow(
@@ -249,55 +298,19 @@ fun SettingsScreen(
                     onCheckedChange = onHapticsChanged,
                     thumbIcon = Icons.Filled.Vibration
                 )
-                HorizontalDivider(color = tokens.hairline)
                 val intensityPct = (uiState.hapticIntensity.coerceIn(0f, 1f) * 100f).roundToInt()
-                val sliderCd = stringResource(R.string.settings_haptic_intensity_cd, intensityPct)
-                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Text(
-                            text = stringResource(R.string.settings_haptic_intensity_title),
-                            style = MaterialTheme.typography.titleSmall,
-                            fontWeight = FontWeight.SemiBold,
-                            color = tokens.inkPrimary,
-                            modifier = Modifier.weight(1f)
-                        )
-                        StatusPill(
-                            label = stringResource(R.string.settings_haptic_intensity_value, intensityPct),
-                            tone = if (uiState.hapticsEnabled) Tone.WARM else Tone.MUTED
-                        )
-                    }
-                    Text(
-                        text = stringResource(
-                            if (uiState.hapticsEnabled) R.string.settings_haptic_intensity_desc
-                            else R.string.settings_haptic_intensity_disabled
-                        ),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = tokens.inkSecondary
-                    )
-                    Slider(
-                        value = uiState.hapticIntensity.coerceIn(0f, 1f),
-                        onValueChange = onHapticIntensityChanged,
-                        valueRange = 0f..1f,
-                        steps = 9,
-                        enabled = uiState.hapticsEnabled,
-                        colors = SliderDefaults.colors(
-                            thumbColor = tokens.brand.accent,
-                            activeTrackColor = tokens.brand.accent,
-                            inactiveTrackColor = tokens.surfaceSunken
-                        ),
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .heightIn(min = 48.dp)
-                            .semantics {
-                                contentDescription = sliderCd
-                                stateDescription = "$intensityPct%"
-                            }
-                    )
-                }
+                SettingsSliderRow(
+                    title = stringResource(R.string.settings_haptic_intensity_title),
+                    description = stringResource(
+                        if (uiState.hapticsEnabled) R.string.settings_haptic_intensity_desc
+                        else R.string.settings_haptic_intensity_disabled
+                    ),
+                    value = uiState.hapticIntensity,
+                    enabled = uiState.hapticsEnabled,
+                    valueLabel = stringResource(R.string.settings_haptic_intensity_value, intensityPct),
+                    contentDescriptionText = stringResource(R.string.settings_haptic_intensity_cd, intensityPct),
+                    onValueChange = onHapticIntensityChanged
+                )
             }
 
             // 2. Appearance
@@ -367,6 +380,16 @@ fun SettingsScreen(
                     thumbIcon = AppIcons.Sunrise
                 )
 
+                SettingsToggleRow(
+                    label = stringResource(R.string.settings_gyro_parallax_title),
+                    description = stringResource(R.string.settings_gyro_parallax_desc),
+                    checked = uiState.gyroParallaxEnabled && !(uiState.reduceMotion || uiState.systemAnimatorScaleZero),
+                    enabled = !(uiState.reduceMotion || uiState.systemAnimatorScaleZero) &&
+                        uiState.resolvedPerformanceTier != PerformanceTier.LOW,
+                    onCheckedChange = onGyroParallaxChanged,
+                    thumbIcon = AppIcons.RelocationCompass
+                )
+
                 HorizontalDivider(color = tokens.hairline, modifier = Modifier.padding(vertical = 4.dp))
 
                 Text(
@@ -434,7 +457,12 @@ fun SettingsScreen(
                             selected = uiState.language == language.code,
                             onClick = { onLanguageSelected(language.code) },
                             modifier = Modifier.heightIn(min = 48.dp),
-                            label = { Text(stringResource(language.labelRes)) }
+                            label = {
+                                Text(
+                                    text = stringResource(language.labelRes),
+                                    fontFamily = fontFamilyForLanguageTag(language.code)
+                                )
+                            }
                         )
                     }
                 }
@@ -734,6 +762,23 @@ fun SettingsScreen(
                     style = MaterialTheme.typography.bodySmall,
                     color = tokens.inkSecondary
                 )
+                HorizontalDivider(color = tokens.hairline, modifier = Modifier.padding(vertical = 4.dp))
+                Text(
+                    text = stringResource(R.string.settings_send_feedback_desc),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = tokens.inkSecondary
+                )
+                LedgeButton(
+                    text = stringResource(R.string.settings_send_feedback),
+                    onClick = {
+                        val shareIntent = com.maisha.game.feedback.FeedbackReportExporter
+                            .createShareChooserIntent(context, uiState)
+                        runCatching { context.startActivity(shareIntent) }
+                    },
+                    variant = LedgeButtonVariant.SECONDARY,
+                    size = LedgeButtonSize.MEDIUM,
+                    fillMaxWidth = true
+                )
             }
 
             // 6. Privacy
@@ -745,6 +790,20 @@ fun SettingsScreen(
                     text = stringResource(R.string.settings_privacy_summary),
                     style = MaterialTheme.typography.bodySmall,
                     color = tokens.inkSecondary
+                )
+                SettingsToggleRow(
+                    label = stringResource(R.string.settings_ad_consent_title),
+                    description = stringResource(R.string.settings_ad_consent_desc),
+                    checked = uiState.adPersonalizationConsent,
+                    onCheckedChange = onAdPersonalizationConsentChanged,
+                    thumbIcon = Icons.Rounded.Security
+                )
+                SettingsToggleRow(
+                    label = stringResource(R.string.settings_ad_under_age_title),
+                    description = stringResource(R.string.settings_ad_under_age_desc),
+                    checked = uiState.underAgeAdRestricted,
+                    onCheckedChange = onUnderAgeAdRestrictedChanged,
+                    thumbIcon = Icons.Rounded.Shield
                 )
                 if (privacyPolicyAvailable) {
                     Text(
@@ -806,7 +865,7 @@ private fun SettingsSectionCard(
             Text(
                 text = title,
                 style = MaterialTheme.typography.titleMedium,
-                fontFamily = MaishaFontFamily,
+                fontFamily = LocalMaishaFontFamily.current,
                 fontWeight = FontWeight.Bold,
                 color = tokens.inkPrimary,
                 modifier = Modifier.semantics { heading() }
@@ -817,12 +876,70 @@ private fun SettingsSectionCard(
 }
 
 @Composable
+private fun SettingsSliderRow(
+    title: String,
+    description: String,
+    value: Float,
+    enabled: Boolean,
+    valueLabel: String,
+    contentDescriptionText: String,
+    onValueChange: (Float) -> Unit
+) {
+    val tokens = MaishaKitTheme.tokens
+    val pct = (value.coerceIn(0f, 1f) * 100f).roundToInt()
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                text = title,
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.SemiBold,
+                color = tokens.inkPrimary,
+                modifier = Modifier.weight(1f)
+            )
+            StatusPill(
+                label = valueLabel,
+                tone = if (enabled) Tone.WARM else Tone.MUTED
+            )
+        }
+        Text(
+            text = description,
+            style = MaterialTheme.typography.bodySmall,
+            color = tokens.inkSecondary
+        )
+        Slider(
+            value = value.coerceIn(0f, 1f),
+            onValueChange = onValueChange,
+            valueRange = 0f..1f,
+            steps = 9,
+            enabled = enabled,
+            colors = SliderDefaults.colors(
+                thumbColor = tokens.brand.accent,
+                activeTrackColor = tokens.brand.accent,
+                inactiveTrackColor = tokens.surfaceSunken
+            ),
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = 48.dp)
+                .semantics {
+                    contentDescription = contentDescriptionText
+                    stateDescription = "$pct%"
+                }
+        )
+    }
+}
+
+@Composable
 private fun SettingsToggleRow(
     label: String,
     description: String,
     checked: Boolean,
     onCheckedChange: (Boolean) -> Unit,
-    thumbIcon: ImageVector
+    thumbIcon: ImageVector,
+    enabled: Boolean = true
 ) {
     val tokens = MaishaKitTheme.tokens
     Row(
@@ -831,6 +948,7 @@ private fun SettingsToggleRow(
             .heightIn(min = 56.dp)
             .toggleable(
                 value = checked,
+                enabled = enabled,
                 role = Role.Switch,
                 onValueChange = onCheckedChange
             ),
@@ -847,14 +965,14 @@ private fun SettingsToggleRow(
                 text = label,
                 style = MaterialTheme.typography.bodyLarge,
                 fontWeight = FontWeight.SemiBold,
-                color = tokens.inkPrimary,
+                color = if (enabled) tokens.inkPrimary else tokens.inkTertiary,
                 maxLines = 4,
                 overflow = TextOverflow.Ellipsis
             )
             Text(
                 text = description,
                 style = MaterialTheme.typography.bodySmall,
-                color = tokens.inkSecondary,
+                color = if (enabled) tokens.inkSecondary else tokens.inkTertiary,
                 maxLines = 5,
                 overflow = TextOverflow.Ellipsis
             )
@@ -862,6 +980,7 @@ private fun SettingsToggleRow(
         Switch(
             checked = checked,
             onCheckedChange = null,
+            enabled = enabled,
             colors = SwitchDefaults.colors(
                 checkedThumbColor = tokens.brand.onAccent,
                 checkedTrackColor = tokens.brand.accent

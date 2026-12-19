@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="child_count">
+        <item quantity="other">%d anak</item>
+    </plurals>
+    <plurals name="years_remaining">
+        <item quantity="other">%d tahun tersisa</item>
+    </plurals>
+    <plurals name="untreated_conditions_count">
+        <item quantity="other">%d kondisi belum diobati</item>
+    </plurals>
+    <plurals name="eligible_jobs_count">
+        <item quantity="other">%d memenuhi syarat</item>
+    </plurals>
+    <plurals name="actions_left_count">
+        <item quantity="other">%d aksi tersisa</item>
+    </plurals>
+    <plurals name="life_year_events_count">
+        <item quantity="other">%1$d peristiwa</item>
+    </plurals>
+    <plurals name="actions_zone_count">
+        <item quantity="other">%1$d opsi</item>
+    </plurals>
+    <plurals name="immigration_status_summary">
+        <item quantity="other">Visa saat ini: %1$s · %2$d tahun tersisa</item>
+    </plurals>
+    <plurals name="visa_years_chip">
+        <item quantity="other">%d thn</item>
+    </plurals>
+    <plurals name="format_visa_status">
+        <item quantity="other">Visa: %1$s (%2$d tahun tersisa)</item>
+    </plurals>
+    <plurals name="msg_in_prison">
+        <item quantity="other">Di penjara — %d tahun tersisa</item>
+    </plurals>
+    <plurals name="msg_incarcerated">
+        <item quantity="other">Saat ini dipenjara — %d tahun tersisa</item>
+    </plurals>
+    <plurals name="msg_crime_caught">
+        <item quantity="other">Tertangkap! Divonis %d tahun.</item>
+    </plurals>
+    <plurals name="year_recap_visa_tick">
+        <item quantity="other">Masa visa: %1$d tahun tersisa</item>
+    </plurals>
+    <plurals name="year_recap_quest_streak">
+        <item quantity="other">Rekor misi beruntun: %1$d tahun</item>
+    </plurals>
+    <plurals name="year_recap_quests_done">
+        <item quantity="other">%1$d misi tahunan selesai</item>
+    </plurals>
+    <plurals name="btn_show_earlier_years">
+        <item quantity="other">Tahun sebelumnya (%1$d)</item>
+    </plurals>
+    <plurals name="share_family_married_kids">
+        <item quantity="other">Menikah dengan %1$s · %2$d anak</item>
+    </plurals>
+    <plurals name="share_family_kids_only">
+        <item quantity="other">%d anak, hidup melajang</item>
+    </plurals>
+    <plurals name="format_heirloom_generations">
+        <item quantity="other">Diwariskan dalam keluarga selama %1$d generasi</item>
+    </plurals>
+    <plurals name="court_plea_reduced_exposure">
+        <item quantity="other">Batas hukuman pembelaan: hingga %1$d tahun</item>
+    </plurals>
+    <plurals name="highlight_title_crime_arrested">
+        <item quantity="other">Ditangkap (%1$d kali)</item>
+    </plurals>
+    <plurals name="highlight_title_crime_escape">
+        <item quantity="other">Kabur dari tahanan (%1$d kali)</item>
+    </plurals>
+    <plurals name="will_estate_preserved_fmt">
+        <item quantity="other">%1$d aset warisan diteruskan secara utuh.</item>
+    </plurals>
+    <plurals name="ancestry_vault_heirlooms_count">
+        <item quantity="other">%1$d pusaka</item>
+    </plurals>
+    <plurals name="ancestry_vault_estates_count">
+        <item quantity="other">%1$d aset properti</item>
+    </plurals>
+</resources>

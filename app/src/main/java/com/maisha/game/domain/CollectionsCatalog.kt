@@ -128,6 +128,46 @@ object CollectionsCatalog {
             rarity = RarityTier.LEGENDARY,
             primaryColorHex = 0xFFE11D48,
             accentColorHex = 0xFFF59E0B
+        ),
+        PortraitFrameSpec(
+            id = "frame_bronze",
+            titleKey = "frame_bronze",
+            unlockHintKey = "frame_hint_bronze",
+            rarity = RarityTier.COMMON,
+            primaryColorHex = 0xFFB45309,
+            accentColorHex = 0xFFFDBA74
+        ),
+        PortraitFrameSpec(
+            id = "frame_silver",
+            titleKey = "frame_silver",
+            unlockHintKey = "frame_hint_silver",
+            rarity = RarityTier.UNCOMMON,
+            primaryColorHex = 0xFF94A3B8,
+            accentColorHex = 0xFFE2E8F0
+        ),
+        PortraitFrameSpec(
+            id = "frame_gold",
+            titleKey = "frame_gold",
+            unlockHintKey = "frame_hint_gold",
+            rarity = RarityTier.RARE,
+            primaryColorHex = 0xFFF59E0B,
+            accentColorHex = 0xFFFEF08A
+        ),
+        PortraitFrameSpec(
+            id = "frame_laurel",
+            titleKey = "frame_laurel",
+            unlockHintKey = "frame_hint_laurel",
+            rarity = RarityTier.EPIC,
+            primaryColorHex = 0xFF15803D,
+            accentColorHex = 0xFFFBBF24
+        ),
+        PortraitFrameSpec(
+            id = "frame_family_crest",
+            titleKey = "frame_family_crest",
+            unlockHintKey = "frame_hint_family_crest",
+            rarity = RarityTier.LEGENDARY,
+            primaryColorHex = 0xFF7C3AED,
+            accentColorHex = 0xFFFBBF24
         )
     )
 
@@ -358,7 +398,20 @@ object CollectionsCatalog {
         val nextFrames = buildSet {
             addAll(existing.unlockedFrameIds)
             add(DailyStreakState.DEFAULT_FRAME_ID)
+            add("frame_bronze")
             addAll(dailyCosmeticIds.filter { it.startsWith("frame_") })
+            if (netWorth >= 100_000 || nextCareers.size >= 2 || nextCountries.size >= 2) {
+                add("frame_silver")
+            }
+            if (netWorth >= 500_000 || nextRibbons.size >= 3) {
+                add("frame_gold")
+            }
+            if (character.age >= 65 || nextCareers.size >= 4) {
+                add("frame_laurel")
+            }
+            if (character.generationNumber >= 2) {
+                add("frame_family_crest")
+            }
             if (character.generationNumber >= 3 || nextHeirlooms.size >= 5) {
                 add("frame_jade_dynasty")
             }

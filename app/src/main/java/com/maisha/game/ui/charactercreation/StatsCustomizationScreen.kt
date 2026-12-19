@@ -60,15 +60,12 @@ import com.maisha.game.ui.components.StatBar
 import com.maisha.game.ui.components.StatType
 import com.maisha.game.ui.components.color
 import com.maisha.game.ui.components.icon
-import com.maisha.game.ui.theme.GoldAccent
-import com.maisha.game.ui.theme.InkPrimary
-import com.maisha.game.ui.theme.NavyDeep
-import com.maisha.game.ui.theme.PaperWhite
 import com.maisha.game.ui.theme.TealPrimary
 import kotlin.math.max
 import kotlin.math.roundToInt
 import kotlin.random.Random
 import kotlinx.coroutines.delay
+import com.maisha.game.ui.theme.MaishaKitTheme
 
 private const val MIN_STAT = 40
 private const val MAX_STAT = 100
@@ -160,7 +157,7 @@ fun StatsCustomizationScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(com.maisha.game.ui.theme.CreamBg)
+            .background(MaishaKitTheme.tokens.canvas)
     ) {
         Column(
             modifier = Modifier
@@ -175,14 +172,14 @@ fun StatsCustomizationScreen(
             Text(
                 text = stringResource(R.string.stats_picker_title),
                 style = MaterialTheme.typography.headlineSmall,
-                color = InkPrimary,
+                color = MaishaKitTheme.tokens.inkPrimary,
                 fontWeight = FontWeight.Bold,
                 textAlign = TextAlign.Center
             )
             Text(
                 text = stringResource(R.string.stats_picker_subtitle, EXTRA_BUDGET),
                 style = MaterialTheme.typography.bodyMedium,
-                color = InkPrimary.copy(alpha = 0.65f),
+                color = MaishaKitTheme.tokens.inkPrimary.copy(alpha = 0.65f),
                 textAlign = TextAlign.Center
             )
 
@@ -199,7 +196,7 @@ fun StatsCustomizationScreen(
                 text = stringResource(R.string.stats_quick_start),
                 modifier = Modifier.fillMaxWidth(),
                 style = MaterialTheme.typography.labelLarge,
-                color = InkPrimary.copy(alpha = 0.55f),
+                color = MaishaKitTheme.tokens.inkPrimary.copy(alpha = 0.55f),
                 fontWeight = FontWeight.SemiBold
             )
             Spacer(modifier = Modifier.height(8.dp))
@@ -232,16 +229,16 @@ fun StatsCustomizationScreen(
                             )
                         },
                         colors = FilterChipDefaults.filterChipColors(
-                            selectedContainerColor = GoldAccent.copy(alpha = 0.25f),
-                            selectedLabelColor = InkPrimary,
-                            containerColor = com.maisha.game.ui.theme.CardHoneyBg,
-                            labelColor = InkPrimary.copy(alpha = 0.8f)
+                            selectedContainerColor = MaishaKitTheme.tokens.warning.accent.copy(alpha = 0.25f),
+                            selectedLabelColor = MaishaKitTheme.tokens.inkPrimary,
+                            containerColor = MaishaKitTheme.tokens.pastels.honey.container,
+                            labelColor = MaishaKitTheme.tokens.inkPrimary.copy(alpha = 0.8f)
                         ),
                         border = FilterChipDefaults.filterChipBorder(
                             enabled = true,
                             selected = selectedPresetRes == preset.labelRes,
-                            borderColor = InkPrimary.copy(alpha = 0.12f),
-                            selectedBorderColor = GoldAccent
+                            borderColor = MaishaKitTheme.tokens.inkPrimary.copy(alpha = 0.12f),
+                            selectedBorderColor = MaishaKitTheme.tokens.warning.accent
                         )
                     )
                 }
@@ -259,14 +256,14 @@ fun StatsCustomizationScreen(
                     },
                     colors = FilterChipDefaults.filterChipColors(
                         selectedContainerColor = TealPrimary.copy(alpha = 0.15f),
-                        selectedLabelColor = InkPrimary,
-                        containerColor = com.maisha.game.ui.theme.CardTealBg,
-                        labelColor = InkPrimary.copy(alpha = 0.8f)
+                        selectedLabelColor = MaishaKitTheme.tokens.inkPrimary,
+                        containerColor = MaishaKitTheme.tokens.pastels.teal.container,
+                        labelColor = MaishaKitTheme.tokens.inkPrimary.copy(alpha = 0.8f)
                     ),
                     border = FilterChipDefaults.filterChipBorder(
                         enabled = true,
                         selected = selectedPresetRes == R.string.stats_preset_random,
-                        borderColor = InkPrimary.copy(alpha = 0.12f),
+                        borderColor = MaishaKitTheme.tokens.inkPrimary.copy(alpha = 0.12f),
                         selectedBorderColor = TealPrimary
                     )
                 )
@@ -299,7 +296,7 @@ fun StatsCustomizationScreen(
                 .padding(horizontal = 20.dp, vertical = 16.dp)
                 .height(52.dp),
             shape = RoundedCornerShape(16.dp),
-            colors = ButtonDefaults.buttonColors(containerColor = GoldAccent, contentColor = InkPrimary)
+            colors = ButtonDefaults.buttonColors(containerColor = MaishaKitTheme.tokens.warning.accent, contentColor = MaishaKitTheme.tokens.inkPrimary)
         ) {
             Text(
                 text = if (uiState.isSaving) {
@@ -343,9 +340,9 @@ private fun CreationStepIndicator(activeStep: Int, totalSteps: Int) {
                         .clip(RoundedCornerShape(4.dp))
                         .background(
                             when {
-                                current -> GoldAccent
+                                current -> MaishaKitTheme.tokens.warning.accent
                                 active -> TealPrimary.copy(alpha = 0.45f)
-                                else -> InkPrimary.copy(alpha = 0.12f)
+                                else -> MaishaKitTheme.tokens.inkPrimary.copy(alpha = 0.12f)
                             }
                         )
                 )
@@ -359,8 +356,8 @@ private fun PointsBudgetCard(pointsRemaining: Int, budgetProgress: Float) {
     val pointsColor by animateColorAsState(
         targetValue = when {
             pointsRemaining == 0 -> TealPrimary
-            pointsRemaining <= 30 -> GoldAccent
-            else -> InkPrimary
+            pointsRemaining <= 30 -> MaishaKitTheme.tokens.warning.accent
+            else -> MaishaKitTheme.tokens.inkPrimary
         },
         animationSpec = tween(250),
         label = "pointsColor"
@@ -370,8 +367,8 @@ private fun PointsBudgetCard(pointsRemaining: Int, budgetProgress: Float) {
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(18.dp))
-            .background(InkPrimary.copy(alpha = 0.04f))
-            .border(1.dp, GoldAccent.copy(alpha = 0.25f), RoundedCornerShape(18.dp))
+            .background(MaishaKitTheme.tokens.inkPrimary.copy(alpha = 0.04f))
+            .border(1.dp, MaishaKitTheme.tokens.warning.accent.copy(alpha = 0.25f), RoundedCornerShape(18.dp))
             .padding(horizontal = 18.dp, vertical = 16.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
@@ -393,7 +390,7 @@ private fun PointsBudgetCard(pointsRemaining: Int, budgetProgress: Float) {
             Text(
                 text = "${EXTRA_BUDGET - pointsRemaining} / $EXTRA_BUDGET",
                 style = MaterialTheme.typography.labelMedium,
-                color = InkPrimary.copy(alpha = 0.5f)
+                color = MaishaKitTheme.tokens.inkPrimary.copy(alpha = 0.5f)
             )
         }
         Box(
@@ -401,14 +398,14 @@ private fun PointsBudgetCard(pointsRemaining: Int, budgetProgress: Float) {
                 .fillMaxWidth()
                 .height(8.dp)
                 .clip(RoundedCornerShape(4.dp))
-                .background(InkPrimary.copy(alpha = 0.08f))
+                .background(MaishaKitTheme.tokens.inkPrimary.copy(alpha = 0.08f))
         ) {
             Box(
                 modifier = Modifier
                     .fillMaxWidth(budgetProgress.coerceIn(0f, 1f))
                     .height(8.dp)
                     .clip(RoundedCornerShape(4.dp))
-                    .background(GoldAccent)
+                    .background(MaishaKitTheme.tokens.warning.accent)
             )
         }
     }
@@ -436,8 +433,8 @@ private fun StatAdjustCard(
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(16.dp))
-            .border(1.dp, InkPrimary.copy(alpha = 0.08f), RoundedCornerShape(16.dp))
-            .background(PaperWhite)
+            .border(1.dp, MaishaKitTheme.tokens.inkPrimary.copy(alpha = 0.08f), RoundedCornerShape(16.dp))
+            .background(MaishaKitTheme.tokens.surface)
             .padding(horizontal = 14.dp, vertical = 14.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
@@ -469,13 +466,13 @@ private fun StatAdjustCard(
                     Text(
                         text = label,
                         style = MaterialTheme.typography.titleSmall,
-                        color = InkPrimary,
+                        color = MaishaKitTheme.tokens.inkPrimary,
                         fontWeight = FontWeight.Bold
                     )
                     Text(
                         text = stringResource(field.hintRes),
                         style = MaterialTheme.typography.bodySmall,
-                        color = InkPrimary.copy(alpha = 0.55f)
+                        color = MaishaKitTheme.tokens.inkPrimary.copy(alpha = 0.55f)
                     )
                 }
             }
@@ -483,7 +480,7 @@ private fun StatAdjustCard(
                 Text(
                     text = value.toString(),
                     style = MaterialTheme.typography.headlineSmall,
-                    color = InkPrimary,
+                    color = MaishaKitTheme.tokens.inkPrimary,
                     fontWeight = FontWeight.Bold
                 )
                 if (pointsOnStat > 0) {
@@ -532,7 +529,7 @@ private fun StatRepeatButton(
     enabled: Boolean,
     contentDescription: String,
     filled: Boolean = false,
-    accentColor: Color = GoldAccent,
+    accentColor: Color = MaishaKitTheme.tokens.warning.accent,
     onRepeat: () -> Unit
 ) {
     var pressed by remember { mutableStateOf(false) }
@@ -557,9 +554,9 @@ private fun StatRepeatButton(
             .border(
                 width = 1.dp,
                 color = when {
-                    !enabled -> InkPrimary.copy(alpha = 0.08f)
+                    !enabled -> MaishaKitTheme.tokens.inkPrimary.copy(alpha = 0.08f)
                     filled -> accentColor
-                    else -> InkPrimary.copy(alpha = 0.15f)
+                    else -> MaishaKitTheme.tokens.inkPrimary.copy(alpha = 0.15f)
                 },
                 shape = CircleShape
             )
@@ -567,8 +564,8 @@ private fun StatRepeatButton(
                 when {
                     !enabled -> Color.Transparent
                     filled -> accentColor.copy(alpha = 0.16f)
-                    pressed && enabled -> InkPrimary.copy(alpha = 0.06f)
-                    else -> PaperWhite
+                    pressed && enabled -> MaishaKitTheme.tokens.inkPrimary.copy(alpha = 0.06f)
+                    else -> MaishaKitTheme.tokens.surface
                 }
             )
             .pointerInput(enabled) {
@@ -588,7 +585,7 @@ private fun StatRepeatButton(
         Text(
             text = sign,
             style = MaterialTheme.typography.titleLarge,
-            color = if (enabled) InkPrimary else InkPrimary.copy(alpha = 0.25f),
+            color = if (enabled) MaishaKitTheme.tokens.inkPrimary else MaishaKitTheme.tokens.inkPrimary.copy(alpha = 0.25f),
             fontWeight = FontWeight.Bold
         )
     }

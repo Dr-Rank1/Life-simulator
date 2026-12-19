@@ -77,7 +77,16 @@ object EventTagRegistry {
         "requires_relocation",
         "requires_expat",
         "requires_non_citizen",
-        "requires_incarcerated"
+        "requires_incarcerated",
+        "requires_employer_startup",
+        "requires_employer_bureaucracy",
+        "requires_employer_family",
+        "requires_employer_multinational",
+        "requires_management",
+        "requires_senior_level",
+        "requires_exec_level",
+        "requires_unemployed",
+        "requires_late_career"
     )
 
     /**
@@ -145,6 +154,10 @@ object EventTagRegistry {
                 lower.removePrefix("requires_passion_") in VALID_APTITUDE_SLUGS
             lower.startsWith("requires_clique_") ->
                 lower.removePrefix("requires_clique_") in VALID_CLIQUE_SLUGS
+            lower.startsWith("requires_industry_") ->
+                raw.removePrefix("requires_industry_").matches(IDENTIFIER_REGEX)
+            lower.startsWith("requires_career_path_") ->
+                raw.removePrefix("requires_career_path_").matches(IDENTIFIER_REGEX)
             lower.startsWith("add_trait_") ->
                 raw.removePrefix("add_trait_").uppercase() in KNOWN_TRAIT_IDS
             lower.startsWith("remove_trait_") ->

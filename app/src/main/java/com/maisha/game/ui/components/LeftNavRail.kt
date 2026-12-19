@@ -2,6 +2,13 @@
 package com.maisha.game.ui.components
 
 import androidx.annotation.StringRes
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.core.snap
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -39,6 +46,8 @@ import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.LayoutDirection
 import com.maisha.game.feedback.GameFeedbackEvent
 import com.maisha.game.ui.feedback.LocalFeedbackManager
+import com.maisha.game.ui.theme.LocalReducedMotion
+import com.maisha.game.ui.theme.MaishaMotion
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -90,6 +99,8 @@ fun LeftNavRail(
     ageUpEnabled: Boolean = true,
     isAgingUp: Boolean = false,
     currentAge: Int = 0,
+    yearCompletedSegments: Int = 0,
+    yearTotalSegments: Int = 0,
     modifier: Modifier = Modifier
 ) {
     val tokens = MaishaKitTheme.tokens
@@ -179,23 +190,37 @@ fun LeftNavRail(
                                 ),
                             contentAlignment = Alignment.Center
                         ) {
-                            Icon(
-                                imageVector = item.icon,
-                                contentDescription = null,
-                                tint = when {
+                            MorphingNavTabIcon(
+                                tab = item.tab,
+                                filledIcon = item.icon,
+                                selected = selected && !disabled,
+                                iconTint = when {
                                     disabled -> tokens.inkTertiary.copy(alpha = 0.55f)
                                     selected -> toneColors.accent
                                     else -> toneColors.accent.copy(alpha = 0.78f)
                                 },
-                                modifier = Modifier.size(22.dp)
+                                duotoneAccent = toneColors.accent,
+                                size = 22.dp
                             )
                         }
-                        if (badgeCount > 0) {
+                        androidx.compose.animation.AnimatedVisibility(
+                            visible = badgeCount > 0,
+                            enter = if (LocalReducedMotion.current) fadeIn(snap()) else {
+                                scaleIn(
+                                    initialScale = 0.4f,
+                                    animationSpec = MaishaMotion.springSpec()
+                                ) + fadeIn(tween(MaishaMotion.DURATION_MICRO_MS))
+                            },
+                            exit = if (LocalReducedMotion.current) fadeOut(snap()) else {
+                                scaleOut(targetScale = 0.5f, animationSpec = tween(MaishaMotion.DURATION_MICRO_MS)) +
+                                    fadeOut(tween(MaishaMotion.DURATION_MICRO_MS))
+                            },
+                            modifier = Modifier.offset(x = 4.dp, y = (-2).dp)
+                        ) {
                             DockActionBadge(
                                 count = badgeCount,
                                 containerColor = toneColors.accent,
-                                contentColor = toneColors.onAccent,
-                                modifier = Modifier.offset(x = 4.dp, y = (-2).dp)
+                                contentColor = toneColors.onAccent
                             )
                         }
                     }
@@ -226,6 +251,8 @@ fun LeftNavRail(
                 enabled = ageUpEnabled,
                 isLoading = isAgingUp,
                 currentAge = currentAge,
+                yearCompletedSegments = yearCompletedSegments,
+                yearTotalSegments = yearTotalSegments,
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 6.dp)

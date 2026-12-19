@@ -29,6 +29,11 @@ import com.maisha.game.data.model.WorldState
 import com.maisha.game.data.model.YearSnapshot
 import com.maisha.game.data.model.computeCharacterNetWorth
 import com.maisha.game.domain.YearQuest
+import com.maisha.game.domain.career.CareerGraphService
+import com.maisha.game.domain.career.CompetencyEngine
+import com.maisha.game.domain.career.EmployerEngine
+import com.maisha.game.domain.career.JobMarketEngine
+import com.maisha.game.domain.career.WorkYearEngine
 import com.maisha.game.util.SerializationUtils
 
 sealed class SavedGameLoadResult {
@@ -69,12 +74,13 @@ internal object CharacterSaveMapper {
                 default = EducationState(),
                 slotId = slotId
             )
-            val career = SerializationUtils.safeDeserialize(
+            val careerRaw = SerializationUtils.safeDeserialize(
                 entity.careerJson,
                 fieldName = "career",
                 default = CareerState(),
                 slotId = slotId
             )
+            val career = CareerGraphService.migrateCareerState(careerRaw, entity.countryCode)
             val assets = SerializationUtils.safeDeserialize(
                 entity.assetsJson,
                 fieldName = "assets",
@@ -236,73 +242,81 @@ internal object CharacterSaveMapper {
             val currentVisa = entity.currentVisa?.let { visaName ->
                 runCatching { VisaType.valueOf(visaName) }.getOrNull()
             }
+            val decodedChar = Character(
+                name = entity.name,
+                age = entity.age,
+                gender = gender,
+                stats = Stats(
+                    health = entity.health,
+                    happiness = entity.happiness,
+                    smarts = entity.smarts,
+                    looks = entity.looks,
+                    money = entity.money,
+                    karma = entity.karma.coerceIn(0, 100)
+                ),
+                birthYear = entity.birthYear,
+                alive = entity.alive,
+                countryCode = entity.countryCode,
+                birthCountryCode = entity.birthCountryCode,
+                secondaryCountryCode = entity.secondaryCountryCode,
+                citizenships = citizenships,
+                currentVisa = currentVisa,
+                visaYearsRemaining = entity.visaYearsRemaining.coerceAtLeast(0),
+                hasDrivingLicense = entity.hasDrivingLicense,
+                will = will,
+                investmentPortfolioValue = entity.investmentPortfolioValue.coerceAtLeast(0),
+                lastPortfolioReturnPercent = entity.lastPortfolioReturnPercent,
+                savingsBalance = entity.savingsBalance.coerceAtLeast(0),
+                lastSavingsInterestPercent = entity.lastSavingsInterestPercent,
+                relocationCount = entity.relocationCount,
+                yearsInCurrentCountry = entity.yearsInCurrentCountry,
+                lastRelocationAge = entity.lastRelocationAge,
+                lastHolidayAge = entity.lastHolidayAge,
+                relocationHistory = relocationHistory,
+                ancestryHistory = ancestryHistory,
+                avatarConfig = avatar,
+                eventLog = log,
+                family = family,
+                education = education,
+                career = career,
+                assets = assets,
+                pets = pets,
+                criminalRecord = criminalRecord,
+                activeConditions = healthConditions,
+                generationNumber = entity.generationNumber,
+                economicState = economicState,
+                lifestyle = lifestyle,
+                socialMedia = socialMedia,
+                skills = skills,
+                businesses = businesses,
+                politics = politics,
+                activeYearQuests = activeYearQuests,
+                questYearStreak = entity.questYearStreak.coerceAtLeast(0),
+                questsCompletedThisYear = entity.questsCompletedThisYear.coerceAtLeast(0),
+                unlockedMilestoneIds = unlockedMilestoneIds,
+                bucketList = bucketList,
+                skillShowcaseDoneThisYear = entity.skillShowcaseDoneThisYear,
+                doubleLife = doubleLife,
+                socialEcosystem = socialEcosystem,
+                finance = finance,
+                yearSnapshots = yearSnapshots,
+                pendingEvents = pendingEvents,
+                traits = traits,
+                rngSeed = entity.rngSeed,
+                rngDrawCount = entity.rngDrawCount.coerceAtLeast(0L),
+                worldState = worldState,
+                activeFamilyPerkIds = activeFamilyPerkIds
+            )
+            val normalizedChar = JobMarketEngine.ensureCvTimelineSynced(
+                WorkYearEngine.ensureAnnualGoalsInitialized(
+                    EmployerEngine.ensureEmployerInitialized(
+                        CompetencyEngine.ensureCompetenciesInitialized(decodedChar)
+                    )
+                )
+            )
             SavedGameLoadResult.Success(
                 SavedGame(
-                    character = Character(
-                        name = entity.name,
-                        age = entity.age,
-                        gender = gender,
-                        stats = Stats(
-                            health = entity.health,
-                            happiness = entity.happiness,
-                            smarts = entity.smarts,
-                            looks = entity.looks,
-                            money = entity.money,
-                            karma = entity.karma.coerceIn(0, 100)
-                        ),
-                        birthYear = entity.birthYear,
-                        alive = entity.alive,
-                        countryCode = entity.countryCode,
-                        birthCountryCode = entity.birthCountryCode,
-                        secondaryCountryCode = entity.secondaryCountryCode,
-                        citizenships = citizenships,
-                        currentVisa = currentVisa,
-                        visaYearsRemaining = entity.visaYearsRemaining.coerceAtLeast(0),
-                        hasDrivingLicense = entity.hasDrivingLicense,
-                        will = will,
-                        investmentPortfolioValue = entity.investmentPortfolioValue.coerceAtLeast(0),
-                        lastPortfolioReturnPercent = entity.lastPortfolioReturnPercent,
-                        savingsBalance = entity.savingsBalance.coerceAtLeast(0),
-                        lastSavingsInterestPercent = entity.lastSavingsInterestPercent,
-                        relocationCount = entity.relocationCount,
-                        yearsInCurrentCountry = entity.yearsInCurrentCountry,
-                        lastRelocationAge = entity.lastRelocationAge,
-                        lastHolidayAge = entity.lastHolidayAge,
-                        relocationHistory = relocationHistory,
-                        ancestryHistory = ancestryHistory,
-                        avatarConfig = avatar,
-                        eventLog = log,
-                        family = family,
-                        education = education,
-                        career = career,
-                        assets = assets,
-                        pets = pets,
-                        criminalRecord = criminalRecord,
-                        activeConditions = healthConditions,
-                        generationNumber = entity.generationNumber,
-                        economicState = economicState,
-                        lifestyle = lifestyle,
-                        socialMedia = socialMedia,
-                        skills = skills,
-                        businesses = businesses,
-                        politics = politics,
-                        activeYearQuests = activeYearQuests,
-                        questYearStreak = entity.questYearStreak.coerceAtLeast(0),
-                        questsCompletedThisYear = entity.questsCompletedThisYear.coerceAtLeast(0),
-                        unlockedMilestoneIds = unlockedMilestoneIds,
-                        bucketList = bucketList,
-                        skillShowcaseDoneThisYear = entity.skillShowcaseDoneThisYear,
-                        doubleLife = doubleLife,
-                        socialEcosystem = socialEcosystem,
-                        finance = finance,
-                        yearSnapshots = yearSnapshots,
-                        pendingEvents = pendingEvents,
-                        traits = traits,
-                        rngSeed = entity.rngSeed,
-                        rngDrawCount = entity.rngDrawCount.coerceAtLeast(0L),
-                        worldState = worldState,
-                        activeFamilyPerkIds = activeFamilyPerkIds
-                    ),
+                    character = normalizedChar,
                     triggeredEventIds = triggeredIds.toSet(),
                     lastSavedAtMillis = entity.lastSavedAtMillis
                 )

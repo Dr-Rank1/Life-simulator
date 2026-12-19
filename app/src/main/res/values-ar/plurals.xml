@@ -1,0 +1,211 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="child_count">
+        <item quantity="zero">لا أطفال</item>
+        <item quantity="one">طفل واحد (%d)</item>
+        <item quantity="two">طفلان (%d)</item>
+        <item quantity="few">%d أطفال</item>
+        <item quantity="many">%d طفلاً</item>
+        <item quantity="other">%d طفل</item>
+    </plurals>
+    <plurals name="years_remaining">
+        <item quantity="zero">لا توجد سنوات متبقية</item>
+        <item quantity="one">سنة واحدة (%d) متبقية</item>
+        <item quantity="two">سنتان (%d) متبقيتان</item>
+        <item quantity="few">%d سنوات متبقية</item>
+        <item quantity="many">%d سنة متبقية</item>
+        <item quantity="other">%d سنة متبقية</item>
+    </plurals>
+    <plurals name="untreated_conditions_count">
+        <item quantity="zero">لا توجد حالات غير معالجة</item>
+        <item quantity="one">حالة واحدة (%d) غير معالجة</item>
+        <item quantity="two">حالتان (%d) غير معالجتين</item>
+        <item quantity="few">%d حالات غير معالجة</item>
+        <item quantity="many">%d حالة غير معالجة</item>
+        <item quantity="other">%d حالة غير معالجة</item>
+    </plurals>
+    <plurals name="eligible_jobs_count">
+        <item quantity="zero">لا وظائف مؤهلة</item>
+        <item quantity="one">وظيفة %d مؤهلة</item>
+        <item quantity="two">وظيفتان (%d) مؤهلتان</item>
+        <item quantity="few">%d وظائف مؤهلة</item>
+        <item quantity="many">%d وظيفة مؤهلة</item>
+        <item quantity="other">%d وظيفة مؤهلة</item>
+    </plurals>
+    <plurals name="actions_left_count">
+        <item quantity="zero">لا إجراءات متبقية</item>
+        <item quantity="one">إجراء واحد (%d) متبقٍ</item>
+        <item quantity="two">إجراءان (%d) متبقيان</item>
+        <item quantity="few">%d إجراءات متبقية</item>
+        <item quantity="many">%d إجراءً متبقياً</item>
+        <item quantity="other">%d إجراء متبقٍ</item>
+    </plurals>
+    <plurals name="life_year_events_count">
+        <item quantity="zero">لا أحداث</item>
+        <item quantity="one">حدث واحد (%1$d)</item>
+        <item quantity="two">حدثان (%1$d)</item>
+        <item quantity="few">%1$d أحداث</item>
+        <item quantity="many">%1$d حدثاً</item>
+        <item quantity="other">%1$d حدث</item>
+    </plurals>
+    <plurals name="actions_zone_count">
+        <item quantity="zero">لا خيارات</item>
+        <item quantity="one">خيار واحد (%1$d)</item>
+        <item quantity="two">خياران (%1$d)</item>
+        <item quantity="few">%1$d خيارات</item>
+        <item quantity="many">%1$d خياراً</item>
+        <item quantity="other">%1$d خيار</item>
+    </plurals>
+    <plurals name="immigration_status_summary">
+        <item quantity="zero">التأشيرة الحالية: %1$s · منتهية</item>
+        <item quantity="one">التأشيرة الحالية: %1$s · سنة واحدة (%2$d) متبقية</item>
+        <item quantity="two">التأشيرة الحالية: %1$s · سنتان (%2$d) متبقيتان</item>
+        <item quantity="few">التأشيرة الحالية: %1$s · %2$d سنوات متبقية</item>
+        <item quantity="many">التأشيرة الحالية: %1$s · %2$d سنة متبقية</item>
+        <item quantity="other">التأشيرة الحالية: %1$s · %2$d سنة متبقية</item>
+    </plurals>
+    <plurals name="visa_years_chip">
+        <item quantity="zero">٠ س</item>
+        <item quantity="one">سنة (%d)</item>
+        <item quantity="two">سنتان (%d)</item>
+        <item quantity="few">%d س</item>
+        <item quantity="many">%d س</item>
+        <item quantity="other">%d س</item>
+    </plurals>
+    <plurals name="format_visa_status">
+        <item quantity="zero">التأشيرة: %1$s (لا سنوات متبقية)</item>
+        <item quantity="one">التأشيرة: %1$s (سنة واحدة %2$d متبقية)</item>
+        <item quantity="two">التأشيرة: %1$s (سنتان %2$d متبقيتان)</item>
+        <item quantity="few">التأشيرة: %1$s (%2$d سنوات متبقية)</item>
+        <item quantity="many">التأشيرة: %1$s (%2$d سنة متبقية)</item>
+        <item quantity="other">التأشيرة: %1$s (%2$d سنة متبقية)</item>
+    </plurals>
+    <plurals name="msg_in_prison">
+        <item quantity="zero">في السجن — بانتظار الإفراج</item>
+        <item quantity="one">في السجن — سنة واحدة (%d) متبقية</item>
+        <item quantity="two">في السجن — سنتان (%d) متبقيتان</item>
+        <item quantity="few">في السجن — %d سنوات متبقية</item>
+        <item quantity="many">في السجن — %d سنة متبقية</item>
+        <item quantity="other">في السجن — %d سنة متبقية</item>
+    </plurals>
+    <plurals name="msg_incarcerated">
+        <item quantity="zero">قيد الاحتجاز حالياً</item>
+        <item quantity="one">قيد الاحتجاز — سنة واحدة (%d) متبقية</item>
+        <item quantity="two">قيد الاحتجاز — سنتان (%d) متبقيتان</item>
+        <item quantity="few">قيد الاحتجاز — %d سنوات متبقية</item>
+        <item quantity="many">قيد الاحتجاز — %d سنة متبقية</item>
+        <item quantity="other">قيد الاحتجاز — %d سنة متبقية</item>
+    </plurals>
+    <plurals name="msg_crime_caught">
+        <item quantity="zero">لا أحكام سجن</item>
+        <item quantity="one">تم القبض عليك! الحكم بالسجن سنة واحدة (%d).</item>
+        <item quantity="two">تم القبض عليك! الحكم بالسجن سنتين (%d).</item>
+        <item quantity="few">تم القبض عليك! الحكم بالسجن %d سنوات.</item>
+        <item quantity="many">تم القبض عليك! الحكم بالسجن %d سنة.</item>
+        <item quantity="other">تم القبض عليك! الحكم بالسجن %d سنة.</item>
+    </plurals>
+    <plurals name="year_recap_visa_tick">
+        <item quantity="zero">عدّاد التأشيرة: انتهت المدة</item>
+        <item quantity="one">عدّاد التأشيرة: سنة واحدة (%1$d) متبقية</item>
+        <item quantity="two">عدّاد التأشيرة: سنتان (%1$d) متبقيتان</item>
+        <item quantity="few">عدّاد التأشيرة: %1$d سنوات متبقية</item>
+        <item quantity="many">عدّاد التأشيرة: %1$d سنة متبقية</item>
+        <item quantity="other">عدّاد التأشيرة: %1$d سنة متبقية</item>
+    </plurals>
+    <plurals name="year_recap_quest_streak">
+        <item quantity="zero">سلسلة المهام: ٠ سنوات</item>
+        <item quantity="one">سلسلة المهام: سنة واحدة (%1$d)</item>
+        <item quantity="two">سلسلة المهام: سنتان (%1$d)</item>
+        <item quantity="few">سلسلة المهام: %1$d سنوات</item>
+        <item quantity="many">سلسلة المهام: %1$d سنة</item>
+        <item quantity="other">سلسلة المهام: %1$d سنة</item>
+    </plurals>
+    <plurals name="year_recap_quests_done">
+        <item quantity="zero">لم يتم إكمال مهام سنوية</item>
+        <item quantity="one">أتممت مهمة عام واحد (%1$d)</item>
+        <item quantity="two">أتممت مهمتي العام (%1$d)</item>
+        <item quantity="few">أتممت %1$d مهام سنوية</item>
+        <item quantity="many">أتممت %1$d مهمة سنوية</item>
+        <item quantity="other">أتممت %1$d مهمة سنوية</item>
+    </plurals>
+    <plurals name="btn_show_earlier_years">
+        <item quantity="zero">لا توجد سنوات سابقة</item>
+        <item quantity="one">سنة سابقة (%1$d)</item>
+        <item quantity="two">سنتان سابقتان (%1$d)</item>
+        <item quantity="few">سنوات سابقة (%1$d)</item>
+        <item quantity="many">سنوات سابقة (%1$d)</item>
+        <item quantity="other">سنوات سابقة (%1$d)</item>
+    </plurals>
+    <plurals name="share_family_married_kids">
+        <item quantity="zero">متزوج من %1$s · لا أطفال</item>
+        <item quantity="one">متزوج من %1$s · طفل واحد (%2$d)</item>
+        <item quantity="two">متزوج من %1$s · طفلان (%2$d)</item>
+        <item quantity="few">متزوج من %1$s · %2$d أطفال</item>
+        <item quantity="many">متزوج من %1$s · %2$d طفلاً</item>
+        <item quantity="other">متزوج من %1$s · %2$d طفل</item>
+    </plurals>
+    <plurals name="share_family_kids_only">
+        <item quantity="zero">بلا أطفال، أعزب</item>
+        <item quantity="one">طفل واحد (%d)، أعزب</item>
+        <item quantity="two">طفلان (%d)، أعزب</item>
+        <item quantity="few">%d أطفال، أعزب</item>
+        <item quantity="many">%d طفلاً، أعزب</item>
+        <item quantity="other">%d طفل، أعزب</item>
+    </plurals>
+    <plurals name="format_heirloom_generations">
+        <item quantity="zero">في العائلة أقل من جيل</item>
+        <item quantity="one">في العائلة منذ جيل واحد (%1$d)</item>
+        <item quantity="two">في العائلة منذ جيلين (%1$d)</item>
+        <item quantity="few">في العائلة منذ %1$d أجيال</item>
+        <item quantity="many">في العائلة منذ %1$d جيلاً</item>
+        <item quantity="other">في العائلة منذ %1$d جيل</item>
+    </plurals>
+    <plurals name="court_plea_reduced_exposure">
+        <item quantity="zero">سقف اتفاق الإقرار: دون سجن</item>
+        <item quantity="one">سقف اتفاق الإقرار: حتى سنة واحدة (%1$d)</item>
+        <item quantity="two">سقف اتفاق الإقرار: حتى سنتين (%1$d)</item>
+        <item quantity="few">سقف اتفاق الإقرار: حتى %1$d سنوات</item>
+        <item quantity="many">سقف اتفاق الإقرار: حتى %1$d سنة</item>
+        <item quantity="other">سقف اتفاق الإقرار: حتى %1$d سنة</item>
+    </plurals>
+    <plurals name="highlight_title_crime_arrested">
+        <item quantity="zero">دون توقيفات</item>
+        <item quantity="one">توقيف (مرة واحدة %1$d)</item>
+        <item quantity="two">توقيف (مرتان %1$d)</item>
+        <item quantity="few">توقيف (%1$d مرات)</item>
+        <item quantity="many">توقيف (%1$d مرة)</item>
+        <item quantity="other">توقيف (%1$d مرة)</item>
+    </plurals>
+    <plurals name="highlight_title_crime_escape">
+        <item quantity="zero">دون حالات هروب</item>
+        <item quantity="one">هروب من الحجز (مرة %1$d)</item>
+        <item quantity="two">هروب من الحجز (مرتان %1$d)</item>
+        <item quantity="few">هروب من الحجز (%1$d مرات)</item>
+        <item quantity="many">هروب من الحجز (%1$d مرة)</item>
+        <item quantity="other">هروب من الحجز (%1$d مرة)</item>
+    </plurals>
+    <plurals name="will_estate_preserved_fmt">
+        <item quantity="zero">لا توجد أصول محفوظة.</item>
+        <item quantity="one">ينتقل أصل محفوظ واحد (%1$d) مباشرة دون تجزئة.</item>
+        <item quantity="two">ينتقل أصلان محفوظان (%1$d) مباشرة دون تجزئة.</item>
+        <item quantity="few">تنتقل %1$d أصول محفوظة مباشرة دون تجزئة.</item>
+        <item quantity="many">ينتقل %1$d أصلاً محفوظاً مباشرة دون تجزئة.</item>
+        <item quantity="other">ينتقل %1$d أصل محفوظ مباشرة دون تجزئة.</item>
+    </plurals>
+    <plurals name="ancestry_vault_heirlooms_count">
+        <item quantity="zero">٠ مقتنيات عائلية</item>
+        <item quantity="one">تذكار عائلي واحد (%1$d)</item>
+        <item quantity="two">تذكاران عائليان (%1$d)</item>
+        <item quantity="few">%1$d تذكارات عائلية</item>
+        <item quantity="many">%1$d تذكاراً عائلياً</item>
+        <item quantity="other">%1$d تذكار عائلي</item>
+    </plurals>
+    <plurals name="ancestry_vault_estates_count">
+        <item quantity="zero">٠ عقارات عائلية</item>
+        <item quantity="one">عقار عائلي واحد (%1$d)</item>
+        <item quantity="two">عقاران عائليان (%1$d)</item>
+        <item quantity="few">%1$d عقارات عائلية</item>
+        <item quantity="many">%1$d عقاراً عائلياً</item>
+        <item quantity="other">%1$d عقار عائلي</item>
+    </plurals>
+</resources>

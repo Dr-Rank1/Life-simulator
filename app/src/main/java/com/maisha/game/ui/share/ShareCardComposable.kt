@@ -60,9 +60,15 @@ import com.maisha.game.domain.MilestoneEngine
 import com.maisha.game.domain.MilestonePin
 import com.maisha.game.ui.avatar.AvatarImage
 import com.maisha.game.ui.components.CountryFlag
+import com.maisha.game.ui.components.CrestGenerationBadge
+import com.maisha.game.ui.components.EngravedStoneText
 import com.maisha.game.ui.components.FamilyCrestCanvas
 import com.maisha.game.ui.components.FamilyCrestHeaderCard
+import com.maisha.game.ui.components.TombstoneDuskBackdrop
+import com.maisha.game.ui.components.TombstoneSurroundingsPlinth
 import com.maisha.game.ui.components.crestTierLabelRes
+import com.maisha.game.ui.components.tombstoneStoneDetail
+import com.maisha.game.ui.theme.ShareCardPalettes
 import com.maisha.game.ui.components.IllustrationImage
 import com.maisha.game.ui.splash.MaishaSunriseMark
 import com.maisha.game.ui.summary.LifeCurveCanvas
@@ -128,23 +134,9 @@ private fun ShareCardPosterContent(
     modifier: Modifier = Modifier
 ) {
     val bgBrush = if (tokens.isDark) {
-        Brush.verticalGradient(
-            listOf(
-                Color(0xFF161310),
-                Color(0xFF221B15),
-                Color(0xFF1B1612),
-                Color(0xFF110E0B)
-            )
-        )
+        Brush.verticalGradient(ShareCardPalettes.DarkBackgroundGradient)
     } else {
-        Brush.verticalGradient(
-            listOf(
-                Color(0xFFFFFCF7),
-                Color(0xFFFBF3E4),
-                Color(0xFFF6ECDC),
-                Color(0xFFFFFBF4)
-            )
-        )
+        Brush.verticalGradient(ShareCardPalettes.LightBackgroundGradient)
     }
     val borderBrush = Brush.linearGradient(
         colors = listOf(
@@ -258,20 +250,10 @@ private fun SharePosterTopHeader(
 
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            modifier = Modifier
-                .clip(RoundedCornerShape(99.dp))
-                .background(tokens.surfaceElevated)
-                .border(1.dp, tokens.hairline, RoundedCornerShape(99.dp))
-                .padding(horizontal = 12.dp, vertical = 6.dp)
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             CountryFlag(countryCode = countryCode, size = 18.dp)
-            Text(
-                text = stringResource(R.string.share_card_gen_badge, generationNumber),
-                color = tokens.inkPrimary,
-                fontSize = 12.sp,
-                fontWeight = FontWeight.Bold
-            )
+            CrestGenerationBadge(generationNumber = generationNumber)
         }
     }
 }
@@ -332,19 +314,29 @@ private fun TombstonePosterBody(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.SpaceBetween
     ) {
-        // Arched Monument Header + Silk Ribbon Crest
-        Column(
+        // Arched Monument Header + Stone/Dusk/Moss/Cracks/Surrounding Plinth + Silk Ribbon Crest
+        TombstoneDuskBackdrop(
+            deathCause = data.deathCause,
+            ageAtDeath = data.ageAtDeath,
             modifier = Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(topStart = 56.dp, topEnd = 56.dp, bottomStart = 20.dp, bottomEnd = 20.dp))
-                .background(tokens.surface)
-                .border(
-                    1.5.dp,
-                    tokens.warm.border,
-                    RoundedCornerShape(topStart = 56.dp, topEnd = 56.dp, bottomStart = 20.dp, bottomEnd = 20.dp)
-                ),
-            horizontalAlignment = Alignment.CenterHorizontally
+                .clip(RoundedCornerShape(24.dp))
+                .padding(6.dp)
         ) {
+            val stoneShape = RoundedCornerShape(topStart = 56.dp, topEnd = 56.dp, bottomStart = 20.dp, bottomEnd = 20.dp)
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(stoneShape)
+                    .tombstoneStoneDetail(
+                        seedKey = "${data.characterName}-${data.birthYear}",
+                        yearsSinceDeath = data.yearsSinceDeath,
+                        cornerRadiusTop = 56.dp,
+                        cornerRadiusBottom = 20.dp
+                    )
+                    .border(1.5.dp, tokens.warm.border, stoneShape),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -385,7 +377,12 @@ private fun TombstonePosterBody(
                             size = 118.dp,
                             age = data.ageAtDeath,
                             seed = data.characterName,
-                            useCachedBitmap = false
+                            useCachedBitmap = false,
+                            frameId = data.frameId,
+                            countryCode = data.countryCode,
+                            backgroundPlateId = data.backgroundPlateId ?: data.frameId,
+                            outfitStyle = data.outfitStyle,
+                            generationNumber = data.generationNumber
                         )
                     }
                     data.crestSpec?.let { crest ->
@@ -404,14 +401,13 @@ private fun TombstonePosterBody(
                     }
                 }
 
-                Text(
+                EngravedStoneText(
                     text = data.characterName,
                     color = tokens.inkPrimary,
-                    fontSize = 31.sp,
+                    style = androidx.compose.material3.MaterialTheme.typography.headlineMedium.copy(fontSize = 30.sp),
                     fontWeight = FontWeight.Bold,
                     textAlign = TextAlign.Center,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis
+                    maxLines = 2
                 )
 
                 Text(
@@ -459,17 +455,23 @@ private fun TombstonePosterBody(
                     }
                 }
                 if (data.epitaph.isNotBlank()) {
-                    Text(
+                    EngravedStoneText(
                         text = "\"${data.epitaph}\"",
-                        color = tokens.inkSecondary,
-                        fontSize = 15.sp,
+                        color = tokens.inkPrimary,
+                        style = androidx.compose.material3.MaterialTheme.typography.bodyMedium.copy(fontSize = 15.sp),
                         fontStyle = FontStyle.Italic,
+                        fontWeight = FontWeight.Medium,
                         textAlign = TextAlign.Center,
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis
+                        maxLines = 2
                     )
                 }
+                TombstoneSurroundingsPlinth(
+                    deathCause = data.deathCause,
+                    ageAtDeath = data.ageAtDeath,
+                    yearsSinceDeath = data.yearsSinceDeath
+                )
             }
+        }
         }
 
         Spacer(modifier = Modifier.height(14.dp))
@@ -949,12 +951,7 @@ private fun ShareAncestorNodeCard(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(4.dp)
     ) {
-        Text(
-            text = stringResource(R.string.share_card_gen_badge, entry.generationNumber),
-            color = tokens.warm.accent,
-            fontSize = 11.sp,
-            fontWeight = FontWeight.Black
-        )
+        CrestGenerationBadge(generationNumber = entry.generationNumber)
         CountryFlag(countryCode = entry.countryCode, size = 18.dp)
         Text(
             text = entry.characterName,

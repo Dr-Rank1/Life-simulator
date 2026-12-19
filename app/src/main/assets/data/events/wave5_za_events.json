@@ -1,0 +1,1714 @@
+{
+  "events": [
+    {
+      "id": "za_arc_energy_01",
+      "minAge": 6,
+      "maxAge": 12,
+      "text": "Evening rolling blackouts darken streets right as your primary science project solar kit arrives.",
+      "weight": 4,
+      "tags": [
+        "education",
+        "one_time"
+      ],
+      "choices": [
+        {
+          "label": "Wire tiny patio LED carefully",
+          "resultText": "Whole family cheers when crisp porch LED lights pierce dusk cleanly.",
+          "statEffects": {
+            "smarts": 5,
+            "happiness": 3
+          },
+          "familyRelationshipEffect": 3,
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_skill_dividend",
+              "afterYears": [
+                2,
+                4
+              ],
+              "probability": 0.5,
+              "hint": "Practical solar spark."
+            }
+          ],
+          "aptitudeBoost": "TECH_TINKERING"
+        },
+        {
+          "label": "Read comic strips till battery dies",
+          "resultText": "Relaxed quiet evening glides calmly before homework rushes dawn.",
+          "statEffects": {
+            "happiness": 3,
+            "smarts": -1
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_school_rumor",
+              "afterYears": [
+                1,
+                2
+              ],
+              "probability": 0.35,
+              "hint": "Rushed model display."
+            }
+          ]
+        }
+      ],
+      "restrictedToCountry": "ZA"
+    },
+    {
+      "id": "za_arc_energy_01_world",
+      "minAge": 6,
+      "maxAge": 12,
+      "text": "Evening grid blackouts sweep the block right as your elementary school solar kit model arrives.",
+      "weight": 4,
+      "tags": [
+        "education",
+        "one_time"
+      ],
+      "choices": [
+        {
+          "label": "Wire tiny patio LED carefully",
+          "resultText": "Whole family cheers when crisp porch LED lights pierce dusk cleanly.",
+          "statEffects": {
+            "smarts": 5,
+            "happiness": 3
+          },
+          "familyRelationshipEffect": 3,
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_skill_dividend",
+              "afterYears": [
+                2,
+                4
+              ],
+              "probability": 0.5,
+              "hint": "Practical solar spark."
+            }
+          ],
+          "aptitudeBoost": "TECH_TINKERING"
+        },
+        {
+          "label": "Read comic strips till battery dies",
+          "resultText": "Relaxed quiet evening glides calmly before homework rushes dawn.",
+          "statEffects": {
+            "happiness": 3,
+            "smarts": -1
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_school_rumor",
+              "afterYears": [
+                1,
+                2
+              ],
+              "probability": 0.35,
+              "hint": "Rushed model display."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "za_spaza_change_02",
+      "minAge": 7,
+      "maxAge": 12,
+      "text": "Neighborhood spaza counter jars rattle with loose coins as afternoon bread buyers queue fast.",
+      "weight": 4,
+      "tags": [
+        "career",
+        "gig",
+        "finance"
+      ],
+      "choices": [
+        {
+          "label": "Count exact change cleanly loud",
+          "resultText": "Store owner hires you Saturdays cleanly, boosting arithmetic skills fast.",
+          "statEffects": {
+            "money": 480,
+            "smarts": 3,
+            "karma": 2
+          },
+          "gpaEffect": 0.05
+        },
+        {
+          "label": "Toss coins fast for extra marbles",
+          "resultText": "Fast dismissal leaves missed tallies nagging the till owner later.",
+          "statEffects": {
+            "happiness": 2,
+            "karma": -2
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_trust_fracture",
+              "afterYears": [
+                1,
+                1
+              ],
+              "probability": 0.5,
+              "hint": "Missing counter change."
+            }
+          ]
+        }
+      ],
+      "restrictedToCountry": "ZA"
+    },
+    {
+      "id": "za_spaza_change_02_world",
+      "minAge": 7,
+      "maxAge": 12,
+      "text": "Corner grocery shop tills rattle with loose change as after-school bread shoppers line up.",
+      "weight": 4,
+      "tags": [
+        "career",
+        "gig",
+        "finance"
+      ],
+      "choices": [
+        {
+          "label": "Count exact change cleanly loud",
+          "resultText": "Store owner hires you Saturdays cleanly, boosting arithmetic skills fast.",
+          "statEffects": {
+            "money": 480,
+            "smarts": 3,
+            "karma": 2
+          },
+          "gpaEffect": 0.05
+        },
+        {
+          "label": "Toss coins fast for extra marbles",
+          "resultText": "Fast dismissal leaves missed tallies nagging the till owner later.",
+          "statEffects": {
+            "happiness": 2,
+            "karma": -2
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_trust_fracture",
+              "afterYears": [
+                1,
+                1
+              ],
+              "probability": 0.5,
+              "hint": "Missing counter change."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "za_winter_field_03",
+      "minAge": 6,
+      "maxAge": 12,
+      "text": "Crisp Highveld winter frost bites morning playgrounds ahead of Saturday junior netball and football.",
+      "weight": 4,
+      "tags": [
+        "health",
+        "school"
+      ],
+      "choices": [
+        {
+          "label": "Stretch ten warm-up minutes",
+          "resultText": "Loose muscles win tight tackles cleanly without sprained ankles.",
+          "statEffects": {
+            "health": 4,
+            "smarts": 1
+          },
+          "aptitudeBoost": "ATHLETICS"
+        },
+        {
+          "label": "Bolt straight at whistle cold",
+          "resultText": "Fast goal thrill mixes with stubborn hamstring soreness all Sunday.",
+          "statEffects": {
+            "happiness": 3,
+            "health": -3
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_clinic_followup",
+              "afterYears": [
+                1,
+                1
+              ],
+              "probability": 0.55,
+              "hint": "Cold-weather strain."
+            }
+          ]
+        }
+      ],
+      "restrictedToCountry": "ZA"
+    },
+    {
+      "id": "za_winter_field_03_world",
+      "minAge": 6,
+      "maxAge": 12,
+      "text": "Sharp early frost bites bare playground grass ahead of Saturday junior sports fixtures.",
+      "weight": 4,
+      "tags": [
+        "health",
+        "school"
+      ],
+      "choices": [
+        {
+          "label": "Stretch ten warm-up minutes",
+          "resultText": "Loose muscles win tight tackles cleanly without sprained ankles.",
+          "statEffects": {
+            "health": 4,
+            "smarts": 1
+          },
+          "aptitudeBoost": "ATHLETICS"
+        },
+        {
+          "label": "Bolt straight at whistle cold",
+          "resultText": "Fast goal thrill mixes with stubborn hamstring soreness all Sunday.",
+          "statEffects": {
+            "happiness": 3,
+            "health": -3
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_clinic_followup",
+              "afterYears": [
+                1,
+                1
+              ],
+              "probability": 0.55,
+              "hint": "Cold-weather strain."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "za_heritage_dress_04",
+      "minAge": 5,
+      "maxAge": 12,
+      "text": "Heritage Day assemblies invite families to share traditional cloth, stories, and potjiekos dishes.",
+      "weight": 4,
+      "tags": [
+        "holiday",
+        "family",
+        "positive"
+      ],
+      "choices": [
+        {
+          "label": "Memorize grandmother's poem cleanly",
+          "resultText": "Assembly cheers warmly and elders beam tall in front rows.",
+          "statEffects": {
+            "happiness": 4,
+            "karma": 3,
+            "smarts": 2
+          },
+          "familyRelationshipEffect": 5
+        },
+        {
+          "label": "Stick quietly near dessert table",
+          "resultText": "Sweet warm pastries and laughter make an easy festive morning.",
+          "statEffects": {
+            "happiness": 4,
+            "health": -1
+          },
+          "familyRelationshipEffect": 2
+        }
+      ],
+      "restrictedToCountry": "ZA"
+    },
+    {
+      "id": "za_heritage_dress_04_world",
+      "minAge": 5,
+      "maxAge": 12,
+      "text": "{holidayName} school assemblies invite families to share woven garments, stories, and home dishes.",
+      "weight": 4,
+      "tags": [
+        "holiday",
+        "family",
+        "positive"
+      ],
+      "choices": [
+        {
+          "label": "Memorize grandmother's poem cleanly",
+          "resultText": "Assembly cheers warmly and elders beam tall in front rows.",
+          "statEffects": {
+            "happiness": 4,
+            "karma": 3,
+            "smarts": 2
+          },
+          "familyRelationshipEffect": 5
+        },
+        {
+          "label": "Stick quietly near dessert table",
+          "resultText": "Sweet warm pastries and laughter make an easy festive morning.",
+          "statEffects": {
+            "happiness": 4,
+            "health": -1
+          },
+          "familyRelationshipEffect": 2
+        }
+      ]
+    },
+    {
+      "id": "za_arc_energy_02",
+      "minAge": 14,
+      "maxAge": 22,
+      "text": "Before {secondaryExam}, a community solar-installer TVET bursary competes against campus corporate tracks.",
+      "weight": 4,
+      "tags": [
+        "education",
+        "career",
+        "one_time",
+        "requires_event_za_arc_energy_01"
+      ],
+      "choices": [
+        {
+          "label": "Earn certified solar tech ticket",
+          "resultText": "Practical wiring mastery catches residential contractors almost immediately.",
+          "statEffects": {
+            "money": 5400,
+            "smarts": 4
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_skill_dividend",
+              "afterYears": [
+                1,
+                3
+              ],
+              "probability": 0.8,
+              "hint": "Certified green artisan."
+            }
+          ],
+          "aptitudeBoost": "TECH_TINKERING"
+        },
+        {
+          "label": "Pursue general admin diploma",
+          "resultText": "Clean desk comfort wins tidy hours alongside fierce graduate queues.",
+          "statEffects": {
+            "smarts": 3,
+            "happiness": 1
+          },
+          "gpaEffect": 0.1
+        }
+      ],
+      "requires_event": "za_arc_energy_01",
+      "restrictedToCountry": "ZA"
+    },
+    {
+      "id": "za_arc_energy_02_world",
+      "minAge": 14,
+      "maxAge": 22,
+      "text": "Before {secondaryExam}, a clean-energy vocational apprenticeship competes against crowded degree queues.",
+      "weight": 4,
+      "tags": [
+        "education",
+        "career",
+        "one_time",
+        "requires_event_za_arc_energy_01_world"
+      ],
+      "choices": [
+        {
+          "label": "Earn certified solar tech ticket",
+          "resultText": "Practical wiring mastery catches residential contractors almost immediately.",
+          "statEffects": {
+            "money": 5400,
+            "smarts": 4
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_skill_dividend",
+              "afterYears": [
+                1,
+                3
+              ],
+              "probability": 0.8,
+              "hint": "Certified green artisan."
+            }
+          ],
+          "aptitudeBoost": "TECH_TINKERING"
+        },
+        {
+          "label": "Pursue general admin diploma",
+          "resultText": "Clean desk comfort wins tidy hours alongside fierce graduate queues.",
+          "statEffects": {
+            "smarts": 3,
+            "happiness": 1
+          },
+          "gpaEffect": 0.1
+        }
+      ],
+      "requires_event": "za_arc_energy_01_world"
+    },
+    {
+      "id": "za_bursary_paper_05",
+      "minAge": 17,
+      "maxAge": 22,
+      "text": "Student financial-aid portals crash nightly right ahead of strict first-year housing upload deadlines.",
+      "weight": 4,
+      "tags": [
+        "education",
+        "finance"
+      ],
+      "choices": [
+        {
+          "label": "Queue dawn at campus aid office",
+          "resultText": "Stamped paper receipt secures full hostel spot safely before cutoff.",
+          "statEffects": {
+            "smarts": 2,
+            "money": 4800,
+            "health": -1
+          },
+          "gpaEffect": 0.05
+        },
+        {
+          "label": "Retry portal passively next day",
+          "resultText": "Smooth sleep tonight turns stressful once late waitlist fees arrive.",
+          "statEffects": {
+            "health": 2,
+            "money": -2800,
+            "happiness": -3
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_debt_hangover",
+              "afterYears": [
+                1,
+                2
+              ],
+              "probability": 0.75,
+              "hint": "Late dorm deposit fee."
+            }
+          ]
+        }
+      ],
+      "restrictedToCountry": "ZA"
+    },
+    {
+      "id": "za_bursary_paper_05_world",
+      "minAge": 17,
+      "maxAge": 22,
+      "text": "National university bursary portals glitch nightly right ahead of strict semester aid upload cutoffs.",
+      "weight": 4,
+      "tags": [
+        "education",
+        "finance"
+      ],
+      "choices": [
+        {
+          "label": "Queue dawn at campus aid office",
+          "resultText": "Stamped paper receipt secures full hostel spot safely before cutoff.",
+          "statEffects": {
+            "smarts": 2,
+            "money": 4800,
+            "health": -1
+          },
+          "gpaEffect": 0.05
+        },
+        {
+          "label": "Retry portal passively next day",
+          "resultText": "Smooth sleep tonight turns stressful once late waitlist fees arrive.",
+          "statEffects": {
+            "health": 2,
+            "money": -2800,
+            "happiness": -3
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_debt_hangover",
+              "afterYears": [
+                1,
+                2
+              ],
+              "probability": 0.75,
+              "hint": "Late dorm deposit fee."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "za_taxi_rank_06",
+      "minAge": 15,
+      "maxAge": 22,
+      "text": "Dawn commuter queues stretch blocks outside town right as morning orientation attendance closes.",
+      "weight": 4,
+      "tags": [
+        "career",
+        "general"
+      ],
+      "choices": [
+        {
+          "label": "Wake an hour earlier calmly",
+          "resultText": "Seated comfortably upfront, you arrive fresh and impress supervisors.",
+          "statEffects": {
+            "karma": 2,
+            "smarts": 1,
+            "health": -1
+          },
+          "performanceEffect": 4
+        },
+        {
+          "label": "Catch risky shortcut drop",
+          "resultText": "Fast save spares clock-in today—while dodging wild traffic curbs.",
+          "statEffects": {
+            "money": -200,
+            "health": -2
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_burnout_flare",
+              "afterYears": [
+                1,
+                2
+              ],
+              "probability": 0.4,
+              "hint": "Tense morning commute."
+            }
+          ]
+        }
+      ],
+      "restrictedToCountry": "ZA"
+    },
+    {
+      "id": "za_taxi_rank_06_world",
+      "minAge": 15,
+      "maxAge": 22,
+      "text": "Morning commuter transit lines stretch blocks downtown right as workplace orientation begins.",
+      "weight": 4,
+      "tags": [
+        "career",
+        "general"
+      ],
+      "choices": [
+        {
+          "label": "Wake an hour earlier calmly",
+          "resultText": "Seated comfortably upfront, you arrive fresh and impress supervisors.",
+          "statEffects": {
+            "karma": 2,
+            "smarts": 1,
+            "health": -1
+          },
+          "performanceEffect": 4
+        },
+        {
+          "label": "Catch risky shortcut drop",
+          "resultText": "Fast save spares clock-in today—while dodging wild traffic curbs.",
+          "statEffects": {
+            "money": -200,
+            "health": -2
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_burnout_flare",
+              "afterYears": [
+                1,
+                2
+              ],
+              "probability": 0.4,
+              "hint": "Tense morning commute."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "za_stokvel_youth_07",
+      "minAge": 18,
+      "maxAge": 22,
+      "text": "Young neighborhood earners invite you to start a monthly grocery & emergency stokvel pot.",
+      "weight": 4,
+      "tags": [
+        "finance",
+        "relationship"
+      ],
+      "choices": [
+        {
+          "label": "Insist on bank-verified rotation",
+          "resultText": "Year-end December hampers slash holiday stress right across four families.",
+          "statEffects": {
+            "money": 3200,
+            "karma": 4,
+            "smarts": 2
+          },
+          "familyRelationshipEffect": 4
+        },
+        {
+          "label": "Manage informal cash box loosely",
+          "resultText": "Warm trust frays quickly when one member stalls February deposits.",
+          "statEffects": {
+            "happiness": -1,
+            "money": -2400
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_trust_fracture",
+              "afterYears": [
+                1,
+                2
+              ],
+              "probability": 0.8,
+              "hint": "Stalled rotation contribution."
+            }
+          ]
+        }
+      ],
+      "restrictedToCountry": "ZA"
+    },
+    {
+      "id": "za_stokvel_youth_07_world",
+      "minAge": 18,
+      "maxAge": 22,
+      "text": "Young neighborhood earners invite you to join a disciplined monthly group savings pot.",
+      "weight": 4,
+      "tags": [
+        "finance",
+        "relationship"
+      ],
+      "choices": [
+        {
+          "label": "Insist on bank-verified rotation",
+          "resultText": "Year-end December hampers slash holiday stress right across four families.",
+          "statEffects": {
+            "money": 3200,
+            "karma": 4,
+            "smarts": 2
+          },
+          "familyRelationshipEffect": 4
+        },
+        {
+          "label": "Manage informal cash box loosely",
+          "resultText": "Warm trust frays quickly when one member stalls February deposits.",
+          "statEffects": {
+            "happiness": -1,
+            "money": -2400
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_trust_fracture",
+              "afterYears": [
+                1,
+                2
+              ],
+              "probability": 0.8,
+              "hint": "Stalled rotation contribution."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "za_kasi_music_08",
+      "minAge": 15,
+      "maxAge": 22,
+      "text": "Backyard amapiano beat-makers invite sharp lyricists to record late nights beside school study weeks.",
+      "weight": 4,
+      "tags": [
+        "career",
+        "social_media"
+      ],
+      "choices": [
+        {
+          "label": "Reserve sessions solely weekends",
+          "resultText": "Punchy hook clips gather buzz organically while report cards hold crisp.",
+          "statEffects": {
+            "happiness": 4,
+            "smarts": 1
+          },
+          "followerEffect": 80,
+          "skillXp": {
+            "WRITING": 4
+          }
+        },
+        {
+          "label": "Skip sleep chasing club hype",
+          "resultText": "Loud late booths lift brief fame alongside tumbling {secondaryExam} focus.",
+          "statEffects": {
+            "happiness": 3,
+            "health": -4
+          },
+          "gpaEffect": -0.25,
+          "followerEffect": 160,
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_burnout_flare",
+              "afterYears": [
+                1,
+                2
+              ],
+              "probability": 0.75,
+              "hint": "Studio late-night fatigue."
+            }
+          ]
+        }
+      ],
+      "restrictedToCountry": "ZA"
+    },
+    {
+      "id": "za_kasi_music_08_world",
+      "minAge": 15,
+      "maxAge": 22,
+      "text": "Basement beat-makers invite sharp lyricists to track demos late nights beside study weeks.",
+      "weight": 4,
+      "tags": [
+        "career",
+        "social_media"
+      ],
+      "choices": [
+        {
+          "label": "Reserve sessions solely weekends",
+          "resultText": "Punchy hook clips gather buzz organically while report cards hold crisp.",
+          "statEffects": {
+            "happiness": 4,
+            "smarts": 1
+          },
+          "followerEffect": 80,
+          "skillXp": {
+            "WRITING": 4
+          }
+        },
+        {
+          "label": "Skip sleep chasing club hype",
+          "resultText": "Loud late booths lift brief fame alongside tumbling {secondaryExam} focus.",
+          "statEffects": {
+            "happiness": 3,
+            "health": -4
+          },
+          "gpaEffect": -0.25,
+          "followerEffect": 160,
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_burnout_flare",
+              "afterYears": [
+                1,
+                2
+              ],
+              "probability": 0.75,
+              "hint": "Studio late-night fatigue."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "za_arc_energy_03",
+      "minAge": 23,
+      "maxAge": 45,
+      "text": "Commercial warehouses seek turnkey hybrid micro-grid builders as power tariffs climb sharply.",
+      "weight": 4,
+      "tags": [
+        "career",
+        "finance",
+        "one_time",
+        "requires_event_za_arc_energy_02"
+      ],
+      "choices": [
+        {
+          "label": "Finance clean warranty-backed kit",
+          "resultText": "Word-of-mouth industrial clients anchor profitable multi-year retainers.",
+          "statEffects": {
+            "money": 21000,
+            "smarts": 4,
+            "karma": 3
+          },
+          "performanceEffect": 8,
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_skill_dividend",
+              "afterYears": [
+                2,
+                5
+              ],
+              "probability": 0.8,
+              "hint": "Industrial power contract."
+            }
+          ]
+        },
+        {
+          "label": "Slash corners on battery grade",
+          "resultText": "Fast thick profit margin burns loudly under summer heat recalls.",
+          "statEffects": {
+            "money": 11000,
+            "karma": -5
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_audit_letter",
+              "afterYears": [
+                1,
+                2
+              ],
+              "probability": 0.9,
+              "hint": "Battery warranty recall."
+            }
+          ]
+        }
+      ],
+      "requires_event": "za_arc_energy_02",
+      "restrictedToCountry": "ZA"
+    },
+    {
+      "id": "za_arc_energy_03_world",
+      "minAge": 23,
+      "maxAge": 45,
+      "text": "Industrial estates seek turnkey commercial micro-grid builders as utility rates climb sharply.",
+      "weight": 4,
+      "tags": [
+        "career",
+        "finance",
+        "one_time",
+        "requires_event_za_arc_energy_02_world"
+      ],
+      "choices": [
+        {
+          "label": "Finance clean warranty-backed kit",
+          "resultText": "Word-of-mouth industrial clients anchor profitable multi-year retainers.",
+          "statEffects": {
+            "money": 21000,
+            "smarts": 4,
+            "karma": 3
+          },
+          "performanceEffect": 8,
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_skill_dividend",
+              "afterYears": [
+                2,
+                5
+              ],
+              "probability": 0.8,
+              "hint": "Industrial power contract."
+            }
+          ]
+        },
+        {
+          "label": "Slash corners on battery grade",
+          "resultText": "Fast thick profit margin burns loudly under summer heat recalls.",
+          "statEffects": {
+            "money": 11000,
+            "karma": -5
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_audit_letter",
+              "afterYears": [
+                1,
+                2
+              ],
+              "probability": 0.9,
+              "hint": "Battery warranty recall."
+            }
+          ]
+        }
+      ],
+      "requires_event": "za_arc_energy_02_world"
+    },
+    {
+      "id": "za_cbd_move_09",
+      "minAge": 24,
+      "maxAge": 44,
+      "text": "Inner-city suburbs promise ten-minute office commutes against calm outer townhouse mortgages.",
+      "weight": 4,
+      "tags": [
+        "finance",
+        "health"
+      ],
+      "choices": [
+        {
+          "label": "Rent modest flat close & invest",
+          "resultText": "Extra two daily sleep hours power gym consistency and quick side wins.",
+          "statEffects": {
+            "money": -4200,
+            "health": 5,
+            "happiness": 3
+          }
+        },
+        {
+          "label": "Buy stretched suburban townhouse",
+          "resultText": "Proud yard ownership squeezes cashflow tightly whenever petrol spikes.",
+          "statEffects": {
+            "money": -9500,
+            "looks": 2,
+            "happiness": 2
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_debt_hangover",
+              "afterYears": [
+                1,
+                3
+              ],
+              "probability": 0.7,
+              "hint": "Mortgage & fuel squeeze."
+            }
+          ]
+        }
+      ],
+      "restrictedToCountry": "ZA"
+    },
+    {
+      "id": "za_cbd_move_09_world",
+      "minAge": 24,
+      "maxAge": 44,
+      "text": "Downtown high-rises offer ten-minute office walks versus quiet outer suburban mortgages.",
+      "weight": 4,
+      "tags": [
+        "finance",
+        "health"
+      ],
+      "choices": [
+        {
+          "label": "Rent modest flat close & invest",
+          "resultText": "Extra two daily sleep hours power gym consistency and quick side wins.",
+          "statEffects": {
+            "money": -4200,
+            "health": 5,
+            "happiness": 3
+          }
+        },
+        {
+          "label": "Buy stretched suburban townhouse",
+          "resultText": "Proud yard ownership squeezes cashflow tightly whenever petrol spikes.",
+          "statEffects": {
+            "money": -9500,
+            "looks": 2,
+            "happiness": 2
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_debt_hangover",
+              "afterYears": [
+                1,
+                3
+              ],
+              "probability": 0.7,
+              "hint": "Mortgage & fuel squeeze."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "za_shop_steward_10",
+      "minAge": 25,
+      "maxAge": 45,
+      "text": "Coworkers quietly urge you to run as floor safety & fairness steward ahead of wage talks.",
+      "weight": 4,
+      "tags": [
+        "politics",
+        "career",
+        "requires_job"
+      ],
+      "choices": [
+        {
+          "label": "Represent safety metrics calmly",
+          "resultText": "Management installs proper guards and staff respect your calm fairness.",
+          "statEffects": {
+            "karma": 5,
+            "smarts": 3,
+            "happiness": 3
+          },
+          "performanceEffect": 4
+        },
+        {
+          "label": "Stay strictly head-down privately",
+          "resultText": "Zero boss friction preserves smooth raises while morale cools beside benches.",
+          "statEffects": {
+            "money": 2400,
+            "karma": -2
+          }
+        }
+      ],
+      "restrictedToCountry": "ZA"
+    },
+    {
+      "id": "za_shop_steward_10_world",
+      "minAge": 25,
+      "maxAge": 45,
+      "text": "Colleagues quietly urge you to stand as floor safety representative ahead of wage reviews.",
+      "weight": 4,
+      "tags": [
+        "politics",
+        "career",
+        "requires_job"
+      ],
+      "choices": [
+        {
+          "label": "Represent safety metrics calmly",
+          "resultText": "Management installs proper guards and staff respect your calm fairness.",
+          "statEffects": {
+            "karma": 5,
+            "smarts": 3,
+            "happiness": 3
+          },
+          "performanceEffect": 4
+        },
+        {
+          "label": "Stay strictly head-down privately",
+          "resultText": "Zero boss friction preserves smooth raises while morale cools beside benches.",
+          "statEffects": {
+            "money": 2400,
+            "karma": -2
+          }
+        }
+      ]
+    },
+    {
+      "id": "za_kasi_eatery_11",
+      "minAge": 26,
+      "maxAge": 45,
+      "text": "Weekend pop-up shisanyama grills lure crowds cleanly if food hygiene permits pass first.",
+      "weight": 4,
+      "tags": [
+        "career",
+        "gig",
+        "finance",
+        "crime",
+        "content_violence_crime"
+      ],
+      "choices": [
+        {
+          "label": "Clear council inspection cleanly",
+          "resultText": "Spotless prep stalls pull corporate Friday orders all summer cleanly.",
+          "statEffects": {
+            "money": 7800,
+            "karma": 2,
+            "smarts": 2
+          },
+          "skillXp": {
+            "COOKING": 6
+          }
+        },
+        {
+          "label": "Open unlicensed ahead of fines",
+          "resultText": "Sizzling Saturday profits freeze quickly when inspectors tape coolers.",
+          "statEffects": {
+            "money": 2400,
+            "karma": -3
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_audit_letter",
+              "afterYears": [
+                1,
+                2
+              ],
+              "probability": 0.85,
+              "hint": "Unlicensed food stall fine."
+            }
+          ],
+          "triggersCrime": "TAX_EVASION"
+        }
+      ],
+      "restrictedToCountry": "ZA"
+    },
+    {
+      "id": "za_kasi_eatery_11_world",
+      "minAge": 26,
+      "maxAge": 45,
+      "text": "Weekend courtyard smokehouse pop-ups draw eager crowds cleanly once health permits clear.",
+      "weight": 4,
+      "tags": [
+        "career",
+        "gig",
+        "finance",
+        "crime",
+        "content_violence_crime"
+      ],
+      "choices": [
+        {
+          "label": "Clear council inspection cleanly",
+          "resultText": "Spotless prep stalls pull corporate Friday orders all summer cleanly.",
+          "statEffects": {
+            "money": 7800,
+            "karma": 2,
+            "smarts": 2
+          },
+          "skillXp": {
+            "COOKING": 6
+          }
+        },
+        {
+          "label": "Open unlicensed ahead of fines",
+          "resultText": "Sizzling Saturday profits freeze quickly when inspectors tape coolers.",
+          "statEffects": {
+            "money": 2400,
+            "karma": -3
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_audit_letter",
+              "afterYears": [
+                1,
+                2
+              ],
+              "probability": 0.85,
+              "hint": "Unlicensed food stall fine."
+            }
+          ],
+          "triggersCrime": "TAX_EVASION"
+        }
+      ]
+    },
+    {
+      "id": "za_petrol_carpool_12",
+      "minAge": 24,
+      "maxAge": 45,
+      "text": "Highway toll hikes squeeze suburban commuters; four neighbors organize an early rotational carpool.",
+      "weight": 4,
+      "tags": [
+        "finance",
+        "relationship"
+      ],
+      "choices": [
+        {
+          "label": "Anchor punctual 6:30 AM drive",
+          "resultText": "Cut fuel costs cleanly while gaining lifelong neighborhood allies.",
+          "statEffects": {
+            "money": 3800,
+            "karma": 4,
+            "happiness": 3
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_community_goodwill",
+              "afterYears": [
+                1,
+                3
+              ],
+              "probability": 0.65,
+              "hint": "Trusted lift-club crew."
+            }
+          ]
+        },
+        {
+          "label": "Drive solo listening to podcasts",
+          "resultText": "Total route flexibility carries crisp weekly pump and toll bills.",
+          "statEffects": {
+            "money": -2800,
+            "happiness": 2
+          }
+        }
+      ],
+      "restrictedToCountry": "ZA"
+    },
+    {
+      "id": "za_petrol_carpool_12_world",
+      "minAge": 24,
+      "maxAge": 45,
+      "text": "Highway toll hikes squeeze suburban commuters; four neighbors form a rotational lift club.",
+      "weight": 4,
+      "tags": [
+        "finance",
+        "relationship"
+      ],
+      "choices": [
+        {
+          "label": "Anchor punctual 6:30 AM drive",
+          "resultText": "Cut fuel costs cleanly while gaining lifelong neighborhood allies.",
+          "statEffects": {
+            "money": 3800,
+            "karma": 4,
+            "happiness": 3
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_community_goodwill",
+              "afterYears": [
+                1,
+                3
+              ],
+              "probability": 0.65,
+              "hint": "Trusted lift-club crew."
+            }
+          ]
+        },
+        {
+          "label": "Drive solo listening to podcasts",
+          "resultText": "Total route flexibility carries crisp weekly pump and toll bills.",
+          "statEffects": {
+            "money": -2800,
+            "happiness": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "za_cape_rain_roof_18",
+      "minAge": 25,
+      "maxAge": 44,
+      "text": "Winter coastal gales whip rainwater horizontally beneath balcony tiles across the flats.",
+      "weight": 4,
+      "tags": [
+        "finance",
+        "health",
+        "general"
+      ],
+      "choices": [
+        {
+          "label": "Hire licensed waterproof contractor",
+          "resultText": "Dry warm bedrooms stay mold-free through fierce wet winters calmly.",
+          "statEffects": {
+            "money": -4800,
+            "health": 4,
+            "happiness": 2
+          }
+        },
+        {
+          "label": "Patch gaps hastily off budget paint",
+          "resultText": "Drying coats peel off fast mid-storm, leaving damp wall stains behind.",
+          "statEffects": {
+            "money": -900,
+            "health": -3
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_debt_hangover",
+              "afterYears": [
+                1,
+                2
+              ],
+              "probability": 0.75,
+              "hint": "Repeated wall damp repair."
+            }
+          ]
+        }
+      ],
+      "restrictedToCountry": "ZA"
+    },
+    {
+      "id": "za_cape_rain_roof_18_world",
+      "minAge": 25,
+      "maxAge": 44,
+      "text": "Driving seasonal coastal storms whip rainwater beneath loose balcony tiles across apartments.",
+      "weight": 4,
+      "tags": [
+        "finance",
+        "health",
+        "general"
+      ],
+      "choices": [
+        {
+          "label": "Hire licensed waterproof contractor",
+          "resultText": "Dry warm bedrooms stay mold-free through fierce wet winters calmly.",
+          "statEffects": {
+            "money": -4800,
+            "health": 4,
+            "happiness": 2
+          }
+        },
+        {
+          "label": "Patch gaps hastily off budget paint",
+          "resultText": "Drying coats peel off fast mid-storm, leaving damp wall stains behind.",
+          "statEffects": {
+            "money": -900,
+            "health": -3
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_debt_hangover",
+              "afterYears": [
+                1,
+                2
+              ],
+              "probability": 0.75,
+              "hint": "Repeated wall damp repair."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "za_medical_aid_13",
+      "minAge": 46,
+      "maxAge": 75,
+      "text": "Private medical-aid premiums surge right when clinic coverage starts getting genuinely vital.",
+      "weight": 4,
+      "tags": [
+        "health",
+        "finance"
+      ],
+      "choices": [
+        {
+          "label": "Drop frills, guard hospital core",
+          "resultText": "Essential surgical shield remains spotless without bankrupting savings.",
+          "statEffects": {
+            "money": -5400,
+            "health": 5,
+            "smarts": 2
+          }
+        },
+        {
+          "label": "Cancel plan completely quietly",
+          "resultText": "Monthly surplus jumps fast—until unexpected surgery lands cash bills.",
+          "statEffects": {
+            "money": 4800,
+            "health": -3
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_clinic_followup",
+              "afterYears": [
+                1,
+                3
+              ],
+              "probability": 0.8,
+              "hint": "Unplanned specialist invoice."
+            }
+          ]
+        }
+      ],
+      "restrictedToCountry": "ZA"
+    },
+    {
+      "id": "za_medical_aid_13_world",
+      "minAge": 46,
+      "maxAge": 75,
+      "text": "Private insurance premiums rise sharply right as reliable mid-life specialist care grows vital.",
+      "weight": 4,
+      "tags": [
+        "health",
+        "finance"
+      ],
+      "choices": [
+        {
+          "label": "Drop frills, guard hospital core",
+          "resultText": "Essential surgical shield remains spotless without bankrupting savings.",
+          "statEffects": {
+            "money": -5400,
+            "health": 5,
+            "smarts": 2
+          }
+        },
+        {
+          "label": "Cancel plan completely quietly",
+          "resultText": "Monthly surplus jumps fast—until unexpected surgery lands cash bills.",
+          "statEffects": {
+            "money": 4800,
+            "health": -3
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_clinic_followup",
+              "afterYears": [
+                1,
+                3
+              ],
+              "probability": 0.8,
+              "hint": "Unplanned specialist invoice."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "za_stokvel_land_14",
+      "minAge": 48,
+      "maxAge": 78,
+      "text": "Long-running community stokvel partners propose turning decades of dues into shared rental cottages.",
+      "weight": 4,
+      "tags": [
+        "finance",
+        "family"
+      ],
+      "choices": [
+        {
+          "label": "Insist on registered trust deed",
+          "resultText": "Clear shares prevent neighbor lawsuits cleanly and bring steady retirement income.",
+          "statEffects": {
+            "money": -9200,
+            "smarts": 3,
+            "karma": 3
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_skill_dividend",
+              "afterYears": [
+                2,
+                4
+              ],
+              "probability": 0.75,
+              "hint": "Rental payout cycle."
+            }
+          ]
+        },
+        {
+          "label": "Cash out individual dividend cleanly",
+          "resultText": "Safe liquid nest egg sits calmly inside savings free of committee votes.",
+          "statEffects": {
+            "money": 7500,
+            "happiness": 2
+          }
+        }
+      ],
+      "restrictedToCountry": "ZA"
+    },
+    {
+      "id": "za_stokvel_land_14_world",
+      "minAge": 48,
+      "maxAge": 78,
+      "text": "Long-running savings club partners propose pooling mature funds into shared backyard rental flats.",
+      "weight": 4,
+      "tags": [
+        "finance",
+        "family"
+      ],
+      "choices": [
+        {
+          "label": "Insist on registered trust deed",
+          "resultText": "Clear shares prevent neighbor lawsuits cleanly and bring steady retirement income.",
+          "statEffects": {
+            "money": -9200,
+            "smarts": 3,
+            "karma": 3
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_skill_dividend",
+              "afterYears": [
+                2,
+                4
+              ],
+              "probability": 0.75,
+              "hint": "Rental payout cycle."
+            }
+          ]
+        },
+        {
+          "label": "Cash out individual dividend cleanly",
+          "resultText": "Safe liquid nest egg sits calmly inside savings free of committee votes.",
+          "statEffects": {
+            "money": 7500,
+            "happiness": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "za_community_patrol_15",
+      "minAge": 50,
+      "maxAge": 82,
+      "text": "Retired neighbors volunteer shifts watching primary crossings cleanly after school dismissal.",
+      "weight": 4,
+      "tags": [
+        "politics",
+        "positive"
+      ],
+      "choices": [
+        {
+          "label": "Take bright-vest Tuesday shift",
+          "resultText": "Warm daily greetings boost safety and fight quiet loneliness completely.",
+          "statEffects": {
+            "karma": 6,
+            "health": 2,
+            "happiness": 5
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_community_goodwill",
+              "afterYears": [
+                1,
+                3
+              ],
+              "probability": 0.75,
+              "hint": "School crossing gratitude."
+            }
+          ]
+        },
+        {
+          "label": "Help stock lost-and-found bin",
+          "resultText": "Calm indoor assistance keeps gloves & jerseys sorted without standing heat.",
+          "statEffects": {
+            "karma": 3,
+            "happiness": 2
+          }
+        }
+      ],
+      "restrictedToCountry": "ZA"
+    },
+    {
+      "id": "za_community_patrol_15_world",
+      "minAge": 50,
+      "maxAge": 82,
+      "text": "Retired residents organize high-visibility corner patrols outside elementary gates at dusk.",
+      "weight": 4,
+      "tags": [
+        "politics",
+        "positive"
+      ],
+      "choices": [
+        {
+          "label": "Take bright-vest Tuesday shift",
+          "resultText": "Warm daily greetings boost safety and fight quiet loneliness completely.",
+          "statEffects": {
+            "karma": 6,
+            "health": 2,
+            "happiness": 5
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_community_goodwill",
+              "afterYears": [
+                1,
+                3
+              ],
+              "probability": 0.75,
+              "hint": "School crossing gratitude."
+            }
+          ]
+        },
+        {
+          "label": "Help stock lost-and-found bin",
+          "resultText": "Calm indoor assistance keeps gloves & jerseys sorted without standing heat.",
+          "statEffects": {
+            "karma": 3,
+            "happiness": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "za_family_lobola_16",
+      "minAge": 46,
+      "maxAge": 78,
+      "text": "Customary family marriage negotiations approach joyfully alongside brisk city gift expectations.",
+      "weight": 4,
+      "tags": [
+        "family",
+        "finance"
+      ],
+      "choices": [
+        {
+          "label": "Model warm realistic solidarity",
+          "resultText": "Dignified talks welcome new in-laws fondly without burying young couples.",
+          "statEffects": {
+            "money": -4800,
+            "karma": 5,
+            "happiness": 6
+          },
+          "familyRelationshipEffect": 7
+        },
+        {
+          "label": "Demand steep pride tally upfront",
+          "resultText": "Grand posture impresses uncles right before strained newlyweds go quiet.",
+          "statEffects": {
+            "money": 4500,
+            "karma": -3
+          },
+          "familyRelationshipEffect": -4,
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_trust_fracture",
+              "afterYears": [
+                1,
+                3
+              ],
+              "probability": 0.65,
+              "hint": "Newlywed budget resentment."
+            }
+          ]
+        }
+      ],
+      "restrictedToCountry": "ZA"
+    },
+    {
+      "id": "za_family_lobola_16_world",
+      "minAge": 46,
+      "maxAge": 78,
+      "text": "Warm pre-wedding family negotiations approach joyfully alongside heavy celebratory hosting expectations.",
+      "weight": 4,
+      "tags": [
+        "family",
+        "finance"
+      ],
+      "choices": [
+        {
+          "label": "Model warm realistic solidarity",
+          "resultText": "Dignified talks welcome new in-laws fondly without burying young couples.",
+          "statEffects": {
+            "money": -4800,
+            "karma": 5,
+            "happiness": 6
+          },
+          "familyRelationshipEffect": 7
+        },
+        {
+          "label": "Demand steep pride tally upfront",
+          "resultText": "Grand posture impresses uncles right before strained newlyweds go quiet.",
+          "statEffects": {
+            "money": 4500,
+            "karma": -3
+          },
+          "familyRelationshipEffect": -4,
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_trust_fracture",
+              "afterYears": [
+                1,
+                3
+              ],
+              "probability": 0.65,
+              "hint": "Newlywed budget resentment."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "za_pension_garden_17",
+      "minAge": 55,
+      "maxAge": 88,
+      "text": "A fenced community food plot outside town invites retirees to cultivate spinach, peppers, and herbs.",
+      "weight": 4,
+      "tags": [
+        "health",
+        "general"
+      ],
+      "choices": [
+        {
+          "label": "Tend compost rows cleanly weekly",
+          "resultText": "Morning bending keeps joints oil-smooth and fills neighbors' soup pots.",
+          "statEffects": {
+            "health": 5,
+            "karma": 4,
+            "happiness": 5
+          }
+        },
+        {
+          "label": "Drop in solely on harvest days",
+          "resultText": "Fresh baskets feel lovely while stiff mornings return faster.",
+          "statEffects": {
+            "happiness": 3,
+            "karma": 1
+          }
+        }
+      ],
+      "restrictedToCountry": "ZA"
+    },
+    {
+      "id": "za_pension_garden_17_world",
+      "minAge": 55,
+      "maxAge": 88,
+      "text": "A sunny municipal allotment invites seniors to cultivate crisp leafy greens and herbs.",
+      "weight": 4,
+      "tags": [
+        "health",
+        "general"
+      ],
+      "choices": [
+        {
+          "label": "Tend compost rows cleanly weekly",
+          "resultText": "Morning bending keeps joints oil-smooth and fills neighbors' soup pots.",
+          "statEffects": {
+            "health": 5,
+            "karma": 4,
+            "happiness": 5
+          }
+        },
+        {
+          "label": "Drop in solely on harvest days",
+          "resultText": "Fresh baskets feel lovely while stiff mornings return faster.",
+          "statEffects": {
+            "happiness": 3,
+            "karma": 1
+          }
+        }
+      ]
+    }
+  ]
+}

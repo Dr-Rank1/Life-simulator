@@ -1,11 +1,12 @@
 // app/src/main/java/com/maisha/game/ui/celebration/CelebrationOverlay.kt
 package com.maisha.game.ui.celebration
 
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -24,11 +25,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -37,8 +36,10 @@ import androidx.compose.ui.draw.scale
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.drawscope.rotate
+import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -47,20 +48,15 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.maisha.game.R
+import com.maisha.game.feedback.GameFeedbackEvent
 import com.maisha.game.performance.PerformanceTier
-import com.maisha.game.ui.theme.AccentPink
 import com.maisha.game.ui.theme.AppIcons
-import com.maisha.game.ui.theme.GoldAccent
 import com.maisha.game.ui.theme.LocalPerformanceTier
 import com.maisha.game.ui.theme.LocalReducedMotion
 import com.maisha.game.ui.theme.MaishaKitTheme
+import com.maisha.game.ui.theme.MaishaKitTokens
 import com.maisha.game.ui.theme.MaishaMotion
-import com.maisha.game.ui.theme.StatHappiness
-import com.maisha.game.ui.theme.StatHealth
-import com.maisha.game.ui.theme.StatLooks
-import com.maisha.game.ui.theme.StatSmarts
-import com.maisha.game.ui.theme.SuccessGreen
-import com.maisha.game.ui.theme.TealLight
+import com.maisha.game.ui.theme.MonumentPalettes
 import kotlinx.coroutines.delay
 import kotlin.math.PI
 import kotlin.math.abs
@@ -68,11 +64,18 @@ import kotlin.math.cos
 import kotlin.math.sin
 import kotlin.random.Random
 
-private const val FULL_PARTICLE_COUNT = 18
-private const val LOW_TIER_PARTICLE_COUNT = 10
-private const val ANIMATION_MS = 1_800L
+internal const val FULL_PARTICLE_COUNT = 54
+internal const val LOW_TIER_PARTICLE_COUNT = 12
+private const val ANIMATION_MS = 1_800
 private const val SPARKLE_DISMISS_MS = 1_150L
-private const val AUTO_DISMISS_MS = 2_400L
+private const val AUTO_DISMISS_POST_BURST_MS = 550L
+
+private enum class ConfettiShape {
+    STRIP,
+    CIRCLE,
+    DIAMOND,
+    STAR
+}
 
 private data class Particle(
     val originX: Float,
@@ -84,9 +87,28 @@ private data class Particle(
     val height: Float,
     val initialRotation: Float,
     val rotationSpeed: Float,
-    val isStrip: Boolean,
-    var age: Float = 0f
+    val shape: ConfettiShape
 )
+
+/**
+ * Canonical mapping from [CelebrationType] to [GameFeedbackEvent] defined in `docs/FEEDBACK_MAP.md`.
+ */
+fun feedbackEventForCelebration(type: CelebrationType): GameFeedbackEvent = when (type) {
+    CelebrationType.CHILD_BORN -> GameFeedbackEvent.BABY_MILESTONE
+    CelebrationType.MARRIAGE -> GameFeedbackEvent.WEDDING_BELL
+    CelebrationType.GRADUATION -> GameFeedbackEvent.GRADUATION_CHEER
+    CelebrationType.PROMOTION,
+    CelebrationType.FAME_TIER -> GameFeedbackEvent.CAREER_PROMOTION
+    CelebrationType.YEAR_QUEST,
+    CelebrationType.BUCKET_LIST,
+    CelebrationType.STAT_MILESTONE -> GameFeedbackEvent.STAT_MILESTONE
+    CelebrationType.AGE_MILESTONE_18,
+    CelebrationType.AGE_MILESTONE_50,
+    CelebrationType.AGE_MILESTONE_75,
+    CelebrationType.AGE_MILESTONE_100,
+    CelebrationType.LIFE_MILESTONE -> GameFeedbackEvent.LIFE_MILESTONE
+    CelebrationType.ACHIEVEMENT -> GameFeedbackEvent.ACHIEVEMENT_UNLOCK
+}
 
 @Composable
 fun CelebrationOverlay(
@@ -221,52 +243,31 @@ private fun FullConfettiOverlay(
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val density = LocalDensity.current
     val reducedMotion = LocalReducedMotion.current
     val tier = LocalPerformanceTier.current
+    val tokens = MaishaKitTheme.tokens
     val particleCount = if (tier == PerformanceTier.LOW) LOW_TIER_PARTICLE_COUNT else FULL_PARTICLE_COUNT
-    var progress by remember(type) { mutableFloatStateOf(0f) }
+    val progressAnim = remember(type, reducedMotion) { Animatable(if (reducedMotion) 0.28f else 0f) }
     var dismissed by remember(type) { mutableStateOf(false) }
-    val palette = remember(type) { paletteFor(type) }
+    val palette = remember(type, tokens) { paletteFor(type, tokens) }
     val banner = stringResource(bannerRes(type))
-    val particles = remember(type, palette, particleCount) {
-        List(particleCount) {
-            val angle = Random.nextFloat() * (Math.PI * 2).toFloat()
-            val speed = Random.nextFloat() * 6f + 1.2f
-            val horizontalBias = Random.nextFloat() * 2.4f - 1.2f
-            val verticalBoost = Random.nextFloat() * 5f + 1.5f
-            val sizeBase = with(density) { (3.5f + Random.nextFloat() * 5f).dp.toPx() }
-            Particle(
-                originX = 0.12f + Random.nextFloat() * 0.76f,
-                originY = -0.02f + Random.nextFloat() * 0.14f,
-                velocityX = cos(angle) * speed * horizontalBias,
-                velocityY = sin(angle).coerceAtLeast(0.05f) * speed + verticalBoost,
-                color = palette[Random.nextInt(palette.size)],
-                width = sizeBase * (0.8f + Random.nextFloat() * 0.9f),
-                height = sizeBase * (0.35f + Random.nextFloat() * 0.55f),
-                initialRotation = Random.nextFloat() * 360f,
-                rotationSpeed = Random.nextFloat() * 720f - 360f,
-                isStrip = Random.nextBoolean()
-            )
-        }
-    }
 
     LaunchedEffect(type, reducedMotion) {
         if (reducedMotion) {
-            progress = 0.35f
-            delay(1_100L)
+            progressAnim.snapTo(0.28f)
+            delay(950L)
             if (!dismissed) onDismiss()
-            return@LaunchedEffect
-        }
-        val startNanos = withFrameNanos { it }
-        while (!dismissed) {
-            val nowNanos = withFrameNanos { it }
-            val elapsedMs = (nowNanos - startNanos) / 1_000_000L
-            progress = (elapsedMs / ANIMATION_MS.toFloat()).coerceIn(0f, 1f)
-            if (elapsedMs >= AUTO_DISMISS_MS) {
-                onDismiss()
-                break
-            }
+        } else {
+            progressAnim.snapTo(0f)
+            progressAnim.animateTo(
+                targetValue = 1f,
+                animationSpec = androidx.compose.animation.core.tween(
+                    durationMillis = ANIMATION_MS,
+                    easing = LinearEasing
+                )
+            )
+            delay(AUTO_DISMISS_POST_BURST_MS)
+            if (!dismissed) onDismiss()
         }
     }
 
@@ -285,45 +286,19 @@ private fun FullConfettiOverlay(
             },
         contentAlignment = Alignment.Center
     ) {
-        if (!reducedMotion) {
-            Canvas(modifier = Modifier.fillMaxSize()) {
-                val w = size.width
-                val h = size.height
-                particles.forEach { p ->
-                    p.age = progress
-                    val driftScaleX = w * (0.10f + (p.originX * 0.04f))
-                    val driftScaleY = h * (0.12f + abs(p.originY) * 0.03f)
-                    val x = (p.originX * w) + p.velocityX * p.age * driftScaleX
-                    val y = (p.originY * h) + p.velocityY * p.age * driftScaleY +
-                        0.5f * 9.8f * p.age * p.age * h * 0.022f
-                    val alpha = (1f - p.age * p.age).coerceIn(0f, 1f)
-                    val rotation = p.initialRotation + p.rotationSpeed * p.age
-                    if (alpha > 0.02f && y < h + 60f) {
-                        rotate(degrees = rotation, pivot = Offset(x, y)) {
-                            if (p.isStrip) {
-                                drawRect(
-                                    color = p.color.copy(alpha = alpha),
-                                    topLeft = Offset(x - p.width / 2f, y - p.height / 2f),
-                                    size = Size(p.width, p.height)
-                                )
-                            } else {
-                                drawCircle(
-                                    color = p.color.copy(alpha = alpha),
-                                    radius = p.width * 0.45f,
-                                    center = Offset(x, y)
-                                )
-                            }
-                        }
-                    }
-                }
-            }
-        }
+        ConfettiEmitter(
+            type = type,
+            palette = palette,
+            particleCount = particleCount,
+            progressProvider = { progressAnim.value },
+            modifier = Modifier.fillMaxSize()
+        )
         Text(
             text = banner,
             style = MaterialTheme.typography.headlineSmall.copy(
                 fontWeight = FontWeight.Bold,
                 shadow = Shadow(
-                    color = Color.Black.copy(alpha = 0.45f),
+                    color = tokens.canvas.copy(alpha = 0.85f),
                     offset = Offset(0f, 2f),
                     blurRadius = 8f
                 )
@@ -337,21 +312,138 @@ private fun FullConfettiOverlay(
     }
 }
 
-private fun paletteFor(type: CelebrationType): List<Color> = when (type) {
-    CelebrationType.MARRIAGE -> listOf(AccentPink, GoldAccent, Color(0xFFFFF0F5))
-    CelebrationType.CHILD_BORN -> listOf(AccentPink, TealLight, StatHappiness)
-    CelebrationType.ACHIEVEMENT -> listOf(GoldAccent, TealLight, StatSmarts)
-    CelebrationType.GRADUATION -> listOf(StatSmarts, GoldAccent, TealLight)
-    CelebrationType.PROMOTION -> listOf(GoldAccent, SuccessGreen, StatSmarts)
-    CelebrationType.YEAR_QUEST -> listOf(TealLight, GoldAccent, SuccessGreen)
-    CelebrationType.AGE_MILESTONE_18 -> listOf(TealLight, StatHappiness, GoldAccent)
-    CelebrationType.AGE_MILESTONE_50 -> listOf(GoldAccent, StatHealth, TealLight)
-    CelebrationType.AGE_MILESTONE_75 -> listOf(GoldAccent, SuccessGreen, TealLight)
-    CelebrationType.AGE_MILESTONE_100 -> listOf(GoldAccent, AccentPink, StatSmarts)
-    CelebrationType.LIFE_MILESTONE -> listOf(SuccessGreen, GoldAccent, TealLight)
-    CelebrationType.BUCKET_LIST -> listOf(GoldAccent, TealLight, StatHappiness)
-    CelebrationType.FAME_TIER -> listOf(GoldAccent, AccentPink, StatLooks)
-    CelebrationType.STAT_MILESTONE -> listOf(GoldAccent, TealLight, SuccessGreen)
+/**
+ * Typed confetti emitter capped at [FULL_PARTICLE_COUNT] (54) on Standard/High devices and
+ * [LOW_TIER_PARTICLE_COUNT] (12) on Low-tier hardware. Zero per-frame allocations in draw pass.
+ */
+@Composable
+internal fun ConfettiEmitter(
+    type: CelebrationType,
+    palette: List<Color>,
+    particleCount: Int,
+    progressProvider: () -> Float,
+    modifier: Modifier = Modifier
+) {
+    val density = LocalDensity.current
+    val cappedCount = particleCount.coerceIn(1, FULL_PARTICLE_COUNT)
+    val allowedShapes = remember(type) { shapesFor(type) }
+    val particles = remember(type, palette, cappedCount, allowedShapes) {
+        val rng = Random(type.ordinal * 7919 + cappedCount * 31)
+        List(cappedCount) { idx ->
+            val angle = rng.nextFloat() * (Math.PI * 2).toFloat()
+            val speed = rng.nextFloat() * 5.8f + 1.4f
+            val horizontalBias = rng.nextFloat() * 2.2f - 1.1f
+            val verticalBoost = rng.nextFloat() * 4.8f + 1.6f
+            val sizeBase = with(density) { (4f + rng.nextFloat() * 5.5f).dp.toPx() }
+            Particle(
+                originX = 0.14f + rng.nextFloat() * 0.72f,
+                originY = 0.04f + rng.nextFloat() * 0.16f,
+                velocityX = cos(angle) * speed * horizontalBias,
+                velocityY = sin(angle).coerceAtLeast(0.08f) * speed + verticalBoost,
+                color = palette[idx % palette.size],
+                width = sizeBase * (0.85f + rng.nextFloat() * 0.85f),
+                height = sizeBase * (0.38f + rng.nextFloat() * 0.52f),
+                initialRotation = rng.nextFloat() * 360f,
+                rotationSpeed = rng.nextFloat() * 680f - 340f,
+                shape = allowedShapes[idx % allowedShapes.size]
+            )
+        }
+    }
+
+    val starRadiusPx = with(density) { 5.dp.toPx() }
+    val diamondPath = remember(starRadiusPx) {
+        Path().apply {
+            moveTo(0f, -starRadiusPx)
+            lineTo(starRadiusPx * 0.65f, 0f)
+            lineTo(0f, starRadiusPx)
+            lineTo(-starRadiusPx * 0.65f, 0f)
+            close()
+        }
+    }
+    val starPath = remember(starRadiusPx) {
+        Path().apply {
+            val outer = starRadiusPx
+            val inner = starRadiusPx * 0.42f
+            for (i in 0 until 8) {
+                val r = if (i % 2 == 0) outer else inner
+                val theta = (i * PI / 4.0).toFloat()
+                val px = cos(theta) * r
+                val py = sin(theta) * r
+                if (i == 0) moveTo(px, py) else lineTo(px, py)
+            }
+            close()
+        }
+    }
+
+    Box(modifier = modifier.testTag("confetti_emitter_canvas")) {
+        Canvas(modifier = Modifier.fillMaxSize()) {
+            val w = size.width
+            val h = size.height
+            val age = progressProvider().coerceIn(0f, 1f)
+            val alpha = (1f - age * age).coerceIn(0f, 1f)
+            if (alpha <= 0.02f) return@Canvas
+
+            for (i in particles.indices) {
+                val p = particles[i]
+                val driftScaleX = w * (0.10f + (p.originX * 0.04f))
+                val driftScaleY = h * (0.12f + abs(p.originY) * 0.03f)
+                val x = (p.originX * w) + p.velocityX * age * driftScaleX
+                val y = (p.originY * h) + p.velocityY * age * driftScaleY +
+                    0.5f * 9.8f * age * age * h * 0.022f
+                val rotation = p.initialRotation + p.rotationSpeed * age
+                if (y < h + 60f) {
+                    rotate(degrees = rotation, pivot = Offset(x, y)) {
+                        when (p.shape) {
+                            ConfettiShape.STRIP -> drawRect(
+                                color = p.color,
+                                topLeft = Offset(x - p.width / 2f, y - p.height / 2f),
+                                size = Size(p.width, p.height),
+                                alpha = alpha
+                            )
+                            ConfettiShape.CIRCLE -> drawCircle(
+                                color = p.color,
+                                radius = p.width * 0.42f,
+                                center = Offset(x, y),
+                                alpha = alpha
+                            )
+                            ConfettiShape.DIAMOND -> translate(left = x, top = y) {
+                                drawPath(path = diamondPath, color = p.color, alpha = alpha)
+                            }
+                            ConfettiShape.STAR -> translate(left = x, top = y) {
+                                drawPath(path = starPath, color = p.color, alpha = alpha)
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+private fun shapesFor(type: CelebrationType): List<ConfettiShape> = when (type) {
+    CelebrationType.MARRIAGE, CelebrationType.CHILD_BORN ->
+        listOf(ConfettiShape.CIRCLE, ConfettiShape.STAR, ConfettiShape.STRIP)
+    CelebrationType.ACHIEVEMENT, CelebrationType.LIFE_MILESTONE, CelebrationType.AGE_MILESTONE_100 ->
+        listOf(ConfettiShape.STAR, ConfettiShape.DIAMOND, ConfettiShape.STRIP)
+    else ->
+        listOf(ConfettiShape.STRIP, ConfettiShape.DIAMOND, ConfettiShape.CIRCLE)
+}
+
+private fun paletteFor(type: CelebrationType, tokens: MaishaKitTokens): List<Color> = when (type) {
+    CelebrationType.MARRIAGE -> listOf(tokens.accentPink, tokens.warning.accent, MonumentPalettes.MarriageConfettiLight)
+    CelebrationType.CHILD_BORN -> listOf(tokens.accentPink, tokens.info.accent, tokens.stats.happiness)
+    CelebrationType.ACHIEVEMENT -> listOf(tokens.warning.accent, tokens.info.accent, tokens.stats.smarts)
+    CelebrationType.GRADUATION -> listOf(tokens.stats.smarts, tokens.warning.accent, tokens.info.accent)
+    CelebrationType.PROMOTION -> listOf(tokens.warning.accent, tokens.positive.accent, tokens.stats.smarts)
+    CelebrationType.YEAR_QUEST -> listOf(tokens.info.accent, tokens.warning.accent, tokens.positive.accent)
+    CelebrationType.AGE_MILESTONE_18 -> listOf(tokens.info.accent, tokens.stats.happiness, tokens.warning.accent)
+    CelebrationType.AGE_MILESTONE_50 -> listOf(tokens.warning.accent, tokens.stats.health, tokens.info.accent)
+    CelebrationType.AGE_MILESTONE_75 -> listOf(tokens.warning.accent, tokens.positive.accent, tokens.info.accent)
+    CelebrationType.AGE_MILESTONE_100 -> listOf(tokens.warning.accent, tokens.accentPink, tokens.stats.smarts)
+    CelebrationType.LIFE_MILESTONE -> listOf(tokens.positive.accent, tokens.warning.accent, tokens.info.accent)
+    CelebrationType.BUCKET_LIST -> listOf(tokens.warning.accent, tokens.info.accent, tokens.stats.happiness)
+    CelebrationType.FAME_TIER -> listOf(tokens.warning.accent, tokens.accentPink, tokens.stats.looks)
+    CelebrationType.STAT_MILESTONE -> listOf(tokens.warning.accent, tokens.info.accent, tokens.positive.accent)
 }
 
 private fun bannerRes(type: CelebrationType): Int = when (type) {

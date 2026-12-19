@@ -1,0 +1,7 @@
+policy,lives,mean_income_usd_30s,median_income_usd_30s,mean_age_L3,mean_age_L5,promo_per_life,layoff_pct,mean_unemp_yr,burnout_pct,mean_satisfaction,mgmt_pct,self_emp_pct,retire_ready_pct
+Climber,900,1267644,894977,22.35,27.54,2.67,33.7,0.82,19.3,73.96,31.6,0.0,60.4
+Specialist,900,1111119,788014,23.67,29.02,3.24,36.0,0.88,0.0,76.78,38.1,0.0,56.6
+JobHopper,900,742836,581759,24.34,30.86,2.23,36.4,0.99,0.0,74.30,24.3,0.0,54.6
+Entrepreneur,900,23419,12662,23.28,-,1.23,7.0,0.13,0.0,73.34,0.0,88.8,44.7
+Freelancer,900,608901,636538,22.00,-,0.75,7.6,0.11,0.0,72.93,0.0,93.7,61.3
+CoastAlong,900,54162,59069,32.77,37.38,0.30,34.3,0.97,0.0,73.62,0.9,0.0,34.4

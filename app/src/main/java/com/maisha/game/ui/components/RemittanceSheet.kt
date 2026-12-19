@@ -11,14 +11,10 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.Send
 import androidx.compose.material.icons.rounded.Favorite
-import com.maisha.game.ui.theme.icons.rounded.Public
 import com.maisha.game.ui.theme.icons.rounded.SwapHoriz
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -27,7 +23,6 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
@@ -39,7 +34,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -47,14 +41,12 @@ import com.maisha.game.R
 import com.maisha.game.data.CountryCatalog
 import com.maisha.game.data.EconomyScaler
 import com.maisha.game.data.model.Character
-import com.maisha.game.ui.theme.AccentPink
-import com.maisha.game.ui.theme.CreamBg
-import com.maisha.game.ui.theme.Hairline
-import com.maisha.game.ui.theme.InkPrimary
-import com.maisha.game.ui.theme.InkTertiary
-import com.maisha.game.ui.theme.LifeGreen
-import com.maisha.game.ui.theme.PaperWhite
+import com.maisha.game.ui.kit.SheetScaffold
+import com.maisha.game.ui.theme.AppIcons
+import com.maisha.game.ui.theme.MaishaContext
+import com.maisha.game.ui.theme.MaishaKitTheme
 import com.maisha.game.ui.theme.TealPrimary
+import com.maisha.game.ui.theme.Tone
 import com.maisha.game.util.formatMoney
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -86,60 +78,43 @@ fun RemittanceSheet(
         else -> 10
     }
 
-    ModalBottomSheet(
-        onDismissRequest = onDismiss,
+    SheetScaffold(
+        title = stringResource(R.string.remittance_title),
+        subtitle = stringResource(R.string.remittance_subtitle, homeCountry.displayName),
+        leadingIcon = AppIcons.Remittance,
+        tone = Tone.INFO,
+        context = MaishaContext.RELOCATION,
         sheetState = sheetState,
-        containerColor = com.maisha.game.ui.theme.PaperWhite,
-        modifier = modifier
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = 20.dp, vertical = 8.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
-        ) {
-            // Header
-            Row(
+        onDismiss = onDismiss,
+        modifier = modifier,
+        bottomBar = {
+            Button(
+                onClick = { onSendRemittance(sendAmount) },
+                enabled = character.stats.money >= sendAmount && sendAmount > 0,
                 modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
+                shape = RoundedCornerShape(10.dp),
+                colors = ButtonDefaults.buttonColors(containerColor = TealPrimary)
             ) {
-                Box(
-                    modifier = Modifier
-                        .size(48.dp)
-                        .clip(CircleShape)
-                        .background(TealPrimary.copy(alpha = 0.12f)),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(
-                        imageVector = Icons.Rounded.Public,
-                        contentDescription = null,
-                        tint = TealPrimary,
-                        modifier = Modifier.size(26.dp)
-                    )
-                }
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = stringResource(R.string.remittance_title),
-                        style = MaterialTheme.typography.titleLarge,
-                        fontWeight = FontWeight.Bold,
-                        color = InkPrimary
-                    )
-                    Text(
-                        text = stringResource(R.string.remittance_subtitle, homeCountry.displayName),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = InkTertiary
-                    )
-                }
+                Icon(
+                    imageVector = Icons.AutoMirrored.Rounded.Send,
+                    contentDescription = null,
+                    modifier = Modifier.size(18.dp)
+                )
+                Spacer(modifier = Modifier.size(8.dp))
+                Text(
+                    text = stringResource(R.string.remittance_send_button),
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = FontWeight.Bold
+                )
             }
-
+        }
+    ) {
             // Currency Exchange conversion card
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(12.dp),
-                colors = CardDefaults.cardColors(containerColor = com.maisha.game.ui.theme.CardHoneyBg),
-                border = BorderStroke(1.dp, com.maisha.game.ui.theme.CardHoneyBorder)
+                colors = CardDefaults.cardColors(containerColor = MaishaKitTheme.tokens.pastels.honey.container),
+                border = BorderStroke(1.dp, MaishaKitTheme.tokens.pastels.honey.border)
             ) {
                 Column(
                     modifier = Modifier
@@ -156,13 +131,13 @@ fun RemittanceSheet(
                             Text(
                                 text = "You Send (${currentCountry.currencyCode})",
                                 style = MaterialTheme.typography.labelSmall,
-                                color = InkTertiary
+                                color = MaishaKitTheme.tokens.inkTertiary
                             )
                             Text(
                                 text = formatMoney(sendAmount, character.countryCode),
                                 style = MaterialTheme.typography.titleLarge,
                                 fontWeight = FontWeight.Bold,
-                                color = InkPrimary
+                                color = MaishaKitTheme.tokens.inkPrimary
                             )
                         }
 
@@ -177,13 +152,13 @@ fun RemittanceSheet(
                             Text(
                                 text = "They Receive (${homeCountry.currencyCode})",
                                 style = MaterialTheme.typography.labelSmall,
-                                color = InkTertiary
+                                color = MaishaKitTheme.tokens.inkTertiary
                             )
                             Text(
                                 text = formatMoney(receivedAmount, character.birthCountryCode),
                                 style = MaterialTheme.typography.titleLarge,
                                 fontWeight = FontWeight.Bold,
-                                color = LifeGreen
+                                color = MaishaKitTheme.tokens.positive.accent
                             )
                         }
                     }
@@ -191,7 +166,7 @@ fun RemittanceSheet(
                     Text(
                         text = stringResource(R.string.remittance_fx_label) + ": ${formatMoney(receivedAmount, character.birthCountryCode)}",
                         style = MaterialTheme.typography.bodySmall,
-                        color = InkTertiary
+                        color = MaishaKitTheme.tokens.inkTertiary
                     )
                 }
             }
@@ -202,7 +177,7 @@ fun RemittanceSheet(
                     text = "Select Wire Amount",
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.SemiBold,
-                    color = InkPrimary
+                    color = MaishaKitTheme.tokens.inkPrimary
                 )
 
                 Row(
@@ -233,8 +208,8 @@ fun RemittanceSheet(
             // Impact Preview Card
             Surface(
                 shape = RoundedCornerShape(10.dp),
-                color = PaperWhite,
-                border = BorderStroke(1.dp, Hairline),
+                color = MaishaKitTheme.tokens.surface,
+                border = BorderStroke(1.dp, MaishaKitTheme.tokens.hairline),
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Row(
@@ -245,7 +220,7 @@ fun RemittanceSheet(
                     Icon(
                         imageVector = Icons.Rounded.Favorite,
                         contentDescription = null,
-                        tint = AccentPink,
+                        tint = MaishaKitTheme.tokens.accentPink,
                         modifier = Modifier.size(20.dp)
                     )
                     Column {
@@ -253,12 +228,12 @@ fun RemittanceSheet(
                             text = stringResource(R.string.remittance_relation_preview, relationBoost),
                             style = MaterialTheme.typography.labelMedium,
                             fontWeight = FontWeight.SemiBold,
-                            color = InkPrimary
+                            color = MaishaKitTheme.tokens.inkPrimary
                         )
                         Text(
                             text = "Boosts family relationships, happiness, and Karma back home.",
                             style = MaterialTheme.typography.bodySmall,
-                            color = InkTertiary
+                            color = MaishaKitTheme.tokens.inkTertiary
                         )
                     }
                 }
@@ -272,33 +247,9 @@ fun RemittanceSheet(
                         formatMoney(character.finance.lifetimeRemittancesSent, character.countryCode)
                     ),
                     style = MaterialTheme.typography.labelSmall,
-                    color = InkTertiary
+                    color = MaishaKitTheme.tokens.inkTertiary
                 )
             }
-
-            // Send Button
-            Button(
-                onClick = { onSendRemittance(sendAmount) },
-                enabled = character.stats.money >= sendAmount && sendAmount > 0,
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(10.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = TealPrimary)
-            ) {
-                Icon(
-                    imageVector = Icons.AutoMirrored.Rounded.Send,
-                    contentDescription = null,
-                    modifier = Modifier.size(18.dp)
-                )
-                Spacer(modifier = Modifier.size(8.dp))
-                Text(
-                    text = stringResource(R.string.remittance_send_button),
-                    style = MaterialTheme.typography.labelLarge,
-                    fontWeight = FontWeight.Bold
-                )
-            }
-
-            Spacer(modifier = Modifier.height(24.dp))
-        }
     }
 }
 
@@ -312,8 +263,8 @@ private fun RemittancePresetChip(
     Surface(
         onClick = onClick,
         shape = RoundedCornerShape(8.dp),
-        color = if (isSelected) TealPrimary.copy(alpha = 0.15f) else CreamBg,
-        border = BorderStroke(1.dp, if (isSelected) TealPrimary else Hairline),
+        color = if (isSelected) TealPrimary.copy(alpha = 0.15f) else MaishaKitTheme.tokens.canvas,
+        border = BorderStroke(1.dp, if (isSelected) TealPrimary else MaishaKitTheme.tokens.hairline),
         modifier = modifier
     ) {
         Box(
@@ -324,7 +275,7 @@ private fun RemittancePresetChip(
                 text = label,
                 style = MaterialTheme.typography.labelMedium,
                 fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
-                color = if (isSelected) TealPrimary else InkPrimary
+                color = if (isSelected) TealPrimary else MaishaKitTheme.tokens.inkPrimary
             )
         }
     }

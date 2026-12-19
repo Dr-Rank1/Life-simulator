@@ -119,10 +119,8 @@
     <string name="share_career_job_level">%1$s, Nivel %2$d</string>
     <string name="share_career_former">Ex %1$s</string>
     <string name="share_career_freespirit">Vivían la vida en sus propios términos.</string>
-    <string name="share_family_married_kids">Casado con %1$s · %2$d hijo(s)</string>
-    <string name="share_family_married">Casado con %1$s</string>
-    <string name="share_family_kids_only">%d niño(s), volando solo</string>
-    <string name="share_family_never_settled">Nunca me establecí</string>
+<string name="share_family_married">Casado con %1$s</string>
+<string name="share_family_never_settled">Nunca me establecí</string>
     <string name="notification_channel_name">recordatorios de vida</string>
     <string name="notification_channel_description">Recordatorios amistosos para controlar sus vidas Maisha</string>
     <string name="notification_daily_title">Maisha</string>
@@ -212,8 +210,7 @@
     <string name="section_integration">Nivel de integración</string>
     <string name="section_passports_held">Pasaportes retenidos</string>
     <string name="section_immigration_office">Oficina de Inmigración</string>
-    <string name="immigration_status_summary">Visa actual: %1$s · %2$d año(s) restante(s)</string>
-    <string name="immigration_no_visa">ninguno</string>
+<string name="immigration_no_visa">ninguno</string>
     <string name="immigration_renew_visa_desc">Pague honorarios legales para extender su estadía. Costo: %1$s</string>
     <string name="immigration_citizenship_desc">Presentar el examen de ciudadanía y pagar los honorarios legales (%1$s). El éxito otorga doble ciudadanía.</string>
     <string name="immigration_citizenship_locked">Las solicitudes de ciudadanía se abren después de %1$d años en el extranjero (tienes %2$d).</string>
@@ -223,8 +220,7 @@
     <string name="dialog_renew_visa_body">Se requieren honorarios legales de %1$s para procesar la documentación. Esto no se puede reembolsar.</string>
     <string name="dialog_apply_citizenship_title">¿Solicitar la ciudadanía?</string>
     <string name="dialog_apply_citizenship_body">Se requieren honorarios legales de %1$s y debes aprobar una prueba de ciudadanía basada en tu inteligencia. Las tarifas no se reembolsan si no lo logra.</string>
-    <string name="format_visa_status">Visa: %1$s (quedan %2$d años)</string>
-    <string name="msg_visa_renewed">Su visa fue renovada.</string>
+<string name="msg_visa_renewed">Su visa fue renovada.</string>
     <string name="msg_visa_cannot_afford">No puede pagar las tarifas de renovación de la visa.</string>
     <string name="msg_visa_ineligible">No puede renovar una visa en este momento.</string>
     <string name="msg_citizenship_granted">Ahora es ciudadano: bienvenido a su nuevo pasaporte.</string>
@@ -411,13 +407,10 @@
     <string name="format_upkeep_monthly">Mantenimiento: %s/mes</string>
     <string name="label_heirloom">Reliquia de familia</string>
     <string name="label_heirloom_new">nuevo en la familia</string>
-    <string name="format_heirloom_generations">En la familia durante %1$d generación(es)</string>
-    <string name="heirloom_no_upkeep">Transmitido de generación en generación: se aprecia con el tiempo y no se puede vender.</string>
+<string name="heirloom_no_upkeep">Transmitido de generación en generación: se aprecia con el tiempo y no se puede vender.</string>
     <string name="format_asset_price_upkeep">%1$s · %2$s/mes</string>
     <string name="label_insufficient_funds">Fondos insuficientes</string>
-    <string name="msg_in_prison">En prisión: quedan %d año(s)</string>
-    <string name="msg_incarcerated">Actualmente encarcelado: quedan %d año(s)</string>
-    <string name="section_health">Salud</string>
+<string name="section_health">Salud</string>
     <string name="section_opportunities">Oportunidades</string>
     <string name="section_lifestyle">Estilo de vida y bienestar</string>
     <string name="section_side_hustles">Ajetreos secundarios</string>
@@ -723,8 +716,7 @@
     <string name="msg_child_need_marriage">Es necesario estar casado para tener un hijo.</string>
     <string name="msg_crime_got_away_log">Se salió con la suya con un %1$s y ganó %2$s.</string>
     <string name="msg_crime_success">¡Éxito! Ganaste %1$s.</string>
-    <string name="msg_crime_caught">¡Atrapó! Condenado a %d año(s).</string>
-    <string name="msg_crime_arrested">¡Fuiste arrestado! Elija su representación legal.</string>
+<string name="msg_crime_arrested">¡Fuiste arrestado! Elija su representación legal.</string>
     <string name="msg_trial_acquitted">El jurado lo declaró inocente. ¡Caso desestimado!</string>
     <string name="msg_trial_no_prison_time">Declarado culpable, pero no recibió pena de prisión.</string>
     <string name="dialog_arrest_title">¡Estás bajo arresto!</string>
@@ -1054,17 +1046,13 @@
     <string name="year_recap_savings_interest">Savings grew by %1$s</string>
     <string name="year_recap_portfolio_up">Portfolio up %1$s</string>
     <string name="year_recap_portfolio_down">Portfolio down %1$s</string>
-    <string name="year_recap_visa_tick">Visa clock: %1$d years left</string>
-    <string name="year_recap_culture_shock">Homesickness hit hard abroad</string>
+<string name="year_recap_culture_shock">Homesickness hit hard abroad</string>
     <string name="year_recap_illness">Health took a hit</string>
     <string name="year_recap_promotion">You earned a promotion</string>
-    <string name="year_recap_quest_streak">Quest streak: %1$d years</string>
-    <string name="year_recap_quests_done">Finished %1$d year quests</string>
-    <string name="msg_year_quest_midyear_complete">Quest progress! %1$d complete</string>
+<string name="msg_year_quest_midyear_complete">Quest progress! %1$d complete</string>
     <string name="section_bucket_spotlight">Bucket list</string>
     <string name="bucket_spotlight_pending">In progress</string>
-    <string name="btn_show_earlier_years">Earlier years (%1$d)</string>
-    <string name="btn_collapse_earlier_years">Show less</string>
+<string name="btn_collapse_earlier_years">Show less</string>
     <string name="actions_subtitle">What will you do?</string>
     <string name="chip_actions_all">All</string>
     <string name="chip_actions_care">Care</string>
@@ -1140,18 +1128,7 @@
     <string name="chip_shop_car">Cars</string>
     <string name="chip_shop_motorbike">Bikes</string>
     <string name="chip_shop_heirloom">Heirlooms</string>
-    <plurals name="child_count">
-        <item quantity="zero">No children</item>
-        <item quantity="one">%d child</item>
-        <item quantity="other">%d children</item>
-    </plurals>
-    <plurals name="years_remaining">
-        <item quantity="one">%d year remaining</item>
-        <item quantity="other">%d years remaining</item>
-    </plurals>
-
-
-    <!-- Synced from EN (interim) -->
+<!-- Synced from EN (interim) -->
     <string name="tip_year_quests">Complete yearly quests on the Life tab for karma and streaks.</string>
     <string name="tip_leisure">Leisure on Actions boosts mood — pick something that fits your age.</string>
     <string name="tip_assets_markets">Savings and investments grow over Age Ups on the Assets Markets tab.</string>

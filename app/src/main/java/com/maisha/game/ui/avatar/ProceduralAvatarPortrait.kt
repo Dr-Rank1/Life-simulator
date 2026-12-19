@@ -4,14 +4,28 @@ package com.maisha.game.ui.avatar
 import android.graphics.Bitmap
 import android.util.LruCache
 import androidx.annotation.VisibleForTesting
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.keyframes
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.CornerRadius
@@ -23,6 +37,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Canvas as ComposeCanvas
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
@@ -30,33 +45,151 @@ import androidx.compose.ui.graphics.drawscope.CanvasDrawScope
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.scale
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.dp
 import com.maisha.game.data.model.AgeStage
 import com.maisha.game.data.model.AgingDetails
 import com.maisha.game.data.model.AvatarConfig
+import com.maisha.game.data.model.AvatarOutfitStyle
 import com.maisha.game.data.model.Expression
 import com.maisha.game.data.model.EyewearStyle
 import com.maisha.game.data.model.FacialHairStyle
 import com.maisha.game.data.model.ageStageFor
 import com.maisha.game.domain.CollectionsCatalog
 import com.maisha.game.domain.DailyStreakState
+import com.maisha.game.performance.PerformanceTier
+import com.maisha.game.ui.theme.AvatarPalettes as AvatarColors
+import com.maisha.game.ui.theme.LocalPerformanceTier
+import com.maisha.game.ui.theme.LocalReducedMotion
 import java.util.concurrent.atomic.AtomicLong
 
 /**
  * Cache key for offscreen rasterized list portraits.
- * Keyed by sanitized [config], [expression], [stage], and quantized [sizePx].
  */
 @Immutable
 data class AvatarBitmapCacheKey(
     val config: AvatarConfig,
     val expression: Expression,
     val stage: AgeStage,
+    val sizePx: Int,
+    val outfitStyle: AvatarOutfitStyle = AvatarOutfitStyle.CASUAL,
+    val countryCode: String = "KE",
+    val backgroundPlateId: String? = null,
+    val generationNumber: Int = 1
+)
+
+/** Individual composited portrait layers cached as reusable [ImageBitmap]s (Prompt 32). */
+enum class AvatarLayerPart {
+    BODY_AND_OUTFIT,
+    BACK_HAIR,
+    HEAD,
+    FRONT_HAIR_AND_EXTRAS,
+    EYES_OPEN,
+    EYES_CLOSED,
+    MOUTH
+}
+
+@Immutable
+data class AvatarLayerBitmapKey(
+    val part: AvatarLayerPart,
+    val config: AvatarConfig,
+    val expression: Expression,
+    val stage: AgeStage,
+    val outfitStyle: AvatarOutfitStyle,
+    val countryCode: String,
+    val backgroundPlateId: String?,
+    val generationNumber: Int,
     val sizePx: Int
 )
+
+/** Process-wide LRU cache of individual portrait layers so hero animations do zero vector tessellation. */
+object AvatarLayerBitmapCache {
+    private const val MAX_LAYER_ENTRIES = 256
+    private val lock = Any()
+    private val cache = LruCache<AvatarLayerBitmapKey, ImageBitmap>(MAX_LAYER_ENTRIES)
+
+    fun getOrRender(
+        key: AvatarLayerBitmapKey,
+        density: Density,
+        layoutDirection: LayoutDirection,
+        render: DrawScope.() -> Unit
+    ): ImageBitmap? {
+        synchronized(lock) {
+            cache.get(key)?.let { return it }
+        }
+        val sizePx = key.sizePx.coerceIn(32, 256)
+        val androidBitmap = runCatching {
+            Bitmap.createBitmap(sizePx, sizePx, Bitmap.Config.ARGB_8888)
+        }.getOrNull() ?: return null
+        val bitmap = androidBitmap.asImageBitmap()
+        val canvas = ComposeCanvas(bitmap)
+        CanvasDrawScope().draw(
+            density = density,
+            layoutDirection = layoutDirection,
+            canvas = canvas,
+            size = Size(sizePx.toFloat(), sizePx.toFloat())
+        ) {
+            val sx = sizePx / 100f
+            scale(scaleX = sx, scaleY = sx, pivot = Offset.Zero) {
+                render()
+            }
+        }
+        bitmap.prepareToDraw()
+        synchronized(lock) {
+            cache.get(key)?.let { return it }
+            cache.put(key, bitmap)
+        }
+        return bitmap
+    }
+
+    @VisibleForTesting
+    fun size(): Int = synchronized(lock) { cache.size() }
+
+    @VisibleForTesting
+    fun clearForTest() {
+        synchronized(lock) { cache.evictAll() }
+    }
+}
+
+fun buildLayerKey(
+    part: AvatarLayerPart,
+    config: AvatarConfig,
+    expression: Expression,
+    stage: AgeStage,
+    outfitStyle: AvatarOutfitStyle,
+    countryCode: String,
+    backgroundPlateId: String?,
+    generationNumber: Int,
+    sizePx: Int
+): AvatarLayerBitmapKey {
+    val safeConfig = AvatarAssetMapper.sanitize(config)
+    // Normalize invariant fields per part so unaffected parts share cached bitmaps stably
+    val effectiveExpr = when (part) {
+        AvatarLayerPart.EYES_OPEN, AvatarLayerPart.HEAD, AvatarLayerPart.MOUTH -> expression
+        else -> Expression.NEUTRAL
+    }
+    val effectiveCountry = if (part == AvatarLayerPart.BODY_AND_OUTFIT) countryCode.uppercase() else "XX"
+    val effectiveOutfit = if (part == AvatarLayerPart.BODY_AND_OUTFIT) outfitStyle else AvatarOutfitStyle.CASUAL
+    val effectivePlate = if (part == AvatarLayerPart.BODY_AND_OUTFIT) backgroundPlateId else null
+    val effectiveGen = if (part == AvatarLayerPart.BODY_AND_OUTFIT) generationNumber else 1
+    return AvatarLayerBitmapKey(
+        part = part,
+        config = safeConfig,
+        expression = effectiveExpr,
+        stage = stage,
+        outfitStyle = effectiveOutfit,
+        countryCode = effectiveCountry,
+        backgroundPlateId = effectivePlate,
+        generationNumber = effectiveGen,
+        sizePx = sizePx.coerceIn(32, 256)
+    )
+}
 
 /**
  * Process-wide bounded LRU cache of pre-rendered procedural portraits for scrollable lists
@@ -139,7 +272,9 @@ fun rememberCachedAvatarBitmap(
     config: AvatarConfig,
     age: Int,
     expression: Expression,
-    sizePx: Int
+    sizePx: Int,
+    outfitStyle: AvatarOutfitStyle? = null,
+    countryCode: String = "KE"
 ): ImageBitmap? {
     val stage = remember(age) { ageStageFor(age) }
     val safeConfig = remember(config) { AvatarAssetMapper.sanitize(config) }
@@ -175,6 +310,13 @@ fun rememberCachedAvatarBitmap(
             outfitColor = rawOutfitColor
         )
     }
+    val resolvedOutfit = remember(outfitStyle, safeConfig.outfitPresetId, age, countryCode) {
+        outfitStyle ?: resolveOutfitForState(
+            age = age,
+            countryCode = countryCode,
+            presetId = safeConfig.outfitPresetId
+        )
+    }
     val clampedPx = sizePx.coerceIn(32, 256)
     val density = LocalDensity.current
     val layoutDirection = LocalLayoutDirection.current
@@ -182,6 +324,8 @@ fun rememberCachedAvatarBitmap(
         safeConfig,
         expression,
         stage,
+        resolvedOutfit,
+        countryCode,
         clampedPx,
         palette,
         isSeniorOrGray,
@@ -192,7 +336,9 @@ fun rememberCachedAvatarBitmap(
             config = safeConfig,
             expression = expression,
             stage = stage,
-            sizePx = clampedPx
+            sizePx = clampedPx,
+            outfitStyle = resolvedOutfit,
+            countryCode = countryCode.uppercase()
         )
         AvatarBitmapCache.getOrRender(key, density, layoutDirection) {
             val sx = size.width / 100f
@@ -205,7 +351,11 @@ fun rememberCachedAvatarBitmap(
                     palette = palette,
                     isSeniorOrGray = isSeniorOrGray,
                     allowAdultFeatures = allowAdultFeatures,
-                    allowGlasses = allowGlasses
+                    allowGlasses = allowGlasses,
+                    outfitStyle = resolvedOutfit,
+                    countryCode = countryCode,
+                    backgroundPlateId = safeConfig.backgroundPlateId,
+                    generationNumber = 1
                 )
             }
         }
@@ -215,10 +365,10 @@ fun rememberCachedAvatarBitmap(
 /**
  * High-fidelity, offline procedural 2D character portrait engine.
  *
- * When [useCachedBitmap] is true (list rows such as PersonCard, heir cards, slot cards),
- * renders once to a cached [ImageBitmap] keyed by `(avatarConfig, expression, stage, size)`
- * so list scrolls avoid live vector draw calls. Hero portraits pass `useCachedBitmap = false`
- * to redraw live with zero per-frame allocations inside `DrawScope`.
+ * When [animateHero] is true (Hero banner only, skipping Low tier & ReduceMotion), pre-renders
+ * individual layers (`body`, `back hair`, `head`, `eyes open/closed`, `mouth`, `front hair`)
+ * into [AvatarLayerBitmapCache] and drives breathing, periodic blink, 150ms expression crossfade,
+ * and stat-delta reaction via `graphicsLayer` with zero per-frame allocations or recomposition.
  */
 @Composable
 fun ProceduralAvatarPortrait(
@@ -227,10 +377,29 @@ fun ProceduralAvatarPortrait(
     expression: Expression,
     modifier: Modifier = Modifier,
     useCachedBitmap: Boolean = false,
-    frameId: String? = null
+    frameId: String? = null,
+    outfitStyle: AvatarOutfitStyle? = null,
+    countryCode: String = "KE",
+    backgroundPlateId: String? = null,
+    generationNumber: Int = 1,
+    animateHero: Boolean = false,
+    statReactionNonce: Int = 0,
+    statReactionPositive: Boolean? = null
 ) {
     val stage = remember(age) { ageStageFor(age) }
     val safeConfig = remember(config) { AvatarAssetMapper.sanitize(config) }
+    val resolvedOutfit = remember(outfitStyle, safeConfig.outfitPresetId, age, countryCode) {
+        val candidate = outfitStyle ?: resolveOutfitForState(
+            age = age,
+            countryCode = countryCode,
+            presetId = safeConfig.outfitPresetId
+        )
+        if (isOutfitAllowedForAge(candidate, age)) candidate else resolveOutfitForState(age = age, countryCode = countryCode)
+    }
+    val effectivePlateId = backgroundPlateId ?: safeConfig.backgroundPlateId ?: frameId
+    val reducedMotion = LocalReducedMotion.current
+    val perfTier = LocalPerformanceTier.current
+    val shouldAnimateHero = animateHero && !reducedMotion && perfTier != PerformanceTier.LOW
 
     val rawSkinColor = remember(safeConfig.skinTone) {
         AvatarAssetMapper.skinTint(safeConfig.skinTone)
@@ -274,18 +443,205 @@ fun ProceduralAvatarPortrait(
     }
 
     BoxWithConstraints(
-        modifier = modifier
-            .fillMaxSize()
+        modifier = modifier.fillMaxSize()
     ) {
-        if (useCachedBitmap) {
-            val density = LocalDensity.current
-            val layoutDirection = LocalLayoutDirection.current
-            val minDimDp = if (maxWidth < maxHeight) maxWidth else maxHeight
-            val sizePx = with(density) { minDimDp.roundToPx().coerceIn(32, 256) }
+        val density = LocalDensity.current
+        val layoutDirection = LocalLayoutDirection.current
+        val minDimDp = if (maxWidth < maxHeight) maxWidth else maxHeight
+        val sizePx = with(density) { minDimDp.roundToPx().coerceIn(32, 256) }
+
+        if (shouldAnimateHero) {
+            val blinkDurationMs = remember(safeConfig.skinTone, safeConfig.hairStyle) {
+                3400 + ((safeConfig.skinTone * 473 + safeConfig.hairStyle * 291) % 2400)
+            }
+            val heroInfinite = rememberInfiniteTransition(label = "heroAvatarPresence")
+            val breathScale = heroInfinite.animateFloat(
+                initialValue = 1.0f,
+                targetValue = 1.015f,
+                animationSpec = infiniteRepeatable(
+                    animation = tween(durationMillis = 3000, easing = FastOutSlowInEasing),
+                    repeatMode = RepeatMode.Reverse
+                ),
+                label = "heroBreathScale"
+            )
+            val blinkPhase = heroInfinite.animateFloat(
+                initialValue = 0f,
+                targetValue = 0f,
+                animationSpec = infiniteRepeatable(
+                    animation = keyframes {
+                        durationMillis = blinkDurationMs
+                        0f at 0
+                        0f at (blinkDurationMs - 240)
+                        1f at (blinkDurationMs - 170)
+                        1f at (blinkDurationMs - 80)
+                        0f at blinkDurationMs
+                    }
+                ),
+                label = "heroBlinkPhase"
+            )
+
+            var prevExpr by remember { mutableStateOf(expression) }
+            var activeExpr by remember { mutableStateOf(expression) }
+            val exprBlend = remember { Animatable(1f) }
+            LaunchedEffect(expression) {
+                if (expression != activeExpr) {
+                    prevExpr = activeExpr
+                    activeExpr = expression
+                    exprBlend.snapTo(0f)
+                    exprBlend.animateTo(1f, tween(durationMillis = 150, easing = FastOutSlowInEasing))
+                }
+            }
+
+            val reactionOffsetPx = remember { Animatable(0f) }
+            val bouncePx = with(density) { 5.dp.toPx() }
+            LaunchedEffect(statReactionNonce) {
+                if (statReactionNonce > 0 && statReactionPositive != null) {
+                    val peak = if (statReactionPositive) -bouncePx else bouncePx
+                    reactionOffsetPx.animateTo(peak, tween(140, easing = FastOutSlowInEasing))
+                    reactionOffsetPx.animateTo(0f, tween(240, easing = FastOutSlowInEasing))
+                }
+            }
+
+            val layerSizePx = sizePx.coerceIn(64, 256)
+            val bodyBmp = remember(safeConfig, stage, resolvedOutfit, countryCode, effectivePlateId, generationNumber, layerSizePx, palette) {
+                AvatarLayerBitmapCache.getOrRender(
+                    buildLayerKey(AvatarLayerPart.BODY_AND_OUTFIT, safeConfig, Expression.NEUTRAL, stage, resolvedOutfit, countryCode, effectivePlateId, generationNumber, layerSizePx),
+                    density, layoutDirection
+                ) {
+                    drawPortraitBackgroundPlate(effectivePlateId, palette.backdropBrush, generationNumber)
+                    drawOutfitCollarAndTorso(
+                        shouldersPath = AvatarPortraitGeometry.Shoulders,
+                        collarPath = AvatarPortraitGeometry.Collar,
+                        onesieBibPath = AvatarPortraitGeometry.OnesieBib,
+                        style = resolvedOutfit,
+                        countryCode = countryCode,
+                        casualOutfitColor = palette.outfit,
+                        casualLight20 = palette.outfitLight20,
+                        casualLight35 = palette.outfitLight35,
+                        shoulderShadowBrush = palette.shoulderShadowBrush
+                    )
+                    drawNeckAndShadow(palette, stage)
+                }
+            }
+            val backHairBmp = remember(safeConfig.hairStyle, stage, palette.hairDark18, layerSizePx) {
+                AvatarLayerBitmapCache.getOrRender(
+                    buildLayerKey(AvatarLayerPart.BACK_HAIR, safeConfig, Expression.NEUTRAL, stage, resolvedOutfit, countryCode, null, 1, layerSizePx),
+                    density, layoutDirection
+                ) {
+                    if (stage != AgeStage.BABY) drawBackHair(safeConfig.hairStyle, palette.hairDark18)
+                }
+            }
+            val headBmp = remember(safeConfig.skinTone, safeConfig.facialFeature, activeExpr, isSeniorOrGray, stage, layerSizePx, palette) {
+                AvatarLayerBitmapCache.getOrRender(
+                    buildLayerKey(AvatarLayerPart.HEAD, safeConfig, activeExpr, stage, resolvedOutfit, countryCode, null, 1, layerSizePx),
+                    density, layoutDirection
+                ) {
+                    drawEars(palette)
+                    drawHeadSilhouette(palette, stage)
+                    drawSkinShadingAndBlush(palette, safeConfig.facialFeature)
+                    if (isSeniorOrGray) drawSeniorWrinkles(palette)
+                    drawNose(palette)
+                    drawEyebrows(activeExpr, palette)
+                }
+            }
+            val eyesOpenBmp = remember(activeExpr, palette, layerSizePx) {
+                AvatarLayerBitmapCache.getOrRender(
+                    buildLayerKey(AvatarLayerPart.EYES_OPEN, safeConfig, activeExpr, stage, resolvedOutfit, countryCode, null, 1, layerSizePx),
+                    density, layoutDirection
+                ) { drawEyes(activeExpr, palette) }
+            }
+            val prevEyesBmp = remember(prevExpr, palette, layerSizePx) {
+                AvatarLayerBitmapCache.getOrRender(
+                    buildLayerKey(AvatarLayerPart.EYES_OPEN, safeConfig, prevExpr, stage, resolvedOutfit, countryCode, null, 1, layerSizePx),
+                    density, layoutDirection
+                ) { drawEyes(prevExpr, palette) }
+            }
+            val eyesClosedBmp = remember(palette, layerSizePx) {
+                AvatarLayerBitmapCache.getOrRender(
+                    buildLayerKey(AvatarLayerPart.EYES_CLOSED, safeConfig, Expression.NEUTRAL, stage, resolvedOutfit, countryCode, null, 1, layerSizePx),
+                    density, layoutDirection
+                ) { drawClosedBlinkEyes() }
+            }
+            val mouthBmp = remember(activeExpr, palette, layerSizePx) {
+                AvatarLayerBitmapCache.getOrRender(
+                    buildLayerKey(AvatarLayerPart.MOUTH, safeConfig, activeExpr, stage, resolvedOutfit, countryCode, null, 1, layerSizePx),
+                    density, layoutDirection
+                ) { drawMouth(activeExpr, palette) }
+            }
+            val prevMouthBmp = remember(prevExpr, palette, layerSizePx) {
+                AvatarLayerBitmapCache.getOrRender(
+                    buildLayerKey(AvatarLayerPart.MOUTH, safeConfig, prevExpr, stage, resolvedOutfit, countryCode, null, 1, layerSizePx),
+                    density, layoutDirection
+                ) { drawMouth(prevExpr, palette) }
+            }
+            val frontHairBmp = remember(safeConfig, stage, allowAdultFeatures, allowGlasses, layerSizePx, palette) {
+                AvatarLayerBitmapCache.getOrRender(
+                    buildLayerKey(AvatarLayerPart.FRONT_HAIR_AND_EXTRAS, safeConfig, Expression.NEUTRAL, stage, resolvedOutfit, countryCode, null, 1, layerSizePx),
+                    density, layoutDirection
+                ) {
+                    if (allowAdultFeatures && safeConfig.facialHair != null) {
+                        drawFacialHair(safeConfig.facialHair, palette)
+                    }
+                    drawFrontHair(safeConfig.hairStyle, palette, stage)
+                    if (allowGlasses && safeConfig.eyewear != null) {
+                        drawEyewear(safeConfig.eyewear)
+                    }
+                    safeConfig.accessoryId?.let { drawAccessory(it) }
+                    drawCircle(
+                        color = AvatarColors.InnerRing,
+                        radius = 49.25f,
+                        center = AvatarPortraitGeometry.Center50,
+                        style = AvatarPortraitGeometry.Stroke1_5
+                    )
+                }
+            }
+
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .clip(CircleShape)
+                    .graphicsLayer {
+                        val s = breathScale.value
+                        scaleX = s
+                        scaleY = s
+                        transformOrigin = TransformOrigin(0.5f, 0.88f)
+                        translationY = reactionOffsetPx.value
+                    }
+            ) {
+                Canvas(modifier = Modifier.fillMaxSize()) {
+                    val dst = IntSize(size.width.toInt().coerceAtLeast(1), size.height.toInt().coerceAtLeast(1))
+                    bodyBmp?.let { drawImage(it, dstSize = dst) }
+                    backHairBmp?.let { drawImage(it, dstSize = dst) }
+                    headBmp?.let { drawImage(it, dstSize = dst) }
+
+                    val mix = exprBlend.value.coerceIn(0f, 1f)
+                    if (blinkPhase.value >= 0.5f) {
+                        eyesClosedBmp?.let { drawImage(it, dstSize = dst) }
+                    } else if (mix < 0.99f && prevExpr != activeExpr) {
+                        prevEyesBmp?.let { drawImage(it, dstSize = dst, alpha = 1f - mix) }
+                        eyesOpenBmp?.let { drawImage(it, dstSize = dst, alpha = mix) }
+                    } else {
+                        eyesOpenBmp?.let { drawImage(it, dstSize = dst) }
+                    }
+
+                    if (mix < 0.99f && prevExpr != activeExpr) {
+                        prevMouthBmp?.let { drawImage(it, dstSize = dst, alpha = 1f - mix) }
+                        mouthBmp?.let { drawImage(it, dstSize = dst, alpha = mix) }
+                    } else {
+                        mouthBmp?.let { drawImage(it, dstSize = dst) }
+                    }
+                    frontHairBmp?.let { drawImage(it, dstSize = dst) }
+                }
+            }
+        } else if (useCachedBitmap) {
             val bitmap = remember(
                 safeConfig,
                 expression,
                 stage,
+                resolvedOutfit,
+                countryCode,
+                effectivePlateId,
+                generationNumber,
                 sizePx,
                 palette,
                 isSeniorOrGray,
@@ -296,7 +652,11 @@ fun ProceduralAvatarPortrait(
                     config = safeConfig,
                     expression = expression,
                     stage = stage,
-                    sizePx = sizePx
+                    sizePx = sizePx,
+                    outfitStyle = resolvedOutfit,
+                    countryCode = countryCode.uppercase(),
+                    backgroundPlateId = effectivePlateId,
+                    generationNumber = generationNumber
                 )
                 AvatarBitmapCache.getOrRender(key, density, layoutDirection) {
                     val sx = size.width / 100f
@@ -309,7 +669,11 @@ fun ProceduralAvatarPortrait(
                             palette = palette,
                             isSeniorOrGray = isSeniorOrGray,
                             allowAdultFeatures = allowAdultFeatures,
-                            allowGlasses = allowGlasses
+                            allowGlasses = allowGlasses,
+                            outfitStyle = resolvedOutfit,
+                            countryCode = countryCode,
+                            backgroundPlateId = effectivePlateId,
+                            generationNumber = generationNumber
                         )
                     }
                 }
@@ -339,7 +703,11 @@ fun ProceduralAvatarPortrait(
                             palette = palette,
                             isSeniorOrGray = isSeniorOrGray,
                             allowAdultFeatures = allowAdultFeatures,
-                            allowGlasses = allowGlasses
+                            allowGlasses = allowGlasses,
+                            outfitStyle = resolvedOutfit,
+                            countryCode = countryCode,
+                            backgroundPlateId = effectivePlateId,
+                            generationNumber = generationNumber
                         )
                     }
                 }
@@ -360,7 +728,11 @@ fun ProceduralAvatarPortrait(
                         palette = palette,
                         isSeniorOrGray = isSeniorOrGray,
                         allowAdultFeatures = allowAdultFeatures,
-                        allowGlasses = allowGlasses
+                        allowGlasses = allowGlasses,
+                        outfitStyle = resolvedOutfit,
+                        countryCode = countryCode,
+                        backgroundPlateId = effectivePlateId,
+                        generationNumber = generationNumber
                     )
                 }
             }
@@ -421,44 +793,33 @@ fun AvatarFrameOverlay(
             val cy = center.y
             drawCircle(color = accentFill, radius = markerRadius, center = Offset(cx, cy - radius))
             drawCircle(color = accentFill, radius = markerRadius, center = Offset(cx, cy + radius))
-            if (frameId == "frame_cobalt_star" || frameId == "frame_jade_dynasty" || frameId == "frame_eternal_flame") {
-                drawCircle(color = primary, radius = markerRadius * 0.85f, center = Offset(cx - radius, cy))
-                drawCircle(color = primary, radius = markerRadius * 0.85f, center = Offset(cx + radius, cy))
+            when (frameId) {
+                "frame_cobalt_star", "frame_jade_dynasty", "frame_eternal_flame", "frame_gold", "frame_silver" -> {
+                    drawCircle(color = primary, radius = markerRadius * 0.85f, center = Offset(cx - radius, cy))
+                    drawCircle(color = primary, radius = markerRadius * 0.85f, center = Offset(cx + radius, cy))
+                }
+                "frame_laurel" -> {
+                    for (side in listOf(-1f, 1f)) {
+                        for (i in 0..3) {
+                            val angleDeg = 22.0 + i * 24.0
+                            val rad = Math.toRadians(angleDeg)
+                            val lx = cx + side * radius * Math.sin(rad).toFloat()
+                            val ly = cy + radius * Math.cos(rad).toFloat()
+                            drawCircle(color = primary, radius = markerRadius * 0.85f, center = Offset(lx, ly))
+                            drawCircle(color = accentFill, radius = markerRadius * 0.42f, center = Offset(lx, ly))
+                        }
+                    }
+                }
+                "frame_family_crest" -> {
+                    drawCircle(color = accentFill, radius = markerRadius * 1.35f, center = Offset(cx, cy - radius))
+                    drawCircle(color = primary, radius = markerRadius * 0.7f, center = Offset(cx, cy - radius))
+                }
             }
         }
     }
 }
 
-private object AvatarColors {
-    val BackdropTop = Color(0xFFF8FAFC)
-    val BackdropBottom = Color(0xFFE2E8F0)
-    val InnerRing = Color(0xFF94A3B8).copy(alpha = 0.35f)
-    val SeniorSlate = Color(0xFF94A3B8)
-    val DarkSlate = Color(0xFF1E293B)
-    val DeepPupil = Color(0xFF0F172A)
-    val BrowLightFallback = Color(0xFF475569)
-    val TearDrop = Color(0xFF38BDF8).copy(alpha = 0.85f)
-    val CatchlightSecondary = Color.White.copy(alpha = 0.75f)
-    val CheekBlushCenter = Color(0xFFF43F5E).copy(alpha = 0.16f)
-    val Freckle = Color(0xFF78350F).copy(alpha = 0.32f)
-    val BeautyMark = Color(0xFF29150B)
-    val GrinInterior = Color(0xFF881337)
-    val Tongue = Color(0xFFFB7185)
-    val SurprisedInterior = Color(0xFF4C0519)
-    val SheenWhite = Color.White.copy(alpha = 0.16f)
-    val OnesieButtonWhite = Color.White.copy(alpha = 0.85f)
-    val SunglassesFill = Color(0xFF0F172A).copy(alpha = 0.88f)
-    val SunglassesFrame = Color(0xFF0F172A)
-    val TortoiseFrame = Color(0xFF451A03)
-    val LensSlash = Color.White.copy(alpha = 0.30f)
-    val BeanieBody = Color(0xFF0F172A)
-    val BeanieBrim = Color(0xFF1E293B)
-    val EarringGold = Color(0xFFF59E0B)
-    val EarringHighlight = Color.White.copy(alpha = 0.9f)
-    val PinPetal = Color(0xFFF43F5E)
-    val PinCore = Color(0xFFFDE047)
-    val ShoulderShadowBottom = Color.Black.copy(alpha = 0.16f)
-}
+/** Avatar portrait colors are centralized in `ui/theme/IllustrationPalettes.kt`. */
 
 @Immutable
 private class ProceduralAvatarPalette(
@@ -1034,14 +1395,14 @@ private fun DrawScope.drawProceduralAvatar(
     palette: ProceduralAvatarPalette,
     isSeniorOrGray: Boolean,
     allowAdultFeatures: Boolean,
-    allowGlasses: Boolean
+    allowGlasses: Boolean,
+    outfitStyle: AvatarOutfitStyle = AvatarOutfitStyle.CASUAL,
+    countryCode: String = "KE",
+    backgroundPlateId: String? = null,
+    generationNumber: Int = 1
 ) {
-    // 1. Soft Portrait Backdrop Gradient
-    drawCircle(
-        brush = palette.backdropBrush,
-        radius = 50f,
-        center = AvatarPortraitGeometry.Center50
-    )
+    // 1. Soft Portrait Backdrop / Unlocked Plate Gradient
+    drawPortraitBackgroundPlate(backgroundPlateId, palette.backdropBrush, generationNumber)
 
     // 2. Layer 1: Back Hair Silhouette (Styles 3, 4, 5, 6, 7)
     if (stage != AgeStage.BABY) {
@@ -1049,7 +1410,17 @@ private fun DrawScope.drawProceduralAvatar(
     }
 
     // 3. Layer 2: Sloped Shoulders, Outfit Collar, Neck & Chin Cast Shadow
-    drawShouldersAndCollar(palette, stage)
+    drawOutfitCollarAndTorso(
+        shouldersPath = AvatarPortraitGeometry.Shoulders,
+        collarPath = AvatarPortraitGeometry.Collar,
+        onesieBibPath = AvatarPortraitGeometry.OnesieBib,
+        style = outfitStyle,
+        countryCode = countryCode,
+        casualOutfitColor = palette.outfit,
+        casualLight20 = palette.outfitLight20,
+        casualLight35 = palette.outfitLight35,
+        shoulderShadowBrush = palette.shoulderShadowBrush
+    )
     drawNeckAndShadow(palette, stage)
 
     // 4. Layer 3: Ears, Sculpted Head Silhouette & Soft Facial Shading
@@ -1108,27 +1479,6 @@ private fun DrawScope.drawBackHair(hairStyle: Int, hairColor: Color) {
         }
         6 -> drawPath(AvatarPortraitGeometry.Puff, hairColor)
         7 -> drawPath(AvatarPortraitGeometry.AfroBack, hairColor)
-    }
-}
-
-private fun DrawScope.drawShouldersAndCollar(palette: ProceduralAvatarPalette, stage: AgeStage) {
-    drawPath(AvatarPortraitGeometry.Shoulders, palette.outfit)
-    drawPath(path = AvatarPortraitGeometry.Shoulders, brush = palette.shoulderShadowBrush)
-
-    if (stage == AgeStage.BABY) {
-        drawPath(
-            path = AvatarPortraitGeometry.OnesieBib,
-            color = palette.outfitLight35,
-            style = AvatarPortraitGeometry.Stroke2_4Round
-        )
-        drawCircle(AvatarColors.OnesieButtonWhite, radius = 1.3f, center = AvatarPortraitGeometry.OnesieBtn1)
-        drawCircle(AvatarColors.OnesieButtonWhite, radius = 1.3f, center = AvatarPortraitGeometry.OnesieBtn2)
-    } else {
-        drawPath(
-            path = AvatarPortraitGeometry.Collar,
-            color = palette.outfitLight20,
-            style = AvatarPortraitGeometry.Stroke2_2Round
-        )
     }
 }
 
@@ -1195,6 +1545,11 @@ private fun DrawScope.drawNose(palette: ProceduralAvatarPalette) {
         radius = 1.0f,
         center = AvatarPortraitGeometry.NoseTipCenter
     )
+}
+
+private fun DrawScope.drawClosedBlinkEyes() {
+    drawLine(AvatarColors.DarkSlate, Offset(32f, 36.5f), Offset(42f, 36.8f), 2.1f, StrokeCap.Round)
+    drawLine(AvatarColors.DarkSlate, Offset(58f, 36.8f), Offset(68f, 36.5f), 2.1f, StrokeCap.Round)
 }
 
 private fun DrawScope.drawEyes(expression: Expression, palette: ProceduralAvatarPalette) {

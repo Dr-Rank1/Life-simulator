@@ -3,6 +3,7 @@ package com.maisha.game.ui.summary
 import android.content.Context
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import com.maisha.game.R
 import com.maisha.game.data.CountryCatalog
@@ -70,8 +71,14 @@ internal object LifeSummaryFormatters {
         "highlight_title_former_career" -> stringResource(R.string.highlight_title_former_career, highlight.detailArg)
         "highlight_title_business_owner" -> stringResource(R.string.highlight_title_business_owner, highlight.detailArg)
         "highlight_title_graduated" -> stringResource(R.string.highlight_title_graduated)
-        "highlight_title_crime_arrested" -> stringResource(R.string.highlight_title_crime_arrested, highlight.amount.coerceAtLeast(1))
-        "highlight_title_crime_escape" -> stringResource(R.string.highlight_title_crime_escape, highlight.amount.coerceAtLeast(1))
+        "highlight_title_crime_arrested" -> {
+            val times = highlight.amount.coerceAtLeast(1)
+            pluralStringResource(R.plurals.highlight_title_crime_arrested, times, times)
+        }
+        "highlight_title_crime_escape" -> {
+            val escapes = highlight.amount.coerceAtLeast(1)
+            pluralStringResource(R.plurals.highlight_title_crime_escape, escapes, escapes)
+        }
         "highlight_title_double_life" -> stringResource(R.string.highlight_title_double_life, highlight.detailArg)
         "highlight_title_underworld" -> stringResource(R.string.highlight_title_underworld, highlight.amount)
         "highlight_title_fortune_millionaire" -> stringResource(

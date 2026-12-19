@@ -24,6 +24,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -37,6 +38,7 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -48,6 +50,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.isTraversalGroup
@@ -88,6 +91,8 @@ import com.maisha.game.ui.components.PersonCard
 import com.maisha.game.ui.components.PersonDetailSheet
 import com.maisha.game.ui.components.PetCard
 import com.maisha.game.ui.components.PetDetailSheet
+import com.maisha.game.ui.components.JuaMascot
+import com.maisha.game.ui.components.JuaPose
 import com.maisha.game.ui.components.rememberConfirmableAction
 import com.maisha.game.ui.kit.BannerSeverity
 import com.maisha.game.ui.kit.EmptyState
@@ -330,17 +335,38 @@ fun FamilyScreen(
         !incarcerated &&
         !awaitingTrial
 
-    Box(
-        modifier = modifier
-            .fillMaxSize()
-            .background(tokens.canvas)
-    ) {
-        Column(
-            modifier = Modifier
+    val familyListState = rememberLazyListState()
+    val bannerState = com.maisha.game.ui.kit.rememberContextBannerCollapseState()
+    val familyContext = com.maisha.game.ui.theme.MaishaContext.FAMILY
+    CompositionLocalProvider(com.maisha.game.ui.theme.LocalMaishaContext provides familyContext) {
+        Box(
+            modifier = modifier
                 .fillMaxSize()
-                .padding(horizontal = 12.dp, vertical = 8.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
+                .background(tokens.canvas)
+                .nestedScroll(
+                    bannerState.createNestedScroll {
+                        isTreeView || (familyListState.firstVisibleItemIndex == 0 && familyListState.firstVisibleItemScrollOffset == 0)
+                    }
+                )
         ) {
+            Column(modifier = Modifier.fillMaxSize()) {
+                com.maisha.game.ui.kit.ContextHeaderBanner(
+                    context = familyContext,
+                    title = stringResource(R.string.screen_family),
+                    subtitle = stringResource(R.string.format_family_member_count, character.family.size + character.pets.size),
+                    leadingIcon = AppIcons.Family,
+                    scrollOffsetPx = bannerState.scrollOffsetPx,
+                    collapseRangePx = bannerState.collapseRangePx,
+                    expandedHeight = 96.dp,
+                    collapsedHeight = 56.dp
+                )
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .weight(1f)
+                        .padding(horizontal = 12.dp, vertical = 8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
             if (hasBondFamilyQuest) {
                 InlineBanner(
                     message = stringResource(R.string.family_quest_hint),
@@ -470,6 +496,7 @@ fun FamilyScreen(
                     body = stringResource(R.string.empty_family),
                     icon = AppIcons.Family,
                     tone = Tone.WARM,
+                    vectorIllustration = { JuaMascot(pose = JuaPose.WAVE, size = 60.dp) },
                     ctaLabel = if (canDateFromScreen) stringResource(R.string.btn_find_date) else null,
                     onCtaClick = if (canDateFromScreen) onFindDate else null,
                     modifier = Modifier.padding(top = MaishaSpacing.sm)
@@ -480,10 +507,12 @@ fun FamilyScreen(
                     body = stringResource(R.string.family_filter_empty_body),
                     icon = AppIcons.Sunrise,
                     tone = Tone.INFO,
+                    vectorIllustration = { JuaMascot(pose = JuaPose.THINK, size = 56.dp) },
                     modifier = Modifier.padding(top = MaishaSpacing.sm)
                 )
             } else {
                 LazyColumn(
+                    state = familyListState,
                     modifier = Modifier
                         .weight(1f)
                         .fillMaxWidth()
@@ -659,6 +688,7 @@ fun FamilyScreen(
                 }
             }
         }
+        }
 
         if (canHostParty) {
             FloatingActionButton(
@@ -677,6 +707,7 @@ fun FamilyScreen(
             }
         }
     }
+    }
 
     if (showPartyTiers) {
         SheetScaffold(
@@ -684,6 +715,7 @@ fun FamilyScreen(
             subtitle = stringResource(R.string.btn_host_party),
             leadingIcon = AppIcons.Family,
             tone = Tone.POSITIVE,
+            context = com.maisha.game.ui.theme.MaishaContext.FAMILY,
             onDismiss = { showPartyTiers = false }
         ) {
             LedgeButton(
@@ -1171,6 +1203,7 @@ fun FeudManageDialog(
         subtitle = stringResource(R.string.reactive_feud_desc, feud.rivalFamilyName, feud.intensity),
         leadingIcon = AppIcons.UnderworldHeat,
         tone = Tone.DANGER,
+        context = com.maisha.game.ui.theme.MaishaContext.CRIME,
         onDismiss = onDismiss
     ) {
         if (feud.originReason.isNotBlank()) {
@@ -1228,6 +1261,7 @@ fun AllianceManageDialog(
         subtitle = stringResource(R.string.reactive_ally_desc, alliance.allyFamilyName, alliance.trustLevel),
         leadingIcon = AppIcons.Philanthropy,
         tone = Tone.POSITIVE,
+        context = com.maisha.game.ui.theme.MaishaContext.FAMILY,
         onDismiss = onDismiss
     ) {
         if (alliance.pactReason.isNotBlank()) {

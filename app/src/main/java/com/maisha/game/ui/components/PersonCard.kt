@@ -40,6 +40,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.maisha.game.R
 import com.maisha.game.data.model.AvatarConfig
+import com.maisha.game.data.model.AvatarOutfitStyle
 import com.maisha.game.data.model.Expression
 import com.maisha.game.data.model.Person
 import com.maisha.game.data.model.RelationType
@@ -52,18 +53,15 @@ import com.maisha.game.ui.kit.LedgeCard
 import com.maisha.game.ui.kit.LedgeCardVariant
 import com.maisha.game.ui.kit.StatusPill
 import com.maisha.game.ui.kit.statThresholdTone
-import com.maisha.game.ui.theme.AccentPink
 import com.maisha.game.ui.theme.AmberWarning
 import com.maisha.game.ui.theme.AppIcons
 import com.maisha.game.ui.theme.CrimsonDanger
 import com.maisha.game.ui.theme.EmeraldCash
-import com.maisha.game.ui.theme.GoldAccent
-import com.maisha.game.ui.theme.LifeGreen
+import com.maisha.game.ui.theme.LightMaishaKitTokens
 import com.maisha.game.ui.theme.MaishaKitTheme
 import com.maisha.game.ui.theme.RoyalIndigo
-import com.maisha.game.ui.theme.SteelSecondary
+import com.maisha.game.ui.theme.StatLooks
 import com.maisha.game.ui.theme.TabularFigures
-import com.maisha.game.ui.theme.TealLight
 import com.maisha.game.ui.theme.TealPrimary
 import com.maisha.game.ui.theme.Tone
 import com.maisha.game.ui.theme.icons.rounded.ChevronRight
@@ -87,10 +85,10 @@ fun relationColor(relation: RelationType): Color = when (relation) {
     RelationType.SPOUSE -> RoyalIndigo
     RelationType.MOTHER, RelationType.FATHER -> TealPrimary
     RelationType.SIBLING -> AmberWarning
-    RelationType.CHILD -> AccentPink
-    RelationType.GRANDCHILD -> LifeGreen
-    RelationType.FRIEND -> TealLight
-    RelationType.BEST_FRIEND -> GoldAccent
+    RelationType.CHILD -> StatLooks
+    RelationType.GRANDCHILD -> EmeraldCash
+    RelationType.FRIEND -> TealPrimary
+    RelationType.BEST_FRIEND -> AmberWarning
     RelationType.ENEMY -> CrimsonDanger
 }
 
@@ -102,7 +100,7 @@ fun personTrait(person: Person): Pair<String, Color> = when {
     person.crazy <= 30 -> "CALM" to EmeraldCash
     person.stats.smarts >= 75 -> "GENIUS" to RoyalIndigo
     person.stats.happiness >= 75 -> "CHEERFUL" to AmberWarning
-    else -> "BALANCED" to SteelSecondary
+    else -> "BALANCED" to LightMaishaKitTokens.inkSecondary
 }
 
 /**
@@ -137,6 +135,13 @@ fun PersonCard(
     val roleTone = if (person.alive) relationSemanticTone(person.relation) else Tone.MUTED
     val roleColors = tokens.resolve(roleTone)
     val traitSpec = personalityTagSpecs(person).first()
+    val personMood = remember(person.alive, person.relationshipLevel, person.crazy, person.stats.happiness) {
+        if (person.alive) {
+            ExpressionResolver.resolvePersonExpression(person)
+        } else {
+            Expression.NEUTRAL
+        }
+    }
 
     val bondLevel = person.relationshipLevel.coerceIn(0, 100)
     val bondTone = statThresholdTone(bondLevel)
@@ -165,24 +170,19 @@ fun PersonCard(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            Box(
-                modifier = Modifier
-                    .size(44.dp)
-                    .clip(CircleShape)
-                    .background(roleColors.container)
-                    .border(1.5.dp, roleColors.accent, CircleShape)
-                    .alpha(if (person.alive) 1f else 0.55f),
-                contentAlignment = Alignment.Center
+            DualRingBondAvatarFrame(
+                bondLevel = bondLevel,
+                roleTone = roleTone,
+                mood = personMood,
+                size = 50.dp,
+                ringWidth = 2.5.dp,
+                alpha = if (person.alive) 1f else 0.55f
             ) {
                 PersonAvatar(
                     avatarConfig = person.avatarConfig,
                     size = 42,
                     age = person.age,
-                    expression = if (person.alive) {
-                        ExpressionResolver.resolvePersonExpression(person)
-                    } else {
-                        Expression.NEUTRAL
-                    },
+                    expression = personMood,
                     hideFromAccessibility = true,
                     seed = person.id,
                     useCachedBitmap = true
@@ -239,13 +239,15 @@ fun PersonCard(
                         label = relationLabel,
                         tone = roleTone
                     )
-                    StatusPill(
+                    StickerPersonalityTag(
                         label = if (!person.alive) {
                             stringResource(R.string.person_deceased_badge)
                         } else {
                             traitSpec.label
                         },
-                        tone = if (!person.alive) Tone.MUTED else traitSpec.tone
+                        tone = if (!person.alive) Tone.MUTED else traitSpec.tone,
+                        leadingIcon = if (person.alive) traitSpec.icon else AppIcons.PastMarker,
+                        tiltDegrees = if (!person.alive) 0f else if ((person.id.hashCode() and 1) == 0) -1.5f else 1.5f
                     )
                 }
 
@@ -263,12 +265,18 @@ fun PersonCard(
 
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
             ) {
+                if (person.alive) {
+                    DramaFlameGauge(
+                        drama = person.crazy,
+                        size = 18.dp
+                    )
+                }
                 Column(
                     horizontalAlignment = Alignment.End,
                     verticalArrangement = Arrangement.spacedBy(3.dp),
-                    modifier = Modifier.width(52.dp)
+                    modifier = Modifier.width(46.dp)
                 ) {
                     Text(
                         text = "$bondLevel%",
@@ -364,7 +372,15 @@ fun PersonAvatar(
     hideFromAccessibility: Boolean = false,
     seed: String? = null,
     useCachedBitmap: Boolean = false,
-    frameId: String? = null
+    frameId: String? = null,
+    ambientTint: androidx.compose.ui.graphics.Color = androidx.compose.ui.graphics.Color.Transparent,
+    outfitStyle: AvatarOutfitStyle? = null,
+    countryCode: String = "KE",
+    backgroundPlateId: String? = null,
+    generationNumber: Int = 1,
+    animateHero: Boolean = false,
+    statReactionNonce: Int = 0,
+    statReactionPositive: Boolean? = null
 ) {
     AvatarImage(
         config = avatarConfig,
@@ -376,6 +392,14 @@ fun PersonAvatar(
         hideFromAccessibility = hideFromAccessibility,
         seed = seed,
         useCachedBitmap = useCachedBitmap,
-        frameId = frameId
+        frameId = frameId,
+        ambientTint = ambientTint,
+        outfitStyle = outfitStyle,
+        countryCode = countryCode,
+        backgroundPlateId = backgroundPlateId,
+        generationNumber = generationNumber,
+        animateHero = animateHero,
+        statReactionNonce = statReactionNonce,
+        statReactionPositive = statReactionPositive
     )
 }

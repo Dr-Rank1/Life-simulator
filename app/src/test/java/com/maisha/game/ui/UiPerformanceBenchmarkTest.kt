@@ -182,7 +182,8 @@ class UiPerformanceBenchmarkTest {
             composeRule.waitForIdle()
         }
 
-        val expandLabel = context.getString(R.string.btn_show_earlier_years, character.eventLog.size - 30)
+        val hiddenCount = character.eventLog.size - 30
+        val expandLabel = context.resources.getQuantityString(R.plurals.btn_show_earlier_years, hiddenCount, hiddenCount)
         val expandNs = measureNanoTime {
             val listNode = composeRule.onAllNodes(hasScrollAction()).onFirst()
             // Ensure the footer toggle inside the LazyColumn is composed before clicking.

@@ -46,24 +46,13 @@ import com.maisha.game.data.model.Expression
 import com.maisha.game.data.model.AvatarConfig
 import com.maisha.game.data.model.EyewearStyle
 import com.maisha.game.data.model.FacialHairStyle
-import com.maisha.game.ui.theme.CreamBg
-import com.maisha.game.ui.theme.GoldAccent
-import com.maisha.game.ui.theme.InkPrimary
-import com.maisha.game.ui.theme.NavyDeep
-import com.maisha.game.ui.theme.PaperWhite
+import com.maisha.game.ui.theme.AvatarPalettes
+import com.maisha.game.ui.theme.MaishaKitTheme
 import com.maisha.game.ui.theme.TealPrimary
 
-private val skinSwatches = listOf(
-    Color(0xFFFFDBAC), Color(0xFFFFE0BD), Color(0xFFE8B88A), Color(0xFFD4A574),
-    Color(0xFFC68642), Color(0xFF8D5524), Color(0xFF6B4423), Color(0xFF4A2912)
-)
-private val hairSwatches = listOf(
-    Color(0xFF1A1A1A), Color(0xFF4A3728), Color(0xFF8B6914), Color(0xFFB8860B), Color(0xFF6B4423), Color(0xFF808080)
-)
-private val outfitSwatches = listOf(
-    Color(0xFF1A8A8A), Color(0xFF2E5AAC), Color(0xFFE85D5D), Color(0xFFF4B942),
-    Color(0xFF7E57C2), Color(0xFF4CAF50), Color(0xFFCE93D8), Color(0xFF455A64)
-)
+private val skinSwatches = AvatarPalettes.skinTones
+private val hairSwatches = AvatarPalettes.hairColors
+private val outfitSwatches = AvatarPalettes.outfitColors
 
 private enum class AvatarStep(val title: String) {
     FACE("Face"),
@@ -91,7 +80,7 @@ fun AvatarPickerScreen(
         modifier = Modifier
             .fillMaxSize()
             // Parchment canvas so this matches the rest of the life-sim chrome.
-            .background(CreamBg)
+            .background(MaishaKitTheme.tokens.canvas)
             .verticalScroll(rememberScrollState())
             .padding(horizontal = 20.dp, vertical = 24.dp),
         horizontalAlignment = Alignment.CenterHorizontally
@@ -100,12 +89,12 @@ fun AvatarPickerScreen(
             text = stringResource(R.string.avatar_picker_title),
             style = MaterialTheme.typography.headlineSmall,
             fontWeight = FontWeight.Bold,
-            color = InkPrimary
+            color = MaishaKitTheme.tokens.inkPrimary
         )
         Text(
             text = stringResource(R.string.avatar_picker_subtitle),
             style = MaterialTheme.typography.bodyMedium,
-            color = InkPrimary.copy(alpha = 0.7f)
+            color = MaishaKitTheme.tokens.inkPrimary.copy(alpha = 0.7f)
         )
 
         Spacer(modifier = Modifier.height(20.dp))
@@ -113,8 +102,8 @@ fun AvatarPickerScreen(
         Card(
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(20.dp),
-            colors = CardDefaults.cardColors(containerColor = com.maisha.game.ui.theme.CardAzureBg),
-            border = androidx.compose.foundation.BorderStroke(1.dp, com.maisha.game.ui.theme.CardAzureBorder)
+            colors = CardDefaults.cardColors(containerColor = MaishaKitTheme.tokens.pastels.azure.container),
+            border = androidx.compose.foundation.BorderStroke(1.dp, MaishaKitTheme.tokens.pastels.azure.border)
         ) {
             Box(
                 modifier = Modifier.fillMaxWidth(),
@@ -181,7 +170,7 @@ fun AvatarPickerScreen(
                 .fillMaxWidth()
                 .height(52.dp),
             shape = RoundedCornerShape(16.dp),
-            colors = ButtonDefaults.buttonColors(containerColor = GoldAccent, contentColor = InkPrimary)
+            colors = ButtonDefaults.buttonColors(containerColor = MaishaKitTheme.tokens.warning.accent, contentColor = MaishaKitTheme.tokens.inkPrimary)
         ) {
             Text(
                 text = if (isSaving) stringResource(R.string.btn_starting) else "Customize stats",
@@ -191,6 +180,7 @@ fun AvatarPickerScreen(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun HairStyleRow(
     label: String,
@@ -203,9 +193,13 @@ private fun HairStyleRow(
             text = label,
             style = MaterialTheme.typography.titleSmall,
             fontWeight = FontWeight.SemiBold,
-            color = InkPrimary
+            color = MaishaKitTheme.tokens.inkPrimary
         )
-        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        FlowRow(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
             repeat(AvatarConfig.HAIR_STYLE_COUNT) { index ->
                 val selected = index == avatarConfig.hairStyle
                 Box(
@@ -214,10 +208,10 @@ private fun HairStyleRow(
                         .clip(CircleShape)
                         .border(
                             width = if (selected) 2.dp else 1.dp,
-                            color = if (selected) GoldAccent else MaterialTheme.colorScheme.outline.copy(alpha = 0.4f),
+                            color = if (selected) MaishaKitTheme.tokens.warning.accent else MaterialTheme.colorScheme.outline.copy(alpha = 0.4f),
                             shape = CircleShape
                         )
-                        .background(PaperWhite)
+                        .background(MaishaKitTheme.tokens.surface)
                         .clickable { onSelect(index) },
                     contentAlignment = Alignment.Center
                 ) {
@@ -249,7 +243,7 @@ private fun <T> OptionalEnumRow(
             text = label,
             style = MaterialTheme.typography.titleSmall,
             fontWeight = FontWeight.SemiBold,
-            color = InkPrimary
+            color = MaishaKitTheme.tokens.inkPrimary
         )
         FlowRow(
             modifier = Modifier.fillMaxWidth(),
@@ -259,24 +253,24 @@ private fun <T> OptionalEnumRow(
             FilterChip(
                 selected = selected == null,
                 onClick = { onSelect(null) },
-                label = { Text(noneLabel, color = InkPrimary) },
+                label = { Text(noneLabel, color = MaishaKitTheme.tokens.inkPrimary) },
                 colors = FilterChipDefaults.filterChipColors(
-                    containerColor = com.maisha.game.ui.theme.CardHoneyBg,
-                    labelColor = InkPrimary.copy(alpha = 0.8f),
-                    selectedContainerColor = GoldAccent.copy(alpha = 0.24f),
-                    selectedLabelColor = InkPrimary
+                    containerColor = MaishaKitTheme.tokens.pastels.honey.container,
+                    labelColor = MaishaKitTheme.tokens.inkPrimary.copy(alpha = 0.8f),
+                    selectedContainerColor = MaishaKitTheme.tokens.warning.accent.copy(alpha = 0.24f),
+                    selectedLabelColor = MaishaKitTheme.tokens.inkPrimary
                 )
             )
             options.forEach { option ->
                 FilterChip(
                     selected = selected == option,
                     onClick = { onSelect(option) },
-                    label = { Text(labelFor(option), color = InkPrimary) },
+                    label = { Text(labelFor(option), color = MaishaKitTheme.tokens.inkPrimary) },
                     colors = FilterChipDefaults.filterChipColors(
-                        containerColor = com.maisha.game.ui.theme.CardHoneyBg,
-                        labelColor = InkPrimary.copy(alpha = 0.8f),
-                        selectedContainerColor = GoldAccent.copy(alpha = 0.24f),
-                        selectedLabelColor = InkPrimary
+                        containerColor = MaishaKitTheme.tokens.pastels.honey.container,
+                        labelColor = MaishaKitTheme.tokens.inkPrimary.copy(alpha = 0.8f),
+                        selectedContainerColor = MaishaKitTheme.tokens.warning.accent.copy(alpha = 0.24f),
+                        selectedLabelColor = MaishaKitTheme.tokens.inkPrimary
                     )
                 )
             }
@@ -313,7 +307,7 @@ private fun OptionalFeatureRow(
             text = label,
             style = MaterialTheme.typography.titleSmall,
             fontWeight = FontWeight.SemiBold,
-            color = InkPrimary
+            color = MaishaKitTheme.tokens.inkPrimary
         )
         FlowRow(
             modifier = Modifier.fillMaxWidth(),
@@ -323,24 +317,24 @@ private fun OptionalFeatureRow(
             FilterChip(
                 selected = selected == null,
                 onClick = { onSelect(null) },
-                label = { Text(noneLabel, color = InkPrimary) },
+                label = { Text(noneLabel, color = MaishaKitTheme.tokens.inkPrimary) },
                 colors = FilterChipDefaults.filterChipColors(
-                    containerColor = com.maisha.game.ui.theme.CardHoneyBg,
-                    labelColor = InkPrimary.copy(alpha = 0.8f),
-                    selectedContainerColor = GoldAccent.copy(alpha = 0.24f),
-                    selectedLabelColor = InkPrimary
+                    containerColor = MaishaKitTheme.tokens.pastels.honey.container,
+                    labelColor = MaishaKitTheme.tokens.inkPrimary.copy(alpha = 0.8f),
+                    selectedContainerColor = MaishaKitTheme.tokens.warning.accent.copy(alpha = 0.24f),
+                    selectedLabelColor = MaishaKitTheme.tokens.inkPrimary
                 )
             )
             repeat(count) { index ->
                 FilterChip(
                     selected = selected == index,
                     onClick = { onSelect(index) },
-                    label = { Text("${index + 1}", color = InkPrimary) },
+                    label = { Text("${index + 1}", color = MaishaKitTheme.tokens.inkPrimary) },
                     colors = FilterChipDefaults.filterChipColors(
-                        containerColor = com.maisha.game.ui.theme.CardHoneyBg,
-                        labelColor = InkPrimary.copy(alpha = 0.8f),
-                        selectedContainerColor = GoldAccent.copy(alpha = 0.24f),
-                        selectedLabelColor = InkPrimary
+                        containerColor = MaishaKitTheme.tokens.pastels.honey.container,
+                        labelColor = MaishaKitTheme.tokens.inkPrimary.copy(alpha = 0.8f),
+                        selectedContainerColor = MaishaKitTheme.tokens.warning.accent.copy(alpha = 0.24f),
+                        selectedLabelColor = MaishaKitTheme.tokens.inkPrimary
                     )
                 )
             }
@@ -348,6 +342,7 @@ private fun OptionalFeatureRow(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun SwatchRow(
     label: String,
@@ -361,9 +356,13 @@ private fun SwatchRow(
             text = label,
             style = MaterialTheme.typography.titleSmall,
             fontWeight = FontWeight.SemiBold,
-            color = InkPrimary
+            color = MaishaKitTheme.tokens.inkPrimary
         )
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        FlowRow(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
             repeat(count) { index ->
                 val swatchColor = colors?.getOrNull(index) ?: TealPrimary.copy(alpha = 0.4f + index * 0.15f)
                 Box(
@@ -373,7 +372,7 @@ private fun SwatchRow(
                         .background(swatchColor)
                         .border(
                             width = if (index == selected) 3.dp else 1.dp,
-                            color = if (index == selected) GoldAccent else Color.Transparent,
+                            color = if (index == selected) MaishaKitTheme.tokens.warning.accent else Color.Transparent,
                             shape = CircleShape
                         )
                         .clickable { onSelect(index) }

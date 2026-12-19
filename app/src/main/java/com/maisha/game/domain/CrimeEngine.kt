@@ -479,11 +479,12 @@ class CrimeEngine @Inject constructor() {
             record.totalSentenceYears > 0
 
         if (paroleEligible && activeRng.nextFloat() < paroleChance(record)) {
+            val yearsLabel = if (yearsServed == 1) "1 year" else "$yearsServed years"
             val released = releaseFromPrison(
                 character = character.copy(
                     criminalRecord = record.copy(yearsServed = yearsServed)
                 ),
-                logMessage = "Released on parole after $yearsServed year(s) served."
+                logMessage = "Released on parole after $yearsLabel served."
             )
             return if (rng == null) GameRandom.stamp(released, activeRng) else released
         }
@@ -852,7 +853,8 @@ class CrimeEngine @Inject constructor() {
             CrimeType.FRAUD -> "fraud"
         }
         return if (sentence > 0) {
-            "Found guilty of $crimeLabel. Sentenced to $sentence year(s) with ${lawyerLabel(lawyerTier)}."
+            val sentenceLabel = if (sentence == 1) "1 year" else "$sentence years"
+            "Found guilty of $crimeLabel. Sentenced to $sentenceLabel with ${lawyerLabel(lawyerTier)}."
         } else {
             "Found guilty of $crimeLabel but received no prison time with ${lawyerLabel(lawyerTier)}."
         }

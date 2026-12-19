@@ -81,6 +81,7 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.maisha.game.R
 import com.maisha.game.ads.AdUnitConfig
+import com.maisha.game.ui.components.CareerTimelineSection
 import com.maisha.game.data.IllustrationCatalog
 import com.maisha.game.data.model.AchievementCategory
 import com.maisha.game.data.model.AncestryEntry
@@ -93,6 +94,9 @@ import com.maisha.game.data.model.Stats
 import com.maisha.game.data.model.ageStageFor
 import com.maisha.game.domain.HighlightCategory
 import com.maisha.game.domain.LifeArchetypeEngine
+import com.maisha.game.domain.DailyStreakState
+import com.maisha.game.domain.DeathCause
+import com.maisha.game.ui.avatar.resolveCharacterOutfitStyle
 import com.maisha.game.domain.LifeCurvePoint
 import com.maisha.game.domain.FamilyCrestResolver
 import com.maisha.game.domain.LifeHighlight
@@ -105,12 +109,16 @@ import com.maisha.game.ui.components.AdaptiveBannerAd
 import com.maisha.game.ui.components.AppLoadingIndicator
 import com.maisha.game.ui.components.CountryFlag
 import com.maisha.game.ui.components.DismissibleTipCard
+import com.maisha.game.ui.components.EngravedStoneText
 import com.maisha.game.ui.components.FamilyCrestCanvas
 import com.maisha.game.ui.components.FamilyPerksSheet
 import com.maisha.game.ui.components.crestTierLabelRes
 import com.maisha.game.ui.components.IllustrationImage
 import com.maisha.game.ui.components.StatBar
 import com.maisha.game.ui.components.StatType
+import com.maisha.game.ui.components.TombstoneDuskBackdrop
+import com.maisha.game.ui.components.TombstoneSurroundingsPlinth
+import com.maisha.game.ui.components.tombstoneStoneDetail
 import com.maisha.game.ui.feedback.LocalFeedbackManager
 import com.maisha.game.ui.kit.LedgeButton
 import com.maisha.game.ui.kit.LedgeButtonSize
@@ -139,7 +147,7 @@ import com.maisha.game.util.ComposableToImage
 import com.maisha.game.util.ShareIntentHelper
 import com.maisha.game.util.formatCompactMoney
 import com.maisha.game.util.formatMoney
-import com.maisha.game.ui.theme.MaishaFontFamily
+import com.maisha.game.ui.theme.LocalMaishaFontFamily
 import com.maisha.game.ui.theme.icons.rounded.WbSunny
 import java.text.NumberFormat
 import java.util.Locale
@@ -354,7 +362,10 @@ fun LifeSummaryScreen(
                                             epitaph = uiState.epitaphText,
                                             netWorth = uiState.netWorth,
                                             careerRecap = uiState.careerRecap,
-                                            childrenCount = uiState.childrenCount
+                                            childrenCount = uiState.childrenCount,
+                                            equippedFrameId = uiState.equippedFrameId,
+                                            deathCause = uiState.deathCause,
+                                            yearsSinceDeath = uiState.yearsSinceDeath
                                         )
                                     }
 
@@ -418,6 +429,10 @@ fun LifeSummaryScreen(
                                             money = character.stats.money,
                                             countryCode = character.countryCode
                                         )
+                                    }
+                                    if (character.career.cvTimeline.isNotEmpty() || character.career.jobHistory.isNotEmpty()) {
+                                        Spacer(modifier = Modifier.height(10.dp))
+                                        CareerTimelineSection(character = character)
                                     }
                                 }
 
@@ -507,7 +522,10 @@ fun LifeSummaryScreen(
                         netWorth = uiState.netWorth,
                         careerRecap = uiState.careerRecap,
                         childrenCount = uiState.childrenCount,
-                        compactMode = false
+                        equippedFrameId = uiState.equippedFrameId,
+                        compactMode = false,
+                        deathCause = uiState.deathCause,
+                        yearsSinceDeath = uiState.yearsSinceDeath
                     )
 
                     if (uiState.isDailyLife && uiState.dailyScoreResult != null) {
@@ -587,6 +605,9 @@ fun LifeSummaryScreen(
                             money = character.stats.money,
                             countryCode = character.countryCode
                         )
+                    }
+                    if (character.career.cvTimeline.isNotEmpty() || character.career.jobHistory.isNotEmpty()) {
+                        CareerTimelineSection(character = character)
                     }
 
                     if (uiState.eventHighlights.isNotEmpty()) {
@@ -1113,7 +1134,10 @@ private fun MemorialHeader(
     netWorth: Int = 0,
     careerRecap: String = "",
     childrenCount: Int = 0,
-    compactMode: Boolean = true
+    equippedFrameId: String = DailyStreakState.DEFAULT_FRAME_ID,
+    compactMode: Boolean = true,
+    deathCause: DeathCause = DeathCause.OLD_AGE,
+    yearsSinceDeath: Int = 0
 ) {
     val tokens = MaishaKitTheme.tokens
     val deathYear = character.birthYear + character.age
@@ -1143,13 +1167,28 @@ private fun MemorialHeader(
     val col1 = Color(ribbon.primaryColorHex)
     val col2 = Color(ribbon.secondaryColorHex)
 
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(topStart = 44.dp, topEnd = 44.dp, bottomStart = 18.dp, bottomEnd = 18.dp),
-        colors = CardDefaults.cardColors(containerColor = tokens.surface),
-        border = BorderStroke(1.5.dp, tokens.warm.border),
-        elevation = CardDefaults.cardElevation(defaultElevation = 5.dp)
+    TombstoneDuskBackdrop(
+        deathCause = deathCause,
+        ageAtDeath = character.age,
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(22.dp))
+            .padding(top = 8.dp, start = 4.dp, end = 4.dp, bottom = 4.dp)
     ) {
+        val stoneShape = RoundedCornerShape(topStart = 44.dp, topEnd = 44.dp, bottomStart = 18.dp, bottomEnd = 18.dp)
+        Card(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(stoneShape)
+                .tombstoneStoneDetail(
+                    seedKey = "${character.name}-${character.birthYear}",
+                    yearsSinceDeath = yearsSinceDeath
+                ),
+            shape = stoneShape,
+            colors = CardDefaults.cardColors(containerColor = Color.Transparent),
+            border = BorderStroke(1.5.dp, tokens.warm.border),
+            elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
+        ) {
         Box(
             modifier = Modifier
                 .fillMaxWidth()
@@ -1208,6 +1247,11 @@ private fun MemorialHeader(
                             config = character.avatarConfig,
                             age = character.age,
                             expression = Expression.NEUTRAL,
+                            frameId = equippedFrameId,
+                            outfitStyle = resolveCharacterOutfitStyle(character),
+                            countryCode = character.countryCode,
+                            backgroundPlateId = character.avatarConfig.backgroundPlateId ?: equippedFrameId,
+                            generationNumber = character.generationNumber,
                             modifier = Modifier.fillMaxSize()
                         )
                     }
@@ -1255,14 +1299,13 @@ private fun MemorialHeader(
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 CountryFlag(countryCode = character.countryCode, size = 20.dp)
-                Text(
+                EngravedStoneText(
                     text = character.name,
                     style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.Bold,
                     color = tokens.inkPrimary,
                     textAlign = TextAlign.Center,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis
+                    maxLines = 2
                 )
             }
 
@@ -1332,14 +1375,14 @@ private fun MemorialHeader(
                         }
                     }
                     if (epitaph.isNotBlank()) {
-                        Text(
+                        EngravedStoneText(
                             text = "\"$epitaph\"",
                             style = MaterialTheme.typography.bodySmall,
                             fontStyle = FontStyle.Italic,
-                            color = tokens.inkSecondary,
+                            fontWeight = FontWeight.Medium,
+                            color = tokens.inkPrimary,
                             textAlign = TextAlign.Center,
                             maxLines = 4,
-                            overflow = TextOverflow.Ellipsis,
                             modifier = Modifier.padding(top = 5.dp, start = 6.dp, end = 6.dp)
                         )
                     }
@@ -1437,7 +1480,16 @@ private fun MemorialHeader(
                     modifier = Modifier.weight(1f)
                 )
             }
+
+            Spacer(modifier = Modifier.height(6.dp))
+
+            TombstoneSurroundingsPlinth(
+                deathCause = deathCause,
+                ageAtDeath = character.age,
+                yearsSinceDeath = yearsSinceDeath
+            )
         }
+    }
     }
 }
 
@@ -1782,7 +1834,7 @@ private fun DailyLifeSummaryCard(
                     Text(
                         text = stringResource(R.string.daily_life_score_title),
                         style = MaterialTheme.typography.titleMedium,
-                        fontFamily = MaishaFontFamily,
+                        fontFamily = LocalMaishaFontFamily.current,
                         fontWeight = FontWeight.Black,
                         color = tokens.inkPrimary
                     )
@@ -1799,7 +1851,7 @@ private fun DailyLifeSummaryCard(
                     numberFmt.format(score.totalScore)
                 ),
                 style = MaterialTheme.typography.headlineMedium,
-                fontFamily = MaishaFontFamily,
+                fontFamily = LocalMaishaFontFamily.current,
                 fontWeight = FontWeight.Black,
                 color = tokens.warm.accent
             )

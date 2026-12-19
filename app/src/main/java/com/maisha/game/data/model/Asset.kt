@@ -75,7 +75,9 @@ data class Asset(
     /** Fixed annual mortgage interest rate (e.g. 0.08 for 8%). */
     val mortgageInterestRate: Double = 0.08,
     /** Preventative maintenance / servicing performed this year. */
-    val servicedThisYear: Boolean = false
+    val servicedThisYear: Boolean = false,
+    /** Parametric body/facade paint swatch index (0..7) chosen at purchase; -1 falls back deterministically. */
+    val paintVariant: Int = -1
 ) {
     /** True when this asset stays in the family across generations instead of being liquidated on death. */
     fun isPreservedAcrossGenerations(): Boolean = isHeirloom || isFamilyEstate

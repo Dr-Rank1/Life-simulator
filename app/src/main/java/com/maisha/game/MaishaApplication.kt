@@ -15,6 +15,7 @@ import com.maisha.game.data.content.ContentPrefetcher
 import com.maisha.game.data.events.EventRepository
 import com.maisha.game.data.local.SettingsRepository
 import com.maisha.game.data.local.SlotAutosaveCoordinator
+import com.maisha.game.feedback.AudioDirector
 import com.maisha.game.feedback.FeedbackManager
 import com.maisha.game.notifications.NotificationHelper
 import com.maisha.game.notifications.NotificationScheduler
@@ -34,6 +35,9 @@ class MaishaApplication : Application(), Configuration.Provider {
 
     @Inject
     lateinit var feedbackManager: Lazy<FeedbackManager>
+
+    @Inject
+    lateinit var audioDirector: Lazy<AudioDirector>
 
     @Inject
     lateinit var workerFactory: Lazy<HiltWorkerFactory>
@@ -79,9 +83,11 @@ class MaishaApplication : Application(), Configuration.Provider {
                 }
 
                 override fun onDestroy(owner: LifecycleOwner) {
+                    audioDirector.get().release()
                     feedbackManager.get().release()
                 }
             })
+            audioDirector.get().ensureInitialized()
             ColdStartTracker.markAppEnd()
         } finally {
             Trace.endSection()
@@ -110,6 +116,7 @@ class MaishaApplication : Application(), Configuration.Provider {
             try {
                 runCatching { NotificationHelper.createNotificationChannel(this@MaishaApplication) }
                 val repo = settingsRepository.get()
+                runCatching { repo.incrementAppSessionCount() }
                 if (repo.isNotificationsEnabledNow() &&
                     NotificationManagerCompat.from(this@MaishaApplication).areNotificationsEnabled()
                 ) {
@@ -153,6 +160,7 @@ class MaishaApplication : Application(), Configuration.Provider {
                 ColdStartTracker.record(ColdStartTracker.MARKER_DEFERRED_UNITY_ADS)
                 runCatching {
                     val ads = adManager.get()
+                    ads.applyPrivacyPreferencesFromRepo()
                     ads.initialize()
                     ads.preloadInterstitial()
                     ads.preloadRewarded()

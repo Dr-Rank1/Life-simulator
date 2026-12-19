@@ -52,17 +52,27 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.maisha.game.R
 import com.maisha.game.data.model.Character
+import com.maisha.game.data.model.ExecDecisionType
 import com.maisha.game.data.model.Expression
+import com.maisha.game.data.model.ManagerReportAction
+import com.maisha.game.data.model.TeamHierarchyTier
 import com.maisha.game.data.model.WorkplaceAction
 import com.maisha.game.data.model.WorkplacePerson
+import com.maisha.game.ui.kit.BannerSeverity
 import com.maisha.game.ui.kit.EmptyState
 import com.maisha.game.ui.kit.InlineBanner
-import com.maisha.game.ui.kit.BannerSeverity
+import com.maisha.game.ui.kit.LedgeButton
+import com.maisha.game.ui.kit.LedgeButtonSize
+import com.maisha.game.ui.kit.LedgeButtonVariant
 import com.maisha.game.ui.kit.LedgeCard
 import com.maisha.game.ui.kit.LedgeCardVariant
+import com.maisha.game.ui.kit.MiniStatOrb
 import com.maisha.game.ui.kit.SheetScaffold
 import com.maisha.game.ui.kit.SheetScaffoldContent
+import com.maisha.game.ui.kit.StatOrbData
+import com.maisha.game.ui.kit.StatOrbRow
 import com.maisha.game.ui.kit.StatusPill
+import kotlinx.collections.immutable.persistentListOf
 import com.maisha.game.ui.theme.AppIcons
 import com.maisha.game.ui.theme.MaishaKitTheme
 import com.maisha.game.ui.theme.TabularFigures
@@ -102,6 +112,7 @@ fun WorkplaceRosterSheet(
         subtitle = subtitleText,
         leadingIcon = AppIcons.Career,
         tone = Tone.BRAND,
+        context = com.maisha.game.ui.theme.MaishaContext.CAREER,
         onDismiss = onDismiss
     ) {
         if (roster.isEmpty()) {
@@ -109,7 +120,8 @@ fun WorkplaceRosterSheet(
                 title = stringResource(R.string.workplace_roster_title),
                 body = stringResource(R.string.workplace_org_empty_team),
                 icon = AppIcons.Career,
-                tone = Tone.NEUTRAL
+                tone = Tone.NEUTRAL,
+                vectorIllustration = { JuaMascot(pose = JuaPose.IDLE, size = 56.dp) }
             )
             return@SheetScaffoldContent
         }
@@ -246,6 +258,13 @@ fun WorkplaceRosterSheet(
         }
 
         Spacer(modifier = Modifier.height(12.dp))
+
+        WorkplaceV2PanelsSection(
+            character = character,
+            roster = roster
+        )
+
+        Spacer(modifier = Modifier.height(12.dp))
     }
 
     // Level-2 modal action sheet for tapped coworker / supervisor
@@ -264,11 +283,13 @@ fun WorkplaceRosterSheet(
             onDismiss = { selectedPerson = null }
         ) {
             WorkplacePersonActionSheetBody(
+                character = character,
                 person = person,
                 onAction = { action ->
                     onWorkplaceAction(person.id, action)
                     selectedPerson = null
-                }
+                },
+                onClose = { selectedPerson = null }
             )
         }
     }
@@ -417,6 +438,10 @@ private fun OrgChartPersonCard(
                         )
                     }
 
+                    DeskPropBadge(
+                        kind = DeskPropKind.SUPERVISOR_LAMP,
+                        size = 24.dp
+                    )
                     if (person.interactedThisYear) {
                         Icon(
                             imageVector = AppIcons.CooldownRing,
@@ -451,6 +476,15 @@ private fun OrgChartPersonCard(
                                 seed = person.id
                             )
                         }
+                        DeskPropBadge(
+                            kind = when {
+                                person.isRival -> DeskPropKind.RIVAL_FLASH_NOTES
+                                person.isMentor -> DeskPropKind.MENTOR_BOOK_MUG
+                                else -> DeskPropKind.COWORKER_LAPTOP
+                            },
+                            size = 22.dp,
+                            modifier = Modifier.align(Alignment.TopStart)
+                        )
                         if (person.interactedThisYear) {
                             Icon(
                                 imageVector = AppIcons.CooldownRing,
@@ -488,6 +522,24 @@ private fun OrgChartPersonCard(
                 horizontalArrangement = Arrangement.spacedBy(4.dp),
                 verticalArrangement = Arrangement.spacedBy(4.dp)
             ) {
+                if (person.tier == TeamHierarchyTier.SKIP_LEVEL) {
+                    StatusPill(
+                        label = stringResource(R.string.workplace_tier_skip),
+                        tone = Tone.WARM
+                    )
+                }
+                if (person.tier == TeamHierarchyTier.DIRECT_REPORT) {
+                    StatusPill(
+                        label = stringResource(R.string.workplace_tier_report),
+                        tone = Tone.BRAND
+                    )
+                }
+                if (person.isProtege) {
+                    StatusPill(
+                        label = stringResource(R.string.workplace_protege_fmt, person.protegeProgress),
+                        tone = Tone.POSITIVE
+                    )
+                }
                 if (isSupervisor) {
                     StatusPill(
                         label = stringResource(R.string.badge_boss),
@@ -506,7 +558,13 @@ private fun OrgChartPersonCard(
                         tone = Tone.INFO
                     )
                 }
-                if (!isSupervisor && !person.isRival && !person.isMentor) {
+                val traitTag = person.personalityTags.firstOrNull()
+                if (traitTag != null) {
+                    StatusPill(
+                        label = traitTag,
+                        tone = Tone.NEUTRAL
+                    )
+                } else if (!isSupervisor && !person.isRival && !person.isMentor) {
                     StatusPill(
                         label = stringResource(personaTagRes(person)),
                         tone = Tone.NEUTRAL
@@ -514,35 +572,267 @@ private fun OrgChartPersonCard(
                 }
             }
 
-            // Bond meter
-            Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween
+            // Bond meter with MiniStatOrb
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                MiniStatOrb(
+                    label = stringResource(R.string.stat_relationship),
+                    value = person.relationshipLevel,
+                    icon = AppIcons.Relationship,
+                    size = 24.dp
+                )
+                Column(
+                    modifier = Modifier.weight(1f),
+                    verticalArrangement = Arrangement.spacedBy(3.dp)
                 ) {
-                    Text(
-                        text = stringResource(R.string.stat_relationship),
-                        style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp),
-                        color = tokens.inkSecondary
-                    )
-                    Text(
-                        text = "${person.relationshipLevel}%",
-                        style = TabularFigures.copy(
-                            fontSize = 10.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = bondColor
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Text(
+                            text = stringResource(R.string.stat_relationship),
+                            style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp),
+                            color = tokens.inkSecondary
                         )
+                        Text(
+                            text = "${person.relationshipLevel}%",
+                            style = TabularFigures.copy(
+                                fontSize = 10.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = bondColor
+                            )
+                        )
+                    }
+                    LinearProgressIndicator(
+                        progress = { person.relationshipLevel.coerceIn(0, 100) / 100f },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(5.dp)
+                            .clip(RoundedCornerShape(3.dp)),
+                        color = bondColor,
+                        trackColor = tokens.surfaceSunken
                     )
                 }
-                LinearProgressIndicator(
-                    progress = { person.relationshipLevel.coerceIn(0, 100) / 100f },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(5.dp)
-                        .clip(RoundedCornerShape(3.dp)),
-                    color = bondColor,
-                    trackColor = tokens.surfaceSunken
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun WorkplaceV2PanelsSection(
+    character: Character,
+    roster: List<WorkplacePerson>
+) {
+    val tokens = MaishaKitTheme.tokens
+    val career2Actions = LocalCareer2Actions.current
+    val level = character.career.currentJob?.level ?: 1
+    val contention = character.career.activeRivalContention
+    val mgmt = character.career.managementState
+    val activeMentor = roster.firstOrNull { it.id == character.career.mentorPersonId || (it.isMentor && it.relationshipLevel >= 55) }
+    val activeProteges = roster.filter { it.isProtege }
+
+    Column(
+        modifier = Modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(10.dp)
+    ) {
+        if (contention != null && !contention.playerWon && contention.resolvedResponse == null) {
+            LedgeCard(
+                variant = LedgeCardVariant.TINTED,
+                tone = Tone.DANGER,
+                cornerRadius = 14.dp,
+                contentPadding = PaddingValues(12.dp)
+            ) {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(
+                        text = stringResource(R.string.workplace_rival_loss_title_fmt, contention.rivalName, contention.targetLevel),
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.Bold,
+                        color = tokens.inkPrimary
+                    )
+                    Text(
+                        text = stringResource(R.string.workplace_rival_loss_desc_fmt, contention.playerScore, contention.rivalScore),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = tokens.inkSecondary
+                    )
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        LedgeButton(
+                            text = stringResource(R.string.workplace_rival_stay),
+                            onClick = { career2Actions.onResolveRivalLoss("STAY") },
+                            variant = LedgeButtonVariant.PRIMARY,
+                            size = LedgeButtonSize.SMALL
+                        )
+                        LedgeButton(
+                            text = stringResource(R.string.workplace_rival_leave),
+                            onClick = { career2Actions.onResolveRivalLoss("LEAVE") },
+                            variant = LedgeButtonVariant.SECONDARY,
+                            size = LedgeButtonSize.SMALL
+                        )
+                        LedgeButton(
+                            text = stringResource(R.string.workplace_rival_sabotage),
+                            onClick = { career2Actions.onResolveRivalLoss("SABOTAGE") },
+                            variant = LedgeButtonVariant.DANGER,
+                            size = LedgeButtonSize.SMALL
+                        )
+                    }
+                }
+            }
+        }
+
+        LedgeCard(
+            variant = LedgeCardVariant.RAISED,
+            tone = Tone.INFO,
+            cornerRadius = 14.dp,
+            contentPadding = PaddingValues(12.dp)
+        ) {
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Text(
+                    text = stringResource(R.string.workplace_mentor_tree_title),
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.Bold,
+                    color = tokens.inkPrimary
                 )
+                Text(
+                    text = if (activeMentor != null) {
+                        stringResource(R.string.workplace_mentor_active_fmt, "${activeMentor.name} (${activeMentor.role})")
+                    } else {
+                        stringResource(R.string.workplace_mentor_none)
+                    },
+                    style = MaterialTheme.typography.bodySmall,
+                    color = tokens.inkSecondary
+                )
+                StatusPill(
+                    label = stringResource(R.string.workplace_protege_stats_fmt, mgmt.protegeGraduations, mgmt.legacyMentorshipPoints),
+                    tone = Tone.POSITIVE
+                )
+                activeProteges.forEach { protege ->
+                    Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                        Text(
+                            text = "${protege.name} · ${protege.protegeProgress}%",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = tokens.inkPrimary
+                        )
+                        LinearProgressIndicator(
+                            progress = { protege.protegeProgress.coerceIn(0, 100) / 100f },
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(5.dp)
+                                .clip(RoundedCornerShape(3.dp)),
+                            color = tokens.positive.accent,
+                            trackColor = tokens.surfaceSunken
+                        )
+                    }
+                }
+            }
+        }
+
+        if (level >= 5) {
+            LedgeCard(
+                variant = LedgeCardVariant.TINTED,
+                tone = Tone.BRAND,
+                cornerRadius = 14.dp,
+                contentPadding = PaddingValues(12.dp)
+            ) {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(
+                        text = stringResource(R.string.workplace_mgmt_desk_title),
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.Bold,
+                        color = tokens.inkPrimary
+                    )
+                    Text(
+                        text = stringResource(R.string.workplace_mgmt_metrics_fmt, mgmt.teamMorale, mgmt.teamDelivery, mgmt.totalHiresMade),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = tokens.inkSecondary
+                    )
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        LedgeButton(
+                            text = stringResource(R.string.workplace_mgmt_hire_btn),
+                            onClick = { career2Actions.onManagerAction(null, ManagerReportAction.HIRE_REPORT) },
+                            enabled = ("HIRE_REPORT:TEAM" !in mgmt.managementActionsDoneThisYear),
+                            variant = LedgeButtonVariant.PRIMARY,
+                            size = LedgeButtonSize.SMALL
+                        )
+                        LedgeButton(
+                            text = stringResource(R.string.workplace_mgmt_conflict_btn),
+                            onClick = { career2Actions.onManagerAction(null, ManagerReportAction.RESOLVE_CONFLICT) },
+                            enabled = ("RESOLVE_CONFLICT:TEAM" !in mgmt.managementActionsDoneThisYear),
+                            variant = LedgeButtonVariant.SECONDARY,
+                            size = LedgeButtonSize.SMALL
+                        )
+                    }
+                }
+            }
+        }
+
+        if (level >= 7) {
+            LedgeCard(
+                variant = LedgeCardVariant.TINTED,
+                tone = Tone.WARM,
+                cornerRadius = 14.dp,
+                contentPadding = PaddingValues(12.dp)
+            ) {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(
+                        text = stringResource(R.string.workplace_exec_board_title),
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.Bold,
+                        color = tokens.inkPrimary
+                    )
+                    Text(
+                        text = stringResource(R.string.workplace_exec_rapport_fmt, mgmt.boardRapport, mgmt.activeExecDecisions.size),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = tokens.inkSecondary
+                    )
+                    mgmt.activeExecDecisions.forEach { dec ->
+                        StatusPill(
+                            label = "${dec.title} (${dec.yearsRemaining}y)",
+                            tone = Tone.INFO
+                        )
+                    }
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        LedgeButton(
+                            text = stringResource(R.string.workplace_exec_expand),
+                            onClick = { career2Actions.onExecuteExecDecision(ExecDecisionType.EXPAND_DIVISION) },
+                            enabled = mgmt.execActionsDoneThisYear < 1,
+                            variant = LedgeButtonVariant.PRIMARY,
+                            size = LedgeButtonSize.SMALL
+                        )
+                        LedgeButton(
+                            text = stringResource(R.string.workplace_exec_restructure),
+                            onClick = { career2Actions.onExecuteExecDecision(ExecDecisionType.COST_RESTRUCTURE) },
+                            enabled = mgmt.execActionsDoneThisYear < 1,
+                            variant = LedgeButtonVariant.SECONDARY,
+                            size = LedgeButtonSize.SMALL
+                        )
+                        LedgeButton(
+                            text = stringResource(R.string.workplace_exec_acquire),
+                            onClick = { career2Actions.onExecuteExecDecision(ExecDecisionType.ACQUIRE_COMPETITOR) },
+                            enabled = mgmt.execActionsDoneThisYear < 1,
+                            variant = LedgeButtonVariant.SECONDARY,
+                            size = LedgeButtonSize.SMALL
+                        )
+                        LedgeButton(
+                            text = stringResource(R.string.workplace_exec_pivot),
+                            onClick = { career2Actions.onExecuteExecDecision(ExecDecisionType.STRATEGIC_PIVOT) },
+                            enabled = mgmt.execActionsDoneThisYear < 1,
+                            variant = LedgeButtonVariant.SECONDARY,
+                            size = LedgeButtonSize.SMALL
+                        )
+                    }
+                }
             }
         }
     }
@@ -550,10 +840,14 @@ private fun OrgChartPersonCard(
 
 @Composable
 private fun WorkplacePersonActionSheetBody(
+    character: Character,
     person: WorkplacePerson,
-    onAction: (WorkplaceAction) -> Unit
+    onAction: (WorkplaceAction) -> Unit,
+    onClose: () -> Unit
 ) {
     val tokens = MaishaKitTheme.tokens
+    val career2Actions = LocalCareer2Actions.current
+    val roleLevel = character.career.currentJob?.level ?: 1
     val moodExpression = rememberWorkplaceMood(person)
 
     Column(
@@ -593,30 +887,31 @@ private fun WorkplacePersonActionSheetBody(
             )
         }
 
-        // Relationship / Competence / Strictness readouts
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            OrgMetricPill(
-                label = stringResource(R.string.stat_relationship),
-                value = "${person.relationshipLevel}%",
-                tone = Tone.POSITIVE,
-                modifier = Modifier.weight(1f)
-            )
-            OrgMetricPill(
-                label = stringResource(R.string.stat_competence),
-                value = "${person.competence}%",
-                tone = Tone.BRAND,
-                modifier = Modifier.weight(1f)
-            )
-            OrgMetricPill(
-                label = stringResource(R.string.stat_strictness),
-                value = "${person.strictness}%",
-                tone = if (person.strictness > 65) Tone.DANGER else Tone.WARM,
-                modifier = Modifier.weight(1f)
-            )
-        }
+        // Relationship / Competence / Strictness readouts via Enamel Glass StatOrbs
+        StatOrbRow(
+            items = persistentListOf(
+                StatOrbData(
+                    id = "work_rel_${person.id}",
+                    label = stringResource(R.string.stat_relationship),
+                    value = person.relationshipLevel,
+                    icon = AppIcons.Relationship
+                ),
+                StatOrbData(
+                    id = "work_comp_${person.id}",
+                    label = stringResource(R.string.stat_competence),
+                    value = person.competence,
+                    icon = AppIcons.Performance
+                ),
+                StatOrbData(
+                    id = "work_strict_${person.id}",
+                    label = stringResource(R.string.stat_strictness),
+                    value = person.strictness,
+                    icon = AppIcons.CourtGavel,
+                    invertPolarity = true
+                )
+            ),
+            orbSize = 52.dp
+        )
 
         // Persona quote card
         val dialogueRes = if (person.isSupervisor) {
@@ -769,44 +1064,91 @@ private fun WorkplacePersonActionSheetBody(
             onClick = { onAction(WorkplaceAction.REPORT_HR) }
         )
 
-        Spacer(modifier = Modifier.height(12.dp))
-    }
-}
+        if (roleLevel >= 4 && !person.isSupervisor && !person.isRival && person.tier != TeamHierarchyTier.SKIP_LEVEL && !person.isProtege) {
+            WorkplaceActionButton(
+                label = stringResource(R.string.action_adopt_protege),
+                subtitle = stringResource(R.string.action_adopt_protege_desc),
+                icon = AppIcons.Advice,
+                tone = Tone.POSITIVE,
+                riskLabel = stringResource(R.string.badge_risk_low),
+                riskTone = Tone.POSITIVE,
+                enabled = canInteract,
+                onClick = {
+                    career2Actions.onAdoptProtege(person.id)
+                    onClose()
+                }
+            )
+        }
 
-@Composable
-private fun OrgMetricPill(
-    label: String,
-    value: String,
-    tone: Tone,
-    modifier: Modifier = Modifier
-) {
-    val tokens = MaishaKitTheme.tokens
-    val colors = tokens.resolve(tone)
-    Column(
-        modifier = modifier
-            .clip(RoundedCornerShape(10.dp))
-            .background(colors.container)
-            .border(BorderStroke(1.dp, colors.border), RoundedCornerShape(10.dp))
-            .padding(horizontal = 8.dp, vertical = 6.dp),
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-        Text(
-            text = value,
-            style = TabularFigures.copy(
-                fontSize = 14.sp,
-                fontWeight = FontWeight.Bold,
-                color = colors.accent
-            ),
-            maxLines = 1
-        )
-        Text(
-            text = label,
-            style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp),
-            color = tokens.inkSecondary,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            textAlign = TextAlign.Center
-        )
+        if (roleLevel >= 5 && !person.isSupervisor && person.tier != TeamHierarchyTier.SKIP_LEVEL) {
+            WorkplaceActionButton(
+                label = stringResource(R.string.action_mgr_coach),
+                subtitle = stringResource(R.string.action_mgr_coach_desc),
+                icon = AppIcons.Career,
+                tone = Tone.POSITIVE,
+                riskLabel = stringResource(R.string.badge_risk_low),
+                riskTone = Tone.POSITIVE,
+                enabled = canInteract,
+                onClick = {
+                    career2Actions.onManagerAction(person.id, ManagerReportAction.COACH)
+                    onClose()
+                }
+            )
+            WorkplaceActionButton(
+                label = stringResource(R.string.action_mgr_promote),
+                subtitle = stringResource(R.string.action_mgr_promote_desc),
+                icon = AppIcons.HeirCrown,
+                tone = Tone.BRAND,
+                riskLabel = stringResource(R.string.badge_risk_low),
+                riskTone = Tone.POSITIVE,
+                enabled = canInteract && person.reportPerformance >= 68,
+                onClick = {
+                    career2Actions.onManagerAction(person.id, ManagerReportAction.PROMOTE_REPORT)
+                    onClose()
+                }
+            )
+            WorkplaceActionButton(
+                label = stringResource(R.string.action_mgr_delegate),
+                subtitle = stringResource(R.string.action_mgr_delegate_desc),
+                icon = AppIcons.Performance,
+                tone = Tone.INFO,
+                riskLabel = stringResource(R.string.badge_risk_med),
+                riskTone = Tone.WARM,
+                enabled = canInteract,
+                onClick = {
+                    career2Actions.onManagerAction(person.id, ManagerReportAction.DELEGATE)
+                    onClose()
+                }
+            )
+            WorkplaceActionButton(
+                label = stringResource(R.string.action_mgr_discipline),
+                subtitle = stringResource(R.string.action_mgr_discipline_desc),
+                icon = AppIcons.CourtGavel,
+                tone = Tone.WARNING,
+                riskLabel = stringResource(R.string.badge_risk_med),
+                riskTone = Tone.WARM,
+                enabled = canInteract,
+                onClick = {
+                    career2Actions.onManagerAction(person.id, ManagerReportAction.DISCIPLINE)
+                    onClose()
+                }
+            )
+            WorkplaceActionButton(
+                label = stringResource(R.string.action_mgr_fire),
+                subtitle = stringResource(R.string.action_mgr_fire_desc),
+                icon = AppIcons.UnderworldHeat,
+                tone = Tone.DANGER,
+                riskLabel = stringResource(R.string.badge_risk_high),
+                riskTone = Tone.DANGER,
+                enabled = canInteract,
+                onClick = {
+                    career2Actions.onManagerAction(person.id, ManagerReportAction.FIRE_REPORT)
+                    onClose()
+                }
+            )
+        }
+
+        Spacer(modifier = Modifier.height(12.dp))
     }
 }
 

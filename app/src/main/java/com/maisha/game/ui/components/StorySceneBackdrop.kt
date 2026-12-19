@@ -27,6 +27,7 @@ import com.maisha.game.feedback.HapticType
 import com.maisha.game.feedback.SoundEffect
 import com.maisha.game.ui.theme.AppIcons
 import com.maisha.game.ui.theme.LocalIsDarkTheme
+import com.maisha.game.ui.theme.StorySceneColorPalettes
 import com.maisha.game.ui.theme.Tone
 import kotlin.math.PI
 import kotlin.math.abs
@@ -49,6 +50,99 @@ enum class StoryEventCategory(
     CRIME(R.string.event_category_crime, AppIcons.HeistMask, Tone.DANGER),
     MILESTONE(R.string.event_category_milestone, AppIcons.Achievements, Tone.WARM),
     LIFE(R.string.event_category_life, AppIcons.Sunrise, Tone.NEUTRAL)
+}
+
+/** Six distinct choice action types displayed as leading type icons on [StoryChoiceCard]. */
+enum class ChoiceTypeIconKind(
+    val icon: ImageVector,
+    @StringRes val labelRes: Int
+) {
+    MONEY(AppIcons.Wealth, R.string.choice_type_money),
+    PEOPLE(AppIcons.Family, R.string.choice_type_people),
+    RISK(AppIcons.Dice, R.string.choice_type_risk),
+    STUDY(AppIcons.Education, R.string.choice_type_study),
+    WORK(AppIcons.Career, R.string.choice_type_work),
+    LOVE(AppIcons.Relationship, R.string.choice_type_love)
+}
+
+/** Derives a choice's semantic [ChoiceTypeIconKind] from choice effects, label cues, event tags, and category. */
+fun resolveChoiceTypeIconKind(
+    choice: EventChoice,
+    eventTags: List<String>,
+    category: StoryEventCategory
+): ChoiceTypeIconKind {
+    val lower = choice.label.lowercase()
+    val tagsLower = eventTags.map { it.lowercase() }
+    val moneyDelta = choice.statEffects["money"] ?: 0
+    val smartsDelta = choice.statEffects["smarts"] ?: 0
+    val relDelta = listOf(
+        choice.relationshipEffect,
+        choice.familyRelationshipEffect,
+        choice.childRelationshipEffect,
+        choice.siblingRelationshipEffect
+    ).firstOrNull { it != 0 } ?: 0
+
+    return when {
+        choice.triggersCrime != null ||
+            choice.triggersExpulsion ||
+            choice.triggersDropout ||
+            isGambleChoice(choice) ||
+            "risk" in lower ||
+            "bribe" in lower ||
+            "steal" in lower ||
+            "snuck" in lower ||
+            "sneak" in lower ||
+            "fight" in lower -> ChoiceTypeIconKind.RISK
+
+        choice.spouseRelationshipEffect != 0 ||
+            "romance" in tagsLower ||
+            "dating" in tagsLower ||
+            "marriage" in tagsLower ||
+            "kiss" in lower ||
+            "date" in lower ||
+            "flirt" in lower ||
+            "marry" in lower ||
+            "propose" in lower ||
+            "love" in lower -> ChoiceTypeIconKind.LOVE
+
+        moneyDelta != 0 ||
+            choice.portfolioReturnPercent != null ||
+            "invest" in lower ||
+            "save" in lower ||
+            "buy" in lower ||
+            "loan" in lower ||
+            "bank" in lower ||
+            category == StoryEventCategory.FINANCE -> ChoiceTypeIconKind.MONEY
+
+        choice.gpaEffect != 0f ||
+            smartsDelta > 0 ||
+            "study" in lower ||
+            "exam" in lower ||
+            "read" in lower ||
+            "school" in lower ||
+            "homework" in lower ||
+            category == StoryEventCategory.EDUCATION -> ChoiceTypeIconKind.STUDY
+
+        choice.performanceEffect != 0 ||
+            "work" in lower ||
+            "office" in lower ||
+            "boss" in lower ||
+            "overtime" in lower ||
+            "apply" in lower ||
+            "job" in lower ||
+            category == StoryEventCategory.CAREER -> ChoiceTypeIconKind.WORK
+
+        relDelta != 0 ||
+            choice.parentalTrustEffect != 0 ||
+            "friend" in lower ||
+            "family" in lower ||
+            "talk" in lower ||
+            "visit" in lower ||
+            "apolog" in lower ||
+            category == StoryEventCategory.RELATIONSHIP -> ChoiceTypeIconKind.PEOPLE
+
+        else -> ChoiceTypeIconKind.PEOPLE
+    }
 }
 
 /**
@@ -328,61 +422,24 @@ private data class StoryScenePalette(
 private object StoryBackdropPalette {
     fun resolve(category: StoryEventCategory, era: StoryLifeEra, darkTheme: Boolean): StoryScenePalette {
         val (baseTop, baseMid, accent) = when (category) {
-            StoryEventCategory.CAREER -> if (darkTheme) {
-                Triple(Color(0xFF1F1D2B), Color(0xFF2B221B), Color(0xFFFB923C))
-            } else {
-                Triple(Color(0xFFFFEDE0), Color(0xFFFDE6D0), Color(0xFFEA580C))
-            }
-            StoryEventCategory.EDUCATION -> if (darkTheme) {
-                Triple(Color(0xFF182232), Color(0xFF1A282D), Color(0xFF2DD4BF))
-            } else {
-                Triple(Color(0xFFE6F4FA), Color(0xFFECFDF5), Color(0xFF0D9488))
-            }
-            StoryEventCategory.FINANCE -> if (darkTheme) {
-                Triple(Color(0xFF112821), Color(0xFF1A261E), Color(0xFF34D399))
-            } else {
-                Triple(Color(0xFFE1FBF0), Color(0xFFF3FBF2), Color(0xFF059669))
-            }
-            StoryEventCategory.RELATIONSHIP -> if (darkTheme) {
-                Triple(Color(0xFF2D1922), Color(0xFF261A1D), Color(0xFFF472B6))
-            } else {
-                Triple(Color(0xFFFFEBF2), Color(0xFFFFF4EA), Color(0xFFDB2777))
-            }
-            StoryEventCategory.HEALTH -> if (darkTheme) {
-                Triple(Color(0xFF132628), Color(0xFF241B1C), Color(0xFFEF4444))
-            } else {
-                Triple(Color(0xFFE6FAFC), Color(0xFFFEF2F2), Color(0xFFDC2626))
-            }
-            StoryEventCategory.CRIME -> if (darkTheme) {
-                Triple(Color(0xFF17131D), Color(0xFF291619), Color(0xFFEF4444))
-            } else {
-                Triple(Color(0xFFEAE3EC), Color(0xFFFBE7EA), Color(0xFF991B1B))
-            }
-            StoryEventCategory.MILESTONE -> if (darkTheme) {
-                Triple(Color(0xFF2C2212), Color(0xFF231D15), Color(0xFFFBBF24))
-            } else {
-                Triple(Color(0xFFFFF4CC), Color(0xFFFFF0D4), Color(0xFFD97706))
-            }
-            StoryEventCategory.LIFE -> if (darkTheme) {
-                Triple(Color(0xFF291D14), Color(0xFF211C17), Color(0xFFF59E0B))
-            } else {
-                Triple(Color(0xFFFFF2DB), Color(0xFFFDF5E8), Color(0xFFEA580C))
-            }
+            StoryEventCategory.CAREER -> StorySceneColorPalettes.careerTriple(darkTheme)
+            StoryEventCategory.EDUCATION -> StorySceneColorPalettes.educationTriple(darkTheme)
+            StoryEventCategory.FINANCE -> StorySceneColorPalettes.financeTriple(darkTheme)
+            StoryEventCategory.RELATIONSHIP -> StorySceneColorPalettes.relationshipTriple(darkTheme)
+            StoryEventCategory.HEALTH -> StorySceneColorPalettes.healthTriple(darkTheme)
+            StoryEventCategory.CRIME -> StorySceneColorPalettes.crimeTriple(darkTheme)
+            StoryEventCategory.MILESTONE -> StorySceneColorPalettes.milestoneTriple(darkTheme)
+            StoryEventCategory.LIFE -> StorySceneColorPalettes.lifeTriple(darkTheme)
         }
 
-        val eraWash = when (era) {
-            StoryLifeEra.CHILDHOOD -> if (darkTheme) Color(0xFF3B2430) else Color(0xFFFFE5EC)
-            StoryLifeEra.YOUTH -> if (darkTheme) Color(0xFF1C2D36) else Color(0xFFE0F7FA)
-            StoryLifeEra.PRIME -> if (darkTheme) Color(0xFF24201B) else Color(0xFFFFF8E1)
-            StoryLifeEra.ELDER -> if (darkTheme) Color(0xFF362112) else Color(0xFFFFE4B5)
-        }
+        val eraWash = StorySceneColorPalettes.eraWash(era.ordinal, darkTheme)
         val eraFraction = when (era) {
             StoryLifeEra.CHILDHOOD -> 0.24f
             StoryLifeEra.YOUTH -> 0.20f
             StoryLifeEra.PRIME -> 0.12f
             StoryLifeEra.ELDER -> 0.28f
         }
-        val baseSurface = if (darkTheme) Color(0xFF161412) else Color(0xFFFBF8F3)
+        val baseSurface = StorySceneColorPalettes.baseSurface(darkTheme)
         val topTinted = lerp(baseTop, eraWash, eraFraction)
         val midTinted = lerp(baseMid, eraWash, eraFraction * 0.8f)
 

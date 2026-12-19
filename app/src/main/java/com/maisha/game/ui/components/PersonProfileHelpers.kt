@@ -33,7 +33,8 @@ data class PersonTimelineEntry(
 @Immutable
 data class DatingCompatibilitySpec(
     val headline: String,
-    val tone: Tone
+    val tone: Tone,
+    val scorePercent: Int = 65
 )
 
 /**
@@ -327,17 +328,23 @@ fun datingCompatibilityHint(
 ): DatingCompatibilitySpec {
     val smartGap = kotlin.math.abs(prospect.stats.smarts - playerSmarts)
     val looksAvg = (prospect.stats.looks + playerLooks) / 2
+    val rawScore = (
+        (prospect.relationshipLevel * 0.45f) +
+            ((100 - smartGap) * 0.25f) +
+            (looksAvg * 0.2f) +
+            ((100 - prospect.crazy) * 0.1f)
+        ).toInt().coerceIn(22, 99)
     return when {
         prospect.relationshipLevel >= 65 && prospect.crazy <= 45 ->
-            DatingCompatibilitySpec(stringResource(R.string.dating_compat_great), Tone.POSITIVE)
+            DatingCompatibilitySpec(stringResource(R.string.dating_compat_great), Tone.POSITIVE, rawScore.coerceAtLeast(78))
         prospect.crazy >= 70 && (prospect.relationshipLevel >= 55 || looksAvg >= 65) ->
-            DatingCompatibilitySpec(stringResource(R.string.dating_compat_fiery), Tone.WARM)
+            DatingCompatibilitySpec(stringResource(R.string.dating_compat_fiery), Tone.WARM, rawScore.coerceAtLeast(70))
         prospect.crazy <= 35 && smartGap <= 25 ->
-            DatingCompatibilitySpec(stringResource(R.string.dating_compat_steady), Tone.INFO)
+            DatingCompatibilitySpec(stringResource(R.string.dating_compat_steady), Tone.INFO, rawScore.coerceAtLeast(66))
         prospect.crazy >= 70 ->
-            DatingCompatibilitySpec(stringResource(R.string.dating_compat_wild), Tone.DANGER)
+            DatingCompatibilitySpec(stringResource(R.string.dating_compat_wild), Tone.DANGER, rawScore.coerceAtMost(58))
         else ->
-            DatingCompatibilitySpec(stringResource(R.string.dating_compat_cautious), Tone.NEUTRAL)
+            DatingCompatibilitySpec(stringResource(R.string.dating_compat_cautious), Tone.NEUTRAL, rawScore)
     }
 }
 

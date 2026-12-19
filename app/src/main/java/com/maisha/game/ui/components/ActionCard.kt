@@ -138,18 +138,38 @@ fun ActionCard(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
+            val ctxPalette = if (effectiveEnabled && accent == ActionCardAccent.DEFAULT) {
+                com.maisha.game.ui.theme.LocalMaishaContext.current?.palette(tokens.isDark)
+            } else {
+                null
+            }
+            val plateBg = if (ctxPalette != null) {
+                androidx.compose.ui.graphics.lerp(medallionColors.container, ctxPalette.cardTint, 0.55f)
+            } else {
+                medallionColors.container
+            }
+            val plateBorder = if (ctxPalette != null) {
+                androidx.compose.ui.graphics.lerp(medallionColors.border, ctxPalette.cardBorder, 0.72f)
+            } else {
+                medallionColors.border
+            }
+            val plateTint = if (ctxPalette != null) {
+                androidx.compose.ui.graphics.lerp(medallionColors.accent, ctxPalette.accent, 0.65f)
+            } else {
+                medallionColors.accent
+            }
             Box(
                 modifier = Modifier
                     .size(44.dp)
                     .clip(RoundedCornerShape(12.dp))
-                    .background(medallionColors.container)
-                    .border(BorderStroke(1.dp, medallionColors.border), RoundedCornerShape(12.dp)),
+                    .background(plateBg)
+                    .border(BorderStroke(1.dp, plateBorder), RoundedCornerShape(12.dp)),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
                     imageVector = if (!effectiveEnabled && lockReason != null) AppIcons.Lock else icon,
                     contentDescription = null,
-                    tint = medallionColors.accent,
+                    tint = plateTint,
                     modifier = Modifier.size(22.dp)
                 )
             }

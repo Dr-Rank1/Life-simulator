@@ -45,5 +45,7 @@ data class CountryFinanceProfile(
     /** Fraction of surplus net income expected for family/kin obligation (0.01 to 0.12). */
     val familyObligationFraction: Double = 0.04,
     val mobileOverdraftFacility: Boolean = false,
-    val mobileOverdraftLimitKenya: Int = 0
+    val mobileOverdraftLimitKenya: Int = 0,
+    /** Whether 13th-month mandatory/customary salary bonus applies in this country. */
+    val customary13thMonthPay: Boolean = false
 )

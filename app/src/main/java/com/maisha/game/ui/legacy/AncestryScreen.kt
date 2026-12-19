@@ -42,6 +42,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -73,7 +74,7 @@ import com.maisha.game.ui.kit.SectionHeader
 import com.maisha.game.ui.kit.StatusPill
 import com.maisha.game.ui.kit.TagChip
 import com.maisha.game.ui.theme.AppIcons
-import com.maisha.game.ui.theme.MaishaFontFamily
+import com.maisha.game.ui.theme.LocalMaishaFontFamily
 import com.maisha.game.ui.theme.MaishaKitTheme
 import com.maisha.game.ui.theme.Tone
 import com.maisha.game.util.formatMoney
@@ -116,7 +117,7 @@ fun AncestryScreen(
                         text = stringResource(R.string.ancestry_hall_title),
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
-                        fontFamily = MaishaFontFamily,
+                        fontFamily = LocalMaishaFontFamily.current,
                         fontWeight = FontWeight.Bold,
                         modifier = Modifier.semantics { heading() }
                     )
@@ -262,7 +263,7 @@ private fun DynastyScoreHeader(character: Character, netWorth: Int) {
             Text(
                 text = stringResource(R.string.format_dynasty_score, breakdown.total),
                 style = MaterialTheme.typography.titleMedium,
-                fontFamily = MaishaFontFamily,
+                fontFamily = LocalMaishaFontFamily.current,
                 fontWeight = FontWeight.Bold,
                 color = tokens.warm.accent
             )
@@ -388,7 +389,11 @@ private fun FamilyVaultPanel(
         val estatesCount = vaultAssets.count { it.isFamilyEstate && !it.isHeirloom }
         SectionHeader(
             title = stringResource(R.string.ancestry_hall_vault_title),
-            subtitle = stringResource(R.string.ancestry_hall_vault_counts_fmt, heirloomsCount, estatesCount),
+            subtitle = stringResource(
+                R.string.ancestry_hall_vault_counts_fmt,
+                pluralStringResource(R.plurals.ancestry_vault_heirlooms_count, heirloomsCount, heirloomsCount),
+                pluralStringResource(R.plurals.ancestry_vault_estates_count, estatesCount, estatesCount)
+            ),
             icon = AppIcons.HeirloomGem,
             tone = Tone.WARM
         )
@@ -654,7 +659,7 @@ private fun AncestorTimelineCard(
             Text(
                 text = entry.characterName,
                 style = MaterialTheme.typography.titleMedium,
-                fontFamily = MaishaFontFamily,
+                fontFamily = LocalMaishaFontFamily.current,
                 fontWeight = FontWeight.Bold,
                 color = tokens.inkPrimary,
                 maxLines = 1,
@@ -736,7 +741,7 @@ private fun CurrentCharacterTimelineCard(character: Character) {
             Text(
                 text = character.name,
                 style = MaterialTheme.typography.titleMedium,
-                fontFamily = MaishaFontFamily,
+                fontFamily = LocalMaishaFontFamily.current,
                 fontWeight = FontWeight.Bold,
                 color = tokens.inkPrimary,
                 maxLines = 1,

@@ -23,6 +23,9 @@ import com.maisha.game.data.model.BucketGoal
 import com.maisha.game.data.model.BucketGoalKind
 import com.maisha.game.data.model.Business
 import com.maisha.game.data.model.BusinessIndustry
+import com.maisha.game.data.model.CareerLegacyState
+import com.maisha.game.data.model.FreelanceClient
+import com.maisha.game.data.model.FreelanceState
 import com.maisha.game.data.model.CampaignAgenda
 import com.maisha.game.data.model.CareerLicense
 import com.maisha.game.data.model.CareerState
@@ -57,6 +60,13 @@ import com.maisha.game.data.model.PartTimeJob
 import com.maisha.game.data.model.PendingScheduledEvent
 import com.maisha.game.data.model.Person
 import com.maisha.game.data.model.PersonalFinanceState
+import com.maisha.game.data.model.CompetencyType
+import com.maisha.game.data.model.ExecDecisionType
+import com.maisha.game.data.model.ExecStrategicDecision
+import com.maisha.game.data.model.GapExplanationReason
+import com.maisha.game.data.model.JobModeId
+import com.maisha.game.data.model.JobModeState
+import com.maisha.game.data.model.ManagementState
 import com.maisha.game.data.model.Pet
 import com.maisha.game.data.model.PetSpecies
 import com.maisha.game.data.model.PoliticalOffice
@@ -68,6 +78,8 @@ import com.maisha.game.data.model.ProvenanceEntry
 import com.maisha.game.data.model.RelationType
 import com.maisha.game.data.model.RelationshipMilestone
 import com.maisha.game.data.model.RelationshipStage
+import com.maisha.game.data.model.RivalContention
+import com.maisha.game.data.model.SatisfactionDriver
 import com.maisha.game.data.model.SchoolClique
 import com.maisha.game.data.model.SchoolClub
 import com.maisha.game.data.model.SchoolPerson
@@ -76,14 +88,22 @@ import com.maisha.game.data.model.SchoolStage
 import com.maisha.game.data.model.SecretConfrontation
 import com.maisha.game.data.model.SecretIdentity
 import com.maisha.game.data.model.SecretIdentityType
+import com.maisha.game.data.model.SeparationType
 import com.maisha.game.data.model.SkillProgress
 import com.maisha.game.data.model.SkillType
 import com.maisha.game.data.model.SocialBondType
 import com.maisha.game.data.model.SocialEcosystemState
 import com.maisha.game.data.model.SocialMediaState
+import com.maisha.game.data.model.SoftwareIncident
+import com.maisha.game.data.model.SoftwareModeState
 import com.maisha.game.data.model.Stats
 import com.maisha.game.data.model.StudyEffort
 import com.maisha.game.data.model.TaxPolicyType
+import com.maisha.game.data.model.TeamHierarchyTier
+import com.maisha.game.data.model.UnemploymentState
+import com.maisha.game.data.model.WorkLifeEffectNote
+import com.maisha.game.data.model.WorkLifeState
+import com.maisha.game.data.model.WeeklyTimeBreakdown
 import com.maisha.game.data.model.TradeCertificate
 import com.maisha.game.data.model.UniversityFunding
 import com.maisha.game.data.model.UniversityMajor
@@ -1393,7 +1413,7 @@ class PersistenceHardeningTest {
                 title = "Cloud Systems Specialist",
                 minEducation = SchoolStage.GRADUATED,
                 baseSalary = 680_000,
-                level = 4,
+                level = 7,
                 performanceScore = 88,
                 minFollowers = 1_000,
                 skillBypass = SkillType.PROGRAMMING,
@@ -1403,6 +1423,137 @@ class PersistenceHardeningTest {
                 requiredLicense = CareerLicense.ENGINEERING_CHARTER,
                 requiredTrade = TradeCertificate.IT_CLOUD_BOOTCAMP
             ),
+            careerMigrationVersion = 1,
+            industryId = "technology",
+            pathId = "tech_cloud_infra",
+            roleId = "tech_cloud_infra_mgr_l7",
+            branchId = "manager",
+            preferredBranchId = "manager",
+            unlockedBranchIds = listOf("core", "manager"),
+            competencies = mapOf(
+                com.maisha.game.data.model.CompetencyType.TECHNICAL to 82,
+                com.maisha.game.data.model.CompetencyType.ANALYTICAL to 78,
+                com.maisha.game.data.model.CompetencyType.COMMUNICATION to 70,
+                com.maisha.game.data.model.CompetencyType.LEADERSHIP to 75,
+                com.maisha.game.data.model.CompetencyType.CREATIVITY to 60,
+                com.maisha.game.data.model.CompetencyType.SALES to 45,
+                com.maisha.game.data.model.CompetencyType.FINANCE to 58,
+                com.maisha.game.data.model.CompetencyType.MANUAL_TRADE to 35,
+                com.maisha.game.data.model.CompetencyType.CARE_EMPATHY to 52,
+                com.maisha.game.data.model.CompetencyType.ORGANISATION to 74,
+                com.maisha.game.data.model.CompetencyType.NEGOTIATION to 64,
+                com.maisha.game.data.model.CompetencyType.RESILIENCE to 80
+            ),
+            competenciesSeeded = true,
+            pathXp = mapOf("tech_cloud_infra" to 620, "tech_software" to 180),
+            industryYears = mapOf("technology" to 9),
+            roleXp = 140,
+            trainingActionsUsedThisYear = 1,
+            certificationExamDoneThisYear = true,
+            competencyIdleYears = mapOf(com.maisha.game.data.model.CompetencyType.MANUAL_TRADE to 2),
+            employersById = mapOf(
+                "emp_test_1" to com.maisha.game.data.model.EmployerProfile(
+                    id = "emp_test_1",
+                    name = "Kilimani Cloud Systems Ltd",
+                    industryId = "technology",
+                    sizeBand = com.maisha.game.data.model.EmployerSizeBand.MEDIUM,
+                    countryCode = "KE",
+                    city = "Nairobi",
+                    ageYears = 9,
+                    reputation = 72,
+                    financialHealth = 78,
+                    culture = com.maisha.game.data.model.CompanyCulture(76, 62, 84, 66, 70, 74),
+                    benefits = com.maisha.game.data.model.BenefitsPackage(
+                        healthCover = com.maisha.game.data.model.HealthCoverTier.COMPREHENSIVE,
+                        pensionMatchPct = 7,
+                        paidLeaveDays = 24,
+                        parentalLeaveWeeks = 14,
+                        remotePolicy = com.maisha.game.data.model.RemotePolicy.HYBRID,
+                        housingAllowanceKenya = 60_000,
+                        transportAllowanceKenya = 24_000,
+                        mealAllowanceKenya = 18_000,
+                        bonusStyle = com.maisha.game.data.model.BonusStyle.EQUITY_HEAVY,
+                        trainingBudgetKenya = 45_000
+                    )
+                )
+            ),
+            currentEmployerId = "emp_test_1",
+            employerEquityUnits = 3,
+            annualRaiseFreezeYears = 0,
+            employerEquityCashoutTotal = 120_000,
+            lastCorporateEventNote = "Strong Q4 profitability expansion.",
+            yearPlan = com.maisha.game.data.model.YearPlan(coreDuties = 5, stretchProjects = 2, learning = 2, networking = 1, wellbeing = 0),
+            yearPlanCustomizedThisYear = true,
+            annualGoals = listOf(
+                com.maisha.game.data.model.WorkGoal(
+                    id = "g1_2025",
+                    metric = com.maisha.game.data.model.WorkGoalMetric.PROJECTS_SHIPPED,
+                    title = "Ship Core Platform",
+                    targetLabel = "3 releases",
+                    progressPct = 85,
+                    completed = true
+                )
+            ),
+            activeStretchProjects = listOf(
+                com.maisha.game.data.model.StretchProject(
+                    id = "proj_2025",
+                    title = "Cross-Team Architecture Shift",
+                    durationYears = 2,
+                    yearsCompleted = 1,
+                    riskPct = 24
+                )
+            ),
+            lastPerformanceReview = com.maisha.game.data.model.PerformanceReview(
+                year = 2025,
+                rating = com.maisha.game.data.model.PerformanceRating.EXCEEDS,
+                score = 88,
+                narrativeLines = listOf("Delivered key architecture goals ahead of schedule."),
+                raisePct = 6,
+                bonusCash = 40_000,
+                promotionEligible = true
+            ),
+            reputation = 78,
+            networkContacts = listOf(
+                com.maisha.game.data.model.NetworkContact(
+                    id = "net_1",
+                    name = "Grace Wambui",
+                    roleTitle = "Engineering Director",
+                    employerName = "Kilimani Cloud Systems Ltd",
+                    industryId = "technology",
+                    strength = 72,
+                    isMentor = true,
+                    lastContactYear = 2025
+                )
+            ),
+            referenceStrength = 82,
+            reliabilityScore = 88,
+            currentJobStartYear = 2022,
+            cvTimeline = listOf(
+                com.maisha.game.data.model.CareerHistoryEntry(
+                    employerId = "emp_test_1",
+                    employerName = "Kilimani Cloud Systems Ltd",
+                    jobTitle = "Senior Developer",
+                    industryId = "technology",
+                    roleLevel = 4,
+                    startYear = 2022,
+                    endYear = null,
+                    separationReason = "Active"
+                )
+            ),
+            equityGrants = listOf(
+                com.maisha.game.data.model.EquityGrant(
+                    id = "eq_emp_test_1_2022",
+                    employerId = "emp_test_1",
+                    employerName = "Kilimani Cloud Systems Ltd",
+                    industryId = "technology",
+                    totalUnits = 400,
+                    grantYear = 2022,
+                    yearsServed = 3,
+                    vestedUnits = 300,
+                    currentUnitValueCash = 1_500
+                )
+            ),
+            accumulatedPensionPool = 185_000,
             jobHistory = listOf("Junior Developer", "Mid-Level Developer"),
             yearsAtCurrentJob = 7,
             isRetired = false,
@@ -1436,9 +1587,159 @@ class PersistenceHardeningTest {
                     strictness = 40,
                     isSupervisor = true,
                     interactedThisYear = true,
-                    isMentor = true
+                    isMentor = true,
+                    tier = TeamHierarchyTier.SUPERVISOR,
+                    ambition = 70,
+                    loyalty = 88,
+                    personalityTags = listOf("Strategic", "Warm"),
+                    keyCompetency = CompetencyType.LEADERSHIP,
+                    employerId = "emp_horizon",
+                    protegeProgress = 50,
+                    isProtege = false,
+                    reportPerformance = 82,
+                    disciplinaryWarnings = 0,
+                    workloadDelegated = false
                 )
             ),
+            mentorPersonId = "wp_1",
+            activeRivalContention = RivalContention(
+                rivalPersonId = "wp_rival",
+                rivalName = "Kofi Mensah",
+                rivalRoleTitle = "Senior Engineer",
+                targetLevel = 5,
+                playerScore = 76,
+                rivalScore = 79,
+                playerWon = false,
+                resolvedResponse = "STAY"
+            ),
+            managementState = ManagementState(
+                teamMorale = 78,
+                teamDelivery = 81,
+                departmentBudgetScaled = 240_000,
+                boardRapport = 74,
+                activeExecDecisions = listOf(
+                    ExecStrategicDecision(
+                        id = "exec_pivot_1",
+                        type = ExecDecisionType.STRATEGIC_PIVOT,
+                        title = "Multi-Year Product Line Pivot",
+                        costScaled = 220_000,
+                        durationYears = 2,
+                        yearsRemaining = 1,
+                        expectedUpsidePct = 22
+                    )
+                ),
+                protegeGraduations = 2,
+                legacyMentorshipPoints = 30,
+                managementActionsDoneThisYear = setOf("COACH:wp_2"),
+                execActionsDoneThisYear = 1,
+                totalHiresMade = 3,
+                totalFiringsMade = 1,
+                totalReportPromotions = 2,
+                delegatedWorkloadActive = true
+            ),
+            jobModeState = JobModeState(
+                activeModeId = JobModeId.SOFTWARE,
+                actionsUsedThisYear = 1,
+                maxActionsPerYear = 3,
+                energySpentThisYear = 13,
+                hoursLoggedThisYear = 12,
+                recentOutcomeNote = "Shipped milestone release.",
+                software = SoftwareModeState(
+                    primaryStack = "Kotlin / Compose Multiplatform",
+                    stackCurrency = 90,
+                    featuresShippedThisYear = 2,
+                    technicalDebt = 18,
+                    openSourceReputation = 48,
+                    sideProjectsLaunched = 2,
+                    onCallIncidentsResolved = 3,
+                    layoffExposure = 8,
+                    activeIncidents = listOf(SoftwareIncident(id = "inc_p1", title = "Latency spike", severity = "SEV-2", resolved = true))
+                )
+            ),
+            civilExamPassed = true,
+            nationalServiceCompleted = true,
+            apprenticeshipCompleted = false,
+            activeApprenticeshipYearsRemaining = 1,
+            activeApprenticeshipTrade = TradeCertificate.IT_CLOUD_BOOTCAMP,
+            isInformalWork = false,
+            isOverseasContractActive = true,
+            overseasHostCountryCode = "GB",
+            jobSatisfaction = 78,
+            workLifeState = WorkLifeState(
+                weeklyHoursWorked = 44,
+                commuteHoursPerWeek = 4,
+                annualCommuteCostScaled = 32_000,
+                leaveDaysRemaining = 18,
+                leaveTakenThisYear = true,
+                sabbaticalsTaken = 1,
+                lowSatisfactionStreakYears = 0,
+                quitRiskPct = 4,
+                topSatisfactionDrivers = listOf(
+                    SatisfactionDriver("pay_fairness", "Fair Pay", 12, "Above band mid (+12).")
+                ),
+                activeCrossEffects = listOf(
+                    WorkLifeEffectNote("Sleep & Mood", "-1 Mood", "Peak sprint quarter.")
+                ),
+                weeklyBreakdown = WeeklyTimeBreakdown(44, 4, 66, 54)
+            ),
+            unemploymentState = UnemploymentState(
+                isActive = false,
+                lastSeparationType = SeparationType.LAYOFF,
+                lastEmployerName = "PastCo",
+                lastRoleTitle = "Engineer",
+                lastRoleLevel = 4,
+                lastPathId = "tech_software",
+                lastRoleXp = 90,
+                severancePaidScaled = 120_000,
+                annualUnemploymentBenefitScaled = 80_000,
+                benefitsYearsRemaining = 1,
+                benefitsContinuationMonths = 4,
+                savingsRunwayMonths = 12,
+                stigmaLevel = 5,
+                gapExplanationReason = GapExplanationReason.RETRAINING,
+                wrongfulDismissalClaimFiled = false,
+                whistleblowerClaimFiled = false,
+                retrainedThisGap = true
+            ),
+            internalVentureSeeded = true,
+            freelanceState = FreelanceState(
+                isFreelancing = true,
+                fieldLabel = "Software Architecture Consulting",
+                dayRateScaled = 45_000,
+                utilisationPct = 78,
+                clients = listOf(
+                    FreelanceClient(
+                        id = "cl_1",
+                        name = "Savannah Systems",
+                        monthlyRetainerScaled = 95_000,
+                        isRetainer = true,
+                        invoicingDelayYears = 0,
+                        renewalYearsRemaining = 2
+                    )
+                ),
+                pendingReceivablesScaled = 24_000,
+                portfolioStrength = 74,
+                freelancerReputation = 82,
+                gigRatingPct = 91,
+                completedGigsCount = 6,
+                lastYearFreelanceNetScaled = 540_000,
+                voluntaryPensionContributedScaled = 120_000
+            ),
+            careerLegacy = CareerLegacyState(
+                peakRoleTitle = "Principal Systems Architect",
+                peakRoleLevel = 6,
+                awardsWon = listOf("Sector Excellence Award"),
+                publicationsOrPatents = 3,
+                phasedRetirementActive = false,
+                consultingAfterRetirementActive = true,
+                unretireCount = 1,
+                goldenHandshakeScaled = 420_000,
+                farewellMentoredNames = listOf("Amina O.", "David K."),
+                pendingRetirementFarewell = false,
+                ageBiasContestedCount = 1
+            ),
+            lastSeveranceReceivedThisYear = 120_000,
+            lastUnemploymentBenefitReceivedThisYear = 80_000,
             officeWorkActionDoneThisYear = true,
             kissUpDoneThisYear = true,
             askPromotionDoneThisYear = false,

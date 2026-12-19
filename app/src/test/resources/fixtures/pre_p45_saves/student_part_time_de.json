@@ -1,0 +1,24 @@
+{
+  "format": "maisha_slot_save",
+  "formatVersion": 1,
+  "lastSavedAtMillis": 1735689600000,
+  "character": {
+    "name": "Lukas Weber",
+    "age": 20,
+    "gender": "MALE",
+    "stats": { "health": 88, "happiness": 75, "smarts": 78, "looks": 72, "money": 8500, "karma": 60 },
+    "birthYear": 2006,
+    "countryCode": "DE",
+    "birthCountryCode": "DE",
+    "citizenships": ["DE"],
+    "education": { "stage": "UNIVERSITY", "currentGrade": 2, "gpa": 3.4, "universityMajor": "ENGINEERING", "courseOfStudy": "Engineering" },
+    "career": {
+      "activePartTimeJob": "TUTORING",
+      "partTimeWorkedThisYear": true,
+      "partTimeEarningsCollected": 2100,
+      "partTimeHoursWorked": 9,
+      "energyLevel": 82
+    }
+  },
+  "triggeredEventIds": []
+}

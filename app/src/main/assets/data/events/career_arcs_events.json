@@ -1,0 +1,819 @@
+{
+  "events": [
+    {
+      "id": "arc_career_rival_1",
+      "minAge": 23,
+      "maxAge": 42,
+      "text": "You and a razor-sharp peer both target the lone upcoming Lead promotion while preparing competing Q3 client roadmaps at {employer}.",
+      "weight": 6,
+      "tags": [
+        "career",
+        "job",
+        "one_time",
+        "requires_job"
+      ],
+      "choices": [
+        {
+          "label": "Compare notes fairly over coffee",
+          "statEffects": {
+            "karma": 3,
+            "happiness": 2
+          },
+          "resultText": "Mutual candor sparks unexpected respect between two sharp minds.",
+          "performanceEffect": 3,
+          "setsConsequenceFlag": "rival_allied"
+        },
+        {
+          "label": "Guard slide drafts tightly",
+          "statEffects": {
+            "smarts": 2
+          },
+          "resultText": "Cool professionalism keeps both pitches sharply distinct before review day.",
+          "performanceEffect": 4
+        }
+      ]
+    },
+    {
+      "id": "arc_career_rival_2",
+      "minAge": 24,
+      "maxAge": 46,
+      "text": "Ten minutes before final board pitches, your promotion rival's live demo file fails to load cleanly from shared storage.",
+      "weight": 8,
+      "tags": [
+        "career",
+        "job",
+        "one_time",
+        "requires_job",
+        "requires_event_arc_career_rival_1"
+      ],
+      "choices": [
+        {
+          "label": "Share your verified backup template",
+          "statEffects": {
+            "karma": 5,
+            "happiness": 4
+          },
+          "resultText": "Helping them run fairly wins awe across directors and melts rivalry fast.",
+          "performanceEffect": 5,
+          "setsConsequenceFlag": "rival_friend"
+        },
+        {
+          "label": "Let them scramble silently",
+          "statEffects": {
+            "karma": -3
+          },
+          "resultText": "You win the chair cleanly, yet an icy silence follows through hallway meetings.",
+          "performanceEffect": 6,
+          "setsConsequenceFlag": "rival_bitter"
+        }
+      ],
+      "requires_event": "arc_career_rival_1"
+    },
+    {
+      "id": "arc_career_rival_3",
+      "minAge": 25,
+      "maxAge": 50,
+      "text": "One year post-promotion, corporate auditors flag missing supplier notes tied directly to the former promotion contest.",
+      "weight": 9,
+      "tags": [
+        "career",
+        "job",
+        "one_time",
+        "requires_job",
+        "requires_event_arc_career_rival_2"
+      ],
+      "choices": [
+        {
+          "label": "Co-sign clear joint fix together",
+          "statEffects": {
+            "karma": 4,
+            "happiness": 5,
+            "smarts": 2
+          },
+          "resultText": "Working shoulder-to-shoulder turns old rivalry into an unbreakable alliance.",
+          "performanceEffect": 6,
+          "relationshipEffect": 5
+        },
+        {
+          "label": "Document strict accountability only",
+          "statEffects": {
+            "smarts": 2,
+            "happiness": -2
+          },
+          "resultText": "Clean audit compliance seals the folder while distant professionalism holds.",
+          "performanceEffect": 4
+        }
+      ],
+      "requires_event": "arc_career_rival_2"
+    },
+    {
+      "id": "arc_career_mentor_succ_1",
+      "minAge": 26,
+      "maxAge": 48,
+      "text": "Your veteran mentor quietly confides they plan to step down next autumn and wants you to shadow executive steering boards.",
+      "weight": 6,
+      "tags": [
+        "career",
+        "job",
+        "one_time",
+        "requires_job"
+      ],
+      "choices": [
+        {
+          "label": "Schedule weekly shadow debriefs",
+          "statEffects": {
+            "smarts": 4,
+            "happiness": 3
+          },
+          "resultText": "Decades of institutional wisdom accelerate your executive readiness fast.",
+          "performanceEffect": 6
+        },
+        {
+          "label": "Just focus on daily metrics",
+          "statEffects": {
+            "smarts": 1
+          },
+          "resultText": "Solid core numbers rise smoothly while strategic subtlety lags.",
+          "performanceEffect": 3
+        }
+      ]
+    },
+    {
+      "id": "arc_career_mentor_succ_2",
+      "minAge": 27,
+      "maxAge": 52,
+      "text": "Months before their farewell, skeptical stakeholders doubt whether someone at your tenure can hold flagship client trust.",
+      "weight": 8,
+      "tags": [
+        "career",
+        "job",
+        "one_time",
+        "requires_job",
+        "requires_event_arc_career_mentor_succ_1"
+      ],
+      "choices": [
+        {
+          "label": "Lead flagship renewal solo calmly",
+          "statEffects": {
+            "smarts": 3,
+            "money": 3800,
+            "happiness": 4
+          },
+          "resultText": "Your unflappable preparation lands a multi-year renewal ahead of target.",
+          "performanceEffect": 7
+        },
+        {
+          "label": "Bring mentor along silently",
+          "statEffects": {
+            "happiness": 1
+          },
+          "resultText": "Renewal closes smoothly though skeptics still treat mentor as anchor.",
+          "performanceEffect": 3
+        }
+      ],
+      "requires_event": "arc_career_mentor_succ_1"
+    },
+    {
+      "id": "arc_career_mentor_succ_3",
+      "minAge": 28,
+      "maxAge": 58,
+      "text": "Your mentor passes the engraved desk plaque during a heartfelt farewell reception at {employer}, formally naming you successor.",
+      "weight": 9,
+      "tags": [
+        "career",
+        "job",
+        "one_time",
+        "requires_job",
+        "requires_event_arc_career_mentor_succ_2"
+      ],
+      "choices": [
+        {
+          "label": "Honor legacy and modernize plans",
+          "statEffects": {
+            "karma": 4,
+            "happiness": 6,
+            "money": 4500
+          },
+          "resultText": "Stepping cleanly into senior leadership thrills your team and clients.",
+          "performanceEffect": 8
+        },
+        {
+          "label": "Promise strict traditional continuity",
+          "statEffects": {
+            "happiness": 3,
+            "money": 3000
+          },
+          "resultText": "Steady transition calms nervous veterans into autumn budgets.",
+          "performanceEffect": 5
+        }
+      ],
+      "requires_event": "arc_career_mentor_succ_2"
+    },
+    {
+      "id": "arc_career_risky_proj_1",
+      "minAge": 24,
+      "maxAge": 45,
+      "text": "Leadership floats a bold unproved flagship overhaul that three prior leads walked away from over aggressive deadlines.",
+      "weight": 6,
+      "tags": [
+        "career",
+        "job",
+        "one_time",
+        "requires_job"
+      ],
+      "choices": [
+        {
+          "label": "Volunteer to lead clean charter",
+          "statEffects": {
+            "smarts": 3,
+            "happiness": 2
+          },
+          "resultText": "Taking calculated high-visibility risk signals bold executive ambition.",
+          "performanceEffect": 5,
+          "setsConsequenceFlag": "risky_proj_lead"
+        },
+        {
+          "label": "Offer narrow advisory support only",
+          "statEffects": {
+            "health": 2,
+            "smarts": 2
+          },
+          "resultText": "Smart boundary protects sleep while lending safe technical guidance.",
+          "performanceEffect": 3
+        }
+      ]
+    },
+    {
+      "id": "arc_career_risky_proj_2",
+      "minAge": 25,
+      "maxAge": 48,
+      "text": "Midway through build, key test benches crash violently, pushing delivery two weeks past an advertised trade launch.",
+      "weight": 8,
+      "tags": [
+        "career",
+        "job",
+        "one_time",
+        "requires_job",
+        "requires_event_arc_career_risky_proj_1"
+      ],
+      "choices": [
+        {
+          "label": "Present staged rollback & fix",
+          "statEffects": {
+            "smarts": 4,
+            "karma": 3,
+            "health": -2
+          },
+          "resultText": "Honest calm engineering spares the firm an embarrassing broken rollout.",
+          "performanceEffect": 5
+        },
+        {
+          "label": "Work silent nights masking gaps",
+          "statEffects": {
+            "health": -5,
+            "happiness": -3
+          },
+          "resultText": "Exhaustion accumulates sharply before executive demo day.",
+          "performanceEffect": -2
+        }
+      ],
+      "requires_event": "arc_career_risky_proj_1"
+    },
+    {
+      "id": "arc_career_risky_proj_3",
+      "minAge": 26,
+      "maxAge": 54,
+      "text": "Launch day arrives under intense board scrutiny across {employer} and external trade press in {city}.",
+      "weight": 9,
+      "tags": [
+        "career",
+        "job",
+        "one_time",
+        "requires_job",
+        "requires_event_arc_career_risky_proj_2"
+      ],
+      "choices": [
+        {
+          "label": "Deliver flawless live benchmark",
+          "statEffects": {
+            "smarts": 4,
+            "money": 6000,
+            "happiness": 6
+          },
+          "resultText": "The breakout hit becomes case-study gold, unlocking bonus and fast-track.",
+          "performanceEffect": 9
+        },
+        {
+          "label": "Publish honest lessons roadmap",
+          "statEffects": {
+            "karma": 4,
+            "happiness": 2
+          },
+          "resultText": "Transparent stewardship preserves credibility smoothly into next cycle.",
+          "performanceEffect": 4
+        }
+      ],
+      "requires_event": "arc_career_risky_proj_2"
+    },
+    {
+      "id": "arc_career_whistle_1",
+      "minAge": 24,
+      "maxAge": 50,
+      "text": "Reviewing quarterly dispatch manifests, you notice altered calibration certificates approving overdue safety valves.",
+      "weight": 6,
+      "tags": [
+        "career",
+        "job",
+        "one_time",
+        "requires_job"
+      ],
+      "choices": [
+        {
+          "label": "Preserve signed timestamp copies",
+          "statEffects": {
+            "karma": 4,
+            "smarts": 3,
+            "happiness": -1
+          },
+          "resultText": "Careful impartial evidence gathering prepares an unshakeable record.",
+          "setsConsequenceFlag": "whistle_evidence"
+        },
+        {
+          "label": "Query supervisor verbally casually",
+          "statEffects": {
+            "happiness": -3
+          },
+          "resultText": "He brushes it off quickly, leaving uneasy questions hanging.",
+          "performanceEffect": -1
+        }
+      ]
+    },
+    {
+      "id": "arc_career_whistle_2",
+      "minAge": 25,
+      "maxAge": 54,
+      "text": "When you raise compliance gaps internally, a senior VP hints a quiet lateral bonus could help the issue settle silently.",
+      "weight": 8,
+      "tags": [
+        "career",
+        "job",
+        "one_time",
+        "requires_job",
+        "requires_event_arc_career_whistle_1"
+      ],
+      "choices": [
+        {
+          "label": "File formal external safety report",
+          "statEffects": {
+            "karma": 6,
+            "smarts": 2,
+            "happiness": 2
+          },
+          "resultText": "Integrity over comfort shields public lives from catastrophic malfunction.",
+          "performanceEffect": -3,
+          "setsConsequenceFlag": "whistle_filed"
+        },
+        {
+          "label": "Insist strictly on internal audit",
+          "statEffects": {
+            "karma": 4,
+            "smarts": 2
+          },
+          "resultText": "Formal audit pauses shipments until overdue parts get swapped cleanly.",
+          "performanceEffect": 2
+        }
+      ],
+      "requires_event": "arc_career_whistle_1"
+    },
+    {
+      "id": "arc_career_whistle_3",
+      "minAge": 26,
+      "maxAge": 60,
+      "text": "Regulators release final investigation findings vindicating your technical safety alerts completely across the sector.",
+      "weight": 9,
+      "tags": [
+        "career",
+        "one_time",
+        "requires_event_arc_career_whistle_2"
+      ],
+      "choices": [
+        {
+          "label": "Join governance advisory circle",
+          "statEffects": {
+            "karma": 6,
+            "happiness": 5,
+            "money": 4500
+          },
+          "resultText": "Respectable integrity awards and new compliance contracts follow smoothly."
+        },
+        {
+          "label": "Close chapter and heal quietly",
+          "statEffects": {
+            "health": 4,
+            "happiness": 4
+          },
+          "resultText": "Peace of mind lets you turn confidently to clean work ahead."
+        }
+      ],
+      "requires_event": "arc_career_whistle_2"
+    },
+    {
+      "id": "arc_career_acq_1",
+      "minAge": 24,
+      "maxAge": 48,
+      "text": "Whispers around coffee counters confirm an international conglomerate has opened due-diligence data rooms at {employer}.",
+      "weight": 6,
+      "tags": [
+        "career",
+        "job",
+        "one_time",
+        "requires_job"
+      ],
+      "choices": [
+        {
+          "label": "Organize team wins cleanly",
+          "statEffects": {
+            "smarts": 3,
+            "happiness": 1
+          },
+          "resultText": "Prepared KPI packets make your group indispensable to incoming buyers.",
+          "performanceEffect": 5
+        },
+        {
+          "label": "Polish external backup CV",
+          "statEffects": {
+            "smarts": 2
+          },
+          "resultText": "Smart contingency preparation keeps your peace of mind steady.",
+          "performanceEffect": 2
+        }
+      ]
+    },
+    {
+      "id": "arc_career_acq_2",
+      "minAge": 25,
+      "maxAge": 52,
+      "text": "Deal closes formally and new integration consultants launch zero-based role reviews across duplicate branches.",
+      "weight": 8,
+      "tags": [
+        "career",
+        "job",
+        "one_time",
+        "requires_job",
+        "requires_event_arc_career_acq_1"
+      ],
+      "choices": [
+        {
+          "label": "Pitch cross-company integration map",
+          "statEffects": {
+            "smarts": 4,
+            "money": 3500
+          },
+          "resultText": "Consultants tap you to lead merged regional migration smoothly.",
+          "performanceEffect": 7
+        },
+        {
+          "label": "Explore retention buyout package",
+          "statEffects": {
+            "smarts": 2,
+            "happiness": 1
+          },
+          "resultText": "Pragmatic dialogue lays clear severance options on the table.",
+          "performanceEffect": 2
+        }
+      ],
+      "requires_event": "arc_career_acq_1"
+    },
+    {
+      "id": "arc_career_acq_3",
+      "minAge": 26,
+      "maxAge": 56,
+      "text": "Six months post-merger, new combined leadership finalizes permanent regional headquarters roles and retention equity.",
+      "weight": 9,
+      "tags": [
+        "career",
+        "job",
+        "one_time",
+        "requires_job",
+        "requires_event_arc_career_acq_2"
+      ],
+      "choices": [
+        {
+          "label": "Sign expanded regional mandate",
+          "statEffects": {
+            "money": 5500,
+            "happiness": 5,
+            "smarts": 2
+          },
+          "resultText": "Higher equity tiers and wider scope mark a dramatic upward leap.",
+          "performanceEffect": 7
+        },
+        {
+          "label": "Take retention exit smoothly",
+          "statEffects": {
+            "money": 6500,
+            "happiness": 4,
+            "health": 3
+          },
+          "resultText": "Healthy payout via {moneyApp} funds an exciting independent sabbatical."
+        }
+      ],
+      "requires_event": "arc_career_acq_2"
+    },
+    {
+      "id": "arc_career_second_act_1",
+      "minAge": 28,
+      "maxAge": 52,
+      "text": "After industry consolidation shrinks traditional roles across {city}, you realize climbing the old ladder feels hollow.",
+      "weight": 6,
+      "tags": [
+        "career",
+        "one_time"
+      ],
+      "choices": [
+        {
+          "label": "Enroll in weekend bridge bootcamp",
+          "statEffects": {
+            "smarts": 4,
+            "happiness": 3,
+            "money": -1200
+          },
+          "resultText": "Hands-on labs ignite genuine excitement for modern applied work."
+        },
+        {
+          "label": "Interview top practitioners warmly",
+          "statEffects": {
+            "smarts": 3,
+            "happiness": 2
+          },
+          "resultText": "Informational chats clarify exactly which 50% of prior skills transfer fast."
+        }
+      ]
+    },
+    {
+      "id": "arc_career_second_act_2",
+      "minAge": 29,
+      "maxAge": 55,
+      "text": "Armed with updated credentials, you apply for an entry-mid role alongside graduates half your age.",
+      "weight": 8,
+      "tags": [
+        "career",
+        "one_time",
+        "requires_event_arc_career_second_act_1"
+      ],
+      "choices": [
+        {
+          "label": "Pitch maturity plus fresh tech",
+          "statEffects": {
+            "smarts": 3,
+            "happiness": 4
+          },
+          "resultText": "Pairing calm reliability with fresh tooling outclasses hurried rivals."
+        },
+        {
+          "label": "Take contract trial first proudly",
+          "statEffects": {
+            "money": 2800,
+            "smarts": 2,
+            "happiness": 3
+          },
+          "resultText": "Delivering fast contract value clears skepticism inside thirty days."
+        }
+      ],
+      "requires_event": "arc_career_second_act_1"
+    },
+    {
+      "id": "arc_career_second_act_3",
+      "minAge": 30,
+      "maxAge": 60,
+      "text": "Twelve months into your second act, colleagues admire how effortlessly you blend operational wisdom with new-sector craft.",
+      "weight": 9,
+      "tags": [
+        "career",
+        "one_time",
+        "requires_event_arc_career_second_act_2"
+      ],
+      "choices": [
+        {
+          "label": "Lead cross-generational showcase",
+          "statEffects": {
+            "happiness": 6,
+            "money": 4000,
+            "karma": 3
+          },
+          "resultText": "Rising income and renewed energy prove it is never too late to reinvent.",
+          "performanceEffect": 6
+        },
+        {
+          "label": "Share pivot guide for peers",
+          "statEffects": {
+            "karma": 5,
+            "happiness": 5
+          },
+          "resultText": "Coaching mid-career switchers builds enduring satisfaction."
+        }
+      ],
+      "requires_event": "arc_career_second_act_2"
+    },
+    {
+      "id": "arc_career_fam_inherit_1",
+      "minAge": 25,
+      "maxAge": 48,
+      "text": "Aging relatives ask quietly if you'd step in part-time on weekends to help modernize an established household enterprise.",
+      "weight": 6,
+      "tags": [
+        "career",
+        "family",
+        "requires_parent",
+        "one_time"
+      ],
+      "choices": [
+        {
+          "label": "Digitize invoices via {moneyApp}",
+          "statEffects": {
+            "smarts": 3,
+            "fam": 4,
+            "money": 1800
+          },
+          "resultText": "Clean digital tracking ends cash leakage and impresses skeptical elders."
+        },
+        {
+          "label": "Offer remote board advice only",
+          "statEffects": {
+            "smarts": 2,
+            "fam": 2
+          },
+          "resultText": "Healthy distance protects your main salary career neatly."
+        }
+      ]
+    },
+    {
+      "id": "arc_career_fam_inherit_2",
+      "minAge": 27,
+      "maxAge": 54,
+      "text": "Health limits compel senior founders to step back early while two cousins argue over expanding retail credit too fast.",
+      "weight": 8,
+      "tags": [
+        "career",
+        "family",
+        "one_time",
+        "requires_event_arc_career_fam_inherit_1"
+      ],
+      "choices": [
+        {
+          "label": "Set strict family governance charter",
+          "statEffects": {
+            "karma": 4,
+            "smarts": 3,
+            "fam": 4
+          },
+          "resultText": "Clear roles and disciplined reserves avert bitter inheritance quarrels."
+        },
+        {
+          "label": "Buy out doubting partner share",
+          "statEffects": {
+            "money": -4000,
+            "smarts": 2
+          },
+          "resultText": "Unified decision-making clears bottlenecks at fair capital cost."
+        }
+      ],
+      "requires_event": "arc_career_fam_inherit_1"
+    },
+    {
+      "id": "arc_career_fam_inherit_3",
+      "minAge": 29,
+      "maxAge": 62,
+      "text": "Stewardship thrives under modern systems as the household enterprise celebrates double revenue and deep family pride.",
+      "weight": 9,
+      "tags": [
+        "career",
+        "family",
+        "one_time",
+        "requires_event_arc_career_fam_inherit_2"
+      ],
+      "choices": [
+        {
+          "label": "Establish dynasty scholarship fund",
+          "statEffects": {
+            "karma": 5,
+            "fam": 6,
+            "happiness": 5,
+            "money": 5000
+          },
+          "resultText": "Lasting prosperity honors elder sacrifice cleanly across generations."
+        },
+        {
+          "label": "Expand cleanly to second branch",
+          "statEffects": {
+            "money": 7000,
+            "happiness": 4
+          },
+          "resultText": "Strong regional footing cements generational business legacy."
+        }
+      ],
+      "requires_event": "arc_career_fam_inherit_2"
+    },
+    {
+      "id": "arc_career_abroad_1",
+      "minAge": 22,
+      "maxAge": 42,
+      "text": "An international recruiter reaches out with a sponsored relocation role across time zones offering sharp career acceleration.",
+      "weight": 6,
+      "tags": [
+        "career",
+        "one_time"
+      ],
+      "choices": [
+        {
+          "label": "Prepare visa dossier meticulously",
+          "statEffects": {
+            "smarts": 3,
+            "happiness": 3,
+            "money": -1000
+          },
+          "resultText": "Clean apostilled credentials advance you straight to final panel.",
+          "setsConsequenceFlag": "work_abroad_prep"
+        },
+        {
+          "label": "Negotiate high-growth remote setup",
+          "statEffects": {
+            "smarts": 2,
+            "money": 3200,
+            "fam": 2
+          },
+          "resultText": "Winning rare location-independent pay lets you thrive locally cleanly."
+        }
+      ]
+    },
+    {
+      "id": "arc_career_abroad_2",
+      "minAge": 23,
+      "maxAge": 46,
+      "text": "Touchdown overseas brings thrilling international labs mixed with baffling tax forms, chilly commutes, and quiet homesickness.",
+      "weight": 8,
+      "tags": [
+        "career",
+        "one_time",
+        "requires_event_arc_career_abroad_1"
+      ],
+      "choices": [
+        {
+          "label": "Join expat guild & call home",
+          "statEffects": {
+            "happiness": 4,
+            "fam": 3,
+            "karma": 2
+          },
+          "resultText": "Weekly calls via {moneyApp} gifts plus new friends make foreign streets warm.",
+          "performanceEffect": 5
+        },
+        {
+          "label": "Dive nonstop into extra hours",
+          "statEffects": {
+            "money": 4500,
+            "health": -3
+          },
+          "resultText": "Rapid promotions land quickly while nostalgia swells quietly.",
+          "performanceEffect": 6
+        }
+      ],
+      "requires_event": "arc_career_abroad_1"
+    },
+    {
+      "id": "arc_career_abroad_3",
+      "minAge": 25,
+      "maxAge": 52,
+      "text": "Year three overseas puts a pivotal crossroads ahead: stay long-term for citizenship track or bring senior leadership home.",
+      "weight": 9,
+      "tags": [
+        "career",
+        "one_time",
+        "requires_event_arc_career_abroad_2"
+      ],
+      "choices": [
+        {
+          "label": "Return home as senior director",
+          "statEffects": {
+            "fam": 6,
+            "happiness": 5,
+            "money": 5000
+          },
+          "resultText": "Global playbook lifts local institutions and delights aging parents.",
+          "performanceEffect": 7
+        },
+        {
+          "label": "Anchor permanent global hub path",
+          "statEffects": {
+            "smarts": 4,
+            "happiness": 4,
+            "money": 6500
+          },
+          "resultText": "Cross-continental fluency opens elite global leadership seats forever.",
+          "performanceEffect": 7
+        }
+      ],
+      "requires_event": "arc_career_abroad_2"
+    }
+  ]
+}

@@ -23,10 +23,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.maisha.game.R
-import com.maisha.game.ui.theme.CardHoneyBg
-import com.maisha.game.ui.theme.CardHoneyBorder
-import com.maisha.game.ui.theme.GoldAccent
-import com.maisha.game.ui.theme.OffWhitePrimary
+import com.maisha.game.ui.theme.MaishaKitTheme
 
 @Composable
 fun DismissibleTipCard(
@@ -38,9 +35,9 @@ fun DismissibleTipCard(
         modifier = modifier.fillMaxWidth(),
         shape = RoundedCornerShape(14.dp),
         colors = CardDefaults.cardColors(
-            containerColor = CardHoneyBg
+            containerColor = MaishaKitTheme.tokens.pastels.honey.container
         ),
-        border = BorderStroke(1.dp, CardHoneyBorder)
+        border = BorderStroke(1.dp, MaishaKitTheme.tokens.pastels.honey.border)
     ) {
         Row(
             modifier = Modifier
@@ -52,7 +49,7 @@ fun DismissibleTipCard(
             Text(
                 text = text,
                 style = MaterialTheme.typography.bodySmall,
-                color = OffWhitePrimary.copy(alpha = 0.85f),
+                color = MaishaKitTheme.tokens.inkPrimary.copy(alpha = 0.85f),
                 modifier = Modifier.weight(1f),
                 maxLines = 4,
                 overflow = TextOverflow.Ellipsis
@@ -64,7 +61,7 @@ fun DismissibleTipCard(
                 Icon(
                     imageVector = Icons.Filled.Close,
                     contentDescription = stringResource(R.string.content_desc_dismiss_tip),
-                    tint = GoldAccent,
+                    tint = MaishaKitTheme.tokens.warning.accent,
                     modifier = Modifier.size(18.dp)
                 )
             }

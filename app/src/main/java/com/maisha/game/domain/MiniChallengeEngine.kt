@@ -73,6 +73,7 @@ sealed class PushLuckStepResult {
 enum class NegotiationType {
     SALARY_RAISE,
     PROMOTION,
+    JOB_OFFER,
     PRENUP,
     CONFRONT_BULLY,
     EXPULSION_APPEAL
@@ -422,6 +423,19 @@ class MiniChallengeEngine @Inject constructor(
                         (perf * 0.85f - effectiveResistance * 0.35f - askPenalty) - 55f
                 }
             }
+            NegotiationType.JOB_OFFER -> {
+                val comm = character.career.competencies[com.maisha.game.data.model.CompetencyType.NEGOTIATION]
+                    ?: character.stats.smarts
+                val rep = character.career.reputation
+                when (tactic) {
+                    NegotiationTactics.VALUE_METRICS ->
+                        (rep * 0.50f + comm * 0.45f - effectiveResistance * 0.25f - askPenalty) - 48f
+                    NegotiationTactics.CHARISMA_EMPATHY ->
+                        (character.stats.looks * 0.30f + comm * 0.45f + rep * 0.20f - effectiveResistance * 0.22f - askPenalty) - 46f
+                    NegotiationTactics.ASSERTIVE_LEVERAGE ->
+                        (rep * 0.65f + comm * 0.25f - effectiveResistance * 0.40f - askPenalty) - 52f
+                }
+            }
             NegotiationType.PRENUP -> {
                 val rel = challenge.party.relationshipLevel + if (rapportBoosted) 8 else 0
                 (rel * 0.6f - effectiveResistance * 0.45f)
@@ -579,6 +593,64 @@ class MiniChallengeEngine @Inject constructor(
                             )
                         }
                     }
+                }
+            }
+
+            NegotiationType.JOB_OFFER -> {
+                val targetOfferId = party.avatarSeed
+                val offer = character.career.pendingOffers.firstOrNull { it.id == targetOfferId }
+                val baseSalary = offer?.baseSalary ?: character.career.currentJob?.baseSalary ?: 50_000
+                val chance = estimateNegotiationSuccessChance(character, challenge, tactic, clampedAsk, rapportBoosted)
+                val succeeded = (chance + activeRng.nextInt(-8, 9)) >= 60
+                if (succeeded && offer != null) {
+                    val bump = (baseSalary * (clampedAsk / 100f)).roundToInt().coerceAtLeast(100)
+                    val updatedOffer = offer.copy(
+                        baseSalary = baseSalary + bump,
+                        negotiated = true
+                    )
+                    val updated = character.copy(
+                        career = character.career.copy(
+                            pendingOffers = character.career.pendingOffers.map {
+                                if (it.id == offer.id) updatedOffer else it
+                            }
+                        ),
+                        stats = character.stats.copy(happiness = clampStat(character.stats.happiness + 4)),
+                        eventLog = EventLogCap.prepend(
+                            character.eventLog,
+                            "Negotiated +$clampedAsk% higher base offer at ${offer.employer.name} (${formatMoney(updatedOffer.baseSalary, character.countryCode)}/yr)."
+                        )
+                    )
+                    NegotiationOutcome(
+                        success = true,
+                        character = updated,
+                        bonusReward = bump,
+                        relationshipDelta = 2,
+                        message = "Offer raised by $clampedAsk% (+${formatMoney(bump, character.countryCode)}/yr)!"
+                    )
+                } else {
+                    val walkedAway = clampedAsk >= 18 && tactic == NegotiationTactics.ASSERTIVE_LEVERAGE
+                    val updatedOffers = if (walkedAway && offer != null) {
+                        character.career.pendingOffers.filterNot { it.id == offer.id }
+                    } else if (offer != null) {
+                        character.career.pendingOffers.map {
+                            if (it.id == offer.id) it.copy(negotiated = true) else it
+                        }
+                    } else {
+                        character.career.pendingOffers
+                    }
+                    val updated = character.copy(
+                        career = character.career.copy(pendingOffers = updatedOffers),
+                        eventLog = EventLogCap.prepend(
+                            character.eventLog,
+                            if (walkedAway) "Employer withdrew the offer over aggressive $clampedAsk% counter demands."
+                            else "Employer held firm on their initial offer for ${party.name}."
+                        )
+                    )
+                    NegotiationOutcome(
+                        success = false,
+                        character = updated,
+                        message = if (walkedAway) "Aggressive ask caused the employer to pull the offer." else "${party.name} held firm on the original offer."
+                    )
                 }
             }
 

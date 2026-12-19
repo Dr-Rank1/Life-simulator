@@ -1,0 +1,1570 @@
+{
+  "events": [
+    {
+      "id": "ca_shinny_pond_01",
+      "minAge": 6,
+      "maxAge": 12,
+      "text": "Subzero January gusts freeze corner park rinks mirror-smooth right before Saturday morning shinny.",
+      "weight": 4,
+      "tags": [
+        "health",
+        "general"
+      ],
+      "choices": [
+        {
+          "label": "Lace snug skates & buckle helmet",
+          "resultText": "Smooth sharp strides dodge icy ruts cleanly till cocoa warms chilly fingers.",
+          "statEffects": {
+            "health": 4,
+            "happiness": 4
+          },
+          "aptitudeBoost": "ATHLETICS"
+        },
+        {
+          "label": "Rush bareheaded straight on slush",
+          "resultText": "Wild breakaway thrill crashes stiffly bruising forehead cleanly over ice edges.",
+          "statEffects": {
+            "happiness": 2,
+            "health": -4
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_clinic_followup",
+              "afterYears": [
+                1,
+                1
+              ],
+              "probability": 0.65,
+              "hint": "Rink bump check."
+            }
+          ]
+        }
+      ],
+      "restrictedToCountry": "CA"
+    },
+    {
+      "id": "ca_shinny_pond_01_world",
+      "minAge": 6,
+      "maxAge": 12,
+      "text": "Hard January frost freezes neighborhood outdoor skating rinks mirror-smooth for weekend games.",
+      "weight": 4,
+      "tags": [
+        "health",
+        "general"
+      ],
+      "choices": [
+        {
+          "label": "Lace snug skates & buckle helmet",
+          "resultText": "Smooth sharp strides dodge icy ruts cleanly till cocoa warms chilly fingers.",
+          "statEffects": {
+            "health": 4,
+            "happiness": 4
+          },
+          "aptitudeBoost": "ATHLETICS"
+        },
+        {
+          "label": "Rush bareheaded straight on slush",
+          "resultText": "Wild breakaway thrill crashes stiffly bruising forehead cleanly over ice edges.",
+          "statEffects": {
+            "happiness": 2,
+            "health": -4
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_clinic_followup",
+              "afterYears": [
+                1,
+                1
+              ],
+              "probability": 0.65,
+              "hint": "Rink bump check."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ca_arc_eco_01",
+      "minAge": 7,
+      "maxAge": 12,
+      "text": "In an Ottawa schoolyard sugarbush spring camp, elders teach tapping sweet maples without harming bark.",
+      "weight": 4,
+      "tags": [
+        "education",
+        "holiday",
+        "one_time"
+      ],
+      "choices": [
+        {
+          "label": "Log sap flow weights cleanly",
+          "resultText": "Patient nature notebooks blossom into lasting forest conservation passion.",
+          "statEffects": {
+            "smarts": 4,
+            "karma": 3,
+            "happiness": 4
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_community_goodwill",
+              "afterYears": [
+                2,
+                4
+              ],
+              "probability": 0.5,
+              "hint": "Young conservation eye."
+            }
+          ],
+          "setsConsequenceFlag": "ca_forest_steward",
+          "aptitudeBoost": "ACADEMICS"
+        },
+        {
+          "label": "Gobble pure snow-taffy non-stop",
+          "resultText": "Heavenly sticky maple grin ends promptly in brief sugar belly cramps.",
+          "statEffects": {
+            "happiness": 5,
+            "health": -1
+          }
+        }
+      ],
+      "restrictedToCountry": "CA"
+    },
+    {
+      "id": "ca_arc_eco_01_world",
+      "minAge": 7,
+      "maxAge": 12,
+      "text": "At a spring community woodland camp, elders teach gentle tree tapping without stressing young trunks.",
+      "weight": 4,
+      "tags": [
+        "education",
+        "holiday",
+        "one_time"
+      ],
+      "choices": [
+        {
+          "label": "Log sap flow weights cleanly",
+          "resultText": "Patient nature notebooks blossom into lasting forest conservation passion.",
+          "statEffects": {
+            "smarts": 4,
+            "karma": 3,
+            "happiness": 4
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_community_goodwill",
+              "afterYears": [
+                2,
+                4
+              ],
+              "probability": 0.5,
+              "hint": "Young conservation eye."
+            }
+          ],
+          "setsConsequenceFlag": "ca_forest_steward",
+          "aptitudeBoost": "ACADEMICS"
+        },
+        {
+          "label": "Gobble pure snow-taffy non-stop",
+          "resultText": "Heavenly sticky maple grin ends promptly in brief sugar belly cramps.",
+          "statEffects": {
+            "happiness": 5,
+            "health": -1
+          }
+        }
+      ]
+    },
+    {
+      "id": "ca_french_imm_02",
+      "minAge": 7,
+      "maxAge": 12,
+      "text": "Evening bilingual French storybooks challenge sleepy eyes beside easier single-language cartoon hours.",
+      "weight": 4,
+      "tags": [
+        "education",
+        "school"
+      ],
+      "choices": [
+        {
+          "label": "Sound out funny tough verbs aloud",
+          "resultText": "Early fluency settles effortlessly cleanly, opening future public doors smoothly.",
+          "statEffects": {
+            "smarts": 5,
+            "happiness": 1
+          },
+          "gpaEffect": 0.1
+        },
+        {
+          "label": "Switch quietly back English shows",
+          "resultText": "Smooth relaxing nights ease tired eyes while reading quizzes run sluggishly.",
+          "statEffects": {
+            "happiness": 3,
+            "smarts": -1
+          },
+          "gpaEffect": -0.05
+        }
+      ],
+      "restrictedToCountry": "CA"
+    },
+    {
+      "id": "ca_french_imm_02_world",
+      "minAge": 7,
+      "maxAge": 12,
+      "text": "Evening second-language storybooks stretch tired eyes beside cozy familiar cartoon shows.",
+      "weight": 4,
+      "tags": [
+        "education",
+        "school"
+      ],
+      "choices": [
+        {
+          "label": "Sound out funny tough verbs aloud",
+          "resultText": "Early fluency settles effortlessly cleanly, opening future public doors smoothly.",
+          "statEffects": {
+            "smarts": 5,
+            "happiness": 1
+          },
+          "gpaEffect": 0.1
+        },
+        {
+          "label": "Switch quietly back English shows",
+          "resultText": "Smooth relaxing nights ease tired eyes while reading quizzes run sluggishly.",
+          "statEffects": {
+            "happiness": 3,
+            "smarts": -1
+          },
+          "gpaEffect": -0.05
+        }
+      ]
+    },
+    {
+      "id": "ca_hockey_gear_03",
+      "minAge": 8,
+      "maxAge": 12,
+      "text": "Growing knees outpace pricey shin guards and carbon sticks neatly every single autumn drop-in.",
+      "weight": 4,
+      "tags": [
+        "finance",
+        "family"
+      ],
+      "choices": [
+        {
+          "label": "Swap crisp clean kit at town drive",
+          "resultText": "Neighborhood swap leaves budget whole and gifts clean skates onward cleanly.",
+          "statEffects": {
+            "money": 650,
+            "karma": 3,
+            "happiness": 3
+          },
+          "familyRelationshipEffect": 3
+        },
+        {
+          "label": "Beg gleaming pro-tier store sticks",
+          "resultText": "Flashy graphic wraps thrill lockers briskly beside tight parent holiday budgets.",
+          "statEffects": {
+            "money": -1800,
+            "looks": 2
+          },
+          "familyRelationshipEffect": -2
+        }
+      ],
+      "restrictedToCountry": "CA"
+    },
+    {
+      "id": "ca_hockey_gear_03_world",
+      "minAge": 8,
+      "maxAge": 12,
+      "text": "Growing fast leaves expensive youth sports pads outgrown cleanly every single autumn season.",
+      "weight": 4,
+      "tags": [
+        "finance",
+        "family"
+      ],
+      "choices": [
+        {
+          "label": "Swap crisp clean kit at town drive",
+          "resultText": "Neighborhood swap leaves budget whole and gifts clean skates onward cleanly.",
+          "statEffects": {
+            "money": 650,
+            "karma": 3,
+            "happiness": 3
+          },
+          "familyRelationshipEffect": 3
+        },
+        {
+          "label": "Beg gleaming pro-tier store sticks",
+          "resultText": "Flashy graphic wraps thrill lockers briskly beside tight parent holiday budgets.",
+          "statEffects": {
+            "money": -1800,
+            "looks": 2
+          },
+          "familyRelationshipEffect": -2
+        }
+      ]
+    },
+    {
+      "id": "ca_arc_eco_02",
+      "minAge": 14,
+      "maxAge": 22,
+      "text": "Summer northern conservation corps vs city retail desks bid for disciplined students past {secondaryExam}.",
+      "weight": 4,
+      "tags": [
+        "career",
+        "health",
+        "one_time",
+        "requires_event_ca_arc_eco_01"
+      ],
+      "choices": [
+        {
+          "label": "Work rugged clean trail & hydro team",
+          "resultText": "Strong stamina, outdoor field metrics, and tidy {moneyApp} tuition cash stack up fast.",
+          "statEffects": {
+            "money": 5400,
+            "health": 5,
+            "smarts": 3
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_skill_dividend",
+              "afterYears": [
+                1,
+                3
+              ],
+              "probability": 0.75,
+              "hint": "Resource planning intro."
+            }
+          ]
+        },
+        {
+          "label": "Take quiet suburban mall register",
+          "resultText": "Easy chill mornings keep legs comfy beside gentle predictable earnings.",
+          "statEffects": {
+            "money": 3200,
+            "happiness": 2
+          }
+        }
+      ],
+      "requires_event": "ca_arc_eco_01",
+      "restrictedToCountry": "CA"
+    },
+    {
+      "id": "ca_arc_eco_02_world",
+      "minAge": 14,
+      "maxAge": 22,
+      "text": "Summer forestry & park stewardship corps compete cleanly against air-conditioned retail jobs past {secondaryExam}.",
+      "weight": 4,
+      "tags": [
+        "career",
+        "health",
+        "one_time",
+        "requires_event_ca_arc_eco_01_world"
+      ],
+      "choices": [
+        {
+          "label": "Work rugged clean trail & hydro team",
+          "resultText": "Strong stamina, outdoor field metrics, and tidy {moneyApp} tuition cash stack up fast.",
+          "statEffects": {
+            "money": 5400,
+            "health": 5,
+            "smarts": 3
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_skill_dividend",
+              "afterYears": [
+                1,
+                3
+              ],
+              "probability": 0.75,
+              "hint": "Resource planning intro."
+            }
+          ]
+        },
+        {
+          "label": "Take quiet suburban mall register",
+          "resultText": "Easy chill mornings keep legs comfy beside gentle predictable earnings.",
+          "statEffects": {
+            "money": 3200,
+            "happiness": 2
+          }
+        }
+      ],
+      "requires_event": "ca_arc_eco_01_world"
+    },
+    {
+      "id": "ca_snow_commute_04",
+      "minAge": 15,
+      "maxAge": 22,
+      "text": "Freezing sleet coats sidewalks glassy ahead of early winter morning {primaryExam} / high-school runs.",
+      "weight": 4,
+      "tags": [
+        "health",
+        "general"
+      ],
+      "choices": [
+        {
+          "label": "Wear gripping winter boots calmly",
+          "resultText": "Steady steps dodge bruised hips cleanly despite teased chunky boots.",
+          "statEffects": {
+            "health": 4,
+            "smarts": 1
+          }
+        },
+        {
+          "label": "Dash in sleek fashion canvas sneaks",
+          "resultText": "Crisp sleek style loses traction steeply, turning curbs into bruised tailbones.",
+          "statEffects": {
+            "looks": 2,
+            "health": -4
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_clinic_followup",
+              "afterYears": [
+                1,
+                2
+              ],
+              "probability": 0.7,
+              "hint": "Ice slip bruise."
+            }
+          ]
+        }
+      ],
+      "restrictedToCountry": "CA"
+    },
+    {
+      "id": "ca_snow_commute_04_world",
+      "minAge": 15,
+      "maxAge": 22,
+      "text": "Black ice glazes sidewalks slick right ahead of dawn morning transit runs to class.",
+      "weight": 4,
+      "tags": [
+        "health",
+        "general"
+      ],
+      "choices": [
+        {
+          "label": "Wear gripping winter boots calmly",
+          "resultText": "Steady steps dodge bruised hips cleanly despite teased chunky boots.",
+          "statEffects": {
+            "health": 4,
+            "smarts": 1
+          }
+        },
+        {
+          "label": "Dash in sleek fashion canvas sneaks",
+          "resultText": "Crisp sleek style loses traction steeply, turning curbs into bruised tailbones.",
+          "statEffects": {
+            "looks": 2,
+            "health": -4
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_clinic_followup",
+              "afterYears": [
+                1,
+                2
+              ],
+              "probability": 0.7,
+              "hint": "Ice slip bruise."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ca_rental_scam_05",
+      "minAge": 18,
+      "maxAge": 22,
+      "text": "Tight downtown student rooms spark eager brokers demanding instant {moneyApp} e-transfers prior to viewing.",
+      "weight": 4,
+      "tags": [
+        "finance",
+        "crime",
+        "content_violence_crime"
+      ],
+      "choices": [
+        {
+          "label": "Insist touring keys in person live",
+          "resultText": "Quick street check spots fake photos cleanly, sparing whole semester rent.",
+          "statEffects": {
+            "smarts": 4,
+            "karma": 2
+          }
+        },
+        {
+          "label": "Send first-month transfer rushing",
+          "resultText": "Listing wipes offline fast, draining autumn tuition cushion cleanly.",
+          "statEffects": {
+            "money": -5200,
+            "happiness": -5
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_debt_hangover",
+              "afterYears": [
+                1,
+                2
+              ],
+              "probability": 0.9,
+              "hint": "Rental deposit scam loss."
+            }
+          ]
+        }
+      ],
+      "restrictedToCountry": "CA"
+    },
+    {
+      "id": "ca_rental_scam_05_world",
+      "minAge": 18,
+      "maxAge": 22,
+      "text": "Scarce college rentals spark urgent messages demanding instant {moneyApp} deposits before seeing rooms.",
+      "weight": 4,
+      "tags": [
+        "finance",
+        "crime",
+        "content_violence_crime"
+      ],
+      "choices": [
+        {
+          "label": "Insist touring keys in person live",
+          "resultText": "Quick street check spots fake photos cleanly, sparing whole semester rent.",
+          "statEffects": {
+            "smarts": 4,
+            "karma": 2
+          }
+        },
+        {
+          "label": "Send first-month transfer rushing",
+          "resultText": "Listing wipes offline fast, draining autumn tuition cushion cleanly.",
+          "statEffects": {
+            "money": -5200,
+            "happiness": -5
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_debt_hangover",
+              "afterYears": [
+                1,
+                2
+              ],
+              "probability": 0.9,
+              "hint": "Rental deposit scam loss."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ca_co_op_term_06",
+      "minAge": 18,
+      "maxAge": 22,
+      "text": "University work-integrated co-op terms postpone graduation by eight months in exchange for real salaries.",
+      "weight": 4,
+      "tags": [
+        "education",
+        "career",
+        "finance"
+      ],
+      "choices": [
+        {
+          "label": "Take alternating paid lab terms",
+          "resultText": "Graduating virtually debt-free with sharp references rockets entry offers fast.",
+          "statEffects": {
+            "money": 6800,
+            "smarts": 4
+          },
+          "gpaEffect": 0.1,
+          "performanceEffect": 4
+        },
+        {
+          "label": "Sprint straight through fast finish",
+          "resultText": "Earlier paper diploma frames nice cleanly beside heavier debt & blank resumes.",
+          "statEffects": {
+            "smarts": 2,
+            "money": -4200
+          }
+        }
+      ],
+      "restrictedToCountry": "CA"
+    },
+    {
+      "id": "ca_co_op_term_06_world",
+      "minAge": 18,
+      "maxAge": 22,
+      "text": "Paid university co-op rotations extend graduation one year in return for real industry paychecks.",
+      "weight": 4,
+      "tags": [
+        "education",
+        "career",
+        "finance"
+      ],
+      "choices": [
+        {
+          "label": "Take alternating paid lab terms",
+          "resultText": "Graduating virtually debt-free with sharp references rockets entry offers fast.",
+          "statEffects": {
+            "money": 6800,
+            "smarts": 4
+          },
+          "gpaEffect": 0.1,
+          "performanceEffect": 4
+        },
+        {
+          "label": "Sprint straight through fast finish",
+          "resultText": "Earlier paper diploma frames nice cleanly beside heavier debt & blank resumes.",
+          "statEffects": {
+            "smarts": 2,
+            "money": -4200
+          }
+        }
+      ]
+    },
+    {
+      "id": "ca_cell_roaming_07",
+      "minAge": 16,
+      "maxAge": 22,
+      "text": "Pricey telecom data contracts lure young buyers with zero-down flagship phones and steep cancellation traps.",
+      "weight": 4,
+      "tags": [
+        "finance"
+      ],
+      "choices": [
+        {
+          "label": "Keep paid phone & lean SIM plan",
+          "resultText": "Monthly cash surplus rolls automatically into high-yield savings cleanly.",
+          "statEffects": {
+            "money": 2200,
+            "smarts": 3
+          }
+        },
+        {
+          "label": "Sign top unlimited shiny flagship",
+          "resultText": "Crystal cameras dazzle weekends beside relentless monthly billing drains.",
+          "statEffects": {
+            "looks": 3,
+            "happiness": 3,
+            "money": -2600
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_debt_hangover",
+              "afterYears": [
+                1,
+                2
+              ],
+              "probability": 0.7,
+              "hint": "Steep telecom tab."
+            }
+          ]
+        }
+      ],
+      "restrictedToCountry": "CA"
+    },
+    {
+      "id": "ca_cell_roaming_07_world",
+      "minAge": 16,
+      "maxAge": 22,
+      "text": "Slick carrier storefronts pitch zero-down flagship smartphones tied to pricey two-year plans.",
+      "weight": 4,
+      "tags": [
+        "finance"
+      ],
+      "choices": [
+        {
+          "label": "Keep paid phone & lean SIM plan",
+          "resultText": "Monthly cash surplus rolls automatically into high-yield savings cleanly.",
+          "statEffects": {
+            "money": 2200,
+            "smarts": 3
+          }
+        },
+        {
+          "label": "Sign top unlimited shiny flagship",
+          "resultText": "Crystal cameras dazzle weekends beside relentless monthly billing drains.",
+          "statEffects": {
+            "looks": 3,
+            "happiness": 3,
+            "money": -2600
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_debt_hangover",
+              "afterYears": [
+                1,
+                2
+              ],
+              "probability": 0.7,
+              "hint": "Steep telecom tab."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ca_arc_eco_03",
+      "minAge": 24,
+      "maxAge": 45,
+      "text": "Northern hydro & forest wildfire-prevention grids hire practical field leads remembering your trail discipline.",
+      "weight": 4,
+      "tags": [
+        "career",
+        "politics",
+        "one_time",
+        "requires_event_ca_arc_eco_02"
+      ],
+      "choices": [
+        {
+          "label": "Architect community fire-smart rings",
+          "resultText": "Protected small towns stay unscathed cleanly across scorching dry summers.",
+          "statEffects": {
+            "money": 18500,
+            "karma": 7,
+            "smarts": 4,
+            "health": 2
+          },
+          "performanceEffect": 8,
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_community_goodwill",
+              "afterYears": [
+                2,
+                4
+              ],
+              "probability": 0.85,
+              "hint": "Wildfire defense commendation."
+            }
+          ]
+        },
+        {
+          "label": "Pivot lucrative private timber bids",
+          "resultText": "Generous corporate bonuses pile high beside heated town-hall banners outside.",
+          "statEffects": {
+            "money": 25000,
+            "karma": -3
+          },
+          "performanceEffect": 5
+        }
+      ],
+      "requires_event": "ca_arc_eco_02",
+      "restrictedToCountry": "CA"
+    },
+    {
+      "id": "ca_arc_eco_03_world",
+      "minAge": 24,
+      "maxAge": 45,
+      "text": "Regional clean-grid & wildfire-buffer projects hire steady leads remembering your field resilience.",
+      "weight": 4,
+      "tags": [
+        "career",
+        "politics",
+        "one_time",
+        "requires_event_ca_arc_eco_02_world"
+      ],
+      "choices": [
+        {
+          "label": "Architect community fire-smart rings",
+          "resultText": "Protected small towns stay unscathed cleanly across scorching dry summers.",
+          "statEffects": {
+            "money": 18500,
+            "karma": 7,
+            "smarts": 4,
+            "health": 2
+          },
+          "performanceEffect": 8,
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_community_goodwill",
+              "afterYears": [
+                2,
+                4
+              ],
+              "probability": 0.85,
+              "hint": "Wildfire defense commendation."
+            }
+          ]
+        },
+        {
+          "label": "Pivot lucrative private timber bids",
+          "resultText": "Generous corporate bonuses pile high beside heated town-hall banners outside.",
+          "statEffects": {
+            "money": 25000,
+            "karma": -3
+          },
+          "performanceEffect": 5
+        }
+      ],
+      "requires_event": "ca_arc_eco_02_world"
+    },
+    {
+      "id": "ca_bidding_war_08",
+      "minAge": 25,
+      "maxAge": 44,
+      "text": "Overheated urban condo bidding wars tempt stretching every borrowed cent—versus modest suburban renting.",
+      "weight": 4,
+      "tags": [
+        "finance",
+        "health"
+      ],
+      "choices": [
+        {
+          "label": "Rent modest & max TFSA index cleanly",
+          "resultText": "Liquid diversified equity eclipses stressed over-leveraged neighbors peacefully.",
+          "statEffects": {
+            "money": 7400,
+            "smarts": 4,
+            "happiness": 3
+          }
+        },
+        {
+          "label": "Bid blind unconditionally over ask",
+          "resultText": "Winning keys sparks champagne tonight right before steep rate hikes pinch cash.",
+          "statEffects": {
+            "money": -14500,
+            "happiness": 2
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_debt_hangover",
+              "afterYears": [
+                1,
+                3
+              ],
+              "probability": 0.85,
+              "hint": "Mortgage renewal shock."
+            }
+          ]
+        }
+      ],
+      "restrictedToCountry": "CA"
+    },
+    {
+      "id": "ca_bidding_war_08_world",
+      "minAge": 25,
+      "maxAge": 44,
+      "text": "Frenzied metro housing auctions tempt maxing every mortgage dollar versus renting calmly & investing.",
+      "weight": 4,
+      "tags": [
+        "finance",
+        "health"
+      ],
+      "choices": [
+        {
+          "label": "Rent modest & max TFSA index cleanly",
+          "resultText": "Liquid diversified equity eclipses stressed over-leveraged neighbors peacefully.",
+          "statEffects": {
+            "money": 7400,
+            "smarts": 4,
+            "happiness": 3
+          }
+        },
+        {
+          "label": "Bid blind unconditionally over ask",
+          "resultText": "Winning keys sparks champagne tonight right before steep rate hikes pinch cash.",
+          "statEffects": {
+            "money": -14500,
+            "happiness": 2
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_debt_hangover",
+              "afterYears": [
+                1,
+                3
+              ],
+              "probability": 0.85,
+              "hint": "Mortgage renewal shock."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ca_winter_blues_09",
+      "minAge": 24,
+      "maxAge": 45,
+      "text": "Four PM sunset darkness turns gray winter commutes draining right as quarterly reviews loom.",
+      "weight": 4,
+      "tags": [
+        "health",
+        "career"
+      ],
+      "choices": [
+        {
+          "label": "Add dawn light lamp & ski loops",
+          "resultText": "Brisk outdoor crisp air keeps serotonin bouncy all gray February.",
+          "statEffects": {
+            "money": -1600,
+            "health": 5,
+            "happiness": 5
+          }
+        },
+        {
+          "label": "Hibernate evenings over heavy screens",
+          "resultText": "Cozy couch blankets mask mounting gloom and rising winter fatigue cleanly.",
+          "statEffects": {
+            "happiness": -3,
+            "health": -3
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_burnout_flare",
+              "afterYears": [
+                1,
+                2
+              ],
+              "probability": 0.7,
+              "hint": "Midwinter fatigue slump."
+            }
+          ]
+        }
+      ],
+      "restrictedToCountry": "CA"
+    },
+    {
+      "id": "ca_winter_blues_09_world",
+      "minAge": 24,
+      "maxAge": 45,
+      "text": "Early four-PM northern twilight drains energy sharply during gray rainy office weeks.",
+      "weight": 4,
+      "tags": [
+        "health",
+        "career"
+      ],
+      "choices": [
+        {
+          "label": "Add dawn light lamp & ski loops",
+          "resultText": "Brisk outdoor crisp air keeps serotonin bouncy all gray February.",
+          "statEffects": {
+            "money": -1600,
+            "health": 5,
+            "happiness": 5
+          }
+        },
+        {
+          "label": "Hibernate evenings over heavy screens",
+          "resultText": "Cozy couch blankets mask mounting gloom and rising winter fatigue cleanly.",
+          "statEffects": {
+            "happiness": -3,
+            "health": -3
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_burnout_flare",
+              "afterYears": [
+                1,
+                2
+              ],
+              "probability": 0.7,
+              "hint": "Midwinter fatigue slump."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ca_daycare_wait_10",
+      "minAge": 26,
+      "maxAge": 42,
+      "text": "Scarce subsidized childcare spots clash sharply against two-income career ladders in {city}.",
+      "weight": 4,
+      "tags": [
+        "family",
+        "finance",
+        "career"
+      ],
+      "choices": [
+        {
+          "label": "Share trusted nanny co-op neighbors",
+          "resultText": "Clean staggered schedules protect work momentum & build lifelong backyard buds.",
+          "statEffects": {
+            "money": -6200,
+            "happiness": 4,
+            "karma": 3
+          },
+          "familyRelationshipEffect": 5
+        },
+        {
+          "label": "Pause one salary two short years",
+          "resultText": "Rich toddler bonding warms kitchens cleanly while savings dip gently short term.",
+          "statEffects": {
+            "money": -9500,
+            "happiness": 6
+          },
+          "familyRelationshipEffect": 8
+        }
+      ],
+      "restrictedToCountry": "CA"
+    },
+    {
+      "id": "ca_daycare_wait_10_world",
+      "minAge": 26,
+      "maxAge": 42,
+      "text": "Long affordable daycare waitlists clash sharply with dual-income career windows in {city}.",
+      "weight": 4,
+      "tags": [
+        "family",
+        "finance",
+        "career"
+      ],
+      "choices": [
+        {
+          "label": "Share trusted nanny co-op neighbors",
+          "resultText": "Clean staggered schedules protect work momentum & build lifelong backyard buds.",
+          "statEffects": {
+            "money": -6200,
+            "happiness": 4,
+            "karma": 3
+          },
+          "familyRelationshipEffect": 5
+        },
+        {
+          "label": "Pause one salary two short years",
+          "resultText": "Rich toddler bonding warms kitchens cleanly while savings dip gently short term.",
+          "statEffects": {
+            "money": -9500,
+            "happiness": 6
+          },
+          "familyRelationshipEffect": 8
+        }
+      ]
+    },
+    {
+      "id": "ca_clinic_triage_11",
+      "minAge": 25,
+      "maxAge": 45,
+      "text": "Minor lingering wrist pain sits awkwardly behind six-month specialist MRI waits unless addressed proactively.",
+      "weight": 4,
+      "tags": [
+        "health"
+      ],
+      "choices": [
+        {
+          "label": "Start targeted public physio early",
+          "resultText": "Consistent stretching restores crisp grip months ahead of surgical backlogs.",
+          "statEffects": {
+            "health": 5,
+            "money": -1200,
+            "smarts": 1
+          }
+        },
+        {
+          "label": "Wait passively on queue alerts",
+          "resultText": "Untreated stiffness worsens sharply until daily typing turns painful loudly.",
+          "statEffects": {
+            "health": -4,
+            "happiness": -2
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_clinic_followup",
+              "afterYears": [
+                1,
+                2
+              ],
+              "probability": 0.85,
+              "hint": "Delayed specialist ache."
+            }
+          ]
+        }
+      ],
+      "restrictedToCountry": "CA"
+    },
+    {
+      "id": "ca_clinic_triage_11_world",
+      "minAge": 25,
+      "maxAge": 45,
+      "text": "Nagging joint ache sits behind long routine specialist scheduling unless physio starts proactively.",
+      "weight": 4,
+      "tags": [
+        "health"
+      ],
+      "choices": [
+        {
+          "label": "Start targeted public physio early",
+          "resultText": "Consistent stretching restores crisp grip months ahead of surgical backlogs.",
+          "statEffects": {
+            "health": 5,
+            "money": -1200,
+            "smarts": 1
+          }
+        },
+        {
+          "label": "Wait passively on queue alerts",
+          "resultText": "Untreated stiffness worsens sharply until daily typing turns painful loudly.",
+          "statEffects": {
+            "health": -4,
+            "happiness": -2
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_clinic_followup",
+              "afterYears": [
+                1,
+                2
+              ],
+              "probability": 0.85,
+              "hint": "Delayed specialist ache."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ca_cottage_share_12",
+      "minAge": 27,
+      "maxAge": 45,
+      "text": "Siblings invite pooling spare cash to buy one rustic lakeside cabin together before retirement.",
+      "weight": 4,
+      "tags": [
+        "family",
+        "finance"
+      ],
+      "choices": [
+        {
+          "label": "Draft clear calendar & maintenance pact",
+          "resultText": "Written maintenance escrow saves decades of warm dockside bonfire sunsets cleanly.",
+          "statEffects": {
+            "money": -8400,
+            "happiness": 6,
+            "smarts": 2
+          },
+          "familyRelationshipEffect": 6
+        },
+        {
+          "label": "Keep handshake informal politely",
+          "resultText": "First leaking cabin roof breeds awkward silent group chats every July.",
+          "statEffects": {
+            "money": -5200
+          },
+          "familyRelationshipEffect": -4,
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_trust_fracture",
+              "afterYears": [
+                2,
+                4
+              ],
+              "probability": 0.75,
+              "hint": "Leaky cabin roof dispute."
+            }
+          ]
+        }
+      ],
+      "restrictedToCountry": "CA"
+    },
+    {
+      "id": "ca_cottage_share_12_world",
+      "minAge": 27,
+      "maxAge": 45,
+      "text": "Siblings invite pooling savings into one shared rustic lakeside cabin for summers together.",
+      "weight": 4,
+      "tags": [
+        "family",
+        "finance"
+      ],
+      "choices": [
+        {
+          "label": "Draft clear calendar & maintenance pact",
+          "resultText": "Written maintenance escrow saves decades of warm dockside bonfire sunsets cleanly.",
+          "statEffects": {
+            "money": -8400,
+            "happiness": 6,
+            "smarts": 2
+          },
+          "familyRelationshipEffect": 6
+        },
+        {
+          "label": "Keep handshake informal politely",
+          "resultText": "First leaking cabin roof breeds awkward silent group chats every July.",
+          "statEffects": {
+            "money": -5200
+          },
+          "familyRelationshipEffect": -4,
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_trust_fracture",
+              "afterYears": [
+                2,
+                4
+              ],
+              "probability": 0.75,
+              "hint": "Leaky cabin roof dispute."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ca_rrsp_drawdown_13",
+      "minAge": 52,
+      "maxAge": 72,
+      "text": "Looming retirement conversion rules make staggering tax-deferred savings drawdowns genuinely lucrative.",
+      "weight": 4,
+      "tags": [
+        "finance",
+        "education"
+      ],
+      "choices": [
+        {
+          "label": "Hire fee-only planner cleanly",
+          "resultText": "Smart staggered bridges drop lifetime taxes cleanly without losing sleep.",
+          "statEffects": {
+            "money": 7800,
+            "smarts": 4
+          }
+        },
+        {
+          "label": "Withdraw blindly in big lump",
+          "resultText": "Surprise bracket spike hands steep taxes over cleanly to revenue desks.",
+          "statEffects": {
+            "money": -5400,
+            "happiness": -2
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_audit_letter",
+              "afterYears": [
+                1,
+                2
+              ],
+              "probability": 0.4,
+              "hint": "Tax bracket surprise."
+            }
+          ]
+        }
+      ],
+      "restrictedToCountry": "CA"
+    },
+    {
+      "id": "ca_rrsp_drawdown_13_world",
+      "minAge": 52,
+      "maxAge": 72,
+      "text": "Pre-retirement tax rules reward pacing pension account drawdowns smartly ahead of benefit claws.",
+      "weight": 4,
+      "tags": [
+        "finance",
+        "education"
+      ],
+      "choices": [
+        {
+          "label": "Hire fee-only planner cleanly",
+          "resultText": "Smart staggered bridges drop lifetime taxes cleanly without losing sleep.",
+          "statEffects": {
+            "money": 7800,
+            "smarts": 4
+          }
+        },
+        {
+          "label": "Withdraw blindly in big lump",
+          "resultText": "Surprise bracket spike hands steep taxes over cleanly to revenue desks.",
+          "statEffects": {
+            "money": -5400,
+            "happiness": -2
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_audit_letter",
+              "afterYears": [
+                1,
+                2
+              ],
+              "probability": 0.4,
+              "hint": "Tax bracket surprise."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ca_curling_club_14",
+      "minAge": 48,
+      "maxAge": 86,
+      "text": "Neighborhood curling rinks welcome brisk sweeping workouts and warm thermos banter past winter dusk.",
+      "weight": 4,
+      "tags": [
+        "health",
+        "relationship"
+      ],
+      "choices": [
+        {
+          "label": "Join weekly ice league gently",
+          "resultText": "Nimble balance stays razor sharp while making four loyal winter friends.",
+          "statEffects": {
+            "health": 5,
+            "happiness": 6,
+            "money": -900
+          }
+        },
+        {
+          "label": "Stay warm cheering gallery upstairs",
+          "resultText": "Lovely crisp coffee views watch cleanly while legs miss lively steps.",
+          "statEffects": {
+            "happiness": 3
+          }
+        }
+      ],
+      "restrictedToCountry": "CA"
+    },
+    {
+      "id": "ca_curling_club_14_world",
+      "minAge": 48,
+      "maxAge": 86,
+      "text": "Community winter sports halls welcome welcoming sweeping clinics and warm thermos fellowship.",
+      "weight": 4,
+      "tags": [
+        "health",
+        "relationship"
+      ],
+      "choices": [
+        {
+          "label": "Join weekly ice league gently",
+          "resultText": "Nimble balance stays razor sharp while making four loyal winter friends.",
+          "statEffects": {
+            "health": 5,
+            "happiness": 6,
+            "money": -900
+          }
+        },
+        {
+          "label": "Stay warm cheering gallery upstairs",
+          "resultText": "Lovely crisp coffee views watch cleanly while legs miss lively steps.",
+          "statEffects": {
+            "happiness": 3
+          }
+        }
+      ]
+    },
+    {
+      "id": "ca_winter_drive_15",
+      "minAge": 50,
+      "maxAge": 84,
+      "text": "Snowbird highway miles beckon southerly right as autumn tire treads wear borderline smooth.",
+      "weight": 4,
+      "tags": [
+        "health",
+        "finance",
+        "family"
+      ],
+      "choices": [
+        {
+          "label": "Mount fresh winter tires early",
+          "resultText": "Confident grip hugs slick sleet hills peacefully saving bumper repairs cleanly.",
+          "statEffects": {
+            "money": -2800,
+            "health": 4,
+            "karma": 2
+          }
+        },
+        {
+          "label": "Gambling one last snowy season",
+          "resultText": "Thin slipping grooves trigger icy ditch scares right near quiet farm lanes.",
+          "statEffects": {
+            "health": -4,
+            "money": -3800
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_clinic_followup",
+              "afterYears": [
+                1,
+                1
+              ],
+              "probability": 0.7,
+              "hint": "Icy fender jolt."
+            }
+          ]
+        }
+      ],
+      "restrictedToCountry": "CA"
+    },
+    {
+      "id": "ca_winter_drive_15_world",
+      "minAge": 50,
+      "maxAge": 84,
+      "text": "Long winter highway family trips beckon gently right as all-season tire treads run thin.",
+      "weight": 4,
+      "tags": [
+        "health",
+        "finance",
+        "family"
+      ],
+      "choices": [
+        {
+          "label": "Mount fresh winter tires early",
+          "resultText": "Confident grip hugs slick sleet hills peacefully saving bumper repairs cleanly.",
+          "statEffects": {
+            "money": -2800,
+            "health": 4,
+            "karma": 2
+          }
+        },
+        {
+          "label": "Gambling one last snowy season",
+          "resultText": "Thin slipping grooves trigger icy ditch scares right near quiet farm lanes.",
+          "statEffects": {
+            "health": -4,
+            "money": -3800
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_clinic_followup",
+              "afterYears": [
+                1,
+                1
+              ],
+              "probability": 0.7,
+              "hint": "Icy fender jolt."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ca_refugee_tutor_16",
+      "minAge": 46,
+      "maxAge": 84,
+      "text": "Newcomer families moving into snowy {city} blocks appreciate patient English/French conversational buddies.",
+      "weight": 4,
+      "tags": [
+        "politics",
+        "education",
+        "positive"
+      ],
+      "choices": [
+        {
+          "label": "Host cozy weekly library hour",
+          "resultText": "Bridging transit quirks & idioms builds radiant mutual friendship swiftly.",
+          "statEffects": {
+            "karma": 7,
+            "happiness": 7,
+            "smarts": 2
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_community_goodwill",
+              "afterYears": [
+                1,
+                3
+              ],
+              "probability": 0.85,
+              "hint": "Grateful newcomer neighbor."
+            }
+          ]
+        },
+        {
+          "label": "Donate warm coats & transit cards",
+          "resultText": "Practical dry gear helps cleanly through fierce freezes hassle-free.",
+          "statEffects": {
+            "money": -1800,
+            "karma": 4,
+            "happiness": 3
+          }
+        }
+      ],
+      "restrictedToCountry": "CA"
+    },
+    {
+      "id": "ca_refugee_tutor_16_world",
+      "minAge": 46,
+      "maxAge": 84,
+      "text": "Newly arrived immigrant families in {city} appreciate calm volunteer conversation & job-form helpers.",
+      "weight": 4,
+      "tags": [
+        "politics",
+        "education",
+        "positive"
+      ],
+      "choices": [
+        {
+          "label": "Host cozy weekly library hour",
+          "resultText": "Bridging transit quirks & idioms builds radiant mutual friendship swiftly.",
+          "statEffects": {
+            "karma": 7,
+            "happiness": 7,
+            "smarts": 2
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_community_goodwill",
+              "afterYears": [
+                1,
+                3
+              ],
+              "probability": 0.85,
+              "hint": "Grateful newcomer neighbor."
+            }
+          ]
+        },
+        {
+          "label": "Donate warm coats & transit cards",
+          "resultText": "Practical dry gear helps cleanly through fierce freezes hassle-free.",
+          "statEffects": {
+            "money": -1800,
+            "karma": 4,
+            "happiness": 3
+          }
+        }
+      ]
+    },
+    {
+      "id": "ca_maple_estate_17",
+      "minAge": 56,
+      "maxAge": 88,
+      "text": "Kids scattered from coast to coast gather quietly sorting estate photos, canoes, and family recipes.",
+      "weight": 4,
+      "tags": [
+        "family",
+        "content_death_self_harm"
+      ],
+      "choices": [
+        {
+          "label": "Gift clean keepsakes now joyfully",
+          "resultText": "Warm grateful hugs fill living rooms years ahead of gloomy probate desks.",
+          "statEffects": {
+            "karma": 6,
+            "happiness": 8
+          },
+          "familyRelationshipEffect": 8
+        },
+        {
+          "label": "Seal attic storage safely silent",
+          "resultText": "Clutter stays crisp untouched while kids puzzle softly years down road.",
+          "statEffects": {
+            "happiness": 1
+          },
+          "familyRelationshipEffect": -2
+        }
+      ],
+      "restrictedToCountry": "CA"
+    },
+    {
+      "id": "ca_maple_estate_17_world",
+      "minAge": 56,
+      "maxAge": 88,
+      "text": "Grown children living across regions gather calmly sorting albums, sports gear, and heritage keepsakes.",
+      "weight": 4,
+      "tags": [
+        "family",
+        "content_death_self_harm"
+      ],
+      "choices": [
+        {
+          "label": "Gift clean keepsakes now joyfully",
+          "resultText": "Warm grateful hugs fill living rooms years ahead of gloomy probate desks.",
+          "statEffects": {
+            "karma": 6,
+            "happiness": 8
+          },
+          "familyRelationshipEffect": 8
+        },
+        {
+          "label": "Seal attic storage safely silent",
+          "resultText": "Clutter stays crisp untouched while kids puzzle softly years down road.",
+          "statEffects": {
+            "happiness": 1
+          },
+          "familyRelationshipEffect": -2
+        }
+      ]
+    }
+  ]
+}

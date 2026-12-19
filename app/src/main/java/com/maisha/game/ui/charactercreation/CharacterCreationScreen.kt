@@ -87,10 +87,16 @@ import com.maisha.game.data.model.WorldEraPreset
 import com.maisha.game.domain.FamilyPerkCatalog
 import com.maisha.game.domain.ScenarioPreset
 import com.maisha.game.domain.StartingStatArchetype
+import com.maisha.game.feedback.GameFeedbackEvent
 import com.maisha.game.feedback.HapticType
+import com.maisha.game.performance.PerformanceTier
 import com.maisha.game.ui.avatar.ProceduralAvatarPortrait
+import com.maisha.game.ui.components.BabyBlanketPortraitFrame
+import com.maisha.game.ui.components.BornInCountryStamp
 import com.maisha.game.ui.components.CountryFlag
+import com.maisha.game.ui.components.CreationTraitFlipCard
 import com.maisha.game.ui.components.FamilyPerksSheet
+import com.maisha.game.ui.components.HospitalWristbandStrip
 import com.maisha.game.ui.components.TraitUiHelper
 import com.maisha.game.ui.components.WorldUiHelper
 import com.maisha.game.ui.components.familyPerkNameRes
@@ -107,11 +113,14 @@ import com.maisha.game.ui.kit.StatusPill
 import com.maisha.game.ui.kit.TagChip
 import com.maisha.game.ui.splash.MaishaSunriseMark
 import com.maisha.game.ui.theme.AppIcons
-import com.maisha.game.ui.theme.MaishaFontFamily
+import com.maisha.game.ui.theme.LocalMaishaFontFamily
+import com.maisha.game.ui.theme.LocalPerformanceTier
 import com.maisha.game.ui.theme.MaishaKitTheme
+import com.maisha.game.ui.theme.MaishaSurface
 import com.maisha.game.ui.theme.MaishaTheme
 import com.maisha.game.ui.theme.TabularFigures
 import com.maisha.game.ui.theme.Tone
+import com.maisha.game.ui.theme.maishaSurface
 import com.maisha.game.ui.theme.icons.rounded.ChevronRight
 import kotlinx.collections.immutable.toImmutableList
 import java.util.Calendar
@@ -214,7 +223,7 @@ fun CharacterCreationScreen(
                         Text(
                             text = stringResource(R.string.birth_announcement_header).uppercase(),
                             style = MaterialTheme.typography.labelMedium,
-                            fontFamily = MaishaFontFamily,
+                            fontFamily = LocalMaishaFontFamily.current,
                             fontWeight = FontWeight.Black,
                             letterSpacing = 0.6.sp,
                             color = tokens.brand.accent,
@@ -282,31 +291,36 @@ fun CharacterCreationScreen(
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             // -- Hero Birth Announcement Certificate Card --------------------
+            val isLowTier = LocalPerformanceTier.current == PerformanceTier.LOW
             LedgeCard(
                 variant = LedgeCardVariant.RAISED,
                 tone = Tone.WARM,
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .maishaSurface(
+                        recipe = MaishaSurface.PAPER,
+                        tokens = tokens,
+                        tone = Tone.WARM,
+                        cornerRadius = 16.dp,
+                        lowTier = isLowTier,
+                        includeOuterShadow = false
+                    )
             ) {
+                HospitalWristbandStrip(birthYear = birthYear)
+                Spacer(modifier = Modifier.height(10.dp))
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     val cycleLookDesc = stringResource(R.string.hint_cycle_look)
-                    Box(
-                        modifier = Modifier
-                            .size(84.dp)
-                            .clip(CircleShape)
-                            .background(tokens.surfaceElevated)
-                            .border(2.5.dp, tokens.warm.accent, CircleShape)
-                            .clickable {
-                                feedbackManager?.triggerHaptic(view, HapticType.LIGHT_TAP)
-                                onCycleAvatar()
-                            }
-                            .semantics {
-                                role = Role.Button
-                                contentDescription = cycleLookDesc
-                            }
+                    BabyBlanketPortraitFrame(
+                        size = 90.dp,
+                        onClick = {
+                            feedbackManager?.triggerHaptic(view, HapticType.LIGHT_TAP)
+                            onCycleAvatar()
+                        },
+                        contentDescriptionText = cycleLookDesc
                     ) {
                         ProceduralAvatarPortrait(
                             config = uiState.avatarConfig,
@@ -318,11 +332,11 @@ fun CharacterCreationScreen(
 
                     Column(
                         modifier = Modifier.weight(1f),
-                        verticalArrangement = Arrangement.spacedBy(4.dp)
+                        verticalArrangement = Arrangement.spacedBy(5.dp)
                     ) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(6.dp)
+                        FlowRow(
+                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                            verticalArrangement = Arrangement.spacedBy(4.dp)
                         ) {
                             StatusPill(
                                 label = stringResource(
@@ -334,12 +348,31 @@ fun CharacterCreationScreen(
                                 ),
                                 tone = Tone.BRAND
                             )
-                            CountryFlag(countryCode = selectedCountry.code, size = 20.dp)
+                            Surface(
+                                shape = RoundedCornerShape(8.dp),
+                                color = tokens.brand.container,
+                                border = BorderStroke(1.dp, tokens.brand.border)
+                            ) {
+                                Row(
+                                    modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(4.dp)
+                                ) {
+                                    CountryFlag(countryCode = selectedCountry.code, size = 16.dp)
+                                    Text(
+                                        text = selectedCountry.code,
+                                        style = MaterialTheme.typography.labelSmall,
+                                        fontWeight = FontWeight.Bold,
+                                        color = tokens.brand.onContainer
+                                    )
+                                }
+                            }
                         }
+                        BornInCountryStamp(countryName = selectedCountry.displayName)
                         Text(
                             text = uiState.name.ifBlank { stringResource(R.string.title_new_life) },
                             style = MaterialTheme.typography.titleLarge,
-                            fontFamily = MaishaFontFamily,
+                            fontFamily = LocalMaishaFontFamily.current,
                             fontWeight = FontWeight.Black,
                             color = tokens.inkPrimary,
                             maxLines = 2,
@@ -547,7 +580,7 @@ fun CharacterCreationScreen(
                 Text(
                     text = stringResource(R.string.label_born_into_title),
                     style = MaterialTheme.typography.titleSmall,
-                    fontFamily = MaishaFontFamily,
+                    fontFamily = LocalMaishaFontFamily.current,
                     fontWeight = FontWeight.Bold,
                     color = tokens.inkPrimary
                 )
@@ -621,7 +654,7 @@ fun CharacterCreationScreen(
                     Text(
                         text = stringResource(R.string.label_world_era_preset),
                         style = MaterialTheme.typography.titleSmall,
-                        fontFamily = MaishaFontFamily,
+                        fontFamily = LocalMaishaFontFamily.current,
                         fontWeight = FontWeight.Bold,
                         color = tokens.inkPrimary
                     )
@@ -674,7 +707,7 @@ fun CharacterCreationScreen(
                             Text(
                                 text = stringResource(R.string.label_born_under_traits),
                                 style = MaterialTheme.typography.titleSmall,
-                                fontFamily = MaishaFontFamily,
+                                fontFamily = LocalMaishaFontFamily.current,
                                 fontWeight = FontWeight.Bold,
                                 color = tokens.inkPrimary
                             )
@@ -694,30 +727,25 @@ fun CharacterCreationScreen(
                         )
                     }
                     Spacer(modifier = Modifier.height(10.dp))
-                    FlowRow(
+                    var flippedTraits by remember(displayedTraits) { mutableStateOf(emptySet<String>()) }
+                    Column(
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
                         verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         displayedTraits.forEach { traitId ->
-                            TagChip(
-                                label = TraitUiHelper.traitDisplayName(traitId),
-                                tone = TraitUiHelper.traitTone(traitId),
-                                leadingIcon = TraitUiHelper.traitIcon(traitId)
+                            val isFlipped = traitId in flippedTraits
+                            CreationTraitFlipCard(
+                                traitId = traitId,
+                                isFlipped = isFlipped,
+                                onToggleFlip = {
+                                    feedbackManager?.trigger(GameFeedbackEvent.CARD_FLIP, view.context, view)
+                                    flippedTraits = if (isFlipped) {
+                                        flippedTraits - traitId
+                                    } else {
+                                        flippedTraits + traitId
+                                    }
+                                }
                             )
-                        }
-                    }
-                    Spacer(modifier = Modifier.height(8.dp))
-                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        displayedTraits.forEach { traitId ->
-                            val desc = TraitUiHelper.traitDescription(traitId)
-                            if (desc.isNotBlank()) {
-                                Text(
-                                    text = "${TraitUiHelper.traitDisplayName(traitId)}: $desc",
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = tokens.inkSecondary
-                                )
-                            }
                         }
                     }
                     Spacer(modifier = Modifier.height(10.dp))
@@ -753,7 +781,7 @@ fun CharacterCreationScreen(
                             Text(
                                 text = stringResource(R.string.family_perks_title),
                                 style = MaterialTheme.typography.titleSmall,
-                                fontFamily = MaishaFontFamily,
+                                fontFamily = LocalMaishaFontFamily.current,
                                 fontWeight = FontWeight.Bold,
                                 color = tokens.inkPrimary
                             )
@@ -808,7 +836,7 @@ fun CharacterCreationScreen(
                         Text(
                             text = stringResource(R.string.label_starting_aptitude),
                             style = MaterialTheme.typography.titleSmall,
-                            fontFamily = MaishaFontFamily,
+                            fontFamily = LocalMaishaFontFamily.current,
                             fontWeight = FontWeight.Bold,
                             color = tokens.inkPrimary
                         )
@@ -982,6 +1010,7 @@ fun CharacterCreationScreen(
             title = stringResource(R.string.select_country_title),
             leadingIcon = Icons.Rounded.Public,
             tone = Tone.WARM,
+            context = com.maisha.game.ui.theme.MaishaContext.RELOCATION,
             onDismiss = {
                 showCountrySheet = false
                 onCountrySearchChange("")
@@ -1066,6 +1095,7 @@ fun CharacterCreationScreen(
             subtitle = stringResource(R.string.label_stat_allocation_hint),
             leadingIcon = Icons.Rounded.Tune,
             tone = Tone.INFO,
+            context = com.maisha.game.ui.theme.MaishaContext.LEGACY,
             onDismiss = { showStatsSheet = false },
             sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
             bottomBar = {

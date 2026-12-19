@@ -1,0 +1,1594 @@
+{
+  "events": [
+    {
+      "id": "de_rad_fuehrerschein_01",
+      "minAge": 6,
+      "maxAge": 12,
+      "text": "Fourth-grade school cycling instructors test crisp hand signals, working reflectors, and helmet discipline.",
+      "weight": 4,
+      "tags": [
+        "health",
+        "school"
+      ],
+      "choices": [
+        {
+          "label": "Master left turns cleanly calm",
+          "resultText": "Bright sticker badge clears safe independent rides down neighborhood lanes.",
+          "statEffects": {
+            "health": 4,
+            "smarts": 3,
+            "karma": 2
+          }
+        },
+        {
+          "label": "Weave jokingly skipping signals",
+          "resultText": "Stern red mark delays bike permission till extra practice Saturdays complete.",
+          "statEffects": {
+            "happiness": 1,
+            "karma": -2
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_school_rumor",
+              "afterYears": [
+                1,
+                2
+              ],
+              "probability": 0.55,
+              "hint": "Bike safety re-test."
+            }
+          ]
+        }
+      ],
+      "restrictedToCountry": "DE"
+    },
+    {
+      "id": "de_rad_fuehrerschein_01_world",
+      "minAge": 6,
+      "maxAge": 12,
+      "text": "Elementary bicycle safety instructors test hand signals, crisp reflectors, and snug helmet clasps.",
+      "weight": 4,
+      "tags": [
+        "health",
+        "school"
+      ],
+      "choices": [
+        {
+          "label": "Master left turns cleanly calm",
+          "resultText": "Bright sticker badge clears safe independent rides down neighborhood lanes.",
+          "statEffects": {
+            "health": 4,
+            "smarts": 3,
+            "karma": 2
+          }
+        },
+        {
+          "label": "Weave jokingly skipping signals",
+          "resultText": "Stern red mark delays bike permission till extra practice Saturdays complete.",
+          "statEffects": {
+            "happiness": 1,
+            "karma": -2
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_school_rumor",
+              "afterYears": [
+                1,
+                2
+              ],
+              "probability": 0.55,
+              "hint": "Bike safety re-test."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "de_arc_craft_01",
+      "minAge": 7,
+      "maxAge": 12,
+      "text": "Neighborhood Verein basement workbench lets young kids balance tiny wooden gears with calipers & oil.",
+      "weight": 4,
+      "tags": [
+        "education",
+        "one_time"
+      ],
+      "choices": [
+        {
+          "label": "Measure gear spacing to the hair",
+          "resultText": "Quiet precision wins elder applause and lights lifelong mechanical craft.",
+          "statEffects": {
+            "smarts": 5,
+            "happiness": 3
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_skill_dividend",
+              "afterYears": [
+                2,
+                4
+              ],
+              "probability": 0.5,
+              "hint": "Workshop precision eye."
+            }
+          ],
+          "setsConsequenceFlag": "de_precision_kid",
+          "aptitudeBoost": "TECH_TINKERING"
+        },
+        {
+          "label": "Hammer colorful peg boards loud",
+          "resultText": "Satisfying bangs shatter three spares while uncles grin gently overhead.",
+          "statEffects": {
+            "happiness": 4,
+            "karma": -1
+          }
+        }
+      ],
+      "restrictedToCountry": "DE"
+    },
+    {
+      "id": "de_arc_craft_01_world",
+      "minAge": 7,
+      "maxAge": 12,
+      "text": "Local neighborhood craft club lets curious kids fit small brass clockwork gears cleanly by hand.",
+      "weight": 4,
+      "tags": [
+        "education",
+        "one_time"
+      ],
+      "choices": [
+        {
+          "label": "Measure gear spacing to the hair",
+          "resultText": "Quiet precision wins elder applause and lights lifelong mechanical craft.",
+          "statEffects": {
+            "smarts": 5,
+            "happiness": 3
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_skill_dividend",
+              "afterYears": [
+                2,
+                4
+              ],
+              "probability": 0.5,
+              "hint": "Workshop precision eye."
+            }
+          ],
+          "setsConsequenceFlag": "de_precision_kid",
+          "aptitudeBoost": "TECH_TINKERING"
+        },
+        {
+          "label": "Hammer colorful peg boards loud",
+          "resultText": "Satisfying bangs shatter three spares while uncles grin gently overhead.",
+          "statEffects": {
+            "happiness": 4,
+            "karma": -1
+          }
+        }
+      ]
+    },
+    {
+      "id": "de_pfand_crusade_02",
+      "minAge": 8,
+      "maxAge": 12,
+      "text": "Crisp returnable bottles jingle loudly behind park concerts waiting clean automated supermarket chutes.",
+      "weight": 4,
+      "tags": [
+        "finance",
+        "career",
+        "gig"
+      ],
+      "choices": [
+        {
+          "label": "Rinse & tally clean deposit slips",
+          "resultText": "Tidy Sunday return habits fill model kits cleanly free of waste guilt.",
+          "statEffects": {
+            "money": 420,
+            "smarts": 2,
+            "karma": 3
+          }
+        },
+        {
+          "label": "Crush cans flat breaking barcodes",
+          "resultText": "Loud playful stomps jam chutes cleanly costing return coins completely.",
+          "statEffects": {
+            "happiness": 3,
+            "karma": -2
+          }
+        }
+      ],
+      "restrictedToCountry": "DE"
+    },
+    {
+      "id": "de_pfand_crusade_02_world",
+      "minAge": 8,
+      "maxAge": 12,
+      "text": "Clean deposit-return glass & plastic bottles pile politely around neighborhood parks weekends.",
+      "weight": 4,
+      "tags": [
+        "finance",
+        "career",
+        "gig"
+      ],
+      "choices": [
+        {
+          "label": "Rinse & tally clean deposit slips",
+          "resultText": "Tidy Sunday return habits fill model kits cleanly free of waste guilt.",
+          "statEffects": {
+            "money": 420,
+            "smarts": 2,
+            "karma": 3
+          }
+        },
+        {
+          "label": "Crush cans flat breaking barcodes",
+          "resultText": "Loud playful stomps jam chutes cleanly costing return coins completely.",
+          "statEffects": {
+            "happiness": 3,
+            "karma": -2
+          }
+        }
+      ]
+    },
+    {
+      "id": "de_waldtag_03",
+      "minAge": 5,
+      "maxAge": 11,
+      "text": "Crisp autumn kindergarten forest mornings invite kids building moss huts calmly free of plastic toys.",
+      "weight": 4,
+      "tags": [
+        "health",
+        "education"
+      ],
+      "choices": [
+        {
+          "label": "Stack mossy twigs carefully cleanly",
+          "resultText": "Rosy wind-kissed cheeks build sturdy curiosity and rugged winter immunity.",
+          "statEffects": {
+            "health": 4,
+            "smarts": 3,
+            "happiness": 4
+          }
+        },
+        {
+          "label": "Complain cold boots inside ditch",
+          "resultText": "Soggy toes finish forest morning early wrapped inside dry extra sweaters.",
+          "statEffects": {
+            "happiness": -1,
+            "health": -2
+          }
+        }
+      ],
+      "restrictedToCountry": "DE"
+    },
+    {
+      "id": "de_waldtag_03_world",
+      "minAge": 5,
+      "maxAge": 11,
+      "text": "Crisp woodland school mornings invite young children building pine-cone huts neatly outdoors.",
+      "weight": 4,
+      "tags": [
+        "health",
+        "education"
+      ],
+      "choices": [
+        {
+          "label": "Stack mossy twigs carefully cleanly",
+          "resultText": "Rosy wind-kissed cheeks build sturdy curiosity and rugged winter immunity.",
+          "statEffects": {
+            "health": 4,
+            "smarts": 3,
+            "happiness": 4
+          }
+        },
+        {
+          "label": "Complain cold boots inside ditch",
+          "resultText": "Soggy toes finish forest morning early wrapped inside dry extra sweaters.",
+          "statEffects": {
+            "happiness": -1,
+            "health": -2
+          }
+        }
+      ]
+    },
+    {
+      "id": "de_arc_craft_02",
+      "minAge": 15,
+      "maxAge": 22,
+      "text": "Facing {primaryExam}/{secondaryExam} forks, university tracks vie against paid dual trade apprenticeships.",
+      "weight": 4,
+      "tags": [
+        "education",
+        "career",
+        "one_time",
+        "requires_event_de_arc_craft_01"
+      ],
+      "choices": [
+        {
+          "label": "Win paid precision mechatronics slot",
+          "resultText": "Earning crisp apprentice wages right alongside clean theory builds swift mastery.",
+          "statEffects": {
+            "money": 6200,
+            "smarts": 4,
+            "happiness": 3
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_skill_dividend",
+              "afterYears": [
+                1,
+                3
+              ],
+              "probability": 0.8,
+              "hint": "Certified Meister pathway."
+            }
+          ]
+        },
+        {
+          "label": "Sprint pure abstract Abitur track",
+          "resultText": "Wide open university doors glitter neatly above lean part-time café budgets.",
+          "statEffects": {
+            "smarts": 5,
+            "money": -1200
+          },
+          "gpaEffect": 0.15
+        }
+      ],
+      "requires_event": "de_arc_craft_01",
+      "restrictedToCountry": "DE"
+    },
+    {
+      "id": "de_arc_craft_02_world",
+      "minAge": 15,
+      "maxAge": 22,
+      "text": "Around {secondaryExam} choices, academic university seats compete evenly with paid technical apprenticeships.",
+      "weight": 4,
+      "tags": [
+        "education",
+        "career",
+        "one_time",
+        "requires_event_de_arc_craft_01_world"
+      ],
+      "choices": [
+        {
+          "label": "Win paid precision mechatronics slot",
+          "resultText": "Earning crisp apprentice wages right alongside clean theory builds swift mastery.",
+          "statEffects": {
+            "money": 6200,
+            "smarts": 4,
+            "happiness": 3
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_skill_dividend",
+              "afterYears": [
+                1,
+                3
+              ],
+              "probability": 0.8,
+              "hint": "Certified Meister pathway."
+            }
+          ]
+        },
+        {
+          "label": "Sprint pure abstract Abitur track",
+          "resultText": "Wide open university doors glitter neatly above lean part-time café budgets.",
+          "statEffects": {
+            "smarts": 5,
+            "money": -1200
+          },
+          "gpaEffect": 0.15
+        }
+      ],
+      "requires_event": "de_arc_craft_01_world"
+    },
+    {
+      "id": "de_schwarzfahren_04",
+      "minAge": 14,
+      "maxAge": 21,
+      "text": "Ticket-less open {transportMode} platforms tempt exhausted late teens missing monthly ticket renewals.",
+      "weight": 4,
+      "tags": [
+        "crime",
+        "finance",
+        "content_violence_crime"
+      ],
+      "choices": [
+        {
+          "label": "Tap {moneyApp} pass faithfully first",
+          "resultText": "Zero panic whenever plainclothes inspectors climb softly at next stops.",
+          "statEffects": {
+            "money": -600,
+            "karma": 3,
+            "smarts": 1
+          }
+        },
+        {
+          "label": "Risk quick three stops fare-dodging",
+          "resultText": "Racing pulse freezes quickly facing sharp inspectors and heavy sixty-euro fines.",
+          "statEffects": {
+            "money": -2400,
+            "karma": -3
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_audit_letter",
+              "afterYears": [
+                1,
+                2
+              ],
+              "probability": 0.85,
+              "hint": "Transit fare penalty."
+            }
+          ],
+          "triggersCrime": "PETTY_THEFT"
+        }
+      ],
+      "restrictedToCountry": "DE"
+    },
+    {
+      "id": "de_schwarzfahren_04_world",
+      "minAge": 14,
+      "maxAge": 21,
+      "text": "Honor-system open {transportMode} train platforms tempt tired students riding without renewed passes.",
+      "weight": 4,
+      "tags": [
+        "crime",
+        "finance",
+        "content_violence_crime"
+      ],
+      "choices": [
+        {
+          "label": "Tap {moneyApp} pass faithfully first",
+          "resultText": "Zero panic whenever plainclothes inspectors climb softly at next stops.",
+          "statEffects": {
+            "money": -600,
+            "karma": 3,
+            "smarts": 1
+          }
+        },
+        {
+          "label": "Risk quick three stops fare-dodging",
+          "resultText": "Racing pulse freezes quickly facing sharp inspectors and heavy sixty-euro fines.",
+          "statEffects": {
+            "money": -2400,
+            "karma": -3
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_audit_letter",
+              "afterYears": [
+                1,
+                2
+              ],
+              "probability": 0.85,
+              "hint": "Transit fare penalty."
+            }
+          ],
+          "triggersCrime": "PETTY_THEFT"
+        }
+      ]
+    },
+    {
+      "id": "de_verein_kasse_05",
+      "minAge": 16,
+      "maxAge": 22,
+      "text": "Local handball sports club elects a young assistant treasurer to chase unpaid member uniform invoices.",
+      "weight": 4,
+      "tags": [
+        "career",
+        "finance"
+      ],
+      "choices": [
+        {
+          "label": "Digitize transparent spreadsheet logs",
+          "resultText": "Spotless club books earn warm mayor handshakes and crisp references.",
+          "statEffects": {
+            "smarts": 4,
+            "karma": 4,
+            "money": 1800
+          }
+        },
+        {
+          "label": "Stuff loose paper tabs in binder",
+          "resultText": "Missing twenty-euro receipt turns harmless season picnic awkwardly quiet.",
+          "statEffects": {
+            "happiness": -1,
+            "karma": -2
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_audit_letter",
+              "afterYears": [
+                1,
+                2
+              ],
+              "probability": 0.65,
+              "hint": "Missing locker slip."
+            }
+          ]
+        }
+      ],
+      "restrictedToCountry": "DE"
+    },
+    {
+      "id": "de_verein_kasse_05_world",
+      "minAge": 16,
+      "maxAge": 22,
+      "text": "Community athletics club picks a young assistant treasurer to track locker fees & uniforms cleanly.",
+      "weight": 4,
+      "tags": [
+        "career",
+        "finance"
+      ],
+      "choices": [
+        {
+          "label": "Digitize transparent spreadsheet logs",
+          "resultText": "Spotless club books earn warm mayor handshakes and crisp references.",
+          "statEffects": {
+            "smarts": 4,
+            "karma": 4,
+            "money": 1800
+          }
+        },
+        {
+          "label": "Stuff loose paper tabs in binder",
+          "resultText": "Missing twenty-euro receipt turns harmless season picnic awkwardly quiet.",
+          "statEffects": {
+            "happiness": -1,
+            "karma": -2
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_audit_letter",
+              "afterYears": [
+                1,
+                2
+              ],
+              "probability": 0.65,
+              "hint": "Missing locker slip."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "de_wg_casting_06",
+      "minAge": 18,
+      "maxAge": 22,
+      "text": "Scarce Berlin & Munich shared flats hold tight awkward roommate interviews—demanding spotless chore clarity.",
+      "weight": 4,
+      "tags": [
+        "relationship",
+        "general"
+      ],
+      "choices": [
+        {
+          "label": "Promise honest fair kitchen rota",
+          "resultText": "Warm grounded reliability lands sunlit balcony room cleanly over flashiness.",
+          "statEffects": {
+            "karma": 3,
+            "happiness": 5,
+            "money": -2800
+          }
+        },
+        {
+          "label": "Exaggerate quiet tidy neatness",
+          "resultText": "Smooth chatter secures keys before sticky frying pans ignite chilly kitchen notes.",
+          "statEffects": {
+            "happiness": -1
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_trust_fracture",
+              "afterYears": [
+                1,
+                2
+              ],
+              "probability": 0.8,
+              "hint": "Sink dishware standoff."
+            }
+          ]
+        }
+      ],
+      "restrictedToCountry": "DE"
+    },
+    {
+      "id": "de_wg_casting_06_world",
+      "minAge": 18,
+      "maxAge": 22,
+      "text": "Tight urban shared university apartments run picky roommate tryouts requiring strict chore harmony.",
+      "weight": 4,
+      "tags": [
+        "relationship",
+        "general"
+      ],
+      "choices": [
+        {
+          "label": "Promise honest fair kitchen rota",
+          "resultText": "Warm grounded reliability lands sunlit balcony room cleanly over flashiness.",
+          "statEffects": {
+            "karma": 3,
+            "happiness": 5,
+            "money": -2800
+          }
+        },
+        {
+          "label": "Exaggerate quiet tidy neatness",
+          "resultText": "Smooth chatter secures keys before sticky frying pans ignite chilly kitchen notes.",
+          "statEffects": {
+            "happiness": -1
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_trust_fracture",
+              "afterYears": [
+                1,
+                2
+              ],
+              "probability": 0.8,
+              "hint": "Sink dishware standoff."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "de_oktoberfest_shift_07",
+      "minAge": 18,
+      "maxAge": 22,
+      "text": "Autumn beer-tent hospitality shifts offer huge cash tips—testing spine, sleep, and hearing.",
+      "weight": 4,
+      "tags": [
+        "career",
+        "gig",
+        "content_substance_use"
+      ],
+      "choices": [
+        {
+          "label": "Keep crisp focus & sleep earplugs",
+          "resultText": "Fat tip jar fills winter savings calmly without sabotaging ears cleanly.",
+          "statEffects": {
+            "money": 6400,
+            "karma": 2
+          }
+        },
+        {
+          "label": "Stay matching noisy patron toasts",
+          "resultText": "Hilarious tips spill nicely ahead of aching knees and skipped labs Monday.",
+          "statEffects": {
+            "money": 5200,
+            "health": -4,
+            "happiness": 3
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_burnout_flare",
+              "afterYears": [
+                1,
+                2
+              ],
+              "probability": 0.7,
+              "hint": "Festival week fatigue."
+            }
+          ]
+        }
+      ],
+      "restrictedToCountry": "DE"
+    },
+    {
+      "id": "de_oktoberfest_shift_07_world",
+      "minAge": 18,
+      "maxAge": 22,
+      "text": "Busy autumn festival hall hospitality shifts pay brisk tips—demanding heavy trays and late cleanups.",
+      "weight": 4,
+      "tags": [
+        "career",
+        "gig",
+        "content_substance_use"
+      ],
+      "choices": [
+        {
+          "label": "Keep crisp focus & sleep earplugs",
+          "resultText": "Fat tip jar fills winter savings calmly without sabotaging ears cleanly.",
+          "statEffects": {
+            "money": 6400,
+            "karma": 2
+          }
+        },
+        {
+          "label": "Stay matching noisy patron toasts",
+          "resultText": "Hilarious tips spill nicely ahead of aching knees and skipped labs Monday.",
+          "statEffects": {
+            "money": 5200,
+            "health": -4,
+            "happiness": 3
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_burnout_flare",
+              "afterYears": [
+                1,
+                2
+              ],
+              "probability": 0.7,
+              "hint": "Festival week fatigue."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "de_arc_craft_03",
+      "minAge": 24,
+      "maxAge": 45,
+      "text": "Mittelstand wind-turbine suppliers hunt clean master-certified engineering shops around {city}.",
+      "weight": 4,
+      "tags": [
+        "career",
+        "finance",
+        "one_time",
+        "requires_event_de_arc_craft_02"
+      ],
+      "choices": [
+        {
+          "label": "Scale clean apprentice-trained plant",
+          "resultText": "Punctual zero-defect components anchor twenty-year European clean orders cleanly.",
+          "statEffects": {
+            "money": 22500,
+            "karma": 6,
+            "smarts": 4
+          },
+          "performanceEffect": 9,
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_skill_dividend",
+              "afterYears": [
+                2,
+                5
+              ],
+              "probability": 0.85,
+              "hint": "Clean energy supplier star."
+            }
+          ]
+        },
+        {
+          "label": "Outsource hasty lowest-bid castings",
+          "resultText": "Juicy quick margin dims quickly once vibration audits pull certifications.",
+          "statEffects": {
+            "money": 12000,
+            "karma": -4
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_audit_letter",
+              "afterYears": [
+                1,
+                2
+              ],
+              "probability": 0.9,
+              "hint": "Turbine tolerance recall."
+            }
+          ]
+        }
+      ],
+      "requires_event": "de_arc_craft_02",
+      "restrictedToCountry": "DE"
+    },
+    {
+      "id": "de_arc_craft_03_world",
+      "minAge": 24,
+      "maxAge": 45,
+      "text": "Regional clean-energy turbine manufacturers seek master-certified precision workshops near {city}.",
+      "weight": 4,
+      "tags": [
+        "career",
+        "finance",
+        "one_time",
+        "requires_event_de_arc_craft_02_world"
+      ],
+      "choices": [
+        {
+          "label": "Scale clean apprentice-trained plant",
+          "resultText": "Punctual zero-defect components anchor twenty-year European clean orders cleanly.",
+          "statEffects": {
+            "money": 22500,
+            "karma": 6,
+            "smarts": 4
+          },
+          "performanceEffect": 9,
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_skill_dividend",
+              "afterYears": [
+                2,
+                5
+              ],
+              "probability": 0.85,
+              "hint": "Clean energy supplier star."
+            }
+          ]
+        },
+        {
+          "label": "Outsource hasty lowest-bid castings",
+          "resultText": "Juicy quick margin dims quickly once vibration audits pull certifications.",
+          "statEffects": {
+            "money": 12000,
+            "karma": -4
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_audit_letter",
+              "afterYears": [
+                1,
+                2
+              ],
+              "probability": 0.9,
+              "hint": "Turbine tolerance recall."
+            }
+          ]
+        }
+      ],
+      "requires_event": "de_arc_craft_02_world"
+    },
+    {
+      "id": "de_mietvertrag_08",
+      "minAge": 24,
+      "maxAge": 44,
+      "text": "Illegal mid-lease rent spikes prompt deciding whether to pay quietly vs join a tenant protection union.",
+      "weight": 4,
+      "tags": [
+        "finance",
+        "politics"
+      ],
+      "choices": [
+        {
+          "label": "File tenant union formal review",
+          "resultText": "Legal review cuts improper increase calmly back down saving thousands long run.",
+          "statEffects": {
+            "money": 5400,
+            "smarts": 3,
+            "karma": 3
+          }
+        },
+        {
+          "label": "Transfer higher hike fearing conflict",
+          "resultText": "Peaceful inbox glides nicely while unnecessary rent drains monthly margins.",
+          "statEffects": {
+            "money": -5800,
+            "happiness": -2
+          }
+        }
+      ],
+      "restrictedToCountry": "DE"
+    },
+    {
+      "id": "de_mietvertrag_08_world",
+      "minAge": 24,
+      "maxAge": 44,
+      "text": "Aggressive mid-lease rent hike letters test paying silently vs invoking local tenant protection.",
+      "weight": 4,
+      "tags": [
+        "finance",
+        "politics"
+      ],
+      "choices": [
+        {
+          "label": "File tenant union formal review",
+          "resultText": "Legal review cuts improper increase calmly back down saving thousands long run.",
+          "statEffects": {
+            "money": 5400,
+            "smarts": 3,
+            "karma": 3
+          }
+        },
+        {
+          "label": "Transfer higher hike fearing conflict",
+          "resultText": "Peaceful inbox glides nicely while unnecessary rent drains monthly margins.",
+          "statEffects": {
+            "money": -5800,
+            "happiness": -2
+          }
+        }
+      ]
+    },
+    {
+      "id": "de_kur_burnout_09",
+      "minAge": 28,
+      "maxAge": 45,
+      "text": "Relentless winter office stress draws gentle doctor advice toward accredited three-week restorative rest.",
+      "weight": 4,
+      "tags": [
+        "health",
+        "career"
+      ],
+      "choices": [
+        {
+          "label": "Use statutory recovery leave clean",
+          "resultText": "Forest baths and real sleep mend adrenal exhaustion without hurting careers.",
+          "statEffects": {
+            "health": 7,
+            "happiness": 6,
+            "smarts": 2
+          }
+        },
+        {
+          "label": "Power through quarterly deadlines",
+          "resultText": "Stoic grit earns fleeting boss applause right before severe colds bite spring.",
+          "statEffects": {
+            "money": 3200,
+            "health": -5
+          },
+          "performanceEffect": 2,
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_burnout_flare",
+              "afterYears": [
+                1,
+                2
+              ],
+              "probability": 0.85,
+              "hint": "Ignored burnout warning."
+            }
+          ]
+        }
+      ],
+      "restrictedToCountry": "DE"
+    },
+    {
+      "id": "de_kur_burnout_09_world",
+      "minAge": 28,
+      "maxAge": 45,
+      "text": "Chronic occupational exhaustion draws gentle physician advice toward structured restorative recovery.",
+      "weight": 4,
+      "tags": [
+        "health",
+        "career"
+      ],
+      "choices": [
+        {
+          "label": "Use statutory recovery leave clean",
+          "resultText": "Forest baths and real sleep mend adrenal exhaustion without hurting careers.",
+          "statEffects": {
+            "health": 7,
+            "happiness": 6,
+            "smarts": 2
+          }
+        },
+        {
+          "label": "Power through quarterly deadlines",
+          "resultText": "Stoic grit earns fleeting boss applause right before severe colds bite spring.",
+          "statEffects": {
+            "money": 3200,
+            "health": -5
+          },
+          "performanceEffect": 2,
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_burnout_flare",
+              "afterYears": [
+                1,
+                2
+              ],
+              "probability": 0.85,
+              "hint": "Ignored burnout warning."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "de_elternzeit_10",
+      "minAge": 26,
+      "maxAge": 42,
+      "text": "Equal shared parental-leave windows invite both partners stepping gently off fast tracks calmly.",
+      "weight": 4,
+      "tags": [
+        "family",
+        "career",
+        "relationship",
+        "requires_spouse"
+      ],
+      "choices": [
+        {
+          "label": "Take equal five-month baby blocks",
+          "resultText": "Deep parent partnership blooms richly while household careers rebalance fairly.",
+          "statEffects": {
+            "happiness": 8,
+            "karma": 5,
+            "money": -2800
+          },
+          "familyRelationshipEffect": 9,
+          "spouseRelationshipEffect": 9
+        },
+        {
+          "label": "Let spouse take nearly whole year",
+          "resultText": "Zero career pause accelerates ladder jumps beside lonely baby bedtime calls.",
+          "statEffects": {
+            "money": 5200,
+            "happiness": -2
+          },
+          "familyRelationshipEffect": 2,
+          "spouseRelationshipEffect": -4
+        }
+      ],
+      "target": "spouse",
+      "restrictedToCountry": "DE"
+    },
+    {
+      "id": "de_elternzeit_10_world",
+      "minAge": 26,
+      "maxAge": 42,
+      "text": "Generous shared parental leave invites stepping off fast career lanes equally during infancy.",
+      "weight": 4,
+      "tags": [
+        "family",
+        "career",
+        "relationship",
+        "requires_spouse"
+      ],
+      "choices": [
+        {
+          "label": "Take equal five-month baby blocks",
+          "resultText": "Deep parent partnership blooms richly while household careers rebalance fairly.",
+          "statEffects": {
+            "happiness": 8,
+            "karma": 5,
+            "money": -2800
+          },
+          "familyRelationshipEffect": 9,
+          "spouseRelationshipEffect": 9
+        },
+        {
+          "label": "Let spouse take nearly whole year",
+          "resultText": "Zero career pause accelerates ladder jumps beside lonely baby bedtime calls.",
+          "statEffects": {
+            "money": 5200,
+            "happiness": -2
+          },
+          "familyRelationshipEffect": 2,
+          "spouseRelationshipEffect": -4
+        }
+      ],
+      "target": "spouse"
+    },
+    {
+      "id": "de_sonntagsruhe_11",
+      "minAge": 24,
+      "maxAge": 45,
+      "text": "Quiet Sunday rest laws keep drills and bottle bins silent—tempting hasty noisy shelf setups after moving.",
+      "weight": 4,
+      "tags": [
+        "general",
+        "relationship"
+      ],
+      "choices": [
+        {
+          "label": "Organize boxes silently on felt pads",
+          "resultText": "Warm smiling neighbor brings fresh plums over Tuesday thanking respect calmly.",
+          "statEffects": {
+            "karma": 4,
+            "happiness": 3
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_community_goodwill",
+              "afterYears": [
+                1,
+                2
+              ],
+              "probability": 0.6,
+              "hint": "Thoughtful quiet neighbor."
+            }
+          ]
+        },
+        {
+          "label": "Hammer IKEA frames noisily at two",
+          "resultText": "Finished wardrobe stands gleaming right before crisp landlord notices knock.",
+          "statEffects": {
+            "happiness": 1,
+            "karma": -3
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_trust_fracture",
+              "afterYears": [
+                1,
+                2
+              ],
+              "probability": 0.7,
+              "hint": "Sunday noise note."
+            }
+          ]
+        }
+      ],
+      "restrictedToCountry": "DE"
+    },
+    {
+      "id": "de_sonntagsruhe_11_world",
+      "minAge": 24,
+      "maxAge": 45,
+      "text": "Strict quiet-Sunday neighborhood customs keep power tools silent—just as flat boxes await assembly.",
+      "weight": 4,
+      "tags": [
+        "general",
+        "relationship"
+      ],
+      "choices": [
+        {
+          "label": "Organize boxes silently on felt pads",
+          "resultText": "Warm smiling neighbor brings fresh plums over Tuesday thanking respect calmly.",
+          "statEffects": {
+            "karma": 4,
+            "happiness": 3
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_community_goodwill",
+              "afterYears": [
+                1,
+                2
+              ],
+              "probability": 0.6,
+              "hint": "Thoughtful quiet neighbor."
+            }
+          ]
+        },
+        {
+          "label": "Hammer IKEA frames noisily at two",
+          "resultText": "Finished wardrobe stands gleaming right before crisp landlord notices knock.",
+          "statEffects": {
+            "happiness": 1,
+            "karma": -3
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_trust_fracture",
+              "afterYears": [
+                1,
+                2
+              ],
+              "probability": 0.7,
+              "hint": "Sunday noise note."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "de_etf_sparplan_12",
+      "minAge": 24,
+      "maxAge": 45,
+      "text": "Cautious older relatives urge keeping savings pure cash passbooks despite silent inflation chipping value.",
+      "weight": 4,
+      "tags": [
+        "finance"
+      ],
+      "choices": [
+        {
+          "label": "Automate lean global ETF savings plan",
+          "resultText": "Quiet low-fee compounding builds impressive steady cushion cleanly past storms.",
+          "statEffects": {
+            "money": 7400,
+            "smarts": 4
+          }
+        },
+        {
+          "label": "Hold reassuring shiny passbook cash",
+          "resultText": "Calm monthly balances avoid red charts gently while buying power thins.",
+          "statEffects": {
+            "money": 900,
+            "happiness": 2
+          }
+        }
+      ],
+      "restrictedToCountry": "DE"
+    },
+    {
+      "id": "de_etf_sparplan_12_world",
+      "minAge": 24,
+      "maxAge": 45,
+      "text": "Risk-averse relatives urge keeping retirement reserves purely in low-interest passbooks cleanly.",
+      "weight": 4,
+      "tags": [
+        "finance"
+      ],
+      "choices": [
+        {
+          "label": "Automate lean global ETF savings plan",
+          "resultText": "Quiet low-fee compounding builds impressive steady cushion cleanly past storms.",
+          "statEffects": {
+            "money": 7400,
+            "smarts": 4
+          }
+        },
+        {
+          "label": "Hold reassuring shiny passbook cash",
+          "resultText": "Calm monthly balances avoid red charts gently while buying power thins.",
+          "statEffects": {
+            "money": 900,
+            "happiness": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "de_schrebergarten_13",
+      "minAge": 46,
+      "maxAge": 82,
+      "text": "Tidy city allotment garden sheds demand exact hedge heights & cozy Saturday neighbor coffee rituals.",
+      "weight": 4,
+      "tags": [
+        "health",
+        "politics",
+        "positive"
+      ],
+      "choices": [
+        {
+          "label": "Trim neat plum rows & share pie",
+          "resultText": "Warm garden fence talks defeat loneliness cleanly and supply autumn jam.",
+          "statEffects": {
+            "health": 5,
+            "happiness": 7,
+            "karma": 4
+          }
+        },
+        {
+          "label": "Bend grass height rules whimsically",
+          "resultText": "Wild pollinator meadow thrills honeybees beside grumbling committee clipboard notes.",
+          "statEffects": {
+            "happiness": 3,
+            "karma": 1
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_audit_letter",
+              "afterYears": [
+                1,
+                2
+              ],
+              "probability": 0.4,
+              "hint": "Allotment hedge warning."
+            }
+          ]
+        }
+      ],
+      "restrictedToCountry": "DE"
+    },
+    {
+      "id": "de_schrebergarten_13_world",
+      "minAge": 46,
+      "maxAge": 82,
+      "text": "Neat urban allotment garden plots balance strict hedge rules with lovely sunny coffee afternoons.",
+      "weight": 4,
+      "tags": [
+        "health",
+        "politics",
+        "positive"
+      ],
+      "choices": [
+        {
+          "label": "Trim neat plum rows & share pie",
+          "resultText": "Warm garden fence talks defeat loneliness cleanly and supply autumn jam.",
+          "statEffects": {
+            "health": 5,
+            "happiness": 7,
+            "karma": 4
+          }
+        },
+        {
+          "label": "Bend grass height rules whimsically",
+          "resultText": "Wild pollinator meadow thrills honeybees beside grumbling committee clipboard notes.",
+          "statEffects": {
+            "happiness": 3,
+            "karma": 1
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_audit_letter",
+              "afterYears": [
+                1,
+                2
+              ],
+              "probability": 0.4,
+              "hint": "Allotment hedge warning."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "de_vorsorge_check_14",
+      "minAge": 50,
+      "maxAge": 82,
+      "text": "Mandatory national clinic screening reminders arrive promptly in crisp autumn envelopes.",
+      "weight": 4,
+      "tags": [
+        "health"
+      ],
+      "choices": [
+        {
+          "label": "Attend early colonoscopy & skin scan",
+          "resultText": "Quick tidy polyp snips completely sidestep scary surgical futures peacefully.",
+          "statEffects": {
+            "health": 7,
+            "smarts": 2,
+            "money": -400
+          }
+        },
+        {
+          "label": "Set paper cleanly beneath teapot",
+          "resultText": "Uninterrupted calm Tuesdays trade steeply against late silent symptom checks.",
+          "statEffects": {
+            "happiness": 1,
+            "health": -5
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_clinic_followup",
+              "afterYears": [
+                1,
+                2
+              ],
+              "probability": 0.85,
+              "hint": "Skipped cancer screening."
+            }
+          ]
+        }
+      ],
+      "restrictedToCountry": "DE"
+    },
+    {
+      "id": "de_vorsorge_check_14_world",
+      "minAge": 50,
+      "maxAge": 82,
+      "text": "Annual preventive national clinic screening invitations arrive cleanly in autumn postboxes.",
+      "weight": 4,
+      "tags": [
+        "health"
+      ],
+      "choices": [
+        {
+          "label": "Attend early colonoscopy & skin scan",
+          "resultText": "Quick tidy polyp snips completely sidestep scary surgical futures peacefully.",
+          "statEffects": {
+            "health": 7,
+            "smarts": 2,
+            "money": -400
+          }
+        },
+        {
+          "label": "Set paper cleanly beneath teapot",
+          "resultText": "Uninterrupted calm Tuesdays trade steeply against late silent symptom checks.",
+          "statEffects": {
+            "happiness": 1,
+            "health": -5
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_clinic_followup",
+              "afterYears": [
+                1,
+                2
+              ],
+              "probability": 0.85,
+              "hint": "Skipped cancer screening."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "de_ehrenamt_lesepate_15",
+      "minAge": 52,
+      "maxAge": 86,
+      "text": "Primary classrooms ask retired volunteers to sit twice weekly listening patiently to struggling readers.",
+      "weight": 4,
+      "tags": [
+        "education",
+        "positive"
+      ],
+      "choices": [
+        {
+          "label": "Adopt reading corner calmly weekly",
+          "resultText": "Shy pupils blossom into eager bookworms cleanly gifting radiant joy back.",
+          "statEffects": {
+            "karma": 7,
+            "happiness": 8,
+            "smarts": 2
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_community_goodwill",
+              "afterYears": [
+                1,
+                3
+              ],
+              "probability": 0.8,
+              "hint": "School reading mentor."
+            }
+          ]
+        },
+        {
+          "label": "Sponsor fresh illustrated boxes",
+          "resultText": "Bright crisp bookshelves delight teachers gently without busy morning buses.",
+          "statEffects": {
+            "money": -1800,
+            "karma": 4,
+            "happiness": 3
+          }
+        }
+      ],
+      "restrictedToCountry": "DE"
+    },
+    {
+      "id": "de_ehrenamt_lesepate_15_world",
+      "minAge": 52,
+      "maxAge": 86,
+      "text": "Neighborhood primary schools ask patient retired volunteers to mentor hesitant young readers weekly.",
+      "weight": 4,
+      "tags": [
+        "education",
+        "positive"
+      ],
+      "choices": [
+        {
+          "label": "Adopt reading corner calmly weekly",
+          "resultText": "Shy pupils blossom into eager bookworms cleanly gifting radiant joy back.",
+          "statEffects": {
+            "karma": 7,
+            "happiness": 8,
+            "smarts": 2
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_community_goodwill",
+              "afterYears": [
+                1,
+                3
+              ],
+              "probability": 0.8,
+              "hint": "School reading mentor."
+            }
+          ]
+        },
+        {
+          "label": "Sponsor fresh illustrated boxes",
+          "resultText": "Bright crisp bookshelves delight teachers gently without busy morning buses.",
+          "statEffects": {
+            "money": -1800,
+            "karma": 4,
+            "happiness": 3
+          }
+        }
+      ]
+    },
+    {
+      "id": "de_wanderverein_16",
+      "minAge": 54,
+      "maxAge": 88,
+      "text": "Alpine/hillside walking groups lace stout boots warmly tackling marked Sunday trails with pretzel packs.",
+      "weight": 4,
+      "tags": [
+        "health",
+        "relationship"
+      ],
+      "choices": [
+        {
+          "label": "Tackle steady elevation cleanly weekly",
+          "resultText": "Vigorous circulation keeps heart smooth and sleep wonderfully deep nightly.",
+          "statEffects": {
+            "health": 6,
+            "happiness": 6
+          }
+        },
+        {
+          "label": "Ride cable car greeting summit cleanly",
+          "resultText": "Panoramas thrill eyes gently saving arthritic knees peaceful rest calmly.",
+          "statEffects": {
+            "money": -900,
+            "happiness": 4
+          }
+        }
+      ],
+      "restrictedToCountry": "DE"
+    },
+    {
+      "id": "de_wanderverein_16_world",
+      "minAge": 54,
+      "maxAge": 88,
+      "text": "Weekend senior hiking clubs pace gentle forest trails neatly carrying packed thermos stops.",
+      "weight": 4,
+      "tags": [
+        "health",
+        "relationship"
+      ],
+      "choices": [
+        {
+          "label": "Tackle steady elevation cleanly weekly",
+          "resultText": "Vigorous circulation keeps heart smooth and sleep wonderfully deep nightly.",
+          "statEffects": {
+            "health": 6,
+            "happiness": 6
+          }
+        },
+        {
+          "label": "Ride cable car greeting summit cleanly",
+          "resultText": "Panoramas thrill eyes gently saving arthritic knees peaceful rest calmly.",
+          "statEffects": {
+            "money": -900,
+            "happiness": 4
+          }
+        }
+      ]
+    },
+    {
+      "id": "de_schenkung_17",
+      "minAge": 58,
+      "maxAge": 88,
+      "text": "Tax advisors flag clean ten-year inheritance gift allowances helping young grandkids start apartments early.",
+      "weight": 4,
+      "tags": [
+        "family",
+        "finance",
+        "content_death_self_harm"
+      ],
+      "choices": [
+        {
+          "label": "Transfer structured early home share",
+          "resultText": "Watching grandkids enjoy safe roofs beats sterile sealed vaults easily cleanly.",
+          "statEffects": {
+            "money": -11500,
+            "karma": 6,
+            "happiness": 8
+          },
+          "familyRelationshipEffect": 8
+        },
+        {
+          "label": "Guard total principal till very end",
+          "resultText": "Maximum security reserve stays spotless beside strained youth mortgages.",
+          "statEffects": {
+            "money": 4200,
+            "happiness": 1
+          },
+          "familyRelationshipEffect": -2
+        }
+      ],
+      "restrictedToCountry": "DE"
+    },
+    {
+      "id": "de_schenkung_17_world",
+      "minAge": 58,
+      "maxAge": 88,
+      "text": "Estate planners highlight structured living-gift allowances helping grown kids settle homes early cleanly.",
+      "weight": 4,
+      "tags": [
+        "family",
+        "finance",
+        "content_death_self_harm"
+      ],
+      "choices": [
+        {
+          "label": "Transfer structured early home share",
+          "resultText": "Watching grandkids enjoy safe roofs beats sterile sealed vaults easily cleanly.",
+          "statEffects": {
+            "money": -11500,
+            "karma": 6,
+            "happiness": 8
+          },
+          "familyRelationshipEffect": 8
+        },
+        {
+          "label": "Guard total principal till very end",
+          "resultText": "Maximum security reserve stays spotless beside strained youth mortgages.",
+          "statEffects": {
+            "money": 4200,
+            "happiness": 1
+          },
+          "familyRelationshipEffect": -2
+        }
+      ]
+    }
+  ]
+}

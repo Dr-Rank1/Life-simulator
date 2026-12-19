@@ -1,6 +1,6 @@
 package com.maisha.game.ui.onboarding
 
-import androidx.activity.compose.BackHandler
+import com.maisha.game.ui.navigation.rememberPredictiveBackModifier
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -78,8 +78,9 @@ import com.maisha.game.ui.kit.StatusPill
 import com.maisha.game.ui.kit.TagChip
 import com.maisha.game.ui.splash.MaishaSunriseMark
 import com.maisha.game.ui.theme.AppIcons
-import com.maisha.game.ui.theme.MaishaFontFamily
+import com.maisha.game.ui.theme.LocalMaishaFontFamily
 import com.maisha.game.ui.theme.MaishaKitTheme
+import com.maisha.game.ui.theme.MonumentPalettes
 import com.maisha.game.ui.theme.TabularFigures
 import com.maisha.game.ui.theme.Tone
 import kotlinx.collections.immutable.toImmutableList
@@ -107,13 +108,15 @@ fun OnboardingScreen(
     val view = LocalView.current
     val feedbackManager = runCatching { LocalFeedbackManager.current }.getOrNull()
 
-    BackHandler(enabled = uiState.currentStep > 0) {
-        onBack()
-    }
+    val predictiveBackModifier = rememberPredictiveBackModifier(
+        enabled = uiState.currentStep > 0,
+        onBack = onBack
+    )
 
     Scaffold(
         modifier = modifier
             .fillMaxSize()
+            .then(predictiveBackModifier)
             .background(tokens.canvas)
             .windowInsetsPadding(WindowInsets.safeDrawing),
         containerColor = tokens.canvas,
@@ -220,7 +223,7 @@ private fun OnboardingTopBar(
                     Text(
                         text = stringResource(R.string.label_game_brand_title).uppercase(),
                         style = MaterialTheme.typography.titleSmall,
-                        fontFamily = MaishaFontFamily,
+                        fontFamily = LocalMaishaFontFamily.current,
                         fontWeight = FontWeight.Black,
                         letterSpacing = 0.2.sp,
                         color = tokens.brand.accent,
@@ -337,7 +340,7 @@ private fun OnboardingCountryStep(
     Text(
         text = stringResource(R.string.onboarding_step_country_title),
         style = MaterialTheme.typography.headlineSmall,
-        fontFamily = MaishaFontFamily,
+        fontFamily = LocalMaishaFontFamily.current,
         fontWeight = FontWeight.Bold,
         color = tokens.inkPrimary,
         modifier = Modifier.semantics { heading() }
@@ -409,7 +412,7 @@ private fun OnboardingCountryStep(
                 Text(
                     text = selectedCountry.displayName,
                     style = MaterialTheme.typography.titleLarge,
-                    fontFamily = MaishaFontFamily,
+                    fontFamily = LocalMaishaFontFamily.current,
                     fontWeight = FontWeight.Bold,
                     color = tokens.inkPrimary
                 )
@@ -508,7 +511,7 @@ private fun OnboardingChoiceStep(
     Text(
         text = stringResource(R.string.onboarding_step_choice_title),
         style = MaterialTheme.typography.headlineSmall,
-        fontFamily = MaishaFontFamily,
+        fontFamily = LocalMaishaFontFamily.current,
         fontWeight = FontWeight.Bold,
         color = tokens.inkPrimary,
         modifier = Modifier.semantics { heading() }
@@ -715,7 +718,7 @@ private fun OnboardingDynastyStep(
     Text(
         text = stringResource(R.string.onboarding_step_dynasty_title),
         style = MaterialTheme.typography.headlineSmall,
-        fontFamily = MaishaFontFamily,
+        fontFamily = LocalMaishaFontFamily.current,
         fontWeight = FontWeight.Bold,
         color = tokens.inkPrimary,
         modifier = Modifier.semantics { heading() }
@@ -729,11 +732,7 @@ private fun OnboardingDynastyStep(
     // Tombstone memorial preview card styled with Maisha's sunrise & ribbon language
     val stoneBrush = remember(tokens.isDark) {
         Brush.verticalGradient(
-            if (tokens.isDark) {
-                listOf(Color(0xFF2B241E), Color(0xFF1B1714))
-            } else {
-                listOf(Color(0xFF312A24), Color(0xFF1F1A16))
-            }
+            if (tokens.isDark) MonumentPalettes.DarkStoneGradient else MonumentPalettes.LightStoneGradient
         )
     }
     Surface(
@@ -772,20 +771,20 @@ private fun OnboardingDynastyStep(
                 text = stringResource(R.string.onboarding_tombstone_epitaph_header).uppercase(),
                 style = MaterialTheme.typography.labelSmall,
                 letterSpacing = 1.5.sp,
-                color = Color(0xFFD6CFC7)
+                color = MonumentPalettes.StoneCaption
             )
             Text(
                 text = active.second,
                 style = MaterialTheme.typography.titleLarge,
-                fontFamily = MaishaFontFamily,
+                fontFamily = LocalMaishaFontFamily.current,
                 fontWeight = FontWeight.Black,
-                color = Color(0xFFFFFBF4),
+                color = MonumentPalettes.StoneTitle,
                 textAlign = TextAlign.Center
             )
             Text(
                 text = active.third,
                 style = MaterialTheme.typography.bodySmall,
-                color = Color(0xFFE7DFD5),
+                color = MonumentPalettes.StoneSubtitle,
                 textAlign = TextAlign.Center
             )
             HorizontalDivider(

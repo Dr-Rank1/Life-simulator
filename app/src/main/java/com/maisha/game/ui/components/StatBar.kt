@@ -13,16 +13,9 @@ import com.maisha.game.ui.theme.AmberWarning
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 import com.maisha.game.ui.theme.CrimsonDanger
-import com.maisha.game.ui.theme.CrimsonDangerSoft
 import com.maisha.game.ui.theme.EmeraldCash
-import com.maisha.game.ui.theme.EmeraldCashSoft
-import com.maisha.game.ui.theme.HairlineBorder
 import com.maisha.game.ui.theme.LocalReducedMotion
 import com.maisha.game.ui.theme.MaishaKitTheme
-import com.maisha.game.ui.theme.SlateNavyCard
-import com.maisha.game.ui.theme.SlateNavyElevated
-import com.maisha.game.ui.theme.SlateNavyMuted
-import com.maisha.game.ui.theme.SteelSecondary
 import com.maisha.game.ui.theme.TabularFigures
 import kotlin.math.roundToInt
 import androidx.compose.animation.animateColorAsState
@@ -54,6 +47,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import com.maisha.game.ui.kit.MoneyText
 import com.maisha.game.ui.theme.MaishaMotion
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
@@ -67,9 +61,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.maisha.game.R
 import com.maisha.game.ui.theme.AppIcons
-import com.maisha.game.ui.theme.CoralNegative
-import com.maisha.game.ui.theme.Hairline
-import com.maisha.game.ui.theme.HairlineSoft
 import com.maisha.game.ui.theme.StatCondition
 
 import com.maisha.game.ui.theme.StatHappiness
@@ -80,9 +71,6 @@ import com.maisha.game.ui.theme.StatMoney
 import com.maisha.game.ui.theme.StatPerformance
 import com.maisha.game.ui.theme.StatRelationship
 import com.maisha.game.ui.theme.StatSmarts
-import com.maisha.game.ui.theme.PaperWhite
-import com.maisha.game.ui.theme.InkPrimary
-import com.maisha.game.ui.theme.SuccessGreen
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -166,7 +154,7 @@ fun StatBar(
 
     val normalBarColor = barColorOverride ?: type.color()
     val criticalBarColor = if (barColorOverride == null && type in CRITICAL_STAT_TYPES && value < CRITICAL_THRESHOLD) {
-        CoralNegative
+        MaishaKitTheme.tokens.danger.accent
     } else {
         normalBarColor
     }
@@ -183,13 +171,15 @@ fun StatBar(
         stringResource(R.string.a11y_stat_value, resolvedLabel, resolvedValue)
     }
 
+    val positiveTint = MaishaKitTheme.tokens.positive.accent
+    val dangerTint = MaishaKitTheme.tokens.danger.accent
     var previousValue by remember { mutableIntStateOf(value) }
     var flashAlpha by remember { mutableStateOf(0f) }
     var flashTint by remember { mutableStateOf<Color?>(null) }
 
     LaunchedEffect(value) {
         if (value != previousValue) {
-            flashTint = if (value > previousValue) SuccessGreen else CoralNegative
+            flashTint = if (value > previousValue) positiveTint else dangerTint
             flashAlpha = 0.55f
             previousValue = value
             delay(350)
@@ -249,7 +239,7 @@ fun StatBar(
                     .fillMaxWidth()
                     .height(8.dp)
                     .clip(RoundedCornerShape(4.dp))
-                    .background(HairlineSoft)
+                    .background(MaishaKitTheme.tokens.surfaceSunken)
             ) {
 
                 Box(
@@ -295,14 +285,32 @@ fun MoneyStatRow(
     label: String? = null,
     countryCode: String = "XX"
 ) {
-    StatBar(
-        type = StatType.MONEY,
-        value = 0,
-        label = label ?: stringResource(R.string.stat_money),
-        displayValue = formatMoney(amount, countryCode),
-        showBar = false,
-        modifier = modifier
-    )
+    Row(
+        modifier = modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            MaishaStatIcon(type = StatType.MONEY, size = 18.dp)
+            Text(
+                text = label ?: stringResource(R.string.stat_money),
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1
+            )
+        }
+        MoneyText(
+            amount = amount,
+            countryCode = countryCode,
+            style = MaterialTheme.typography.labelLarge,
+            fontWeight = FontWeight.Bold,
+            usePositiveColor = amount >= 0,
+            enableSparkle = false
+        )
+    }
 }
 
 /**
@@ -346,13 +354,13 @@ fun DockedStatStrip(
     pendingDeltas: ImmutableList<StatDeltaEvent> = persistentListOf(),
     onDeltaFinished: (Long) -> Unit = {},
     showBorder: Boolean = true,
-    containerColor: Color = SlateNavyCard,
+    containerColor: Color = MaishaKitTheme.tokens.surface,
     modifier: Modifier = Modifier
 ) {
     Surface(
         modifier = modifier.fillMaxWidth(),
         color = containerColor,
-        border = if (showBorder) BorderStroke(1.dp, HairlineBorder) else null,
+        border = if (showBorder) BorderStroke(1.dp, MaishaKitTheme.tokens.hairline) else null,
         tonalElevation = if (containerColor == Color.Transparent) 0.dp else 4.dp
     ) {
         Box(modifier = Modifier.fillMaxWidth()) {
@@ -530,7 +538,7 @@ private fun DockedStatBarItem(
                         style = MaterialTheme.typography.labelSmall,
                         fontSize = 8.5.sp,
                         fontWeight = FontWeight.Bold,
-                        color = SteelSecondary,
+                        color = MaishaKitTheme.tokens.inkSecondary,
                         maxLines = 1,
                         letterSpacing = 0.1.sp
                     )
@@ -550,7 +558,7 @@ private fun DockedStatBarItem(
                     .fillMaxWidth()
                     .height(6.dp)
                     .clip(RoundedCornerShape(3.dp))
-                    .background(SlateNavyElevated)
+                    .background(MaishaKitTheme.tokens.surfaceElevated)
             ) {
                 Box(
                     modifier = Modifier

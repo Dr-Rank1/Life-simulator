@@ -386,13 +386,11 @@ fun ClubProgressAndRivalPanel(
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        Icon(
-                            imageVector = AppIcons.LicenseBadge,
-                            contentDescription = null,
-                            tint = jacketColors.accent,
-                            modifier = Modifier.size(16.dp)
+                        VarsityJacketPatch(
+                            letter = stringResource(R.string.label_club_letter_jacket).take(1),
+                            size = 28.dp
                         )
                         Text(
                             text = stringResource(R.string.label_club_letter_jacket),

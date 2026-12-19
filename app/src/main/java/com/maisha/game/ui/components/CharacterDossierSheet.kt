@@ -14,13 +14,10 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import com.maisha.game.ui.theme.icons.rounded.AccountBalance
-import androidx.compose.material.icons.rounded.Close
 import com.maisha.game.ui.theme.icons.rounded.EmojiEvents
 import com.maisha.game.ui.theme.icons.rounded.Gavel
 import com.maisha.game.ui.theme.icons.rounded.School
@@ -29,17 +26,23 @@ import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -56,44 +59,66 @@ import com.maisha.game.data.FlavorInterpolator
 import com.maisha.game.data.model.Character
 import com.maisha.game.data.model.CreditRatingTier
 import com.maisha.game.data.model.PassionTier
+import com.maisha.game.domain.CollectionsCatalog
+import com.maisha.game.domain.DailyStreakState
 import com.maisha.game.domain.LifeArchetypeEngine
+import com.maisha.game.ui.avatar.WardrobeOutfitOption
+import com.maisha.game.ui.avatar.isOutfitAllowedForAge
+import com.maisha.game.ui.avatar.resolveCharacterOutfitStyle
+import com.maisha.game.ui.kit.LedgeButton
+import com.maisha.game.ui.kit.LedgeButtonSize
+import com.maisha.game.ui.kit.LedgeButtonVariant
+import com.maisha.game.ui.kit.MoneyText
+import com.maisha.game.ui.kit.SheetScaffold
+import com.maisha.game.ui.kit.StatBar
+import com.maisha.game.ui.kit.StatOrbData
+import com.maisha.game.ui.kit.StatOrbRow
 import com.maisha.game.ui.kit.StatusPill
 import com.maisha.game.ui.kit.TagChip
 import com.maisha.game.ui.theme.AppIcons
 import com.maisha.game.ui.theme.LightMaishaKitTokens
 import com.maisha.game.ui.theme.LocalKitTokens
+import com.maisha.game.ui.theme.MaishaContext
 import com.maisha.game.ui.theme.Tone
 import com.maisha.game.ui.avatar.ExpressionResolver
-import com.maisha.game.ui.theme.BorderCardSlate
-import com.maisha.game.ui.theme.CoralNegative
-import com.maisha.game.ui.theme.CreamMuted
-import com.maisha.game.ui.theme.GoldAccent
-import com.maisha.game.ui.theme.Hairline
-import com.maisha.game.ui.theme.InkPrimary
-import com.maisha.game.ui.theme.InkSecondary
-import com.maisha.game.ui.theme.InkTertiary
-import com.maisha.game.ui.theme.LifeGreen
-import com.maisha.game.ui.theme.PaperWhite
 import com.maisha.game.ui.theme.StatMoney
 import com.maisha.game.ui.theme.TealPrimary
+import kotlinx.collections.immutable.persistentListOf
 import com.maisha.game.util.formatMoney
+import com.maisha.game.ui.theme.MaishaKitTheme
 
 /**
  * Character Dossier Sheet: Tucks secondary stats (Credit Score, Karma, Fame, Aptitudes,
  * Community Standing, Consequence Flags) into a clean, arcade-styled dossier sheet
  * so the main screen remains focused on life events and primary progression.
  */
+/** CompositionLocal supplying wardrobe & portrait frame persistence without expanding LifeScreen JVM param count. */
+@Immutable
+data class LifeWardrobeActions(
+    val onSelectOutfitPreset: (String?) -> Unit = {},
+    val onSelectFrameAndPlate: (String, String?) -> Unit = { _, _ -> }
+)
+
+val LocalLifeWardrobeActions = staticCompositionLocalOf { LifeWardrobeActions() }
+
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 fun CharacterDossierSheet(
     character: Character,
     netWorth: Int,
+    equippedFrameId: String = DailyStreakState.DEFAULT_FRAME_ID,
+    unlockedFrameIds: Set<String> = setOf(DailyStreakState.DEFAULT_FRAME_ID, "frame_bronze"),
+    onSelectOutfitPreset: (String?) -> Unit = {},
+    onSelectFrameAndPlate: (String, String?) -> Unit = { _, _ -> },
     onDismiss: () -> Unit
 ) {
+    val context = LocalContext.current
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val expression = remember(character.stats.happiness, character.stats.health) {
         ExpressionResolver.resolveExpression(character, null)
     }
+    var showWardrobePanel by remember { mutableStateOf(false) }
+    val resolvedOutfit = remember(character) { resolveCharacterOutfitStyle(character) }
 
     val creditScore = character.finance.creditScore
     val creditTier = remember(creditScore) {
@@ -103,21 +128,18 @@ fun CharacterDossierSheet(
         LifeArchetypeEngine.resolveChapterKey(character, netWorth)
     }
 
-    ModalBottomSheet(
-        onDismissRequest = onDismiss,
+    val ageText = stringResource(R.string.format_age, character.age)
+    val chapterText = stringResource(LifeArchetypeStrings.chapterStringRes(chapterKey))
+    SheetScaffold(
+        title = character.name,
+        subtitle = "$ageText · $chapterText",
+        leadingIcon = AppIcons.Achievements,
+        tone = Tone.WARM,
+        context = MaishaContext.LEGACY,
         sheetState = sheetState,
-        containerColor = com.maisha.game.ui.theme.PaperWhite,
-        shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp)
+        onDismiss = onDismiss
     ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 20.dp)
-                .padding(bottom = 32.dp)
-                .verticalScroll(rememberScrollState()),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
-        ) {
-            // Header: Avatar, Name, Chapter
+            // Identity Strip: Avatar + Country Flag
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
@@ -127,7 +149,7 @@ fun CharacterDossierSheet(
                     modifier = Modifier
                         .size(54.dp)
                         .clip(CircleShape)
-                        .background(CreamMuted)
+                        .background(MaishaKitTheme.tokens.surfaceSunken)
                         .border(1.5.dp, TealPrimary.copy(alpha = 0.4f), CircleShape),
                     contentAlignment = Alignment.Center
                 ) {
@@ -138,61 +160,91 @@ fun CharacterDossierSheet(
                         expression = expression,
                         forPlayerCharacter = true,
                         hideFromAccessibility = true,
-                        seed = "${character.gender.name}-${character.name}"
+                        seed = "${character.gender.name}-${character.name}",
+                        frameId = equippedFrameId,
+                        outfitStyle = resolvedOutfit,
+                        countryCode = character.countryCode,
+                        backgroundPlateId = character.avatarConfig.backgroundPlateId ?: equippedFrameId,
+                        generationNumber = character.generationNumber
                     )
                 }
 
-                Column(modifier = Modifier.weight(1f)) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                FlowRow(
+                    modifier = Modifier.weight(1f),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    CountryFlag(countryCode = character.countryCode, size = 18.dp)
+                    StatusPill(label = ageText, tone = Tone.NEUTRAL)
+                    StatusPill(label = chapterText, tone = Tone.WARM)
+                    LedgeButton(
+                        text = stringResource(R.string.dossier_wardrobe_action),
+                        onClick = { showWardrobePanel = !showWardrobePanel },
+                        variant = if (showWardrobePanel) LedgeButtonVariant.PRIMARY else LedgeButtonVariant.SECONDARY,
+                        size = LedgeButtonSize.SMALL,
+                        modifier = Modifier.testTag("dossier_wardrobe_btn")
+                    )
+                }
+            }
+
+            if (showWardrobePanel) {
+                DossierSectionCard(
+                    title = stringResource(R.string.dossier_wardrobe_title),
+                    icon = AppIcons.Looks,
+                    iconTint = MaishaKitTheme.tokens.brand.accent
+                ) {
+                    Text(
+                        text = stringResource(R.string.dossier_wardrobe_subtitle),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaishaKitTheme.tokens.inkSecondary
+                    )
+                    Text(
+                        text = stringResource(R.string.dossier_wardrobe_outfit_section),
+                        style = MaterialTheme.typography.labelLarge,
+                        fontWeight = FontWeight.Bold,
+                        color = MaishaKitTheme.tokens.inkPrimary
+                    )
+                    FlowRow(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
-                        Text(
-                            text = character.name,
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold,
-                            color = InkPrimary,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                        CountryFlag(countryCode = character.countryCode, size = 16.dp)
-                        Surface(
-                            shape = RoundedCornerShape(6.dp),
-                            color = CreamMuted
-                        ) {
-                            Text(
-                                text = stringResource(R.string.format_age, character.age),
-                                style = MaterialTheme.typography.labelSmall,
-                                fontWeight = FontWeight.Bold,
-                                color = InkPrimary,
-                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                        WardrobeOutfitOption.entries
+                            .filter { opt -> opt.style == null || isOutfitAllowedForAge(opt.style, character.age) }
+                            .forEach { option ->
+                                val selected = character.avatarConfig.outfitPresetId == option.presetId
+                                FilterChip(
+                                    selected = selected,
+                                    onClick = { onSelectOutfitPreset(option.presetId) },
+                                    label = { Text(stringResource(option.labelRes)) }
+                                )
+                            }
+                    }
+                    Text(
+                        text = stringResource(R.string.dossier_wardrobe_frame_section),
+                        style = MaterialTheme.typography.labelLarge,
+                        fontWeight = FontWeight.Bold,
+                        color = MaishaKitTheme.tokens.inkPrimary
+                    )
+                    FlowRow(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        CollectionsCatalog.PORTRAIT_FRAMES.forEach { spec ->
+                            val isUnlocked = spec.id in unlockedFrameIds || spec.id == DailyStreakState.DEFAULT_FRAME_ID || spec.id == "frame_bronze"
+                            val resId = remember(spec.titleKey) {
+                                context.resources.getIdentifier(spec.titleKey, "string", context.packageName)
+                            }
+                            val frameLabel = if (resId != 0) context.getString(resId) else spec.id
+                            FilterChip(
+                                selected = spec.id == equippedFrameId,
+                                enabled = isUnlocked,
+                                onClick = { onSelectFrameAndPlate(spec.id, spec.id) },
+                                label = { Text(frameLabel) }
                             )
                         }
                     }
-
-                    Spacer(modifier = Modifier.height(2.dp))
-
-                    Surface(
-                        shape = RoundedCornerShape(4.dp),
-                        color = TealPrimary.copy(alpha = 0.12f)
-                    ) {
-                        Text(
-                            text = stringResource(LifeArchetypeStrings.chapterStringRes(chapterKey)),
-                            style = MaterialTheme.typography.labelSmall,
-                            fontWeight = FontWeight.SemiBold,
-                            color = TealPrimary,
-                            fontSize = 11.sp,
-                            modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
-                        )
-                    }
-                }
-
-                IconButton(onClick = onDismiss, modifier = Modifier.size(36.dp)) {
-                    Icon(
-                        imageVector = Icons.Rounded.Close,
-                        contentDescription = "Close",
-                        tint = InkTertiary
-                    )
                 }
             }
 
@@ -212,17 +264,17 @@ fun CharacterDossierSheet(
                         Text(
                             text = "Credit Score",
                             style = MaterialTheme.typography.labelMedium,
-                            color = InkSecondary
+                            color = MaishaKitTheme.tokens.inkSecondary
                         )
                         Text(
                             text = "$creditScore",
                             style = MaterialTheme.typography.titleLarge,
                             fontWeight = FontWeight.ExtraBold,
                             color = when (creditTier) {
-                                CreditRatingTier.EXCELLENT -> LifeGreen
+                                CreditRatingTier.EXCELLENT -> MaishaKitTheme.tokens.positive.accent
                                 CreditRatingTier.GOOD -> TealPrimary
-                                CreditRatingTier.FAIR -> GoldAccent
-                                CreditRatingTier.POOR -> CoralNegative
+                                CreditRatingTier.FAIR -> MaishaKitTheme.tokens.warning.accent
+                                CreditRatingTier.POOR -> MaishaKitTheme.tokens.danger.accent
                             }
                         )
                     }
@@ -230,10 +282,10 @@ fun CharacterDossierSheet(
                     Surface(
                         shape = RoundedCornerShape(8.dp),
                         color = when (creditTier) {
-                            CreditRatingTier.EXCELLENT -> LifeGreen.copy(alpha = 0.14f)
+                            CreditRatingTier.EXCELLENT -> MaishaKitTheme.tokens.positive.accent.copy(alpha = 0.14f)
                             CreditRatingTier.GOOD -> TealPrimary.copy(alpha = 0.14f)
-                            CreditRatingTier.FAIR -> GoldAccent.copy(alpha = 0.14f)
-                            CreditRatingTier.POOR -> CoralNegative.copy(alpha = 0.14f)
+                            CreditRatingTier.FAIR -> MaishaKitTheme.tokens.warning.accent.copy(alpha = 0.14f)
+                            CreditRatingTier.POOR -> MaishaKitTheme.tokens.danger.accent.copy(alpha = 0.14f)
                         }
                     ) {
                         Text(
@@ -241,10 +293,10 @@ fun CharacterDossierSheet(
                             style = MaterialTheme.typography.labelSmall,
                             fontWeight = FontWeight.Bold,
                             color = when (creditTier) {
-                                CreditRatingTier.EXCELLENT -> LifeGreen
+                                CreditRatingTier.EXCELLENT -> MaishaKitTheme.tokens.positive.accent
                                 CreditRatingTier.GOOD -> TealPrimary
-                                CreditRatingTier.FAIR -> GoldAccent
-                                CreditRatingTier.POOR -> CoralNegative
+                                CreditRatingTier.FAIR -> MaishaKitTheme.tokens.warning.accent
+                                CreditRatingTier.POOR -> MaishaKitTheme.tokens.danger.accent
                             },
                             modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
                         )
@@ -259,57 +311,126 @@ fun CharacterDossierSheet(
                         .height(8.dp)
                         .clip(RoundedCornerShape(4.dp)),
                     color = when (creditTier) {
-                        CreditRatingTier.EXCELLENT -> LifeGreen
+                        CreditRatingTier.EXCELLENT -> MaishaKitTheme.tokens.positive.accent
                         CreditRatingTier.GOOD -> TealPrimary
-                        CreditRatingTier.FAIR -> GoldAccent
-                        CreditRatingTier.POOR -> CoralNegative
+                        CreditRatingTier.FAIR -> MaishaKitTheme.tokens.warning.accent
+                        CreditRatingTier.POOR -> MaishaKitTheme.tokens.danger.accent
                     },
-                    trackColor = CreamMuted
+                    trackColor = MaishaKitTheme.tokens.surfaceSunken
                 )
 
                 // Living Standard & Net Worth
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    DossierMetaItem(label = "Net Worth", value = formatMoney(netWorth, character.countryCode))
-                    DossierMetaItem(label = "Liquid Cash", value = formatMoney(character.stats.money, character.countryCode))
-                    DossierMetaItem(label = "Living Tier", value = character.lifestyle.livingStandard.name)
+                    DossierMoneyItem(
+                        label = stringResource(R.string.hud_net_worth),
+                        amount = netWorth,
+                        countryCode = character.countryCode,
+                        modifier = Modifier.weight(1f)
+                    )
+                    DossierMoneyItem(
+                        label = stringResource(R.string.hud_cash_on_hand),
+                        amount = character.stats.money,
+                        countryCode = character.countryCode,
+                        usePositiveColor = character.stats.money >= 0,
+                        modifier = Modifier.weight(1f)
+                    )
+                    DossierMetaItem(
+                        label = "Living Tier",
+                        value = character.lifestyle.livingStandard.name,
+                        modifier = Modifier.weight(1f)
+                    )
                 }
 
                 if (character.finance.lifetimeRemittancesSent > 0) {
-                    DossierMetaItem(
+                    DossierMoneyItem(
                         label = "Remittances Sent",
-                        value = formatMoney(character.finance.lifetimeRemittancesSent, character.countryCode)
+                        amount = character.finance.lifetimeRemittancesSent,
+                        countryCode = character.countryCode
                     )
                 }
+            }
+
+            // Section 2: Core Life Stat Orbs (Enamel Glass Spheres matching Hero HUD)
+            val prevHealthDelta = remember(character) {
+                previousYearDeltaFor(character, StatType.HEALTH, character.stats.health)
+            }
+            val prevHappyDelta = remember(character) {
+                previousYearDeltaFor(character, StatType.HAPPINESS, character.stats.happiness)
+            }
+            val prevSmartsDelta = remember(character) {
+                previousYearDeltaFor(character, StatType.SMARTS, character.stats.smarts)
+            }
+            DossierSectionCard(
+                title = stringResource(R.string.dossier_vitals_title),
+                icon = AppIcons.Health,
+                iconTint = MaishaKitTheme.tokens.positive.accent
+            ) {
+                StatOrbRow(
+                    items = persistentListOf(
+                        StatOrbData(
+                            id = "dossier_health",
+                            label = stringResource(R.string.life_stat_short_health),
+                            value = character.stats.health,
+                            icon = AppIcons.Health,
+                            previousYearDelta = prevHealthDelta
+                        ),
+                        StatOrbData(
+                            id = "dossier_happy",
+                            label = stringResource(R.string.life_stat_short_happy),
+                            value = character.stats.happiness,
+                            icon = AppIcons.Happiness,
+                            previousYearDelta = prevHappyDelta
+                        ),
+                        StatOrbData(
+                            id = "dossier_smarts",
+                            label = stringResource(R.string.life_stat_short_smarts),
+                            value = character.stats.smarts,
+                            icon = AppIcons.Smarts,
+                            previousYearDelta = prevSmartsDelta
+                        ),
+                        StatOrbData(
+                            id = "dossier_looks",
+                            label = stringResource(R.string.life_stat_short_looks),
+                            value = character.stats.looks,
+                            icon = AppIcons.Looks
+                        ),
+                        StatOrbData(
+                            id = "dossier_karma",
+                            label = stringResource(R.string.stat_karma),
+                            value = character.stats.karma,
+                            icon = AppIcons.Longevity
+                        )
+                    ),
+                    orbSize = 48.dp
+                )
             }
 
             // Section 2: Moral & Community Standing
             DossierSectionCard(
                 title = "Reputation & Moral Profile",
                 icon = Icons.Rounded.Security,
-                iconTint = GoldAccent
+                iconTint = MaishaKitTheme.tokens.warning.accent
             ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    DossierProgressItem(
-                        label = "Karma",
-                        value = character.stats.karma,
-                        color = GoldAccent,
-                        modifier = Modifier.weight(1f)
-                    )
-                    Spacer(modifier = Modifier.width(16.dp))
-                    DossierProgressItem(
-                        label = "Public Fame",
-                        value = character.career.fame.toInt(),
-                        color = TealPrimary,
-                        modifier = Modifier.weight(1f)
-                    )
-                }
+                StatOrbRow(
+                    items = persistentListOf(
+                        StatOrbData(
+                            id = "dossier_moral_karma",
+                            label = stringResource(R.string.stat_karma),
+                            value = character.stats.karma,
+                            icon = AppIcons.Longevity
+                        ),
+                        StatOrbData(
+                            id = "dossier_moral_fame",
+                            label = stringResource(R.string.label_fame_tier),
+                            value = character.career.fame.toInt().coerceIn(0, 100),
+                            icon = AppIcons.BrandSponsor
+                        )
+                    ),
+                    orbSize = 52.dp
+                )
 
                 // Community Standing Tier
                 val standing = character.socialEcosystem.currentStandingTier
@@ -321,17 +442,17 @@ fun CharacterDossierSheet(
                     Text(
                         text = "Community Standing",
                         style = MaterialTheme.typography.labelMedium,
-                        color = InkSecondary
+                        color = MaishaKitTheme.tokens.inkSecondary
                     )
                     Surface(
                         shape = RoundedCornerShape(6.dp),
-                        color = CreamMuted
+                        color = MaishaKitTheme.tokens.surfaceSunken
                     ) {
                         Text(
                             text = standing.name.replace("_", " "),
                             style = MaterialTheme.typography.labelSmall,
                             fontWeight = FontWeight.Bold,
-                            color = InkPrimary,
+                            color = MaishaKitTheme.tokens.inkPrimary,
                             modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
                         )
                     }
@@ -342,13 +463,13 @@ fun CharacterDossierSheet(
             DossierSectionCard(
                 title = stringResource(R.string.dossier_traits_title),
                 icon = AppIcons.MindBody,
-                iconTint = GoldAccent
+                iconTint = MaishaKitTheme.tokens.warning.accent
             ) {
                 if (character.traits.isEmpty()) {
                     Text(
                         text = stringResource(R.string.dossier_traits_empty),
                         style = MaterialTheme.typography.bodySmall,
-                        color = InkSecondary
+                        color = MaishaKitTheme.tokens.inkSecondary
                     )
                 } else {
                     FlowRow(
@@ -371,7 +492,7 @@ fun CharacterDossierSheet(
                                 Text(
                                     text = "${TraitUiHelper.traitDisplayName(traitId)}: $desc",
                                     style = MaterialTheme.typography.bodySmall,
-                                    color = InkSecondary
+                                    color = MaishaKitTheme.tokens.inkSecondary
                                 )
                             }
                         }
@@ -383,7 +504,7 @@ fun CharacterDossierSheet(
             DossierSectionCard(
                 title = "Talents & Education",
                 icon = Icons.Rounded.School,
-                iconTint = Color(0xFF6366F1)
+                iconTint = MaishaKitTheme.tokens.stats.smarts
             ) {
                 val passion = character.education.passion()
                 Row(
@@ -407,8 +528,8 @@ fun CharacterDossierSheet(
                         .fillMaxWidth()
                         .height(6.dp)
                         .clip(RoundedCornerShape(3.dp)),
-                    color = GoldAccent,
-                    trackColor = CreamMuted
+                    color = MaishaKitTheme.tokens.warning.accent,
+                    trackColor = MaishaKitTheme.tokens.surfaceSunken
                 )
                 val nextTier = PassionTier.entries.firstOrNull { it.rank == passion.tier.rank + 1 }
                 Text(
@@ -423,7 +544,7 @@ fun CharacterDossierSheet(
                         stringResource(R.string.label_passion_maxed)
                     },
                     style = MaterialTheme.typography.labelSmall,
-                    color = InkSecondary
+                    color = MaishaKitTheme.tokens.inkSecondary
                 )
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -449,26 +570,18 @@ fun CharacterDossierSheet(
                 DossierSectionCard(
                     title = "Underworld & Legal Profile",
                     icon = Icons.Rounded.Gavel,
-                    iconTint = CoralNegative
+                    iconTint = MaishaKitTheme.tokens.danger.accent
                 ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        DossierProgressItem(
-                            label = "Police Heat",
-                            value = character.criminalRecord.heatLevel,
-                            color = CoralNegative,
-                            modifier = Modifier.weight(1f)
-                        )
-                        Spacer(modifier = Modifier.width(16.dp))
-                        DossierMetaItem(
-                            label = "Arrests",
-                            value = "${character.criminalRecord.timesArrested} Times",
-                            modifier = Modifier.weight(1f)
-                        )
-                    }
+                    StatBar(
+                        label = "Police Heat",
+                        value = character.criminalRecord.heatLevel,
+                        icon = AppIcons.UnderworldHeat,
+                        invertPolarity = true
+                    )
+                    DossierMetaItem(
+                        label = "Arrests",
+                        value = "${character.criminalRecord.timesArrested} Times"
+                    )
                 }
             }
 
@@ -483,12 +596,12 @@ fun CharacterDossierSheet(
                 DossierSectionCard(
                     title = stringResource(R.string.dossier_loose_threads_title),
                     icon = AppIcons.Timeline,
-                    iconTint = GoldAccent
+                    iconTint = MaishaKitTheme.tokens.warning.accent
                 ) {
                     Text(
                         text = stringResource(R.string.dossier_loose_threads_subtitle),
                         style = MaterialTheme.typography.bodySmall,
-                        color = InkSecondary
+                        color = MaishaKitTheme.tokens.inkSecondary
                     )
                     sortedThreads.forEach { thread ->
                         val rawHint = thread.hint?.takeIf { it.isNotBlank() }
@@ -511,7 +624,7 @@ fun CharacterDossierSheet(
                             Text(
                                 text = resolvedHint,
                                 style = MaterialTheme.typography.bodySmall,
-                                color = InkPrimary,
+                                color = MaishaKitTheme.tokens.inkPrimary,
                                 modifier = Modifier.weight(1f)
                             )
                             CompositionLocalProvider(LocalKitTokens provides LightMaishaKitTokens) {
@@ -540,14 +653,14 @@ fun CharacterDossierSheet(
                         for (flag in character.education.consequenceFlags) {
                             Surface(
                                 shape = RoundedCornerShape(6.dp),
-                                color = CreamMuted
+                                color = MaishaKitTheme.tokens.surfaceSunken
                             ) {
                                 Text(
                                     text = flag.replace("_", " "),
                                     style = MaterialTheme.typography.labelSmall,
                                     fontSize = 10.sp,
                                     fontWeight = FontWeight.Medium,
-                                    color = InkPrimary,
+                                    color = MaishaKitTheme.tokens.inkPrimary,
                                     modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
                                 )
                             }
@@ -555,7 +668,6 @@ fun CharacterDossierSheet(
                     }
                 }
             }
-        }
     }
 }
 
@@ -569,8 +681,8 @@ private fun DossierSectionCard(
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = com.maisha.game.ui.theme.CardAzureBg),
-        border = androidx.compose.foundation.BorderStroke(1.dp, com.maisha.game.ui.theme.CardAzureBorder)
+        colors = CardDefaults.cardColors(containerColor = MaishaKitTheme.tokens.pastels.azure.container),
+        border = androidx.compose.foundation.BorderStroke(1.dp, MaishaKitTheme.tokens.pastels.azure.border)
     ) {
         Column(
             modifier = Modifier.padding(14.dp),
@@ -598,11 +710,37 @@ private fun DossierSectionCard(
                     text = title,
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.Bold,
-                    color = InkPrimary
+                    color = MaishaKitTheme.tokens.inkPrimary
                 )
             }
             content()
         }
+    }
+}
+
+@Composable
+private fun DossierMoneyItem(
+    label: String,
+    amount: Int,
+    countryCode: String,
+    modifier: Modifier = Modifier,
+    usePositiveColor: Boolean = false
+) {
+    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelSmall,
+            color = MaishaKitTheme.tokens.inkTertiary,
+            fontSize = 10.sp
+        )
+        MoneyText(
+            amount = amount,
+            countryCode = countryCode,
+            style = MaterialTheme.typography.labelMedium,
+            fontWeight = FontWeight.Bold,
+            usePositiveColor = usePositiveColor,
+            enableSparkle = false
+        )
     }
 }
 
@@ -616,44 +754,16 @@ private fun DossierMetaItem(
         Text(
             text = label,
             style = MaterialTheme.typography.labelSmall,
-            color = InkTertiary,
+            color = MaishaKitTheme.tokens.inkTertiary,
             fontSize = 10.sp
         )
         Text(
             text = value,
             style = MaterialTheme.typography.labelMedium,
             fontWeight = FontWeight.Bold,
-            color = InkPrimary,
+            color = MaishaKitTheme.tokens.inkPrimary,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis
-        )
-    }
-}
-
-@Composable
-private fun DossierProgressItem(
-    label: String,
-    value: Int,
-    color: Color,
-    modifier: Modifier = Modifier
-) {
-    val clamped = value.coerceIn(0, 100)
-    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween
-        ) {
-            Text(text = label, style = MaterialTheme.typography.labelSmall, color = InkSecondary)
-            Text(text = "$clamped%", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, color = color)
-        }
-        LinearProgressIndicator(
-            progress = { clamped / 100f },
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(6.dp)
-                .clip(RoundedCornerShape(3.dp)),
-            color = color,
-            trackColor = CreamMuted
         )
     }
 }

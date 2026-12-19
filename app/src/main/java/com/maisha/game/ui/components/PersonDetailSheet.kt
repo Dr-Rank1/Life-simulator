@@ -78,7 +78,10 @@ import com.maisha.game.ui.kit.LedgeCardVariant
 import com.maisha.game.ui.kit.SectionHeader
 import com.maisha.game.ui.kit.SheetScaffoldContent
 import com.maisha.game.ui.kit.StatBar
+import com.maisha.game.ui.kit.StatOrbData
+import com.maisha.game.ui.kit.StatOrbRow
 import com.maisha.game.ui.kit.StatusPill
+import kotlinx.collections.immutable.persistentListOf
 import com.maisha.game.ui.kit.TagChip
 import com.maisha.game.ui.theme.AppIcons
 import com.maisha.game.ui.theme.MaishaKitTheme
@@ -408,11 +411,18 @@ fun PersonDetailSheet(
     val earlierMemoryCount = (member.milestones.size - topMemories.size).coerceAtLeast(0)
     val (timelineHeadline, timelineChapters) = buildPersonTimelineChapters(member, playerAge)
 
+    val sheetContext = if (roleTone == Tone.DANGER || member.relation == RelationType.SPOUSE) {
+        com.maisha.game.ui.theme.MaishaContext.ROMANCE
+    } else {
+        com.maisha.game.ui.theme.MaishaContext.FAMILY
+    }
+
     SheetScaffoldContent(
         title = member.name,
         subtitle = ageAndRoleSubtitle,
         leadingIcon = AppIcons.forRelationType(member.relation),
         tone = roleTone,
+        context = sheetContext,
         onDismiss = onDismiss
     ) {
         // 1. Profile Hero Card
@@ -428,14 +438,13 @@ fun PersonDetailSheet(
                     horizontalArrangement = Arrangement.spacedBy(14.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Box(
-                        modifier = Modifier
-                            .size(84.dp)
-                            .clip(CircleShape)
-                            .background(roleColors.container)
-                            .border(2.5.dp, roleColors.accent, CircleShape)
-                            .alpha(if (member.alive) 1f else 0.62f),
-                        contentAlignment = Alignment.Center
+                    DualRingBondAvatarFrame(
+                        bondLevel = member.relationshipLevel,
+                        roleTone = roleTone,
+                        mood = liveExpression,
+                        size = 90.dp,
+                        ringWidth = 3.dp,
+                        alpha = if (member.alive) 1f else 0.62f
                     ) {
                         ProceduralAvatarPortrait(
                             config = member.avatarConfig,
@@ -469,6 +478,10 @@ fun PersonDetailSheet(
                                     in 35..69 -> Tone.WARM
                                     else -> Tone.DANGER
                                 }
+                            )
+                            DramaFlameGauge(
+                                drama = member.crazy,
+                                size = 18.dp
                             )
                         }
 
@@ -506,39 +519,48 @@ fun PersonDetailSheet(
                     }
                 }
 
-                // Personality & Trait TagChips
+                // Personality & Trait Sticker Chips
                 FlowRow(
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
-                    personalityTags.forEach { spec ->
-                        TagChip(
+                    personalityTags.forEachIndexed { idx, spec ->
+                        StickerPersonalityTag(
                             label = spec.label,
                             tone = spec.tone,
-                            leadingIcon = spec.icon
+                            leadingIcon = spec.icon,
+                            tiltDegrees = if (idx % 2 == 0) -1.6f else 1.5f
                         )
                     }
-                    member.traits.distinctBy { it.uppercase() }.forEach { traitId ->
-                        TagChip(
+                    member.traits.distinctBy { it.uppercase() }.forEachIndexed { idx, traitId ->
+                        StickerPersonalityTag(
                             label = TraitUiHelper.traitDisplayName(traitId),
                             tone = TraitUiHelper.traitTone(traitId),
-                            leadingIcon = TraitUiHelper.traitIcon(traitId)
+                            leadingIcon = TraitUiHelper.traitIcon(traitId),
+                            tiltDegrees = if ((idx + personalityTags.size) % 2 == 0) -1.4f else 1.6f
                         )
                     }
                 }
 
-                // Dual Bond & Drama StatBars
-                StatBar(
-                    label = stringResource(R.string.stat_relationship),
-                    value = member.relationshipLevel,
-                    icon = AppIcons.Relationship,
-                    delta = deltaBond
-                )
-                StatBar(
-                    label = stringResource(R.string.stat_temperament),
-                    value = member.crazy,
-                    icon = AppIcons.UnderworldHeat,
-                    invertPolarity = true
+                // Dual Bond & Drama Enamel Glass StatOrbs
+                StatOrbRow(
+                    items = persistentListOf(
+                        StatOrbData(
+                            id = "person_bond_${member.id}",
+                            label = stringResource(R.string.stat_relationship),
+                            value = member.relationshipLevel,
+                            icon = AppIcons.Relationship,
+                            delta = deltaBond
+                        ),
+                        StatOrbData(
+                            id = "person_temperament_${member.id}",
+                            label = stringResource(R.string.stat_temperament),
+                            value = member.crazy,
+                            icon = AppIcons.UnderworldHeat,
+                            invertPolarity = true
+                        )
+                    ),
+                    orbSize = 54.dp
                 )
 
                 // Concise One-Line Memory Line ("Last time: ...") + Live Quote

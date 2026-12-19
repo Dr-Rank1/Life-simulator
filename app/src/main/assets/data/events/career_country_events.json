@@ -1,0 +1,1244 @@
+{
+  "events": [
+    {
+      "id": "ke_cc_extension_officer",
+      "minAge": 20, "maxAge": 65,
+      "text": "County farmers in central highlands request mobile soil testing before short rains begin across {city} outskirts.",
+      "weight": 5, "tags": ["career", "job"], "restrictedToCountry": "KE",
+      "choices": [
+        {"label": "Run field demos with co-ops", "statEffects": {"karma": 4, "happiness": 3}, "performanceEffect": 5, "resultText": "Smallholders adopt balanced seeding and county records jump."},
+        {"label": "Compile SMS advisories on {moneyApp}", "statEffects": {"smarts": 2, "money": 1500}, "performanceEffect": 4, "resultText": "Farmers subscribe cleanly to weekly planting alerts."}
+      ]
+    },
+    {
+      "id": "ke_cc_extension_officer_world",
+      "minAge": 20, "maxAge": 65,
+      "text": "Regional growers ask agricultural officers for rapid soil checks before seasonal rains arrive.",
+      "weight": 4, "tags": ["career", "job"],
+      "choices": [
+        {"label": "Run co-op field workshops", "statEffects": {"karma": 4, "happiness": 3}, "performanceEffect": 5, "resultText": "Smallholders adopt balanced seeding cleanly."},
+        {"label": "Send weekly mobile advisories", "statEffects": {"smarts": 2, "money": 1500}, "performanceEffect": 4, "resultText": "Growers appreciate concise seasonal tips."}
+      ]
+    },
+    {
+      "id": "ke_cc_fintech_reconciliation",
+      "minAge": 21, "maxAge": 62,
+      "text": "Weekend mobile-money merchant volume spikes sharply, triggering float bottlenecks on regional gateway queues.",
+      "weight": 5, "tags": ["career", "job"], "restrictedToCountry": "KE",
+      "choices": [
+        {"label": "Rebalance liquidity settlement queues", "statEffects": {"smarts": 3, "money": 2500}, "performanceEffect": 6, "resultText": "Instant float settlement keeps thousands of traders moving."},
+        {"label": "Flag suspicious duplicate ledger batch", "statEffects": {"karma": 4, "smarts": 2}, "performanceEffect": 5, "resultText": "Compliance clears the alert without disrupting honest agents."}
+      ]
+    },
+    {
+      "id": "ke_cc_fintech_reconciliation_world",
+      "minAge": 21, "maxAge": 62,
+      "text": "Weekend payment settlement queues spike sharply across merchant wallets, straining liquidity monitoring.",
+      "weight": 4, "tags": ["career", "job"],
+      "choices": [
+        {"label": "Rebalance settlement batch queues", "statEffects": {"smarts": 3, "money": 2500}, "performanceEffect": 6, "resultText": "Smooth processing keeps merchant payouts timely."},
+        {"label": "Audit duplicate transaction spikes", "statEffects": {"karma": 4, "smarts": 2}, "performanceEffect": 5, "resultText": "Compliance clears queues cleanly."}
+      ]
+    },
+    {
+      "id": "ke_cc_kericho_tea_grade",
+      "minAge": 19, "maxAge": 65,
+      "text": "Export buyers arrive at the estate factory floor right as morning leaf baskets weigh in from lush hillside plots.",
+      "weight": 5, "tags": ["career", "job"], "restrictedToCountry": "KE",
+      "choices": [
+        {"label": "Verify leaf moisture & green grading", "statEffects": {"smarts": 2, "money": 2200}, "performanceEffect": 5, "resultText": "Top-leaf lots earn a clean auction premium."},
+        {"label": "Coordinate fair shift bonus pool", "statEffects": {"karma": 5, "happiness": 3}, "performanceEffect": 4, "resultText": "Pickers appreciate transparent weighbridge receipts."}
+      ]
+    },
+    {
+      "id": "ke_cc_kericho_tea_grade_world",
+      "minAge": 19, "maxAge": 65,
+      "text": "Commodity buyers inspect leaf sorting accuracy just as morning harvest crates weigh in at the co-op.",
+      "weight": 4, "tags": ["career", "job"],
+      "choices": [
+        {"label": "Verify grade sorting consistency", "statEffects": {"smarts": 2, "money": 2200}, "performanceEffect": 5, "resultText": "Export lots qualify for a quality premium."},
+        {"label": "Audit transparent grower weighings", "statEffects": {"karma": 5, "happiness": 3}, "performanceEffect": 4, "resultText": "Transparent tallies raise trust across teams."}
+      ]
+    },
+    {
+      "id": "ke_cc_county_psb_panel",
+      "minAge": 22, "maxAge": 55,
+      "text": "After clearing the Public Service Board shortlist, you attend a structured panel review for a county posting.",
+      "weight": 5, "tags": ["career", "job"], "restrictedToCountry": "KE",
+      "choices": [
+        {"label": "Present audited budget transparency", "statEffects": {"smarts": 3, "karma": 3, "happiness": 3}, "performanceEffect": 6, "resultText": "The board commends your crisp civic accountability metrics."},
+        {"label": "Highlight community clinic outreach", "statEffects": {"karma": 4, "happiness": 3}, "performanceEffect": 4, "resultText": "Strong grassroots experience sets you apart neatly."}
+      ]
+    },
+    {
+      "id": "ke_cc_county_psb_panel_world",
+      "minAge": 22, "maxAge": 55,
+      "text": "After passing civil selection screening, you sit before a regional public administration panel.",
+      "weight": 4, "tags": ["career", "job"],
+      "choices": [
+        {"label": "Present budget accountability plan", "statEffects": {"smarts": 3, "karma": 3, "happiness": 3}, "performanceEffect": 6, "resultText": "Panelists value your transparent public stewardship."},
+        {"label": "Emphasize local community service", "statEffects": {"karma": 4, "happiness": 3}, "performanceEffect": 4, "resultText": "Practical service stories resonate well with reviewers."}
+      ]
+    },
+    {
+      "id": "ng_cc_nysc_camp_posting",
+      "minAge": 20, "maxAge": 32,
+      "text": "During national service orientation camp, your platoon is asked to pick a community primary assignment.",
+      "weight": 5, "tags": ["career", "job"], "restrictedToCountry": "NG",
+      "choices": [
+        {"label": "Volunteer for rural digital literacy", "statEffects": {"karma": 5, "happiness": 4, "smarts": 2}, "performanceEffect": 5, "resultText": "Students gain keyboard fluency and local elders honor your service."},
+        {"label": "Request city ministry placement", "statEffects": {"smarts": 2, "money": 2000}, "performanceEffect": 4, "resultText": "Civil workflow exposure lays strong administrative foundations."}
+      ]
+    },
+    {
+      "id": "ng_cc_nysc_camp_posting_world",
+      "minAge": 20, "maxAge": 32,
+      "text": "A civic service induction program invites young graduates to select a community placement project.",
+      "weight": 4, "tags": ["career", "job"],
+      "choices": [
+        {"label": "Teach rural youth digital skills", "statEffects": {"karma": 5, "happiness": 4, "smarts": 2}, "performanceEffect": 5, "resultText": "Neighborhood youth thrive under patient guidance."},
+        {"label": "Take municipal admin desk", "statEffects": {"smarts": 2, "money": 2000}, "performanceEffect": 4, "resultText": "Public administration experience anchors your early CV."}
+      ]
+    },
+    {
+      "id": "ng_cc_lagos_fintech_uptime",
+      "minAge": 21, "maxAge": 60,
+      "text": "Interbank transfer traffic surges across {city} markets on salary Friday, stressing settlement gateways.",
+      "weight": 5, "tags": ["career", "job"], "restrictedToCountry": "NG",
+      "choices": [
+        {"label": "Route traffic to backup switch node", "statEffects": {"smarts": 3, "money": 3200}, "performanceEffect": 6, "resultText": "Merchant POS terminals stay green throughout the rush."},
+        {"label": "Coordinate clear merchant alerts", "statEffects": {"karma": 3, "happiness": 2}, "performanceEffect": 4, "resultText": "Transparent status updates prevent customer panics."}
+      ]
+    },
+    {
+      "id": "ng_cc_lagos_fintech_uptime_world",
+      "minAge": 21, "maxAge": 60,
+      "text": "Payday retail transactions triple across city payment rails, straining core bank switching nodes.",
+      "weight": 4, "tags": ["career", "job"],
+      "choices": [
+        {"label": "Reroute peak merchant switch load", "statEffects": {"smarts": 3, "money": 3200}, "performanceEffect": 6, "resultText": "Payment terminals hold 99.9% uptime on payday."},
+        {"label": "Issue proactive merchant notices", "statEffects": {"karma": 3, "happiness": 2}, "performanceEffect": 4, "resultText": "Shopkeepers thank clear status visibility."}
+      ]
+    },
+    {
+      "id": "ng_cc_cocoa_export_guild",
+      "minAge": 20, "maxAge": 68,
+      "text": "Western co-op farmers negotiate humid fermentation standards with international specialty chocolate buyers.",
+      "weight": 5, "tags": ["career", "job"], "restrictedToCountry": "NG",
+      "choices": [
+        {"label": "Certify trace lots for fair bonus", "statEffects": {"karma": 4, "money": 3000}, "performanceEffect": 5, "resultText": "Co-op members pocket direct export quality premiums."},
+        {"label": "Build covered solar bean dryers", "statEffects": {"smarts": 2, "happiness": 3}, "performanceEffect": 4, "resultText": "Mould defects drop cleanly across the harvest."}
+      ]
+    },
+    {
+      "id": "ng_cc_cocoa_export_guild_world",
+      "minAge": 20, "maxAge": 68,
+      "text": "Growers coordinate bean curing standards directly with specialty confectionery buyers.",
+      "weight": 4, "tags": ["career", "job"],
+      "choices": [
+        {"label": "Certify traceable top-grade lots", "statEffects": {"karma": 4, "money": 3000}, "performanceEffect": 5, "resultText": "Farmers earn fair-trade premiums neatly."},
+        {"label": "Upgrade solar drying sheds", "statEffects": {"smarts": 2, "happiness": 3}, "performanceEffect": 4, "resultText": "Moisture defects drop sharply."}
+      ]
+    },
+    {
+      "id": "za_cc_seta_learnership",
+      "minAge": 18, "maxAge": 45,
+      "text": "A regional SETA industrial partner opens practical millwright and welding stipends with trade-test mentors.",
+      "weight": 5, "tags": ["career", "education"], "restrictedToCountry": "ZA",
+      "choices": [
+        {"label": "Complete Red Seal logbook hours", "statEffects": {"smarts": 3, "happiness": 4}, "performanceEffect": 6, "resultText": "Practical floor assessments pass clean before trade test."},
+        {"label": "Coach incoming first-year peers", "statEffects": {"karma": 4, "happiness": 3}, "performanceEffect": 4, "resultText": "Shop instructors commend your calm workshop leadership."}
+      ]
+    },
+    {
+      "id": "za_cc_seta_learnership_world",
+      "minAge": 18, "maxAge": 45,
+      "text": "An industrial training partner offers structured trade-test hours under senior workshop mentors.",
+      "weight": 4, "tags": ["career", "education"],
+      "choices": [
+        {"label": "Log full trade-test practicum", "statEffects": {"smarts": 3, "happiness": 4}, "performanceEffect": 6, "resultText": "Practical exams clear smoothly without resits."},
+        {"label": "Coach incoming junior apprentices", "statEffects": {"karma": 4, "happiness": 3}, "performanceEffect": 4, "resultText": "Supervisors notice your reliable safety discipline."}
+      ]
+    },
+    {
+      "id": "za_cc_mining_safety_check",
+      "minAge": 21, "maxAge": 62,
+      "text": "Early ventilation sensor readings show dust spikes along an underground haulage gallery before shift handover.",
+      "weight": 5, "tags": ["career", "job"], "restrictedToCountry": "ZA",
+      "choices": [
+        {"label": "Halt entry & clear ventilation", "statEffects": {"karma": 5, "happiness": 2}, "performanceEffect": 5, "resultText": "Union reps and shift bosses salute uncompromising crew safety."},
+        {"label": "Log maintenance & rotate team", "statEffects": {"smarts": 2, "karma": 3}, "performanceEffect": 4, "resultText": "Filters are swapped rapidly with zero safety incidents."}
+      ]
+    },
+    {
+      "id": "za_cc_mining_safety_check_world",
+      "minAge": 21, "maxAge": 62,
+      "text": "Underground air sensors register elevated particulate counts moments before shift change.",
+      "weight": 4, "tags": ["career", "job"],
+      "choices": [
+        {"label": "Pause shift & purge air shafts", "statEffects": {"karma": 5, "happiness": 2}, "performanceEffect": 5, "resultText": "Unions and supervisors affirm strict safety first."},
+        {"label": "Swap filters before crew descent", "statEffects": {"smarts": 2, "karma": 3}, "performanceEffect": 4, "resultText": "Rapid checks keep every shift incident-free."}
+      ]
+    },
+    {
+      "id": "za_cc_cape_orchard_pack",
+      "minAge": 19, "maxAge": 65,
+      "text": "Citrus and table-grape containers await cold-chain clearance at Durban and Cape port depots.",
+      "weight": 5, "tags": ["career", "job"], "restrictedToCountry": "ZA",
+      "choices": [
+        {"label": "Coordinate reefers before storm", "statEffects": {"smarts": 2, "money": 2800}, "performanceEffect": 5, "resultText": "All fresh containers make berth ahead of coastal swells."},
+        {"label": "Audit grower grading labels", "statEffects": {"karma": 3, "happiness": 2}, "performanceEffect": 4, "resultText": "Zero cold-chain claims spoil this season's dispatch."}
+      ]
+    },
+    {
+      "id": "za_cc_cape_orchard_pack_world",
+      "minAge": 19, "maxAge": 65,
+      "text": "Refrigerated fruit shipments await port cold-chain inspection before ocean loading.",
+      "weight": 4, "tags": ["career", "job"],
+      "choices": [
+        {"label": "Priority-clear cooling containers", "statEffects": {"smarts": 2, "money": 2800}, "performanceEffect": 5, "resultText": "Fresh produce makes sailing cleanly ahead of storms."},
+        {"label": "Verify harvest batch labels", "statEffects": {"karma": 3, "happiness": 2}, "performanceEffect": 4, "resultText": "Clean records zero out port claims."}
+      ]
+    },
+    {
+      "id": "eg_career_canal_logistics",
+      "minAge": 20, "maxAge": 65,
+      "text": "Freight convoys queuing along Suez corridors create urgent demand for bilingual dispatch coordinators.",
+      "weight": 5, "tags": ["career", "job"], "restrictedToCountry": "EG",
+      "choices": [
+        {"label": "Handle night manifest clearances", "statEffects": {"money": 3200, "health": -2}, "performanceEffect": 5, "resultText": "Port brokers reward crisp accuracy during peak traffic."},
+        {"label": "Standardize digital bills of lading", "statEffects": {"smarts": 2, "happiness": 2}, "performanceEffect": 4, "resultText": "Digital checklists shave hours off port turnaround."}
+      ]
+    },
+    {
+      "id": "eg_career_canal_logistics_world",
+      "minAge": 20, "maxAge": 65,
+      "text": "Busy maritime port bottlenecks create urgent demand for calm freight dispatch coordinators.",
+      "weight": 4, "tags": ["career", "job"],
+      "choices": [
+        {"label": "Handle night manifest clearances", "statEffects": {"money": 3200, "health": -2}, "performanceEffect": 5, "resultText": "Port brokers reward crisp accuracy during rush."},
+        {"label": "Standardize digital bills of lading", "statEffects": {"smarts": 2, "happiness": 2}, "performanceEffect": 4, "resultText": "Digital checklists cut port delays cleanly."}
+      ]
+    },
+    {
+      "id": "eg_career_civil_exam_prep",
+      "minAge": 21, "maxAge": 45,
+      "text": "Thousands sit the central public administration competition across governorates while balancing family duties.",
+      "weight": 5, "tags": ["career", "education"], "restrictedToCountry": "EG",
+      "choices": [
+        {"label": "Join evening study group in {city}", "statEffects": {"smarts": 3, "happiness": 2}, "performanceEffect": 4, "resultText": "Shared mock papers sharpen quantitative and legal focus."},
+        {"label": "Focus on tourism hospitality roles", "statEffects": {"money": 2000, "happiness": 1}, "performanceEffect": 2, "resultText": "Steady service income keeps household budgets calm."}
+      ]
+    },
+    {
+      "id": "eg_career_civil_exam_prep_world",
+      "minAge": 21, "maxAge": 45,
+      "text": "Thousands prepare for annual public administration selection exams while juggling daily shifts.",
+      "weight": 4, "tags": ["career", "education"],
+      "choices": [
+        {"label": "Join evening study group", "statEffects": {"smarts": 3, "happiness": 2}, "performanceEffect": 4, "resultText": "Shared mock exams sharpen analytical timing."},
+        {"label": "Focus on local hospitality roles", "statEffects": {"money": 2000, "happiness": 1}, "performanceEffect": 2, "resultText": "Steady income keeps monthly savings balanced."}
+      ]
+    },
+    {
+      "id": "eg_career_red_sea_season",
+      "minAge": 19, "maxAge": 62,
+      "text": "Peak winter resort bookings bring international dive guests and eco-tourism charters to coastal hotels.",
+      "weight": 5, "tags": ["career", "job"], "restrictedToCountry": "EG",
+      "choices": [
+        {"label": "Lead certified reef conservation dive", "statEffects": {"karma": 4, "money": 3500, "happiness": 4}, "performanceEffect": 5, "resultText": "Responsible coastal stewardship earns rave guest ratings."},
+        {"label": "Manage guest excursion scheduling", "statEffects": {"money": 2800, "happiness": 2}, "performanceEffect": 4, "resultText": "Smooth logistics raise positive property reviews."}
+      ]
+    },
+    {
+      "id": "eg_career_red_sea_season_world",
+      "minAge": 19, "maxAge": 62,
+      "text": "Peak winter resort bookings fill coastal eco-tours and hospitality excursion calendars.",
+      "weight": 4, "tags": ["career", "job"],
+      "choices": [
+        {"label": "Lead certified coastal eco-tour", "statEffects": {"karma": 4, "money": 3500, "happiness": 4}, "performanceEffect": 5, "resultText": "Thoughtful guiding earns strong visitor reviews."},
+        {"label": "Organize daily excursion buses", "statEffects": {"money": 2800, "happiness": 2}, "performanceEffect": 4, "resultText": "Clean guest handoffs boost resort ratings."}
+      ]
+    },
+    {
+      "id": "eg_cc_textile_mill_export",
+      "minAge": 19, "maxAge": 68,
+      "text": "Long-staple cotton buyers audit weaving quality before locking seasonal textile supply orders.",
+      "weight": 5, "tags": ["career", "job"], "restrictedToCountry": "EG",
+      "choices": [
+        {"label": "Supervise fine yarn grading line", "statEffects": {"smarts": 2, "money": 2800}, "performanceEffect": 5, "resultText": "High weave uniformity secures a prized export supply contract."},
+        {"label": "Train junior loom apprentices", "statEffects": {"karma": 4, "happiness": 3}, "performanceEffect": 4, "resultText": "Mill defects drop steadily thanks to steady mentorship."}
+      ]
+    },
+    {
+      "id": "eg_cc_textile_mill_export_world",
+      "minAge": 19, "maxAge": 68,
+      "text": "Apparel buyers audit natural-fiber loom quality prior to placing annual orders.",
+      "weight": 4, "tags": ["career", "job"],
+      "choices": [
+        {"label": "Supervise fine yarn grading", "statEffects": {"smarts": 2, "money": 2800}, "performanceEffect": 5, "resultText": "Consistent textile quality seals an export supply order."},
+        {"label": "Train junior loom apprentices", "statEffects": {"karma": 4, "happiness": 3}, "performanceEffect": 4, "resultText": "Floor defect rates drop across the shift."}
+      ]
+    },
+    {
+      "id": "eg_cc_delta_agronomy",
+      "minAge": 21, "maxAge": 68,
+      "text": "Delta smallholders test laser-leveled irrigation furrows to save water before peak summer citrus heat.",
+      "weight": 5, "tags": ["career", "job"], "restrictedToCountry": "EG",
+      "choices": [
+        {"label": "Lead laser-leveling canal demo", "statEffects": {"smarts": 3, "karma": 4}, "performanceEffect": 5, "resultText": "Water savings reach twenty percent while orchard vigor rises."},
+        {"label": "Schedule dawn irrigation turns", "statEffects": {"karma": 3, "happiness": 2}, "performanceEffect": 4, "resultText": "Co-op farmers appreciate transparent water-turn calendars."}
+      ]
+    },
+    {
+      "id": "eg_cc_delta_agronomy_world",
+      "minAge": 21, "maxAge": 68,
+      "text": "Valley orchardists adopt water-saving canal leveling prior to peak dry summer months.",
+      "weight": 4, "tags": ["career", "job"],
+      "choices": [
+        {"label": "Demonstrate precision canal grading", "statEffects": {"smarts": 3, "karma": 4}, "performanceEffect": 5, "resultText": "Lower evaporation strengthens fruit yield steadily."},
+        {"label": "Organize dawn irrigation rotations", "statEffects": {"karma": 3, "happiness": 2}, "performanceEffect": 4, "resultText": "Fair water sharing lifts valley trust."}
+      ]
+    },
+    {
+      "id": "eg_cc_nubian_craft_market",
+      "minAge": 19, "maxAge": 70,
+      "text": "Heritage pottery and woodwork guilds curate authentic handmade collections for Cairo gallery exhibitions.",
+      "weight": 5, "tags": ["career", "job"], "restrictedToCountry": "EG",
+      "choices": [
+        {"label": "Sign direct gallery showcase deal", "statEffects": {"money": 2900, "happiness": 4}, "performanceEffect": 5, "resultText": "Gallery sales boost workshop revenue far above bazaar stalls."},
+        {"label": "Coach young ceramic apprentices", "statEffects": {"karma": 4, "happiness": 3}, "performanceEffect": 4, "resultText": "Classic motif handwork draws museum gift-shop orders."}
+      ]
+    },
+    {
+      "id": "eg_cc_nubian_craft_market_world",
+      "minAge": 19, "maxAge": 70,
+      "text": "Artisan pottery and woodwork cooperatives exhibit bespoke collections in metropolitan art galleries.",
+      "weight": 4, "tags": ["career", "job"],
+      "choices": [
+        {"label": "Secure direct gallery commissions", "statEffects": {"money": 2900, "happiness": 4}, "performanceEffect": 5, "resultText": "Fair direct prices boost workshop sustainability cleanly."},
+        {"label": "Train pottery kiln apprentices", "statEffects": {"karma": 4, "happiness": 3}, "performanceEffect": 4, "resultText": "Traditional craft technique thrives gracefully."}
+      ]
+    },
+    {
+      "id": "eg_cc_civic_service_term",
+      "minAge": 20, "maxAge": 32,
+      "text": "Young graduates pick public literacy workshops or rural clinic records assistance during civic service.",
+      "weight": 5, "tags": ["career", "job"], "restrictedToCountry": "EG",
+      "choices": [
+        {"label": "Teach adult numeracy classes", "statEffects": {"karma": 5, "happiness": 4}, "performanceEffect": 5, "resultText": "Neighbors celebrate newly earned reading and math certificates."},
+        {"label": "Organize district clinic archives", "statEffects": {"smarts": 2, "karma": 3}, "performanceEffect": 4, "resultText": "Structured patient charts save busy clinicians hours daily."}
+      ]
+    },
+    {
+      "id": "eg_cc_civic_service_term_world",
+      "minAge": 20, "maxAge": 32,
+      "text": "Young graduates choose between community literacy tutoring or public clinic administration during service year.",
+      "weight": 4, "tags": ["career", "job"],
+      "choices": [
+        {"label": "Lead neighborhood literacy nights", "statEffects": {"karma": 5, "happiness": 4}, "performanceEffect": 5, "resultText": "Grateful learners applaud practical financial literacy workshops."},
+        {"label": "Modernize local clinic filing", "statEffects": {"smarts": 2, "karma": 3}, "performanceEffect": 4, "resultText": "Clear charts streamline patient follow-up neatly."}
+      ]
+    },
+    {
+      "id": "in_cc_upsc_library",
+      "minAge": 21, "maxAge": 36,
+      "text": "Reading halls stay packed well past midnight as aspirants prepare rigorously for civil services prelims.",
+      "weight": 5, "tags": ["career", "education"], "restrictedToCountry": "IN",
+      "choices": [
+        {"label": "Audit timed mock ethics essays", "statEffects": {"smarts": 4, "health": -1, "happiness": 2}, "performanceEffect": 5, "resultText": "Mock evaluations sharpen clarity under exam limits."},
+        {"label": "Join peer policy debate circle", "statEffects": {"smarts": 3, "karma": 2}, "performanceEffect": 4, "resultText": "Constructive critiques elevate your governance instincts."}
+      ]
+    },
+    {
+      "id": "in_cc_upsc_library_world",
+      "minAge": 21, "maxAge": 36,
+      "text": "Study libraries stay active late into evening as civil exam candidates review timed essays.",
+      "weight": 4, "tags": ["career", "education"],
+      "choices": [
+        {"label": "Complete timed ethics mock sets", "statEffects": {"smarts": 4, "health": -1, "happiness": 2}, "performanceEffect": 5, "resultText": "Disciplined pacing lifts practice percentile scores."},
+        {"label": "Join peer public policy discussion", "statEffects": {"smarts": 3, "karma": 2}, "performanceEffect": 4, "resultText": "Broad debates refine interview composure."}
+      ]
+    },
+    {
+      "id": "in_cc_bengaluru_release",
+      "minAge": 21, "maxAge": 62,
+      "text": "Cross-timezone enterprise clients in {city} require zero-downtime deployment verification overnight.",
+      "weight": 5, "tags": ["career", "job"], "restrictedToCountry": "IN",
+      "choices": [
+        {"label": "Automate canary check suite", "statEffects": {"smarts": 3, "happiness": 3}, "performanceEffect": 6, "resultText": "Automated tests catch a sneaky currency rounding bug early."},
+        {"label": "Coordinate clean shift handoff", "statEffects": {"karma": 3, "health": 1}, "performanceEffect": 4, "resultText": "Shared runbooks spare the whole engineering pod fatigue."}
+      ]
+    },
+    {
+      "id": "in_cc_bengaluru_release_world",
+      "minAge": 21, "maxAge": 62,
+      "text": "Global timezone software releases require crisp overnight canary verification cleanly without pager panic.",
+      "weight": 4, "tags": ["career", "job"],
+      "choices": [
+        {"label": "Automate canary regression tests", "statEffects": {"smarts": 3, "happiness": 3}, "performanceEffect": 6, "resultText": "Early test signals catch subtle currency defects cleanly."},
+        {"label": "Write clean handoff runbooks", "statEffects": {"karma": 3, "health": 1}, "performanceEffect": 4, "resultText": "Clear handoffs let teammates rest peacefully."}
+      ]
+    },
+    {
+      "id": "in_cc_amul_dairy_coop",
+      "minAge": 19, "maxAge": 68,
+      "text": "Village milk collection chillers measure butterfat purity twice daily across member households.",
+      "weight": 5, "tags": ["career", "job"], "restrictedToCountry": "IN",
+      "choices": [
+        {"label": "Calibrate electronic fat meters", "statEffects": {"karma": 4, "smarts": 2}, "performanceEffect": 5, "resultText": "Transparent automated receipts win instant member trust."},
+        {"label": "Coordinate insulated tanker run", "statEffects": {"money": 2200, "happiness": 2}, "performanceEffect": 4, "resultText": "Zero spoilage hits morning chilled-dairy shipments."}
+      ]
+    },
+    {
+      "id": "in_cc_amul_dairy_coop_world",
+      "minAge": 19, "maxAge": 68,
+      "text": "Rural dairy cooperatives test morning milk purity across member collections at sunrise.",
+      "weight": 4, "tags": ["career", "job"],
+      "choices": [
+        {"label": "Calibrate transparent quality meters", "statEffects": {"karma": 4, "smarts": 2}, "performanceEffect": 5, "resultText": "Digital grading receipts build co-op fairness."},
+        {"label": "Optimize insulated tanker schedule", "statEffects": {"money": 2200, "happiness": 2}, "performanceEffect": 4, "resultText": "Every chilled route reaches bottling plant intact."}
+      ]
+    },
+    {
+      "id": "in_cc_mumbai_customs_port",
+      "minAge": 21, "maxAge": 65,
+      "text": "Container vessels dock ahead of monsoon swells requiring rapid tariff classification checks.",
+      "weight": 5, "tags": ["career", "job"], "restrictedToCountry": "IN",
+      "choices": [
+        {"label": "Expedite pharma cold cargo first", "statEffects": {"karma": 3, "money": 2800}, "performanceEffect": 5, "resultText": "Medical imports roll off cranes within hours."},
+        {"label": "Audit export HSN filings early", "statEffects": {"smarts": 3, "happiness": 2}, "performanceEffect": 4, "resultText": "Zero customs penalties stall exporter payments."}
+      ]
+    },
+    {
+      "id": "in_cc_mumbai_customs_port_world",
+      "minAge": 21, "maxAge": 65,
+      "text": "Deepwater freight vessels berth ahead of stormy seas needing speedy tariff clearance.",
+      "weight": 4, "tags": ["career", "job"],
+      "choices": [
+        {"label": "Prioritize medical cold containers", "statEffects": {"karma": 3, "money": 2800}, "performanceEffect": 5, "resultText": "Vital shipments exit port smoothly ahead of rain."},
+        {"label": "Pre-audit exporter tariff filings", "statEffects": {"smarts": 3, "happiness": 2}, "performanceEffect": 4, "resultText": "Clean paperwork saves costly demurrage fees."}
+      ]
+    },
+    {
+      "id": "in_cc_jaipur_craft_fair",
+      "minAge": 20, "maxAge": 70,
+      "text": "Block-print textile artisans prepare curated boutique collections for seasonal craft buyers.",
+      "weight": 5, "tags": ["career", "job"], "restrictedToCountry": "IN",
+      "choices": [
+        {"label": "Negotiate fair direct retail deals", "statEffects": {"money": 3200, "karma": 3}, "performanceEffect": 5, "resultText": "Artisans capture higher margins bypassing middle brokers."},
+        {"label": "Teach young weavers dye recipes", "statEffects": {"karma": 4, "happiness": 3}, "performanceEffect": 4, "resultText": "Natural indigo techniques pass down intact."}
+      ]
+    },
+    {
+      "id": "in_cc_jaipur_craft_fair_world",
+      "minAge": 20, "maxAge": 70,
+      "text": "Handcrafted textile cooperatives showcase natural-dye collections to direct gallery buyers.",
+      "weight": 4, "tags": ["career", "job"],
+      "choices": [
+        {"label": "Secure direct gallery commissions", "statEffects": {"money": 3200, "karma": 3}, "performanceEffect": 5, "resultText": "Makers keep fair shares of seasonal craft sales."},
+        {"label": "Mentor junior weaving apprentices", "statEffects": {"karma": 4, "happiness": 3}, "performanceEffect": 4, "resultText": "Traditional craft quality strengthens visibly."}
+      ]
+    },
+    {
+      "id": "ph_cc_stcw_maritime",
+      "minAge": 20, "maxAge": 58,
+      "text": "International shipping crewing agencies schedule mandatory STCW maritime safety renewals in {city}.",
+      "weight": 5, "tags": ["career", "job"], "restrictedToCountry": "PH",
+      "choices": [
+        {"label": "Pass bridge simulator checks top", "statEffects": {"smarts": 3, "money": 4000}, "performanceEffect": 6, "resultText": "Top ratings qualify you for higher officer crewing contracts."},
+        {"label": "Help cadet batch prep lifeboat drills", "statEffects": {"karma": 4, "happiness": 3}, "performanceEffect": 4, "resultText": "Captains appreciate reliable safety discipline aboard."}
+      ]
+    },
+    {
+      "id": "ph_cc_stcw_maritime_world",
+      "minAge": 20, "maxAge": 58,
+      "text": "Shipping crewing centres conduct mandatory ocean safety certification renewals.",
+      "weight": 4, "tags": ["career", "job"],
+      "choices": [
+        {"label": "Excel on navigation simulator test", "statEffects": {"smarts": 3, "money": 4000}, "performanceEffect": 6, "resultText": "Strong marks unlock senior officer deployments."},
+        {"label": "Drill cadets on sea safety checks", "statEffects": {"karma": 4, "happiness": 3}, "performanceEffect": 4, "resultText": "Officers value steady safety culture aboard ship."}
+      ]
+    },
+    {
+      "id": "ph_cc_thirteenth_month_plan",
+      "minAge": 19, "maxAge": 68,
+      "text": "Statutory 13th-month pay lands cleanly on payroll across offices, prompting family planning conversations.",
+      "weight": 5, "tags": ["career", "finance"], "restrictedToCountry": "PH",
+      "choices": [
+        {"label": "Bank half into family buffer & SSS", "statEffects": {"money": 3500, "happiness": 4}, "performanceEffect": 3, "resultText": "Quiet discipline strengthens household resilience for the year ahead."},
+        {"label": "Invest in TESDA skill certificate", "statEffects": {"smarts": 3, "happiness": 3}, "performanceEffect": 5, "resultText": "Adding verified technical skills opens higher wage bands."}
+      ]
+    },
+    {
+      "id": "ph_cc_thirteenth_month_plan_world",
+      "minAge": 19, "maxAge": 68,
+      "text": "Annual customary 13th-month statutory bonus arrives in company payroll accounts.",
+      "weight": 4, "tags": ["career", "finance"],
+      "choices": [
+        {"label": "Save half in emergency reserve", "statEffects": {"money": 3500, "happiness": 4}, "performanceEffect": 3, "resultText": "Steady thrift fortifies household financial stability."},
+        {"label": "Fund accredited job credential", "statEffects": {"smarts": 3, "happiness": 3}, "performanceEffect": 5, "resultText": "New credentials open higher salary tiers cleanly."}
+      ]
+    },
+    {
+      "id": "ph_cc_bpo_night_differential",
+      "minAge": 19, "maxAge": 55,
+      "text": "Peak holiday support tickets double call volumes on your overnight customer operations floor.",
+      "weight": 5, "tags": ["career", "job"], "restrictedToCountry": "PH",
+      "choices": [
+        {"label": "De-escalate thorny tickets fast", "statEffects": {"smarts": 2, "money": 2600, "health": -2}, "performanceEffect": 6, "resultText": "CSAT scores win quarterly shift differential bonuses cleanly."},
+        {"label": "Coach new agents on CRM macros", "statEffects": {"karma": 4, "happiness": 3}, "performanceEffect": 4, "resultText": "Team average handle time drops while morale remains upbeat."}
+      ]
+    },
+    {
+      "id": "ph_cc_bpo_night_differential_world",
+      "minAge": 19, "maxAge": 55,
+      "text": "Holiday ticket volumes surge across overnight customer support centres.",
+      "weight": 4, "tags": ["career", "job"],
+      "choices": [
+        {"label": "Resolve escalated customer cases", "statEffects": {"smarts": 2, "money": 2600, "health": -2}, "performanceEffect": 6, "resultText": "Top resolution scores unlock shift quality bonuses."},
+        {"label": "Coach new reps on faster triage", "statEffects": {"karma": 4, "happiness": 3}, "performanceEffect": 4, "resultText": "Whole queue settles calmly before morning shift."}
+      ]
+    },
+    {
+      "id": "id_cc_cpns_exam_prep",
+      "minAge": 21, "maxAge": 40,
+      "text": "Computer-assisted CPNS civil-service tests open nationwide with transparent live leaderboard scoring.",
+      "weight": 5, "tags": ["career", "education"], "restrictedToCountry": "ID",
+      "choices": [
+        {"label": "Drill constitutional & numeracy timed", "statEffects": {"smarts": 4, "happiness": 2}, "performanceEffect": 5, "resultText": "Sharp pacing clears top national exam quantiles cleanly."},
+        {"label": "Join neighborhood prep study club", "statEffects": {"karma": 3, "happiness": 3}, "performanceEffect": 3, "resultText": "Peer study partners swap practical mock booklets."}
+      ]
+    },
+    {
+      "id": "id_cc_cpns_exam_prep_world",
+      "minAge": 21, "maxAge": 40,
+      "text": "Computerized national civil-service selection tests open with transparent live scoreboards.",
+      "weight": 4, "tags": ["career", "education"],
+      "choices": [
+        {"label": "Drill analytical & civic test banks", "statEffects": {"smarts": 4, "happiness": 2}, "performanceEffect": 5, "resultText": "Timed drills keep accuracy crisp throughout testing."},
+        {"label": "Study with neighborhood applicants", "statEffects": {"karma": 3, "happiness": 3}, "performanceEffect": 3, "resultText": "Group study helps sustain focus calmly."}
+      ]
+    },
+    {
+      "id": "id_cc_thr_festive_bonus",
+      "minAge": 19, "maxAge": 68,
+      "text": "Annual statutory THR holiday allowance arrives just as family mudik home-visit transport bookings peak.",
+      "weight": 5, "tags": ["career", "finance"], "restrictedToCountry": "ID",
+      "choices": [
+        {"label": "Reserve travel early & save surplus", "statEffects": {"money": 3200, "happiness": 5}, "performanceEffect": 3, "resultText": "Organized budgeting blends festive joy with smart savings."},
+        {"label": "Cover extra holiday dispatch shift", "statEffects": {"money": 4800, "health": -2}, "performanceEffect": 5, "resultText": "Double-pay coverage delights managers while padding reserves."}
+      ]
+    },
+    {
+      "id": "id_cc_thr_festive_bonus_world",
+      "minAge": 19, "maxAge": 68,
+      "text": "Annual statutory holiday allowance lands in staff payroll ahead of nationwide family travel season.",
+      "weight": 4, "tags": ["career", "finance"],
+      "choices": [
+        {"label": "Book early & bank spare allowance", "statEffects": {"money": 3200, "happiness": 5}, "performanceEffect": 3, "resultText": "Calm planning blends family celebration with savings."},
+        {"label": "Pick up holiday shift premium", "statEffects": {"money": 4800, "health": -2}, "performanceEffect": 5, "resultText": "Overtime premiums boost savings noticeably."}
+      ]
+    },
+    {
+      "id": "id_cc_surabaya_port_roaster",
+      "minAge": 20, "maxAge": 65,
+      "text": "Specialty single-origin Sumatran coffee bags await vessel stuffing before seasonal trade-wind shifts.",
+      "weight": 5, "tags": ["career", "job"], "restrictedToCountry": "ID",
+      "choices": [
+        {"label": "Check moisture & sample roast score", "statEffects": {"smarts": 2, "money": 2600}, "performanceEffect": 5, "resultText": "Cuppers award 86+ specialty marks raising exporter payouts."},
+        {"label": "Coordinate dockside forklift safety", "statEffects": {"karma": 3, "happiness": 2}, "performanceEffect": 4, "resultText": "Smooth loading clears export customs ahead of schedule."}
+      ]
+    },
+    {
+      "id": "id_cc_surabaya_port_roaster_world",
+      "minAge": 20, "maxAge": 65,
+      "text": "Specialty coffee green-bean lots await moisture grading on port docks before sailing.",
+      "weight": 4, "tags": ["career", "job"],
+      "choices": [
+        {"label": "Cup-test & certify top lots", "statEffects": {"smarts": 2, "money": 2600}, "performanceEffect": 5, "resultText": "High specialty marks lift grower export premiums."},
+        {"label": "Verify safe container palletizing", "statEffects": {"karma": 3, "happiness": 2}, "performanceEffect": 4, "resultText": "Zero torn sacks reach customs inspection."}
+      ]
+    },
+    {
+      "id": "id_cc_jakarta_commerce_sale",
+      "minAge": 20, "maxAge": 60,
+      "text": "Double-date digital commerce festival drives tenfold order spikes across fulfillment hubs in {city}.",
+      "weight": 5, "tags": ["career", "job"], "restrictedToCountry": "ID",
+      "choices": [
+        {"label": "Optimize express courier batching", "statEffects": {"smarts": 3, "money": 3000}, "performanceEffect": 6, "resultText": "Same-day parcels clear sorting conveyors without gridlock."},
+        {"label": "Staff live buyer resolution desk", "statEffects": {"karma": 3, "happiness": 2}, "performanceEffect": 4, "resultText": "Quick merchant help preserves 4.9-star hub metrics."}
+      ]
+    },
+    {
+      "id": "id_cc_jakarta_commerce_sale_world",
+      "minAge": 20, "maxAge": 60,
+      "text": "Major annual e-commerce festival drives massive order bursts across regional logistics hubs.",
+      "weight": 4, "tags": ["career", "job"],
+      "choices": [
+        {"label": "Streamline courier batch sorting", "statEffects": {"smarts": 3, "money": 3000}, "performanceEffect": 6, "resultText": "Automated bin rules clear bottlenecks rapidly."},
+        {"label": "Lead live merchant resolution desk", "statEffects": {"karma": 3, "happiness": 2}, "performanceEffect": 4, "resultText": "Fast dispute handling preserves top SLA ratings."}
+      ]
+    },
+    {
+      "id": "id_cc_batik_heritage_order",
+      "minAge": 19, "maxAge": 70,
+      "text": "Heritage textile curators place bulk hand-waxed batik orders requiring weeks of steady artisan teamwork.",
+      "weight": 5, "tags": ["career", "job"], "restrictedToCountry": "ID",
+      "choices": [
+        {"label": "Lead intricate canting detail pass", "statEffects": {"karma": 3, "money": 2800, "happiness": 4}, "performanceEffect": 5, "resultText": "Crisp motif geometry delights domestic and international galleries."},
+        {"label": "Manage natural plant dye vats", "statEffects": {"smarts": 2, "happiness": 3}, "performanceEffect": 4, "resultText": "Colorfast batches draw loyal seasonal repeat commissions."}
+      ]
+    },
+    {
+      "id": "id_cc_batik_heritage_order_world",
+      "minAge": 19, "maxAge": 70,
+      "text": "Cultural textile curators place bulk hand-dyed fabric orders calling for painstaking artisan precision.",
+      "weight": 4, "tags": ["career", "job"],
+      "choices": [
+        {"label": "Lead fine pattern detailing", "statEffects": {"karma": 3, "money": 2800, "happiness": 4}, "performanceEffect": 5, "resultText": "Crisp handiwork delights museum and boutique buyers."},
+        {"label": "Tend natural plant dye batches", "statEffects": {"smarts": 2, "happiness": 3}, "performanceEffect": 4, "resultText": "Rich consistent tones bring repeat craft commissions."}
+      ]
+    },
+    {
+      "id": "br_cc_concurso_exam_day",
+      "minAge": 21, "maxAge": 48,
+      "text": "Sunday morning school gates open across {city} as candidates line up calmly for the Concurso Público.",
+      "weight": 5, "tags": ["career", "education"], "restrictedToCountry": "BR",
+      "choices": [
+        {"label": "Apply constitutional law drills", "statEffects": {"smarts": 4, "happiness": 3}, "performanceEffect": 5, "resultText": "Methodical legal reading wins critical tie-breaker points."},
+        {"label": "Double-check essay citation cleanly", "statEffects": {"smarts": 3, "karma": 2}, "performanceEffect": 4, "resultText": "Structured arguments keep your score inside finalist lists."}
+      ]
+    },
+    {
+      "id": "br_cc_concurso_exam_day_world",
+      "minAge": 21, "maxAge": 48,
+      "text": "Public exam halls open across districts as applicants take national civil-service placement exams.",
+      "weight": 4, "tags": ["career", "education"],
+      "choices": [
+        {"label": "Execute administrative law drills", "statEffects": {"smarts": 4, "happiness": 3}, "performanceEffect": 5, "resultText": "Careful reading earns critical scoring margins."},
+        {"label": "Structure clean policy essay proofs", "statEffects": {"smarts": 3, "karma": 2}, "performanceEffect": 4, "resultText": "Balanced essays lift ranking into finalist lists."}
+      ]
+    },
+    {
+      "id": "br_cc_decimo_terceiro",
+      "minAge": 19, "maxAge": 68,
+      "text": "Formal CLT Décimo Terceiro 13th-salary installment clears while union negotiators finalize annual inflation adjustments.",
+      "weight": 5, "tags": ["career", "finance"], "restrictedToCountry": "BR",
+      "choices": [
+        {"label": "Invest half in fixed Tesouro reserve", "statEffects": {"money": 3600, "happiness": 4}, "performanceEffect": 3, "resultText": "Disciplined allocation builds solid long-term peace of mind."},
+        {"label": "Clear pending course tuition", "statEffects": {"smarts": 3, "happiness": 3}, "performanceEffect": 4, "resultText": "Upskilling cleanly without debt raises future promotion odds."}
+      ]
+    },
+    {
+      "id": "br_cc_decimo_terceiro_world",
+      "minAge": 19, "maxAge": 68,
+      "text": "Annual statutory 13th salary lands following yearly collective wage-indexing talks.",
+      "weight": 4, "tags": ["career", "finance"],
+      "choices": [
+        {"label": "Park half in treasury reserve", "statEffects": {"money": 3600, "happiness": 4}, "performanceEffect": 3, "resultText": "Steady thrift keeps household finances insulated."},
+        {"label": "Pay off vocational training debt", "statEffects": {"smarts": 3, "happiness": 3}, "performanceEffect": 4, "resultText": "Debt-free upskilling unlocks brighter wage brackets."}
+      ]
+    },
+    {
+      "id": "br_cc_cerrado_harvest_run",
+      "minAge": 20, "maxAge": 65,
+      "text": "Record grain harvests roll across Cerrado silos, keeping precision mechanics and transport dispatchers busy nonstop.",
+      "weight": 5, "tags": ["career", "job"], "restrictedToCountry": "BR",
+      "choices": [
+        {"label": "Calibrate moisture & conveyor bins", "statEffects": {"smarts": 2, "money": 3000}, "performanceEffect": 5, "resultText": "Rapid unloading clears waiting truck queues before rains."},
+        {"label": "Verify safe highway dispatch logs", "statEffects": {"karma": 4, "happiness": 2}, "performanceEffect": 4, "resultText": "Rested crews finish the harvest run without crashes."}
+      ]
+    },
+    {
+      "id": "br_cc_cerrado_harvest_run_world",
+      "minAge": 20, "maxAge": 65,
+      "text": "Record prairie grain yields pack regional silos, pushing machinery and transport staff at full pace.",
+      "weight": 4, "tags": ["career", "job"],
+      "choices": [
+        {"label": "Speed up grain elevator intake", "statEffects": {"smarts": 2, "money": 3000}, "performanceEffect": 5, "resultText": "Clean maintenance prevents costly conveyor jams."},
+        {"label": "Audit driver safety rest hours", "statEffects": {"karma": 4, "happiness": 2}, "performanceEffect": 4, "resultText": "Safe shift pacing spares drivers highway accidents."}
+      ]
+    },
+    {
+      "id": "br_cc_pix_fintech_sprint",
+      "minAge": 21, "maxAge": 60,
+      "text": "Instant digital payment fraud spikes challenge your risk engineering pod before holiday shopping.",
+      "weight": 5, "tags": ["career", "job"], "restrictedToCountry": "BR",
+      "choices": [
+        {"label": "Deploy real-time velocity rules", "statEffects": {"smarts": 3, "money": 3200}, "performanceEffect": 6, "resultText": "Chargeback losses plunge while legitimate buyers glide right through."},
+        {"label": "Host clear buyer security alerts", "statEffects": {"karma": 4, "happiness": 2}, "performanceEffect": 4, "resultText": "Support queues halve thanks to clear confirmation UX."}
+      ]
+    },
+    {
+      "id": "br_cc_pix_fintech_sprint_world",
+      "minAge": 21, "maxAge": 60,
+      "text": "Instant payment fraud probes challenge engineering risk teams right ahead of peak retail week.",
+      "weight": 4, "tags": ["career", "job"],
+      "choices": [
+        {"label": "Deploy live velocity checks", "statEffects": {"smarts": 3, "money": 3200}, "performanceEffect": 6, "resultText": "Fraud dips sharply while valid customer checkouts stay instant."},
+        {"label": "Polish buyer verification prompts", "statEffects": {"karma": 4, "happiness": 2}, "performanceEffect": 4, "resultText": "Helpful warnings spare honest users costly errors."}
+      ]
+    },
+    {
+      "id": "mx_cc_monterrey_cnc_shift",
+      "minAge": 20, "maxAge": 65,
+      "text": "Nearshore aerospace part specs tighten to micron tolerances before morning audit across Monterey assembly floors.",
+      "weight": 5, "tags": ["career", "job"], "restrictedToCountry": "MX",
+      "choices": [
+        {"label": "Re-zero CNC optical spindle", "statEffects": {"smarts": 3, "money": 3000}, "performanceEffect": 6, "resultText": "Zero scrapped billets clear client quality inspection effortlessly."},
+        {"label": "Mentor apprentice on vernier gauge", "statEffects": {"karma": 4, "happiness": 3}, "performanceEffect": 4, "resultText": "Line reject counts hit a two-year low cleanly."}
+      ]
+    },
+    {
+      "id": "mx_cc_monterrey_cnc_shift_world",
+      "minAge": 20, "maxAge": 65,
+      "text": "Precision manufacturing clients tighten tolerance specs moments prior to morning floor audits.",
+      "weight": 4, "tags": ["career", "job"],
+      "choices": [
+        {"label": "Recalibrate CNC spindle accuracy", "statEffects": {"smarts": 3, "money": 3000}, "performanceEffect": 6, "resultText": "Spotless tolerance passes surprise client engineers."},
+        {"label": "Coach junior machinist checks", "statEffects": {"karma": 4, "happiness": 3}, "performanceEffect": 4, "resultText": "Part rejects fall noticeably across shifts."}
+      ]
+    },
+    {
+      "id": "mx_cc_aguinaldo_ptu_share",
+      "minAge": 19, "maxAge": 68,
+      "text": "Statutory annual profit sharing (PTU) and Aguinaldo bonuses arrive following strong manufacturing output.",
+      "weight": 5, "tags": ["career", "finance"], "restrictedToCountry": "MX",
+      "choices": [
+        {"label": "Add to family emergency CETES fund", "statEffects": {"money": 3500, "happiness": 4}, "performanceEffect": 3, "resultText": "Solid yield beats inflation while securing long-term stability."},
+        {"label": "Invest in bilingual tech course", "statEffects": {"smarts": 3, "happiness": 3}, "performanceEffect": 5, "resultText": "Bilingual technical credentials attract cross-border roles quickly."}
+      ]
+    },
+    {
+      "id": "mx_cc_aguinaldo_ptu_share_world",
+      "minAge": 19, "maxAge": 68,
+      "text": "Statutory profit-sharing and annual customary bonus settle after strong factory performance.",
+      "weight": 4, "tags": ["career", "finance"],
+      "choices": [
+        {"label": "Grow inflation-indexed savings", "statEffects": {"money": 3500, "happiness": 4}, "performanceEffect": 3, "resultText": "Prudent savings strengthen annual household security."},
+        {"label": "Enroll in bilingual tech classes", "statEffects": {"smarts": 3, "happiness": 3}, "performanceEffect": 5, "resultText": "Expanded language fluency boosts pay trajectory."}
+      ]
+    },
+    {
+      "id": "us_cc_open_enrollment_401k",
+      "minAge": 21, "maxAge": 68,
+      "text": "HR opens annual benefits enrollment: you must weigh high-deductible HSA plans against PPO family coverage and 401(k) match.",
+      "weight": 5, "tags": ["career", "finance"], "restrictedToCountry": "US",
+      "choices": [
+        {"label": "Max employer 401(k) & HSA match", "statEffects": {"money": 4000, "smarts": 2}, "performanceEffect": 3, "resultText": "Tax-advantaged compounding adds strong retirement momentum cleanly."},
+        {"label": "Pick comprehensive PPO shield", "statEffects": {"health": 4, "happiness": 3}, "performanceEffect": 2, "resultText": "Predictable copays prevent surprise medical bills all year."}
+      ]
+    },
+    {
+      "id": "us_cc_open_enrollment_401k_world",
+      "minAge": 21, "maxAge": 68,
+      "text": "Benefits enrollment opens: compare employer retirement matching tiers against comprehensive family health cover.",
+      "weight": 4, "tags": ["career", "finance"],
+      "choices": [
+        {"label": "Capture full retirement match", "statEffects": {"money": 4000, "smarts": 2}, "performanceEffect": 3, "resultText": "Matching contributions grow steadily each payroll cycle."},
+        {"label": "Choose zero-surprise health cover", "statEffects": {"health": 4, "happiness": 3}, "performanceEffect": 2, "resultText": "Lower medical risk brings steady household peace."}
+      ]
+    },
+    {
+      "id": "us_cc_interstate_freight_winter",
+      "minAge": 21, "maxAge": 68,
+      "text": "Blizzard warnings threaten cross-country corridor transit slots right before retail holiday replenishment.",
+      "weight": 5, "tags": ["career", "job"], "restrictedToCountry": "US",
+      "choices": [
+        {"label": "Reroute convoys south preemptively", "statEffects": {"smarts": 3, "karma": 3}, "performanceEffect": 6, "resultText": "Avoided highway closures save every perishable load cleanly."},
+        {"label": "Hold dispatch safely until plowed", "statEffects": {"karma": 4, "happiness": 2}, "performanceEffect": 3, "resultText": "Strict safety first spares crews jackknife pileups."}
+      ]
+    },
+    {
+      "id": "us_cc_interstate_freight_winter_world",
+      "minAge": 21, "maxAge": 68,
+      "text": "Heavy snowstorms threaten interstate freight hubs right during seasonal restocking pushes.",
+      "weight": 4, "tags": ["career", "job"],
+      "choices": [
+        {"label": "Pre-plan alternate freight corridor", "statEffects": {"smarts": 3, "karma": 3}, "performanceEffect": 6, "resultText": "Calm logistics keep cold cargo rolling smoothly."},
+        {"label": "Delay rollout for driver safety", "statEffects": {"karma": 4, "happiness": 2}, "performanceEffect": 3, "resultText": "Zero safety incidents earn union and depot gratitude."}
+      ]
+    },
+    {
+      "id": "us_cc_stock_cliff_vesting",
+      "minAge": 22, "maxAge": 65,
+      "text": "Your first 1-year equity grant cliff approaches, forcing a choice between switching for a raise or vesting shares.",
+      "weight": 5, "tags": ["career", "finance"], "restrictedToCountry": "US",
+      "choices": [
+        {"label": "Stay disciplined past vesting cliff", "statEffects": {"money": 5500, "happiness": 4}, "performanceEffect": 4, "resultText": "Initial vested units settle cleanly into your portfolio."},
+        {"label": "Benchmark external comp bands", "statEffects": {"smarts": 3, "happiness": 2}, "performanceEffect": 3, "resultText": "Data gives clear leverage heading into annual review."}
+      ]
+    },
+    {
+      "id": "us_cc_stock_cliff_vesting_world",
+      "minAge": 22, "maxAge": 65,
+      "text": "Your one-year share vesting milestone approaches alongside external recruiter pings.",
+      "weight": 4, "tags": ["career", "finance"],
+      "choices": [
+        {"label": "Stay past grant vesting cliff", "statEffects": {"money": 5500, "happiness": 4}, "performanceEffect": 4, "resultText": "Your first tranche vests into realizable wealth cleanly."},
+        {"label": "Research peer salary benchmarks", "statEffects": {"smarts": 3, "happiness": 2}, "performanceEffect": 3, "resultText": "Solid comps guide sharp negotiation choices."}
+      ]
+    },
+    {
+      "id": "us_cc_emt_night_shift",
+      "minAge": 20, "maxAge": 62,
+      "text": "Back-to-back emergency callouts test ambulance crew stamina across wet commuter corridors.",
+      "weight": 5, "tags": ["career", "job"], "restrictedToCountry": "US",
+      "choices": [
+        {"label": "Run fast trauma handoff checklist", "statEffects": {"karma": 5, "health": -2, "happiness": 3}, "performanceEffect": 6, "resultText": "Hospital ER trauma leads commend zero-error stabilization."},
+        {"label": "Debrief & restock rig with partner", "statEffects": {"karma": 3, "health": 2}, "performanceEffect": 4, "resultText": "Peer debriefing spares your crew silent burnout."}
+      ]
+    },
+    {
+      "id": "us_cc_emt_night_shift_world",
+      "minAge": 20, "maxAge": 62,
+      "text": "Busy emergency dispatch nights test ambulance responders across flooded highway stretches.",
+      "weight": 4, "tags": ["career", "job"],
+      "choices": [
+        {"label": "Lead rapid stabilization handoff", "statEffects": {"karma": 5, "health": -2, "happiness": 3}, "performanceEffect": 6, "resultText": "Hospital triage clinicians praise your crisp care."},
+        {"label": "Run peer check-in after shift", "statEffects": {"karma": 3, "health": 2}, "performanceEffect": 4, "resultText": "Quiet mutual support steadies crew well-being."}
+      ]
+    },
+    {
+      "id": "ca_cc_red_seal_exam",
+      "minAge": 19, "maxAge": 55,
+      "text": "Provincial testing opens for your Interprovincial Red Seal endorsement recognizing skilled trades nationwide.",
+      "weight": 5, "tags": ["career", "education"], "restrictedToCountry": "CA",
+      "choices": [
+        {"label": "Complete Red Seal theory review", "statEffects": {"smarts": 3, "money": 3500, "happiness": 4}, "performanceEffect": 6, "resultText": "Red Seal status lifts wage rates cleanly across every province."},
+        {"label": "Review blueprint code updates", "statEffects": {"smarts": 2, "happiness": 2}, "performanceEffect": 4, "resultText": "Fresh safety code familiarity impresses union dispatch."}
+      ]
+    },
+    {
+      "id": "ca_cc_red_seal_exam_world",
+      "minAge": 19, "maxAge": 55,
+      "text": "National trade licensing exams open, allowing tradespeople portability across provinces cleanly.",
+      "weight": 4, "tags": ["career", "education"],
+      "choices": [
+        {"label": "Pass master licensing exam", "statEffects": {"smarts": 3, "money": 3500, "happiness": 4}, "performanceEffect": 6, "resultText": "Top trade certification raises union pay scales immediately."},
+        {"label": "Study updated building codes", "statEffects": {"smarts": 2, "happiness": 2}, "performanceEffect": 4, "resultText": "Zero inspection rework keeps work flowing steadily."}
+      ]
+    },
+    {
+      "id": "ca_cc_boreal_fire_watch",
+      "minAge": 20, "maxAge": 60,
+      "text": "Dry summer lightning triggers forestry vigilance patrols along remote northern timber access roads.",
+      "weight": 5, "tags": ["career", "job"], "restrictedToCountry": "CA",
+      "choices": [
+        {"label": "Map lightning strike hotspots early", "statEffects": {"smarts": 3, "karma": 4}, "performanceEffect": 5, "resultText": "Early water-bomber spotting protects nearby mills and homes."},
+        {"label": "Check bush radio relay towers", "statEffects": {"health": -1, "karma": 3}, "performanceEffect": 4, "resultText": "Reliable repeater coverage shields rural work crews."}
+      ]
+    },
+    {
+      "id": "ca_cc_boreal_fire_watch_world",
+      "minAge": 20, "maxAge": 60,
+      "text": "Dry storm fronts summon forestry crews to spot early woodland flare-ups across northern timber blocks.",
+      "weight": 4, "tags": ["career", "job"],
+      "choices": [
+        {"label": "Triangulate strike zones swiftly", "statEffects": {"smarts": 3, "karma": 4}, "performanceEffect": 5, "resultText": "Rapid containment saves miles of managed timber."},
+        {"label": "Inspect rural radio repeaters", "statEffects": {"health": -1, "karma": 3}, "performanceEffect": 4, "resultText": "Crisp safety signals protect remote crew teams."}
+      ]
+    },
+    {
+      "id": "ca_cc_prairie_seeding_sprint",
+      "minAge": 19, "maxAge": 65,
+      "text": "A tight three-week spring seeding window opens once northern frost clears Prairie canola and wheat blocks.",
+      "weight": 5, "tags": ["career", "job"], "restrictedToCountry": "CA",
+      "choices": [
+        {"label": "Sync GPS variable-rate drills", "statEffects": {"smarts": 3, "money": 3200}, "performanceEffect": 6, "resultText": "Precision placement trims fertilizer waste while evening yields."},
+        {"label": "Run clean mechanic check midnight", "statEffects": {"health": -2, "money": 2500}, "performanceEffect": 4, "resultText": "Zero broken hoses finish seeding cleanly ahead of storms."}
+      ]
+    },
+    {
+      "id": "ca_cc_prairie_seeding_sprint_world",
+      "minAge": 19, "maxAge": 65,
+      "text": "Brief spring thaws open narrow high-efficiency planting windows across commercial grain farms.",
+      "weight": 4, "tags": ["career", "job"],
+      "choices": [
+        {"label": "Calibrate precision GPS planters", "statEffects": {"smarts": 3, "money": 3200}, "performanceEffect": 6, "resultText": "Tight input tuning secures crisp germination cleanly."},
+        {"label": "Perform overnight machinery checks", "statEffects": {"health": -2, "money": 2500}, "performanceEffect": 4, "resultText": "Zero field breakdowns beat incoming spring rain."}
+      ]
+    },
+    {
+      "id": "ca_cc_coastal_ferry_gale",
+      "minAge": 20, "maxAge": 65,
+      "text": "Autumn Pacific gales push high swells against coastal passenger ferry terminals requiring crisp deck calls.",
+      "weight": 5, "tags": ["career", "job"], "restrictedToCountry": "CA",
+      "choices": [
+        {"label": "Inspect car-deck tie-downs twice", "statEffects": {"karma": 4, "happiness": 2}, "performanceEffect": 5, "resultText": "Safe harbor crossings protect passengers despite rough spray."},
+        {"label": "Assist anxious travelers warmly", "statEffects": {"karma": 4, "happiness": 3}, "performanceEffect": 4, "resultText": "Island residents write warm commendations to the marine desk."}
+      ]
+    },
+    {
+      "id": "ca_cc_coastal_ferry_gale_world",
+      "minAge": 20, "maxAge": 65,
+      "text": "Coastal autumn storms stir high swells at busy passenger ferry docks.",
+      "weight": 4, "tags": ["career", "job"],
+      "choices": [
+        {"label": "Double-check vehicle deck lashings", "statEffects": {"karma": 4, "happiness": 2}, "performanceEffect": 5, "resultText": "Secure crossings preserve an immaculate safety record."},
+        {"label": "Reassure nervous crossing guests", "statEffects": {"karma": 4, "happiness": 3}, "performanceEffect": 4, "resultText": "Travelers praise your crew's attentive calm."}
+      ]
+    },
+    {
+      "id": "ca_cc_ei_rrsp_match",
+      "minAge": 22, "maxAge": 65,
+      "text": "Workplace payroll matches voluntary RRSP contributions cleanly ahead of annual tax filing deadlines.",
+      "weight": 5, "tags": ["career", "finance"], "restrictedToCountry": "CA",
+      "choices": [
+        {"label": "Max employer RRSP match ratio", "statEffects": {"money": 4200, "happiness": 4}, "performanceEffect": 3, "resultText": "Tax refunds paired with compounding lifts long-term wealth cleanly."},
+        {"label": "Fund TFSA liquidity reserve", "statEffects": {"money": 3200, "happiness": 3}, "performanceEffect": 2, "resultText": "Flexible tax-free reserves add household security."}
+      ]
+    },
+    {
+      "id": "ca_cc_ei_rrsp_match_world",
+      "minAge": 22, "maxAge": 65,
+      "text": "Employers match registered retirement contributions right prior to tax deadline.",
+      "weight": 4, "tags": ["career", "finance"],
+      "choices": [
+        {"label": "Capture full retirement matching", "statEffects": {"money": 4200, "happiness": 4}, "performanceEffect": 3, "resultText": "Matched deposits anchor retirement compounding steadily."},
+        {"label": "Top up liquid tax-free buffer", "statEffects": {"money": 3200, "happiness": 3}, "performanceEffect": 2, "resultText": "Accessible savings hedge nicely against seasonal lulls."}
+      ]
+    },
+    {
+      "id": "gb_career_apprenticeship_levy",
+      "minAge": 18, "maxAge": 55,
+      "text": "Regional employers expand chartered technical apprenticeships, letting staff earn accredited qualifications on the job.",
+      "weight": 5, "tags": ["career", "education"], "restrictedToCountry": "GB",
+      "choices": [
+        {"label": "Register for accredited craft cert", "statEffects": {"smarts": 3, "happiness": 3}, "performanceEffect": 5, "resultText": "Block-release college study adds formal credentials without debt."},
+        {"label": "Volunteer as buddy mentor", "statEffects": {"karma": 4, "happiness": 3}, "performanceEffect": 4, "resultText": "Helping incoming trainees settles the whole team nicely."}
+      ]
+    },
+    {
+      "id": "gb_career_apprenticeship_levy_world",
+      "minAge": 18, "maxAge": 55,
+      "text": "Employers roll out work-linked technical credential stipends allowing staff to earn diplomas while working.",
+      "weight": 4, "tags": ["career", "education"],
+      "choices": [
+        {"label": "Register for technical credential", "statEffects": {"smarts": 3, "happiness": 3}, "performanceEffect": 5, "resultText": "Structured workshops sharpen practical workplace skills."},
+        {"label": "Mentor incoming junior trainees", "statEffects": {"karma": 4, "happiness": 3}, "performanceEffect": 4, "resultText": "Peer coaching strengthens onboarding across your unit."}
+      ]
+    },
+    {
+      "id": "gb_career_rail_roster_shift",
+      "minAge": 20, "maxAge": 65,
+      "text": "Winter engineering possessions rearrange commuter transit rosters and weekend overtime premiums across {city}.",
+      "weight": 5, "tags": ["career", "job"], "restrictedToCountry": "GB",
+      "choices": [
+        {"label": "Take weekend possession coverage", "statEffects": {"money": 4000, "health": -2}, "performanceEffect": 5, "resultText": "Overtime premiums boost savings while commuters appreciate clear signage."},
+        {"label": "Take statutory bank holiday days", "statEffects": {"happiness": 4, "health": 2}, "performanceEffect": 2, "resultText": "Well-protected rest keeps energy crisp for spring schedules."}
+      ]
+    },
+    {
+      "id": "gb_career_rail_roster_shift_world",
+      "minAge": 20, "maxAge": 65,
+      "text": "Seasonal infrastructure upgrades shift transit schedules and offer optional weekend duty premiums.",
+      "weight": 4, "tags": ["career", "job"],
+      "choices": [
+        {"label": "Cover weekend transit duty", "statEffects": {"money": 4000, "health": -2}, "performanceEffect": 5, "resultText": "Overtime stipends lift savings cleanly while keeping routes reliable."},
+        {"label": "Protect statutory rest days", "statEffects": {"happiness": 4, "health": 2}, "performanceEffect": 2, "resultText": "Recharging energy keeps focus sharp across the year."}
+      ]
+    },
+    {
+      "id": "gb_cc_holiday_entitlement",
+      "minAge": 19, "maxAge": 68,
+      "text": "Statutory 28-day paid holiday allowances near fiscal rollover, sparking team coverage debates.",
+      "weight": 5, "tags": ["career", "job"], "restrictedToCountry": "GB",
+      "choices": [
+        {"label": "Coordinate fair off-peak leave", "statEffects": {"happiness": 5, "health": 3}, "performanceEffect": 3, "resultText": "Rested focus lifts Q1 project precision cleanly."},
+        {"label": "Hold bank-holiday triage cover", "statEffects": {"money": 2800, "karma": 2}, "performanceEffect": 4, "resultText": "Managers value dependable quiet-period coverage."}
+      ]
+    },
+    {
+      "id": "gb_cc_holiday_entitlement_world",
+      "minAge": 19, "maxAge": 68,
+      "text": "Annual statutory paid-holiday allocations near fiscal expiry, requiring thoughtful rota coordination.",
+      "weight": 4, "tags": ["career", "job"],
+      "choices": [
+        {"label": "Take proper restorative rest", "statEffects": {"happiness": 5, "health": 3}, "performanceEffect": 3, "resultText": "Full breaks keep long-run energy remarkably steady."},
+        {"label": "Volunteer for quiet holiday rota", "statEffects": {"money": 2800, "karma": 2}, "performanceEffect": 4, "resultText": "Dependable holiday coverage builds boss trust."}
+      ]
+    },
+    {
+      "id": "gb_cc_nhs_trust_shift",
+      "minAge": 20, "maxAge": 68,
+      "text": "Seasonal respiratory admissions pack public ward corridors, stretching hospital porters and nursing teams alike.",
+      "weight": 5, "tags": ["career", "job"], "restrictedToCountry": "GB",
+      "choices": [
+        {"label": "Streamline bed-turn logistics", "statEffects": {"karma": 4, "health": -2}, "performanceEffect": 6, "resultText": "Faster clean room turnarounds cut waiting times noticeably."},
+        {"label": "Check colleague fatigue breaks", "statEffects": {"karma": 4, "happiness": 3}, "performanceEffect": 4, "resultText": "Ward leads thank your steady focus on team morale."}
+      ]
+    },
+    {
+      "id": "gb_cc_nhs_trust_shift_world",
+      "minAge": 20, "maxAge": 68,
+      "text": "Winter clinic admissions pack regional wards, stretching hospital support staff cleanly.",
+      "weight": 4, "tags": ["career", "job"],
+      "choices": [
+        {"label": "Speed sterile room turnarounds", "statEffects": {"karma": 4, "health": -2}, "performanceEffect": 6, "resultText": "Smooth handoffs help triage clinicians stay ahead."},
+        {"label": "Watch teammate rest rotations", "statEffects": {"karma": 4, "happiness": 3}, "performanceEffect": 4, "resultText": "Mutual care spares ward staff quiet errors."}
+      ]
+    },
+    {
+      "id": "gb_cc_city_compliance_audit",
+      "minAge": 22, "maxAge": 65,
+      "text": "Financial regulators inspect anti-money-laundering controls across payment desks in {city}.",
+      "weight": 5, "tags": ["career", "job"], "restrictedToCountry": "GB",
+      "choices": [
+        {"label": "Deliver crisp transaction traces", "statEffects": {"smarts": 3, "money": 3500}, "performanceEffect": 6, "resultText": "Auditors commend clean internal audit trails without a single finding."},
+        {"label": "Train sales desk on KYC rules", "statEffects": {"karma": 3, "happiness": 2}, "performanceEffect": 4, "resultText": "Proactive workshops lift onboarding hygiene firm-wide."}
+      ]
+    },
+    {
+      "id": "gb_cc_city_compliance_audit_world",
+      "minAge": 22, "maxAge": 65,
+      "text": "Financial regulators conduct surprise compliance reviews across corporate payment desks.",
+      "weight": 4, "tags": ["career", "job"],
+      "choices": [
+        {"label": "Present clean audit lineage", "statEffects": {"smarts": 3, "money": 3500}, "performanceEffect": 6, "resultText": "Spotless compliance trails sail straight past examiners."},
+        {"label": "Brief account leads on verification", "statEffects": {"karma": 3, "happiness": 2}, "performanceEffect": 4, "resultText": "Teamwide diligence prevents costly regulatory penalties."}
+      ]
+    },
+    {
+      "id": "gb_cc_north_sea_wind_ops",
+      "minAge": 20, "maxAge": 62,
+      "text": "Calm morning tide windows let offshore marine turbine technicians complete gearbox servicing cleanly.",
+      "weight": 5, "tags": ["career", "job"], "restrictedToCountry": "GB",
+      "choices": [
+        {"label": "Torque nacelle bolts ahead of swell", "statEffects": {"smarts": 2, "money": 3800}, "performanceEffect": 6, "resultText": "Peak megawatt uptime boosts clean-grid availability all winter."},
+        {"label": "Verify rescue harness drill logs", "statEffects": {"karma": 4, "happiness": 2}, "performanceEffect": 4, "resultText": "Crew safety compliance stays gold-standard offshore."}
+      ]
+    },
+    {
+      "id": "gb_cc_north_sea_wind_ops_world",
+      "minAge": 20, "maxAge": 62,
+      "text": "Brief calm coastal weather lets marine wind technicians finish high-tower turbine maintenance.",
+      "weight": 4, "tags": ["career", "job"],
+      "choices": [
+        {"label": "Service turbine blades ahead of gale", "statEffects": {"smarts": 2, "money": 3800}, "performanceEffect": 6, "resultText": "Reliable output holds steady through storm season."},
+        {"label": "Run safety harness drills", "statEffects": {"karma": 4, "happiness": 2}, "performanceEffect": 4, "resultText": "Zero offshore near-misses preserve crew confidence."}
+      ]
+    },
+    {
+      "id": "fr_cc_alternance_review",
+      "minAge": 18, "maxAge": 38,
+      "text": "Your Alternance apprenticeship tutor and firm supervisor sit down to grade workshop and theory progress.",
+      "weight": 5, "tags": ["career", "education"], "restrictedToCountry": "FR",
+      "choices": [
+        {"label": "Present clean technical dossier", "statEffects": {"smarts": 3, "happiness": 4}, "performanceEffect": 6, "resultText": "High evaluations pave straight toward a permanent CDI contract."},
+        {"label": "Ask master craftsperson feedback", "statEffects": {"smarts": 2, "karma": 2}, "performanceEffect": 4, "resultText": "Refined technique shines during final certification tasks."}
+      ]
+    },
+    {
+      "id": "fr_cc_alternance_review_world",
+      "minAge": 18, "maxAge": 38,
+      "text": "Vocational instructors and firm supervisors assess your dual-training portfolio for permanent hiring.",
+      "weight": 4, "tags": ["career", "education"],
+      "choices": [
+        {"label": "Present rigorous project dossier", "statEffects": {"smarts": 3, "happiness": 4}, "performanceEffect": 6, "resultText": "Top evaluations unlock permanent contract offers cleanly."},
+        {"label": "Apply senior craft critiques", "statEffects": {"smarts": 2, "karma": 2}, "performanceEffect": 4, "resultText": "Practical mastery shines during oral exams."}
+      ]
+    },
+    {
+      "id": "fr_cc_35h_rtt_balance",
+      "minAge": 20, "maxAge": 65,
+      "text": "Project deadlines tighten in {city}, sparking debate over accumulating statutory RTT rest days versus sprint overtime.",
+      "weight": 5, "tags": ["career", "job"], "restrictedToCountry": "FR",
+      "choices": [
+        {"label": "Bank statutory RTT rest balance", "statEffects": {"happiness": 4, "health": 3}, "performanceEffect": 3, "resultText": "Sustained clarity prevents post-launch exhaustion neatly."},
+        {"label": "Deliver phased sprint milestone", "statEffects": {"smarts": 2, "money": 2600}, "performanceEffect": 5, "resultText": "Disciplined scoping hits release while honoring 35h caps."}
+      ]
+    },
+    {
+      "id": "fr_cc_35h_rtt_balance_world",
+      "minAge": 20, "maxAge": 65,
+      "text": "Quarter-end project crunches spark choices between banking statutory rest credits and overtime.",
+      "weight": 4, "tags": ["career", "job"],
+      "choices": [
+        {"label": "Protect statutory rest credits", "statEffects": {"happiness": 4, "health": 3}, "performanceEffect": 3, "resultText": "Sustained rest keeps craftsmanship reliably high."},
+        {"label": "Deliver scoped phase clean", "statEffects": {"smarts": 2, "money": 2600}, "performanceEffect": 5, "resultText": "Focused planning hits release without overworking hours."}
+      ]
+    },
+    {
+      "id": "fr_cc_concours_civics",
+      "minAge": 21, "maxAge": 45,
+      "text": "Civil-service Concours examiners assign an intense four-hour administrative synthesis essay.",
+      "weight": 5, "tags": ["career", "education"], "restrictedToCountry": "FR",
+      "choices": [
+        {"label": "Draft structured statutory brief", "statEffects": {"smarts": 4, "happiness": 3}, "performanceEffect": 5, "resultText": "Tight institutional framing earns strong jury marks."},
+        {"label": "Quote balanced regional stats", "statEffects": {"smarts": 3, "karma": 2}, "performanceEffect": 4, "resultText": "Evidence-grounded synthesis places you ahead of peers."}
+      ]
+    },
+    {
+      "id": "fr_cc_concours_civics_world",
+      "minAge": 21, "maxAge": 45,
+      "text": "Public-service civil exam juries assign a rigorous four-hour policy synthesis examination.",
+      "weight": 4, "tags": ["career", "education"],
+      "choices": [
+        {"label": "Structure crisp legal memo", "statEffects": {"smarts": 4, "happiness": 3}, "performanceEffect": 5, "resultText": "Methodical outline shines with public examiners."},
+        {"label": "Anchor brief in empirical stats", "statEffects": {"smarts": 3, "karma": 2}, "performanceEffect": 4, "resultText": "Strong quantitative rigor boosts civil shortlist standing."}
+      ]
+    },
+    {
+      "id": "fr_cc_normandy_cheese_aop",
+      "minAge": 19, "maxAge": 68,
+      "text": "Heritage dairy inspectors review cave ripening temperatures and local milk origin documentation.",
+      "weight": 5, "tags": ["career", "job"], "restrictedToCountry": "FR",
+      "choices": [
+        {"label": "Audit cave humidity batch logs", "statEffects": {"smarts": 2, "money": 2600}, "performanceEffect": 5, "resultText": "Protected quality seals secure top gourmet market placement."},
+        {"label": "Share pasture notes with growers", "statEffects": {"karma": 4, "happiness": 3}, "performanceEffect": 4, "resultText": "Co-op herds produce remarkably consistent autumn batches."}
+      ]
+    },
+    {
+      "id": "fr_cc_normandy_cheese_aop_world",
+      "minAge": 19, "maxAge": 68,
+      "text": "Protected origin dairy inspectors review cellar aging controls and farmer provenance records.",
+      "weight": 4, "tags": ["career", "job"],
+      "choices": [
+        {"label": "Audit aging humidity precision", "statEffects": {"smarts": 2, "money": 2600}, "performanceEffect": 5, "resultText": "Artisan certification sustains high export demand."},
+        {"label": "Coordinate herd pasture standards", "statEffects": {"karma": 4, "happiness": 3}, "performanceEffect": 4, "resultText": "Co-op quality earns acclaim at regional tastings."}
+      ]
+    },
+    {
+      "id": "fr_cc_tgv_signal_check",
+      "minAge": 20, "maxAge": 65,
+      "text": "Cross-country high-speed rail maintenance demands flawless switch synchronization overnight.",
+      "weight": 5, "tags": ["career", "job"], "restrictedToCountry": "FR",
+      "choices": [
+        {"label": "Run dual signal relay tests", "statEffects": {"smarts": 3, "karma": 3}, "performanceEffect": 6, "resultText": "Morning commuters roll smoothly across full speed corridors."},
+        {"label": "Coordinate clear union shift breaks", "statEffects": {"karma": 3, "happiness": 2}, "performanceEffect": 4, "resultText": "Crisp teamwork beats overnight deadlines smoothly."}
+      ]
+    },
+    {
+      "id": "fr_cc_tgv_signal_check_world",
+      "minAge": 20, "maxAge": 65,
+      "text": "High-speed passenger rail upgrades call for overnight signaling validation prior to dawn departures.",
+      "weight": 4, "tags": ["career", "job"],
+      "choices": [
+        {"label": "Verify redundant relay failsafes", "statEffects": {"smarts": 3, "karma": 3}, "performanceEffect": 6, "resultText": "Zero morning delays earn rail control praise."},
+        {"label": "Keep crew breaks neatly timed", "statEffects": {"karma": 3, "happiness": 2}, "performanceEffect": 4, "resultText": "Rested focus spares midnight wiring slips."}
+      ]
+    },
+    {
+      "id": "de_cc_ausbildung_abschluss",
+      "minAge": 18, "maxAge": 36,
+      "text": "Chamber examiners review your final Dual Ausbildung workpiece alongside theoretical plant engineering marks.",
+      "weight": 5, "tags": ["career", "education"], "restrictedToCountry": "DE",
+      "choices": [
+        {"label": "Present clean tolerance calibration", "statEffects": {"smarts": 3, "happiness": 5}, "performanceEffect": 6, "resultText": "Chamber awards top Gesellenbrief credential and immediate job offer."},
+        {"label": "Verify workshop safety documentation", "statEffects": {"smarts": 2, "karma": 3}, "performanceEffect": 4, "resultText": "Meticulous compliance delights master examiners cleanly."}
+      ]
+    },
+    {
+      "id": "de_cc_ausbildung_abschluss_world",
+      "minAge": 18, "maxAge": 36,
+      "text": "Trade chamber examiners grade your final dual-apprenticeship practical build alongside exam scores.",
+      "weight": 4, "tags": ["career", "education"],
+      "choices": [
+        {"label": "Demonstrate micron build tolerances", "statEffects": {"smarts": 3, "happiness": 5}, "performanceEffect": 6, "resultText": "Full trade qualification unlocks skilled specialist wage tiers."},
+        {"label": "Present thorough safety logbook", "statEffects": {"smarts": 2, "karma": 3}, "performanceEffect": 4, "resultText": "Exam leads commend steady engineering rigor."}
+      ]
+    },
+    {
+      "id": "de_cc_betriebsrat_hours",
+      "minAge": 21, "maxAge": 65,
+      "text": "Works council reps meet department leads in {city} to balance seasonal plant shifts with paid time-off credits.",
+      "weight": 5, "tags": ["career", "job"], "restrictedToCountry": "DE",
+      "choices": [
+        {"label": "Vote fair flextime leisure swaps", "statEffects": {"happiness": 4, "karma": 3}, "performanceEffect": 4, "resultText": "Predictable Freizeitausgleich rests keep defect rates remarkably low."},
+        {"label": "Offer skilled cross-line cover", "statEffects": {"money": 3200, "smarts": 2}, "performanceEffect": 5, "resultText": "Versatility bonus lifts annual pay while protecting team balance."}
+      ]
+    },
+    {
+      "id": "de_cc_betriebsrat_hours_world",
+      "minAge": 21, "maxAge": 65,
+      "text": "Staff council reps negotiate balanced seasonal shift rotations and time-off-in-lieu credits.",
+      "weight": 4, "tags": ["career", "job"],
+      "choices": [
+        {"label": "Back predictable time-off swaps", "statEffects": {"happiness": 4, "karma": 3}, "performanceEffect": 4, "resultText": "Fair scheduling sustains high assembly quality all year."},
+        {"label": "Train on second line for bonus", "statEffects": {"money": 3200, "smarts": 2}, "performanceEffect": 5, "resultText": "Cross-trained flexibility pays a solid skill stipend."}
+      ]
+    },
+    {
+      "id": "de_cc_hamburg_port_rail",
+      "minAge": 21, "maxAge": 65,
+      "text": "Rail freight sidings back up near coastal container terminals, demanding precise crane and wagon coordination.",
+      "weight": 5, "tags": ["career", "job"], "restrictedToCountry": "DE",
+      "choices": [
+        {"label": "Re-sequence intermodal train slots", "statEffects": {"smarts": 3, "money": 3000}, "performanceEffect": 6, "resultText": "Gantry delays dissolve cleanly across all inland routes."},
+        {"label": "Coordinate cold-box priority power", "statEffects": {"karma": 3, "happiness": 2}, "performanceEffect": 4, "resultText": "Zero cold freight spoils despite vessel delays."}
+      ]
+    },
+    {
+      "id": "de_cc_hamburg_port_rail_world",
+      "minAge": 21, "maxAge": 65,
+      "text": "Intermodal freight wagons queue outside harbor terminals needing crisp crane and slot sequencing.",
+      "weight": 4, "tags": ["career", "job"],
+      "choices": [
+        {"label": "Optimize intermodal wagon turns", "statEffects": {"smarts": 3, "money": 3000}, "performanceEffect": 6, "resultText": "Terminal throughput leaps cleanly across inland rails."},
+        {"label": "Check refrigerated wagon hooks", "statEffects": {"karma": 3, "happiness": 2}, "performanceEffect": 4, "resultText": "Careful checks protect perishable freight intact."}
+      ]
+    },
+    {
+      "id": "jp_cc_shinkansen_precision",
+      "minAge": 20, "maxAge": 65,
+      "text": "Golden Week holiday travelers fill every express rail platform cleanly to peak capacity across {city}.",
+      "weight": 5, "tags": ["career", "job"], "restrictedToCountry": "JP",
+      "choices": [
+        {"label": "Keep 30-second turnaround flawless", "statEffects": {"smarts": 2, "happiness": 3}, "performanceEffect": 6, "resultText": "Passengers glide onto pristine cars with zero-second departure drift."},
+        {"label": "Assist elderly guests kindly", "statEffects": {"karma": 5, "happiness": 4}, "performanceEffect": 4, "resultText": "Grateful travelers write compliments straight to station masters."}
+      ]
+    },
+    {
+      "id": "jp_cc_shinkansen_precision_world",
+      "minAge": 20, "maxAge": 65,
+      "text": "Peak holiday rail passengers pack express platforms cleanly from dawn until night.",
+      "weight": 4, "tags": ["career", "job"],
+      "choices": [
+        {"label": "Hold strict platform turnaround", "statEffects": {"smarts": 2, "happiness": 3}, "performanceEffect": 6, "resultText": "Every express departure leaves on the second."},
+        {"label": "Guide elderly travelers politely", "statEffects": {"karma": 5, "happiness": 4}, "performanceEffect": 4, "resultText": "Attentive hospitality warms hectic station crowds."}
+      ]
+    },
+    {
+      "id": "jp_cc_work_style_reform",
+      "minAge": 22, "maxAge": 65,
+      "text": "Work-style reform policies press departments to eliminate late-evening office presenteeism in favor of crisp output.",
+      "weight": 5, "tags": ["career", "job"], "restrictedToCountry": "JP",
+      "choices": [
+        {"label": "Automate tedious daily spreadsheets", "statEffects": {"smarts": 3, "happiness": 4, "health": 3}, "performanceEffect": 6, "resultText": "Clean macros shave two hours off team reporting every afternoon."},
+        {"label": "Leave visibly at 18:00 to set tone", "statEffects": {"karma": 3, "happiness": 4, "health": 2}, "performanceEffect": 3, "resultText": "Juniors feel safe clocking out cleanly once duties end."}
+      ]
+    },
+    {
+      "id": "jp_cc_work_style_reform_world",
+      "minAge": 22, "maxAge": 65,
+      "text": "Office work-style reform pushes managers to reward focused daytime output over late presenteeism.",
+      "weight": 4, "tags": ["career", "job"],
+      "choices": [
+        {"label": "Automate tedious status sheets", "statEffects": {"smarts": 3, "happiness": 4, "health": 3}, "performanceEffect": 6, "resultText": "Time-saving tools liberate team hours cleanly."},
+        {"label": "Model punctual evening departures", "statEffects": {"karma": 3, "happiness": 4, "health": 2}, "performanceEffect": 3, "resultText": "Healthy boundaries help junior colleagues decompress."}
+      ]
+    },
+    {
+      "id": "jp_cc_shokunin_sushi_cut",
+      "minAge": 19, "maxAge": 68,
+      "text": "Dawn fish-market auction inspections call for razor-sharp knife hygiene and balanced rice seasoning mastery.",
+      "weight": 5, "tags": ["career", "job"], "restrictedToCountry": "JP",
+      "choices": [
+        {"label": "Hone blade & rice timing daily", "statEffects": {"smarts": 2, "happiness": 4}, "performanceEffect": 5, "resultText": "Head chef trusts you with counter preparation for regular guests."},
+        {"label": "Catalog chilled coastal supply logs", "statEffects": {"smarts": 2, "karma": 2}, "performanceEffect": 4, "resultText": "Zero waste honors ocean harvests and kitchen pride."}
+      ]
+    },
+    {
+      "id": "jp_cc_shokunin_sushi_cut_world",
+      "minAge": 19, "maxAge": 68,
+      "text": "Dawn culinary supply auctions demand sharp knife skill, fresh grading, and disciplined prep timing.",
+      "weight": 4, "tags": ["career", "job"],
+      "choices": [
+        {"label": "Refine precision prep consistency", "statEffects": {"smarts": 2, "happiness": 4}, "performanceEffect": 5, "resultText": "Executive chef entrusts key counter prep to your hands."},
+        {"label": "Audit sustainable catch logs", "statEffects": {"smarts": 2, "karma": 2}, "performanceEffect": 4, "resultText": "Zero waste elevates both kitchen margin and respect."}
+      ]
+    }
+  ]
+}

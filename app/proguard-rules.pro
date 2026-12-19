@@ -26,9 +26,11 @@
 -keep class * extends androidx.room.RoomDatabase { *; }
 -keep @androidx.room.Entity class com.maisha.game.data.local.** { *; }
 
-# Google Play Billing v7
+# Google Play Billing v8 & In-App Review
 -keep class com.android.billingclient.api.** { *; }
 -dontwarn com.android.billingclient.api.**
+-keep class com.google.android.play.core.review.** { *; }
+-dontwarn com.google.android.play.core.**
 
 # Google Play Games Services v2 & Unity Ads
 -keep class com.google.android.gms.games.** { *; }

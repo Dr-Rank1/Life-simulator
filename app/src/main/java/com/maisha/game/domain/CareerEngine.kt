@@ -1,18 +1,25 @@
 // app/src/main/java/com/maisha/game/domain/CareerEngine.kt
 package com.maisha.game.domain
 
+import com.maisha.game.data.CareerGraphCatalog
 import com.maisha.game.data.CountryCatalog
+import com.maisha.game.data.DefaultCareerGraphCatalog
 import com.maisha.game.data.EconomyScaler
 import com.maisha.game.data.HeirloomLoreCatalog
 import com.maisha.game.data.JobPool
 import com.maisha.game.data.NamePool
+import com.maisha.game.domain.career.CareerGraphService
+import com.maisha.game.domain.career.CareerProgressionSnapshot
+import com.maisha.game.data.model.ApprenticeshipSystem
 import com.maisha.game.data.model.AssetType
+import com.maisha.game.data.model.PublicSectorEntryRoute
 import com.maisha.game.data.model.AvatarConfig
 import com.maisha.game.data.model.CareerLicense
 import com.maisha.game.data.model.CareerTrack
 import com.maisha.game.data.model.CareerState
 import com.maisha.game.data.model.Character
 import com.maisha.game.data.model.ClubRank
+import com.maisha.game.data.model.CompetencyType
 import com.maisha.game.data.model.EventChoice
 import com.maisha.game.data.model.FameEventAction
 import com.maisha.game.data.model.Gender
@@ -30,9 +37,11 @@ import com.maisha.game.data.model.LifeEvent
 import com.maisha.game.data.model.Person
 import com.maisha.game.data.model.RelationType
 import com.maisha.game.data.model.RelationshipStage
+import com.maisha.game.data.model.RoleFitReport
 import com.maisha.game.data.model.SchoolClub
 import com.maisha.game.data.model.SchoolStage
 import com.maisha.game.data.model.TalentTraining
+import com.maisha.game.data.model.TrainingActionType
 import com.maisha.game.data.model.UniversityMajor
 import com.maisha.game.data.model.VisaType
 import com.maisha.game.data.model.WorkEffort
@@ -40,6 +49,28 @@ import com.maisha.game.data.model.WorkplaceAction
 import com.maisha.game.data.model.WorkplacePerson
 import com.maisha.game.data.model.DefaultWorldModifierProvider
 import com.maisha.game.data.model.WorldModifierProvider
+import com.maisha.game.data.model.CareerHistoryEntry
+import com.maisha.game.data.model.ExecDecisionType
+import com.maisha.game.data.model.JobModeState
+import com.maisha.game.data.model.ManagementState
+import com.maisha.game.data.model.ManagerReportAction
+import com.maisha.game.data.model.PerformanceRating
+import com.maisha.game.data.model.SeparationType
+import com.maisha.game.data.model.StretchProject
+import com.maisha.game.data.model.YearPlan
+import com.maisha.game.domain.career.CompetencyEngine
+import com.maisha.game.domain.career.CompensationEngine
+import com.maisha.game.domain.career.CountryWorkEngine
+import com.maisha.game.domain.career.EmployerEngine
+import com.maisha.game.domain.career.JobMarketEngine
+import com.maisha.game.domain.career.SeparationAndComebackEngine
+import com.maisha.game.domain.career.TrainingResult
+import com.maisha.game.domain.career.FreelanceAndLeapEngine
+import com.maisha.game.domain.career.LateCareerAndLegacyEngine
+import com.maisha.game.domain.career.WorkLifeEngine
+import com.maisha.game.domain.career.WorkYearEngine
+import com.maisha.game.domain.career.WorkplaceV2Engine
+import com.maisha.game.domain.career.modes.JobModeEngine
 import com.maisha.game.util.clampPerformanceScore
 import com.maisha.game.util.clampStat
 import com.maisha.game.util.formatMoney
@@ -164,7 +195,8 @@ class CareerEngine @Inject constructor(
     private val insultCatalog: com.maisha.game.data.content.InsultCatalog,
     private val wantedCatalog: com.maisha.game.data.content.WantedCatalog,
     private val spaceNewsCatalog: com.maisha.game.data.content.SpaceNewsCatalog,
-    private val worldModifierProvider: WorldModifierProvider
+    private val worldModifierProvider: WorldModifierProvider,
+    private val careerGraphCatalog: CareerGraphCatalog = DefaultCareerGraphCatalog
 ) {
     constructor(
         healthEngine: HealthEngine,
@@ -175,7 +207,8 @@ class CareerEngine @Inject constructor(
         com.maisha.game.data.content.FallbackInsultCatalog,
         com.maisha.game.data.content.FallbackWantedCatalog,
         com.maisha.game.data.content.FallbackSpaceNewsCatalog,
-        DefaultWorldModifierProvider
+        DefaultWorldModifierProvider,
+        DefaultCareerGraphCatalog
     )
 
     constructor(
@@ -188,7 +221,8 @@ class CareerEngine @Inject constructor(
         insultCatalog,
         com.maisha.game.data.content.FallbackWantedCatalog,
         com.maisha.game.data.content.FallbackSpaceNewsCatalog,
-        DefaultWorldModifierProvider
+        DefaultWorldModifierProvider,
+        DefaultCareerGraphCatalog
     )
 
     constructor(
@@ -203,7 +237,8 @@ class CareerEngine @Inject constructor(
         insultCatalog,
         wantedCatalog,
         spaceNewsCatalog,
-        DefaultWorldModifierProvider
+        DefaultWorldModifierProvider,
+        DefaultCareerGraphCatalog
     )
 
     /** Minimum age and completed-or-enrolled secondary+ education; rejects expelled and incomplete dropouts. */
@@ -338,28 +373,52 @@ class CareerEngine @Inject constructor(
             )
         }
 
-        val ladderTitle = JobLadder.titleFor(
-            jobId = jobTemplate.id,
-            level = 1,
-            fallbackTitle = jobTemplate.title
+        val seededChar = CompetencyEngine.ensureCompetenciesInitialized(hiredCharacter)
+        val (employerChar, employer) = EmployerEngine.pickOrGenerateEmployerForJob(
+            character = seededChar,
+            job = jobTemplate,
+            rng = activeRng,
+            catalog = careerGraphCatalog
         )
-        val hiredJob = jobTemplate.copy(
-            title = ladderTitle,
-            level = 1,
-            baseSalary = EconomyScaler.scaleAmount(jobTemplate.baseSalary, workCountry),
+        val scaledSalary = (EconomyScaler.scaleAmount(jobTemplate.baseSalary, workCountry) *
+            EmployerEngine.salaryMultiplier(employer)).roundToInt().coerceAtLeast(1)
+        val (graphCareer, hiredJobBase) = CareerGraphService.applyGraphOnHire(
+            career = employerChar.career,
+            jobTemplate = jobTemplate,
+            workCountry = workCountry,
+            scaledBaseSalary = scaledSalary,
+            catalog = careerGraphCatalog
+        )
+        val hiredJob = hiredJobBase.copy(
             performanceScore = 50,
             isMilitary = jobTemplate.isMilitary,
             requiresDrivingLicense = jobTemplate.requiresDrivingLicense
         )
         val pendingDeployment = hiredJob.isMilitary && activeRng.nextFloat() < DEPLOYMENT_CHANCE
-        val seed = hiredCharacter.name.hashCode() xor hiredJob.id.hashCode()
-        val roster = generateWorkplaceRoster(workCountry, seed, activeRng)
-        val updatedCareer = hiredCharacter.career.copy(
+        val seed = seededChar.name.hashCode() xor hiredJob.id.hashCode()
+        val roster = WorkplaceV2Engine.generateTeamRoster(workCountry, hiredJob.level, employer.id, activeRng)
+        val updatedCareer = graphCareer.copy(
             currentJob = hiredJob,
             yearsAtCurrentJob = 0,
+            roleXp = 0,
             isDeployed = false,
             pendingDeployment = pendingDeployment,
-            companyName = JobLadder.randomCompanyName(seed),
+            companyName = employer.name,
+            currentEmployerId = employer.id,
+            employersById = employerChar.career.employersById,
+            employerEquityUnits = 0,
+            annualRaiseFreezeYears = 0,
+            lastCorporateEventNote = null,
+            activeRivalContention = null,
+            mentorPersonId = null,
+            managementState = graphCareer.managementState.copy(
+                teamMorale = 68,
+                teamDelivery = 66,
+                activeExecDecisions = emptyList(),
+                managementActionsDoneThisYear = emptySet(),
+                execActionsDoneThisYear = 0,
+                delegatedWorkloadActive = false
+            ),
             performance = 50f,
             stress = 28f,
             bossRelationship = activeRng.nextInt(0, 25),
@@ -369,7 +428,20 @@ class CareerEngine @Inject constructor(
             kissUpDoneThisYear = false,
             askPromotionDoneThisYear = false
         )
-        val updatedChar = hiredCharacter.copy(career = updatedCareer)
+        val updatedChar = hiredCharacter.copy(career = updatedCareer).let { ch ->
+            JobModeEngine.syncModeOnHireOrPromotion(
+                character = CompensationEngine.maybeIssueGrantOnHireOrPromotion(
+                    character = JobMarketEngine.ensureCvTimelineSynced(
+                        WorkYearEngine.ensureAnnualGoalsInitialized(ch, careerGraphCatalog)
+                    ),
+                    employer = employer,
+                    roleLevel = hiredJob.level,
+                    catalog = careerGraphCatalog
+                ),
+                rng = activeRng,
+                catalog = careerGraphCatalog
+            )
+        }
         return (if (rng == null) GameRandom.stamp(updatedChar, activeRng) else updatedChar) to CareerResult.Hired(hiredJob)
     }
 
@@ -389,8 +461,13 @@ class CareerEngine @Inject constructor(
             return null
         }
         val workCountry = sponsorCountry ?: character.countryCode
-        val seed = character.name.hashCode() xor jobId.hashCode()
-        val company = JobLadder.randomCompanyName(seed)
+        val (_, employer) = EmployerEngine.pickOrGenerateEmployerForJob(
+            character = character,
+            job = jobTemplate,
+            rng = GameRandom.forCharacter(character),
+            catalog = careerGraphCatalog
+        )
+        val company = employer.name
 
         val q1 = when {
             jobTemplate.id.contains("developer", ignoreCase = true) || jobTemplate.id.contains("engineer", ignoreCase = true) || jobTemplate.id.contains("tech", ignoreCase = true) ->
@@ -410,7 +487,9 @@ class CareerEngine @Inject constructor(
             jobTitle = jobTemplate.title,
             companyName = company,
             countryCode = workCountry,
-            questions = listOf(q1, q2)
+            questions = listOf(q1, q2),
+            employerId = employer.id,
+            employerProfile = employer
         )
     }
 
@@ -471,28 +550,53 @@ class CareerEngine @Inject constructor(
             )
         }
 
-        val ladderTitle = JobLadder.titleFor(
-            jobId = jobTemplate.id,
-            level = 1,
-            fallbackTitle = jobTemplate.title
+        val seededChar = CompetencyEngine.ensureCompetenciesInitialized(hiredCharacter)
+        val employer = session.employerProfile
+            ?: EmployerEngine.pickOrGenerateEmployerForJob(
+                character = seededChar,
+                job = jobTemplate,
+                rng = activeRng,
+                catalog = careerGraphCatalog
+            ).second
+        val scaledSalary = (EconomyScaler.scaleAmount(jobTemplate.baseSalary, workCountry) *
+            EmployerEngine.salaryMultiplier(employer)).roundToInt().coerceAtLeast(1)
+        val (graphCareer, hiredJobBase) = CareerGraphService.applyGraphOnHire(
+            career = seededChar.career,
+            jobTemplate = jobTemplate,
+            workCountry = workCountry,
+            scaledBaseSalary = scaledSalary,
+            catalog = careerGraphCatalog
         )
-        val hiredJob = jobTemplate.copy(
-            title = ladderTitle,
-            level = 1,
-            baseSalary = EconomyScaler.scaleAmount(jobTemplate.baseSalary, workCountry),
+        val hiredJob = hiredJobBase.copy(
             performanceScore = 55,
             isMilitary = jobTemplate.isMilitary,
             requiresDrivingLicense = jobTemplate.requiresDrivingLicense
         )
         val pendingDeployment = hiredJob.isMilitary && activeRng.nextFloat() < DEPLOYMENT_CHANCE
-        val seed = hiredCharacter.name.hashCode() xor hiredJob.id.hashCode()
-        val roster = generateWorkplaceRoster(workCountry, seed, activeRng)
-        val updatedCareer = hiredCharacter.career.copy(
+        val seed = seededChar.name.hashCode() xor hiredJob.id.hashCode()
+        val roster = WorkplaceV2Engine.generateTeamRoster(workCountry, hiredJob.level, employer.id, activeRng)
+        val updatedCareer = graphCareer.copy(
             currentJob = hiredJob,
             yearsAtCurrentJob = 0,
+            roleXp = 0,
             isDeployed = false,
             pendingDeployment = pendingDeployment,
-            companyName = session.companyName,
+            companyName = employer.name,
+            currentEmployerId = employer.id,
+            employersById = graphCareer.employersById + (employer.id to employer),
+            employerEquityUnits = 0,
+            annualRaiseFreezeYears = 0,
+            lastCorporateEventNote = null,
+            activeRivalContention = null,
+            mentorPersonId = null,
+            managementState = graphCareer.managementState.copy(
+                teamMorale = 68,
+                teamDelivery = 66,
+                activeExecDecisions = emptyList(),
+                managementActionsDoneThisYear = emptySet(),
+                execActionsDoneThisYear = 0,
+                delegatedWorkloadActive = false
+            ),
             performance = (55f + startingPerformanceBonus).coerceIn(0f, 100f),
             stress = 25f,
             bossRelationship = activeRng.nextInt(5, 30),
@@ -502,7 +606,20 @@ class CareerEngine @Inject constructor(
             kissUpDoneThisYear = false,
             askPromotionDoneThisYear = false
         )
-        val updatedChar = hiredCharacter.copy(career = updatedCareer)
+        val updatedChar = hiredCharacter.copy(career = updatedCareer).let { ch ->
+            JobModeEngine.syncModeOnHireOrPromotion(
+                character = CompensationEngine.maybeIssueGrantOnHireOrPromotion(
+                    character = JobMarketEngine.ensureCvTimelineSynced(
+                        WorkYearEngine.ensureAnnualGoalsInitialized(ch, careerGraphCatalog)
+                    ),
+                    employer = employer,
+                    roleLevel = hiredJob.level,
+                    catalog = careerGraphCatalog
+                ),
+                rng = activeRng,
+                catalog = careerGraphCatalog
+            )
+        }
         return (if (rng == null) GameRandom.stamp(updatedChar, activeRng) else updatedChar) to CareerResult.Hired(hiredJob)
     }
 
@@ -529,9 +646,16 @@ class CareerEngine @Inject constructor(
     ): Character {
         val activeRng = rng ?: GameRandom.forCharacter(character)
         var working = ensureWorkplaceInitialized(character)
-        val job = working.career.currentJob ?: return working
+        val job = working.career.currentJob ?: run {
+            var idle = CountryWorkEngine.tickCountryCareerSystemsYear(working)
+            idle = SeparationAndComebackEngine.tickUnemployedYear(idle)
+            idle = FreelanceAndLeapEngine.tickFreelanceYear(idle, activeRng)
+            return if (rng == null) GameRandom.stamp(idle, activeRng) else idle
+        }
 
-        val performanceDelta = EffortResolver.workYearPerformanceDelta(effort, activeRng) + workPerformanceModifier(working)
+        val performanceDelta = EffortResolver.workYearPerformanceDelta(effort, activeRng) +
+            workPerformanceModifier(working) +
+            WorkYearEngine.customPlanPerformanceModifier(working, effort)
         val happinessDelta = EffortResolver.workYearHappinessDelta(effort, activeRng)
 
         val deployed = job.isMilitary && working.career.pendingDeployment
@@ -547,11 +671,14 @@ class CareerEngine @Inject constructor(
         val newPerformance = clampPerformance(
             working.career.performance + performanceDelta
         )
-        val stressDelta = when (effort) {
-            WorkEffort.COAST -> -6f
-            WorkEffort.NORMAL -> 2f
-            WorkEffort.GRIND -> 10f
-        }
+        val rawStressDelta = when (effort) {
+            WorkEffort.COAST -> -7f
+            WorkEffort.NORMAL -> 0.5f
+            WorkEffort.GRIND -> 8.0f
+        } + WorkYearEngine.customPlanStressModifier(working, effort)
+        val activeEmployer = working.career.currentEmployerId?.let { working.career.employersById[it] }
+        val employerBurnoutMult = EmployerEngine.burnoutMultiplier(activeEmployer)
+        val stressDelta = if (rawStressDelta > 0f) rawStressDelta * employerBurnoutMult else rawStressDelta
         val updatedJob = job.copy(performanceScore = newPerformance.roundToInt())
         val pendingNext = job.isMilitary && activeRng.nextFloat() < DEPLOYMENT_CHANCE
         var happinessDeltaTotal = happinessDelta
@@ -584,8 +711,9 @@ class CareerEngine @Inject constructor(
                     isDeployed = deployed,
                     pendingDeployment = pendingNext,
                     performance = newPerformance,
+                    // Burnout triggers an acute health/mood penalty followed by forced cooldown recovery
                     stress = clampStress(
-                        working.career.stress + stressDelta + if (burnout) 5f else 0f
+                        working.career.stress + stressDelta - if (burnout) 22f else 0f
                     ),
                     bossRelationship = clampBoss(
                         working.career.bossRelationship + when (effort) {
@@ -657,16 +785,44 @@ class CareerEngine @Inject constructor(
                 )
             )
         }
+        val (afterEmployers, _) = EmployerEngine.tickEmployersYear(
+            character = updated,
+            rng = activeRng,
+            catalog = careerGraphCatalog,
+            triggerCorporateEvents = false
+        )
+        updated = afterEmployers
+        if (updated.career.currentJob != null) {
+            updated = WorkYearEngine.finalizeWorkYearAndReview(
+                character = updated,
+                effort = effort,
+                burnoutOccurred = burnout,
+                rng = activeRng,
+                catalog = careerGraphCatalog
+            )
+            updated = JobMarketEngine.tickNetworkAndMarketYear(updated, activeRng, careerGraphCatalog)
+            updated = CompensationEngine.tickCompensationAndEquityYear(updated, careerGraphCatalog)
+            updated = WorkplaceV2Engine.tickTeamAndManagementYear(updated, activeRng)
+            updated = JobModeEngine.settleYearMode(updated, activeRng, catalog = careerGraphCatalog)
+            updated = JobModeEngine.prepareYearDesk(updated, activeRng, catalog = careerGraphCatalog)
+            updated = WorkLifeEngine.tickWorkLifeYear(updated, effort, careerGraphCatalog)
+            updated = LateCareerAndLegacyEngine.tickCareerLegacyYear(updated, activeRng)
+        }
+        updated = CountryWorkEngine.tickCountryCareerSystemsYear(updated)
+        updated = FreelanceAndLeapEngine.tickFreelanceYear(updated, activeRng)
         return if (rng == null) GameRandom.stamp(updated, activeRng) else updated
     }
 
+    fun setYearPlan(character: Character, plan: YearPlan): Character =
+        WorkYearEngine.setYearPlan(character, plan)
+
     fun setPlannedWorkEffort(character: Character, effort: WorkEffort): Character {
         if (character.career.currentJob == null || character.career.isRetired) return character
-        if (character.career.plannedWorkEffort == effort) return character
-        return character.copy(
-            career = character.career.copy(plannedWorkEffort = effort),
+        val applied = WorkYearEngine.applyAutoPreset(character, effort)
+        if (character.career.plannedWorkEffort == effort && !character.career.yearPlanCustomizedThisYear) return applied
+        return applied.copy(
             eventLog = EventLogCap.prepend(
-                character.eventLog,
+                applied.eventLog,
                 "You plan to ${effort.name.lowercase()} at work this year."
             )
         )
@@ -792,7 +948,7 @@ class CareerEngine @Inject constructor(
         rng: GameRandom? = null
     ): Pair<Character, Boolean> {
         val job = character.career.currentJob ?: return character to false
-        val maxLevel = JobLadder.maxLevel(job.id)
+        val maxLevel = maxCareerLevel(character.career, job)
         if (job.level >= maxLevel) return character to false
 
         val perf = maxOf(character.career.performance, job.performanceScore.toFloat())
@@ -807,6 +963,23 @@ class CareerEngine @Inject constructor(
         if (!strongCase && !legacyInterval) return character to false
 
         val activeRng = rng ?: GameRandom.forCharacter(character)
+        val targetLevel = (job.level + 1).coerceAtMost(maxLevel)
+        val priorContention = character.career.activeRivalContention
+        val contention = WorkplaceV2Engine.evaluatePromotionRivalContention(character, targetLevel, activeRng)
+        if (contention != null &&
+            !contention.playerWon &&
+            character.career.performance < 95f &&
+            priorContention?.resolvedResponse != "STAY"
+        ) {
+            val lost = character.copy(
+                career = character.career.copy(activeRivalContention = contention),
+                eventLog = EventLogCap.prepend(
+                    character.eventLog,
+                    "Promotion rival ${contention.rivalName} edged past you for Level $targetLevel (${contention.playerScore} vs ${contention.rivalScore})."
+                )
+            )
+            return (if (rng == null) GameRandom.stamp(lost, activeRng) else lost) to false
+        }
         val promoted = promoteJob(character, resetPerformance = strongCase, rng = activeRng)
         return (if (rng == null) GameRandom.stamp(promoted, activeRng) else promoted) to true
     }
@@ -819,7 +992,14 @@ class CareerEngine @Inject constructor(
         val traitShiftPts = TraitEngine.modifiersFor(character).promotionOddsDelta * 100f
         val heirloomShiftPts = HeirloomLoreCatalog.modifiersFor(character).careerBonus * 50f
         val perkShiftPts = FamilyPerkCatalog.modifiersFor(character).careerBonus * 50f
-        return (base - traitShiftPts - heirloomShiftPts - perkShiftPts).coerceIn(65f, 95f)
+        val activeRole = character.career.roleId?.let(careerGraphCatalog::roleById)
+        val fitShiftPts = CompetencyEngine.promotionThresholdFitShift(character, activeRole)
+        val reviewShiftPts = when (character.career.lastPerformanceReview?.rating) {
+            PerformanceRating.EXCEEDS -> 3f
+            PerformanceRating.UNACCEPTABLE -> -6f
+            else -> 0f
+        }
+        return (base - traitShiftPts - heirloomShiftPts - perkShiftPts - fitShiftPts - reviewShiftPts).coerceIn(65f, 95f)
     }
 
     /**
@@ -844,7 +1024,7 @@ class CareerEngine @Inject constructor(
                 advisorOptions = emptyList()
             )
         }
-        val maxLevel = JobLadder.maxLevel(job.id)
+        val maxLevel = maxCareerLevel(character.career, job)
         val isAtTop = job.level >= maxLevel
         val hasMentor = character.career.workplaceRoster.any { it.isMentor && it.relationshipLevel >= 60 }
         val threshold = effectivePromotionThreshold(character, hasMentor).roundToInt()
@@ -992,7 +1172,7 @@ class CareerEngine @Inject constructor(
 
     private fun computePromotionOddsPercent(candidate: Character): Int {
         val job = candidate.career.currentJob ?: return 0
-        if (!candidate.alive || candidate.career.isRetired || job.level >= JobLadder.maxLevel(job.id)) return 0
+        if (!candidate.alive || candidate.career.isRetired || job.level >= maxCareerLevel(candidate.career, job)) return 0
 
         val perfNow = maxOf(candidate.career.performance, job.performanceScore.toFloat())
         val perfMod = workPerformanceModifier(candidate)
@@ -1051,13 +1231,13 @@ class CareerEngine @Inject constructor(
             return character to false
         }
 
-        return clearEmployment(character, job.title, happinessDelta = -12) to true
+        return SeparationAndComebackEngine.separateFromJob(character, SeparationType.FIRED_FOR_CAUSE) to true
     }
 
     /** Voluntary resignation; clears [CareerState.currentJob] and appends title to history. */
     fun quitJob(character: Character): Character {
-        val job = character.career.currentJob ?: return character
-        return clearEmployment(character, job.title, happinessDelta = -2)
+        if (character.career.currentJob == null) return character
+        return SeparationAndComebackEngine.separateFromJob(character, SeparationType.RESIGNATION)
     }
 
     fun canRetire(character: Character): Boolean =
@@ -1102,6 +1282,18 @@ class CareerEngine @Inject constructor(
                 isDeployed = false,
                 pendingDeployment = false,
                 companyName = null,
+                currentEmployerId = null,
+                employerEquityUnits = 0,
+                annualRaiseFreezeYears = 0,
+                yearPlan = YearPlan(),
+                yearPlanCustomizedThisYear = false,
+                annualGoals = emptyList(),
+                activeStretchProjects = emptyList(),
+                pendingReviewSummary = null,
+                activeCounterOffer = null,
+                cvTimeline = character.career.cvTimeline.map {
+                    if (it.endYear == null) it.copy(endYear = character.birthYear + character.age, separationReason = "Retired") else it
+                },
                 performance = 50f,
                 stress = 15f,
                 bossRelationship = 0,
@@ -1109,7 +1301,13 @@ class CareerEngine @Inject constructor(
                 officeWorkActionDoneThisYear = false,
                 kissUpDoneThisYear = false,
                 askPromotionDoneThisYear = false,
-                networkColleagueDoneThisYear = false
+                networkColleagueDoneThisYear = false,
+                activeRivalContention = null,
+                mentorPersonId = null,
+                managementState = ManagementState(
+                    protegeGraduations = character.career.managementState.protegeGraduations,
+                    legacyMentorshipPoints = character.career.managementState.legacyMentorshipPoints
+                )
             ),
             stats = character.stats.copy(
                 happiness = clampStat(character.stats.happiness + RETIREMENT_HAPPINESS_BONUS)
@@ -1119,8 +1317,9 @@ class CareerEngine @Inject constructor(
                 "Retired from ${job.title} with a pension of ${formatMoney(pension, character.countryCode)} per year."
             )
         )
+        val retiredClean = JobModeEngine.clearModeOnSeparation(retired)
         return RetirementResult.Success(
-            if (rng == null) GameRandom.stamp(retired, activeRng) else retired
+            if (rng == null) GameRandom.stamp(retiredClean, activeRng) else retiredClean
         )
     }
 
@@ -1327,7 +1526,9 @@ class CareerEngine @Inject constructor(
             com.maisha.game.data.model.EconomicClimate.INFLATION_SURGE -> 1.5f
             com.maisha.game.data.model.EconomicClimate.RECESSION -> 2.5f
         }
-        return character.age >= MIN_JOB_AGE && rng.nextFloat() < (DOWNSIZING_CHANCE * climateMultiplier)
+        val activeEmployer = character.career.currentEmployerId?.let { character.career.employersById[it] }
+        val employerLayoffMult = EmployerEngine.layoffRiskMultiplier(activeEmployer)
+        return character.age >= MIN_JOB_AGE && rng.nextFloat() < (DOWNSIZING_CHANCE * climateMultiplier * employerLayoffMult)
     }
 
     /** Clears job without performance check; applies happiness penalty and logs layoff. */
@@ -1443,7 +1644,7 @@ class CareerEngine @Inject constructor(
             OfficeAction.ASK_PROMOTION -> {
                 if (character.career.askPromotionDoneThisYear) return OfficeActionResult.AlreadyDone
                 val job = character.career.currentJob!!
-                if (job.level >= JobLadder.maxLevel(job.id)) {
+                if (job.level >= maxCareerLevel(character.career, job)) {
                     return OfficeActionResult.Denied(
                         character.copy(
                             career = character.career.copy(askPromotionDoneThisYear = true)
@@ -1574,42 +1775,11 @@ class CareerEngine @Inject constructor(
         countryCode: String,
         seed: Int = 0,
         rng: GameRandom = GameRandom.unseeded()
-    ): List<WorkplacePerson> {
-        val kotlinRandom = rng.asKotlinRandom()
-        val supervisorGender = if (rng.nextBoolean()) Gender.MALE else Gender.FEMALE
-        val supervisorName = NamePool.randomFullName(supervisorGender, countryCode, kotlinRandom)
-        val supervisor = WorkplacePerson(
-            id = rng.nextUuid(),
-            name = supervisorName,
-            role = "Supervisor / Manager",
-            relationshipLevel = rng.nextInt(35, 65),
-            competence = rng.nextInt(45, 85),
-            strictness = rng.nextInt(30, 80),
-            isSupervisor = true,
-            avatarConfig = AvatarConfig.random(kotlinRandom)
-        )
-
-        val coworkerRoles = listOf("Senior Associate", "Colleague", "Junior Associate", "Operations Specialist")
-        val coworkers = coworkerRoles.mapIndexed { index, role ->
-            val gender = if (rng.nextBoolean()) Gender.MALE else Gender.FEMALE
-            val name = NamePool.randomFullName(gender, countryCode, kotlinRandom)
-            val isRival = index == 0
-            val isMentor = index == 1
-            WorkplacePerson(
-                id = rng.nextUuid(),
-                name = name,
-                role = role,
-                relationshipLevel = if (isRival) rng.nextInt(25, 45) else rng.nextInt(40, 70),
-                competence = if (isMentor) rng.nextInt(75, 95) else rng.nextInt(35, 80),
-                strictness = rng.nextInt(20, 60),
-                isSupervisor = false,
-                avatarConfig = AvatarConfig.random(kotlinRandom),
-                isRival = isRival,
-                isMentor = isMentor
-            )
-        }
-        return listOf(supervisor) + coworkers
-    }
+    ): List<WorkplacePerson> = WorkplaceV2Engine.generateTeamRoster(
+        countryCode = countryCode,
+        roleLevel = 1,
+        rng = rng
+    )
 
     fun ensureWorkplaceRoster(
         character: Character,
@@ -1618,7 +1788,12 @@ class CareerEngine @Inject constructor(
         if (character.career.currentJob == null) return character
         if (character.career.workplaceRoster.isNotEmpty()) return character
         val activeRng = rng ?: GameRandom.forCharacter(character)
-        val roster = generateWorkplaceRoster(character.countryCode, rng = activeRng)
+        val roster = WorkplaceV2Engine.generateTeamRoster(
+            countryCode = character.countryCode,
+            roleLevel = character.career.currentJob?.level ?: 1,
+            employerId = character.career.currentEmployerId,
+            rng = activeRng
+        )
         val updated = character.copy(
             career = character.career.copy(workplaceRoster = roster)
         )
@@ -1737,29 +1912,28 @@ class CareerEngine @Inject constructor(
                     return updated to WorkplaceActionResult.Denied(updated, "${target.name} said your performance isn't ready.")
                 }
                 val currentJob = character.career.currentJob!!
-                val maxLevel = JobLadder.maxLevel(currentJob.id)
+                val maxLevel = maxCareerLevel(character.career, currentJob)
                 if (currentJob.level >= maxLevel) {
                     val updated = character.copy(career = character.career.copy(workplaceRoster = updatedRoster))
                     return updated to WorkplaceActionResult.Denied(updated, "You are already at the top rung of this track.")
                 }
-                val newLevel = currentJob.level + 1
-                val newTitle = JobLadder.titleFor(currentJob.id, newLevel, currentJob.title)
-                val newSalary = (currentJob.baseSalary * 1.25f).roundToInt()
-                val promotedJob = currentJob.copy(level = newLevel, title = newTitle, baseSalary = newSalary)
-                val updated = character.copy(
-                    career = character.career.copy(
-                        currentJob = promotedJob,
-                        workplaceRoster = updatedRoster,
-                        promotionsEarned = character.career.promotionsEarned + 1,
-                        performance = 55f
+                val promoted = promoteJob(
+                    character = character.copy(
+                        career = character.career.copy(workplaceRoster = updatedRoster)
                     ),
-                    stats = character.stats.copy(happiness = clampStat(character.stats.happiness + 18)),
+                    resetPerformance = false,
+                    rng = activeRng
+                )
+                val newTitle = promoted.career.currentJob?.title ?: currentJob.title
+                val finalChar = promoted.copy(
+                    career = promoted.career.copy(performance = 55f),
+                    stats = promoted.stats.copy(happiness = clampStat(character.stats.happiness + 18)),
                     eventLog = EventLogCap.prepend(
                         character.eventLog,
                         "Promoted to $newTitle by ${target.name}!"
                     )
                 )
-                updated to WorkplaceActionResult.Success(updated, "Congratulations! You have been promoted to $newTitle!")
+                finalChar to WorkplaceActionResult.Success(finalChar, "Congratulations! You have been promoted to $newTitle!")
             }
 
             WorkplaceAction.COLLABORATE -> {
@@ -1929,12 +2103,14 @@ class CareerEngine @Inject constructor(
                 if (willing) {
                     val updatedTarget = target.copy(
                         relationshipLevel = (target.relationshipLevel + 12).coerceIn(0, 100),
+                        isMentor = true,
                         interactedThisYear = true
                     )
                     val updatedRoster = roster.toMutableList().apply { set(personIndex, updatedTarget) }
                     val updated = character.copy(
                         career = character.career.copy(
                             workplaceRoster = updatedRoster,
+                            mentorPersonId = updatedTarget.id,
                             performance = (character.career.performance + 10f).coerceIn(0f, 100f),
                             bossRelationship = if (target.isSupervisor) (character.career.bossRelationship + 8).coerceIn(-100, 100) else character.career.bossRelationship
                         ),
@@ -1981,7 +2157,8 @@ class CareerEngine @Inject constructor(
                         career = character.career.copy(
                             workplaceRoster = updatedRoster,
                             performance = (character.career.performance + 15f).coerceIn(0f, 100f),
-                            bossRelationship = if (target.isSupervisor) (character.career.bossRelationship + 12).coerceIn(-100, 100) else character.career.bossRelationship
+                            bossRelationship = if (target.isSupervisor) (character.career.bossRelationship + 12).coerceIn(-100, 100) else character.career.bossRelationship,
+                            internalVentureSeeded = true
                         ),
                         stats = character.stats.copy(happiness = clampStat(character.stats.happiness + 8)),
                         eventLog = EventLogCap.prepend(
@@ -2098,7 +2275,7 @@ class CareerEngine @Inject constructor(
     /** True when performance ≥ 90 and boss standing is positive — ready to ask. */
     fun isPromotionReady(character: Character): Boolean {
         val job = character.career.currentJob ?: return false
-        if (job.level >= JobLadder.maxLevel(job.id)) return false
+        if (job.level >= maxCareerLevel(character.career, job)) return false
         val perf = maxOf(character.career.performance, job.performanceScore.toFloat())
         return perf >= PROMOTION_OPPORTUNITY_PERFORMANCE && character.career.bossRelationship > 0
     }
@@ -2111,7 +2288,7 @@ class CareerEngine @Inject constructor(
         character.career.currentJob != null &&
             !character.career.askPromotionDoneThisYear &&
             (character.career.currentJob?.level ?: 99) <
-            JobLadder.maxLevel(character.career.currentJob!!.id)
+            maxCareerLevel(character.career, character.career.currentJob!!)
 
     /**
      * Random office-politics dilemma while employed (~18% / year after firing/promotion checks).
@@ -2265,7 +2442,8 @@ class CareerEngine @Inject constructor(
             OfficePoliticsAction.LET_CREDIT_GO -> character.copy(
                 career = character.career.copy(
                     stress = clampStress(character.career.stress + 8f),
-                    bossRelationship = clampBoss(character.career.bossRelationship - 3)
+                    bossRelationship = clampBoss(character.career.bossRelationship - 3),
+                    activeStretchProjects = character.career.activeStretchProjects.map { it.copy(creditAtRisk = true) }
                 ),
                 stats = character.stats.copy(
                     happiness = clampStat(character.stats.happiness - 6)
@@ -2423,40 +2601,151 @@ class CareerEngine @Inject constructor(
     private fun promoteJob(
         character: Character,
         resetPerformance: Boolean,
-        rng: GameRandom = GameRandom.unseeded()
+        rng: GameRandom = GameRandom.unseeded(),
+        preferredBranchOverride: String? = null
     ): Character {
         val job = character.career.currentJob ?: return character
-        val newLevel = (job.level + 1).coerceAtMost(JobLadder.maxLevel(job.id))
-        val salaryBump = 1.15 + rng.nextDouble(0.0, 0.08)
-        val newTitle = JobLadder.titleFor(job.id, newLevel, job.title)
+        val nextRole = CareerGraphService.selectNextRoleForPromotion(
+            career = character.career,
+            preferredBranchOverride = preferredBranchOverride,
+            rng = rng,
+            catalog = careerGraphCatalog
+        )
+        val activeEmployer = character.career.currentEmployerId?.let { character.career.employersById[it] }
+        val salaryBump = if (character.career.annualRaiseFreezeYears > 0) {
+            1.0
+        } else {
+            (1.15 + rng.nextDouble(0.0, 0.08)) * EmployerEngine.salaryMultiplier(activeEmployer).coerceIn(0.92f, 1.12f)
+        }
         val perf = if (resetPerformance) 58f else character.career.performance
+        if (nextRole != null) {
+            val newPay = CareerGraphService.resolvePromotedPay(
+                currentSalary = job.baseSalary,
+                nextRole = nextRole,
+                countryCode = character.countryCode,
+                salaryBumpMultiplier = salaryBump,
+                catalog = careerGraphCatalog
+            )
+            val promotedJob = job.copy(
+                level = nextRole.level,
+                title = nextRole.defaultTitle,
+                baseSalary = newPay,
+                performanceScore = perf.roundToInt()
+            )
+            return JobModeEngine.syncModeOnHireOrPromotion(
+                WorkplaceV2Engine.ensureManagementDirectReports(
+                    character.copy(
+                        career = character.career.copy(
+                            currentJob = promotedJob,
+                            roleId = nextRole.id,
+                            branchId = nextRole.branchId,
+                            unlockedBranchIds = (character.career.unlockedBranchIds + nextRole.branchId).distinct(),
+                            performance = perf,
+                            stress = clampStress(character.career.stress - 5f),
+                            bossRelationship = clampBoss(character.career.bossRelationship + 5),
+                            yearsAtCurrentJob = 0,
+                            roleXp = 0,
+                            promotionsEarned = character.career.promotionsEarned + 1,
+                            activeRivalContention = null
+                        ),
+                        stats = character.stats.copy(
+                            happiness = clampStat(character.stats.happiness + 8)
+                        )
+                    ),
+                    rng = rng
+                ),
+                rng = rng,
+                catalog = careerGraphCatalog
+            )
+        }
+        val newLevel = (job.level + 1).coerceAtMost(maxCareerLevel(character.career, job))
+        val newTitle = JobLadder.titleFor(job.id, newLevel, job.title)
         val promotedJob = job.copy(
             level = newLevel,
             title = newTitle,
             baseSalary = (job.baseSalary * salaryBump).roundToInt(),
             performanceScore = perf.roundToInt()
         )
-        return character.copy(
-            career = character.career.copy(
-                currentJob = promotedJob,
-                performance = perf,
-                stress = clampStress(character.career.stress - 5f),
-                bossRelationship = clampBoss(character.career.bossRelationship + 5),
-                yearsAtCurrentJob = 0,
-                promotionsEarned = character.career.promotionsEarned + 1
+        return JobModeEngine.syncModeOnHireOrPromotion(
+            WorkplaceV2Engine.ensureManagementDirectReports(
+                character.copy(
+                    career = character.career.copy(
+                        currentJob = promotedJob,
+                        performance = perf,
+                        stress = clampStress(character.career.stress - 5f),
+                        bossRelationship = clampBoss(character.career.bossRelationship + 5),
+                        yearsAtCurrentJob = 0,
+                        promotionsEarned = character.career.promotionsEarned + 1,
+                        activeRivalContention = null
+                    ),
+                    stats = character.stats.copy(
+                        happiness = clampStat(character.stats.happiness + 8)
+                    )
+                ),
+                rng = rng
             ),
-            stats = character.stats.copy(
-                happiness = clampStat(character.stats.happiness + 8)
+            rng = rng,
+            catalog = careerGraphCatalog
+        )
+    }
+
+    fun maxCareerLevel(career: CareerState, job: Job): Int =
+        CareerGraphService.maxLevelForCareer(career, job, careerGraphCatalog)
+
+    fun progressionSnapshot(character: Character): CareerProgressionSnapshot? {
+        val job = character.career.currentJob ?: return null
+        return CareerGraphService.snapshot(character.career, job, careerGraphCatalog)
+    }
+
+    fun selectCareerBranch(character: Character, branchId: String): Character =
+        CareerGraphService.selectCareerBranch(character, branchId, careerGraphCatalog)
+
+    fun performLateralMove(character: Character, targetRoleId: String): Pair<Character, CareerResult> {
+        val job = character.career.currentJob ?: return character to CareerResult.Rejected
+        val currentRoleId = character.career.roleId ?: return character to CareerResult.Rejected
+        val allowed = careerGraphCatalog.lateralRolesFrom(currentRoleId)
+        val target = allowed.firstOrNull { it.id == targetRoleId } ?: return character to CareerResult.Rejected
+        val newSalary = maxOf(
+            job.baseSalary,
+            careerGraphCatalog.resolveRoleSalary(target, character.countryCode)
+        )
+        val movedJob = job.copy(
+            title = target.defaultTitle,
+            level = target.level,
+            baseSalary = newSalary
+        )
+        val updated = character.copy(
+            career = character.career.copy(
+                currentJob = movedJob,
+                industryId = careerGraphCatalog.pathById(target.pathId)?.industryId ?: character.career.industryId,
+                pathId = target.pathId,
+                roleId = target.id,
+                branchId = target.branchId,
+                preferredBranchId = target.branchId,
+                unlockedBranchIds = (character.career.unlockedBranchIds + target.branchId).distinct(),
+                yearsAtCurrentJob = 0,
+                roleXp = 0
+            ),
+            eventLog = EventLogCap.prepend(
+                character.eventLog,
+                "Moved laterally into ${target.defaultTitle} (L${target.level})."
             )
         )
+        return updated to CareerResult.Hired(movedJob)
     }
 
     /** Backfill company, colleagues, and synced performance for older saves. */
     fun ensureWorkplaceInitialized(character: Character): Character {
-        val job = character.career.currentJob ?: return character
-        var career = character.career
-        var changed = false
-        val seed = character.name.hashCode() xor job.id.hashCode()
+        val withComp = CompetencyEngine.ensureCompetenciesInitialized(character)
+        val job = withComp.career.currentJob ?: return withComp
+        var career = CareerGraphService.migrateCareerState(
+            career = withComp.career,
+            countryCode = withComp.countryCode,
+            catalog = careerGraphCatalog
+        )
+        var changed = (withComp != character) || (career != withComp.career)
+        val activeJob = career.currentJob ?: job
+        val seed = character.name.hashCode() xor activeJob.id.hashCode()
         if (career.companyName.isNullOrBlank()) {
             career = career.copy(companyName = JobLadder.randomCompanyName(seed))
             changed = true
@@ -2465,23 +2754,35 @@ class CareerEngine @Inject constructor(
             career = career.copy(colleagueRelationships = JobLadder.defaultColleagues(seed))
             changed = true
         }
-        if (career.performance == 50f && job.performanceScore != 50) {
-            career = career.copy(performance = job.performanceScore.toFloat())
+        if (career.performance == 50f && activeJob.performanceScore != 50) {
+            career = career.copy(performance = activeJob.performanceScore.toFloat())
             changed = true
-        } else if (job.performanceScore != career.performance.roundToInt()) {
+        } else if (activeJob.performanceScore != career.performance.roundToInt()) {
             career = career.copy(
-                currentJob = job.copy(performanceScore = career.performance.roundToInt())
+                currentJob = activeJob.copy(performanceScore = career.performance.roundToInt())
             )
             changed = true
         }
-        return if (!changed) character else character.copy(career = career)
+        val baseCompAndGraph = if (!changed) character else character.copy(career = career)
+        return EmployerEngine.ensureEmployerInitialized(
+            character = baseCompAndGraph,
+            rng = GameRandom.forCharacter(baseCompAndGraph),
+            catalog = careerGraphCatalog
+        ).let { WorkYearEngine.ensureAnnualGoalsInitialized(it, careerGraphCatalog) }
+            .let { JobMarketEngine.ensureCvTimelineSynced(it) }
+            .let {
+                if (it.career.lastCompensation == null && it.career.currentJob != null) {
+                    it.copy(career = it.career.copy(lastCompensation = CompensationEngine.computeTotalCompensation(it, careerGraphCatalog)))
+                } else it
+            }
     }
 
     private fun clearEmployment(
         character: Character,
         title: String,
         happinessDelta: Int
-    ): Character = character.copy(
+    ): Character = JobModeEngine.clearModeOnSeparation(
+        character.copy(
         career = character.career.copy(
             currentJob = null,
             yearsAtCurrentJob = 0,
@@ -2489,6 +2790,26 @@ class CareerEngine @Inject constructor(
             isDeployed = false,
             pendingDeployment = false,
             companyName = null,
+            currentEmployerId = null,
+            employerEquityUnits = 0,
+            annualRaiseFreezeYears = 0,
+            yearPlan = YearPlan(),
+            yearPlanCustomizedThisYear = false,
+            annualGoals = emptyList(),
+            activeStretchProjects = emptyList(),
+            pendingReviewSummary = null,
+            activeCounterOffer = null,
+            cvTimeline = character.career.cvTimeline.map {
+                if (it.endYear == null) it.copy(endYear = character.birthYear + character.age, separationReason = "Separated") else it
+            },
+            equityGrants = CompensationEngine.freezeUnvestedEquityOnSeparation(character, character.career.currentEmployerId).career.equityGrants,
+            industryId = null,
+            pathId = null,
+            roleId = null,
+            branchId = null,
+            preferredBranchId = null,
+            unlockedBranchIds = emptyList(),
+            roleXp = 0,
             performance = 50f,
             stress = 20f,
             bossRelationship = 0,
@@ -2497,11 +2818,18 @@ class CareerEngine @Inject constructor(
             officeWorkActionDoneThisYear = false,
             kissUpDoneThisYear = false,
             askPromotionDoneThisYear = false,
-            networkColleagueDoneThisYear = false
+            networkColleagueDoneThisYear = false,
+            activeRivalContention = null,
+            mentorPersonId = null,
+            managementState = ManagementState(
+                protegeGraduations = character.career.managementState.protegeGraduations,
+                legacyMentorshipPoints = character.career.managementState.legacyMentorshipPoints
+            )
         ),
         stats = character.stats.copy(
             happiness = clampStat(character.stats.happiness + happinessDelta)
         )
+    )
     )
 
     private fun withPerformance(character: Character, value: Float): Character {
@@ -2569,9 +2897,32 @@ class CareerEngine @Inject constructor(
         val worldSectorBias = jobId?.let { id ->
             worldModifierProvider.modifiersFor(character).sectorBias(WorldSectorCatalog.sectorFor(id))
         } ?: 0f
+        val targetRole = jobId?.let { careerGraphCatalog.resolveLegacyPosition(JobPool.findById(it.substringBefore('@')) ?: return@let null, character.countryCode)?.role }
+        val competencyFitDelta = CompetencyEngine.hireChanceFitDelta(character, targetRole)
+        val countryWorkDelta = countryWorkHireDelta(character, jobId)
         val base = 0.35f
-        return (base + smartsFactor + gpaFactor + looksFactor + healthFactor - recordPenalty - cultureShockPenalty + standingModifier + traitHireDelta + heirloomCareerBonus + perkCareerBonus + passionHireBonus + worldSectorBias)
+        return (base + smartsFactor + gpaFactor + looksFactor + healthFactor - recordPenalty - cultureShockPenalty + standingModifier + traitHireDelta + heirloomCareerBonus + perkCareerBonus + passionHireBonus + worldSectorBias + competencyFitDelta + countryWorkDelta)
             .coerceIn(0.1f, 0.95f)
+    }
+
+    private fun countryWorkHireDelta(character: Character, jobId: String?): Float {
+        val profile = CountryCatalog.workProfileFor(character.countryCode)
+        val cleanId = jobId?.substringBefore('@').orEmpty()
+        var delta = 0f
+        if (profile.publicSectorEntryRoute == PublicSectorEntryRoute.EXAM &&
+            cleanId in setOf("civil_servant", "diplomat", "county_extension_ke", "abuja_civil_liaison", "teacher")
+        ) {
+            delta += if (character.career.civilExamPassed) 0.18f else -0.18f
+        }
+        if (profile.apprenticeshipSystem == ApprenticeshipSystem.DUAL_TRAINING &&
+            cleanId in setOf("autoworker", "mechatroniker_de", "optics_tech_de", "ruhr_grid_tech_de", "electrician", "mechanic", "plumber", "boulanger", "baker_de")
+        ) {
+            delta += if (character.career.apprenticeshipCompleted || character.education.tradeCertificates.isNotEmpty()) 0.22f else -0.12f
+        }
+        if (profile.nationalServiceRequired && character.career.nationalServiceCompleted) {
+            delta += 0.08f
+        }
+        return delta
     }
 
     private fun criminalRecordHirePenalty(character: Character): Float {
@@ -2619,13 +2970,15 @@ class CareerEngine @Inject constructor(
         "%,d".format(amount)
 
     private fun applyWorkStress(character: Character, effort: WorkEffort): Character {
-        val burnoutMultiplier = if (
+        val activeEmployer = character.career.currentEmployerId?.let { character.career.employersById[it] }
+        val employerMult = EmployerEngine.burnoutMultiplier(activeEmployer)
+        val burnoutMultiplier = (if (
             character.career.sideHustleDoneThisYear && effort == WorkEffort.GRIND
         ) {
             SIDE_HUSTLE_BURNOUT_MULTIPLIER
         } else {
             1f
-        }
+        }) * employerMult
         return healthEngine.applyWorkEffortStress(character, effort, burnoutMultiplier)
     }
 
@@ -2637,6 +2990,8 @@ class CareerEngine @Inject constructor(
         if (character.stats.happiness < 35) modifier -= 4
         if (character.stats.health < 35) modifier -= 4
         if (character.stats.smarts < 35) modifier -= 3
+        val activeRole = character.career.roleId?.let(careerGraphCatalog::roleById)
+        modifier += CompetencyEngine.performanceFitModifier(character, activeRole)
         return modifier
     }
 
@@ -2830,8 +3185,13 @@ class CareerEngine @Inject constructor(
     }
 
     fun tickCareerTrackYear(character: Character): Character {
-        val clearedAttempt = character.copy(
-            career = character.career.copy(licenseExamAttemptedThisYear = false)
+        val withCompTick = CompetencyEngine.tickCompetenciesYear(
+            character = character,
+            catalog = careerGraphCatalog,
+            worldModifierProvider = worldModifierProvider
+        )
+        val clearedAttempt = withCompTick.copy(
+            career = withCompTick.career.copy(licenseExamAttemptedThisYear = false)
         )
         val track = clearedAttempt.career.careerTrack
         if (track == CareerTrack.NONE || clearedAttempt.career.trackLevel >= MAX_TRACK_LEVEL) {
@@ -2853,6 +3213,26 @@ class CareerEngine @Inject constructor(
             )
         )
     }
+
+    fun roleFitReport(character: Character): RoleFitReport {
+        val seeded = CompetencyEngine.ensureCompetenciesInitialized(character)
+        val role = seeded.career.roleId?.let(careerGraphCatalog::roleById)
+        return CompetencyEngine.computeRoleFit(seeded, role)
+    }
+
+    fun trainCompetency(
+        character: Character,
+        action: TrainingActionType,
+        focusCompetency: CompetencyType? = null,
+        rng: GameRandom? = null
+    ): TrainingResult = CompetencyEngine.performTraining(
+        character = character,
+        action = action,
+        focusCompetency = focusCompetency,
+        rng = rng,
+        catalog = careerGraphCatalog,
+        worldModifierProvider = worldModifierProvider
+    )
 
     fun licenseExamFee(character: Character, license: CareerLicense): Int {
         val base = when (license) {
@@ -3897,7 +4277,7 @@ class CareerEngine @Inject constructor(
         const val DOWNSIZING_EVENT_ID = "career_downsizing_system"
         private const val ONE_TIME_TAG = "one_time"
 
-        private const val MIN_JOB_AGE = 18
+        const val MIN_JOB_AGE = 18
         const val MIN_MILITARY_AGE = 18
         const val DEPLOYMENT_CHANCE = 0.20f
         const val HAZARD_PAY_MULTIPLIER = 2
@@ -3907,7 +4287,7 @@ class CareerEngine @Inject constructor(
         private const val HIGH_TIER_JOB_LEVEL = 3
         private const val COAST_PAY_MULTIPLIER = 0.72
         private const val GRIND_PAY_MULTIPLIER = 1.38
-        private const val MIN_RETIREMENT_AGE = 60
+        const val MIN_RETIREMENT_AGE = 60
         private const val PENSION_RATE_MIN = 0.40
         private const val PENSION_RATE_MAX = 0.60
         private const val PENSION_RATE_MIDPOINT = 0.50

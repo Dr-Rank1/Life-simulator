@@ -30,6 +30,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -556,8 +557,9 @@ private fun VisaRenewalActionCard(
                         color = tokens.inkPrimary
                     )
                     Text(
-                        text = stringResource(
-                            R.string.immigration_status_summary,
+                        text = pluralStringResource(
+                            R.plurals.immigration_status_summary,
+                            character.visaYearsRemaining,
                             character.currentVisa?.name?.lowercase() ?: stringResource(R.string.immigration_no_visa),
                             character.visaYearsRemaining
                         ),
@@ -566,7 +568,11 @@ private fun VisaRenewalActionCard(
                     )
                 }
                 StatusPill(
-                    label = "${character.visaYearsRemaining} yr",
+                    label = pluralStringResource(
+                        R.plurals.visa_years_chip,
+                        character.visaYearsRemaining,
+                        character.visaYearsRemaining
+                    ),
                     tone = warningTone
                 )
             }

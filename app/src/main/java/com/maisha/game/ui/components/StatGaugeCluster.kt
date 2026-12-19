@@ -33,14 +33,11 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.maisha.game.data.model.Stats
-import com.maisha.game.ui.theme.HairlineBorder
-import com.maisha.game.ui.theme.InkPrimary
-import com.maisha.game.ui.theme.InkSecondary
-import com.maisha.game.ui.theme.SlateNavyCard
 import com.maisha.game.ui.theme.StatHappiness
 import com.maisha.game.ui.theme.StatHealth
 import com.maisha.game.ui.theme.StatLooks
 import com.maisha.game.ui.theme.StatSmarts
+import com.maisha.game.ui.theme.MaishaKitTheme
 
 /**
  * Compact 4-stat ring gauge cluster for the primary Life HUD.
@@ -57,8 +54,8 @@ fun StatGaugeCluster(
             .fillMaxWidth()
             .clickable(onClick = onGaugeClick),
         shape = RoundedCornerShape(14.dp),
-        color = SlateNavyCard,
-        border = BorderStroke(1.dp, HairlineBorder)
+        color = MaishaKitTheme.tokens.surface,
+        border = BorderStroke(1.dp, MaishaKitTheme.tokens.hairline)
     ) {
         Row(
             modifier = Modifier
@@ -158,7 +155,7 @@ private fun StatRingGaugeItem(
                 style = MaterialTheme.typography.labelSmall,
                 fontSize = 9.sp,
                 fontWeight = FontWeight.Bold,
-                color = InkPrimary
+                color = MaishaKitTheme.tokens.inkPrimary
             )
         }
 
@@ -167,7 +164,7 @@ private fun StatRingGaugeItem(
             style = MaterialTheme.typography.labelSmall,
             fontSize = 8.sp,
             fontWeight = FontWeight.SemiBold,
-            color = InkSecondary,
+            color = MaishaKitTheme.tokens.inkSecondary,
             letterSpacing = 0.5.sp,
             maxLines = 1
         )

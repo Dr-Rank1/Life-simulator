@@ -42,19 +42,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.maisha.game.ui.theme.BorderCardSlate
-import com.maisha.game.ui.theme.CoralNegative
-import com.maisha.game.ui.theme.CreamMuted
-import com.maisha.game.ui.theme.DeepSlate
-import com.maisha.game.ui.theme.GoldAccent
-import com.maisha.game.ui.theme.Hairline
-import com.maisha.game.ui.theme.InkPrimary
-import com.maisha.game.ui.theme.InkSecondary
-import com.maisha.game.ui.theme.LifeGreen
-import com.maisha.game.ui.theme.PaperWhite
 import com.maisha.game.ui.theme.RoyalIndigo
-import com.maisha.game.ui.theme.SlateNavyMuted
 import com.maisha.game.ui.theme.TealPrimary
+import com.maisha.game.ui.theme.MaishaKitTheme
 
 /**
  * Risk tier for arcade activity tiles.
@@ -110,15 +100,15 @@ fun ActivityGridCard(
             ),
         shape = RoundedCornerShape(18.dp),
         colors = CardDefaults.cardColors(
-            containerColor = if (enabled) lerp(PaperWhite, iconTint, 0.085f) else SlateNavyMuted
+            containerColor = if (enabled) lerp(MaishaKitTheme.tokens.surface, iconTint, 0.085f) else MaishaKitTheme.tokens.surfaceSunken
         ),
         elevation = CardDefaults.cardElevation(defaultElevation = if (isPressed) 1.dp else 2.dp),
         border = BorderStroke(
             width = if (questHint != null) 1.5.dp else 1.dp,
             color = when {
-                questHint != null -> GoldAccent.copy(alpha = 0.65f)
+                questHint != null -> MaishaKitTheme.tokens.warning.accent.copy(alpha = 0.65f)
                 enabled -> iconTint.copy(alpha = 0.25f)
-                else -> BorderCardSlate
+                else -> MaishaKitTheme.tokens.hairline
             }
         )
     ) {
@@ -159,7 +149,7 @@ fun ActivityGridCard(
                     Icon(
                         imageVector = icon,
                         contentDescription = null,
-                        tint = if (enabled) iconTint else Color(0xFF94A3B8),
+                        tint = if (enabled) iconTint else MaishaKitTheme.tokens.inkTertiary,
                         modifier = Modifier.size(22.dp)
                     )
                 }
@@ -171,13 +161,13 @@ fun ActivityGridCard(
                     if (trailingBadge != null) {
                         Surface(
                             shape = RoundedCornerShape(6.dp),
-                            color = CoralNegative.copy(alpha = 0.12f)
+                            color = MaishaKitTheme.tokens.danger.accent.copy(alpha = 0.12f)
                         ) {
                             Text(
                                 text = trailingBadge,
                                 style = MaterialTheme.typography.labelSmall,
                                 fontWeight = FontWeight.Bold,
-                                color = CoralNegative,
+                                color = MaishaKitTheme.tokens.danger.accent,
                                 fontSize = 10.sp,
                                 modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
                             )
@@ -195,7 +185,7 @@ fun ActivityGridCard(
                                     .size(6.dp)
                                     .clip(CircleShape)
                                     .background(
-                                        if (i <= energyCost) GoldAccent else Hairline
+                                        if (i <= energyCost) MaishaKitTheme.tokens.warning.accent else MaishaKitTheme.tokens.hairline
                                     )
                             )
                         }
@@ -209,14 +199,14 @@ fun ActivityGridCard(
                     text = title,
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.Bold,
-                    color = if (enabled) InkPrimary else Color(0xFF94A3B8),
+                    color = if (enabled) MaishaKitTheme.tokens.inkPrimary else MaishaKitTheme.tokens.inkTertiary,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
                 Text(
                     text = subtitle,
                     style = MaterialTheme.typography.bodySmall,
-                    color = InkSecondary,
+                    color = MaishaKitTheme.tokens.inkSecondary,
                     fontSize = 11.sp,
                     lineHeight = 14.sp,
                     maxLines = 2,
@@ -235,14 +225,14 @@ fun ActivityGridCard(
                 if (questHint != null) {
                     Surface(
                         shape = RoundedCornerShape(4.dp),
-                        color = GoldAccent.copy(alpha = 0.15f)
+                        color = MaishaKitTheme.tokens.warning.accent.copy(alpha = 0.15f)
                     ) {
                         Text(
                             text = "QUEST",
                             style = MaterialTheme.typography.labelSmall,
                             fontSize = 9.sp,
                             fontWeight = FontWeight.ExtraBold,
-                            color = GoldAccent,
+                            color = MaishaKitTheme.tokens.warning.accent,
                             modifier = Modifier.padding(horizontal = 4.dp, vertical = 1.dp)
                         )
                     }
@@ -256,10 +246,10 @@ fun ActivityGridCard(
 @Composable
 private fun RiskBadgeChip(riskLevel: ActivityRiskLevel) {
     val (label, bg, fg) = when (riskLevel) {
-        ActivityRiskLevel.SAFE -> Triple("Safe", LifeGreen.copy(alpha = 0.12f), LifeGreen)
+        ActivityRiskLevel.SAFE -> Triple("Safe", MaishaKitTheme.tokens.positive.accent.copy(alpha = 0.12f), MaishaKitTheme.tokens.positive.accent)
         ActivityRiskLevel.LOW -> Triple("Low Risk", TealPrimary.copy(alpha = 0.12f), TealPrimary)
-        ActivityRiskLevel.MODERATE -> Triple("Moderate", GoldAccent.copy(alpha = 0.14f), GoldAccent)
-        ActivityRiskLevel.HIGH -> Triple("High Stakes", CoralNegative.copy(alpha = 0.14f), CoralNegative)
+        ActivityRiskLevel.MODERATE -> Triple("Moderate", MaishaKitTheme.tokens.warning.accent.copy(alpha = 0.14f), MaishaKitTheme.tokens.warning.accent)
+        ActivityRiskLevel.HIGH -> Triple("High Stakes", MaishaKitTheme.tokens.danger.accent.copy(alpha = 0.14f), MaishaKitTheme.tokens.danger.accent)
         ActivityRiskLevel.UNDERWORLD -> Triple("Underworld", RoyalIndigo.copy(alpha = 0.16f), RoyalIndigo)
     }
 

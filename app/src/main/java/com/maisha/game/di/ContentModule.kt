@@ -20,6 +20,8 @@ import com.maisha.game.data.content.WantedCatalog
 import com.maisha.game.data.content.WantedRepository
 import com.maisha.game.data.content.ArtCatalog
 import com.maisha.game.data.content.ArtRepository
+import com.maisha.game.data.AssetCareerGraphRepository
+import com.maisha.game.data.CareerGraphCatalog
 import com.maisha.game.data.model.WorldModifierProvider
 import com.maisha.game.domain.WorldEngine
 import dagger.Binds
@@ -75,4 +77,8 @@ abstract class ContentModule {
     @Binds
     @Singleton
     abstract fun bindWorldModifierProvider(impl: WorldEngine): WorldModifierProvider
+
+    @Binds
+    @Singleton
+    abstract fun bindCareerGraphCatalog(impl: AssetCareerGraphRepository): CareerGraphCatalog
 }

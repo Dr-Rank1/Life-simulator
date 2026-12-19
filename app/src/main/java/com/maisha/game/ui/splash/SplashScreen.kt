@@ -46,8 +46,9 @@ import androidx.core.splashscreen.SplashScreen
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import com.maisha.game.R
 import com.maisha.game.ui.theme.LocalReducedMotion
-import com.maisha.game.ui.theme.MaishaFontFamily
+import com.maisha.game.ui.theme.LocalMaishaFontFamily
 import com.maisha.game.ui.theme.MaishaKitTheme
+import com.maisha.game.ui.theme.MonumentPalettes
 import kotlinx.coroutines.delay
 import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.math.PI
@@ -81,7 +82,7 @@ fun MaishaSunriseMark(
     val glowColor = tokens.sunriseEnd
     val sunOuterColor = tokens.sunriseEnd
     val sunCoreColor = tokens.sunriseMid
-    val ridgeBackColor = if (tokens.isDark) Color(0xFF432111) else Color(0xFFD97706).copy(alpha = 0.24f)
+    val ridgeBackColor = if (tokens.isDark) MonumentPalettes.SplashRidgeDark else MonumentPalettes.SplashRidgeLight
     val ridgeFrontColor = tokens.sunriseStart
     val ridgeHighlightColor = tokens.warm.border
 
@@ -262,7 +263,7 @@ fun MaishaSunriseSplashOverlay(
             Text(
                 text = stringResource(R.string.label_game_brand_title).uppercase(),
                 style = MaterialTheme.typography.headlineLarge,
-                fontFamily = MaishaFontFamily,
+                fontFamily = LocalMaishaFontFamily.current,
                 fontWeight = FontWeight.Black,
                 letterSpacing = 3.sp,
                 color = tokens.inkPrimary,

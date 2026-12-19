@@ -12,10 +12,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import com.maisha.game.ui.theme.icons.rounded.AccountBalance
 import com.maisha.game.ui.theme.icons.rounded.Block
@@ -33,7 +31,6 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
@@ -52,15 +49,12 @@ import com.maisha.game.billing.BillingProducts
 import com.maisha.game.data.CountryCatalog
 import com.maisha.game.data.EconomyScaler
 import com.maisha.game.data.model.Character
-import com.maisha.game.ui.theme.CreamBg
-import com.maisha.game.ui.theme.GoldAccent
-import com.maisha.game.ui.theme.Hairline
-import com.maisha.game.ui.theme.InkPrimary
-import com.maisha.game.ui.theme.InkTertiary
-import com.maisha.game.ui.theme.LifeGreen
-import com.maisha.game.ui.theme.PaperWhite
-import com.maisha.game.ui.theme.SuccessGreen
+import com.maisha.game.ui.kit.SheetScaffold
+import com.maisha.game.ui.theme.AppIcons
+import com.maisha.game.ui.theme.MaishaContext
+import com.maisha.game.ui.theme.MaishaKitTheme
 import com.maisha.game.ui.theme.TealPrimary
+import com.maisha.game.ui.theme.Tone
 import com.maisha.game.util.formatMoney
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -79,80 +73,26 @@ fun DynastyVaultStoreSheet(
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val country = CountryCatalog.getCountry(character.countryCode)
 
-    ModalBottomSheet(
-        onDismissRequest = onDismiss,
+    SheetScaffold(
+        title = stringResource(R.string.store_vault_title),
+        subtitle = stringResource(R.string.store_vault_subtitle),
+        leadingIcon = AppIcons.BankVault,
+        tone = Tone.POSITIVE,
+        context = MaishaContext.FINANCE,
         sheetState = sheetState,
-        containerColor = com.maisha.game.ui.theme.PaperWhite,
+        onDismiss = onDismiss,
         modifier = modifier
     ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = 20.dp, vertical = 8.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
-        ) {
-            // Header
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                Box(
-                    modifier = Modifier
-                        .size(48.dp)
-                        .clip(CircleShape)
-                        .background(GoldAccent.copy(alpha = 0.15f)),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(
-                        imageVector = Icons.Rounded.AccountBalance,
-                        contentDescription = null,
-                        tint = GoldAccent,
-                        modifier = Modifier.size(26.dp)
-                    )
-                }
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = stringResource(R.string.store_vault_title),
-                        style = MaterialTheme.typography.titleLarge,
-                        fontWeight = FontWeight.Bold,
-                        color = InkPrimary
-                    )
-                    Text(
-                        text = stringResource(R.string.store_vault_subtitle),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = InkTertiary
-                    )
-                }
+            // Offline / Play Store unavailable notice (non-blocking inline notice with Jua)
+            if (!isBillingConnected || !isBillingAvailable) {
+                InlineOfflineFlavorNotice(
+                    body = stringResource(R.string.store_offline_notice)
+                )
             }
 
-            // Offline / Play Store unavailable notice
-            if (!isBillingConnected || !isBillingAvailable) {
-                Surface(
-                    shape = RoundedCornerShape(10.dp),
-                    color = CreamBg,
-                    border = BorderStroke(1.dp, Hairline),
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Row(
-                        modifier = Modifier.padding(12.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(10.dp)
-                    ) {
-                        Icon(
-                            imageVector = Icons.Rounded.CloudOff,
-                            contentDescription = null,
-                            tint = InkTertiary,
-                            modifier = Modifier.size(20.dp)
-                        )
-                        Text(
-                            text = stringResource(R.string.store_offline_notice),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = InkTertiary
-                        )
-                    }
-                }
+            // Ad-Free Dynasty Thank-You celebration banner
+            if (isAdFree) {
+                AdFreeThankYouBanner()
             }
 
             // Section 1: Permanent Dynasty Unlocks
@@ -160,7 +100,7 @@ fun DynastyVaultStoreSheet(
                 text = stringResource(R.string.store_permanent_unlocks),
                 style = MaterialTheme.typography.titleSmall,
                 fontWeight = FontWeight.Bold,
-                color = InkPrimary
+                color = MaishaKitTheme.tokens.inkPrimary
             )
 
             // Ad-Free Card
@@ -180,7 +120,7 @@ fun DynastyVaultStoreSheet(
                 title = stringResource(R.string.store_creator_pass_title),
                 description = stringResource(R.string.store_creator_pass_desc),
                 icon = Icons.Rounded.Star,
-                accentColor = GoldAccent,
+                accentColor = MaishaKitTheme.tokens.warning.accent,
                 isOwned = isCreatorPass,
                 formattedPrice = billingProducts[BillingProducts.PRODUCT_UNLOCK_CREATOR_PASS]
                     ?.oneTimePurchaseOfferDetails?.formattedPrice ?: "$4.99",
@@ -193,12 +133,12 @@ fun DynastyVaultStoreSheet(
                     text = stringResource(R.string.store_cash_vouchers),
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.Bold,
-                    color = InkPrimary
+                    color = MaishaKitTheme.tokens.inkPrimary
                 )
                 Text(
                     text = "Values dynamically scaled for ${country.displayName} (${country.currencyCode})",
                     style = MaterialTheme.typography.labelSmall,
-                    color = InkTertiary
+                    color = MaishaKitTheme.tokens.inkTertiary
                 )
             }
 
@@ -211,7 +151,7 @@ fun DynastyVaultStoreSheet(
                 title = stringResource(R.string.store_starter_title),
                 creditAmount = formatMoney(starterUnits, character.countryCode),
                 icon = Icons.Rounded.MonetizationOn,
-                accentColor = LifeGreen,
+                accentColor = MaishaKitTheme.tokens.positive.accent,
                 formattedPrice = billingProducts[BillingProducts.PRODUCT_CASH_STARTER]
                     ?.oneTimePurchaseOfferDetails?.formattedPrice ?: "$0.99",
                 onPurchase = { onPurchaseProduct(BillingProducts.PRODUCT_CASH_STARTER) }
@@ -241,14 +181,11 @@ fun DynastyVaultStoreSheet(
                 title = stringResource(R.string.store_tycoon_title),
                 creditAmount = formatMoney(tycoonUnits, character.countryCode),
                 icon = Icons.Rounded.AccountBalance,
-                accentColor = GoldAccent,
+                accentColor = MaishaKitTheme.tokens.warning.accent,
                 formattedPrice = billingProducts[BillingProducts.PRODUCT_CASH_TYCOON]
                     ?.oneTimePurchaseOfferDetails?.formattedPrice ?: "$9.99",
                 onPurchase = { onPurchaseProduct(BillingProducts.PRODUCT_CASH_TYCOON) }
             )
-
-            Spacer(modifier = Modifier.height(24.dp))
-        }
     }
 }
 
@@ -265,8 +202,8 @@ private fun StoreItemCard(
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(12.dp),
-        colors = CardDefaults.cardColors(containerColor = com.maisha.game.ui.theme.CardAzureBg),
-        border = BorderStroke(1.dp, com.maisha.game.ui.theme.CardAzureBorder)
+        colors = CardDefaults.cardColors(containerColor = MaishaKitTheme.tokens.pastels.azure.container),
+        border = BorderStroke(1.dp, MaishaKitTheme.tokens.pastels.azure.border)
     ) {
         Row(
             modifier = Modifier
@@ -294,19 +231,19 @@ private fun StoreItemCard(
                     text = title,
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.Bold,
-                    color = InkPrimary
+                    color = MaishaKitTheme.tokens.inkPrimary
                 )
                 Text(
                     text = description,
                     style = MaterialTheme.typography.bodySmall,
-                    color = InkTertiary
+                    color = MaishaKitTheme.tokens.inkTertiary
                 )
             }
             if (isOwned) {
                 Surface(
                     shape = RoundedCornerShape(12.dp),
-                    color = SuccessGreen.copy(alpha = 0.12f),
-                    border = BorderStroke(1.dp, SuccessGreen.copy(alpha = 0.35f))
+                    color = MaishaKitTheme.tokens.positive.accent.copy(alpha = 0.12f),
+                    border = BorderStroke(1.dp, MaishaKitTheme.tokens.positive.accent.copy(alpha = 0.35f))
                 ) {
                     Row(
                         modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
@@ -316,14 +253,14 @@ private fun StoreItemCard(
                         Icon(
                             imageVector = Icons.Rounded.CheckCircle,
                             contentDescription = null,
-                            tint = SuccessGreen,
+                            tint = MaishaKitTheme.tokens.positive.accent,
                             modifier = Modifier.size(14.dp)
                         )
                         Text(
                             text = stringResource(R.string.store_owned),
                             style = MaterialTheme.typography.labelSmall,
                             fontWeight = FontWeight.Bold,
-                            color = SuccessGreen
+                            color = MaishaKitTheme.tokens.positive.accent
                         )
                     }
                 }
@@ -357,8 +294,8 @@ private fun StoreVoucherCard(
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(12.dp),
-        colors = CardDefaults.cardColors(containerColor = com.maisha.game.ui.theme.CardAzureBg),
-        border = BorderStroke(1.dp, com.maisha.game.ui.theme.CardAzureBorder)
+        colors = CardDefaults.cardColors(containerColor = MaishaKitTheme.tokens.pastels.azure.container),
+        border = BorderStroke(1.dp, MaishaKitTheme.tokens.pastels.azure.border)
     ) {
         Row(
             modifier = Modifier
@@ -386,7 +323,7 @@ private fun StoreVoucherCard(
                     text = title,
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.Bold,
-                    color = InkPrimary
+                    color = MaishaKitTheme.tokens.inkPrimary
                 )
                 Text(
                     text = stringResource(R.string.store_credits_scaled, creditAmount),

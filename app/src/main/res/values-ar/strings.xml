@@ -87,4 +87,21 @@
     <string name="btn_shuffle_life">توليد حياة عشوائية</string>
     <string name="summary_doc_skip_all">تخطي الكل</string>
     <string name="btn_share_my_life">مشاركة قصتي</string>
+    <string name="btn_cancel">إلغاء</string>
+    <string name="settings_music_toggle">الموسيقى التصويرية</string>
+    <string name="settings_language">اللغة</string>
+    <string name="settings_language_desc">اختر لغة العرض لبطاقات القصة والقوائم.</string>
+    <string name="settings_privacy_policy">سياسة الخصوصية</string>
+    <string name="screen_slot_picker_title">حيواتك</string>
+    <string name="settings_music_volume_title">مستوى صوت الموسيقى</string>
+    <string name="settings_music_volume_desc">اضبط مستوى صوت الخلفية الموسيقية عبر مراحل الحياة.</string>
+    <string name="settings_effects_volume_title">مستوى صوت المؤثرات</string>
+    <string name="settings_effects_volume_desc">اضبط مستوى صوت النغمات والتنبيهات والإنجازات.</string>
+    <string name="simu_name">سيمو</string>
+    <string name="simu_app_bank">البنك</string>
+    <string name="simu_app_feed">المنشورات</string>
+    <string name="simu_app_match">المواعدة</string>
+    <string name="simu_app_jobs">الوظائف</string>
+    <string name="simu_app_news">الأخبار</string>
+    <string name="simu_app_contacts">جهات الاتصال</string>
 </resources>

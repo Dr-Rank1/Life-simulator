@@ -35,6 +35,7 @@ import com.maisha.game.R
 import com.maisha.game.data.model.Character
 import com.maisha.game.data.model.Job
 import com.maisha.game.data.model.SchoolStage
+import com.maisha.game.domain.career.EmployerEngine
 import com.maisha.game.ui.kit.LedgeButton
 import com.maisha.game.ui.kit.LedgeButtonSize
 import com.maisha.game.ui.kit.LedgeButtonVariant
@@ -222,6 +223,14 @@ fun JobOpportunityCard(
                     )
                 }
             }
+
+            // Prompt 47: Employer offer profile preview (6-axis culture radar, health meter, benefits & size)
+            val previewEmployer = EmployerEngine.previewEmployerForListing(character, job)
+            EmployerProfileCard(
+                employer = previewEmployer,
+                countryCode = countryCode,
+                compact = true
+            )
 
             // Apply / Locked CTA (>= 48dp touch target)
             LedgeButton(

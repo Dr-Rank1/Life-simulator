@@ -24,8 +24,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.maisha.game.R
 import com.maisha.game.data.model.HealthCondition
-import com.maisha.game.ui.theme.GoldAccent
-import com.maisha.game.ui.theme.StatHappiness
+import com.maisha.game.ui.theme.MaishaKitTheme
 
 @Composable
 fun ConditionBadge(
@@ -70,10 +69,11 @@ fun ConditionBadge(
     }
 }
 
+@Composable
 private fun severityColor(severity: Int): Color = when (severity) {
-    1 -> StatHappiness
-    2 -> GoldAccent
-    else -> com.maisha.game.ui.theme.CoralNegative
+    1 -> MaishaKitTheme.tokens.stats.happiness
+    2 -> MaishaKitTheme.tokens.warning.accent
+    else -> MaishaKitTheme.tokens.danger.accent
 }
 
 @Composable

@@ -1,0 +1,2090 @@
+{
+  "events": [
+    {
+      "id": "ke_chama_errand_01",
+      "minAge": 6,
+      "maxAge": 11,
+      "text": "Your aunt sends you to deliver tea leaves and exact change to her Saturday women's chama circle.",
+      "weight": 4,
+      "tags": [
+        "family",
+        "finance",
+        "one_time"
+      ],
+      "choices": [
+        {
+          "label": "Count coins thrice before handing",
+          "resultText": "Treasurer praises crisp accuracy and offers samosas for honest errands.",
+          "statEffects": {
+            "karma": 3,
+            "smarts": 2,
+            "money": 250
+          },
+          "parentalTrustEffect": 3,
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_community_goodwill",
+              "afterYears": [
+                2,
+                4
+              ],
+              "probability": 0.55,
+              "hint": "Trusted neighborhood errand runner."
+            }
+          ],
+          "setsConsequenceFlag": "ke_trusted_runner"
+        },
+        {
+          "label": "Rush back fast to catch pitch game",
+          "resultText": "Dropped receipt triggers twenty tense minutes recounting every envelope.",
+          "statEffects": {
+            "happiness": 2,
+            "karma": -1
+          },
+          "parentalTrustEffect": -3,
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_trust_fracture",
+              "afterYears": [
+                1,
+                2
+              ],
+              "probability": 0.5,
+              "hint": "Missing chama slip."
+            }
+          ]
+        }
+      ],
+      "restrictedToCountry": "KE"
+    },
+    {
+      "id": "ke_chama_errand_01_world",
+      "minAge": 6,
+      "maxAge": 11,
+      "text": "Your aunt sends you to deliver tea snacks and exact change to her weekend neighborhood savings circle.",
+      "weight": 4,
+      "tags": [
+        "family",
+        "finance",
+        "one_time"
+      ],
+      "choices": [
+        {
+          "label": "Count coins thrice before handing",
+          "resultText": "Treasurer praises crisp accuracy and offers samosas for honest errands.",
+          "statEffects": {
+            "karma": 3,
+            "smarts": 2,
+            "money": 250
+          },
+          "parentalTrustEffect": 3,
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_community_goodwill",
+              "afterYears": [
+                2,
+                4
+              ],
+              "probability": 0.55,
+              "hint": "Trusted neighborhood errand runner."
+            }
+          ],
+          "setsConsequenceFlag": "ke_trusted_runner"
+        },
+        {
+          "label": "Rush back fast to catch pitch game",
+          "resultText": "Dropped receipt triggers twenty tense minutes recounting every envelope.",
+          "statEffects": {
+            "happiness": 2,
+            "karma": -1
+          },
+          "parentalTrustEffect": -3,
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_trust_fracture",
+              "afterYears": [
+                1,
+                2
+              ],
+              "probability": 0.5,
+              "hint": "Missing chama slip."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ke_arc_tech_01",
+      "minAge": 7,
+      "maxAge": 12,
+      "text": "At the estate cyber café near Mombasa Road, a quiet technician lets kids sort scrapped circuit boards.",
+      "weight": 4,
+      "tags": [
+        "education",
+        "one_time"
+      ],
+      "choices": [
+        {
+          "label": "Sort resistors cleanly by color",
+          "resultText": "He teaches safe soldering basics and gifts a pocket digital multimeter.",
+          "statEffects": {
+            "smarts": 4,
+            "happiness": 2
+          },
+          "skillXp": {
+            "PROGRAMMING": 3
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_skill_dividend",
+              "afterYears": [
+                2,
+                4
+              ],
+              "probability": 0.45,
+              "hint": "Early circuit mentor."
+            }
+          ],
+          "aptitudeBoost": "TECH_TINKERING"
+        },
+        {
+          "label": "Play racing clips till dusk closes",
+          "resultText": "Thrilling high-score streak ends cleanly at dusk curfew without learning boards.",
+          "statEffects": {
+            "happiness": 4,
+            "smarts": -1
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_school_rumor",
+              "afterYears": [
+                1,
+                2
+              ],
+              "probability": 0.3,
+              "hint": "Cyber arcade habit."
+            }
+          ]
+        }
+      ],
+      "restrictedToCountry": "KE"
+    },
+    {
+      "id": "ke_arc_tech_01_world",
+      "minAge": 7,
+      "maxAge": 12,
+      "text": "At a small neighborhood repair shop in {city}, a technician lets kids sort salvaged circuit boards.",
+      "weight": 4,
+      "tags": [
+        "education",
+        "one_time"
+      ],
+      "choices": [
+        {
+          "label": "Sort resistors cleanly by color",
+          "resultText": "He teaches safe soldering basics and gifts a pocket digital multimeter.",
+          "statEffects": {
+            "smarts": 4,
+            "happiness": 2
+          },
+          "skillXp": {
+            "PROGRAMMING": 3
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_skill_dividend",
+              "afterYears": [
+                2,
+                4
+              ],
+              "probability": 0.45,
+              "hint": "Early circuit mentor."
+            }
+          ],
+          "aptitudeBoost": "TECH_TINKERING"
+        },
+        {
+          "label": "Play racing clips till dusk closes",
+          "resultText": "Thrilling high-score streak ends cleanly at dusk curfew without learning boards.",
+          "statEffects": {
+            "happiness": 4,
+            "smarts": -1
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_school_rumor",
+              "afterYears": [
+                1,
+                2
+              ],
+              "probability": 0.3,
+              "hint": "Cyber arcade habit."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ke_rainy_shamba_02",
+      "minAge": 5,
+      "maxAge": 11,
+      "text": "Long April rains flood red murram footpaths right before Friday morning primary assembly.",
+      "weight": 4,
+      "tags": [
+        "health",
+        "school"
+      ],
+      "choices": [
+        {
+          "label": "Pack gumboots and spare wool socks",
+          "resultText": "Clean dry feet keep focus sharp through double arithmetic.",
+          "statEffects": {
+            "health": 3,
+            "smarts": 1
+          },
+          "gpaEffect": 0.05,
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_clinic_followup",
+              "afterYears": [
+                1,
+                2
+              ],
+              "probability": 0.25,
+              "hint": "Seasonal foot warmth."
+            }
+          ]
+        },
+        {
+          "label": "Dash barefoot carrying canvas shoes",
+          "resultText": "Quick dodge saves shiny shoes—until chilled mud brings sneezes Sunday.",
+          "statEffects": {
+            "happiness": 2,
+            "health": -3
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_clinic_followup",
+              "afterYears": [
+                1,
+                2
+              ],
+              "probability": 0.7,
+              "hint": "Rainy-walk head cold."
+            }
+          ]
+        }
+      ],
+      "restrictedToCountry": "KE"
+    },
+    {
+      "id": "ke_rainy_shamba_02_world",
+      "minAge": 5,
+      "maxAge": 11,
+      "text": "Spring cloudbursts flood gravel school footpaths right before Friday morning assembly.",
+      "weight": 4,
+      "tags": [
+        "health",
+        "school"
+      ],
+      "choices": [
+        {
+          "label": "Pack gumboots and spare wool socks",
+          "resultText": "Clean dry feet keep focus sharp through double arithmetic.",
+          "statEffects": {
+            "health": 3,
+            "smarts": 1
+          },
+          "gpaEffect": 0.05,
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_clinic_followup",
+              "afterYears": [
+                1,
+                2
+              ],
+              "probability": 0.25,
+              "hint": "Seasonal foot warmth."
+            }
+          ]
+        },
+        {
+          "label": "Dash barefoot carrying canvas shoes",
+          "resultText": "Quick dodge saves shiny shoes—until chilled mud brings sneezes Sunday.",
+          "statEffects": {
+            "happiness": 2,
+            "health": -3
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_clinic_followup",
+              "afterYears": [
+                1,
+                2
+              ],
+              "probability": 0.7,
+              "hint": "Rainy-walk head cold."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ke_matatu_seat_03",
+      "minAge": 8,
+      "maxAge": 12,
+      "text": "An older market woman climbs into a packed {transportMode} balancing woven sisal baskets.",
+      "weight": 4,
+      "tags": [
+        "general",
+        "positive"
+      ],
+      "choices": [
+        {
+          "label": "Hop up neatly and hold her basket",
+          "resultText": "Grateful blessing warms passengers; conductor waves off half your fare.",
+          "statEffects": {
+            "karma": 4,
+            "happiness": 3,
+            "money": 150
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_community_goodwill",
+              "afterYears": [
+                1,
+                3
+              ],
+              "probability": 0.5,
+              "hint": "Kind transit reputation."
+            }
+          ]
+        },
+        {
+          "label": "Keep headphones glued to window",
+          "resultText": "Comfortable legroom holds steady amid pointed glances along seats.",
+          "statEffects": {
+            "happiness": 1,
+            "karma": -2
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_trust_fracture",
+              "afterYears": [
+                1,
+                1
+              ],
+              "probability": 0.3,
+              "hint": "Quiet commuter sigh."
+            }
+          ]
+        }
+      ],
+      "restrictedToCountry": "KE"
+    },
+    {
+      "id": "ke_matatu_seat_03_world",
+      "minAge": 8,
+      "maxAge": 12,
+      "text": "An older market shopper steps onto a packed {transportMode} balancing heavy grocery bags.",
+      "weight": 4,
+      "tags": [
+        "general",
+        "positive"
+      ],
+      "choices": [
+        {
+          "label": "Hop up neatly and hold her basket",
+          "resultText": "Grateful blessing warms passengers; conductor waves off half your fare.",
+          "statEffects": {
+            "karma": 4,
+            "happiness": 3,
+            "money": 150
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_community_goodwill",
+              "afterYears": [
+                1,
+                3
+              ],
+              "probability": 0.5,
+              "hint": "Kind transit reputation."
+            }
+          ]
+        },
+        {
+          "label": "Keep headphones glued to window",
+          "resultText": "Comfortable legroom holds steady amid pointed glances along seats.",
+          "statEffects": {
+            "happiness": 1,
+            "karma": -2
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_trust_fracture",
+              "afterYears": [
+                1,
+                1
+              ],
+              "probability": 0.3,
+              "hint": "Quiet commuter sigh."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ke_arc_tech_02",
+      "minAge": 14,
+      "maxAge": 21,
+      "text": "After {secondaryExam}, a Nairobi youth hub awards micro-grants for clean county tech demos—or TVET bursaries.",
+      "weight": 4,
+      "tags": [
+        "education",
+        "career",
+        "one_time",
+        "requires_event_ke_arc_tech_01"
+      ],
+      "choices": [
+        {
+          "label": "Build SMS clinic queue prototype",
+          "resultText": "County clinics pilot your clean scheduler, paying steady winter stipends.",
+          "statEffects": {
+            "money": 4800,
+            "smarts": 4,
+            "karma": 3
+          },
+          "skillXp": {
+            "PROGRAMMING": 6
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_skill_dividend",
+              "afterYears": [
+                1,
+                3
+              ],
+              "probability": 0.75,
+              "hint": "Civic tech pilot follow-up."
+            }
+          ]
+        },
+        {
+          "label": "Enter loud campus DJ gear hustle",
+          "resultText": "Wild launch parties pull crowds cleanly before licensing disputes pause gear.",
+          "statEffects": {
+            "happiness": 5,
+            "money": 2600,
+            "health": -1
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_audit_letter",
+              "afterYears": [
+                1,
+                2
+              ],
+              "probability": 0.55,
+              "hint": "Event sound permit."
+            }
+          ]
+        }
+      ],
+      "requires_event": "ke_arc_tech_01",
+      "restrictedToCountry": "KE"
+    },
+    {
+      "id": "ke_arc_tech_02_world",
+      "minAge": 14,
+      "maxAge": 21,
+      "text": "After {secondaryExam}, a {city} youth innovation hub awards micro-grants or trade college bursaries.",
+      "weight": 4,
+      "tags": [
+        "education",
+        "career",
+        "one_time",
+        "requires_event_ke_arc_tech_01_world"
+      ],
+      "choices": [
+        {
+          "label": "Build SMS clinic queue prototype",
+          "resultText": "County clinics pilot your clean scheduler, paying steady winter stipends.",
+          "statEffects": {
+            "money": 4800,
+            "smarts": 4,
+            "karma": 3
+          },
+          "skillXp": {
+            "PROGRAMMING": 6
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_skill_dividend",
+              "afterYears": [
+                1,
+                3
+              ],
+              "probability": 0.75,
+              "hint": "Civic tech pilot follow-up."
+            }
+          ]
+        },
+        {
+          "label": "Enter loud campus DJ gear hustle",
+          "resultText": "Wild launch parties pull crowds cleanly before licensing disputes pause gear.",
+          "statEffects": {
+            "happiness": 5,
+            "money": 2600,
+            "health": -1
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_audit_letter",
+              "afterYears": [
+                1,
+                2
+              ],
+              "probability": 0.55,
+              "hint": "Event sound permit."
+            }
+          ]
+        }
+      ],
+      "requires_event": "ke_arc_tech_01_world"
+    },
+    {
+      "id": "ke_fees_choice_04",
+      "minAge": 16,
+      "maxAge": 22,
+      "text": "College registration falls on the exact Monday an uncle asks your family to co-fund a farm borehole pump.",
+      "weight": 4,
+      "tags": [
+        "family",
+        "finance",
+        "education"
+      ],
+      "choices": [
+        {
+          "label": "Split partial {moneyApp} pledge fairly",
+          "resultText": "Clear limits preserve term tuition while easing upcountry pumping costs.",
+          "statEffects": {
+            "money": -2800,
+            "karma": 3,
+            "smarts": 1
+          },
+          "familyRelationshipEffect": 4,
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_community_goodwill",
+              "afterYears": [
+                2,
+                4
+              ],
+              "probability": 0.5,
+              "hint": "Upcountry water gratitude."
+            }
+          ]
+        },
+        {
+          "label": "Cover pump whole and defer term",
+          "resultText": "Beloved hero back home—though catching missed college credits drags hard later.",
+          "statEffects": {
+            "money": -5500,
+            "karma": 5
+          },
+          "gpaEffect": -0.2,
+          "familyRelationshipEffect": 7,
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_burnout_flare",
+              "afterYears": [
+                1,
+                2
+              ],
+              "probability": 0.65,
+              "hint": "Deferred study catch-up."
+            }
+          ]
+        }
+      ],
+      "restrictedToCountry": "KE"
+    },
+    {
+      "id": "ke_fees_choice_04_world",
+      "minAge": 16,
+      "maxAge": 22,
+      "text": "Term registration falls the same week relatives appeal for help repairing a shared family water pump.",
+      "weight": 4,
+      "tags": [
+        "family",
+        "finance",
+        "education"
+      ],
+      "choices": [
+        {
+          "label": "Split partial {moneyApp} pledge fairly",
+          "resultText": "Clear limits preserve term tuition while easing upcountry pumping costs.",
+          "statEffects": {
+            "money": -2800,
+            "karma": 3,
+            "smarts": 1
+          },
+          "familyRelationshipEffect": 4,
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_community_goodwill",
+              "afterYears": [
+                2,
+                4
+              ],
+              "probability": 0.5,
+              "hint": "Upcountry water gratitude."
+            }
+          ]
+        },
+        {
+          "label": "Cover pump whole and defer term",
+          "resultText": "Beloved hero back home—though catching missed college credits drags hard later.",
+          "statEffects": {
+            "money": -5500,
+            "karma": 5
+          },
+          "gpaEffect": -0.2,
+          "familyRelationshipEffect": 7,
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_burnout_flare",
+              "afterYears": [
+                1,
+                2
+              ],
+              "probability": 0.65,
+              "hint": "Deferred study catch-up."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ke_mitumba_stall_05",
+      "minAge": 15,
+      "maxAge": 22,
+      "text": "Early dawn wholesale bales open behind Gikomba; clean denim jackets vanish before seven AM.",
+      "weight": 4,
+      "tags": [
+        "career",
+        "gig",
+        "finance"
+      ],
+      "choices": [
+        {
+          "label": "Curate neat washed items cleanly",
+          "resultText": "Clean pressed collars attract repeat campus buyers cleanly via {moneyApp}.",
+          "statEffects": {
+            "money": 4200,
+            "smarts": 2,
+            "looks": 1
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_skill_dividend",
+              "afterYears": [
+                1,
+                3
+              ],
+              "probability": 0.6,
+              "hint": "Reliable style reseller."
+            }
+          ],
+          "aptitudeBoost": "STREET_HUSTLE"
+        },
+        {
+          "label": "Grab cheap mixed bulk sight unseen",
+          "resultText": "Fast cheap haul packs luggage fast—halved by torn zippers underneath.",
+          "statEffects": {
+            "money": 1400,
+            "happiness": -1
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_debt_hangover",
+              "afterYears": [
+                1,
+                2
+              ],
+              "probability": 0.55,
+              "hint": "Unsold damaged stock."
+            }
+          ]
+        }
+      ],
+      "restrictedToCountry": "KE"
+    },
+    {
+      "id": "ke_mitumba_stall_05_world",
+      "minAge": 15,
+      "maxAge": 22,
+      "text": "Dawn wholesale textile bales open behind {city}'s depot; clean vintage jackets go before seven AM.",
+      "weight": 4,
+      "tags": [
+        "career",
+        "gig",
+        "finance"
+      ],
+      "choices": [
+        {
+          "label": "Curate neat washed items cleanly",
+          "resultText": "Clean pressed collars attract repeat campus buyers cleanly via {moneyApp}.",
+          "statEffects": {
+            "money": 4200,
+            "smarts": 2,
+            "looks": 1
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_skill_dividend",
+              "afterYears": [
+                1,
+                3
+              ],
+              "probability": 0.6,
+              "hint": "Reliable style reseller."
+            }
+          ],
+          "aptitudeBoost": "STREET_HUSTLE"
+        },
+        {
+          "label": "Grab cheap mixed bulk sight unseen",
+          "resultText": "Fast cheap haul packs luggage fast—halved by torn zippers underneath.",
+          "statEffects": {
+            "money": 1400,
+            "happiness": -1
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_debt_hangover",
+              "afterYears": [
+                1,
+                2
+              ],
+              "probability": 0.55,
+              "hint": "Unsold damaged stock."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ke_loan_app_06",
+      "minAge": 18,
+      "maxAge": 22,
+      "text": "Flashy mobile credit banners promise instant {moneyApp} cash in ten seconds with murky daily rollovers.",
+      "weight": 4,
+      "tags": [
+        "finance",
+        "negative"
+      ],
+      "choices": [
+        {
+          "label": "Delete app and join youth SACCO",
+          "resultText": "Patient savings shares cover emergencies quietly without penalty traps.",
+          "statEffects": {
+            "money": 1200,
+            "smarts": 3
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_skill_dividend",
+              "afterYears": [
+                2,
+                4
+              ],
+              "probability": 0.4,
+              "hint": "Steady SACCO dividend."
+            }
+          ]
+        },
+        {
+          "label": "Borrow quick weekend cash cleanly",
+          "resultText": "Great weekend outing melts down quickly when weekly interest compounds fiercely.",
+          "statEffects": {
+            "happiness": 3,
+            "money": -2400
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_debt_hangover",
+              "afterYears": [
+                1,
+                2
+              ],
+              "probability": 0.9,
+              "hint": "High mobile loan APR."
+            }
+          ]
+        }
+      ],
+      "restrictedToCountry": "KE"
+    },
+    {
+      "id": "ke_loan_app_06_world",
+      "minAge": 18,
+      "maxAge": 22,
+      "text": "Flashy mobile lending banners promise instant {moneyApp} cash in seconds with fine-print rollover clauses.",
+      "weight": 4,
+      "tags": [
+        "finance",
+        "negative"
+      ],
+      "choices": [
+        {
+          "label": "Delete app and join youth SACCO",
+          "resultText": "Patient savings shares cover emergencies quietly without penalty traps.",
+          "statEffects": {
+            "money": 1200,
+            "smarts": 3
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_skill_dividend",
+              "afterYears": [
+                2,
+                4
+              ],
+              "probability": 0.4,
+              "hint": "Steady SACCO dividend."
+            }
+          ]
+        },
+        {
+          "label": "Borrow quick weekend cash cleanly",
+          "resultText": "Great weekend outing melts down quickly when weekly interest compounds fiercely.",
+          "statEffects": {
+            "happiness": 3,
+            "money": -2400
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_debt_hangover",
+              "afterYears": [
+                1,
+                2
+              ],
+              "probability": 0.9,
+              "hint": "High mobile loan APR."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ke_boda_safety_07",
+      "minAge": 17,
+      "maxAge": 22,
+      "text": "Evening downpours gridlock arteries as riders offer fast weaving motorbike shortcuts without spare helmets.",
+      "weight": 4,
+      "tags": [
+        "health",
+        "general"
+      ],
+      "choices": [
+        {
+          "label": "Wait in shelter for safe {transportMode}",
+          "resultText": "Dry patience arrives forty minutes late with knees and skull spotless.",
+          "statEffects": {
+            "health": 3,
+            "smarts": 1,
+            "money": -300
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_clinic_followup",
+              "afterYears": [
+                1,
+                2
+              ],
+              "probability": 0.2,
+              "hint": "Safe travel habit."
+            }
+          ]
+        },
+        {
+          "label": "Hop aboard bare-headed through gap",
+          "resultText": "Fast arrival wins early dinner—before skidding gravel bruises ribs sharply.",
+          "statEffects": {
+            "happiness": 1,
+            "health": -5
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_clinic_followup",
+              "afterYears": [
+                1,
+                1
+              ],
+              "probability": 0.85,
+              "hint": "Road rash check."
+            }
+          ]
+        }
+      ],
+      "restrictedToCountry": "KE"
+    },
+    {
+      "id": "ke_boda_safety_07_world",
+      "minAge": 17,
+      "maxAge": 22,
+      "text": "Evening storms gridlock main avenues as scooter couriers offer brisk weaving rides without helmets.",
+      "weight": 4,
+      "tags": [
+        "health",
+        "general"
+      ],
+      "choices": [
+        {
+          "label": "Wait in shelter for safe {transportMode}",
+          "resultText": "Dry patience arrives forty minutes late with knees and skull spotless.",
+          "statEffects": {
+            "health": 3,
+            "smarts": 1,
+            "money": -300
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_clinic_followup",
+              "afterYears": [
+                1,
+                2
+              ],
+              "probability": 0.2,
+              "hint": "Safe travel habit."
+            }
+          ]
+        },
+        {
+          "label": "Hop aboard bare-headed through gap",
+          "resultText": "Fast arrival wins early dinner—before skidding gravel bruises ribs sharply.",
+          "statEffects": {
+            "happiness": 1,
+            "health": -5
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_clinic_followup",
+              "afterYears": [
+                1,
+                1
+              ],
+              "probability": 0.85,
+              "hint": "Road rash check."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ke_arc_tech_03",
+      "minAge": 24,
+      "maxAge": 42,
+      "text": "Your early county-tech reputation lands a tender invite linking rural dairy co-ops across {city} markets.",
+      "weight": 4,
+      "tags": [
+        "career",
+        "finance",
+        "one_time",
+        "requires_event_ke_arc_tech_02"
+      ],
+      "choices": [
+        {
+          "label": "Bid transparent milestone terms",
+          "resultText": "Clean escrow delivery scales regionally cleanly with glowing audits.",
+          "statEffects": {
+            "money": 18000,
+            "smarts": 4,
+            "karma": 4
+          },
+          "performanceEffect": 8,
+          "outcomes": [
+            {
+              "id": "scaled",
+              "weight": 72,
+              "resultText": "Three neighboring regions adopt your clean payment gateway!",
+              "modifiers": [
+                "+15 if skill:PROGRAMMING>=3",
+                "+10 if trait:PRAGMATIC"
+              ],
+              "statEffects": {
+                "money": 11000,
+                "happiness": 5
+              }
+            },
+            {
+              "id": "delayed",
+              "weight": 28,
+              "resultText": "Procurement paperwork drags out six quiet months before settling.",
+              "statEffects": {
+                "money": 3000,
+                "happiness": -1
+              },
+              "schedules": [
+                {
+                  "eventId": "wave5_conseq_audit_letter",
+                  "afterYears": [
+                    1,
+                    2
+                  ],
+                  "probability": 0.5,
+                  "hint": "Tender paperwork query."
+                }
+              ]
+            }
+          ],
+          "visibleOdds": true
+        },
+        {
+          "label": "Subcontract rush build quietly",
+          "resultText": "Quick upfront slice clears cleanly while bug tickets stain future bids.",
+          "statEffects": {
+            "money": 9500,
+            "karma": -3
+          },
+          "performanceEffect": -3,
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_audit_letter",
+              "afterYears": [
+                1,
+                2
+              ],
+              "probability": 0.8,
+              "hint": "Subcontractor bug review."
+            }
+          ]
+        }
+      ],
+      "requires_event": "ke_arc_tech_02",
+      "restrictedToCountry": "KE"
+    },
+    {
+      "id": "ke_arc_tech_03_world",
+      "minAge": 24,
+      "maxAge": 42,
+      "text": "Your early civic-tech reputation lands an enterprise contract linking regional co-ops across {city}.",
+      "weight": 4,
+      "tags": [
+        "career",
+        "finance",
+        "one_time",
+        "requires_event_ke_arc_tech_02_world"
+      ],
+      "choices": [
+        {
+          "label": "Bid transparent milestone terms",
+          "resultText": "Clean escrow delivery scales regionally cleanly with glowing audits.",
+          "statEffects": {
+            "money": 18000,
+            "smarts": 4,
+            "karma": 4
+          },
+          "performanceEffect": 8,
+          "outcomes": [
+            {
+              "id": "scaled",
+              "weight": 72,
+              "resultText": "Three neighboring regions adopt your clean payment gateway!",
+              "modifiers": [
+                "+15 if skill:PROGRAMMING>=3",
+                "+10 if trait:PRAGMATIC"
+              ],
+              "statEffects": {
+                "money": 11000,
+                "happiness": 5
+              }
+            },
+            {
+              "id": "delayed",
+              "weight": 28,
+              "resultText": "Procurement paperwork drags out six quiet months before settling.",
+              "statEffects": {
+                "money": 3000,
+                "happiness": -1
+              },
+              "schedules": [
+                {
+                  "eventId": "wave5_conseq_audit_letter",
+                  "afterYears": [
+                    1,
+                    2
+                  ],
+                  "probability": 0.5,
+                  "hint": "Tender paperwork query."
+                }
+              ]
+            }
+          ],
+          "visibleOdds": true
+        },
+        {
+          "label": "Subcontract rush build quietly",
+          "resultText": "Quick upfront slice clears cleanly while bug tickets stain future bids.",
+          "statEffects": {
+            "money": 9500,
+            "karma": -3
+          },
+          "performanceEffect": -3,
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_audit_letter",
+              "afterYears": [
+                1,
+                2
+              ],
+              "probability": 0.8,
+              "hint": "Subcontractor bug review."
+            }
+          ]
+        }
+      ],
+      "requires_event": "ke_arc_tech_02_world"
+    },
+    {
+      "id": "ke_black_tax_08",
+      "minAge": 24,
+      "maxAge": 44,
+      "text": "A quarterly performance bonus lands just as three WhatsApp family groups request urgent school & medical help.",
+      "weight": 4,
+      "tags": [
+        "family",
+        "finance"
+      ],
+      "choices": [
+        {
+          "label": "Set clear compassionate monthly pot",
+          "resultText": "Structured aid builds lasting respect without draining rent buffers.",
+          "statEffects": {
+            "money": -5500,
+            "karma": 5,
+            "happiness": 2
+          },
+          "familyRelationshipEffect": 6,
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_community_goodwill",
+              "afterYears": [
+                2,
+                4
+              ],
+              "probability": 0.65,
+              "hint": "Family budget balance."
+            }
+          ]
+        },
+        {
+          "label": "Send every shilling away cleanly",
+          "resultText": "Deep adoration greets family holidays alongside creeping landlord stress.",
+          "statEffects": {
+            "money": -12500,
+            "karma": 6
+          },
+          "familyRelationshipEffect": 9,
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_debt_hangover",
+              "afterYears": [
+                1,
+                2
+              ],
+              "probability": 0.8,
+              "hint": "Empty personal reserve."
+            }
+          ]
+        }
+      ],
+      "restrictedToCountry": "KE"
+    },
+    {
+      "id": "ke_black_tax_08_world",
+      "minAge": 24,
+      "maxAge": 44,
+      "text": "A quarterly bonus clears into {moneyApp} the same week three relatives ask urgently for school & clinic bills.",
+      "weight": 4,
+      "tags": [
+        "family",
+        "finance"
+      ],
+      "choices": [
+        {
+          "label": "Set clear compassionate monthly pot",
+          "resultText": "Structured aid builds lasting respect without draining rent buffers.",
+          "statEffects": {
+            "money": -5500,
+            "karma": 5,
+            "happiness": 2
+          },
+          "familyRelationshipEffect": 6,
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_community_goodwill",
+              "afterYears": [
+                2,
+                4
+              ],
+              "probability": 0.65,
+              "hint": "Family budget balance."
+            }
+          ]
+        },
+        {
+          "label": "Send every shilling away cleanly",
+          "resultText": "Deep adoration greets family holidays alongside creeping landlord stress.",
+          "statEffects": {
+            "money": -12500,
+            "karma": 6
+          },
+          "familyRelationshipEffect": 9,
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_debt_hangover",
+              "afterYears": [
+                1,
+                2
+              ],
+              "probability": 0.8,
+              "hint": "Empty personal reserve."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ke_plot_survey_09",
+      "minAge": 25,
+      "maxAge": 45,
+      "text": "Smooth estate brokers offer a 'hot corner plot' near expanding tarmac with handwritten title photocopies.",
+      "weight": 4,
+      "tags": [
+        "finance",
+        "crime",
+        "content_violence_crime"
+      ],
+      "choices": [
+        {
+          "label": "Pay public land registry search",
+          "resultText": "Search exposes duplicate claimant—saving your entire life deposit cleanly.",
+          "statEffects": {
+            "money": -1400,
+            "smarts": 4,
+            "happiness": 2
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_audit_letter",
+              "afterYears": [
+                1,
+                2
+              ],
+              "probability": 0.2,
+              "hint": "Clean title check."
+            }
+          ]
+        },
+        {
+          "label": "Wire deposit fast before others grab",
+          "resultText": "Shiny stakes vanish overnight once court injunctions padlock the fence.",
+          "statEffects": {
+            "money": -19000,
+            "happiness": -6,
+            "karma": 1
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_debt_hangover",
+              "afterYears": [
+                1,
+                2
+              ],
+              "probability": 0.85,
+              "hint": "Disputed land loss."
+            }
+          ]
+        }
+      ],
+      "restrictedToCountry": "KE"
+    },
+    {
+      "id": "ke_plot_survey_09_world",
+      "minAge": 25,
+      "maxAge": 45,
+      "text": "Eager real estate brokers offer a 'fast-appreciating corner lot' downtown with unofficial paper photocopies.",
+      "weight": 4,
+      "tags": [
+        "finance",
+        "crime",
+        "content_violence_crime"
+      ],
+      "choices": [
+        {
+          "label": "Pay public land registry search",
+          "resultText": "Search exposes duplicate claimant—saving your entire life deposit cleanly.",
+          "statEffects": {
+            "money": -1400,
+            "smarts": 4,
+            "happiness": 2
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_audit_letter",
+              "afterYears": [
+                1,
+                2
+              ],
+              "probability": 0.2,
+              "hint": "Clean title check."
+            }
+          ]
+        },
+        {
+          "label": "Wire deposit fast before others grab",
+          "resultText": "Shiny stakes vanish overnight once court injunctions padlock the fence.",
+          "statEffects": {
+            "money": -19000,
+            "happiness": -6,
+            "karma": 1
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_debt_hangover",
+              "afterYears": [
+                1,
+                2
+              ],
+              "probability": 0.85,
+              "hint": "Disputed land loss."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ke_county_clinic_10",
+      "minAge": 26,
+      "maxAge": 45,
+      "text": "County public clinics run late out of lab reagents right as a child's persistent fever climbs.",
+      "weight": 4,
+      "tags": [
+        "health",
+        "family",
+        "politics"
+      ],
+      "choices": [
+        {
+          "label": "Book accredited {moneyApp} urgent clinic",
+          "resultText": "Swift blood test clears malaria worries safely before dinner time.",
+          "statEffects": {
+            "money": -4200,
+            "health": 5,
+            "happiness": 2
+          },
+          "familyRelationshipEffect": 3
+        },
+        {
+          "label": "Queue patiently and file feedback",
+          "resultText": "Long evening queue ends safely and joins citizens auditing supplies.",
+          "statEffects": {
+            "money": -500,
+            "karma": 4,
+            "health": 1
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_clinic_followup",
+              "afterYears": [
+                1,
+                2
+              ],
+              "probability": 0.5,
+              "hint": "Clinic restock check."
+            }
+          ]
+        }
+      ],
+      "restrictedToCountry": "KE"
+    },
+    {
+      "id": "ke_county_clinic_10_world",
+      "minAge": 26,
+      "maxAge": 45,
+      "text": "Local public clinic queues stretch past four hours right as a family fever climbs toward dusk.",
+      "weight": 4,
+      "tags": [
+        "health",
+        "family",
+        "politics"
+      ],
+      "choices": [
+        {
+          "label": "Book accredited {moneyApp} urgent clinic",
+          "resultText": "Swift blood test clears malaria worries safely before dinner time.",
+          "statEffects": {
+            "money": -4200,
+            "health": 5,
+            "happiness": 2
+          },
+          "familyRelationshipEffect": 3
+        },
+        {
+          "label": "Queue patiently and file feedback",
+          "resultText": "Long evening queue ends safely and joins citizens auditing supplies.",
+          "statEffects": {
+            "money": -500,
+            "karma": 4,
+            "health": 1
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_clinic_followup",
+              "afterYears": [
+                1,
+                2
+              ],
+              "probability": 0.5,
+              "hint": "Clinic restock check."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ke_chama_chair_11",
+      "minAge": 27,
+      "maxAge": 45,
+      "text": "Twenty office colleagues elect you treasurer of an investment chama holding hefty monthly pooled savings.",
+      "weight": 4,
+      "tags": [
+        "finance",
+        "career",
+        "content_violence_crime"
+      ],
+      "choices": [
+        {
+          "label": "Require dual signatures & bank SMS",
+          "resultText": "Ironclad governance earns fierce trust and steady treasury bond yields.",
+          "statEffects": {
+            "money": 6200,
+            "smarts": 3,
+            "karma": 4
+          },
+          "performanceEffect": 4
+        },
+        {
+          "label": "Park cash in personal trade",
+          "resultText": "Sweet short margin flips dangerously into terrifying audit queries.",
+          "statEffects": {
+            "money": 9000,
+            "karma": -5
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_audit_letter",
+              "afterYears": [
+                1,
+                2
+              ],
+              "probability": 0.9,
+              "hint": "Group fund discrepancy."
+            }
+          ],
+          "triggersCrime": "EMBEZZLEMENT"
+        }
+      ],
+      "restrictedToCountry": "KE"
+    },
+    {
+      "id": "ke_chama_chair_11_world",
+      "minAge": 27,
+      "maxAge": 45,
+      "text": "Twenty coworkers elect you treasurer of a workplace savings club holding substantial pooled funds.",
+      "weight": 4,
+      "tags": [
+        "finance",
+        "career",
+        "content_violence_crime"
+      ],
+      "choices": [
+        {
+          "label": "Require dual signatures & bank SMS",
+          "resultText": "Ironclad governance earns fierce trust and steady treasury bond yields.",
+          "statEffects": {
+            "money": 6200,
+            "smarts": 3,
+            "karma": 4
+          },
+          "performanceEffect": 4
+        },
+        {
+          "label": "Park cash in personal trade",
+          "resultText": "Sweet short margin flips dangerously into terrifying audit queries.",
+          "statEffects": {
+            "money": 9000,
+            "karma": -5
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_audit_letter",
+              "afterYears": [
+                1,
+                2
+              ],
+              "probability": 0.9,
+              "hint": "Group fund discrepancy."
+            }
+          ],
+          "triggersCrime": "EMBEZZLEMENT"
+        }
+      ]
+    },
+    {
+      "id": "ke_coast_retreat_12",
+      "minAge": 24,
+      "maxAge": 45,
+      "text": "SGR express tickets or budget coast buses invite burned-out couples to escape dusty deadlines.",
+      "weight": 4,
+      "tags": [
+        "relationship",
+        "health",
+        "requires_spouse"
+      ],
+      "choices": [
+        {
+          "label": "Plan modest weekday rail getaway",
+          "resultText": "Fresh sea salt and unplugged walks melt months of silent strain.",
+          "statEffects": {
+            "money": -5200,
+            "happiness": 7,
+            "health": 3
+          },
+          "spouseRelationshipEffect": 9
+        },
+        {
+          "label": "Skip trip and work overtime shift",
+          "resultText": "Fatter checking buffer contrasts sharply with heavy Sunday silence.",
+          "statEffects": {
+            "money": 6500,
+            "health": -2,
+            "happiness": -3
+          },
+          "spouseRelationshipEffect": -5,
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_burnout_flare",
+              "afterYears": [
+                1,
+                2
+              ],
+              "probability": 0.7,
+              "hint": "Skipped rest cycle."
+            }
+          ]
+        }
+      ],
+      "target": "spouse",
+      "restrictedToCountry": "KE"
+    },
+    {
+      "id": "ke_coast_retreat_12_world",
+      "minAge": 24,
+      "maxAge": 45,
+      "text": "High-speed weekend rail deals invite burned-out couples out toward quiet coastal boardwalks.",
+      "weight": 4,
+      "tags": [
+        "relationship",
+        "health",
+        "requires_spouse"
+      ],
+      "choices": [
+        {
+          "label": "Plan modest weekday rail getaway",
+          "resultText": "Fresh sea salt and unplugged walks melt months of silent strain.",
+          "statEffects": {
+            "money": -5200,
+            "happiness": 7,
+            "health": 3
+          },
+          "spouseRelationshipEffect": 9
+        },
+        {
+          "label": "Skip trip and work overtime shift",
+          "resultText": "Fatter checking buffer contrasts sharply with heavy Sunday silence.",
+          "statEffects": {
+            "money": 6500,
+            "health": -2,
+            "happiness": -3
+          },
+          "spouseRelationshipEffect": -5,
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_burnout_flare",
+              "afterYears": [
+                1,
+                2
+              ],
+              "probability": 0.7,
+              "hint": "Skipped rest cycle."
+            }
+          ]
+        }
+      ],
+      "target": "spouse"
+    },
+    {
+      "id": "ke_upcountry_deed_13",
+      "minAge": 46,
+      "maxAge": 75,
+      "text": "Aging uncles gather beneath acacia shade to settle ancestral boundary markers peacefully.",
+      "weight": 4,
+      "tags": [
+        "family",
+        "finance",
+        "content_death_self_harm"
+      ],
+      "choices": [
+        {
+          "label": "Invite licensed surveyor cleanly",
+          "resultText": "Clear brass pegs end silent boundary feuds before probate worries rise.",
+          "statEffects": {
+            "money": -6800,
+            "karma": 5,
+            "happiness": 3
+          },
+          "familyRelationshipEffect": 6
+        },
+        {
+          "label": "Leave boundaries informal on word",
+          "resultText": "Warm afternoon ends quickly; fence disputes spark ten years ahead.",
+          "statEffects": {
+            "karma": 1
+          },
+          "familyRelationshipEffect": -3,
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_trust_fracture",
+              "afterYears": [
+                2,
+                5
+              ],
+              "probability": 0.7,
+              "hint": "Informal boundary dispute."
+            }
+          ]
+        }
+      ],
+      "restrictedToCountry": "KE"
+    },
+    {
+      "id": "ke_upcountry_deed_13_world",
+      "minAge": 46,
+      "maxAge": 75,
+      "text": "Extended elders gather around the family table to formalize ancestral property shares peacefully.",
+      "weight": 4,
+      "tags": [
+        "family",
+        "finance",
+        "content_death_self_harm"
+      ],
+      "choices": [
+        {
+          "label": "Invite licensed surveyor cleanly",
+          "resultText": "Clear brass pegs end silent boundary feuds before probate worries rise.",
+          "statEffects": {
+            "money": -6800,
+            "karma": 5,
+            "happiness": 3
+          },
+          "familyRelationshipEffect": 6
+        },
+        {
+          "label": "Leave boundaries informal on word",
+          "resultText": "Warm afternoon ends quickly; fence disputes spark ten years ahead.",
+          "statEffects": {
+            "karma": 1
+          },
+          "familyRelationshipEffect": -3,
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_trust_fracture",
+              "afterYears": [
+                2,
+                5
+              ],
+              "probability": 0.7,
+              "hint": "Informal boundary dispute."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ke_pension_nhif_14",
+      "minAge": 48,
+      "maxAge": 72,
+      "text": "Formal employer medical cover expires right as new voluntary national hospital tiers shift rules.",
+      "weight": 4,
+      "tags": [
+        "health",
+        "finance"
+      ],
+      "choices": [
+        {
+          "label": "Auto-pay annual tier uninterrupted",
+          "resultText": "Continuous cover shields retirement savings calmly against sudden stays.",
+          "statEffects": {
+            "money": -4600,
+            "health": 5,
+            "smarts": 2
+          }
+        },
+        {
+          "label": "Self-insure cash out of savings",
+          "resultText": "Monthly bill stays zero right until inpatient bills arrive uncomfortably.",
+          "statEffects": {
+            "money": 2200,
+            "health": -3
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_clinic_followup",
+              "afterYears": [
+                1,
+                3
+              ],
+              "probability": 0.75,
+              "hint": "Uninsured clinic fee."
+            }
+          ]
+        }
+      ],
+      "restrictedToCountry": "KE"
+    },
+    {
+      "id": "ke_pension_nhif_14_world",
+      "minAge": 48,
+      "maxAge": 72,
+      "text": "Employer health cover winds down right as voluntary national senior clinic brackets open enrollment.",
+      "weight": 4,
+      "tags": [
+        "health",
+        "finance"
+      ],
+      "choices": [
+        {
+          "label": "Auto-pay annual tier uninterrupted",
+          "resultText": "Continuous cover shields retirement savings calmly against sudden stays.",
+          "statEffects": {
+            "money": -4600,
+            "health": 5,
+            "smarts": 2
+          }
+        },
+        {
+          "label": "Self-insure cash out of savings",
+          "resultText": "Monthly bill stays zero right until inpatient bills arrive uncomfortably.",
+          "statEffects": {
+            "money": 2200,
+            "health": -3
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_clinic_followup",
+              "afterYears": [
+                1,
+                3
+              ],
+              "probability": 0.75,
+              "hint": "Uninsured clinic fee."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ke_chai_coop_15",
+      "minAge": 50,
+      "maxAge": 78,
+      "text": "Smallholder neighbors upcountry ask retired professionals to review fertilizer & mill pricing contracts.",
+      "weight": 4,
+      "tags": [
+        "politics",
+        "career",
+        "positive"
+      ],
+      "choices": [
+        {
+          "label": "Audit weighbridge terms pro-bono",
+          "resultText": "Transparent scales recover fairer farmer payouts across the valley.",
+          "statEffects": {
+            "karma": 7,
+            "happiness": 6,
+            "smarts": 2
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_community_goodwill",
+              "afterYears": [
+                1,
+                3
+              ],
+              "probability": 0.8,
+              "hint": "Co-op gratitude baskets."
+            }
+          ]
+        },
+        {
+          "label": "Consult privately for brokerage fee",
+          "resultText": "Healthy side fee clears nicely while quiet suspicions chill tea rooms.",
+          "statEffects": {
+            "money": 7500,
+            "karma": -2
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_trust_fracture",
+              "afterYears": [
+                1,
+                2
+              ],
+              "probability": 0.45,
+              "hint": "Brokerage commission rumors."
+            }
+          ]
+        }
+      ],
+      "restrictedToCountry": "KE"
+    },
+    {
+      "id": "ke_chai_coop_15_world",
+      "minAge": 50,
+      "maxAge": 78,
+      "text": "Rural cooperative growers ask seasoned retired specialists to review supplier and mill pricing terms.",
+      "weight": 4,
+      "tags": [
+        "politics",
+        "career",
+        "positive"
+      ],
+      "choices": [
+        {
+          "label": "Audit weighbridge terms pro-bono",
+          "resultText": "Transparent scales recover fairer farmer payouts across the valley.",
+          "statEffects": {
+            "karma": 7,
+            "happiness": 6,
+            "smarts": 2
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_community_goodwill",
+              "afterYears": [
+                1,
+                3
+              ],
+              "probability": 0.8,
+              "hint": "Co-op gratitude baskets."
+            }
+          ]
+        },
+        {
+          "label": "Consult privately for brokerage fee",
+          "resultText": "Healthy side fee clears nicely while quiet suspicions chill tea rooms.",
+          "statEffects": {
+            "money": 7500,
+            "karma": -2
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_trust_fracture",
+              "afterYears": [
+                1,
+                2
+              ],
+              "probability": 0.45,
+              "hint": "Brokerage commission rumors."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ke_grandkid_fees_16",
+      "minAge": 52,
+      "maxAge": 85,
+      "text": "University admission letters reach grandkids along with proud {moneyApp} contribution links.",
+      "weight": 4,
+      "tags": [
+        "family",
+        "education",
+        "finance"
+      ],
+      "choices": [
+        {
+          "label": "Endow textbook & transport fund",
+          "resultText": "Specific targeted help keeps every semester practical without debt stress.",
+          "statEffects": {
+            "money": -5500,
+            "karma": 5,
+            "happiness": 5
+          },
+          "familyRelationshipEffect": 7
+        },
+        {
+          "label": "Promise sweeping full tuition blindly",
+          "resultText": "Pride shines at tea—before inflation stretches pension monthly tight.",
+          "statEffects": {
+            "money": -14500,
+            "karma": 6
+          },
+          "familyRelationshipEffect": 8,
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_debt_hangover",
+              "afterYears": [
+                1,
+                3
+              ],
+              "probability": 0.8,
+              "hint": "Stretched pension strain."
+            }
+          ]
+        }
+      ],
+      "restrictedToCountry": "KE"
+    },
+    {
+      "id": "ke_grandkid_fees_16_world",
+      "minAge": 52,
+      "maxAge": 85,
+      "text": "First-year university admission letters reach grandchildren alongside polite family support messages.",
+      "weight": 4,
+      "tags": [
+        "family",
+        "education",
+        "finance"
+      ],
+      "choices": [
+        {
+          "label": "Endow textbook & transport fund",
+          "resultText": "Specific targeted help keeps every semester practical without debt stress.",
+          "statEffects": {
+            "money": -5500,
+            "karma": 5,
+            "happiness": 5
+          },
+          "familyRelationshipEffect": 7
+        },
+        {
+          "label": "Promise sweeping full tuition blindly",
+          "resultText": "Pride shines at tea—before inflation stretches pension monthly tight.",
+          "statEffects": {
+            "money": -14500,
+            "karma": 6
+          },
+          "familyRelationshipEffect": 8,
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_debt_hangover",
+              "afterYears": [
+                1,
+                3
+              ],
+              "probability": 0.8,
+              "hint": "Stretched pension strain."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ke_nyama_walk_17",
+      "minAge": 46,
+      "maxAge": 85,
+      "text": "Saturday club veterans trade marathon roasted-meat platters beside brisk morning ridge walks.",
+      "weight": 4,
+      "tags": [
+        "health",
+        "relationship"
+      ],
+      "choices": [
+        {
+          "label": "Walk sunrise loop & go easy",
+          "resultText": "Joint mobility stays nimble while keeping long friendships effortless.",
+          "statEffects": {
+            "health": 5,
+            "happiness": 4,
+            "karma": 2
+          }
+        },
+        {
+          "label": "Celebrate double ribs till sunset",
+          "resultText": "Unbeatable stories heat up tables beside elevated uric acid next week.",
+          "statEffects": {
+            "happiness": 6,
+            "health": -4
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_clinic_followup",
+              "afterYears": [
+                1,
+                2
+              ],
+              "probability": 0.65,
+              "hint": "Joint gout flare."
+            }
+          ]
+        }
+      ],
+      "restrictedToCountry": "KE"
+    },
+    {
+      "id": "ke_nyama_walk_17_world",
+      "minAge": 46,
+      "maxAge": 85,
+      "text": "Saturday veteran club buddies pair heavy weekend grill platters with gentle morning park loops.",
+      "weight": 4,
+      "tags": [
+        "health",
+        "relationship"
+      ],
+      "choices": [
+        {
+          "label": "Walk sunrise loop & go easy",
+          "resultText": "Joint mobility stays nimble while keeping long friendships effortless.",
+          "statEffects": {
+            "health": 5,
+            "happiness": 4,
+            "karma": 2
+          }
+        },
+        {
+          "label": "Celebrate double ribs till sunset",
+          "resultText": "Unbeatable stories heat up tables beside elevated uric acid next week.",
+          "statEffects": {
+            "happiness": 6,
+            "health": -4
+          },
+          "schedules": [
+            {
+              "eventId": "wave5_conseq_clinic_followup",
+              "afterYears": [
+                1,
+                2
+              ],
+              "probability": 0.65,
+              "hint": "Joint gout flare."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

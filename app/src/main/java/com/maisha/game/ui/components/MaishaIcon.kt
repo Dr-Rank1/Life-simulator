@@ -1,20 +1,6 @@
 package com.maisha.game.ui.components
 
 import androidx.compose.foundation.layout.size
-import androidx.compose.material.icons.Icons
-import com.maisha.game.ui.theme.icons.automirrored.rounded.TrendingUp
-import com.maisha.game.ui.theme.icons.rounded.AccountBalanceWallet
-import com.maisha.game.ui.theme.icons.rounded.AutoAwesome
-import com.maisha.game.ui.theme.icons.rounded.Balance
-import com.maisha.game.ui.theme.icons.rounded.Bolt
-import com.maisha.game.ui.theme.icons.rounded.Campaign
-import com.maisha.game.ui.theme.icons.rounded.Diversity3
-import androidx.compose.material.icons.rounded.Favorite
-import com.maisha.game.ui.theme.icons.rounded.LocalHospital
-import com.maisha.game.ui.theme.icons.rounded.Psychology
-import com.maisha.game.ui.theme.icons.rounded.School
-import com.maisha.game.ui.theme.icons.rounded.WarningAmber
-import com.maisha.game.ui.theme.icons.rounded.WbSunny
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.runtime.Composable
@@ -126,18 +112,4 @@ fun MaishaAssetCategoryIcon(
     )
 }
 
-private fun statVectorFor(type: StatType): ImageVector = when (type) {
-    StatType.HEALTH -> Icons.Rounded.Favorite
-    StatType.HAPPINESS -> Icons.Rounded.WbSunny
-    StatType.SMARTS -> Icons.Rounded.Psychology
-    StatType.LOOKS -> Icons.Rounded.AutoAwesome
-    StatType.MONEY, StatType.NET_WORTH -> Icons.Rounded.AccountBalanceWallet
-    StatType.RELATIONSHIP -> Icons.Rounded.Diversity3
-    StatType.CONDITION -> Icons.Rounded.LocalHospital
-    StatType.PERFORMANCE -> Icons.AutoMirrored.Rounded.TrendingUp
-    StatType.FOLLOWERS -> Icons.Rounded.Campaign
-    StatType.SKILL -> Icons.Rounded.School
-    StatType.KARMA -> Icons.Rounded.Balance
-    StatType.ENERGY -> Icons.Rounded.Bolt
-    StatType.STRESS -> Icons.Rounded.WarningAmber
-}
+private fun statVectorFor(type: StatType): ImageVector = AppIcons.forStat(type)

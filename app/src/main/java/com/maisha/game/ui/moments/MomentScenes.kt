@@ -58,6 +58,7 @@ import com.maisha.game.data.model.JobInterviewSession
 import com.maisha.game.data.model.Person
 import com.maisha.game.domain.BanterCatalog
 import com.maisha.game.domain.BanterInput
+import com.maisha.game.ui.components.EmployerProfileCard
 import com.maisha.game.domain.BanterPick
 import com.maisha.game.domain.DatingBanterMoment
 import com.maisha.game.domain.DrivingGate
@@ -214,6 +215,13 @@ internal fun InterviewScene(
     }
 
     if (question != null) {
+        session.employerProfile?.let { emp ->
+            EmployerProfileCard(
+                employer = emp,
+                countryCode = session.countryCode,
+                compact = true
+            )
+        }
         val secondsLeft by remember(index) {
             derivedStateOf { seconds(limit - (elapsed.value - questionStart)) }
         }

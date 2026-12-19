@@ -3,6 +3,7 @@ package com.maisha.game.feedback
 
 import android.content.Context
 import android.media.AudioAttributes
+import android.media.AudioManager
 import android.media.SoundPool
 import android.os.Build
 import android.os.VibrationEffect
@@ -34,18 +35,23 @@ class FeedbackManager private constructor(
     soundEnabledFlow: Flow<Boolean>,
     hapticsEnabledFlow: Flow<Boolean>,
     hapticIntensityFlow: Flow<Float>,
+    sfxVolumeFlow: Flow<Float>,
+    private val audioDirector: AudioDirector?,
     preloadSounds: Boolean,
     collectorDispatcher: CoroutineDispatcher
 ) {
     @Inject
     constructor(
         @ApplicationContext appContext: Context,
-        settingsRepository: SettingsRepository
+        settingsRepository: SettingsRepository,
+        audioDirector: AudioDirector
     ) : this(
         appContext,
         settingsRepository.soundEnabled,
         settingsRepository.hapticsEnabled,
         settingsRepository.hapticIntensity,
+        settingsRepository.sfxVolume,
+        audioDirector,
         preloadSounds = true,
         collectorDispatcher = Dispatchers.Main.immediate
     )
@@ -66,6 +72,9 @@ class FeedbackManager private constructor(
 
     @Volatile
     private var hapticIntensity: Float = initialFloat(hapticIntensityFlow, default = 1f)
+
+    @Volatile
+    private var sfxVolume: Float = initialFloat(sfxVolumeFlow, default = 1f)
 
     private var soundPool: SoundPool? = null
     private val loadedSoundIds = ConcurrentHashMap<SoundEffect, Int>()
@@ -109,6 +118,9 @@ class FeedbackManager private constructor(
         scope.launch {
             hapticIntensityFlow.collect { hapticIntensity = it.coerceIn(0f, 1f) }
         }
+        scope.launch {
+            sfxVolumeFlow.collect { sfxVolume = it.coerceIn(0f, 1f) }
+        }
         if (preloadSounds) {
             scope.launch(Dispatchers.IO) {
                 preloadSoundsInternal()
@@ -140,17 +152,24 @@ class FeedbackManager private constructor(
     fun playSound(context: Context, sound: SoundEffect) {
         lastSoundPlayAttempted = true
         lastSoundPlayExecuted = false
-        if (!soundEnabled) return
+        val vol = sfxVolume.coerceIn(0f, 1f)
+        if (!soundEnabled || vol <= 0.01f || isRingerSilent(context)) return
+        audioDirector?.notifySfxPlaying()
         try {
             val pool = soundPool ?: return
             val soundId = loadedSoundIds[sound] ?: return
             if (sound in pendingLoads) return
-            pool.play(soundId, 1f, 1f, 1, 0, 1f)
+            pool.play(soundId, vol, vol, 1, 0, 1f)
             lastSoundPlayExecuted = true
         } catch (error: Exception) {
             Log.w(TAG, "playSound failed for ${sound.name}", error)
         }
     }
+
+    private fun isRingerSilent(context: Context): Boolean = runCatching {
+        val am = context.getSystemService(Context.AUDIO_SERVICE) as? AudioManager
+        am != null && am.ringerMode != AudioManager.RINGER_MODE_NORMAL
+    }.getOrDefault(false)
 
     fun triggerHaptic(view: View, type: HapticType) {
         val intensity = hapticIntensity.coerceIn(0f, 1f)
@@ -419,6 +438,48 @@ class FeedbackManager private constructor(
                 FeedbackCue(sound = SoundEffect.EVENT_NEGATIVE, haptic = HapticType.ERROR)
             GameFeedbackEvent.CHARACTER_DEATH ->
                 FeedbackCue(sound = SoundEffect.DEATH, haptic = HapticType.WARNING)
+            GameFeedbackEvent.TAP_SOFT ->
+                FeedbackCue(sound = SoundEffect.TAP_SOFT, haptic = HapticType.LIGHT_TAP)
+            GameFeedbackEvent.TAP_WARM ->
+                FeedbackCue(sound = SoundEffect.TAP_WARM, haptic = HapticType.LIGHT_TAP)
+            GameFeedbackEvent.TAP_CRISP ->
+                FeedbackCue(sound = SoundEffect.TAP_CRISP, haptic = HapticType.CONFIRM)
+            GameFeedbackEvent.MODAL_SHEET_OPEN ->
+                FeedbackCue(sound = SoundEffect.SHEET_OPEN, haptic = HapticType.LIGHT_TAP)
+            GameFeedbackEvent.COIN_CLINK ->
+                FeedbackCue(sound = SoundEffect.COIN, haptic = HapticType.CONFIRM)
+            GameFeedbackEvent.CASH_TILL ->
+                FeedbackCue(sound = SoundEffect.TILL, haptic = HapticType.SUCCESS)
+            GameFeedbackEvent.SCHOOL_BELL ->
+                FeedbackCue(sound = SoundEffect.SCHOOL_BELL, haptic = HapticType.CONFIRM)
+            GameFeedbackEvent.PHONE_BUZZ ->
+                FeedbackCue(sound = SoundEffect.PHONE_BUZZ, haptic = HapticType.LIGHT_TAP)
+            GameFeedbackEvent.DOOR_KNOCK ->
+                FeedbackCue(sound = SoundEffect.DOOR_KNOCK, haptic = HapticType.CONFIRM)
+            GameFeedbackEvent.HOSPITAL_BEEP ->
+                FeedbackCue(sound = SoundEffect.HOSPITAL_BEEP, haptic = HapticType.WARNING)
+            GameFeedbackEvent.COURT_GAVEL ->
+                FeedbackCue(sound = SoundEffect.GAVEL, haptic = HapticType.WARNING)
+            GameFeedbackEvent.CELL_DOOR ->
+                FeedbackCue(sound = SoundEffect.CELL_DOOR, haptic = HapticType.ERROR)
+            GameFeedbackEvent.BABY_MILESTONE ->
+                FeedbackCue(sound = SoundEffect.BABY_LAUGH, haptic = HapticType.SUCCESS)
+            GameFeedbackEvent.WEDDING_BELL ->
+                FeedbackCue(sound = SoundEffect.WEDDING_BELL, haptic = HapticType.SUCCESS)
+            GameFeedbackEvent.GRADUATION_CHEER ->
+                FeedbackCue(sound = SoundEffect.GRADUATION_CHEER, haptic = HapticType.SUCCESS)
+            GameFeedbackEvent.SKILL_LEVEL_UP ->
+                FeedbackCue(sound = SoundEffect.LEVEL_UP, haptic = HapticType.SUCCESS)
+            GameFeedbackEvent.ERROR_ALERT ->
+                FeedbackCue(sound = SoundEffect.ERROR_BUZZ, haptic = HapticType.ERROR)
+            GameFeedbackEvent.CARD_FLIP ->
+                FeedbackCue(sound = SoundEffect.CARD_FLIP, haptic = HapticType.LIGHT_TAP)
+            GameFeedbackEvent.DICE_ROLL ->
+                FeedbackCue(sound = SoundEffect.DICE_ROLL, haptic = HapticType.CONFIRM)
+            GameFeedbackEvent.NOTIFICATION_PING ->
+                FeedbackCue(sound = SoundEffect.NOTIFICATION_PING, haptic = HapticType.LIGHT_TAP)
+            GameFeedbackEvent.HEARTBEAT_SLOW ->
+                FeedbackCue(sound = SoundEffect.HEARTBEAT_SLOW, haptic = HapticType.WARNING)
         }
 
         internal fun predefinedEffectIdFor(type: HapticType): Int? =
@@ -445,12 +506,16 @@ class FeedbackManager private constructor(
             context: Context,
             soundEnabledFlow: Flow<Boolean>,
             hapticsEnabledFlow: Flow<Boolean> = flowOf(true),
-            hapticIntensityFlow: Flow<Float> = flowOf(1f)
+            hapticIntensityFlow: Flow<Float> = flowOf(1f),
+            sfxVolumeFlow: Flow<Float> = flowOf(1f),
+            audioDirector: AudioDirector? = null
         ): FeedbackManager = FeedbackManager(
             context,
             soundEnabledFlow,
             hapticsEnabledFlow,
             hapticIntensityFlow,
+            sfxVolumeFlow,
+            audioDirector,
             preloadSounds = false,
             collectorDispatcher = Dispatchers.Unconfined
         )

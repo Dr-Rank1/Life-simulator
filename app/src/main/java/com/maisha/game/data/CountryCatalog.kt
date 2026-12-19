@@ -406,7 +406,8 @@ object CountryCatalog {
                 riskLevel = FinancialRiskLevel.GUARANTEED,
                 isRetirementTaxAdvantaged = true
             ),
-            familyObligationFraction = 0.03
+            familyObligationFraction = 0.03,
+            customary13thMonthPay = true
         ),
         CountryFinanceProfile(
             countryCode = "DE",
@@ -419,7 +420,8 @@ object CountryCatalog {
                 minimumDepositKenya = 2_000,
                 riskLevel = FinancialRiskLevel.GUARANTEED
             ),
-            familyObligationFraction = 0.02
+            familyObligationFraction = 0.02,
+            customary13thMonthPay = true
         ),
         CountryFinanceProfile(
             countryCode = "IN",
@@ -447,7 +449,8 @@ object CountryCatalog {
                 riskLevel = FinancialRiskLevel.LOW,
                 isRetirementTaxAdvantaged = true
             ),
-            familyObligationFraction = 0.03
+            familyObligationFraction = 0.03,
+            customary13thMonthPay = true
         ),
         CountryFinanceProfile(
             countryCode = "PH",
@@ -460,7 +463,8 @@ object CountryCatalog {
                 minimumDepositKenya = 2_000,
                 riskLevel = FinancialRiskLevel.GUARANTEED
             ),
-            familyObligationFraction = 0.10
+            familyObligationFraction = 0.10,
+            customary13thMonthPay = true
         ),
         CountryFinanceProfile(
             countryCode = "ID",
@@ -473,7 +477,8 @@ object CountryCatalog {
                 minimumDepositKenya = 4_000,
                 riskLevel = FinancialRiskLevel.LOW
             ),
-            familyObligationFraction = 0.08
+            familyObligationFraction = 0.08,
+            customary13thMonthPay = true
         ),
         CountryFinanceProfile(
             countryCode = "BR",
@@ -486,7 +491,8 @@ object CountryCatalog {
                 minimumDepositKenya = 2_000,
                 riskLevel = FinancialRiskLevel.LOW
             ),
-            familyObligationFraction = 0.05
+            familyObligationFraction = 0.05,
+            customary13thMonthPay = true
         ),
         CountryFinanceProfile(
             countryCode = "MX",
@@ -499,7 +505,8 @@ object CountryCatalog {
                 minimumDepositKenya = 2_000,
                 riskLevel = FinancialRiskLevel.GUARANTEED
             ),
-            familyObligationFraction = 0.05
+            familyObligationFraction = 0.05,
+            customary13thMonthPay = true
         )
     ).associateBy { it.countryCode }
 
@@ -533,6 +540,12 @@ object CountryCatalog {
         financeProfiles[countryCode] ?: genericFinanceProfile
 
     fun allFinanceProfiles(): List<CountryFinanceProfile> = financeProfiles.values.toList()
+
+    fun workProfileFor(countryCode: String): com.maisha.game.data.model.CountryWorkProfile =
+        CountryWorkProfileCatalog.forCountry(countryCode)
+
+    fun allWorkProfiles(): List<com.maisha.game.data.model.CountryWorkProfile> =
+        CountryWorkProfileCatalog.all()
 
     fun hasResearchedFlavor(countryCode: String): Boolean = countryCode in flavors
 

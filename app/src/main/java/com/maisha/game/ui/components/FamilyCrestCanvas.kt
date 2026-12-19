@@ -43,7 +43,7 @@ import com.maisha.game.ui.kit.LedgeCard
 import com.maisha.game.ui.kit.LedgeCardVariant
 import com.maisha.game.ui.kit.StatusPill
 import com.maisha.game.ui.theme.AppIcons
-import com.maisha.game.ui.theme.MaishaFontFamily
+import com.maisha.game.ui.theme.LocalMaishaFontFamily
 import com.maisha.game.ui.theme.MaishaKitTheme
 import com.maisha.game.ui.theme.Tone
 import kotlin.math.PI
@@ -306,7 +306,7 @@ fun FamilyCrestHeaderCard(
                 Text(
                     text = stringResource(R.string.crest_title_fmt, spec.surname),
                     style = MaterialTheme.typography.titleMedium,
-                    fontFamily = MaishaFontFamily,
+                    fontFamily = LocalMaishaFontFamily.current,
                     fontWeight = FontWeight.Bold,
                     color = tokens.inkPrimary,
                     maxLines = 1,

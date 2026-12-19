@@ -1,0 +1,25 @@
+{
+  "format": "maisha_slot_save",
+  "formatVersion": 1,
+  "lastSavedAtMillis": 1735689600000,
+  "character": {
+    "name": "Arthur Pendelton",
+    "age": 68,
+    "gender": "MALE",
+    "stats": { "health": 65, "happiness": 82, "smarts": 79, "looks": 58, "money": 490000, "karma": 84 },
+    "birthYear": 1958,
+    "countryCode": "GB",
+    "birthCountryCode": "GB",
+    "citizenships": ["GB"],
+    "education": { "stage": "SECONDARY", "currentGrade": 4, "kcseGrade": "B", "tradeCertificates": ["ELECTRICAL_SYSTEMS"] },
+    "career": {
+      "currentJob": null,
+      "jobHistory": ["Trainee Electrician", "Supervisor Electrician", "Managing Partner"],
+      "yearsAtCurrentJob": 0,
+      "isRetired": true,
+      "pensionAmount": 145000,
+      "promotionsEarned": 5
+    }
+  },
+  "triggeredEventIds": []
+}

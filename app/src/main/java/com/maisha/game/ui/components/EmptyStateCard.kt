@@ -25,11 +25,10 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.maisha.game.ui.illustrations.EmptyStateIllustration
 import com.maisha.game.ui.illustrations.EmptyStateIllustrationView
-import com.maisha.game.ui.theme.CardTealBg
-import com.maisha.game.ui.theme.CardTealBorder
 import com.maisha.game.ui.theme.EmeraldCash
 import com.maisha.game.ui.theme.MaishaRadius
 import com.maisha.game.ui.theme.MaishaSpacing
+import com.maisha.game.ui.theme.MaishaKitTheme
 
 
 @Composable
@@ -44,10 +43,10 @@ fun EmptyStateCard(
     Card(
         modifier = modifier
             .fillMaxWidth()
-            .border(1.dp, CardTealBorder, MaishaRadius.cardShape),
+            .border(1.dp, MaishaKitTheme.tokens.pastels.teal.border, MaishaRadius.cardShape),
         shape = MaishaRadius.cardShape,
         colors = CardDefaults.cardColors(
-            containerColor = CardTealBg
+            containerColor = MaishaKitTheme.tokens.pastels.teal.container
         ),
         elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
     ) {

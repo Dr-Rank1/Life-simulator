@@ -1,0 +1,44 @@
+{
+  "format": "maisha_slot_save",
+  "formatVersion": 1,
+  "lastSavedAtMillis": 1735689600000,
+  "character": {
+    "name": "Wanjiku Mwangi",
+    "age": 34,
+    "gender": "FEMALE",
+    "stats": { "health": 82, "happiness": 76, "smarts": 88, "looks": 70, "money": 480000, "karma": 74 },
+    "birthYear": 1992,
+    "countryCode": "KE",
+    "birthCountryCode": "KE",
+    "citizenships": ["KE"],
+    "education": { "stage": "GRADUATED", "currentGrade": 5, "gpa": 3.8, "universityMajor": "MEDICINE", "courseOfStudy": "Medicine" },
+    "career": {
+      "currentJob": {
+        "id": "doctor",
+        "title": "Attending Physician",
+        "minEducation": "GRADUATED",
+        "baseSalary": 1656000,
+        "level": 3,
+        "performanceScore": 78
+      },
+      "jobHistory": ["Intern Doctor"],
+      "yearsAtCurrentJob": 2,
+      "companyName": "Atlas Health",
+      "performance": 78.0,
+      "stress": 42.0,
+      "bossRelationship": 55,
+      "promotionsEarned": 2,
+      "careerTrack": "MEDICAL",
+      "trackLevel": 2,
+      "trackProgress": 45,
+      "acquiredLicenses": ["MEDICAL_BOARD"],
+      "colleagueRelationships": { "Amina": 64, "Brian": 38, "Faith": 72 },
+      "workplaceRoster": [
+        { "id": "sup_1", "name": "Dr. Kamau Njoroge", "role": "Supervisor / Manager", "relationshipLevel": 60, "competence": 84, "strictness": 65, "isSupervisor": true },
+        { "id": "peer_1", "name": "Dr. Brian Ochieng", "role": "Senior Associate", "relationshipLevel": 35, "competence": 76, "strictness": 50, "isRival": true },
+        { "id": "peer_2", "name": "Dr. Faith Mutua", "role": "Colleague", "relationshipLevel": 75, "competence": 88, "strictness": 35, "isMentor": true }
+      ]
+    }
+  },
+  "triggeredEventIds": ["first_job_interview"]
+}

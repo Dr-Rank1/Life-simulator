@@ -16,9 +16,8 @@ import androidx.compose.ui.unit.dp
 import com.maisha.game.R
 import com.maisha.game.feedback.HapticType
 import com.maisha.game.ui.feedback.LocalFeedbackManager
-import com.maisha.game.ui.theme.CoralNegative
-import com.maisha.game.ui.theme.GoldAccent
 import com.maisha.game.ui.theme.TealPrimary
+import com.maisha.game.ui.theme.MaishaKitTheme
 
 enum class ConfirmSeverity {
     NEUTRAL,
@@ -43,7 +42,7 @@ fun ConfirmActionDialog(
             contentColor = MaterialTheme.colorScheme.onPrimary
         )
         ConfirmSeverity.WARNING -> ButtonDefaults.buttonColors(
-            containerColor = CoralNegative,
+            containerColor = MaishaKitTheme.tokens.danger.accent,
             contentColor = MaterialTheme.colorScheme.onPrimary
         )
     }
@@ -81,7 +80,7 @@ fun ConfirmActionDialog(
             TextButton(onClick = onDismiss) {
                 Text(
                     text = stringResource(R.string.btn_cancel),
-                    color = GoldAccent,
+                    color = MaishaKitTheme.tokens.warning.accent,
                     maxLines = 1
                 )
             }

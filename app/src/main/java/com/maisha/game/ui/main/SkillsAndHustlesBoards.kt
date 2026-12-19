@@ -50,6 +50,9 @@ import com.maisha.game.ui.components.ActionCardAccent
 import com.maisha.game.ui.components.ActivityRiskLevel
 import com.maisha.game.ui.kit.LedgeCard
 import com.maisha.game.ui.kit.LedgeCardVariant
+import com.maisha.game.ui.kit.Medallion
+import com.maisha.game.ui.kit.MedallionShape
+import com.maisha.game.ui.kit.MedallionSize
 import com.maisha.game.ui.kit.SectionHeader
 import com.maisha.game.ui.kit.SheetScaffold
 import com.maisha.game.ui.kit.StatBar
@@ -79,6 +82,7 @@ fun SkillsMasterySheet(
         subtitle = stringResource(R.string.action_subtitle_practice_masterclasses),
         leadingIcon = AppIcons.forActionCategory(ActionCategoryIcon.SKILLS_MASTERY),
         tone = Tone.WARM,
+        context = com.maisha.game.ui.theme.MaishaContext.EDUCATION,
         onDismiss = onDismiss
     ) {
         SkillsMasteryBoard(
@@ -166,6 +170,7 @@ fun SideHustlesSheet(
         subtitle = stringResource(R.string.action_subtitle_gigs_jobs),
         leadingIcon = AppIcons.forActionCategory(ActionCategoryIcon.SIDE_HUSTLES),
         tone = Tone.BRAND,
+        context = com.maisha.game.ui.theme.MaishaContext.CAREER,
         onDismiss = onDismiss
     ) {
         SideHustlesBoard(
@@ -416,26 +421,18 @@ private fun CollapsibleSkillRow(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
+                    val skillIcon = AppIcons.forSkill(skillType)
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(10.dp),
                         modifier = Modifier.weight(1f)
                     ) {
-                        Box(
-                            modifier = Modifier
-                                .size(38.dp)
-                                .clip(RoundedCornerShape(10.dp))
-                                .background(brandColors.container)
-                                .border(BorderStroke(1.dp, brandColors.border), RoundedCornerShape(10.dp)),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Icon(
-                                imageVector = AppIcons.Smarts,
-                                contentDescription = null,
-                                tint = brandColors.accent,
-                                modifier = Modifier.size(18.dp)
-                            )
-                        }
+                        Medallion(
+                            icon = skillIcon,
+                            size = MedallionSize.MD,
+                            shape = MedallionShape.ROUNDED_SQUARE,
+                            tone = Tone.BRAND
+                        )
                         Column {
                             Text(
                                 text = skillTypeLabel(skillType),
@@ -471,7 +468,7 @@ private fun CollapsibleSkillRow(
                     StatBar(
                         label = tierLabel,
                         value = level,
-                        icon = AppIcons.Smarts
+                        icon = AppIcons.forSkill(skillType)
                     )
                 }
             }
@@ -479,7 +476,7 @@ private fun CollapsibleSkillRow(
 
         if (expanded) {
             ActionCard(
-                icon = AppIcons.Smarts,
+                icon = AppIcons.forSkill(skillType),
                 title = stringResource(R.string.btn_practice_skill),
                 description = stringResource(R.string.skill_practice_desc),
                 outcomePromise = stringResource(R.string.skill_practice_meta),

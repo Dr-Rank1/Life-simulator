@@ -20,7 +20,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.maisha.game.R
-import com.maisha.game.ui.theme.TextMuted
+import com.maisha.game.ui.theme.MaishaKitTheme
 
 @Composable
 fun RecordBadge(
@@ -38,7 +38,7 @@ fun RecordBadge(
         Icon(
             imageVector = Icons.Filled.Description,
             contentDescription = null,
-            tint = TextMuted,
+            tint = MaishaKitTheme.tokens.inkTertiary,
             modifier = Modifier.size(14.dp)
         )
         Text(
@@ -52,7 +52,7 @@ fun RecordBadge(
             Text(
                 text = "($timesArrested)",
                 style = MaterialTheme.typography.labelSmall,
-                color = TextMuted,
+                color = MaishaKitTheme.tokens.inkTertiary,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )

@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="child_count">
+        <item quantity="zero">कोई संतान नहीं</item>
+        <item quantity="one">%d संतान</item>
+        <item quantity="other">%d संतानें</item>
+    </plurals>
+    <plurals name="years_remaining">
+        <item quantity="one">%d वर्ष शेष</item>
+        <item quantity="other">%d वर्ष शेष</item>
+    </plurals>
+    <plurals name="untreated_conditions_count">
+        <item quantity="one">%d अनुपचारित स्थिति</item>
+        <item quantity="other">%d अनुपचारित स्थितियाँ</item>
+    </plurals>
+    <plurals name="eligible_jobs_count">
+        <item quantity="one">%d योग्य</item>
+        <item quantity="other">%d योग्य</item>
+    </plurals>
+    <plurals name="actions_left_count">
+        <item quantity="one">%d क्रिया शेष</item>
+        <item quantity="other">%d क्रियाएँ शेष</item>
+    </plurals>
+    <plurals name="life_year_events_count">
+        <item quantity="one">%1$d घटना</item>
+        <item quantity="other">%1$d घटनाएँ</item>
+    </plurals>
+    <plurals name="actions_zone_count">
+        <item quantity="one">%1$d विकल्प</item>
+        <item quantity="other">%1$d विकल्प</item>
+    </plurals>
+    <plurals name="immigration_status_summary">
+        <item quantity="one">वर्तमान वीज़ा: %1$s · %2$d वर्ष शेष</item>
+        <item quantity="other">वर्तमान वीज़ा: %1$s · %2$d वर्ष शेष</item>
+    </plurals>
+    <plurals name="visa_years_chip">
+        <item quantity="one">%d वर्ष</item>
+        <item quantity="other">%d वर्ष</item>
+    </plurals>
+    <plurals name="format_visa_status">
+        <item quantity="one">वीज़ा: %1$s (%2$d वर्ष शेष)</item>
+        <item quantity="other">वीज़ा: %1$s (%2$d वर्ष शेष)</item>
+    </plurals>
+    <plurals name="msg_in_prison">
+        <item quantity="one">जेल में — %d वर्ष शेष</item>
+        <item quantity="other">जेल में — %d वर्ष शेष</item>
+    </plurals>
+    <plurals name="msg_incarcerated">
+        <item quantity="one">वर्तमान में जेल में — %d वर्ष शेष</item>
+        <item quantity="other">वर्तमान में जेल में — %d वर्ष शेष</item>
+    </plurals>
+    <plurals name="msg_crime_caught">
+        <item quantity="one">पकड़े गए! %d वर्ष की सज़ा।</item>
+        <item quantity="other">पकड़े गए! %d वर्षों की सज़ा।</item>
+    </plurals>
+    <plurals name="year_recap_visa_tick">
+        <item quantity="one">वीज़ा अवधि: %1$d वर्ष शेष</item>
+        <item quantity="other">वीज़ा अवधि: %1$d वर्ष शेष</item>
+    </plurals>
+    <plurals name="year_recap_quest_streak">
+        <item quantity="one">लक्ष्य शृंखला: %1$d वर्ष</item>
+        <item quantity="other">लक्ष्य शृंखला: %1$d वर्ष</item>
+    </plurals>
+    <plurals name="year_recap_quests_done">
+        <item quantity="one">%1$d वार्षिक लक्ष्य पूरा किया</item>
+        <item quantity="other">%1$d वार्षिक लक्ष्य पूरे किए</item>
+    </plurals>
+    <plurals name="btn_show_earlier_years">
+        <item quantity="one">पिछला वर्ष (%1$d)</item>
+        <item quantity="other">पिछले वर्ष (%1$d)</item>
+    </plurals>
+    <plurals name="share_family_married_kids">
+        <item quantity="one">%1$s से विवाहित · %2$d संतान</item>
+        <item quantity="other">%1$s से विवाहित · %2$d संतानें</item>
+    </plurals>
+    <plurals name="share_family_kids_only">
+        <item quantity="one">%d संतान, अकेले परवरिश</item>
+        <item quantity="other">%d संतानें, अकेले परवरिश</item>
+    </plurals>
+    <plurals name="format_heirloom_generations">
+        <item quantity="one">%1$d पीढ़ी से परिवार में</item>
+        <item quantity="other">%1$d पीढ़ियों से परिवार में</item>
+    </plurals>
+    <plurals name="court_plea_reduced_exposure">
+        <item quantity="one">सुलह याचिका सीमा: अधिकतम %1$d वर्ष</item>
+        <item quantity="other">सुलह याचिका सीमा: अधिकतम %1$d वर्ष</item>
+    </plurals>
+    <plurals name="highlight_title_crime_arrested">
+        <item quantity="one">गिरफ़्तारी (%1$d बार)</item>
+        <item quantity="other">गिरफ़्तारियाँ (%1$d बार)</item>
+    </plurals>
+    <plurals name="highlight_title_crime_escape">
+        <item quantity="one">हिरासत से फ़रार (%1$d बार)</item>
+        <item quantity="other">हिरासत से फ़रार (%1$d बार)</item>
+    </plurals>
+    <plurals name="will_estate_preserved_fmt">
+        <item quantity="one">%1$d सुरक्षित संपत्ति सीधे वारिस को जाती है।</item>
+        <item quantity="other">%1$d सुरक्षित संपत्तियाँ सीधे वारिस को जाती हैं।</item>
+    </plurals>
+    <plurals name="ancestry_vault_heirlooms_count">
+        <item quantity="zero">0 पुश्तैनी धरोहर</item>
+        <item quantity="one">%1$d पुश्तैनी धरोहर</item>
+        <item quantity="other">%1$d पुश्तैनी धरोहरें</item>
+    </plurals>
+    <plurals name="ancestry_vault_estates_count">
+        <item quantity="zero">0 पारिवारिक जायदाद</item>
+        <item quantity="one">%1$d पारिवारिक जायदाद</item>
+        <item quantity="other">%1$d पारिवारिक जायदादें</item>
+    </plurals>
+</resources>

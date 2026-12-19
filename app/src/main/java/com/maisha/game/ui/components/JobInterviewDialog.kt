@@ -48,25 +48,11 @@ import com.maisha.game.ui.kit.LedgeButtonSize
 import com.maisha.game.ui.kit.LedgeButtonVariant
 import com.maisha.game.ui.kit.LedgeCard
 import com.maisha.game.ui.kit.LedgeCardVariant
-import com.maisha.game.ui.theme.CardAzureBg
-import com.maisha.game.ui.theme.CardAzureBorder
-import com.maisha.game.ui.theme.CardHoneyBg
-import com.maisha.game.ui.theme.CardHoneyBorder
 import com.maisha.game.ui.theme.MaishaKitTheme
 import com.maisha.game.ui.theme.Tone
 import com.valentinilk.shimmer.shimmer
 import com.maisha.game.data.model.InterviewChoice
 import com.maisha.game.data.model.JobInterviewSession
-import com.maisha.game.ui.theme.BorderCardSlate
-import com.maisha.game.ui.theme.CoralNegative
-import com.maisha.game.ui.theme.CreamMuted
-import com.maisha.game.ui.theme.GoldAccent
-import com.maisha.game.ui.theme.InkPrimary
-import com.maisha.game.ui.theme.InkSecondary
-import com.maisha.game.ui.theme.InkTertiary
-import com.maisha.game.ui.theme.LifeGreen
-import com.maisha.game.ui.theme.PaperWhite
-import com.maisha.game.ui.theme.SuccessGreen
 import com.maisha.game.ui.theme.TealPrimary
 
 @Composable
@@ -144,6 +130,15 @@ fun JobInterviewDialog(
                     textAlign = TextAlign.Center
                 )
 
+                session.employerProfile?.let { emp ->
+                    Spacer(modifier = Modifier.height(10.dp))
+                    EmployerProfileCard(
+                        employer = emp,
+                        countryCode = session.countryCode,
+                        compact = true
+                    )
+                }
+
                 Spacer(modifier = Modifier.height(14.dp))
 
                 if (session.isConcluded) {
@@ -213,7 +208,7 @@ fun JobInterviewDialog(
                         ) {
                             Surface(
                                 shape = RoundedCornerShape(8.dp),
-                                color = CreamMuted
+                                color = MaishaKitTheme.tokens.surfaceSunken
                             ) {
                                 Text(
                                     text = stringResource(
@@ -235,7 +230,7 @@ fun JobInterviewDialog(
                                 ),
                                 style = MaterialTheme.typography.labelSmall,
                                 fontWeight = FontWeight.SemiBold,
-                                color = GoldAccent
+                                color = MaishaKitTheme.tokens.warning.accent
                             )
                         }
 
@@ -248,14 +243,14 @@ fun JobInterviewDialog(
                                     .fillMaxWidth()
                                     .padding(bottom = 10.dp),
                                 shape = RoundedCornerShape(10.dp),
-                                color = CardHoneyBg,
-                                border = BorderStroke(1.dp, CardHoneyBorder)
+                                color = MaishaKitTheme.tokens.pastels.honey.container,
+                                border = BorderStroke(1.dp, MaishaKitTheme.tokens.pastels.honey.border)
                             ) {
                                 Text(
                                     text = stringResource(InterviewStrings.stringResFor(fbKey)),
                                     style = MaterialTheme.typography.bodySmall,
                                     fontStyle = FontStyle.Italic,
-                                    color = InkSecondary,
+                                    color = MaishaKitTheme.tokens.inkSecondary,
                                     modifier = Modifier.padding(10.dp)
                                 )
                             }
@@ -265,8 +260,8 @@ fun JobInterviewDialog(
                         Surface(
                             modifier = Modifier.fillMaxWidth(),
                             shape = RoundedCornerShape(14.dp),
-                            color = CardAzureBg,
-                            border = BorderStroke(1.dp, CardAzureBorder)
+                            color = MaishaKitTheme.tokens.pastels.azure.container,
+                            border = BorderStroke(1.dp, MaishaKitTheme.tokens.pastels.azure.border)
                         ) {
                             Box(modifier = Modifier.fillMaxWidth()) {
                                 FadingCardArtwork(
@@ -281,7 +276,7 @@ fun JobInterviewDialog(
                                     text = stringResource(InterviewStrings.stringResFor(question.promptResKey)),
                                     style = MaterialTheme.typography.bodyMedium,
                                     fontWeight = FontWeight.Medium,
-                                    color = InkPrimary,
+                                    color = MaishaKitTheme.tokens.inkPrimary,
                                     modifier = Modifier.padding(14.dp),
                                     lineHeight = 21.sp
                                 )
@@ -293,7 +288,7 @@ fun JobInterviewDialog(
                         Text(
                             text = stringResource(R.string.interview_panel_reaction),
                             style = MaterialTheme.typography.labelSmall,
-                            color = InkTertiary,
+                            color = MaishaKitTheme.tokens.inkTertiary,
                             fontWeight = FontWeight.Bold,
                             modifier = Modifier.fillMaxWidth()
                         )
@@ -308,8 +303,8 @@ fun JobInterviewDialog(
                                     .padding(vertical = 4.dp)
                                     .clickable { onAnswerSelected(choice) },
                                 shape = RoundedCornerShape(12.dp),
-                                colors = CardDefaults.cardColors(containerColor = lerp(PaperWhite, TealPrimary, 0.05f)),
-                                border = BorderStroke(1.dp, CardAzureBorder)
+                                colors = CardDefaults.cardColors(containerColor = lerp(MaishaKitTheme.tokens.surface, TealPrimary, 0.05f)),
+                                border = BorderStroke(1.dp, MaishaKitTheme.tokens.pastels.azure.border)
                             ) {
                                 Row(
                                     modifier = Modifier
@@ -327,7 +322,7 @@ fun JobInterviewDialog(
                                     Text(
                                         text = stringResource(InterviewStrings.stringResFor(choice.textResKey)),
                                         style = MaterialTheme.typography.bodyMedium,
-                                        color = InkPrimary,
+                                        color = MaishaKitTheme.tokens.inkPrimary,
                                         modifier = Modifier.weight(1f),
                                         lineHeight = 19.sp
                                     )

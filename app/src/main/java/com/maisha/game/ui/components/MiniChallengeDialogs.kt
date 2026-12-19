@@ -98,22 +98,6 @@ import com.maisha.game.ui.theme.AppIcons
 import com.maisha.game.ui.theme.LocalReducedMotion
 import com.maisha.game.ui.theme.MaishaKitTheme
 import com.maisha.game.ui.theme.Tone
-import com.maisha.game.ui.theme.BorderCardSlate
-import com.maisha.game.ui.theme.CardAzureBg
-import com.maisha.game.ui.theme.CardAzureBorder
-import com.maisha.game.ui.theme.CardHoneyBg
-import com.maisha.game.ui.theme.CardHoneyBorder
-import com.maisha.game.ui.theme.CoralNegative
-import com.maisha.game.ui.theme.DeepSlate
-import com.maisha.game.ui.theme.GoldAccent
-import com.maisha.game.ui.theme.Hairline
-import com.maisha.game.ui.theme.HairlineSoft
-import com.maisha.game.ui.theme.InkPrimary
-import com.maisha.game.ui.theme.InkSecondary
-import com.maisha.game.ui.theme.InkTertiary
-import com.maisha.game.ui.theme.LifeGreen
-import com.maisha.game.ui.theme.PaperWhite
-import com.maisha.game.ui.theme.SlateNavyMuted
 import com.maisha.game.ui.theme.StatHealth
 import com.maisha.game.ui.theme.TealPrimary
 import com.maisha.game.util.formatMoney
@@ -149,8 +133,8 @@ fun ExamFocusDialog(
                 .fillMaxWidth()
                 .padding(vertical = 12.dp),
             shape = RoundedCornerShape(20.dp),
-            colors = CardDefaults.cardColors(containerColor = lerp(PaperWhite, TealPrimary, 0.04f)),
-            border = BorderStroke(1.5.dp, CardAzureBorder),
+            colors = CardDefaults.cardColors(containerColor = lerp(MaishaKitTheme.tokens.surface, TealPrimary, 0.04f)),
+            border = BorderStroke(1.5.dp, MaishaKitTheme.tokens.pastels.azure.border),
             elevation = CardDefaults.cardElevation(defaultElevation = 8.dp)
         ) {
             Box(modifier = Modifier.fillMaxWidth()) {
@@ -180,7 +164,7 @@ fun ExamFocusDialog(
                             text = challenge.examTitle,
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold,
-                            color = com.maisha.game.ui.theme.OffWhitePrimary
+                            color = MaishaKitTheme.tokens.inkPrimary
                         )
                         Text(
                             text = stringResource(R.string.dialog_exam_focus_title),
@@ -190,7 +174,7 @@ fun ExamFocusDialog(
                         )
                     }
                     IconButton(onClick = onDismiss, modifier = Modifier.size(28.dp)) {
-                        Icon(imageVector = Icons.Default.Close, contentDescription = null, tint = InkTertiary)
+                        Icon(imageVector = Icons.Default.Close, contentDescription = null, tint = MaishaKitTheme.tokens.inkTertiary)
                     }
                 }
 
@@ -203,7 +187,7 @@ fun ExamFocusDialog(
                         Text(
                             text = stringResource(R.string.label_focus_timer),
                             style = MaterialTheme.typography.labelSmall,
-                            color = if (timerProgress.value > 0.3f) TealPrimary else CoralNegative,
+                            color = if (timerProgress.value > 0.3f) TealPrimary else MaishaKitTheme.tokens.danger.accent,
                             fontWeight = FontWeight.Bold,
                             fontSize = 11.sp
                         )
@@ -214,7 +198,7 @@ fun ExamFocusDialog(
                                 stringResource(R.string.moment_exam_standard)
                             },
                             style = MaterialTheme.typography.labelSmall,
-                            color = if (timerProgress.value > 0f) LifeGreen else InkTertiary,
+                            color = if (timerProgress.value > 0f) MaishaKitTheme.tokens.positive.accent else MaishaKitTheme.tokens.inkTertiary,
                             fontWeight = FontWeight.Bold,
                             fontSize = 10.sp
                         )
@@ -225,8 +209,8 @@ fun ExamFocusDialog(
                             .fillMaxWidth()
                             .height(6.dp)
                             .clip(RoundedCornerShape(3.dp)),
-                        color = if (timerProgress.value > 0.3f) TealPrimary else CoralNegative,
-                        trackColor = com.maisha.game.ui.theme.SlateNavyMuted
+                        color = if (timerProgress.value > 0.3f) TealPrimary else MaishaKitTheme.tokens.danger.accent,
+                        trackColor = MaishaKitTheme.tokens.surfaceSunken
                     )
                 }
 
@@ -238,7 +222,7 @@ fun ExamFocusDialog(
                     Surface(
                         shape = RoundedCornerShape(8.dp),
                         color = MaterialTheme.colorScheme.surfaceVariant,
-                        border = BorderStroke(0.5.dp, Hairline)
+                        border = BorderStroke(0.5.dp, MaishaKitTheme.tokens.hairline)
                     ) {
                         Text(
                             text = stringResource(R.string.label_exam_focus_preparedness, challenge.basePreparedness),
@@ -250,14 +234,14 @@ fun ExamFocusDialog(
                     }
                     Surface(
                         shape = RoundedCornerShape(8.dp),
-                        color = if (challenge.baseStress > 50) CoralNegative.copy(alpha = 0.12f) else MaterialTheme.colorScheme.surfaceVariant,
-                        border = BorderStroke(0.5.dp, Hairline)
+                        color = if (challenge.baseStress > 50) MaishaKitTheme.tokens.danger.accent.copy(alpha = 0.12f) else MaterialTheme.colorScheme.surfaceVariant,
+                        border = BorderStroke(0.5.dp, MaishaKitTheme.tokens.hairline)
                     ) {
                         Text(
                             text = stringResource(R.string.label_exam_focus_stress, challenge.baseStress),
                             style = MaterialTheme.typography.labelSmall,
                             fontWeight = FontWeight.Medium,
-                            color = if (challenge.baseStress > 50) CoralNegative else MaterialTheme.colorScheme.onSurfaceVariant,
+                            color = if (challenge.baseStress > 50) MaishaKitTheme.tokens.danger.accent else MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
                         )
                     }
@@ -266,7 +250,7 @@ fun ExamFocusDialog(
                 Text(
                     text = stringResource(R.string.dialog_exam_focus_subtitle),
                     style = MaterialTheme.typography.bodySmall,
-                    color = InkSecondary,
+                    color = MaishaKitTheme.tokens.inkSecondary,
                     lineHeight = 16.sp
                 )
 
@@ -275,8 +259,8 @@ fun ExamFocusDialog(
                     Surface(
                         modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(14.dp),
-                        color = CardAzureBg,
-                        border = BorderStroke(1.dp, CardAzureBorder)
+                        color = MaishaKitTheme.tokens.pastels.azure.container,
+                        border = BorderStroke(1.dp, MaishaKitTheme.tokens.pastels.azure.border)
                     ) {
                         Column(
                             modifier = Modifier.padding(12.dp),
@@ -292,24 +276,24 @@ fun ExamFocusDialog(
                                 text = question.prompt,
                                 style = MaterialTheme.typography.bodyMedium,
                                 fontWeight = FontWeight.SemiBold,
-                                color = InkPrimary
+                                color = MaishaKitTheme.tokens.inkPrimary
                             )
                             question.options.forEachIndexed { idx, opt ->
                                 val isPicked = selectedAnswerIndex == idx
                                 val isRight = idx == question.correctIndex
                                 val bg = when {
-                                    selectedAnswerIndex == null -> PaperWhite
-                                    isPicked && isRight -> LifeGreen.copy(alpha = 0.14f)
-                                    isPicked && !isRight -> CoralNegative.copy(alpha = 0.14f)
-                                    isRight -> LifeGreen.copy(alpha = 0.08f)
-                                    else -> PaperWhite
+                                    selectedAnswerIndex == null -> MaishaKitTheme.tokens.surface
+                                    isPicked && isRight -> MaishaKitTheme.tokens.positive.accent.copy(alpha = 0.14f)
+                                    isPicked && !isRight -> MaishaKitTheme.tokens.danger.accent.copy(alpha = 0.14f)
+                                    isRight -> MaishaKitTheme.tokens.positive.accent.copy(alpha = 0.08f)
+                                    else -> MaishaKitTheme.tokens.surface
                                 }
                                 val border = when {
-                                    selectedAnswerIndex == null -> Hairline
-                                    isPicked && isRight -> LifeGreen
-                                    isPicked && !isRight -> CoralNegative
-                                    isRight -> LifeGreen.copy(alpha = 0.5f)
-                                    else -> Hairline
+                                    selectedAnswerIndex == null -> MaishaKitTheme.tokens.hairline
+                                    isPicked && isRight -> MaishaKitTheme.tokens.positive.accent
+                                    isPicked && !isRight -> MaishaKitTheme.tokens.danger.accent
+                                    isRight -> MaishaKitTheme.tokens.positive.accent.copy(alpha = 0.5f)
+                                    else -> MaishaKitTheme.tokens.hairline
                                 }
                                 Surface(
                                     modifier = Modifier
@@ -326,7 +310,7 @@ fun ExamFocusDialog(
                                         text = "${('A' + idx)}. $opt",
                                         style = MaterialTheme.typography.bodySmall,
                                         fontWeight = if (isPicked) FontWeight.Bold else FontWeight.Medium,
-                                        color = InkPrimary,
+                                        color = MaishaKitTheme.tokens.inkPrimary,
                                         modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp)
                                     )
                                 }
@@ -351,7 +335,7 @@ fun ExamFocusDialog(
                 FocusTacticCard(
                     title = stringResource(R.string.btn_tactic_instinctive),
                     description = stringResource(R.string.desc_tactic_instinctive),
-                    accentColor = LifeGreen,
+                    accentColor = MaishaKitTheme.tokens.positive.accent,
                     onClick = { onResolve(ExamFocusTactic.INSTINCTIVE_SPEED, !timerExpired, questionCorrect) }
                 )
 
@@ -359,7 +343,7 @@ fun ExamFocusDialog(
                 FocusTacticCard(
                     title = stringResource(R.string.btn_tactic_shortcut),
                     description = stringResource(R.string.desc_tactic_shortcut),
-                    accentColor = GoldAccent,
+                    accentColor = MaishaKitTheme.tokens.warning.accent,
                     onClick = { onResolve(ExamFocusTactic.HIGH_STAKES_SHORTCUT, !timerExpired, questionCorrect) }
                 )
                 }
@@ -381,7 +365,7 @@ private fun FocusTacticCard(
             .clip(RoundedCornerShape(12.dp))
             .clickable(onClick = onClick),
         shape = RoundedCornerShape(12.dp),
-        color = lerp(PaperWhite, accentColor, 0.08f),
+        color = lerp(MaishaKitTheme.tokens.surface, accentColor, 0.08f),
         border = BorderStroke(1.dp, accentColor.copy(alpha = 0.38f)),
         shadowElevation = 2.dp
     ) {
@@ -396,7 +380,7 @@ private fun FocusTacticCard(
             Text(
                 text = description,
                 style = MaterialTheme.typography.bodySmall,
-                color = com.maisha.game.ui.theme.SteelSecondary,
+                color = MaishaKitTheme.tokens.inkSecondary,
                 fontSize = 12.sp,
                 lineHeight = 16.sp
             )
@@ -429,6 +413,7 @@ fun CrimePushLuckSheet(
         subtitle = stringResource(R.string.label_push_luck_stage, session.stage, session.maxStages),
         leadingIcon = AppIcons.HeistMask,
         tone = Tone.DANGER,
+        context = com.maisha.game.ui.theme.MaishaContext.CRIME,
         onDismiss = onDismiss
     ) {
         CrimePushLuckSheetContent(
@@ -757,8 +742,8 @@ fun NegotiationDialog(
                 .fillMaxWidth()
                 .padding(vertical = 12.dp),
             shape = RoundedCornerShape(20.dp),
-            colors = CardDefaults.cardColors(containerColor = lerp(PaperWhite, TealPrimary, 0.04f)),
-            border = BorderStroke(1.5.dp, CardAzureBorder),
+            colors = CardDefaults.cardColors(containerColor = lerp(MaishaKitTheme.tokens.surface, TealPrimary, 0.04f)),
+            border = BorderStroke(1.5.dp, MaishaKitTheme.tokens.pastels.azure.border),
             elevation = CardDefaults.cardElevation(defaultElevation = 8.dp)
         ) {
             Box(modifier = Modifier.fillMaxWidth()) {
@@ -788,7 +773,7 @@ fun NegotiationDialog(
                             text = stringResource(R.string.dialog_negotiation_title),
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold,
-                            color = com.maisha.game.ui.theme.OffWhitePrimary
+                            color = MaishaKitTheme.tokens.inkPrimary
                         )
                         Text(
                             text = challenge.subjectLabel,
@@ -798,7 +783,7 @@ fun NegotiationDialog(
                         )
                     }
                     IconButton(onClick = onDismiss, modifier = Modifier.size(28.dp)) {
-                        Icon(imageVector = Icons.Default.Close, contentDescription = null, tint = InkTertiary)
+                        Icon(imageVector = Icons.Default.Close, contentDescription = null, tint = MaishaKitTheme.tokens.inkTertiary)
                     }
                 }
 
@@ -806,8 +791,8 @@ fun NegotiationDialog(
                 Surface(
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(12.dp),
-                    color = CardAzureBg,
-                    border = BorderStroke(1.dp, CardAzureBorder)
+                    color = MaishaKitTheme.tokens.pastels.azure.container,
+                    border = BorderStroke(1.dp, MaishaKitTheme.tokens.pastels.azure.border)
                 ) {
                     Box(modifier = Modifier.fillMaxWidth()) {
                         FadingCardArtwork(
@@ -836,12 +821,12 @@ fun NegotiationDialog(
                                 text = challenge.party.name,
                                 style = MaterialTheme.typography.bodyMedium,
                                 fontWeight = FontWeight.Bold,
-                                color = InkPrimary
+                                color = MaishaKitTheme.tokens.inkPrimary
                             )
                             Text(
                                 text = challenge.party.roleTitle,
                                 style = MaterialTheme.typography.bodySmall,
-                                color = InkSecondary,
+                                color = MaishaKitTheme.tokens.inkSecondary,
                                 fontSize = 11.sp
                             )
                         }
@@ -850,14 +835,14 @@ fun NegotiationDialog(
                                 text = stringResource(R.string.label_counterpart_rapport, challenge.party.relationshipLevel),
                                 style = MaterialTheme.typography.labelSmall,
                                 fontWeight = FontWeight.Bold,
-                                color = LifeGreen,
+                                color = MaishaKitTheme.tokens.positive.accent,
                                 fontSize = 10.sp
                             )
                             Text(
                                 text = stringResource(R.string.label_counterpart_resistance, challenge.party.resistanceLevel),
                                 style = MaterialTheme.typography.labelSmall,
                                 fontWeight = FontWeight.Bold,
-                                color = if (challenge.party.resistanceLevel > 60) CoralNegative else InkSecondary,
+                                color = if (challenge.party.resistanceLevel > 60) MaishaKitTheme.tokens.danger.accent else MaishaKitTheme.tokens.inkSecondary,
                                 fontSize = 10.sp
                             )
                         }
@@ -868,7 +853,7 @@ fun NegotiationDialog(
                 Text(
                     text = stringResource(R.string.dialog_negotiation_subtitle),
                     style = MaterialTheme.typography.bodySmall,
-                    color = InkSecondary,
+                    color = MaishaKitTheme.tokens.inkSecondary,
                     lineHeight = 16.sp
                 )
 
@@ -876,8 +861,8 @@ fun NegotiationDialog(
                 Surface(
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(12.dp),
-                    color = lerp(PaperWhite, GoldAccent, 0.06f),
-                    border = BorderStroke(1.dp, GoldAccent.copy(alpha = 0.28f))
+                    color = lerp(MaishaKitTheme.tokens.surface, MaishaKitTheme.tokens.warning.accent, 0.06f),
+                    border = BorderStroke(1.dp, MaishaKitTheme.tokens.warning.accent.copy(alpha = 0.28f))
                 ) {
                     Column(
                         modifier = Modifier.padding(12.dp),
@@ -892,7 +877,7 @@ fun NegotiationDialog(
                                 text = stringResource(R.string.label_counterpart_patience, (patienceFraction * 100).roundToInt()),
                                 style = MaterialTheme.typography.labelMedium,
                                 fontWeight = FontWeight.Bold,
-                                color = if (patienceFraction >= 0.45f) LifeGreen else CoralNegative
+                                color = if (patienceFraction >= 0.45f) MaishaKitTheme.tokens.positive.accent else MaishaKitTheme.tokens.danger.accent
                             )
                             FilterChip(
                                 selected = rapportBoosted,
@@ -916,8 +901,8 @@ fun NegotiationDialog(
                                 .fillMaxWidth()
                                 .height(6.dp)
                                 .clip(RoundedCornerShape(3.dp)),
-                            color = if (patienceFraction >= 0.45f) LifeGreen else CoralNegative,
-                            trackColor = SlateNavyMuted
+                            color = if (patienceFraction >= 0.45f) MaishaKitTheme.tokens.positive.accent else MaishaKitTheme.tokens.danger.accent,
+                            trackColor = MaishaKitTheme.tokens.surfaceSunken
                         )
 
                         if (showsCounterOffer) {
@@ -930,14 +915,14 @@ fun NegotiationDialog(
                                 Text(
                                     text = stringResource(R.string.label_counter_offer_ask),
                                     style = MaterialTheme.typography.labelMedium,
-                                    color = InkPrimary,
+                                    color = MaishaKitTheme.tokens.inkPrimary,
                                     fontWeight = FontWeight.SemiBold
                                 )
                                 Text(
                                     text = "+$askPercent%",
                                     style = MaterialTheme.typography.titleSmall,
                                     fontWeight = FontWeight.Bold,
-                                    color = if (askPercent >= 16) GoldAccent else TealPrimary
+                                    color = if (askPercent >= 16) MaishaKitTheme.tokens.warning.accent else TealPrimary
                                 )
                             }
                             Slider(
@@ -966,7 +951,7 @@ fun NegotiationDialog(
                 FocusTacticCard(
                     title = stringResource(R.string.btn_tactic_empathy),
                     description = stringResource(R.string.desc_tactic_empathy),
-                    accentColor = LifeGreen,
+                    accentColor = MaishaKitTheme.tokens.positive.accent,
                     onClick = { onResolve(NegotiationTactics.CHARISMA_EMPATHY, askPercent, rapportBoosted) }
                 )
 
@@ -974,7 +959,7 @@ fun NegotiationDialog(
                 FocusTacticCard(
                     title = stringResource(R.string.btn_tactic_leverage),
                     description = stringResource(R.string.desc_tactic_leverage),
-                    accentColor = GoldAccent,
+                    accentColor = MaishaKitTheme.tokens.warning.accent,
                     onClick = { onResolve(NegotiationTactics.ASSERTIVE_LEVERAGE, askPercent, rapportBoosted) }
                 )
                 }
@@ -999,8 +984,8 @@ fun PrisonBreakGridDialog(
                 .fillMaxWidth()
                 .padding(vertical = 12.dp),
             shape = RoundedCornerShape(20.dp),
-            colors = CardDefaults.cardColors(containerColor = PaperWhite),
-            border = BorderStroke(1.5.dp, CoralNegative.copy(alpha = 0.5f)),
+            colors = CardDefaults.cardColors(containerColor = MaishaKitTheme.tokens.surface),
+            border = BorderStroke(1.5.dp, MaishaKitTheme.tokens.danger.accent.copy(alpha = 0.5f)),
             elevation = CardDefaults.cardElevation(defaultElevation = 8.dp)
         ) {
             Column(
@@ -1019,24 +1004,24 @@ fun PrisonBreakGridDialog(
                             text = stringResource(R.string.dialog_prison_break_title),
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold,
-                            color = InkPrimary
+                            color = MaishaKitTheme.tokens.inkPrimary
                         )
                         Text(
                             text = stringResource(R.string.label_turns_left, session.turnsRemaining),
                             style = MaterialTheme.typography.labelMedium,
                             fontWeight = FontWeight.SemiBold,
-                            color = if (session.turnsRemaining <= 3) CoralNegative else TealPrimary
+                            color = if (session.turnsRemaining <= 3) MaishaKitTheme.tokens.danger.accent else TealPrimary
                         )
                     }
                     IconButton(onClick = onDismiss, modifier = Modifier.size(28.dp)) {
-                        Icon(imageVector = Icons.Default.Close, contentDescription = null, tint = InkTertiary)
+                        Icon(imageVector = Icons.Default.Close, contentDescription = null, tint = MaishaKitTheme.tokens.inkTertiary)
                     }
                 }
 
                 Text(
                     text = session.statusMessage,
                     style = MaterialTheme.typography.bodySmall,
-                    color = InkSecondary
+                    color = MaishaKitTheme.tokens.inkSecondary
                 )
 
                 // 4x4 Tactical Grid
@@ -1057,18 +1042,18 @@ fun PrisonBreakGridDialog(
 
                                 val tileColor = when {
                                     isPlayer -> TealPrimary
-                                    isExit -> LifeGreen.copy(alpha = 0.22f)
-                                    hasGuard -> CoralNegative.copy(alpha = 0.20f)
-                                    isBlocked -> SlateNavyMuted
+                                    isExit -> MaishaKitTheme.tokens.positive.accent.copy(alpha = 0.22f)
+                                    hasGuard -> MaishaKitTheme.tokens.danger.accent.copy(alpha = 0.20f)
+                                    isBlocked -> MaishaKitTheme.tokens.surfaceSunken
                                     isReachable -> TealPrimary.copy(alpha = 0.08f)
-                                    else -> PaperWhite
+                                    else -> MaishaKitTheme.tokens.surface
                                 }
                                 val tileBorder = when {
                                     isPlayer -> TealPrimary
-                                    isExit -> LifeGreen
-                                    hasGuard -> CoralNegative
+                                    isExit -> MaishaKitTheme.tokens.positive.accent
+                                    hasGuard -> MaishaKitTheme.tokens.danger.accent
                                     isReachable -> TealPrimary.copy(alpha = 0.45f)
-                                    else -> Hairline
+                                    else -> MaishaKitTheme.tokens.hairline
                                 }
 
                                 Surface(
@@ -1092,19 +1077,19 @@ fun PrisonBreakGridDialog(
                                             hasGuard -> Icon(
                                                 imageVector = Icons.Rounded.Shield,
                                                 contentDescription = stringResource(R.string.cd_breakout_guard),
-                                                tint = CoralNegative,
+                                                tint = MaishaKitTheme.tokens.danger.accent,
                                                 modifier = Modifier.size(20.dp)
                                             )
                                             isExit -> Icon(
                                                 imageVector = Icons.AutoMirrored.Rounded.ExitToApp,
                                                 contentDescription = stringResource(R.string.cd_breakout_exit),
-                                                tint = LifeGreen,
+                                                tint = MaishaKitTheme.tokens.positive.accent,
                                                 modifier = Modifier.size(22.dp)
                                             )
                                             isBlocked -> Icon(
                                                 imageVector = Icons.Rounded.Block,
                                                 contentDescription = null,
-                                                tint = InkTertiary,
+                                                tint = MaishaKitTheme.tokens.inkTertiary,
                                                 modifier = Modifier.size(16.dp)
                                             )
                                             isReachable -> Text(

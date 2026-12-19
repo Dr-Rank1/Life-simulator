@@ -1,0 +1,5192 @@
+{
+  "events": [
+    {
+      "id": "c2_ind_tech_postmortem",
+      "minAge": 20,
+      "maxAge": 66,
+      "text": "Critical weekend traffic overloads your checkout API, dropping latency alarms across engineering channels at {employer}.",
+      "weight": 6,
+      "tags": [
+        "career",
+        "job",
+        "requires_job",
+        "requires_industry_technology"
+      ],
+      "choices": [
+        {
+          "label": "Lead blameless incident postmortem",
+          "statEffects": {
+            "smarts": 3,
+            "health": -1
+          },
+          "resultText": "Your clear root-cause timeline prevents a repeat outage and impresses architecture leads.",
+          "performanceEffect": 6
+        },
+        {
+          "label": "Patch symptoms and silence alerts",
+          "statEffects": {
+            "happiness": -2
+          },
+          "resultText": "Service resumes briefly, though technical debt lingers on the board.",
+          "performanceEffect": -3
+        }
+      ]
+    },
+    {
+      "id": "c2_ind_tech_oss_patch",
+      "minAge": 20,
+      "maxAge": 66,
+      "text": "A widely used dependency maintained outside {employer} ships a breaking security patch hours before sprint freeze.",
+      "weight": 6,
+      "tags": [
+        "career",
+        "job",
+        "requires_job",
+        "requires_industry_technology"
+      ],
+      "choices": [
+        {
+          "label": "Audit and migrate callers tonight",
+          "statEffects": {
+            "smarts": 2,
+            "health": -2
+          },
+          "resultText": "Clean tests hold across staging and release ships on time.",
+          "performanceEffect": 5
+        },
+        {
+          "label": "Pin legacy version and schedule",
+          "statEffects": {
+            "happiness": 1
+          },
+          "resultText": "Security reviews ask for an urgent remediation timeline next week.",
+          "performanceEffect": 1
+        }
+      ]
+    },
+    {
+      "id": "c2_ind_hc_supply_shortage",
+      "minAge": 20,
+      "maxAge": 66,
+      "text": "Regional warehouse delays stall sterile dressing replenishment just before peak morning clinic hours at {employer}.",
+      "weight": 6,
+      "tags": [
+        "career",
+        "job",
+        "requires_job",
+        "requires_industry_healthcare"
+      ],
+      "choices": [
+        {
+          "label": "Reallocate kits across wards calmly",
+          "statEffects": {
+            "karma": 3,
+            "smarts": 2
+          },
+          "resultText": "Coordinated sharing covers every patient smoothly until courier arrival.",
+          "performanceEffect": 5
+        },
+        {
+          "label": "Reschedule non-urgent follow-ups",
+          "statEffects": {
+            "happiness": 1,
+            "karma": 2
+          },
+          "resultText": "Outpatients are notified early, keeping triage wards uncrowded.",
+          "performanceEffect": 3
+        }
+      ]
+    },
+    {
+      "id": "c2_ind_hc_chart_audit",
+      "minAge": 20,
+      "maxAge": 66,
+      "text": "Health inspectors arrive early for a random sterilization and patient-chart compliance spot check at clinic HQ.",
+      "weight": 6,
+      "tags": [
+        "career",
+        "job",
+        "requires_job",
+        "requires_industry_healthcare"
+      ],
+      "choices": [
+        {
+          "label": "Walk inspectors through logs",
+          "statEffects": {
+            "smarts": 2,
+            "happiness": 3
+          },
+          "resultText": "Thorough documentation passes audit without a single corrective notice.",
+          "performanceEffect": 6
+        },
+        {
+          "label": "Patch missing signatures privately",
+          "statEffects": {
+            "karma": -3
+          },
+          "resultText": "The rushed fix slips past inspection, though you feel uneasy about shortcuts.",
+          "performanceEffect": 2
+        }
+      ]
+    },
+    {
+      "id": "c2_ind_hc_telehealth_rollout",
+      "minAge": 20,
+      "maxAge": 66,
+      "text": "Your clinic pilots remote follow-up visits for rural patients commuting hours by {transportMode} for simple prescriptions.",
+      "weight": 6,
+      "tags": [
+        "career",
+        "job",
+        "requires_job",
+        "requires_industry_healthcare"
+      ],
+      "choices": [
+        {
+          "label": "Design clear triage checklists",
+          "statEffects": {
+            "karma": 4,
+            "smarts": 2,
+            "happiness": 2
+          },
+          "resultText": "Rural follow-up adherence climbs steadily and wait rooms decongest.",
+          "performanceEffect": 5
+        },
+        {
+          "label": "Stick strictly to in-person visits",
+          "statEffects": {
+            "happiness": 1
+          },
+          "resultText": "Older patients value tradition, though missed rural checkups rise slightly.",
+          "performanceEffect": -1
+        }
+      ]
+    },
+    {
+      "id": "c2_ind_law_pro_bono",
+      "minAge": 20,
+      "maxAge": 66,
+      "text": "A local community cooperative asks {employer} to review an unfair commercial lease dispute before Friday's court filing.",
+      "weight": 6,
+      "tags": [
+        "career",
+        "job",
+        "requires_job",
+        "requires_industry_law_justice"
+      ],
+      "choices": [
+        {
+          "label": "Take the brief pro bono on weekends",
+          "statEffects": {
+            "karma": 5,
+            "smarts": 2,
+            "health": -1
+          },
+          "resultText": "Your crisp motion settles the dispute out of court, earning wide gratitude.",
+          "performanceEffect": 4
+        },
+        {
+          "label": "Offer a brief referral note only",
+          "statEffects": {
+            "happiness": 1
+          },
+          "resultText": "You protect your billable schedule cleanly.",
+          "performanceEffect": 1
+        }
+      ]
+    },
+    {
+      "id": "c2_ind_law_discovery_dump",
+      "minAge": 20,
+      "maxAge": 66,
+      "text": "Opposing counsel delivers twelve boxes of unsorted invoices days before deposition cutoff in your lead commercial case.",
+      "weight": 6,
+      "tags": [
+        "career",
+        "job",
+        "requires_job",
+        "requires_industry_law_justice"
+      ],
+      "choices": [
+        {
+          "label": "Build structured indexing sprint",
+          "statEffects": {
+            "smarts": 3,
+            "money": 4000,
+            "health": -2
+          },
+          "resultText": "You uncover the decisive clause buried in annex seven and dominate deposition.",
+          "performanceEffect": 7
+        },
+        {
+          "label": "Seek short judicial continuance",
+          "statEffects": {
+            "happiness": 2
+          },
+          "resultText": "The judge grants two extra weeks, steadying the case timeline.",
+          "performanceEffect": 2
+        }
+      ]
+    },
+    {
+      "id": "c2_ind_law_regulator_draft",
+      "minAge": 20,
+      "maxAge": 66,
+      "text": "Industry bar associations circulate draft digital-privacy rules affecting midsize clients across {city}.",
+      "weight": 6,
+      "tags": [
+        "career",
+        "job",
+        "requires_job",
+        "requires_industry_law_justice"
+      ],
+      "choices": [
+        {
+          "label": "Publish practitioner client briefing",
+          "statEffects": {
+            "smarts": 3,
+            "money": 3000
+          },
+          "resultText": "Three clients retain your desk early to update contracts ahead of rollout.",
+          "performanceEffect": 5
+        },
+        {
+          "label": "Wait for enacted statutory text",
+          "statEffects": {
+            "happiness": 1
+          },
+          "resultText": "You avoid rework while competitors capture early advisory mandates.",
+          "performanceEffect": 1
+        }
+      ]
+    },
+    {
+      "id": "c2_ind_fin_recon_gap",
+      "minAge": 20,
+      "maxAge": 66,
+      "text": "Friday close reveals an unexplained suspense-account discrepancy minutes before regional treasury settlement closes.",
+      "weight": 6,
+      "tags": [
+        "career",
+        "job",
+        "requires_job",
+        "requires_industry_finance"
+      ],
+      "choices": [
+        {
+          "label": "Trace batch timestamps line by line",
+          "statEffects": {
+            "smarts": 3,
+            "money": 3200
+          },
+          "resultText": "You spot a duplicate foreign-exchange posting and balance before cutoff.",
+          "performanceEffect": 6
+        },
+        {
+          "label": "Park variance in manual ledger",
+          "statEffects": {
+            "happiness": -2
+          },
+          "resultText": "Auditors flag the manual suspense entry during quarterly sampling.",
+          "performanceEffect": -4
+        }
+      ]
+    },
+    {
+      "id": "c2_ind_fin_credit_crunch",
+      "minAge": 20,
+      "maxAge": 66,
+      "text": "Small-business borrowers across {city} struggle with tighter interest spreads, testing your underwriting committee at {employer}.",
+      "weight": 6,
+      "tags": [
+        "career",
+        "job",
+        "requires_job",
+        "requires_industry_finance"
+      ],
+      "choices": [
+        {
+          "label": "Propose phased restructure plans",
+          "statEffects": {
+            "karma": 3,
+            "smarts": 2
+          },
+          "resultText": "Default losses stay contained and loyal merchants recover strongly.",
+          "performanceEffect": 5
+        },
+        {
+          "label": "Freeze renewals across sector",
+          "statEffects": {
+            "happiness": -1
+          },
+          "resultText": "Short-term risk drops, though key commercial accounts move to rivals.",
+          "performanceEffect": 1
+        }
+      ]
+    },
+    {
+      "id": "c2_ind_edu_curriculum_shift",
+      "minAge": 20,
+      "maxAge": 66,
+      "text": "District supervisors roll out competency-based lab assessments without extra prep days before {primaryExam} mock week.",
+      "weight": 6,
+      "tags": [
+        "career",
+        "job",
+        "requires_job",
+        "requires_industry_education"
+      ],
+      "choices": [
+        {
+          "label": "Share open lesson rubrics early",
+          "statEffects": {
+            "karma": 4,
+            "smarts": 2,
+            "happiness": 2
+          },
+          "resultText": "Department teachers co-create practical stations and student scores rise.",
+          "performanceEffect": 5
+        },
+        {
+          "label": "Follow old lecture notes only",
+          "statEffects": {
+            "happiness": 1
+          },
+          "resultText": "Classroom pace feels relaxed, though practical mock results lag peers.",
+          "performanceEffect": -3
+        }
+      ]
+    },
+    {
+      "id": "c2_ind_edu_parent_clinic",
+      "minAge": 20,
+      "maxAge": 66,
+      "text": "An anxious parent challenges your midterm grading criteria in front of waiting families after dismissal at {employer}.",
+      "weight": 6,
+      "tags": [
+        "career",
+        "job",
+        "requires_job",
+        "requires_industry_education"
+      ],
+      "choices": [
+        {
+          "label": "Move talk inside with rubric sheet",
+          "statEffects": {
+            "smarts": 2,
+            "karma": 2,
+            "happiness": 2
+          },
+          "resultText": "Calm evidence diffuses tension and turns the parent into a strong ally.",
+          "performanceEffect": 5
+        },
+        {
+          "label": "Brush past quickly to catch transit",
+          "statEffects": {
+            "happiness": -3
+          },
+          "resultText": "Rushing out by {transportMode} fuels unnecessary gossip until Monday.",
+          "performanceEffect": -2
+        }
+      ]
+    },
+    {
+      "id": "c2_ind_edu_library_grant",
+      "minAge": 20,
+      "maxAge": 66,
+      "text": "A civic foundation announces micro-grants for literacy corners and science kits in under-resourced classrooms.",
+      "weight": 6,
+      "tags": [
+        "career",
+        "job",
+        "requires_job",
+        "requires_industry_education"
+      ],
+      "choices": [
+        {
+          "label": "Draft grant budget over evenings",
+          "statEffects": {
+            "smarts": 3,
+            "karma": 4,
+            "happiness": 3
+          },
+          "resultText": "Your school wins full funding for forty updated STEM kits.",
+          "performanceEffect": 6
+        },
+        {
+          "label": "Let admin handle central bids",
+          "statEffects": {
+            "happiness": 1
+          },
+          "resultText": "No grant application goes in this cycle."
+        }
+      ]
+    },
+    {
+      "id": "c2_ind_con_concrete_spec",
+      "minAge": 20,
+      "maxAge": 66,
+      "text": "A concrete mixer arrives showing sluggish slump readings just as forty workers prepare to pour foundation footings.",
+      "weight": 6,
+      "tags": [
+        "career",
+        "job",
+        "requires_job",
+        "requires_industry_construction_trades"
+      ],
+      "choices": [
+        {
+          "label": "Reject load and call fresh batch",
+          "statEffects": {
+            "karma": 4,
+            "smarts": 2
+          },
+          "resultText": "Site schedule slips four hours, yet structural safety and inspectors commend you.",
+          "performanceEffect": 6
+        },
+        {
+          "label": "Pour quickly before foreman sees",
+          "statEffects": {
+            "karma": -5,
+            "money": -2500
+          },
+          "resultText": "Hairline curing flaws surface weeks later during inspection.",
+          "performanceEffect": -6
+        }
+      ]
+    },
+    {
+      "id": "c2_ind_con_scaffold_wind",
+      "minAge": 20,
+      "maxAge": 66,
+      "text": "Sudden afternoon squalls rattle three stories of exterior scaffolding before exterior cladding finishes.",
+      "weight": 6,
+      "tags": [
+        "career",
+        "job",
+        "requires_job",
+        "requires_industry_construction_trades"
+      ],
+      "choices": [
+        {
+          "label": "Halt height work and double-tie",
+          "statEffects": {
+            "karma": 3,
+            "health": 2
+          },
+          "resultText": "Zero injuries occur and site safety logs earn district recognition.",
+          "performanceEffect": 5
+        },
+        {
+          "label": "Push crew to finish bay fast",
+          "statEffects": {
+            "health": -4,
+            "karma": -3
+          },
+          "resultText": "One slipped panel causes minor bruising and an inspection warning.",
+          "performanceEffect": -5
+        }
+      ]
+    },
+    {
+      "id": "c2_ind_con_solar_spec",
+      "minAge": 20,
+      "maxAge": 66,
+      "text": "Developers want rooftop solar wiring added onto an existing commercial refurbishment with tight breaker clearance.",
+      "weight": 6,
+      "tags": [
+        "career",
+        "job",
+        "requires_job",
+        "requires_industry_construction_trades"
+      ],
+      "choices": [
+        {
+          "label": "Certify dedicated conduit diagram",
+          "statEffects": {
+            "smarts": 3,
+            "money": 3200
+          },
+          "resultText": "Clean commissioning lands two more green-building retrofit contracts.",
+          "performanceEffect": 6
+        },
+        {
+          "label": "Subcontract hastily to cheapest",
+          "statEffects": {
+            "money": -2000
+          },
+          "resultText": "Inspectors demand costly rewiring before sign-off.",
+          "performanceEffect": -3
+        }
+      ]
+    },
+    {
+      "id": "c2_ind_mfg_conveyor_bearing",
+      "minAge": 20,
+      "maxAge": 66,
+      "text": "Faint grinding vibrations echo from the primary packaging line bearing two hours into a peak export batch.",
+      "weight": 6,
+      "tags": [
+        "career",
+        "job",
+        "requires_job",
+        "requires_industry_manufacturing"
+      ],
+      "choices": [
+        {
+          "label": "Schedule twenty-minute swap now",
+          "statEffects": {
+            "smarts": 3
+          },
+          "resultText": "Swapping early prevents a full axle snap and saves the export shipment.",
+          "performanceEffect": 6
+        },
+        {
+          "label": "Run line hard until shift ends",
+          "statEffects": {
+            "happiness": -3
+          },
+          "resultText": "The bearing locks solid mid-shift, costing six hours of downtime.",
+          "performanceEffect": -6
+        }
+      ]
+    },
+    {
+      "id": "c2_ind_mfg_scrap_loop",
+      "minAge": 20,
+      "maxAge": 66,
+      "text": "Trimming offcuts fill floor bins faster than weekly recyclers collect them at the plant.",
+      "weight": 6,
+      "tags": [
+        "career",
+        "job",
+        "requires_job",
+        "requires_industry_manufacturing"
+      ],
+      "choices": [
+        {
+          "label": "Redesign nesting cut templates",
+          "statEffects": {
+            "smarts": 3,
+            "money": 2800
+          },
+          "resultText": "Scrap shrinks by twenty percent, earning a lean-operations bonus.",
+          "performanceEffect": 6
+        },
+        {
+          "label": "Add a second waste skip outside",
+          "statEffects": {
+            "happiness": 1
+          },
+          "resultText": "Floor space clears up, though material costs keep drifting higher."
+        }
+      ]
+    },
+    {
+      "id": "c2_ind_agr_cold_chain",
+      "minAge": 20,
+      "maxAge": 66,
+      "text": "A broken compressor warms pre-dawn perishable produce crates before regional market trucks depart.",
+      "weight": 6,
+      "tags": [
+        "career",
+        "job",
+        "requires_job",
+        "requires_industry_agriculture_food"
+      ],
+      "choices": [
+        {
+          "label": "Route crates to flash-chill bay",
+          "statEffects": {
+            "smarts": 2,
+            "money": 2600
+          },
+          "resultText": "Rapid chilling saves ninety percent of harvest value cleanly.",
+          "performanceEffect": 5
+        },
+        {
+          "label": "Sell distressed lots locally cheap",
+          "statEffects": {
+            "happiness": 1,
+            "money": 900
+          },
+          "resultText": "Quick neighborhood discounts via {moneyApp} recoup half the crop.",
+          "performanceEffect": 2
+        }
+      ]
+    },
+    {
+      "id": "c2_ind_agr_drip_sensor",
+      "minAge": 20,
+      "maxAge": 66,
+      "text": "Dry-spell forecasts push water rationing limits just before orchard blossom week begins.",
+      "weight": 6,
+      "tags": [
+        "career",
+        "job",
+        "requires_job",
+        "requires_industry_agriculture_food"
+      ],
+      "choices": [
+        {
+          "label": "Calibrate timed night drip zones",
+          "statEffects": {
+            "smarts": 3,
+            "karma": 2
+          },
+          "resultText": "Healthy yields hold with a third less water drawn from boreholes.",
+          "performanceEffect": 5
+        },
+        {
+          "label": "Flood trenches on old schedule",
+          "statEffects": {
+            "happiness": -2
+          },
+          "resultText": "Early blossoms dry unevenly when pump quotas run short.",
+          "performanceEffect": -3
+        }
+      ]
+    },
+    {
+      "id": "c2_ind_trn_port_customs",
+      "minAge": 20,
+      "maxAge": 66,
+      "text": "Port inspection holds three chilled containers over a mismatched HS tariff digit while storage fees tick up.",
+      "weight": 6,
+      "tags": [
+        "career",
+        "job",
+        "requires_job",
+        "requires_industry_transport_logistics"
+      ],
+      "choices": [
+        {
+          "label": "Bring clean invoice pack to desk",
+          "statEffects": {
+            "smarts": 3,
+            "money": 3000
+          },
+          "resultText": "Your preparation clears customs the same afternoon without demurrage.",
+          "performanceEffect": 6
+        },
+        {
+          "label": "Wait in broker email queue",
+          "statEffects": {
+            "happiness": -2
+          },
+          "resultText": "Three days of port storage erode shipment margins sharply.",
+          "performanceEffect": -4
+        }
+      ]
+    },
+    {
+      "id": "c2_ind_trn_fuel_hedge",
+      "minAge": 20,
+      "maxAge": 66,
+      "text": "Rising diesel pump costs squeeze long-haul margins across every highway corridor out of {city}.",
+      "weight": 6,
+      "tags": [
+        "career",
+        "job",
+        "requires_job",
+        "requires_industry_transport_logistics"
+      ],
+      "choices": [
+        {
+          "label": "Consolidate return backhaul loads",
+          "statEffects": {
+            "smarts": 3,
+            "karma": 2
+          },
+          "resultText": "Empty return miles fall sharply and driver allowances stay protected.",
+          "performanceEffect": 6
+        },
+        {
+          "label": "Trim preventive tire maintenance",
+          "statEffects": {
+            "karma": -3
+          },
+          "resultText": "False economy triggers roadside blowouts two weeks later.",
+          "performanceEffect": -5
+        }
+      ]
+    },
+    {
+      "id": "c2_ind_trn_route_weather",
+      "minAge": 20,
+      "maxAge": 66,
+      "text": "Flash floods wash out a key highway culvert along your overnight courier corridor.",
+      "weight": 6,
+      "tags": [
+        "career",
+        "job",
+        "requires_job",
+        "requires_industry_transport_logistics"
+      ],
+      "choices": [
+        {
+          "label": "Divert fleet via highland bypass",
+          "statEffects": {
+            "smarts": 2,
+            "happiness": 2
+          },
+          "resultText": "Slightly higher toll fees keep ninety-eight percent of parcels on time.",
+          "performanceEffect": 5
+        },
+        {
+          "label": "Hold depots closed until noon",
+          "statEffects": {
+            "health": 1
+          },
+          "resultText": "Safe calls avoid flooded crossings, though next-day SLA dips slightly.",
+          "performanceEffect": 1
+        }
+      ]
+    },
+    {
+      "id": "c2_ind_hos_group_overbook",
+      "minAge": 20,
+      "maxAge": 66,
+      "text": "A software glitch double-books eight suite rooms just as an international conference shuttle arrives outside {employer}.",
+      "weight": 6,
+      "tags": [
+        "career",
+        "job",
+        "requires_job",
+        "requires_industry_hospitality_tourism"
+      ],
+      "choices": [
+        {
+          "label": "Upgrade suites and partner nearby",
+          "statEffects": {
+            "smarts": 2,
+            "karma": 3,
+            "happiness": 2
+          },
+          "resultText": "Warm personal welcome turns a potential crisis into glowing guest reviews.",
+          "performanceEffect": 6
+        },
+        {
+          "label": "Cancel newest bookings strictly",
+          "statEffects": {
+            "happiness": -3
+          },
+          "resultText": "Strict policy avoids external room fees but invites sharp online complaints.",
+          "performanceEffect": -4
+        }
+      ]
+    },
+    {
+      "id": "c2_ind_hos_local_sourcing",
+      "minAge": 20,
+      "maxAge": 66,
+      "text": "Holiday occupancy peaks while imported buffet ingredients surge in price across wholesale docks.",
+      "weight": 6,
+      "tags": [
+        "career",
+        "job",
+        "requires_job",
+        "requires_industry_hospitality_tourism"
+      ],
+      "choices": [
+        {
+          "label": "Launch seasonal local chef menu",
+          "statEffects": {
+            "smarts": 3,
+            "money": 2400,
+            "happiness": 3
+          },
+          "resultText": "Local farm sourcing delights guests and cuts food costs neatly.",
+          "performanceEffect": 5
+        },
+        {
+          "label": "Shrink portion sizes quietly",
+          "statEffects": {
+            "karma": -2
+          },
+          "resultText": "Returning guests notice thinner plates during brunch.",
+          "performanceEffect": -3
+        }
+      ]
+    },
+    {
+      "id": "c2_ind_ret_q4_target",
+      "minAge": 20,
+      "maxAge": 66,
+      "text": "Three days remain in the quarter and your sales territory sits just shy of tier bonus threshold.",
+      "weight": 6,
+      "tags": [
+        "career",
+        "job",
+        "requires_job",
+        "requires_industry_retail_sales"
+      ],
+      "choices": [
+        {
+          "label": "Offer multi-year service bundle",
+          "statEffects": {
+            "smarts": 3,
+            "money": 4200
+          },
+          "resultText": "Clients value predictable support rates and sign comfortably over target.",
+          "performanceEffect": 7
+        },
+        {
+          "label": "Promise custom features casually",
+          "statEffects": {
+            "karma": -2,
+            "money": 2200
+          },
+          "resultText": "Close beats quota today, yet delivery teams resent unvetted promises.",
+          "performanceEffect": 2
+        }
+      ]
+    },
+    {
+      "id": "c2_ind_ret_stockout",
+      "minAge": 20,
+      "maxAge": 66,
+      "text": "A viral showcase clears flagship shelves across {city} two weeks before sea-freight restock docks.",
+      "weight": 6,
+      "tags": [
+        "career",
+        "job",
+        "requires_job",
+        "requires_industry_retail_sales"
+      ],
+      "choices": [
+        {
+          "label": "Capture pre-orders via {moneyApp}",
+          "statEffects": {
+            "smarts": 2,
+            "money": 2800
+          },
+          "resultText": "Clear waitlists preserve sales momentum until trucks arrive.",
+          "performanceEffect": 5
+        },
+        {
+          "label": "Push mismatched accessories instead",
+          "statEffects": {
+            "happiness": -2
+          },
+          "resultText": "Walk-out customers buy competitors' models down the block.",
+          "performanceEffect": -3
+        }
+      ]
+    },
+    {
+      "id": "c2_ind_ret_loyalty_data",
+      "minAge": 20,
+      "maxAge": 66,
+      "text": "Foot traffic stagnates while online discounts erode in-store margins across {employer} outlets.",
+      "weight": 6,
+      "tags": [
+        "career",
+        "job",
+        "requires_job",
+        "requires_industry_retail_sales"
+      ],
+      "choices": [
+        {
+          "label": "Build neighborhood VIP clinic events",
+          "statEffects": {
+            "smarts": 2,
+            "happiness": 3
+          },
+          "resultText": "Hands-on workshops drive higher basket size without steep markdowns.",
+          "performanceEffect": 5
+        },
+        {
+          "label": "Slash sticker prices twenty percent",
+          "statEffects": {
+            "happiness": -1
+          },
+          "resultText": "Short-lived traffic vanishes as soon as promos end.",
+          "performanceEffect": -1
+        }
+      ]
+    },
+    {
+      "id": "c2_ind_med_fact_check",
+      "minAge": 20,
+      "maxAge": 66,
+      "text": "Breaking tips arrive ten minutes before print lock, promising huge clicks if published without second-source verification.",
+      "weight": 6,
+      "tags": [
+        "career",
+        "job",
+        "requires_job",
+        "requires_industry_media_creative"
+      ],
+      "choices": [
+        {
+          "label": "Hold piece for second confirmation",
+          "statEffects": {
+            "karma": 4,
+            "smarts": 2
+          },
+          "resultText": "Rivals sprint ahead and retract later; your accurate scoop wins trust.",
+          "performanceEffect": 6
+        },
+        {
+          "label": "Rush unverified headline live",
+          "statEffects": {
+            "karma": -4,
+            "money": 1500
+          },
+          "resultText": "Viral spikes reverse fast when public corrections hit front desks.",
+          "performanceEffect": -5
+        }
+      ]
+    },
+    {
+      "id": "c2_ind_med_sponsor_fit",
+      "minAge": 20,
+      "maxAge": 66,
+      "text": "A high-paying sponsor requests subtle editorial edits softening critical passages in your investigative segment.",
+      "weight": 6,
+      "tags": [
+        "career",
+        "job",
+        "requires_job",
+        "requires_industry_media_creative"
+      ],
+      "choices": [
+        {
+          "label": "Preserve editorial firewall firmly",
+          "statEffects": {
+            "karma": 5,
+            "happiness": 2
+          },
+          "resultText": "Audience credibility deepens and subscriber renewals climb steadily.",
+          "performanceEffect": 5
+        },
+        {
+          "label": "Smooth wording to keep check",
+          "statEffects": {
+            "money": 3000,
+            "karma": -4
+          },
+          "resultText": "Short-term budget breathes, though peers notice compromised angles.",
+          "performanceEffect": -2
+        }
+      ]
+    },
+    {
+      "id": "c2_ind_pub_permit_backlog",
+      "minAge": 20,
+      "maxAge": 66,
+      "text": "Small shopkeepers queue outside civic counters all week over duplicated permit inspection forms.",
+      "weight": 6,
+      "tags": [
+        "career",
+        "job",
+        "requires_job",
+        "requires_industry_public_service"
+      ],
+      "choices": [
+        {
+          "label": "Consolidate single-window checklist",
+          "statEffects": {
+            "karma": 5,
+            "smarts": 2,
+            "happiness": 3
+          },
+          "resultText": "Turnaround shrinks from six weeks to four business days cleanly.",
+          "performanceEffect": 6
+        },
+        {
+          "label": "Enforce strict stamp sequence",
+          "statEffects": {
+            "happiness": -2
+          },
+          "resultText": "Queues double outside the lobby before noon.",
+          "performanceEffect": -3
+        }
+      ]
+    },
+    {
+      "id": "c2_ind_pub_open_budget",
+      "minAge": 20,
+      "maxAge": 66,
+      "text": "Town hall residents dispute how spare ward infrastructure grants should split between sidewalks and street lighting.",
+      "weight": 6,
+      "tags": [
+        "career",
+        "job",
+        "requires_job",
+        "requires_industry_public_service"
+      ],
+      "choices": [
+        {
+          "label": "Host public town-hall vote tally",
+          "statEffects": {
+            "karma": 4,
+            "happiness": 3
+          },
+          "resultText": "Transparent priorities rally neighborhood volunteers to help maintain lamps.",
+          "performanceEffect": 5
+        },
+        {
+          "label": "Approve behind closed committee",
+          "statEffects": {
+            "karma": -2
+          },
+          "resultText": "Suspicion lingers even once work begins."
+        }
+      ]
+    },
+    {
+      "id": "c2_ind_nrg_grid_peak",
+      "minAge": 20,
+      "maxAge": 66,
+      "text": "Unseasonal heat surges push evening grid demand to ninety-eight percent of spinning reserve.",
+      "weight": 6,
+      "tags": [
+        "career",
+        "job",
+        "requires_job",
+        "requires_industry_energy_mining"
+      ],
+      "choices": [
+        {
+          "label": "Stage industrial load-shed alerts",
+          "statEffects": {
+            "smarts": 3,
+            "karma": 3
+          },
+          "resultText": "Smooth frequency control prevents blackouts across hospitals and homes.",
+          "performanceEffect": 6
+        },
+        {
+          "label": "Push aging peaker turbines past spec",
+          "statEffects": {
+            "health": -2
+          },
+          "resultText": "One auxiliary bearing overheats, requiring costly night repairs.",
+          "performanceEffect": -4
+        }
+      ]
+    },
+    {
+      "id": "c2_ind_nrg_tailings_audit",
+      "minAge": 20,
+      "maxAge": 66,
+      "text": "Seepage monitors near downstream farmland flag slightly elevated mineral readings after heavy seasonal rain.",
+      "weight": 6,
+      "tags": [
+        "career",
+        "job",
+        "requires_job",
+        "requires_industry_energy_mining"
+      ],
+      "choices": [
+        {
+          "label": "Halt pumping and reinforce liner",
+          "statEffects": {
+            "karma": 5,
+            "health": 2
+          },
+          "resultText": "Immediate repair protects clean water and wins community goodwill.",
+          "performanceEffect": 5
+        },
+        {
+          "label": "Wait for next quarterly lab test",
+          "statEffects": {
+            "karma": -5,
+            "money": -3000
+          },
+          "resultText": "Delayed action sparks local protests and regulatory fines.",
+          "performanceEffect": -6
+        }
+      ]
+    },
+    {
+      "id": "c2_ind_sec_night_drill",
+      "minAge": 20,
+      "maxAge": 66,
+      "text": "A surprise 03:00 perimeter readiness inspection tests response discipline across your duty squad.",
+      "weight": 6,
+      "tags": [
+        "career",
+        "job",
+        "requires_job",
+        "requires_industry_security_military"
+      ],
+      "choices": [
+        {
+          "label": "Lead crisp gear-check drill",
+          "statEffects": {
+            "health": 1,
+            "smarts": 2
+          },
+          "resultText": "Every post clears checkpoints thirty percent faster than district average.",
+          "performanceEffect": 6
+        },
+        {
+          "label": "Cut corners on comms log sign-off",
+          "statEffects": {
+            "happiness": -2
+          },
+          "resultText": "Inspectors catch incomplete radio logs during debrief.",
+          "performanceEffect": -5
+        }
+      ]
+    },
+    {
+      "id": "c2_ind_sec_cyber_hygiene",
+      "minAge": 20,
+      "maxAge": 66,
+      "text": "Unknown USB drives appear labeled 'Roster Bonuses' in three regional operations desks.",
+      "weight": 6,
+      "tags": [
+        "career",
+        "job",
+        "requires_job",
+        "requires_industry_security_military"
+      ],
+      "choices": [
+        {
+          "label": "Quarantine hardware and brief desk",
+          "statEffects": {
+            "smarts": 3,
+            "karma": 2
+          },
+          "resultText": "Early containment prevents credential leaks across internal networks.",
+          "performanceEffect": 6
+        },
+        {
+          "label": "Plug into offline kiosk to peek",
+          "statEffects": {
+            "happiness": -3
+          },
+          "resultText": "Containment protocol triggers a formal security reprimand.",
+          "performanceEffect": -6
+        }
+      ]
+    },
+    {
+      "id": "c2_ind_sci_null_result",
+      "minAge": 20,
+      "maxAge": 66,
+      "text": "After fourteen months testing promising catalyst blends, replicate trials yield stubbornly flat null results.",
+      "weight": 6,
+      "tags": [
+        "career",
+        "job",
+        "requires_job",
+        "requires_industry_science_research"
+      ],
+      "choices": [
+        {
+          "label": "Publish transparent negative data",
+          "statEffects": {
+            "karma": 4,
+            "smarts": 3
+          },
+          "resultText": "Field peers cite your methodology widely and avoid wasted lab grants.",
+          "performanceEffect": 5
+        },
+        {
+          "label": "Cherry-pick hottest subset plot",
+          "statEffects": {
+            "karma": -4
+          },
+          "resultText": "Referees spot omitted variance immediately, hurting credibility.",
+          "performanceEffect": -6
+        }
+      ]
+    },
+    {
+      "id": "c2_ind_sci_reagent_delay",
+      "minAge": 20,
+      "maxAge": 66,
+      "text": "Customs bottlenecks strand specialized cold-stored enzymes three weeks away from your grant report deadline.",
+      "weight": 6,
+      "tags": [
+        "career",
+        "job",
+        "requires_job",
+        "requires_industry_science_research"
+      ],
+      "choices": [
+        {
+          "label": "Adapt assay with local baseline",
+          "statEffects": {
+            "smarts": 4,
+            "happiness": 2
+          },
+          "resultText": "Clever experimental control delivers publishable insights on schedule.",
+          "performanceEffect": 6
+        },
+        {
+          "label": "Request automatic deadline roll",
+          "statEffects": {
+            "happiness": 1
+          },
+          "resultText": "Sponsors grant extension but push back next instrumentation slot."
+        }
+      ]
+    },
+    {
+      "id": "c2_path_tech_pm_scope",
+      "minAge": 22,
+      "maxAge": 62,
+      "text": "Marketing asks to slip three bespoke enterprise workflows into next Monday's consumer app release.",
+      "weight": 7,
+      "tags": [
+        "career",
+        "job",
+        "requires_job",
+        "requires_career_path_tech_product_management"
+      ],
+      "choices": [
+        {
+          "label": "Hold scope to validated Q3 roadmap",
+          "statEffects": {
+            "smarts": 2,
+            "happiness": 2
+          },
+          "resultText": "Clean launch lifts core retention 9% and engineers trust your shield.",
+          "performanceEffect": 6
+        },
+        {
+          "label": "Cram quick toggles into release",
+          "statEffects": {
+            "health": -2,
+            "happiness": -2
+          },
+          "resultText": "Support queues flood overnight as brittle edge cases break.",
+          "performanceEffect": -5
+        }
+      ]
+    },
+    {
+      "id": "c2_path_fin_acct_close",
+      "minAge": 22,
+      "maxAge": 65,
+      "text": "Month-end tax reconciliation reveals uncategorized vendor advances carried forward from last fiscal year.",
+      "weight": 7,
+      "tags": [
+        "career",
+        "job",
+        "requires_job",
+        "requires_career_path_finance_accounting"
+      ],
+      "choices": [
+        {
+          "label": "Audit receipts back to cost owners",
+          "statEffects": {
+            "smarts": 3
+          },
+          "resultText": "Clean restatement clears external tax review without penalties.",
+          "performanceEffect": 6
+        },
+        {
+          "label": "Roll estimate forward until Q4",
+          "statEffects": {
+            "happiness": -2
+          },
+          "resultText": "External auditors issue an advisory qualification note in July.",
+          "performanceEffect": -4
+        }
+      ]
+    },
+    {
+      "id": "c2_emp_st_friday_pivot",
+      "minAge": 21,
+      "maxAge": 65,
+      "text": "Founders announce at Friday afternoon standup that {employer} is sunsetting half the roadmap for an AI pivot Monday.",
+      "weight": 6,
+      "tags": [
+        "career",
+        "job",
+        "requires_job",
+        "requires_employer_startup"
+      ],
+      "choices": [
+        {
+          "label": "Prototype lean MVP over weekend",
+          "statEffects": {
+            "smarts": 3,
+            "health": -2
+          },
+          "resultText": "Founders rally around your demo and elevate you to core squad lead.",
+          "performanceEffect": 6
+        },
+        {
+          "label": "Ask for clear success metrics first",
+          "statEffects": {
+            "smarts": 2,
+            "happiness": 1
+          },
+          "resultText": "Constructive questioning frames realistic milestones before burn spikes.",
+          "performanceEffect": 4
+        }
+      ]
+    },
+    {
+      "id": "c2_emp_st_runway_crunch",
+      "minAge": 21,
+      "maxAge": 65,
+      "text": "Investor term sheets slip a quarter, leaving payroll buffers tighter than leadership expected at {employer}.",
+      "weight": 6,
+      "tags": [
+        "career",
+        "job",
+        "requires_job",
+        "requires_employer_startup"
+      ],
+      "choices": [
+        {
+          "label": "Propose temporary variable bonus",
+          "statEffects": {
+            "karma": 3,
+            "happiness": -1
+          },
+          "resultText": "Your pragmatic solidarity steadies the team until funding closes.",
+          "performanceEffect": 5
+        },
+        {
+          "label": "Start discreetly updating portfolio",
+          "statEffects": {
+            "smarts": 2
+          },
+          "resultText": "Keeping external options warm protects your household runway.",
+          "performanceEffect": 1
+        }
+      ]
+    },
+    {
+      "id": "c2_emp_st_missing_hr",
+      "minAge": 21,
+      "maxAge": 65,
+      "text": "With twenty employees and zero dedicated HR desk, onboarding paperwork and expense claims pile up in shared chats.",
+      "weight": 6,
+      "tags": [
+        "career",
+        "job",
+        "requires_job",
+        "requires_employer_startup"
+      ],
+      "choices": [
+        {
+          "label": "Draft lightweight clean handbook",
+          "statEffects": {
+            "smarts": 2,
+            "karma": 2,
+            "happiness": 2
+          },
+          "resultText": "New hires ramp twice as fast and expense confusion disappears.",
+          "performanceEffect": 5
+        },
+        {
+          "label": "Just focus on shipping own queue",
+          "statEffects": {
+            "happiness": 1
+          },
+          "resultText": "Tasks ship cleanly while new hires continue asking basic questions.",
+          "performanceEffect": 2
+        }
+      ]
+    },
+    {
+      "id": "c2_emp_st_founder_hat_swap",
+      "minAge": 21,
+      "maxAge": 65,
+      "text": "The office Wi-Fi router fries while your biggest prospect demo starts in twelve minutes across town.",
+      "weight": 6,
+      "tags": [
+        "career",
+        "job",
+        "requires_job",
+        "requires_employer_startup"
+      ],
+      "choices": [
+        {
+          "label": "Hotspot demo cleanly from phone",
+          "statEffects": {
+            "smarts": 2,
+            "money": 2800,
+            "happiness": 3
+          },
+          "resultText": "Smooth improvisational poise closes the flagship pilot contract.",
+          "performanceEffect": 6
+        },
+        {
+          "label": "Reschedule call for tomorrow AM",
+          "statEffects": {
+            "happiness": -1
+          },
+          "resultText": "Honest tech delay earns polite patience, losing small momentum.",
+          "performanceEffect": 1
+        }
+      ]
+    },
+    {
+      "id": "c2_emp_st_equity_confab",
+      "minAge": 21,
+      "maxAge": 65,
+      "text": "Founders offer an extra tranche of early stock options in lieu of this year's cash cost-of-living adjustment.",
+      "weight": 6,
+      "tags": [
+        "career",
+        "job",
+        "requires_job",
+        "requires_employer_startup"
+      ],
+      "choices": [
+        {
+          "label": "Negotiate split cash plus options",
+          "statEffects": {
+            "smarts": 3,
+            "money": 1800
+          },
+          "resultText": "Balanced compromise protects monthly bills while preserving upside.",
+          "performanceEffect": 4
+        },
+        {
+          "label": "Take full option tranche happily",
+          "statEffects": {
+            "happiness": 2
+          },
+          "resultText": "Co-founders appreciate deep belief in long-term exit upside.",
+          "performanceEffect": 5
+        }
+      ]
+    },
+    {
+      "id": "c2_emp_st_demo_crunch",
+      "minAge": 21,
+      "maxAge": 65,
+      "text": "A marquee accelerator showcase sits 48 hours out and onboarding still drops thirty percent of mobile signups.",
+      "weight": 6,
+      "tags": [
+        "career",
+        "job",
+        "requires_job",
+        "requires_employer_startup"
+      ],
+      "choices": [
+        {
+          "label": "Simplify signup into two screens",
+          "statEffects": {
+            "smarts": 3,
+            "happiness": 3
+          },
+          "resultText": "Live investor demo hits 94% completion right on main stage.",
+          "performanceEffect": 6
+        },
+        {
+          "label": "Use recorded backup video loop",
+          "statEffects": {
+            "happiness": 1
+          },
+          "resultText": "Polished video shines on stage, buying two quiet weeks for fixes.",
+          "performanceEffect": 2
+        }
+      ]
+    },
+    {
+      "id": "c2_emp_st_desk_chaos",
+      "minAge": 21,
+      "maxAge": 65,
+      "text": "Noise levels in the cramped studio floor spike so high that engineers wear construction ear defenders just to focus.",
+      "weight": 6,
+      "tags": [
+        "career",
+        "job",
+        "requires_job",
+        "requires_employer_startup"
+      ],
+      "choices": [
+        {
+          "label": "Set quiet morning deep-work hours",
+          "statEffects": {
+            "karma": 3,
+            "health": 2,
+            "happiness": 3
+          },
+          "resultText": "Team output doubles before lunch while afternoon huddles thrive.",
+          "performanceEffect": 5
+        },
+        {
+          "label": "Commute later and work evenings",
+          "statEffects": {
+            "spouse": -2
+          },
+          "resultText": "Evening peace works for you, though spouse dinner plans suffer.",
+          "performanceEffect": 2
+        }
+      ]
+    },
+    {
+      "id": "c2_emp_st_unexpected_press",
+      "minAge": 21,
+      "maxAge": 65,
+      "text": "A tech columnist profiles {employer} unexpectedly, flooding customer support overnight with four thousand waitlist requests.",
+      "weight": 6,
+      "tags": [
+        "career",
+        "job",
+        "requires_job",
+        "requires_employer_startup"
+      ],
+      "choices": [
+        {
+          "label": "Triage bugs with support volunteers",
+          "statEffects": {
+            "karma": 3,
+            "money": 2200,
+            "health": -1
+          },
+          "resultText": "Fast responses convert viral curiosity into durable paid users.",
+          "performanceEffect": 6
+        },
+        {
+          "label": "Switch signups to closed invite",
+          "statEffects": {
+            "happiness": 1
+          },
+          "resultText": "Queue stability holds cleanly while buzz cools gently.",
+          "performanceEffect": 2
+        }
+      ]
+    },
+    {
+      "id": "c2_emp_bu_three_signoffs",
+      "minAge": 21,
+      "maxAge": 65,
+      "text": "Routine travel reimbursement at {employer} requires wet-ink signatures from three directors across two annexes.",
+      "weight": 6,
+      "tags": [
+        "career",
+        "job",
+        "requires_job",
+        "requires_employer_bureaucracy"
+      ],
+      "choices": [
+        {
+          "label": "Batch forms and propose e-sign",
+          "statEffects": {
+            "smarts": 3,
+            "happiness": 2
+          },
+          "resultText": "Operations adopts digital vouchers next quarter, saving staff hours.",
+          "performanceEffect": 5
+        },
+        {
+          "label": "Walk corridors patiently this week",
+          "statEffects": {
+            "happiness": -1
+          },
+          "resultText": "Signatures arrive right on deadline with zero friction.",
+          "performanceEffect": 2
+        }
+      ]
+    },
+    {
+      "id": "c2_emp_bu_committee_loop",
+      "minAge": 21,
+      "maxAge": 65,
+      "text": "Your straightforward process improvement gets referred to a third inter-departmental sub-committee before pilot testing.",
+      "weight": 6,
+      "tags": [
+        "career",
+        "job",
+        "requires_job",
+        "requires_employer_bureaucracy"
+      ],
+      "choices": [
+        {
+          "label": "Draft one-page risk exemption",
+          "statEffects": {
+            "smarts": 3
+          },
+          "resultText": "Clear accountability clause gets fast-track sandbox approval.",
+          "performanceEffect": 6
+        },
+        {
+          "label": "Wait quietly for next quarter slot",
+          "statEffects": {
+            "happiness": -2
+          },
+          "resultText": "Momentum pauses until autumn budget reviews."
+        }
+      ]
+    },
+    {
+      "id": "c2_emp_bu_audit_trail",
+      "minAge": 21,
+      "maxAge": 65,
+      "text": "Internal compliance rejects a key supplier renewal because Annex B lacked dated stamp numbering from April.",
+      "weight": 6,
+      "tags": [
+        "career",
+        "job",
+        "requires_job",
+        "requires_employer_bureaucracy"
+      ],
+      "choices": [
+        {
+          "label": "Reconstruct dated folder cleanly",
+          "statEffects": {
+            "smarts": 2
+          },
+          "resultText": "Thorough archiving restores supplier continuity within 48 hours.",
+          "performanceEffect": 5
+        },
+        {
+          "label": "Escalate up four org tiers",
+          "statEffects": {
+            "happiness": -2
+          },
+          "resultText": "Senior directors resent procedural bypass without prep work.",
+          "performanceEffect": -3
+        }
+      ]
+    },
+    {
+      "id": "c2_emp_bu_tenure_rule",
+      "minAge": 21,
+      "maxAge": 65,
+      "text": "Strictly graded salary bands cap merit raises regardless of standout performance reviews inside {employer}.",
+      "weight": 6,
+      "tags": [
+        "career",
+        "job",
+        "requires_job",
+        "requires_employer_bureaucracy"
+      ],
+      "choices": [
+        {
+          "label": "Request formal role-regrade audit",
+          "statEffects": {
+            "smarts": 3,
+            "money": 3200
+          },
+          "resultText": "Formal job-evaluation board advances your grade clean one band.",
+          "performanceEffect": 4
+        },
+        {
+          "label": "Channel energy into civic hobbies",
+          "statEffects": {
+            "happiness": 3,
+            "health": 2
+          },
+          "resultText": "Predictable 9-to-5 rhythms nurture calm life outside office hours.",
+          "performanceEffect": 1
+        }
+      ]
+    },
+    {
+      "id": "c2_emp_bu_policy_memo",
+      "minAge": 21,
+      "maxAge": 65,
+      "text": "A forty-two page updated workplace memo changes petty-cash and hybrid attendance procedures starting Monday.",
+      "weight": 6,
+      "tags": [
+        "career",
+        "job",
+        "requires_job",
+        "requires_employer_bureaucracy"
+      ],
+      "choices": [
+        {
+          "label": "Summarize key bullets for team",
+          "statEffects": {
+            "karma": 3,
+            "happiness": 2
+          },
+          "resultText": "Colleagues rely on your one-page cheat sheet all quarter.",
+          "performanceEffect": 4
+        },
+        {
+          "label": "Skim headings and wing forms",
+          "statEffects": {
+            "happiness": -2
+          },
+          "resultText": "A rejected expense form costs two weeks of back-and-forth.",
+          "performanceEffect": -2
+        }
+      ]
+    },
+    {
+      "id": "c2_emp_bu_tender_freeze",
+      "minAge": 21,
+      "maxAge": 65,
+      "text": "Fiscal year-end closes IT purchasing early, leaving teams with slow ten-year-old desktop hardware until budget opens.",
+      "weight": 6,
+      "tags": [
+        "career",
+        "job",
+        "requires_job",
+        "requires_employer_bureaucracy"
+      ],
+      "choices": [
+        {
+          "label": "Document productivity bottleneck cost",
+          "statEffects": {
+            "smarts": 2
+          },
+          "resultText": "Data convinces procurement to prioritize your unit in April release.",
+          "performanceEffect": 5
+        },
+        {
+          "label": "Bring spare personal peripherals",
+          "statEffects": {
+            "happiness": 1,
+            "money": -500
+          },
+          "resultText": "Comfort improves quietly under desk rules.",
+          "performanceEffect": 2
+        }
+      ]
+    },
+    {
+      "id": "c2_emp_bu_legacy_system",
+      "minAge": 21,
+      "maxAge": 65,
+      "text": "Core case tracking still runs on an archaic terminal tool whose sole original creator retired six years ago.",
+      "weight": 6,
+      "tags": [
+        "career",
+        "job",
+        "requires_job",
+        "requires_employer_bureaucracy"
+      ],
+      "choices": [
+        {
+          "label": "Shadow senior clerk and document",
+          "statEffects": {
+            "smarts": 3,
+            "karma": 2
+          },
+          "resultText": "Your step-by-step manual becomes indispensable across five offices.",
+          "performanceEffect": 6
+        },
+        {
+          "label": "Work strictly inside narrow forms",
+          "statEffects": {
+            "happiness": 1
+          },
+          "resultText": "Safe routine stays effortless and stress-free.",
+          "performanceEffect": 1
+        }
+      ]
+    },
+    {
+      "id": "c2_emp_bu_cross_agency",
+      "minAge": 21,
+      "maxAge": 65,
+      "text": "Two neighboring directorates issue contradictory compliance deadlines for the exact same infrastructure inspection.",
+      "weight": 6,
+      "tags": [
+        "career",
+        "job",
+        "requires_job",
+        "requires_employer_bureaucracy"
+      ],
+      "choices": [
+        {
+          "label": "Convene joint 20-minute sync",
+          "statEffects": {
+            "smarts": 3,
+            "happiness": 2
+          },
+          "resultText": "Reconciling one unified deadline wins thanks from both directors.",
+          "performanceEffect": 6
+        },
+        {
+          "label": "Submit separate duplicated reports",
+          "statEffects": {
+            "health": -1,
+            "happiness": -2
+          },
+          "resultText": "Twice the paperwork clears hurdles slowly.",
+          "performanceEffect": 2
+        }
+      ]
+    },
+    {
+      "id": "c2_emp_fm_kin_promotion",
+      "minAge": 21,
+      "maxAge": 65,
+      "text": "The founder's nephew joins mid-year and gets handed your cleanest flagship account at {employer} without prior field experience.",
+      "weight": 6,
+      "tags": [
+        "career",
+        "job",
+        "requires_job",
+        "requires_employer_family"
+      ],
+      "choices": [
+        {
+          "label": "Offer structured co-mentoring swap",
+          "statEffects": {
+            "karma": 3,
+            "smarts": 2
+          },
+          "resultText": "Partnering professionally showcases your maturity while protecting client KPIs.",
+          "performanceEffect": 5
+        },
+        {
+          "label": "Voice firm objection privately",
+          "statEffects": {
+            "happiness": -2
+          },
+          "resultText": "Founders respect honest boundaries, though dinner table tension lingers.",
+          "performanceEffect": 1
+        }
+      ]
+    },
+    {
+      "id": "c2_emp_fm_informal_bonus",
+      "minAge": 21,
+      "maxAge": 65,
+      "text": "Instead of written performance metrics, {employer} directors announce year-end gratuities at an informal Sunday dinner.",
+      "weight": 6,
+      "tags": [
+        "career",
+        "job",
+        "requires_job",
+        "requires_employer_family"
+      ],
+      "choices": [
+        {
+          "label": "Keep clear written KPI tracker",
+          "statEffects": {
+            "smarts": 2,
+            "money": 2800
+          },
+          "resultText": "Calm factual documentation boosts your bonus payout smoothly.",
+          "performanceEffect": 4
+        },
+        {
+          "label": "Show deep personal loyalty cheer",
+          "statEffects": {
+            "happiness": 3,
+            "rel": 4
+          },
+          "resultText": "Warm rapport cements your status inside the inner circle.",
+          "performanceEffect": 3
+        }
+      ]
+    },
+    {
+      "id": "c2_emp_fm_succession_talk",
+      "minAge": 21,
+      "maxAge": 65,
+      "text": "Two sibling co-owners of {employer} give you conflicting modernization instructions behind each other's backs.",
+      "weight": 6,
+      "tags": [
+        "career",
+        "job",
+        "requires_job",
+        "requires_employer_family"
+      ],
+      "choices": [
+        {
+          "label": "Request unified weekly whiteboard",
+          "statEffects": {
+            "smarts": 3,
+            "karma": 2
+          },
+          "resultText": "Clear written alignment shields staff from sibling friction.",
+          "performanceEffect": 6
+        },
+        {
+          "label": "Quietly prioritize senior sibling",
+          "statEffects": {
+            "happiness": -2
+          },
+          "resultText": "One owner beams while the other freezes your budget request.",
+          "performanceEffect": -2
+        }
+      ]
+    },
+    {
+      "id": "c2_emp_fm_emergency_grace",
+      "minAge": 21,
+      "maxAge": 65,
+      "text": "When a personal family health scare hits close to home, the firm's matriarch tells you to take all week paid without forms.",
+      "weight": 6,
+      "tags": [
+        "career",
+        "job",
+        "requires_job",
+        "requires_employer_family"
+      ],
+      "choices": [
+        {
+          "label": "Delegate cleanly and care for kin",
+          "statEffects": {
+            "happiness": 5,
+            "fam": 5,
+            "karma": 3
+          },
+          "resultText": "Heartfelt loyalty binds you closer while projects stay right on track.",
+          "performanceEffect": 3
+        },
+        {
+          "label": "Check inbox nightly regardless",
+          "statEffects": {
+            "health": -3
+          },
+          "resultText": "Overwork reassures directors while tiring you quickly.",
+          "performanceEffect": 4
+        }
+      ]
+    },
+    {
+      "id": "c2_emp_fm_ledgers_paper",
+      "minAge": 21,
+      "maxAge": 65,
+      "text": "Aging handwritten warehouse ledgers keep tripping up VAT calculations whenever suppliers adjust wholesale rates.",
+      "weight": 6,
+      "tags": [
+        "career",
+        "job",
+        "requires_job",
+        "requires_employer_family"
+      ],
+      "choices": [
+        {
+          "label": "Build clean cloud spreadsheet bridge",
+          "statEffects": {
+            "smarts": 3,
+            "money": 2200
+          },
+          "resultText": "Errors vanish overnight without jarring the founder's comfort zone.",
+          "performanceEffect": 6
+        },
+        {
+          "label": "Audit math manually each Friday",
+          "statEffects": {
+            "health": -1
+          },
+          "resultText": "Long evenings catch small slips cleanly.",
+          "performanceEffect": 3
+        }
+      ]
+    },
+    {
+      "id": "c2_emp_fm_loyal_veteran",
+      "minAge": 21,
+      "maxAge": 65,
+      "text": "A thirty-year warehouse veteran struggles with new handheld scanner software and risks embarrassing errors.",
+      "weight": 6,
+      "tags": [
+        "career",
+        "job",
+        "requires_job",
+        "requires_employer_family"
+      ],
+      "choices": [
+        {
+          "label": "Coach calmly one-on-one at breaks",
+          "statEffects": {
+            "karma": 5,
+            "happiness": 4
+          },
+          "resultText": "Preserving the veteran's dignity earns fierce loyalty from every floor hand.",
+          "performanceEffect": 5
+        },
+        {
+          "label": "File retraining ticket cleanly",
+          "statEffects": {
+            "happiness": -1
+          },
+          "resultText": "Formal training succeeds slowly after awkward pride bruises.",
+          "performanceEffect": 2
+        }
+      ]
+    },
+    {
+      "id": "c2_emp_fm_dividend_dip",
+      "minAge": 21,
+      "maxAge": 65,
+      "text": "Slow quarter prompts family owners to trim discretionary spending while promising rebound sharing next spring.",
+      "weight": 6,
+      "tags": [
+        "career",
+        "job",
+        "requires_job",
+        "requires_employer_family"
+      ],
+      "choices": [
+        {
+          "label": "Identify quick vendor fee savings",
+          "statEffects": {
+            "smarts": 3,
+            "karma": 3
+          },
+          "resultText": "Trimming idle subscriptions covers half the gap without hurting staff.",
+          "performanceEffect": 6
+        },
+        {
+          "label": "Tighten personal budget calmly",
+          "statEffects": {
+            "happiness": 1,
+            "karma": 2
+          },
+          "resultText": "Steady loyalty earns extra gratitude when orders rebound.",
+          "performanceEffect": 3
+        }
+      ]
+    },
+    {
+      "id": "c2_emp_mn_hq_restructure",
+      "minAge": 21,
+      "maxAge": 65,
+      "text": "Overseas headquarters announces a matrixed re-organization across all time zones of {employer}, shuffling local reporting lines.",
+      "weight": 6,
+      "tags": [
+        "career",
+        "job",
+        "requires_job",
+        "requires_employer_multinational"
+      ],
+      "choices": [
+        {
+          "label": "Align local KPIs with new VP",
+          "statEffects": {
+            "smarts": 3,
+            "happiness": 2
+          },
+          "resultText": "Early visibility lands your {city} unit onto the flagship pilot roadmap.",
+          "performanceEffect": 6
+        },
+        {
+          "label": "Stay heads-down on local targets",
+          "statEffects": {
+            "happiness": 1
+          },
+          "resultText": "Steady local numbers protect performance during shuffling months.",
+          "performanceEffect": 3
+        }
+      ]
+    },
+    {
+      "id": "c2_emp_mn_timezone_calls",
+      "minAge": 21,
+      "maxAge": 65,
+      "text": "Global product syncs shift to 21:00 local time to accommodate headquarters three oceans away.",
+      "weight": 6,
+      "tags": [
+        "career",
+        "job",
+        "requires_job",
+        "requires_employer_multinational"
+      ],
+      "choices": [
+        {
+          "label": "Negotiate biweekly async recordings",
+          "statEffects": {
+            "karma": 4,
+            "health": 2,
+            "happiness": 3
+          },
+          "resultText": "Half the late calls switch to async memos, earning cheers from teammates.",
+          "performanceEffect": 5
+        },
+        {
+          "label": "Attend every late call live",
+          "statEffects": {
+            "health": -3,
+            "money": 1500
+          },
+          "resultText": "Global recognition climbs while sleep debt erodes energy.",
+          "performanceEffect": 4
+        }
+      ]
+    },
+    {
+      "id": "c2_emp_mn_expat_handoff",
+      "minAge": 21,
+      "maxAge": 65,
+      "text": "An incoming regional director from HQ misunderstands local {city} supplier payment norms via {moneyApp}, risking friction.",
+      "weight": 6,
+      "tags": [
+        "career",
+        "job",
+        "requires_job",
+        "requires_employer_multinational"
+      ],
+      "choices": [
+        {
+          "label": "Brief director tactfully beforehand",
+          "statEffects": {
+            "smarts": 3,
+            "karma": 3
+          },
+          "resultText": "Culturally smart onboarding prevents supply delays and builds deep trust.",
+          "performanceEffect": 6
+        },
+        {
+          "label": "Let supplier pushback play out",
+          "statEffects": {
+            "happiness": -1
+          },
+          "resultText": "Director learns the hard way after losing ten productive days.",
+          "performanceEffect": -1
+        }
+      ]
+    },
+    {
+      "id": "c2_emp_mn_transfer_shot",
+      "minAge": 21,
+      "maxAge": 65,
+      "text": "Internal mobility portal posts a six-month rotational assignment at {employer}'s regional hub abroad.",
+      "weight": 6,
+      "tags": [
+        "career",
+        "job",
+        "requires_job",
+        "requires_employer_multinational"
+      ],
+      "choices": [
+        {
+          "label": "Apply with sponsor endorsements",
+          "statEffects": {
+            "smarts": 3,
+            "money": 4500,
+            "happiness": 3
+          },
+          "resultText": "Shortlisted candidates gain cross-market skills and generous per-diem.",
+          "performanceEffect": 5
+        },
+        {
+          "label": "Build deeper roots locally instead",
+          "statEffects": {
+            "fam": 4,
+            "happiness": 3
+          },
+          "resultText": "Strong family continuity and home stability feel rewarding right now.",
+          "performanceEffect": 2
+        }
+      ]
+    },
+    {
+      "id": "c2_emp_mn_compliance_module",
+      "minAge": 21,
+      "maxAge": 65,
+      "text": "Global headquarters mandates forty compliance and cybersecurity micro-certifications before Friday afternoon.",
+      "weight": 6,
+      "tags": [
+        "career",
+        "job",
+        "requires_job",
+        "requires_employer_multinational"
+      ],
+      "choices": [
+        {
+          "label": "Complete early and summarize tips",
+          "statEffects": {
+            "smarts": 2
+          },
+          "resultText": "High compliance scores keep your department first in quarterly grants.",
+          "performanceEffect": 4
+        },
+        {
+          "label": "Rush modules Thursday midnight",
+          "statEffects": {
+            "health": -2
+          },
+          "resultText": "Completion ticks cleanly while fatigue slows Friday standup.",
+          "performanceEffect": 1
+        }
+      ]
+    },
+    {
+      "id": "c2_emp_mn_brand_campaign",
+      "minAge": 21,
+      "maxAge": 65,
+      "text": "HQ sends a standardized global advertising playbook whose humor misses local cultural warmth in {city}.",
+      "weight": 6,
+      "tags": [
+        "career",
+        "job",
+        "requires_job",
+        "requires_employer_multinational"
+      ],
+      "choices": [
+        {
+          "label": "Pitch localized creative adaptation",
+          "statEffects": {
+            "smarts": 3,
+            "money": 3200,
+            "happiness": 3
+          },
+          "resultText": "Localized ads outperform HQ baseline 2-to-1 across regional charts.",
+          "performanceEffect": 6
+        },
+        {
+          "label": "Run verbatim global templates",
+          "statEffects": {
+            "happiness": 1
+          },
+          "resultText": "Minimal friction locally while engagement lags rival campaigns."
+        }
+      ]
+    },
+    {
+      "id": "c2_emp_mn_wellness_stipend",
+      "minAge": 21,
+      "maxAge": 65,
+      "text": "{employer} launches a global mental-health and preventive gym reimbursement perk for full-time salaried staff.",
+      "weight": 6,
+      "tags": [
+        "career",
+        "job",
+        "requires_job",
+        "requires_employer_multinational"
+      ],
+      "choices": [
+        {
+          "label": "Enroll in fitness and dental clean",
+          "statEffects": {
+            "health": 5,
+            "happiness": 4
+          },
+          "resultText": "Energy and focus surge smoothly across Q3 work sprints.",
+          "performanceEffect": 3
+        },
+        {
+          "label": "Let reimbursement balance expire",
+          "statEffects": {
+            "happiness": -1
+          },
+          "resultText": "Busy deadlines pass before filing claims."
+        }
+      ]
+    },
+    {
+      "id": "c2_mgt_first_pip_call",
+      "minAge": 24,
+      "maxAge": 68,
+      "text": "A once-strong team contributor has missed deliverables three months straight after quiet stress at home.",
+      "weight": 6,
+      "tags": [
+        "career",
+        "job",
+        "requires_job",
+        "requires_management"
+      ],
+      "choices": [
+        {
+          "label": "Hold supportive 1-on-1 reset plan",
+          "statEffects": {
+            "karma": 4,
+            "smarts": 2,
+            "happiness": 2
+          },
+          "resultText": "Clear scope cuts and fair coaching rebuild confidence and delivery cleanly.",
+          "performanceEffect": 6
+        },
+        {
+          "label": "Issue formal warning memo fast",
+          "statEffects": {
+            "happiness": -2
+          },
+          "resultText": "Documentation protects metrics cleanly though team morale cools noticeably.",
+          "performanceEffect": 2
+        }
+      ]
+    },
+    {
+      "id": "c2_mgt_credit_shield",
+      "minAge": 24,
+      "maxAge": 68,
+      "text": "Executive sponsors mistakenly praise you personally for an insight researched largely by your junior analyst.",
+      "weight": 6,
+      "tags": [
+        "career",
+        "job",
+        "requires_job",
+        "requires_management"
+      ],
+      "choices": [
+        {
+          "label": "Credit junior analyst on thread",
+          "statEffects": {
+            "karma": 5,
+            "happiness": 3
+          },
+          "resultText": "Your team rallies hard for you, and directors respect mature leadership.",
+          "performanceEffect": 6
+        },
+        {
+          "label": "Accept nod silently on call",
+          "statEffects": {
+            "karma": -3
+          },
+          "resultText": "Your individual visibility grows while analyst trust silently fractures.",
+          "performanceEffect": 2
+        }
+      ]
+    },
+    {
+      "id": "c2_mgt_skip_level_leak",
+      "minAge": 24,
+      "maxAge": 68,
+      "text": "Skip-level HR surveys reveal two direct reports feel micromanaged during weekly sprint reviews.",
+      "weight": 6,
+      "tags": [
+        "career",
+        "job",
+        "requires_job",
+        "requires_management"
+      ],
+      "choices": [
+        {
+          "label": "Shift to outcome check-ins only",
+          "statEffects": {
+            "smarts": 3,
+            "happiness": 3
+          },
+          "resultText": "Autonomy unlocks surprising velocity and glowing next-quarter scores.",
+          "performanceEffect": 6
+        },
+        {
+          "label": "Tighten status sheet tracking",
+          "statEffects": {
+            "happiness": -3
+          },
+          "resultText": "Burnout rises softly as top performers browse external boards.",
+          "performanceEffect": -4
+        }
+      ]
+    },
+    {
+      "id": "c2_mgt_budget_cut_order",
+      "minAge": 24,
+      "maxAge": 68,
+      "text": "Finance orders a twelve-percent departmental opex trim with zero headcount layoffs allowed unless voluntary.",
+      "weight": 6,
+      "tags": [
+        "career",
+        "job",
+        "requires_job",
+        "requires_management"
+      ],
+      "choices": [
+        {
+          "label": "Audit tools and travel overlap",
+          "statEffects": {
+            "smarts": 3,
+            "karma": 4
+          },
+          "resultText": "Trimming idle software shields every teammate's role and training stipend.",
+          "performanceEffect": 6
+        },
+        {
+          "label": "Freeze intern stipends immediately",
+          "statEffects": {
+            "karma": -2
+          },
+          "resultText": "Target saves hit fast at the expense of junior pipeline morale.",
+          "performanceEffect": 1
+        }
+      ]
+    },
+    {
+      "id": "c2_mgt_promote_peer",
+      "minAge": 24,
+      "maxAge": 68,
+      "text": "Stepping up to manager means coaching a close former peer who also interviewed cleanly for your seat.",
+      "weight": 6,
+      "tags": [
+        "career",
+        "job",
+        "requires_job",
+        "requires_management"
+      ],
+      "choices": [
+        {
+          "label": "Set respectful clarity week one",
+          "statEffects": {
+            "smarts": 3,
+            "karma": 3,
+            "happiness": 2
+          },
+          "resultText": "Mutual respect turns former rivalry into your strongest operational partnership.",
+          "performanceEffect": 6
+        },
+        {
+          "label": "Keep awkward distance daily",
+          "statEffects": {
+            "happiness": -2
+          },
+          "resultText": "Siloed check-ins stall joint initiatives until mid-year review.",
+          "performanceEffect": -2
+        }
+      ]
+    },
+    {
+      "id": "c2_mgt_meeting_creep",
+      "minAge": 24,
+      "maxAge": 68,
+      "text": "Team calendars hit thirty hours of recurring meetings weekly, starving deep creative output.",
+      "weight": 6,
+      "tags": [
+        "career",
+        "job",
+        "requires_job",
+        "requires_management"
+      ],
+      "choices": [
+        {
+          "label": "Enforce no-meeting Wednesdays",
+          "statEffects": {
+            "smarts": 3,
+            "health": 2,
+            "happiness": 4
+          },
+          "resultText": "On-time project delivery leaps twenty-five percent within six weeks.",
+          "performanceEffect": 6
+        },
+        {
+          "label": "Record calls for async watch",
+          "statEffects": {
+            "happiness": 1
+          },
+          "resultText": "Marginal help, though attendance pressure lingers.",
+          "performanceEffect": 2
+        }
+      ]
+    },
+    {
+      "id": "c2_mgt_burnout_crunch",
+      "minAge": 24,
+      "maxAge": 68,
+      "text": "VP asks your eight-person squad to work consecutive weekends to salvage another unit's delayed launch.",
+      "weight": 6,
+      "tags": [
+        "career",
+        "job",
+        "requires_job",
+        "requires_management"
+      ],
+      "choices": [
+        {
+          "label": "Negotiate phased minimum scope",
+          "statEffects": {
+            "karma": 4,
+            "health": 2,
+            "happiness": 2
+          },
+          "resultText": "Reasoned pushback protects staff health while landing core release cleanly.",
+          "performanceEffect": 6
+        },
+        {
+          "label": "Rally mandatory weekend shifts",
+          "statEffects": {
+            "health": -3,
+            "karma": -3
+          },
+          "resultText": "Deadline hits once, followed by two abrupt resignations in May.",
+          "performanceEffect": -3
+        }
+      ]
+    },
+    {
+      "id": "c2_mgt_protege_poach",
+      "minAge": 24,
+      "maxAge": 68,
+      "text": "A sister division tries recruiting your standout protege mid-project, offering an accelerated level bump.",
+      "weight": 6,
+      "tags": [
+        "career",
+        "job",
+        "requires_job",
+        "requires_management"
+      ],
+      "choices": [
+        {
+          "label": "Sponsor their step up proudly",
+          "statEffects": {
+            "karma": 5,
+            "happiness": 3
+          },
+          "resultText": "Your alumni network deepens across the firm and recruits flock to your desk.",
+          "performanceEffect": 5
+        },
+        {
+          "label": "Block internal transfer six months",
+          "statEffects": {
+            "karma": -3
+          },
+          "resultText": "Short-term staffing holds while protege motivation visibly fades.",
+          "performanceEffect": -2
+        }
+      ]
+    },
+    {
+      "id": "c2_mgt_remote_friction",
+      "minAge": 24,
+      "maxAge": 68,
+      "text": "Tension simmers between on-site technicians and hybrid headquarters analysts over perceived promotion fairness.",
+      "weight": 6,
+      "tags": [
+        "career",
+        "job",
+        "requires_job",
+        "requires_management"
+      ],
+      "choices": [
+        {
+          "label": "Publish objective promo criteria",
+          "statEffects": {
+            "smarts": 3,
+            "karma": 4
+          },
+          "resultText": "Clear scoring metrics restore calm collaboration across both groups.",
+          "performanceEffect": 6
+        },
+        {
+          "label": "Mandate extra all-hands lunches",
+          "statEffects": {
+            "happiness": 1
+          },
+          "resultText": "Warm food eases vibes briefly without resolving promotion clarity.",
+          "performanceEffect": 1
+        }
+      ]
+    },
+    {
+      "id": "c2_mgt_hiring_bar",
+      "minAge": 24,
+      "maxAge": 68,
+      "text": "Your desk needs a senior hire fast, and the lone finalist nails skills tests yet shows dismissive attitude toward juniors.",
+      "weight": 6,
+      "tags": [
+        "career",
+        "job",
+        "requires_job",
+        "requires_management"
+      ],
+      "choices": [
+        {
+          "label": "Pass and extend search 3 weeks",
+          "statEffects": {
+            "karma": 4,
+            "smarts": 2
+          },
+          "resultText": "Waiting lands a skilled collaborator who raises the whole unit's bar.",
+          "performanceEffect": 5
+        },
+        {
+          "label": "Hire now to hit headcount quota",
+          "statEffects": {
+            "happiness": -3
+          },
+          "resultText": "Friction consumes four months of coaching overhead later.",
+          "performanceEffect": -4
+        }
+      ]
+    },
+    {
+      "id": "c2_lvl_sr_arch_debate",
+      "minAge": 24,
+      "maxAge": 68,
+      "text": "Two junior teams argue endlessly over competing system designs with production migration sitting two weeks out.",
+      "weight": 6,
+      "tags": [
+        "career",
+        "job",
+        "requires_job",
+        "requires_senior_level"
+      ],
+      "choices": [
+        {
+          "label": "Facilitate scored trade-off RFC",
+          "statEffects": {
+            "smarts": 3,
+            "happiness": 2
+          },
+          "resultText": "Objective criteria resolve debate in ninety minutes cleanly.",
+          "performanceEffect": 6
+        },
+        {
+          "label": "Issue top-down mandate hastily",
+          "statEffects": {
+            "happiness": -1
+          },
+          "resultText": "Team ships quickly though junior engineers feel unheard.",
+          "performanceEffect": 2
+        }
+      ]
+    },
+    {
+      "id": "c2_lvl_sr_conference_key",
+      "minAge": 24,
+      "maxAge": 68,
+      "text": "Organizers invite you to headline the annual national sector summit in {city} representing {employer}.",
+      "weight": 6,
+      "tags": [
+        "career",
+        "job",
+        "requires_job",
+        "requires_senior_level"
+      ],
+      "choices": [
+        {
+          "label": "Deliver open practical case talk",
+          "statEffects": {
+            "smarts": 3,
+            "happiness": 4,
+            "money": 3500
+          },
+          "resultText": "Speaking acclaim brings inbound advisory invitations and firm prestige.",
+          "performanceEffect": 7
+        },
+        {
+          "label": "Share co-speaker spot with junior",
+          "statEffects": {
+            "karma": 5,
+            "happiness": 4
+          },
+          "resultText": "Shared spotlight inspires young professionals across the industry.",
+          "performanceEffect": 5
+        }
+      ]
+    },
+    {
+      "id": "c2_lvl_sr_vendor_audit",
+      "minAge": 24,
+      "maxAge": 68,
+      "text": "As senior technical signatory, a flagship software vendor treats you to a lavish resort golf invite days before renewal.",
+      "weight": 6,
+      "tags": [
+        "career",
+        "job",
+        "requires_job",
+        "requires_senior_level"
+      ],
+      "choices": [
+        {
+          "label": "Decline politely per ethics charter",
+          "statEffects": {
+            "karma": 5,
+            "smarts": 2
+          },
+          "resultText": "Impartial scoring wins cleaner SLA pricing for {employer}.",
+          "performanceEffect": 6
+        },
+        {
+          "label": "Attend briefing while logging form",
+          "statEffects": {
+            "happiness": 1
+          },
+          "resultText": "Strict transparency logging clears compliance while testing optics.",
+          "performanceEffect": 2
+        }
+      ]
+    },
+    {
+      "id": "c2_lvl_sr_patent_filing",
+      "minAge": 24,
+      "maxAge": 68,
+      "text": "Years solving recurring production bottlenecks crystallize into a novel workflow method worthy of formal registration.",
+      "weight": 6,
+      "tags": [
+        "career",
+        "job",
+        "requires_job",
+        "requires_senior_level"
+      ],
+      "choices": [
+        {
+          "label": "Draft patent & technical paper",
+          "statEffects": {
+            "smarts": 4,
+            "money": 5000,
+            "happiness": 4
+          },
+          "resultText": "Formal IP filing cements specialist authority and earns an award bonus.",
+          "performanceEffect": 7
+        },
+        {
+          "label": "Open-source notes internally only",
+          "statEffects": {
+            "karma": 3,
+            "happiness": 2
+          },
+          "resultText": "Wide internal adoption boosts cross-department efficiency quickly.",
+          "performanceEffect": 5
+        }
+      ]
+    },
+    {
+      "id": "c2_lvl_sr_board_briefing",
+      "minAge": 24,
+      "maxAge": 68,
+      "text": "Your five-minute briefing slot at the quarterly steering review suddenly expands when the CFO asks hard unit-margin questions.",
+      "weight": 6,
+      "tags": [
+        "career",
+        "job",
+        "requires_job",
+        "requires_senior_level"
+      ],
+      "choices": [
+        {
+          "label": "Walk crisp sensitivity numbers",
+          "statEffects": {
+            "smarts": 3,
+            "happiness": 3
+          },
+          "resultText": "Confident command earns immediate green-light for next year's expansion.",
+          "performanceEffect": 7
+        },
+        {
+          "label": "Promise detailed follow-up memo",
+          "statEffects": {
+            "smarts": 1
+          },
+          "resultText": "Honest restraint avoids guessing numbers live on stage.",
+          "performanceEffect": 3
+        }
+      ]
+    },
+    {
+      "id": "c2_lvl_sr_mentor_circle",
+      "minAge": 24,
+      "maxAge": 68,
+      "text": "Three fresh university graduates join {employer} intimidated by fast expectations and complex tools.",
+      "weight": 6,
+      "tags": [
+        "career",
+        "job",
+        "requires_job",
+        "requires_senior_level"
+      ],
+      "choices": [
+        {
+          "label": "Host weekly brown-bag clinics",
+          "statEffects": {
+            "karma": 4,
+            "happiness": 3
+          },
+          "resultText": "Rapid onboarding transforms new cohorts into top-decile contributors.",
+          "performanceEffect": 5
+        },
+        {
+          "label": "Point cleanly to wiki archives",
+          "statEffects": {
+            "happiness": 0
+          },
+          "resultText": "Graduates find footing slowly by themselves.",
+          "performanceEffect": 1
+        }
+      ]
+    },
+    {
+      "id": "c2_lvl_sr_headhunter_ping",
+      "minAge": 24,
+      "maxAge": 68,
+      "text": "An executive search partner messages privately with a confidential mandate paying twenty percent above current bands.",
+      "weight": 6,
+      "tags": [
+        "career",
+        "job",
+        "requires_job",
+        "requires_senior_level"
+      ],
+      "choices": [
+        {
+          "label": "Take exploratory chat discreetly",
+          "statEffects": {
+            "smarts": 2,
+            "happiness": 2
+          },
+          "resultText": "Understanding market benchmarks strengthens your hand calmly.",
+          "performanceEffect": 1
+        },
+        {
+          "label": "Decline flat and recommit here",
+          "statEffects": {
+            "happiness": 2,
+            "fam": 2
+          },
+          "resultText": "Steady peace of mind anchors home focus cleanly.",
+          "performanceEffect": 3
+        }
+      ]
+    },
+    {
+      "id": "c2_lvl_sr_crisis_spokesperson",
+      "minAge": 24,
+      "maxAge": 68,
+      "text": "A minor customer data sync hiccup hits social threads on Sunday morning, demanding calm public clarification.",
+      "weight": 6,
+      "tags": [
+        "career",
+        "job",
+        "requires_job",
+        "requires_senior_level"
+      ],
+      "choices": [
+        {
+          "label": "Publish transparent timeline fast",
+          "statEffects": {
+            "smarts": 3,
+            "karma": 4
+          },
+          "resultText": "Honest speed earns praise from regulators and enterprise accounts.",
+          "performanceEffect": 6
+        },
+        {
+          "label": "Wait for Monday PR committee",
+          "statEffects": {
+            "happiness": -3
+          },
+          "resultText": "Overnight speculation inflates a tiny bug into noisy headlines.",
+          "performanceEffect": -4
+        }
+      ]
+    },
+    {
+      "id": "c2_lvl_sr_shadow_ops",
+      "minAge": 24,
+      "maxAge": 68,
+      "text": "Two departments quietly duplicate analytics spreadsheets because legacy tools lack unified permissions.",
+      "weight": 6,
+      "tags": [
+        "career",
+        "job",
+        "requires_job",
+        "requires_senior_level"
+      ],
+      "choices": [
+        {
+          "label": "Broker single governed workspace",
+          "statEffects": {
+            "smarts": 3
+          },
+          "resultText": "Eliminating shadow sheets saves hundreds of staff hours monthly.",
+          "performanceEffect": 6
+        },
+        {
+          "label": "Protect own team's local reports",
+          "statEffects": {
+            "happiness": 0
+          },
+          "resultText": "Short-term autonomy lingers while company reporting diverges.",
+          "performanceEffect": -1
+        }
+      ]
+    },
+    {
+      "id": "c2_lvl_sr_equity_cliff",
+      "minAge": 24,
+      "maxAge": 68,
+      "text": "Your third-year equity cliff vests next quarter alongside talk of tightening profit-share formulas.",
+      "weight": 6,
+      "tags": [
+        "career",
+        "job",
+        "requires_job",
+        "requires_senior_level"
+      ],
+      "choices": [
+        {
+          "label": "Review tax timing with planner",
+          "statEffects": {
+            "smarts": 2,
+            "money": 4000
+          },
+          "resultText": "Smart vesting schedule trims tax drag cleanly.",
+          "performanceEffect": 2
+        },
+        {
+          "label": "Hold concentrated shares blindly",
+          "statEffects": {
+            "happiness": -1
+          },
+          "resultText": "Volatility swings paper wealth sharply at year end."
+        }
+      ]
+    },
+    {
+      "id": "c2_lvl_ex_press_leak",
+      "minAge": 24,
+      "maxAge": 68,
+      "text": "Board confidential notes on a tentative merger leak to business dailies twelve hours before board sign-off.",
+      "weight": 6,
+      "tags": [
+        "career",
+        "job",
+        "requires_job",
+        "requires_exec_level"
+      ],
+      "choices": [
+        {
+          "label": "Call emergency staff town hall",
+          "statEffects": {
+            "smarts": 3,
+            "karma": 3
+          },
+          "resultText": "Calm transparent leadership keeps partner morale steady through uncertainty.",
+          "performanceEffect": 6
+        },
+        {
+          "label": "Issue tight no-comment line",
+          "statEffects": {
+            "happiness": -3
+          },
+          "resultText": "Rumors swirl across hallways and external candidates hesitate.",
+          "performanceEffect": -3
+        }
+      ]
+    },
+    {
+      "id": "c2_lvl_ex_activist_note",
+      "minAge": 24,
+      "maxAge": 68,
+      "text": "Major shareholders demand faster short-term dividends even if it cuts three-year R&D engineering budgets.",
+      "weight": 6,
+      "tags": [
+        "career",
+        "job",
+        "requires_job",
+        "requires_exec_level"
+      ],
+      "choices": [
+        {
+          "label": "Present 3-yr ROI milestone map",
+          "statEffects": {
+            "smarts": 4,
+            "happiness": 2
+          },
+          "resultText": "Credible discipline wins patient backing for core research.",
+          "performanceEffect": 7
+        },
+        {
+          "label": "Slash R&D to boost yield",
+          "statEffects": {
+            "money": 5000,
+            "karma": -2
+          },
+          "resultText": "Stock pops briefly while talent pipeline slows next year.",
+          "performanceEffect": -1
+        }
+      ]
+    },
+    {
+      "id": "c2_lvl_ex_ceo_succession",
+      "minAge": 24,
+      "maxAge": 68,
+      "text": "Two peers at VP rank openly lobby board chairs while internal divisions watch for leadership fairness.",
+      "weight": 6,
+      "tags": [
+        "career",
+        "job",
+        "requires_job",
+        "requires_exec_level"
+      ],
+      "choices": [
+        {
+          "label": "Keep results strictly data-led",
+          "statEffects": {
+            "karma": 4,
+            "smarts": 3
+          },
+          "resultText": "Neutral integrity wins quiet consensus across board committees.",
+          "performanceEffect": 7
+        },
+        {
+          "label": "Trade quiet alliance favors",
+          "statEffects": {
+            "health": -2,
+            "happiness": -2
+          },
+          "resultText": "Coalition shifts odds briefly at high political stress cost.",
+          "performanceEffect": 2
+        }
+      ]
+    },
+    {
+      "id": "c2_lvl_ex_esg_mandate",
+      "minAge": 24,
+      "maxAge": 68,
+      "text": "Regional institutional buyers ask {employer} to publish verified carbon and living-wage supplier audits by Q4.",
+      "weight": 6,
+      "tags": [
+        "career",
+        "job",
+        "requires_job",
+        "requires_exec_level"
+      ],
+      "choices": [
+        {
+          "label": "Sponsor supply-chain transparency",
+          "statEffects": {
+            "karma": 4,
+            "smarts": 3,
+            "money": 5500
+          },
+          "resultText": "Clean audit unlocks two sovereign-fund procurement contracts.",
+          "performanceEffect": 7
+        },
+        {
+          "label": "Commission bare-bones pledge",
+          "statEffects": {
+            "karma": -2
+          },
+          "resultText": "Watchdogs critique thin targets in industry newsletters.",
+          "performanceEffect": -2
+        }
+      ]
+    },
+    {
+      "id": "c2_lvl_ex_hostile_bid",
+      "minAge": 24,
+      "maxAge": 68,
+      "text": "A deep-pocketed rival tables an unsolicited buyout offer rich in cash yet threatening heavy branch closures.",
+      "weight": 6,
+      "tags": [
+        "career",
+        "job",
+        "requires_job",
+        "requires_exec_level"
+      ],
+      "choices": [
+        {
+          "label": "Negotiate job protections first",
+          "statEffects": {
+            "karma": 5,
+            "smarts": 3,
+            "happiness": 3
+          },
+          "resultText": "Structured covenant safeguards local teams cleanly.",
+          "performanceEffect": 6
+        },
+        {
+          "label": "Recommend fast clean exit sale",
+          "statEffects": {
+            "money": 8000,
+            "karma": -3
+          },
+          "resultText": "Payouts reward shareholders generously while branches brace for cuts.",
+          "performanceEffect": 1
+        }
+      ]
+    },
+    {
+      "id": "c2_gap_morning_routine",
+      "minAge": 20,
+      "maxAge": 65,
+      "text": "Job hunting from the kitchen table blurs weekdays together as unanswered portals stack up by week six.",
+      "weight": 7,
+      "tags": [
+        "career",
+        "requires_unemployed"
+      ],
+      "choices": [
+        {
+          "label": "Structure mornings like office",
+          "statEffects": {
+            "smarts": 2,
+            "happiness": 4,
+            "health": 2
+          },
+          "resultText": "Daily targeted blocks double interview callbacks cleanly."
+        },
+        {
+          "label": "Refresh portals late into night",
+          "statEffects": {
+            "health": -3,
+            "happiness": -4
+          },
+          "resultText": "Sleep deprivation dims interview energy fast."
+        }
+      ]
+    },
+    {
+      "id": "c2_gap_alumni_coffee",
+      "minAge": 20,
+      "maxAge": 65,
+      "text": "A former client from two roles ago replies warmly when you share that you are exploring new chapters in {city}.",
+      "weight": 7,
+      "tags": [
+        "career",
+        "requires_unemployed"
+      ],
+      "choices": [
+        {
+          "label": "Send concise portfolio note",
+          "statEffects": {
+            "smarts": 2,
+            "happiness": 4,
+            "money": 1200
+          },
+          "resultText": "They introduce you directly to two hiring leads bypassing portals."
+        },
+        {
+          "label": "Hold back until feeling sharper",
+          "statEffects": {
+            "happiness": -2
+          },
+          "resultText": "Missed warm intro cools off gently."
+        }
+      ]
+    },
+    {
+      "id": "c2_gap_ghosted_final",
+      "minAge": 20,
+      "maxAge": 65,
+      "text": "After four glowing panel interviews and a detailed case presentation, the company freezes hiring with a three-line template.",
+      "weight": 7,
+      "tags": [
+        "career",
+        "requires_unemployed"
+      ],
+      "choices": [
+        {
+          "label": "Ask gracefully for brief notes",
+          "statEffects": {
+            "smarts": 3,
+            "happiness": 1
+          },
+          "resultText": "Their feedback helps refine your pitch and lands stronger offers soon."
+        },
+        {
+          "label": "Stew bitterly for ten days",
+          "statEffects": {
+            "happiness": -5,
+            "health": -1
+          },
+          "resultText": "Discouragement slows momentum across pending leads."
+        }
+      ]
+    },
+    {
+      "id": "c2_gap_bridge_pride",
+      "minAge": 20,
+      "maxAge": 65,
+      "text": "Pride nudges you to decline flexible local delivery and tutoring shifts while burning cash waiting for a title match.",
+      "weight": 7,
+      "tags": [
+        "career",
+        "requires_unemployed"
+      ],
+      "choices": [
+        {
+          "label": "Work flexible bridge shifts calmly",
+          "statEffects": {
+            "money": 2800,
+            "happiness": 2,
+            "fam": 2
+          },
+          "resultText": "Steady gig cash via {moneyApp} doubles your runway and lowers household stress."
+        },
+        {
+          "label": "Guard savings and tighten budget",
+          "statEffects": {
+            "happiness": -2,
+            "smarts": 1
+          },
+          "resultText": "Strict frugality preserves capital cleanly though leisure shrinks."
+        }
+      ]
+    },
+    {
+      "id": "c2_gap_family_dinner",
+      "minAge": 20,
+      "maxAge": 65,
+      "text": "A relative at Sunday lunch keeps asking loudly when you are 'finally going back to real work.'",
+      "weight": 7,
+      "tags": [
+        "career",
+        "requires_unemployed"
+      ],
+      "choices": [
+        {
+          "label": "Share calm progress and bounds",
+          "statEffects": {
+            "karma": 2,
+            "happiness": 3,
+            "fam": 2
+          },
+          "resultText": "Measured boundaries turn awkward chatter into practical support."
+        },
+        {
+          "label": "Snap sharply over soup bowls",
+          "statEffects": {
+            "happiness": -3,
+            "fam": -3
+          },
+          "resultText": "Heavy silence lingers all weekend."
+        }
+      ]
+    },
+    {
+      "id": "c2_gap_scam_offer",
+      "minAge": 20,
+      "maxAge": 65,
+      "text": "A shady overseas posting offers triple normal market pay for a vague role requesting upfront 'equipment courier deposits'.",
+      "weight": 7,
+      "tags": [
+        "career",
+        "requires_unemployed"
+      ],
+      "choices": [
+        {
+          "label": "Spot red flags and report link",
+          "statEffects": {
+            "smarts": 3,
+            "karma": 3
+          },
+          "resultText": "Protecting your savings and warning peers earns quiet pride."
+        },
+        {
+          "label": "Wire small verification check",
+          "statEffects": {
+            "money": -2500,
+            "happiness": -5
+          },
+          "resultText": "Deposit vanishes instantly with fake support chat."
+        }
+      ]
+    },
+    {
+      "id": "c2_gap_cert_voucher",
+      "minAge": 20,
+      "maxAge": 65,
+      "text": "Local workforce office waives fees on a four-week practical credential course for displaced mid-career workers.",
+      "weight": 7,
+      "tags": [
+        "career",
+        "requires_unemployed"
+      ],
+      "choices": [
+        {
+          "label": "Enroll and ship capstone project",
+          "statEffects": {
+            "smarts": 5,
+            "happiness": 3
+          },
+          "resultText": "Fresh capstone projects modernize your resume cleanly."
+        },
+        {
+          "label": "Skip class to spray 50 forms",
+          "statEffects": {
+            "happiness": -2
+          },
+          "resultText": "Unfocused applications draw minimal callback rates."
+        }
+      ]
+    },
+    {
+      "id": "c2_gap_lowball_offer",
+      "minAge": 20,
+      "maxAge": 65,
+      "text": "A small shop offers immediate full-time employment at thirty percent below prior market compensation.",
+      "weight": 7,
+      "tags": [
+        "career",
+        "requires_unemployed"
+      ],
+      "choices": [
+        {
+          "label": "Counter cleanly for 6-mo review",
+          "statEffects": {
+            "smarts": 3,
+            "money": 1800
+          },
+          "resultText": "Firm respectful negotiation lifts base pay plus performance review clause."
+        },
+        {
+          "label": "Accept silently as safe harbor",
+          "statEffects": {
+            "happiness": 1,
+            "money": 1200
+          },
+          "resultText": "Bills stabilize quickly, giving calm runway to plan long-term moves."
+        }
+      ]
+    },
+    {
+      "id": "c2_gap_severance_plan",
+      "minAge": 20,
+      "maxAge": 65,
+      "text": "Transition counselors urge dividing lump-sum separation pay across rent reserves rather than upgrading gadgets.",
+      "weight": 7,
+      "tags": [
+        "career",
+        "requires_unemployed"
+      ],
+      "choices": [
+        {
+          "label": "Ring-fence six months expenses",
+          "statEffects": {
+            "smarts": 3,
+            "happiness": 3
+          },
+          "resultText": "Calm liquidity keeps stress low during multi-round interviews."
+        },
+        {
+          "label": "Splurge for confidence wardrobe",
+          "statEffects": {
+            "looks": 2,
+            "money": -1800,
+            "happiness": 1
+          },
+          "resultText": "Fresh suit feels great briefly while monthly runway tightens."
+        }
+      ]
+    },
+    {
+      "id": "c2_gap_volunteer_board",
+      "minAge": 20,
+      "maxAge": 65,
+      "text": "A civic nonprofit in {city} seeks an interim pro-bono advisor to overhaul its volunteer scheduling database.",
+      "weight": 7,
+      "tags": [
+        "career",
+        "requires_unemployed"
+      ],
+      "choices": [
+        {
+          "label": "Lead ten-hour advisory sprint",
+          "statEffects": {
+            "karma": 5,
+            "smarts": 2,
+            "happiness": 4
+          },
+          "resultText": "Current hands-on impact eliminates resume gap questions cleanly."
+        },
+        {
+          "label": "Decline unpaid work completely",
+          "statEffects": {
+            "happiness": 0,
+            "smarts": -1
+          },
+          "resultText": "More time stays open for cold portal applications."
+        }
+      ]
+    },
+    {
+      "id": "c2_gap_cv_story",
+      "minAge": 20,
+      "maxAge": 65,
+      "text": "Recruiters keep probing your nine-month break between employers during initial phone screens.",
+      "weight": 7,
+      "tags": [
+        "career",
+        "requires_unemployed"
+      ],
+      "choices": [
+        {
+          "label": "Frame concise project learnings",
+          "statEffects": {
+            "smarts": 3,
+            "happiness": 2
+          },
+          "resultText": "Confident framing flips gaps from red flags into asset stories."
+        },
+        {
+          "label": "Apologize nervously mid-answer",
+          "statEffects": {
+            "happiness": -3
+          },
+          "resultText": "Defensive pacing introduces doubts for interviewers."
+        }
+      ]
+    },
+    {
+      "id": "c2_gap_boomerang_ping",
+      "minAge": 20,
+      "maxAge": 65,
+      "text": "A former supervisor from an older firm hears you're available and asks if you'd return on an upgraded mandate.",
+      "weight": 7,
+      "tags": [
+        "career",
+        "requires_unemployed"
+      ],
+      "choices": [
+        {
+          "label": "Discuss scope and clean raise",
+          "statEffects": {
+            "happiness": 4,
+            "money": 2500,
+            "smarts": 2
+          },
+          "resultText": "Rejoining a friendly team preserves your seniority cleanly."
+        },
+        {
+          "label": "Pass to pursue fresh industry",
+          "statEffects": {
+            "smarts": 2,
+            "happiness": 2
+          },
+          "resultText": "Courageous clarity keeps your career pivot moving forward."
+        }
+      ]
+    },
+    {
+      "id": "c2_gap_health_neglect",
+      "minAge": 20,
+      "maxAge": 65,
+      "text": "Dropping employer insurance tempts you to postpone minor dental and blood-pressure follow-ups until re-hired.",
+      "weight": 7,
+      "tags": [
+        "career",
+        "requires_unemployed"
+      ],
+      "choices": [
+        {
+          "label": "Use public community clinic early",
+          "statEffects": {
+            "health": 5,
+            "money": -600
+          },
+          "resultText": "Low-cost check catches rising blood pressure early cleanly."
+        },
+        {
+          "label": "Delay checkup for six months",
+          "statEffects": {
+            "health": -5,
+            "happiness": -2
+          },
+          "resultText": "Minor discomfort worsens steadily during interview season."
+        }
+      ]
+    },
+    {
+      "id": "c2_gap_returnship_fair",
+      "minAge": 20,
+      "maxAge": 65,
+      "text": "Regional employers host a structured Returnship Expo aimed specifically at mid-career professionals re-entering industry.",
+      "weight": 7,
+      "tags": [
+        "career",
+        "requires_unemployed"
+      ],
+      "choices": [
+        {
+          "label": "Prepare two crisp project demos",
+          "statEffects": {
+            "smarts": 3,
+            "happiness": 4
+          },
+          "resultText": "Three hiring managers schedule returnship interviews on the spot."
+        },
+        {
+          "label": "Attend casually without resume",
+          "statEffects": {
+            "happiness": 2
+          },
+          "resultText": "Helpful networking chats warm you up for the next fair."
+        }
+      ]
+    },
+    {
+      "id": "c2_gap_mock_interview",
+      "minAge": 20,
+      "maxAge": 65,
+      "text": "A former colleague offers two tough mock panel drills over video tonight to sharpen weak spots.",
+      "weight": 7,
+      "tags": [
+        "career",
+        "requires_unemployed"
+      ],
+      "choices": [
+        {
+          "label": "Run full drill and record notes",
+          "statEffects": {
+            "smarts": 4,
+            "happiness": 2
+          },
+          "resultText": "Polished crisp answers lift real conversion rates noticeably."
+        },
+        {
+          "label": "Cancel citing tiredness tonight",
+          "statEffects": {
+            "happiness": -1,
+            "health": 1
+          },
+          "resultText": "Comfort stays intact while interview nerves remain."
+        }
+      ]
+    },
+    {
+      "id": "c2_gap_commute_savings",
+      "minAge": 20,
+      "maxAge": 65,
+      "text": "Without daily peak-hour trips by {transportMode}, your monthly transit and lunch spend shrinks dramatically.",
+      "weight": 7,
+      "tags": [
+        "career",
+        "requires_unemployed"
+      ],
+      "choices": [
+        {
+          "label": "Redirect savings to emergency fund",
+          "statEffects": {
+            "smarts": 2,
+            "money": 1500,
+            "happiness": 2
+          },
+          "resultText": "Extra cushion extends cash runway smoothly."
+        },
+        {
+          "label": "Take long healthy walks daily",
+          "statEffects": {
+            "health": 5,
+            "happiness": 4
+          },
+          "resultText": "Strong cardiovascular stamina lifts daily mood sharply."
+        }
+      ]
+    },
+    {
+      "id": "c2_gap_mentor_role_flip",
+      "minAge": 20,
+      "maxAge": 65,
+      "text": "One of your former junior mentees recommends you strongly to a fast-growing hiring manager inside their new company.",
+      "weight": 7,
+      "tags": [
+        "career",
+        "requires_unemployed"
+      ],
+      "choices": [
+        {
+          "label": "Thank them and pitch cleanly",
+          "statEffects": {
+            "karma": 3,
+            "happiness": 5
+          },
+          "resultText": "Karmic kindness comes full circle right onto the shortlist."
+        },
+        {
+          "label": "Feel awkward taking junior's help",
+          "statEffects": {
+            "happiness": -1
+          },
+          "resultText": "Humble hesitation nearly wastes a golden referral before you reply."
+        }
+      ]
+    },
+    {
+      "id": "c2_gap_freelance_seed",
+      "minAge": 20,
+      "maxAge": 65,
+      "text": "While waiting on corporate offers, an acquaintance asks for paid weekend help organizing supplier quotes.",
+      "weight": 7,
+      "tags": [
+        "career",
+        "requires_unemployed"
+      ],
+      "choices": [
+        {
+          "label": "Deliver invoice cleanly via {moneyApp}",
+          "statEffects": {
+            "money": 3000,
+            "smarts": 2,
+            "happiness": 4
+          },
+          "resultText": "First independent client proves you can earn without waiting on bosses."
+        },
+        {
+          "label": "Do it free just as a favor",
+          "statEffects": {
+            "karma": 3,
+            "fam": 1
+          },
+          "resultText": "Goodwill deepens even though cash reserves stay tight."
+        }
+      ]
+    },
+    {
+      "id": "c2_gap_unfair_reference",
+      "minAge": 20,
+      "maxAge": 65,
+      "text": "Rumors suggest a bitter ex-boss has been shading reference checks casually across small sector circles.",
+      "weight": 7,
+      "tags": [
+        "career",
+        "requires_unemployed"
+      ],
+      "choices": [
+        {
+          "label": "Line up three clean alt references",
+          "statEffects": {
+            "smarts": 3,
+            "happiness": 2
+          },
+          "resultText": "Peer and client referees counteract gossip with verifiable facts."
+        },
+        {
+          "label": "Confront ex-boss via angry email",
+          "statEffects": {
+            "happiness": -4
+          },
+          "resultText": "Sharp escalation creates unnecessary drama across contacts."
+        }
+      ]
+    },
+    {
+      "id": "c2_gap_pivot_workbook",
+      "minAge": 20,
+      "maxAge": 65,
+      "text": "Skills mapping shows seventy percent of your past operations rigor fits neatly into clean-energy supply roles.",
+      "weight": 7,
+      "tags": [
+        "career",
+        "requires_unemployed"
+      ],
+      "choices": [
+        {
+          "label": "Tailor resume language to match",
+          "statEffects": {
+            "smarts": 3,
+            "happiness": 3
+          },
+          "resultText": "Clear transferable framing earns prompt callbacks in the fresh sector."
+        },
+        {
+          "label": "Send generic old job titles",
+          "statEffects": {
+            "happiness": -2
+          },
+          "resultText": "Automated filters struggle to connect the dots."
+        }
+      ]
+    },
+    {
+      "id": "c2_late_reverse_mentor",
+      "minAge": 50,
+      "maxAge": 78,
+      "text": "Younger recruits use AI-assisted analytics workflows that shave days off reporting templates you've kept since 2005.",
+      "weight": 6,
+      "tags": [
+        "career",
+        "requires_late_career"
+      ],
+      "choices": [
+        {
+          "label": "Trade workflows openly weekly",
+          "statEffects": {
+            "smarts": 4,
+            "happiness": 3
+          },
+          "resultText": "Pairing modern tools with decades of judgment makes you unstoppable.",
+          "performanceEffect": 6
+        },
+        {
+          "label": "Dismiss new tools as fleeting fads",
+          "statEffects": {
+            "happiness": -2
+          },
+          "resultText": "Quiet sidelining gradually moves flagship mandates elsewhere.",
+          "performanceEffect": -4
+        }
+      ]
+    },
+    {
+      "id": "c2_late_ageist_passover",
+      "minAge": 50,
+      "maxAge": 78,
+      "text": "HR quietly leaves you off the three-month flagship transformation roster while picking much less experienced leads.",
+      "weight": 6,
+      "tags": [
+        "career",
+        "requires_late_career"
+      ],
+      "choices": [
+        {
+          "label": "Present concrete track record",
+          "statEffects": {
+            "smarts": 3,
+            "karma": 2
+          },
+          "resultText": "Clear ROI numbers earn your rightful spot as chief advisor on the program.",
+          "performanceEffect": 6
+        },
+        {
+          "label": "Accept lighter quiet duties",
+          "statEffects": {
+            "health": 3,
+            "happiness": 2
+          },
+          "resultText": "Peaceful stress reduction opens welcome evening hours at home."
+        }
+      ]
+    },
+    {
+      "id": "c2_late_pension_audit",
+      "minAge": 50,
+      "maxAge": 78,
+      "text": "Reviewing annual statements reveals an old forgotten pension pot from your twenties sitting unclaimed in a legacy registry.",
+      "weight": 6,
+      "tags": [
+        "career",
+        "requires_late_career"
+      ],
+      "choices": [
+        {
+          "label": "Consolidate into active plan",
+          "statEffects": {
+            "smarts": 3,
+            "money": 4500,
+            "happiness": 4
+          },
+          "resultText": "Recovered compounding credits boost projected retirement income."
+        },
+        {
+          "label": "Leave fragmented until age 65",
+          "statEffects": {
+            "happiness": -1
+          },
+          "resultText": "Extra paperwork awaits right when deadlines crowd."
+        }
+      ]
+    },
+    {
+      "id": "c2_late_phased_trial",
+      "minAge": 50,
+      "maxAge": 78,
+      "text": "Twenty-five years of commutes via {transportMode} feel heavier on knees while financial reserves look solid.",
+      "weight": 6,
+      "tags": [
+        "career",
+        "requires_late_career"
+      ],
+      "choices": [
+        {
+          "label": "Pitch 3-day advisory weeks",
+          "statEffects": {
+            "health": 5,
+            "happiness": 4
+          },
+          "resultText": "Negotiating phased scope cuts stress while keeping mentorship active.",
+          "performanceEffect": 3
+        },
+        {
+          "label": "Push full-throttle for top bonus",
+          "statEffects": {
+            "money": 4000,
+            "health": -3
+          },
+          "resultText": "Top bonus lands nicely at mild cost to joints and sleep.",
+          "performanceEffect": 4
+        }
+      ]
+    },
+    {
+      "id": "c2_late_lifetime_panel",
+      "minAge": 50,
+      "maxAge": 78,
+      "text": "Regional chamber of commerce invites you onto its Standards & Ethics Adjudication Panel in {city}.",
+      "weight": 6,
+      "tags": [
+        "career",
+        "requires_late_career"
+      ],
+      "choices": [
+        {
+          "label": "Serve two evenings each month",
+          "statEffects": {
+            "karma": 5,
+            "happiness": 4
+          },
+          "resultText": "Public distinction enriches late-career reputation and community standing.",
+          "performanceEffect": 3
+        },
+        {
+          "label": "Decline to focus on family time",
+          "statEffects": {
+            "fam": 5,
+            "happiness": 4
+          },
+          "resultText": "Unrushed Sundays with family restore joy effortlessly."
+        }
+      ]
+    },
+    {
+      "id": "c2_late_successor_groom",
+      "minAge": 50,
+      "maxAge": 78,
+      "text": "Leadership asks you to identify and hand over three flagship client portfolios over twelve months before stepping back.",
+      "weight": 6,
+      "tags": [
+        "career",
+        "requires_late_career"
+      ],
+      "choices": [
+        {
+          "label": "Document institutional lore cleanly",
+          "statEffects": {
+            "karma": 4,
+            "smarts": 2,
+            "happiness": 3
+          },
+          "resultText": "Seamless continuity cements your legendary reputation cleanly.",
+          "performanceEffect": 6
+        },
+        {
+          "label": "Hold secret relationships tight",
+          "statEffects": {
+            "karma": -3
+          },
+          "resultText": "Hoarding contacts backfires awkwardly during annual planning.",
+          "performanceEffect": -4
+        }
+      ]
+    },
+    {
+      "id": "c2_late_back_ergonomics",
+      "minAge": 50,
+      "maxAge": 78,
+      "text": "Long conference weeks stiffen your lower back noticeably when traveling across regional branches.",
+      "weight": 6,
+      "tags": [
+        "career",
+        "requires_late_career"
+      ],
+      "choices": [
+        {
+          "label": "Invest in ergonomic desk & walk",
+          "statEffects": {
+            "health": 5,
+            "money": -800,
+            "happiness": 3
+          },
+          "resultText": "Daily posture habits restore pain-free mornings within six weeks."
+        },
+        {
+          "label": "Power through with pain tablets",
+          "statEffects": {
+            "health": -4,
+            "happiness": -2
+          },
+          "resultText": "Discomfort lingers into autumn budget season."
+        }
+      ]
+    },
+    {
+      "id": "c2_late_nonprofit_trustee",
+      "minAge": 50,
+      "maxAge": 78,
+      "text": "Your alma mater asks seasoned industry veterans to chair its scholarship and career-placement endowment board.",
+      "weight": 6,
+      "tags": [
+        "career",
+        "requires_late_career"
+      ],
+      "choices": [
+        {
+          "label": "Accept chair seat wholeheartedly",
+          "statEffects": {
+            "karma": 6,
+            "happiness": 5
+          },
+          "resultText": "Mentoring forty scholars revitalizes your purpose deeply."
+        },
+        {
+          "label": "Donate small grant silently",
+          "statEffects": {
+            "karma": 3,
+            "money": -1500,
+            "happiness": 2
+          },
+          "resultText": "Quiet generosity helps students with zero schedule load."
+        }
+      ]
+    },
+    {
+      "id": "c2_late_legacy_memoir",
+      "minAge": 50,
+      "maxAge": 78,
+      "text": "Younger tradespeople urge you to record twenty practical safety & craft heuristics before memories fade.",
+      "weight": 6,
+      "tags": [
+        "career",
+        "requires_late_career"
+      ],
+      "choices": [
+        {
+          "label": "Publish illustrated field guide",
+          "statEffects": {
+            "smarts": 3,
+            "money": 3200,
+            "happiness": 4
+          },
+          "resultText": "The pocket guide sells cleanly and becomes standard training text.",
+          "performanceEffect": 4
+        },
+        {
+          "label": "Share tales informally at tea",
+          "statEffects": {
+            "happiness": 3,
+            "karma": 2
+          },
+          "resultText": "Warm breakroom memories endear you across shifts."
+        }
+      ]
+    },
+    {
+      "id": "c2_late_early_buyout",
+      "minAge": 50,
+      "maxAge": 78,
+      "text": "Company reorganization offers healthy sixty-somethings a generous voluntary early-exit buyout worth nine months base pay.",
+      "weight": 6,
+      "tags": [
+        "career",
+        "requires_late_career"
+      ],
+      "choices": [
+        {
+          "label": "Run gap vs pension math calmly",
+          "statEffects": {
+            "smarts": 3,
+            "money": 3500
+          },
+          "resultText": "Disciplined math shows whether waiting boosts lifetime payout cleanly."
+        },
+        {
+          "label": "Decline quickly out of habit",
+          "statEffects": {
+            "happiness": 1
+          },
+          "resultText": "Routine steadiness holds smoothly into next year.",
+          "performanceEffect": 2
+        }
+      ]
+    },
+    {
+      "id": "c2_late_health_screen",
+      "minAge": 50,
+      "maxAge": 78,
+      "text": "Executives over fifty qualify for comprehensive cardiac, vision, and metabolic checkups at no extra charge.",
+      "weight": 6,
+      "tags": [
+        "career",
+        "requires_late_career"
+      ],
+      "choices": [
+        {
+          "label": "Book early screening slot",
+          "statEffects": {
+            "health": 6,
+            "happiness": 2
+          },
+          "resultText": "Preventive checks catch rising sugar early cleanly."
+        },
+        {
+          "label": "Skip clinic to make Q4 offsite",
+          "statEffects": {
+            "health": -3
+          },
+          "resultText": "Tight travel tires you noticeably."
+        }
+      ]
+    },
+    {
+      "id": "c2_late_young_boss_clash",
+      "minAge": 50,
+      "maxAge": 78,
+      "text": "A newly hired department director twenty years younger pushes bold unproven workflow rewrites aggressively.",
+      "weight": 6,
+      "tags": [
+        "career",
+        "requires_late_career"
+      ],
+      "choices": [
+        {
+          "label": "Become calm strategic sounding board",
+          "statEffects": {
+            "smarts": 3,
+            "karma": 3,
+            "happiness": 3
+          },
+          "resultText": "Translating institutional history alongside fresh ideas wins fierce respect.",
+          "performanceEffect": 6
+        },
+        {
+          "label": "Resist openly in staff review",
+          "statEffects": {
+            "happiness": -3
+          },
+          "resultText": "Constant friction strains performance ratings unnecessarily.",
+          "performanceEffect": -5
+        }
+      ]
+    },
+    {
+      "id": "c2_late_consulting_feeler",
+      "minAge": 50,
+      "maxAge": 78,
+      "text": "Two smaller firms offer paid quarterly board observer retainers that fit neatly around part-time freedom.",
+      "weight": 6,
+      "tags": [
+        "career",
+        "requires_late_career"
+      ],
+      "choices": [
+        {
+          "label": "Accept one clean seat carefully",
+          "statEffects": {
+            "money": 4800,
+            "happiness": 3
+          },
+          "resultText": "Independent fees via {moneyApp} grow retirement cushion smoothly."
+        },
+        {
+          "label": "Keep evenings strictly free",
+          "statEffects": {
+            "fam": 4,
+            "health": 2
+          },
+          "resultText": "Protecting calm family rituals brings lasting peace."
+        }
+      ]
+    },
+    {
+      "id": "c2_late_award_nomination",
+      "minAge": 50,
+      "maxAge": 78,
+      "text": "Peers nominate you quietly for the national Pioneer Craft & Service Medal in {city}.",
+      "weight": 6,
+      "tags": [
+        "career",
+        "requires_late_career"
+      ],
+      "choices": [
+        {
+          "label": "Submit documented project archive",
+          "statEffects": {
+            "happiness": 6,
+            "karma": 4
+          },
+          "resultText": "You bring home top honors to roaring applause.",
+          "performanceEffect": 5
+        },
+        {
+          "label": "Thank peers and stay understated",
+          "statEffects": {
+            "karma": 4,
+            "happiness": 3
+          },
+          "resultText": "Humility charms colleagues effortlessly."
+        }
+      ]
+    },
+    {
+      "id": "c2_late_unretire_itch",
+      "minAge": 50,
+      "maxAge": 78,
+      "text": "After peers retire, several write back confessing boredom after six months of quiet afternoons.",
+      "weight": 6,
+      "tags": [
+        "career",
+        "requires_late_career"
+      ],
+      "choices": [
+        {
+          "label": "Plan civic, teaching & hobby mix",
+          "statEffects": {
+            "happiness": 4,
+            "smarts": 2
+          },
+          "resultText": "Intentional transition plan excites you for active second acts."
+        },
+        {
+          "label": "Delay retirement window +2 years",
+          "statEffects": {
+            "money": 2500
+          },
+          "resultText": "Extra compounding years build unshakeable pension surplus.",
+          "performanceEffect": 3
+        }
+      ]
+    },
+    {
+      "id": "c2_late_digital_cert",
+      "minAge": 50,
+      "maxAge": 78,
+      "text": "Industry licensing bodies introduce mandatory digital ethics and privacy recertification for senior signatories.",
+      "weight": 6,
+      "tags": [
+        "career",
+        "requires_late_career"
+      ],
+      "choices": [
+        {
+          "label": "Ace recertification early calmly",
+          "statEffects": {
+            "smarts": 3,
+            "happiness": 2
+          },
+          "resultText": "Updated credentials quiet critics who questioned late-career adaptability.",
+          "performanceEffect": 5
+        },
+        {
+          "label": "Procrastinate until license lapse",
+          "statEffects": {
+            "happiness": -2
+          },
+          "resultText": "Temporary administrative suspension pauses sign-off bonuses.",
+          "performanceEffect": -5
+        }
+      ]
+    },
+    {
+      "id": "c2_late_family_loan_plea",
+      "minAge": 50,
+      "maxAge": 78,
+      "text": "A younger sibling asks you to co-sign a risky storefront lease using your retirement nest egg as collateral.",
+      "weight": 6,
+      "tags": [
+        "career",
+        "requires_late_career"
+      ],
+      "choices": [
+        {
+          "label": "Gift modest seed without co-signing",
+          "statEffects": {
+            "fam": 2,
+            "smarts": 3,
+            "money": -2000
+          },
+          "resultText": "Clear boundary saves relationships and safeguards your retirement pool."
+        },
+        {
+          "label": "Co-sign full lease reluctantly",
+          "statEffects": {
+            "money": -6000,
+            "happiness": -5,
+            "fam": -2
+          },
+          "resultText": "Missed sibling payments threaten savings six months later."
+        }
+      ]
+    },
+    {
+      "id": "c2_late_diplomacy_win",
+      "minAge": 50,
+      "maxAge": 78,
+      "text": "Long-running union and management stalled talks threaten seasonal plant schedules.",
+      "weight": 6,
+      "tags": [
+        "career",
+        "requires_late_career"
+      ],
+      "choices": [
+        {
+          "label": "Mediate practical safety compromise",
+          "statEffects": {
+            "karma": 5,
+            "smarts": 3,
+            "happiness": 4
+          },
+          "resultText": "Your balanced reputation helps both sides sign a three-year peace deal.",
+          "performanceEffect": 7
+        },
+        {
+          "label": "Stay strictly outside negotiations",
+          "statEffects": {
+            "happiness": -1
+          },
+          "resultText": "Talks drag extra weeks while tensions linger."
+        }
+      ]
+    },
+    {
+      "id": "c2_late_mentee_reunion",
+      "minAge": 50,
+      "maxAge": 78,
+      "text": "An intern you mentored twenty years ago invites you to keynote their company's tenth anniversary dinner.",
+      "weight": 6,
+      "tags": [
+        "career",
+        "requires_late_career"
+      ],
+      "choices": [
+        {
+          "label": "Attend and toast next generation",
+          "statEffects": {
+            "happiness": 6,
+            "karma": 4
+          },
+          "resultText": "Seeing lives transformed by early guidance fills the hall with warmth."
+        },
+        {
+          "label": "Send warm recorded tribute note",
+          "statEffects": {
+            "happiness": 3,
+            "karma": 2
+          },
+          "resultText": "Your thoughtful video draws warm cheers across dinner."
+        }
+      ]
+    },
+    {
+      "id": "c2_late_estate_beneficiary",
+      "minAge": 50,
+      "maxAge": 78,
+      "text": "Compliance notices show your workplace life-cover and pension beneficiaries haven't been updated since your thirties.",
+      "weight": 6,
+      "tags": [
+        "career",
+        "requires_late_career"
+      ],
+      "choices": [
+        {
+          "label": "Update family deeds cleanly today",
+          "statEffects": {
+            "smarts": 2,
+            "fam": 4,
+            "happiness": 3
+          },
+          "resultText": "Clear paperwork spares loved ones administrative headaches forever."
+        },
+        {
+          "label": "Tuck folder back into drawer",
+          "statEffects": {
+            "happiness": -1
+          },
+          "resultText": "Outdated records linger quietly."
+        }
+      ]
+    },
+    {
+      "id": "c2_nat_ke_sacco_guarantee",
+      "minAge": 21,
+      "maxAge": 65,
+      "text": "Three office mates at {employer} invite you to co-guarantee a workplace SACCO development loan settled cleanly from payroll.",
+      "weight": 5,
+      "tags": [
+        "career",
+        "job"
+      ],
+      "choices": [
+        {
+          "label": "Verify bylaws and guarantee one",
+          "statEffects": {
+            "money": 2400,
+            "karma": 3,
+            "happiness": 2
+          },
+          "resultText": "Structured SACCO discipline earns smooth dividends and mutual help.",
+          "performanceEffect": 2
+        },
+        {
+          "label": "Save independently via {moneyApp}",
+          "statEffects": {
+            "money": 1600,
+            "smarts": 2
+          },
+          "resultText": "Self-directed deposits protect independence with zero peer liability."
+        }
+      ],
+      "restrictedToCountry": "KE"
+    },
+    {
+      "id": "c2_nat_ke_sacco_guarantee_world",
+      "minAge": 21,
+      "maxAge": 65,
+      "text": "Three coworkers invite you into an employer credit union loan circle funded through automated monthly payroll deductions.",
+      "weight": 4,
+      "tags": [
+        "career",
+        "job"
+      ],
+      "choices": [
+        {
+          "label": "Review bylaws and co-sign one",
+          "statEffects": {
+            "money": 2400,
+            "karma": 3,
+            "happiness": 2
+          },
+          "resultText": "Shared credit union discipline returns steady yearly dividends.",
+          "performanceEffect": 2
+        },
+        {
+          "label": "Save solo via {moneyApp}",
+          "statEffects": {
+            "money": 1600,
+            "smarts": 2
+          },
+          "resultText": "Keeping independent accounts avoids shared guarantor risk cleanly."
+        }
+      ]
+    },
+    {
+      "id": "c2_nat_ng_nysc_ppa",
+      "minAge": 21,
+      "maxAge": 65,
+      "text": "Younger graduates posted for national service arrive at your department unsure how {city} private-sector deadlines move.",
+      "weight": 5,
+      "tags": [
+        "career",
+        "job"
+      ],
+      "choices": [
+        {
+          "label": "Mentor them toward strong PPA",
+          "statEffects": {
+            "karma": 5,
+            "happiness": 3
+          },
+          "resultText": "Your practical tips lift unit output and win enthusiastic loyalty.",
+          "performanceEffect": 5
+        },
+        {
+          "label": "Assign routine filing desks only",
+          "statEffects": {
+            "happiness": 0
+          },
+          "resultText": "Service year passes uneventfully with bare-bones learning.",
+          "performanceEffect": 1
+        }
+      ],
+      "restrictedToCountry": "NG"
+    },
+    {
+      "id": "c2_nat_ng_nysc_ppa_world",
+      "minAge": 21,
+      "maxAge": 65,
+      "text": "Newly assigned national-service graduates join your floor unsure how fast-paced private teams schedule sprints.",
+      "weight": 4,
+      "tags": [
+        "career",
+        "job"
+      ],
+      "choices": [
+        {
+          "label": "Coach them on real deliverables",
+          "statEffects": {
+            "karma": 5,
+            "happiness": 3
+          },
+          "resultText": "Clear mentorship lifts output across the floor smoothly.",
+          "performanceEffect": 5
+        },
+        {
+          "label": "Keep them strictly on filing tasks",
+          "statEffects": {
+            "happiness": 0
+          },
+          "resultText": "Their placement finishes quietly without notable impact.",
+          "performanceEffect": 1
+        }
+      ]
+    },
+    {
+      "id": "c2_nat_za_skills_levy",
+      "minAge": 21,
+      "maxAge": 65,
+      "text": "Annual workplace skills-levy audits give {employer} credits if verified learnership cohorts pass accredited trade modules.",
+      "weight": 5,
+      "tags": [
+        "career",
+        "job"
+      ],
+      "choices": [
+        {
+          "label": "Coach two apprentices hands-on",
+          "statEffects": {
+            "karma": 4,
+            "smarts": 2,
+            "happiness": 3
+          },
+          "resultText": "Both learners earn certificates cleanly, lifting department scorecards.",
+          "performanceEffect": 6
+        },
+        {
+          "label": "Submit minimal attendance logs",
+          "statEffects": {
+            "happiness": 0
+          },
+          "resultText": "Compliance clears barely with zero standout training impact.",
+          "performanceEffect": 1
+        }
+      ],
+      "restrictedToCountry": "ZA"
+    },
+    {
+      "id": "c2_nat_za_skills_levy_world",
+      "minAge": 21,
+      "maxAge": 65,
+      "text": "Annual national training credits reward companies whose structured apprentices pass externally assessed trade practicals.",
+      "weight": 4,
+      "tags": [
+        "career",
+        "job"
+      ],
+      "choices": [
+        {
+          "label": "Coach apprentices directly weekly",
+          "statEffects": {
+            "karma": 4,
+            "smarts": 2,
+            "happiness": 3
+          },
+          "resultText": "Both trainees clear assessments cleanly and strengthen floor depth.",
+          "performanceEffect": 6
+        },
+        {
+          "label": "File minimal training attendance",
+          "statEffects": {
+            "happiness": 0
+          },
+          "resultText": "Basic paperwork passes inspection cleanly.",
+          "performanceEffect": 1
+        }
+      ]
+    },
+    {
+      "id": "c2_nat_eg_gulf_broker",
+      "minAge": 21,
+      "maxAge": 65,
+      "text": "A licensed Gulf placement desk in {city} offers you a two-year tax-free infrastructure contract abroad with paid housing.",
+      "weight": 5,
+      "tags": [
+        "career",
+        "job"
+      ],
+      "choices": [
+        {
+          "label": "Audit contract stamp at ministry",
+          "statEffects": {
+            "smarts": 3,
+            "money": 5000,
+            "happiness": 2
+          },
+          "resultText": "Verified paperwork ensures safe full pay and timely home remittances.",
+          "performanceEffect": 4
+        },
+        {
+          "label": "Stay anchored near extended kin",
+          "statEffects": {
+            "fam": 5,
+            "happiness": 3
+          },
+          "resultText": "Staying home deepens family bonds while advancing local seniority.",
+          "performanceEffect": 3
+        }
+      ],
+      "restrictedToCountry": "EG"
+    },
+    {
+      "id": "c2_nat_eg_gulf_broker_world",
+      "minAge": 21,
+      "maxAge": 65,
+      "text": "An overseas infrastructure agency offers a lucrative tax-free contract abroad featuring employer-paid apartments.",
+      "weight": 4,
+      "tags": [
+        "career",
+        "job"
+      ],
+      "choices": [
+        {
+          "label": "Verify labor ministry stamps first",
+          "statEffects": {
+            "smarts": 3,
+            "money": 5000,
+            "happiness": 2
+          },
+          "resultText": "Clean legal vetting secures high savings with zero contract surprises.",
+          "performanceEffect": 4
+        },
+        {
+          "label": "Stay grounded near household kin",
+          "statEffects": {
+            "fam": 5,
+            "happiness": 3
+          },
+          "resultText": "Remaining local preserves cherished family closeness.",
+          "performanceEffect": 3
+        }
+      ]
+    },
+    {
+      "id": "c2_nat_in_esop_tax",
+      "minAge": 21,
+      "maxAge": 65,
+      "text": "Pre-IPO equity options at {employer} vest this fiscal quarter, triggering immediate perquisite tax deductions ahead of liquidity.",
+      "weight": 5,
+      "tags": [
+        "career",
+        "job"
+      ],
+      "choices": [
+        {
+          "label": "Plan staggered exercise with CA",
+          "statEffects": {
+            "smarts": 4,
+            "money": 3200
+          },
+          "resultText": "Smart tax pacing shields liquid savings while keeping upside alive."
+        },
+        {
+          "label": "Exercise entire block at once",
+          "statEffects": {
+            "money": -2800,
+            "happiness": -2
+          },
+          "resultText": "Surprise withholding taxes crimp cashflow for several months."
+        }
+      ],
+      "restrictedToCountry": "IN"
+    },
+    {
+      "id": "c2_nat_in_esop_tax_world",
+      "minAge": 21,
+      "maxAge": 65,
+      "text": "Startup stock options vest this fiscal cycle, creating immediate payroll tax withholding before secondary shares become liquid.",
+      "weight": 4,
+      "tags": [
+        "career",
+        "job"
+      ],
+      "choices": [
+        {
+          "label": "Consult tax planner on staging",
+          "statEffects": {
+            "smarts": 4,
+            "money": 3200
+          },
+          "resultText": "Paced exercise shields liquid cashflow cleanly."
+        },
+        {
+          "label": "Exercise all options right away",
+          "statEffects": {
+            "money": -2800,
+            "happiness": -2
+          },
+          "resultText": "Upfront tax bill squeezes household reserves painfully."
+        }
+      ]
+    },
+    {
+      "id": "c2_nat_ph_bpo_graveyard",
+      "minAge": 21,
+      "maxAge": 65,
+      "text": "Graveyard night shift differentials on North American client queues boost pay cleanly, yet flip your sleep around {city} daylight.",
+      "weight": 5,
+      "tags": [
+        "career",
+        "job"
+      ],
+      "choices": [
+        {
+          "label": "Install blackout curtains & routine",
+          "statEffects": {
+            "health": 2,
+            "money": 2800,
+            "smarts": 2
+          },
+          "resultText": "Strict circadian recovery sustains top accuracy and 13th-month bonus.",
+          "performanceEffect": 5
+        },
+        {
+          "label": "Pick up double weekend shifts",
+          "statEffects": {
+            "money": 4200,
+            "health": -4,
+            "fam": 3
+          },
+          "resultText": "Extra remittances delight kin while fatigue tests blood pressure.",
+          "performanceEffect": 3
+        }
+      ],
+      "restrictedToCountry": "PH"
+    },
+    {
+      "id": "c2_nat_ph_bpo_graveyard_world",
+      "minAge": 21,
+      "maxAge": 65,
+      "text": "Overnight shifts serving overseas time zones pay generous night differentials while turning local sleep schedules upside down.",
+      "weight": 4,
+      "tags": [
+        "career",
+        "job"
+      ],
+      "choices": [
+        {
+          "label": "Guard sleep hygiene systematically",
+          "statEffects": {
+            "health": 2,
+            "money": 2800,
+            "smarts": 2
+          },
+          "resultText": "Consistent rest preserves sharp accuracy and generous annual bonuses.",
+          "performanceEffect": 5
+        },
+        {
+          "label": "Stack extra weekend night hours",
+          "statEffects": {
+            "money": 4200,
+            "health": -4,
+            "fam": 3
+          },
+          "resultText": "Extra payouts swell savings at notable physical tiredness.",
+          "performanceEffect": 3
+        }
+      ]
+    },
+    {
+      "id": "c2_nat_id_thr_bonus",
+      "minAge": 21,
+      "maxAge": 65,
+      "text": "Weeks ahead of festive Lebaran mudik travel, finance confirms full statutory 13th-month THR payouts hitting {moneyApp}.",
+      "weight": 5,
+      "tags": [
+        "career",
+        "job"
+      ],
+      "choices": [
+        {
+          "label": "Split THR into savings & mudik",
+          "statEffects": {
+            "money": 2600,
+            "fam": 4,
+            "happiness": 4
+          },
+          "resultText": "Disciplined split pays family gifts cleanly plus long-term reserves."
+        },
+        {
+          "label": "Upgrade motorbike on credit",
+          "statEffects": {
+            "looks": 2,
+            "money": -2200,
+            "happiness": 2
+          },
+          "resultText": "Shiny ride draws cheers in {city} while loan installments stretch thin."
+        }
+      ],
+      "restrictedToCountry": "ID"
+    },
+    {
+      "id": "c2_nat_id_thr_bonus_world",
+      "minAge": 21,
+      "maxAge": 65,
+      "text": "Before peak holiday travel season, payroll confirms statutory annual 13th-month bonus transfers arriving on schedule.",
+      "weight": 4,
+      "tags": [
+        "career",
+        "job"
+      ],
+      "choices": [
+        {
+          "label": "Budget half cleanly into reserves",
+          "statEffects": {
+            "money": 2600,
+            "fam": 4,
+            "happiness": 4
+          },
+          "resultText": "Thoughtful balance covers family celebrations plus emergency cushion."
+        },
+        {
+          "label": "Finance new vehicle outright",
+          "statEffects": {
+            "looks": 2,
+            "money": -2200,
+            "happiness": 2
+          },
+          "resultText": "Exciting ride brings cheers along with long installment payments."
+        }
+      ]
+    },
+    {
+      "id": "c2_nat_br_clt_pj",
+      "minAge": 21,
+      "maxAge": 65,
+      "text": "A rising consultancy in {city} offers twenty-five percent higher gross invoices if you switch from statutory CLT payroll to PJ contracting.",
+      "weight": 5,
+      "tags": [
+        "career",
+        "job"
+      ],
+      "choices": [
+        {
+          "label": "Price in INSS & paid-leave math",
+          "statEffects": {
+            "smarts": 4,
+            "money": 3200
+          },
+          "resultText": "Clear spreadsheet shows exact breakeven, securing fair retained benefits."
+        },
+        {
+          "label": "Jump blindly at headline figure",
+          "statEffects": {
+            "happiness": -2,
+            "money": -1800
+          },
+          "resultText": "Missing holiday pay and taxes catch you off guard mid-year."
+        }
+      ],
+      "restrictedToCountry": "BR"
+    },
+    {
+      "id": "c2_nat_br_clt_pj_world",
+      "minAge": 21,
+      "maxAge": 65,
+      "text": "A fast-moving consultancy proposes switching from statutory protected payroll onto an independent contractor retainer at 25% more gross pay.",
+      "weight": 4,
+      "tags": [
+        "career",
+        "job"
+      ],
+      "choices": [
+        {
+          "label": "Audit pension and leave equivalents",
+          "statEffects": {
+            "smarts": 4,
+            "money": 3200
+          },
+          "resultText": "True net modeling secures an improved contractor rate cleanly."
+        },
+        {
+          "label": "Sign on headline number hastily",
+          "statEffects": {
+            "happiness": -2,
+            "money": -1800
+          },
+          "resultText": "Unpaid vacations and self-employment levies surprise cashflow."
+        }
+      ]
+    },
+    {
+      "id": "c2_nat_mx_utilidades",
+      "minAge": 21,
+      "maxAge": 65,
+      "text": "May profit-sharing PTU distribution surpasses expectations after {employer}'s strong export quarter in industrial trade.",
+      "weight": 5,
+      "tags": [
+        "career",
+        "job"
+      ],
+      "choices": [
+        {
+          "label": "Clear high-rate debt & save",
+          "statEffects": {
+            "smarts": 3,
+            "money": 3500,
+            "happiness": 3
+          },
+          "resultText": "Smart cleanup eliminates interest drain and boosts credit standing."
+        },
+        {
+          "label": "Host big family sobremesa feast",
+          "statEffects": {
+            "fam": 5,
+            "happiness": 5,
+            "money": -1200
+          },
+          "resultText": "Generous warmth strengthens ties across three generations."
+        }
+      ],
+      "restrictedToCountry": "MX"
+    },
+    {
+      "id": "c2_nat_mx_utilidades_world",
+      "minAge": 21,
+      "maxAge": 65,
+      "text": "Spring statutory profit-sharing distributions pay above forecast after your company delivers standout export margins.",
+      "weight": 4,
+      "tags": [
+        "career",
+        "job"
+      ],
+      "choices": [
+        {
+          "label": "Pay down costly debts first",
+          "statEffects": {
+            "smarts": 3,
+            "money": 3500,
+            "happiness": 3
+          },
+          "resultText": "Clean debt reduction frees monthly income all year."
+        },
+        {
+          "label": "Treat extended kin to celebratory dinner",
+          "statEffects": {
+            "fam": 5,
+            "happiness": 5,
+            "money": -1200
+          },
+          "resultText": "Shared generosity anchors warm household bonds."
+        }
+      ]
+    },
+    {
+      "id": "c2_nat_us_401k_vest",
+      "minAge": 21,
+      "maxAge": 65,
+      "text": "Enrollment window opens for high-deductible HSA healthcare plus full employer 401(k) match at {employer}.",
+      "weight": 5,
+      "tags": [
+        "career",
+        "job"
+      ],
+      "choices": [
+        {
+          "label": "Max match and invest HSA cleanly",
+          "statEffects": {
+            "smarts": 3,
+            "money": 3200,
+            "health": 2
+          },
+          "resultText": "Automated pre-tax compounding accelerates retirement readiness sharply."
+        },
+        {
+          "label": "Leave match unclaimed for cash",
+          "statEffects": {
+            "happiness": 1
+          },
+          "resultText": "Slightly bigger paycheck costs thousands in missed free matching."
+        }
+      ],
+      "restrictedToCountry": "US"
+    },
+    {
+      "id": "c2_nat_us_401k_vest_world",
+      "minAge": 21,
+      "maxAge": 65,
+      "text": "Annual benefits enrollment opens for tax-advantaged health savings and full employer retirement contribution matching.",
+      "weight": 4,
+      "tags": [
+        "career",
+        "job"
+      ],
+      "choices": [
+        {
+          "label": "Contribute enough for full match",
+          "statEffects": {
+            "smarts": 3,
+            "money": 3200,
+            "health": 2
+          },
+          "resultText": "Free matching contributions multiply retirement compounding fast."
+        },
+        {
+          "label": "Skip match to pad pocket cash",
+          "statEffects": {
+            "happiness": 1
+          },
+          "resultText": "Extra take-home leaves free employer savings untouched."
+        }
+      ]
+    },
+    {
+      "id": "c2_nat_ca_coop_winter",
+      "minAge": 21,
+      "maxAge": 65,
+      "text": "Heavy winter snow slows transit across {city}, prompting {employer} managers to propose remote winter flex-weeks.",
+      "weight": 5,
+      "tags": [
+        "career",
+        "job"
+      ],
+      "choices": [
+        {
+          "label": "Champion crisp remote KPIs",
+          "statEffects": {
+            "health": 3,
+            "happiness": 4,
+            "smarts": 2
+          },
+          "resultText": "On-time output proves remote reliability cleanly through spring thaw.",
+          "performanceEffect": 5
+        },
+        {
+          "label": "Commute by snow train daily",
+          "statEffects": {
+            "health": -1
+          },
+          "resultText": "Quiet reliability earns nods from traditional branch supervisors.",
+          "performanceEffect": 3
+        }
+      ],
+      "restrictedToCountry": "CA"
+    },
+    {
+      "id": "c2_nat_ca_coop_winter_world",
+      "minAge": 21,
+      "maxAge": 65,
+      "text": "Severe winter storms disrupt highway transit corridors, prompting departments to test hybrid remote flex-weeks.",
+      "weight": 4,
+      "tags": [
+        "career",
+        "job"
+      ],
+      "choices": [
+        {
+          "label": "Track clear remote deliverables",
+          "statEffects": {
+            "health": 3,
+            "happiness": 4,
+            "smarts": 2
+          },
+          "resultText": "Seamless remote velocity builds lasting flexible policy support.",
+          "performanceEffect": 5
+        },
+        {
+          "label": "Brave storms daily to front desk",
+          "statEffects": {
+            "health": -1
+          },
+          "resultText": "In-person grit impresses old-school branch chiefs.",
+          "performanceEffect": 3
+        }
+      ]
+    },
+    {
+      "id": "c2_nat_gb_ir35_audit",
+      "minAge": 21,
+      "maxAge": 65,
+      "text": "Client compliance audits shift contract tax status assessments onto {employer} ahead of the April fiscal year start.",
+      "weight": 5,
+      "tags": [
+        "career",
+        "job"
+      ],
+      "choices": [
+        {
+          "label": "Standardize inside-payroll terms",
+          "statEffects": {
+            "smarts": 3,
+            "happiness": 2
+          },
+          "resultText": "Smooth transition safeguards sick leave and employer pension matches."
+        },
+        {
+          "label": "Pivot cleanly into multiple retainers",
+          "statEffects": {
+            "smarts": 3,
+            "money": 2800
+          },
+          "resultText": "True multi-client independence keeps contractor flexibility intact."
+        }
+      ],
+      "restrictedToCountry": "GB"
+    },
+    {
+      "id": "c2_nat_gb_ir35_audit_world",
+      "minAge": 21,
+      "maxAge": 65,
+      "text": "Tax authorities tighten compliance audits distinguishing true multi-client contractors from disguised regular employees.",
+      "weight": 4,
+      "tags": [
+        "career",
+        "job"
+      ],
+      "choices": [
+        {
+          "label": "Accept full staff benefits package",
+          "statEffects": {
+            "smarts": 3,
+            "happiness": 2
+          },
+          "resultText": "Clean transition unlocks paid sick leave and matched pension."
+        },
+        {
+          "label": "Diversify active retainer portfolio",
+          "statEffects": {
+            "smarts": 3,
+            "money": 2800
+          },
+          "resultText": "Serving three distinct clients affirms independent contractor status."
+        }
+      ]
+    },
+    {
+      "id": "c2_nat_fr_35h_rtt",
+      "minAge": 21,
+      "maxAge": 65,
+      "text": "Excess project overtime over winter earns statutory RTT compensatory leave days expiring before summer break.",
+      "weight": 5,
+      "tags": [
+        "career",
+        "job"
+      ],
+      "choices": [
+        {
+          "label": "Book long spring countryside pause",
+          "statEffects": {
+            "health": 5,
+            "happiness": 5,
+            "fam": 3
+          },
+          "resultText": "Full recovery elevates second-half creativity and lowers stress cleanly.",
+          "performanceEffect": 3
+        },
+        {
+          "label": "Cash out extra RTT allowances",
+          "statEffects": {
+            "money": 2600,
+            "happiness": 2
+          },
+          "resultText": "Liquid payout tops up holiday funds cleanly via {moneyApp}."
+        }
+      ],
+      "restrictedToCountry": "FR"
+    },
+    {
+      "id": "c2_nat_fr_35h_rtt_world",
+      "minAge": 21,
+      "maxAge": 65,
+      "text": "Accumulated statutory compensatory leave hours approach expiration ahead of summer project freezes.",
+      "weight": 4,
+      "tags": [
+        "career",
+        "job"
+      ],
+      "choices": [
+        {
+          "label": "Take restful restorative break",
+          "statEffects": {
+            "health": 5,
+            "happiness": 5,
+            "fam": 3
+          },
+          "resultText": "Deep recharge sharpens focus throughout the autumn cycle.",
+          "performanceEffect": 3
+        },
+        {
+          "label": "Convert spare leave to cash bonus",
+          "statEffects": {
+            "money": 2600,
+            "happiness": 2
+          },
+          "resultText": "Extra transfer arrives right on schedule via {moneyApp}."
+        }
+      ]
+    },
+    {
+      "id": "c2_nat_de_works_council",
+      "minAge": 21,
+      "maxAge": 65,
+      "text": "{employer}'s elected Works Council invites employee delegates to negotiate fair flexible-hours and paid Bildungsurlaub training rules.",
+      "weight": 5,
+      "tags": [
+        "career",
+        "job"
+      ],
+      "choices": [
+        {
+          "label": "Draft constructive hybrid proposal",
+          "statEffects": {
+            "karma": 4,
+            "smarts": 3,
+            "happiness": 4
+          },
+          "resultText": "Management and council ratify generous training-leave terms together.",
+          "performanceEffect": 5
+        },
+        {
+          "label": "Attend purely for Q&A notes",
+          "statEffects": {
+            "smarts": 3,
+            "happiness": 2
+          },
+          "resultText": "Informed updates help you claim five paid seminar days promptly."
+        }
+      ],
+      "restrictedToCountry": "DE"
+    },
+    {
+      "id": "c2_nat_de_works_council_world",
+      "minAge": 21,
+      "maxAge": 65,
+      "text": "Employee council delegates invite team leads to co-design paid study-leave guidelines and flexible scheduling standards.",
+      "weight": 4,
+      "tags": [
+        "career",
+        "job"
+      ],
+      "choices": [
+        {
+          "label": "Co-author balanced hybrid charter",
+          "statEffects": {
+            "karma": 4,
+            "smarts": 3,
+            "happiness": 4
+          },
+          "resultText": "Joint consensus secures five paid skills-training days yearly.",
+          "performanceEffect": 5
+        },
+        {
+          "label": "Claim paid study seminar week",
+          "statEffects": {
+            "smarts": 3,
+            "happiness": 2
+          },
+          "resultText": "Focused upskilling refreshes technical certifications promptly."
+        }
+      ]
+    },
+    {
+      "id": "c2_nat_jp_shunto_review",
+      "minAge": 21,
+      "maxAge": 65,
+      "text": "Spring wage-talk season brings modest inflation base-pay adjustments alongside talk of cutting unpaid late-evening desk hours.",
+      "weight": 5,
+      "tags": [
+        "career",
+        "job"
+      ],
+      "choices": [
+        {
+          "label": "Lead daytime workflow efficiency",
+          "statEffects": {
+            "health": 4,
+            "karma": 3,
+            "happiness": 4
+          },
+          "resultText": "Team clocks out on the early commuter train while output holds firm.",
+          "performanceEffect": 5
+        },
+        {
+          "label": "Stay visible until senior leaves",
+          "statEffects": {
+            "health": -3,
+            "money": 1200
+          },
+          "resultText": "Traditional dedication impresses older chiefs while draining energy.",
+          "performanceEffect": 3
+        }
+      ],
+      "restrictedToCountry": "JP"
+    },
+    {
+      "id": "c2_nat_jp_shunto_review_world",
+      "minAge": 21,
+      "maxAge": 65,
+      "text": "Annual spring wage negotiations balance cost-of-living adjustments against firm pledges to curb late-evening office overtime.",
+      "weight": 4,
+      "tags": [
+        "career",
+        "job"
+      ],
+      "choices": [
+        {
+          "label": "Standardize crisp 17:30 handoffs",
+          "statEffects": {
+            "health": 4,
+            "karma": 3,
+            "happiness": 4
+          },
+          "resultText": "Clean boundaries restore evening rest with zero drop in quality.",
+          "performanceEffect": 5
+        },
+        {
+          "label": "Match senior late desk hours",
+          "statEffects": {
+            "health": -3,
+            "money": 1200
+          },
+          "resultText": "Presence builds silent rapport while sapping daily sleep.",
+          "performanceEffect": 3
+        }
+      ]
+    }
+  ]
+}

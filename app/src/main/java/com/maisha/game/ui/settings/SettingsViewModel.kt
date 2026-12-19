@@ -51,6 +51,9 @@ data class PendingImportPreview(
 @Immutable
 data class SettingsUiState(
     val soundEnabled: Boolean = true,
+    val musicEnabled: Boolean = true,
+    val musicVolume: Float = 0.70f,
+    val sfxVolume: Float = 1.0f,
     val hapticsEnabled: Boolean = true,
     val notificationsEnabled: Boolean = true,
     val language: String = LocaleManager.LANG_EN,
@@ -66,12 +69,15 @@ data class SettingsUiState(
     val resolvedPerformanceTier: PerformanceTier = PerformanceTier.HIGH,
     val reduceMotion: Boolean = false,
     val systemAnimatorScaleZero: Boolean = false,
+    val gyroParallaxEnabled: Boolean = false,
     val textScaleMultiplier: Float = 1.0f,
     val hapticIntensity: Float = 1.0f,
     val allowViolenceAndCrime: Boolean = true,
     val allowMatureRomance: Boolean = true,
     val allowSubstanceUse: Boolean = true,
-    val allowDeathAndSelfHarm: Boolean = true
+    val allowDeathAndSelfHarm: Boolean = true,
+    val adPersonalizationConsent: Boolean = false,
+    val underAgeAdRestricted: Boolean = false
 )
 
 @HiltViewModel
@@ -185,6 +191,34 @@ class SettingsViewModel @Inject constructor(
             allowSubstanceUse = comfort.allowSubstanceUse,
             allowDeathAndSelfHarm = comfort.allowDeathAndSelfHarm
         )
+    }.combine(
+        combine(
+            settingsRepository.musicEnabled,
+            settingsRepository.musicVolume,
+            settingsRepository.sfxVolume
+        ) { musicEnabled, musicVolume, sfxVolume ->
+            Triple(musicEnabled, musicVolume, sfxVolume)
+        }
+    ) { state, (musicEnabled, musicVolume, sfxVolume) ->
+        state.copy(
+            musicEnabled = musicEnabled,
+            musicVolume = musicVolume,
+            sfxVolume = sfxVolume
+        )
+    }.combine(
+        combine(
+            settingsRepository.adPersonalizationConsent,
+            settingsRepository.underAgeAdRestricted,
+            settingsRepository.gyroParallaxEnabled
+        ) { consent, underAge, gyro ->
+            Triple(consent, underAge, gyro)
+        }
+    ) { state, (consent, underAge, gyro) ->
+        state.copy(
+            adPersonalizationConsent = consent,
+            underAgeAdRestricted = underAge,
+            gyroParallaxEnabled = gyro
+        )
     }.stateIn(
         viewModelScope,
         SharingStarted.WhileSubscribed(5_000),
@@ -198,6 +232,10 @@ class SettingsViewModel @Inject constructor(
 
     fun onReduceMotionChanged(enabled: Boolean) {
         viewModelScope.launch { settingsRepository.setReduceMotion(enabled) }
+    }
+
+    fun onGyroParallaxChanged(enabled: Boolean) {
+        viewModelScope.launch { settingsRepository.setGyroParallaxEnabled(enabled) }
     }
 
     fun onTextScaleSelected(multiplier: Float) {
@@ -224,8 +262,28 @@ class SettingsViewModel @Inject constructor(
         viewModelScope.launch { settingsRepository.setAllowDeathAndSelfHarm(allowed) }
     }
 
+    fun onAdPersonalizationConsentChanged(consented: Boolean) {
+        viewModelScope.launch { settingsRepository.setAdPersonalizationConsent(consented) }
+    }
+
+    fun onUnderAgeAdRestrictedChanged(restricted: Boolean) {
+        viewModelScope.launch { settingsRepository.setUnderAgeAdRestricted(restricted) }
+    }
+
     fun onSoundChanged(enabled: Boolean) {
         viewModelScope.launch { settingsRepository.setSoundEnabled(enabled) }
+    }
+
+    fun onMusicChanged(enabled: Boolean) {
+        viewModelScope.launch { settingsRepository.setMusicEnabled(enabled) }
+    }
+
+    fun onMusicVolumeChanged(volume: Float) {
+        viewModelScope.launch { settingsRepository.setMusicVolume(volume) }
+    }
+
+    fun onSfxVolumeChanged(volume: Float) {
+        viewModelScope.launch { settingsRepository.setSfxVolume(volume) }
     }
 
     fun onHapticsChanged(enabled: Boolean) {

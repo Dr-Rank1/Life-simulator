@@ -74,6 +74,7 @@ fun CountryFinanceSheet(
         subtitle = instrument.name,
         leadingIcon = AppIcons.forAssetCategory(AssetCategoryIcon.BANKING_SAVINGS),
         tone = Tone.INFO,
+        context = com.maisha.game.ui.theme.MaishaContext.FINANCE,
         sheetState = sheetState,
         onDismiss = onDismiss,
         modifier = modifier,

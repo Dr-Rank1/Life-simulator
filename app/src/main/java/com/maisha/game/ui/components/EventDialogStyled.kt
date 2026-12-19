@@ -120,6 +120,9 @@ import com.maisha.game.ui.avatar.ExpressionResolver
 import com.maisha.game.ui.avatar.ResolvedNpcSpeaker
 import com.maisha.game.ui.components.ActionCardAccent
 import com.maisha.game.ui.feedback.LocalFeedbackManager
+import com.maisha.game.ui.illustrations.SceneSpec
+import com.maisha.game.ui.illustrations.StorySceneComposedCanvas
+import com.maisha.game.ui.illustrations.composeSceneSpec
 import com.maisha.game.ui.kit.LedgeButton
 import com.maisha.game.ui.kit.LedgeButtonSize
 import com.maisha.game.ui.kit.LedgeButtonVariant
@@ -259,6 +262,26 @@ fun StoryScene(
 
     var originalPickedChoice by remember(event.id) { mutableStateOf<EventChoice?>(null) }
     var selectedChoice by remember(event.id) { mutableStateOf<EventChoice?>(null) }
+    val resultTone = selectedChoice?.let(::resolveChoiceResultTone)
+    val sceneSpec = remember(
+        event.id,
+        category,
+        character.countryCode,
+        playerAge,
+        npcSpeaker != null,
+        character.rngSeed,
+        resultTone
+    ) {
+        composeSceneSpec(
+            event = event,
+            category = category,
+            countryCode = character.countryCode,
+            age = playerAge,
+            hasNpc = npcSpeaker != null,
+            lifeSeed = character.rngSeed,
+            resultTone = resultTone
+        )
+    }
     var consumedRerollNonce by remember(event.id) { mutableIntStateOf(outcomeRerollNonce) }
     var continueLocked by remember(event.id) { mutableStateOf(false) }
 
@@ -372,6 +395,8 @@ fun StoryScene(
                 ) {
                     Column(modifier = Modifier.fillMaxSize()) {
                         StorySceneHeroBackdrop(
+                            sceneSpec = sceneSpec,
+                            resultZoom = selectedChoice != null,
                             category = category,
                             backdropHeight = backdropHeight,
                             playerAge = playerAge,
@@ -397,6 +422,9 @@ fun StoryScene(
                                 .fillMaxWidth()
                         ) { choiceOutcome ->
                             if (choiceOutcome == null) {
+                                val allowCoachJua = showFirstEventCoachMark &&
+                                    category != StoryEventCategory.HEALTH &&
+                                    category != StoryEventCategory.CRIME
                                 StoryScenePromptBody(
                                     event = event,
                                     character = character,
@@ -409,7 +437,7 @@ fun StoryScene(
                                     countryCode = character.countryCode,
                                     category = category,
                                     lockedChoiceRequirements = lockedChoiceRequirements,
-                                    showFirstEventCoachMark = showFirstEventCoachMark,
+                                    showFirstEventCoachMark = allowCoachJua,
                                     onDismissFirstEventCoachMark = onDismissFirstEventCoachMark,
                                     onSkipGuidedTour = onSkipGuidedTour,
                                     maxChoicesHeight = when {
@@ -499,9 +527,20 @@ private fun resolveSpeaker(
     }
 
     val resolvedExpression = if (selectedChoice != null) {
-        val happinessDelta = selectedChoice.statEffects["happiness"] ?: 0
-        val moneyDelta = selectedChoice.statEffects["money"] ?: 0
-        val outcome = ExpressionResolver.outcomeFromChoiceEffects(happinessDelta, moneyDelta)
+        val rawHappiness = selectedChoice.statEffects["happiness"] ?: 0
+        val rawMoney = selectedChoice.statEffects["money"] ?: 0
+        val rawHealth = selectedChoice.statEffects["health"] ?: 0
+        val effectiveHappiness = when {
+            rawHappiness != 0 -> rawHappiness
+            selectedChoice.triggersCrime != null ||
+                selectedChoice.triggersExpulsion ||
+                selectedChoice.triggersDropout ||
+                rawHealth <= -4 ||
+                selectedChoice.performanceEffect <= -4 -> -6
+            rawHealth >= 4 || selectedChoice.performanceEffect >= 4 || selectedChoice.karmaEffect >= 3 -> 6
+            else -> 0
+        }
+        val outcome = ExpressionResolver.outcomeFromChoiceEffects(effectiveHappiness, rawMoney)
         ExpressionResolver.resolveExpression(character, outcome)
     } else if (playerExpression != Expression.NEUTRAL) {
         playerExpression
@@ -551,6 +590,8 @@ private fun relationLabelRes(relation: RelationType): Int = when (relation) {
 
 @Composable
 private fun StorySceneHeroBackdrop(
+    sceneSpec: SceneSpec,
+    resultZoom: Boolean,
     category: StoryEventCategory,
     backdropHeight: Dp,
     playerAge: Int,
@@ -564,6 +605,7 @@ private fun StorySceneHeroBackdrop(
     modifier: Modifier = Modifier
 ) {
     val tokens = MaishaKitTheme.tokens
+    val reducedMotion = LocalReducedMotion.current
     val categoryToneColors = tokens.resolve(category.tone)
     val categoryLabel = holiday?.name ?: stringResource(category.titleRes)
     val speakerCd = if (speaker.isPlayer) {
@@ -573,10 +615,9 @@ private fun StorySceneHeroBackdrop(
     }
 
     Box(modifier = modifier.fillMaxWidth()) {
-        StoryCategoryBackdropCanvas(
-            category = category,
-            age = playerAge,
-            countryCode = countryCode,
+        StorySceneComposedCanvas(
+            spec = sceneSpec,
+            resultZoom = resultZoom,
             modifier = Modifier
                 .fillMaxWidth()
                 .height(backdropHeight)
@@ -711,16 +752,25 @@ private fun StorySceneHeroBackdrop(
                     .padding(3.dp),
                 contentAlignment = Alignment.Center
             ) {
-                AvatarImage(
-                    config = speaker.config,
-                    size = portraitInnerSize,
-                    age = speaker.age,
-                    expression = speaker.expression,
-                    forPlayerCharacter = speaker.isPlayer,
-                    hideFromAccessibility = true,
-                    seed = speaker.seed,
-                    frameId = if (speaker.isPlayer) playerFrameId else null
-                )
+                AnimatedContent(
+                    targetState = speaker.expression to speaker.name,
+                    transitionSpec = {
+                        fadeIn(tween(if (reducedMotion) 0 else 150)) togetherWith
+                            fadeOut(tween(if (reducedMotion) 0 else 120))
+                    },
+                    label = "storySpeakerExpressionMorph"
+                ) { (animatedExpression, animatedName) ->
+                    AvatarImage(
+                        config = speaker.config,
+                        size = portraitInnerSize,
+                        age = speaker.age,
+                        expression = animatedExpression,
+                        forPlayerCharacter = speaker.isPlayer,
+                        hideFromAccessibility = true,
+                        seed = speaker.seed.ifEmpty { animatedName },
+                        frameId = if (speaker.isPlayer) playerFrameId else null
+                    )
+                }
             }
 
             Row(
@@ -923,7 +973,7 @@ private fun StoryScenePromptBody(
                             flavor = flavor,
                             holiday = holiday,
                             countryCode = countryCode,
-                            categoryTone = category.tone,
+                            category = category,
                             lockedRequirement = explicitLock ?: autoLockText,
                             oddsSummary = oddsSummary,
                             feedbackContext = feedbackContext,
@@ -948,7 +998,7 @@ private fun StoryChoiceCard(
     flavor: CountryFlavor,
     holiday: HolidayFlavor?,
     countryCode: String,
-    categoryTone: Tone,
+    category: StoryEventCategory,
     lockedRequirement: String?,
     oddsSummary: ChoiceOddsSummary?,
     feedbackContext: Context,
@@ -956,6 +1006,10 @@ private fun StoryChoiceCard(
     onSelected: () -> Unit,
     compactMode: Boolean = false
 ) {
+    val categoryTone = category.tone
+    val choiceType = remember(choice, event.tags, category) {
+        resolveChoiceTypeIconKind(choice, event.tags, category)
+    }
     val tokens = MaishaKitTheme.tokens
     val feedbackManager = runCatching { LocalFeedbackManager.current }.getOrNull()
     val isLocked = lockedRequirement != null
@@ -1025,30 +1079,50 @@ private fun StoryChoiceCard(
             verticalAlignment = Alignment.Top,
             horizontalArrangement = Arrangement.spacedBy(if (compactMode) 8.dp else 10.dp)
         ) {
-            Box(
-                modifier = Modifier
-                    .padding(top = 2.dp)
-                    .size(if (compactMode) 24.dp else 28.dp)
-                    .clip(RoundedCornerShape(8.dp))
-                    .background(badgeColors.container)
-                    .border(1.dp, badgeColors.border, RoundedCornerShape(8.dp)),
-                contentAlignment = Alignment.Center
+            Column(
+                modifier = Modifier.padding(top = 2.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(4.dp)
             ) {
-                if (isLocked) {
+                Box(
+                    modifier = Modifier
+                        .size(if (compactMode) 24.dp else 28.dp)
+                        .clip(RoundedCornerShape(8.dp))
+                        .background(badgeColors.container)
+                        .border(1.dp, badgeColors.border, RoundedCornerShape(8.dp)),
+                    contentAlignment = Alignment.Center
+                ) {
+                    if (isLocked) {
+                        Icon(
+                            imageVector = AppIcons.Lock,
+                            contentDescription = null,
+                            tint = tokens.inkTertiary,
+                            modifier = Modifier.size(15.dp)
+                        )
+                    } else {
+                        Text(
+                            text = "${index + 1}",
+                            style = TabularFigures.copy(
+                                fontSize = 12.sp,
+                                fontWeight = FontWeight.Black
+                            ),
+                            color = badgeColors.onContainer
+                        )
+                    }
+                }
+                Box(
+                    modifier = Modifier
+                        .size(if (compactMode) 18.dp else 20.dp)
+                        .clip(CircleShape)
+                        .background(badgeColors.container.copy(alpha = 0.72f))
+                        .testTag("choice_type_icon_${index}_${choiceType.name.lowercase()}"),
+                    contentAlignment = Alignment.Center
+                ) {
                     Icon(
-                        imageVector = AppIcons.Lock,
+                        imageVector = choiceType.icon,
                         contentDescription = null,
-                        tint = tokens.inkTertiary,
-                        modifier = Modifier.size(15.dp)
-                    )
-                } else {
-                    Text(
-                        text = "${index + 1}",
-                        style = TabularFigures.copy(
-                            fontSize = 12.sp,
-                            fontWeight = FontWeight.Black
-                        ),
-                        color = badgeColors.onContainer
+                        tint = if (isLocked) tokens.inkTertiary else badgeColors.onContainer,
+                        modifier = Modifier.size(if (compactMode) 11.dp else 13.dp)
                     )
                 }
             }
@@ -1161,6 +1235,17 @@ private fun ChoiceStatChip(
     }
 }
 
+private fun resolveChoiceResultTone(choice: EventChoice): Tone {
+    val moneyDelta = choice.statEffects["money"] ?: 0
+    val happinessDelta = choice.statEffects["happiness"] ?: 0
+    val healthDelta = choice.statEffects["health"] ?: 0
+    return when {
+        moneyDelta > 0 || happinessDelta >= 4 || healthDelta >= 4 || choice.performanceEffect >= 4 -> Tone.POSITIVE
+        moneyDelta < 0 || happinessDelta <= -4 || healthDelta <= -4 || choice.triggersCrime != null || choice.triggersExpulsion -> Tone.DANGER
+        else -> Tone.WARM
+    }
+}
+
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun StorySceneResultBody(
@@ -1179,13 +1264,7 @@ private fun StorySceneResultBody(
     val tokens = MaishaKitTheme.tokens
     val moneyDelta = choice.statEffects["money"] ?: 0
     val statHints = remember(choice) { buildNonMoneyChoiceStatHints(choice) }
-    val happinessDelta = choice.statEffects["happiness"] ?: 0
-    val healthDelta = choice.statEffects["health"] ?: 0
-    val resultTone = when {
-        moneyDelta > 0 || happinessDelta >= 4 || healthDelta >= 4 -> Tone.POSITIVE
-        moneyDelta < 0 || happinessDelta <= -4 || healthDelta <= -4 || choice.triggersCrime != null -> Tone.DANGER
-        else -> Tone.WARM
-    }
+    val resultTone = remember(choice) { resolveChoiceResultTone(choice) }
 
     Column(
         modifier = Modifier

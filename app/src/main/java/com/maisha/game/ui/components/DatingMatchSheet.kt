@@ -107,6 +107,7 @@ fun DatingMatchSheet(
         subtitle = subtitle,
         leadingIcon = Icons.Rounded.Favorite,
         tone = Tone.BRAND,
+        context = com.maisha.game.ui.theme.MaishaContext.ROMANCE,
         onDismiss = onDismiss
     ) {
         if (currentProspect == null) {
@@ -115,6 +116,7 @@ fun DatingMatchSheet(
                 body = stringResource(R.string.dating_match_no_more_body),
                 icon = Icons.Rounded.Favorite,
                 tone = Tone.WARM,
+                vectorIllustration = { JuaMascot(pose = JuaPose.THINK, size = 56.dp) },
                 ctaLabel = stringResource(R.string.btn_done),
                 onCtaClick = onDismiss
             )
@@ -291,13 +293,10 @@ private fun DatingCandidateCard(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            Box(
-                modifier = Modifier
-                    .size(104.dp)
-                    .clip(CircleShape)
-                    .background(tokens.brand.container)
-                    .border(3.dp, tokens.brand.accent, CircleShape),
-                contentAlignment = Alignment.Center
+            DatingGradientPortraitPlate(
+                compatibilityScore = compatSpec.scorePercent,
+                compatTone = compatSpec.tone,
+                portraitSize = 104.dp
             ) {
                 ProceduralAvatarPortrait(
                     config = prospect.avatarConfig,

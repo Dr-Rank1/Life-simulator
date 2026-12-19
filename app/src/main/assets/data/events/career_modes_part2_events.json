@@ -1,0 +1,664 @@
+{
+  "events": [
+    {
+      "id": "mode_edu_exam_prep_blitz",
+      "minAge": 21,
+      "maxAge": 72,
+      "text": "National {secondaryExam} season is eight weeks away, and several struggling students are slipping behind on core fundamentals.",
+      "weight": 6,
+      "tags": ["career", "requires_job", "requires_flag_jobmode_education"],
+      "choices": [
+        {
+          "label": "Run dawn peer-study clinics",
+          "statEffects": {"karma": 4, "happiness": 3, "health": -2},
+          "performanceEffect": 6,
+          "resultText": "Student confidence climbs sharply before mock exams begin."
+        },
+        {
+          "label": "Reorganize syllabus around core topics",
+          "statEffects": {"smarts": 2, "happiness": 2},
+          "performanceEffect": 4,
+          "resultText": "Focused pacing helps the entire cohort cover key material."
+        }
+      ]
+    },
+    {
+      "id": "mode_edu_pta_budget_row",
+      "minAge": 22,
+      "maxAge": 72,
+      "text": "Parents arrive worried after laboratory supply budgets are trimmed right before science practicals.",
+      "weight": 5,
+      "tags": ["career", "requires_job", "requires_flag_jobmode_education"],
+      "choices": [
+        {
+          "label": "Pitch shared community workshop",
+          "statEffects": {"smarts": 2, "karma": 3, "happiness": 3},
+          "performanceEffect": 4,
+          "resultText": "Parents rally around local hardware borrowing so practicals proceed smoothly."
+        },
+        {
+          "label": "Apply for district education grant",
+          "statEffects": {"smarts": 3, "happiness": 2},
+          "performanceEffect": 5,
+          "resultText": "Your structured grant application wins matching equipment credit."
+        }
+      ]
+    },
+    {
+      "id": "mode_edu_posting_transfer",
+      "minAge": 23,
+      "maxAge": 68,
+      "text": "Education administrators invite experienced staff to rotate into an expanding highland school precinct for one term.",
+      "weight": 5,
+      "tags": ["career", "requires_job", "requires_flag_jobmode_education"],
+      "choices": [
+        {
+          "label": "Accept rural posting stint",
+          "statEffects": {"karma": 5, "money": 3500},
+          "performanceEffect": 6,
+          "resultText": "Your mentorship earns commendations from district school inspectors."
+        },
+        {
+          "label": "Train local substitute cohort instead",
+          "statEffects": {"happiness": 3, "karma": 2},
+          "performanceEffect": 3,
+          "resultText": "You remain grounded locally while equipping two junior faculty."
+        }
+      ]
+    },
+    {
+      "id": "mode_edu_bullying_mediation",
+      "minAge": 22,
+      "maxAge": 72,
+      "text": "Repeated classroom tension between upper-form cliques threatens to derail mid-year attendance and discipline.",
+      "weight": 5,
+      "tags": ["career", "requires_job", "requires_flag_jobmode_education"],
+      "choices": [
+        {
+          "label": "Convene restorative student circle",
+          "statEffects": {"karma": 4, "happiness": 3},
+          "performanceEffect": 5,
+          "resultText": "Both groups air grievances honestly and agree to shared class norms."
+        },
+        {
+          "label": "Coordinate joint parent meetings",
+          "statEffects": {"smarts": 1, "karma": 2},
+          "performanceEffect": 3,
+          "resultText": "Clear home-school alignment restores order through finals."
+        }
+      ]
+    },
+    {
+      "id": "mode_edu_department_inspection",
+      "minAge": 24,
+      "maxAge": 74,
+      "text": "Regional quality inspectors schedule an unannounced audit of curriculum binders, grading fairness, and pass tracking.",
+      "weight": 5,
+      "tags": ["career", "requires_job", "requires_flag_jobmode_education"],
+      "choices": [
+        {
+          "label": "Walk inspectors through live class",
+          "statEffects": {"happiness": 3, "smarts": 2},
+          "performanceEffect": 6,
+          "resultText": "Inspectors highlight your student participation rubric as best practice."
+        },
+        {
+          "label": "Share anonymized progress analytics",
+          "statEffects": {"smarts": 3},
+          "performanceEffect": 4,
+          "resultText": "Clean records earn an exemplary compliance mark."
+        }
+      ]
+    },
+    {
+      "id": "mode_edu_alumni_scholarship",
+      "minAge": 25,
+      "maxAge": 75,
+      "text": "Former students you mentored organize an annual bursary fund to help top seniors sit university entrance exams.",
+      "weight": 4,
+      "tags": ["career", "requires_job", "requires_flag_jobmode_education", "one_time"],
+      "choices": [
+        {
+          "label": "Chair selection & career panel",
+          "statEffects": {"karma": 6, "happiness": 6},
+          "performanceEffect": 4,
+          "resultText": "Three graduates enter engineering and health faculties on full bursaries."
+        },
+        {
+          "label": "Contribute book stipends",
+          "statEffects": {"money": -1500, "karma": 5, "happiness": 4},
+          "performanceEffect": 2,
+          "resultText": "Students cherish your ongoing quiet generosity."
+        }
+      ]
+    },
+    {
+      "id": "mode_sales_quarter_end_push",
+      "minAge": 20,
+      "maxAge": 70,
+      "text": "Quota closes in 48 hours and a wavering enterprise procurement chief asks for steep off-book discounting to sign today.",
+      "weight": 6,
+      "tags": ["career", "requires_job", "requires_flag_jobmode_sales"],
+      "choices": [
+        {
+          "label": "Hold line with value-added SLA",
+          "statEffects": {"smarts": 2, "money": 4500, "happiness": 4},
+          "performanceEffect": 6,
+          "resultText": "They sign at margin after your support guarantee seals executive approval."
+        },
+        {
+          "label": "Offer phased quarterly starter bundle",
+          "statEffects": {"money": 2500, "happiness": 2},
+          "performanceEffect": 4,
+          "resultText": "A structured phased contract protects both revenue and team delivery."
+        }
+      ]
+    },
+    {
+      "id": "mode_sales_downturn_freeze",
+      "minAge": 20,
+      "maxAge": 70,
+      "text": "Corporate buyers slash capital expansion due to tightening credit markets across {city}.",
+      "weight": 5,
+      "tags": ["career", "requires_job", "requires_flag_jobmode_sales"],
+      "choices": [
+        {
+          "label": "Pivot pitches to cost-saving ROI",
+          "statEffects": {"smarts": 3, "money": 3000},
+          "performanceEffect": 5,
+          "resultText": "Two operations directors switch budgets cleanly to your efficiency suite."
+        },
+        {
+          "label": "Focus heavily on renewal retention",
+          "statEffects": {"happiness": 2},
+          "performanceEffect": 3,
+          "resultText": "Protecting key accounts spares your pipeline from sharp churn."
+        }
+      ]
+    },
+    {
+      "id": "mode_sales_hospitality_line",
+      "minAge": 21,
+      "maxAge": 70,
+      "text": "A key buyer hints that VIP tournament hospitality would help fast-track a renewal outside normal procurement bidding.",
+      "weight": 5,
+      "tags": ["career", "requires_job", "requires_flag_jobmode_sales"],
+      "choices": [
+        {
+          "label": "Keep dinner strictly within policy",
+          "statEffects": {"karma": 5, "happiness": 2},
+          "performanceEffect": 3,
+          "resultText": "Audit compliance stays spotless and your account remains rock-solid."
+        },
+        {
+          "label": "Pitch formal executive briefing instead",
+          "statEffects": {"smarts": 2, "money": 2500},
+          "performanceEffect": 4,
+          "resultText": "Your product roadmap convinces the full committee legitimately."
+        }
+      ]
+    },
+    {
+      "id": "mode_sales_key_account_churn_risk",
+      "minAge": 22,
+      "maxAge": 72,
+      "text": "Your flagship customer's operations champion resigns, putting next year's multi-year renewal up for re-evaluation.",
+      "weight": 5,
+      "tags": ["career", "requires_job", "requires_flag_jobmode_sales"],
+      "choices": [
+        {
+          "label": "Fly on-site via transit to onboard",
+          "statEffects": {"health": -2, "money": 5000, "happiness": 3},
+          "performanceEffect": 6,
+          "resultText": "The incoming buyer signs an expanded multi-seat renewal on the spot."
+        },
+        {
+          "label": "Build custom executive usage recap",
+          "statEffects": {"smarts": 2},
+          "performanceEffect": 4,
+          "resultText": "Quantified savings keep competitive bidders out."
+        }
+      ]
+    },
+    {
+      "id": "mode_sales_referral_loop",
+      "minAge": 21,
+      "maxAge": 72,
+      "text": "A delighted client introduces you to three sister wholesalers eager to modernize supply orders.",
+      "weight": 5,
+      "tags": ["career", "requires_job", "requires_flag_jobmode_sales"],
+      "choices": [
+        {
+          "label": "Host joint round-table demo",
+          "statEffects": {"money": 6000, "happiness": 5},
+          "performanceEffect": 6,
+          "resultText": "Warm referrals convert twice as fast and fill next quarter's quota."
+        },
+        {
+          "label": "Qualify highest-fit account cleanly",
+          "statEffects": {"smarts": 2, "money": 3500},
+          "performanceEffect": 4,
+          "resultText": "Clean qualification avoids implementation headaches."
+        }
+      ]
+    },
+    {
+      "id": "mode_sales_trade_expo_stand",
+      "minAge": 20,
+      "maxAge": 72,
+      "text": "Your firm anchors the annual commerce trade expo across town, bringing nonstop badge-scanning traffic.",
+      "weight": 5,
+      "tags": ["career", "requires_job", "requires_flag_jobmode_sales"],
+      "choices": [
+        {
+          "label": "Run live problem-solving clinic",
+          "statEffects": {"smarts": 2, "health": -2, "happiness": 3},
+          "performanceEffect": 5,
+          "resultText": "Hands-on problem solving converts 18 warm enterprise leads."
+        },
+        {
+          "label": "Coordinate clean team handoffs",
+          "statEffects": {"karma": 2, "happiness": 2},
+          "performanceEffect": 3,
+          "resultText": "Smooth booth coverage leaves junior reps thriving."
+        }
+      ]
+    },
+    {
+      "id": "mode_trades_tool_breakdown",
+      "minAge": 18,
+      "maxAge": 72,
+      "text": "Midway through a tight neighborhood deadline, a core shop compressor seizes up and parts run backordered.",
+      "weight": 6,
+      "tags": ["career", "requires_job", "requires_flag_jobmode_trades"],
+      "choices": [
+        {
+          "label": "Rebuild unit & alert client early",
+          "statEffects": {"smarts": 2, "karma": 3, "money": -1200},
+          "performanceEffect": 5,
+          "resultText": "Honesty and solid craft salvage the job and deepen customer loyalty."
+        },
+        {
+          "label": "Rent backup rig via guild pool",
+          "statEffects": {"money": -800, "happiness": 2},
+          "performanceEffect": 4,
+          "resultText": "Fellow craftspeople lend a spare compressor to meet Friday handover."
+        }
+      ]
+    },
+    {
+      "id": "mode_trades_apprentice_test",
+      "minAge": 21,
+      "maxAge": 74,
+      "text": "Your keen young apprentice asks to take charge of a real residential rewiring or custom fabrication milestone.",
+      "weight": 5,
+      "tags": ["career", "requires_job", "requires_flag_jobmode_trades"],
+      "choices": [
+        {
+          "label": "Shadow step-by-step & sign off",
+          "statEffects": {"karma": 5, "happiness": 4},
+          "performanceEffect": 5,
+          "resultText": "Clean welds and safe code checks pass inspection with flying colors."
+        },
+        {
+          "label": "Assign precision sub-assembly first",
+          "statEffects": {"smarts": 2, "karma": 2},
+          "performanceEffect": 3,
+          "resultText": "Measured pacing builds steady craftsmanship without rework."
+        }
+      ]
+    },
+    {
+      "id": "mode_trades_peak_build_season",
+      "minAge": 19,
+      "maxAge": 72,
+      "text": "Warm dry weather fuels a surge in home renovations, kitchen custom work, and emergency callouts across {city}.",
+      "weight": 6,
+      "tags": ["career", "requires_job", "requires_flag_jobmode_trades"],
+      "choices": [
+        {
+          "label": "Schedule crisp 6-day rush slate",
+          "statEffects": {"money": 5500, "health": -3, "happiness": 2},
+          "performanceEffect": 6,
+          "resultText": "Punctual finishes spark word-of-mouth referrals across three streets."
+        },
+        {
+          "label": "Prioritize top-margin precision jobs",
+          "statEffects": {"money": 3800, "happiness": 3},
+          "performanceEffect": 4,
+          "resultText": "Zero callbacks and spotless workshop pride sustain your margin."
+        }
+      ]
+    },
+    {
+      "id": "mode_trades_unsafe_shortcut",
+      "minAge": 19,
+      "maxAge": 72,
+      "text": "An impatient site developer presses your crew to skip mandatory pressure tests and safety inspections to beat weekend pour.",
+      "weight": 5,
+      "tags": ["career", "requires_job", "requires_flag_jobmode_trades"],
+      "choices": [
+        {
+          "label": "Refuse shortcut & enforce code",
+          "statEffects": {"karma": 5, "happiness": 2},
+          "performanceEffect": 4,
+          "resultText": "Your crew respects the safety stand; inspectors clear your site cleanly."
+        },
+        {
+          "label": "Document defect log in writing",
+          "statEffects": {"smarts": 2, "karma": 3},
+          "performanceEffect": 3,
+          "resultText": "Paperwork protects your trade ticket and forces a proper fix Monday."
+        }
+      ]
+    },
+    {
+      "id": "mode_trades_word_of_mouth_award",
+      "minAge": 24,
+      "maxAge": 75,
+      "text": "Neighborhood homeowners vote your workshop Best Local Craftsperson in a community guild showcase.",
+      "weight": 4,
+      "tags": ["career", "requires_job", "requires_flag_jobmode_trades", "one_time"],
+      "choices": [
+        {
+          "label": "Display guild seal & donate tuneup",
+          "statEffects": {"karma": 5, "money": 4000, "happiness": 6},
+          "performanceEffect": 5,
+          "resultText": "Booking inquiries double within a month cleanly without ad spend."
+        },
+        {
+          "label": "Share credit openly with your crew",
+          "statEffects": {"karma": 4, "happiness": 5},
+          "performanceEffect": 4,
+          "resultText": "Team loyalty jumps and morale carries the whole shop through winter."
+        }
+      ]
+    },
+    {
+      "id": "mode_trades_slow_winter_lull",
+      "minAge": 19,
+      "maxAge": 72,
+      "text": "Seasonal slowdown leaves independent contractors competing sharply for scarce indoor maintenance work.",
+      "weight": 5,
+      "tags": ["career", "requires_job", "requires_flag_jobmode_trades"],
+      "choices": [
+        {
+          "label": "Bundle winter preventive checks",
+          "statEffects": {"money": 2800, "smarts": 2},
+          "performanceEffect": 4,
+          "resultText": "Regular subscribers smooth cashflow right through the slack months."
+        },
+        {
+          "label": "Rebuild workshop jigs & sharpen",
+          "statEffects": {"smarts": 2, "happiness": 2},
+          "performanceEffect": 2,
+          "resultText": "Your crew hits spring demand twice as fast with zero tool failures."
+        }
+      ]
+    },
+    {
+      "id": "mode_agri_unseasonal_rains",
+      "minAge": 18,
+      "maxAge": 75,
+      "text": "Erratic seasonal rains flood low feeder roads right when perishable produce needs cold transport to market.",
+      "weight": 6,
+      "tags": ["career", "requires_job", "requires_flag_jobmode_agriculture"],
+      "choices": [
+        {
+          "label": "Pool cold storage with co-op",
+          "statEffects": {"karma": 3, "money": 2500},
+          "performanceEffect": 5,
+          "resultText": "Collective sorting preserves 90% of grade-A stock for market."
+        },
+        {
+          "label": "Clear drainage & harvest early",
+          "statEffects": {"health": -2, "smarts": 2},
+          "performanceEffect": 4,
+          "resultText": "Hard field work rescues the season's core harvest."
+        }
+      ]
+    },
+    {
+      "id": "mode_agri_fertilizer_shock",
+      "minAge": 18,
+      "maxAge": 75,
+      "text": "Imported agricultural fertilizer and diesel transport costs spike sharply before planting season.",
+      "weight": 6,
+      "tags": ["career", "requires_job", "requires_flag_jobmode_agriculture"],
+      "choices": [
+        {
+          "label": "Adopt compost & nitrogen-fixing mix",
+          "statEffects": {"smarts": 3, "karma": 3, "happiness": 2},
+          "performanceEffect": 5,
+          "resultText": "Soil organic matter improves while cutting purchased chemical dependency."
+        },
+        {
+          "label": "Lock bulk co-op voucher rate",
+          "statEffects": {"money": 2000},
+          "performanceEffect": 3,
+          "resultText": "Group purchasing cushions input costs enough to protect planting acreage."
+        }
+      ]
+    },
+    {
+      "id": "mode_agri_export_grading_audit",
+      "minAge": 22,
+      "maxAge": 75,
+      "text": "Regional export buyers inspect moisture grading and traceability logs before certifying direct foreign shipment contracts.",
+      "weight": 5,
+      "tags": ["career", "requires_job", "requires_flag_jobmode_agriculture"],
+      "choices": [
+        {
+          "label": "Present barcoded batch logs",
+          "statEffects": {"smarts": 3, "money": 6500, "happiness": 4},
+          "performanceEffect": 6,
+          "resultText": "Top grading unlocks a 3-year export premium well above gate price."
+        },
+        {
+          "label": "Partner with nearby processing mill",
+          "statEffects": {"money": 3800, "karma": 2},
+          "performanceEffect": 4,
+          "resultText": "Shared hulling and sorting lowers rejects cleanly."
+        }
+      ]
+    },
+    {
+      "id": "mode_agri_drip_solar_pump",
+      "minAge": 20,
+      "maxAge": 75,
+      "text": "A local green credit group offers low-interest solar pump financing to cut drought vulnerability on high-value blocks.",
+      "weight": 5,
+      "tags": ["career", "requires_job", "requires_flag_jobmode_agriculture", "one_time"],
+      "choices": [
+        {
+          "label": "Install solar micro-irrigation grid",
+          "statEffects": {"smarts": 3, "money": -2500, "happiness": 4},
+          "performanceEffect": 6,
+          "resultText": "Year-round water security doubles dry-season vegetable output."
+        },
+        {
+          "label": "Test windbreak terracing first",
+          "statEffects": {"karma": 3, "happiness": 2},
+          "performanceEffect": 3,
+          "resultText": "Soil moisture stays visibly higher across exposed slopes."
+        }
+      ]
+    },
+    {
+      "id": "mode_agri_extension_field_day",
+      "minAge": 21,
+      "maxAge": 75,
+      "text": "Agronomists host an open demonstration day showcasing drought-hardy seed varieties in your district.",
+      "weight": 5,
+      "tags": ["career", "requires_job", "requires_flag_jobmode_agriculture"],
+      "choices": [
+        {
+          "label": "Plant side-by-side trial plot",
+          "statEffects": {"smarts": 3, "happiness": 3},
+          "performanceEffect": 5,
+          "resultText": "Your plot thrives cleanly, turning neighbors toward resilient genetics."
+        },
+        {
+          "label": "Share drying rack designs with peers",
+          "statEffects": {"karma": 5, "happiness": 3},
+          "performanceEffect": 3,
+          "resultText": "Post-harvest losses fall across the whole valley co-op."
+        }
+      ]
+    },
+    {
+      "id": "mode_agri_bumper_harvest_glut",
+      "minAge": 19,
+      "maxAge": 75,
+      "text": "Ideal rains yield a massive regional harvest, driving farm-gate prices down unless produce is stored or processed.",
+      "weight": 5,
+      "tags": ["career", "requires_job", "requires_flag_jobmode_agriculture"],
+      "choices": [
+        {
+          "label": "Cure & hold stock via co-op silo",
+          "statEffects": {"smarts": 2, "money": 4800},
+          "performanceEffect": 5,
+          "resultText": "Selling two months later captures steady off-season value."
+        },
+        {
+          "label": "Dry surplus for school meal contracts",
+          "statEffects": {"karma": 4, "money": 3000},
+          "performanceEffect": 4,
+          "resultText": "Zero crop goes to waste while local institutions stock nutritious food."
+        }
+      ]
+    },
+    {
+      "id": "mode_trans_fuel_surge",
+      "minAge": 19,
+      "maxAge": 72,
+      "text": "Pump prices climb sharply while urban traffic and highway tolls squeeze corridor margins across {city}.",
+      "weight": 6,
+      "tags": ["career", "requires_job", "requires_flag_jobmode_transport"],
+      "choices": [
+        {
+          "label": "Optimize night backhaul loads",
+          "statEffects": {"smarts": 2, "money": 3500},
+          "performanceEffect": 5,
+          "resultText": "Zero empty return miles keep net route margin healthy."
+        },
+        {
+          "label": "Check tyre PSI & pace highway cruise",
+          "statEffects": {"karma": 2, "money": 2000},
+          "performanceEffect": 3,
+          "resultText": "Fuel burn drops 11% cleanly with zero schedule delay."
+        }
+      ]
+    },
+    {
+      "id": "mode_trans_brake_check_stop",
+      "minAge": 19,
+      "maxAge": 72,
+      "text": "During morning walkaround before a 400km dispatch, you notice slight air-brake pressure bleed on the rear axle.",
+      "weight": 6,
+      "tags": ["career", "requires_job", "requires_flag_jobmode_transport"],
+      "choices": [
+        {
+          "label": "Refuse departure until hose repaired",
+          "statEffects": {"karma": 5, "happiness": 2},
+          "performanceEffect": 5,
+          "resultText": "Shop inspection reveals a split coupling; safety officers commend your rigor."
+        },
+        {
+          "label": "Transfer cargo to spare standby unit",
+          "statEffects": {"health": -2, "karma": 3},
+          "performanceEffect": 6,
+          "resultText": "Customer freight lands safely on time with a clean inspection log."
+        }
+      ]
+    },
+    {
+      "id": "mode_trans_night_fatigue_cutoff",
+      "minAge": 20,
+      "maxAge": 70,
+      "text": "Dispatch asks whether you can absorb an extra midnight leg right near statutory driving-hour limits.",
+      "weight": 5,
+      "tags": ["career", "requires_job", "requires_flag_jobmode_transport"],
+      "choices": [
+        {
+          "label": "Log legal rest break strictly",
+          "statEffects": {"health": 4, "karma": 4, "happiness": 2},
+          "performanceEffect": 3,
+          "resultText": "Clean tachograph compliance spares your licence points and prevents crashes."
+        },
+        {
+          "label": "Swap relay midway with co-driver",
+          "statEffects": {"smarts": 2, "money": 3000},
+          "performanceEffect": 5,
+          "resultText": "Relay scheduling delivers overnight freight safely within hours."
+        }
+      ]
+    },
+    {
+      "id": "mode_trans_weighbridge_delay",
+      "minAge": 20,
+      "maxAge": 72,
+      "text": "Customs and weighbridge inspections back up freight queues by six hours while cold cargo temperature monitors tick.",
+      "weight": 5,
+      "tags": ["career", "requires_job", "requires_flag_jobmode_transport"],
+      "choices": [
+        {
+          "label": "Pre-file digital manifest alerts",
+          "statEffects": {"smarts": 3, "money": 2800},
+          "performanceEffect": 5,
+          "resultText": "Clean electronic manifests glide straight through clearance lanes."
+        },
+        {
+          "label": "Keep reefer fueled & update buyer",
+          "statEffects": {"karma": 3, "happiness": 1},
+          "performanceEffect": 3,
+          "resultText": "Transparent status updates prevent claims even after delays."
+        }
+      ]
+    },
+    {
+      "id": "mode_trans_five_year_safe_badge",
+      "minAge": 24,
+      "maxAge": 75,
+      "text": "Telemetry confirms zero preventable incidents across your last 250,000 kilometers on commercial routes.",
+      "weight": 4,
+      "tags": ["career", "requires_job", "requires_flag_jobmode_transport", "one_time"],
+      "choices": [
+        {
+          "label": "Accept fleet safety bonus & mentor",
+          "statEffects": {"money": 6000, "karma": 4, "happiness": 6},
+          "performanceEffect": 6,
+          "resultText": "Insurance rates fall across the depot and new drivers shadow your cab."
+        },
+        {
+          "label": "Pitch ergonomic cab upgrades",
+          "statEffects": {"health": 4, "karma": 4, "happiness": 4},
+          "performanceEffect": 4,
+          "resultText": "Management adopts suspension seating across next year's rigs."
+        }
+      ]
+    },
+    {
+      "id": "mode_trans_owner_rig_opportunity",
+      "minAge": 23,
+      "maxAge": 70,
+      "text": "A retiring route contractor offers you reliable supermarket corridor contracts if you run your own commercial vehicle.",
+      "weight": 4,
+      "tags": ["career", "requires_job", "requires_flag_jobmode_transport"],
+      "choices": [
+        {
+          "label": "Audit fuel & tyre reserve numbers",
+          "statEffects": {"smarts": 3, "happiness": 2},
+          "performanceEffect": 4,
+          "resultText": "Careful unit economics map out exactly how owner-operation pays off."
+        },
+        {
+          "label": "Negotiate fuel-surcharge index",
+          "statEffects": {"smarts": 2, "money": 4000},
+          "performanceEffect": 5,
+          "resultText": "An indexed contract protects your bottom line during energy spikes."
+        }
+      ]
+    }
+  ]
+}

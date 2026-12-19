@@ -12,10 +12,12 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -26,11 +28,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -50,14 +54,21 @@ import com.maisha.game.data.model.CareerState
 import com.maisha.game.data.model.Job
 import com.maisha.game.data.model.JobLadder
 import com.maisha.game.data.model.SchoolStage
+import com.maisha.game.domain.career.CareerGraphService
 import com.maisha.game.ui.kit.StatusPill
 import com.maisha.game.ui.theme.AppIcons
+import com.maisha.game.ui.theme.LocalPerformanceTier
 import com.maisha.game.ui.theme.LocalReducedMotion
 import com.maisha.game.ui.theme.MaishaKitTheme
+import com.maisha.game.ui.theme.PeopleCareerVisualPalettes
+import com.maisha.game.performance.PerformanceTier
 import com.maisha.game.ui.theme.TabularFigures
 import com.maisha.game.ui.theme.Tone
+import com.maisha.game.util.formatCompactMoney
 import com.maisha.game.util.formatMoney
+import kotlin.math.floor
 import kotlin.math.roundToInt
+import kotlin.math.sin
 
 /**
  * Stepping-stone academic progress path showing grade/form progression from entry
@@ -166,97 +177,139 @@ fun SchoolStagePath(
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(32.dp)
+                .height(44.dp)
                 .drawWithCache {
-                    val horizontalInset = 14.dp.toPx()
-                    val gateSize = 9.dp.toPx()
-                    val gatePath = Path()
+                    val horizontalInset = 18.dp.toPx()
+                    val pathAmplitude = 4.dp.toPx()
+                    val archHalfW = 9.5.dp.toPx()
+                    val archHeight = 20.dp.toPx()
+                    val stoneW = 11.dp.toPx()
+                    val stoneH = 7.dp.toPx()
+                    val pathSpline = Path()
+                    val progressSpline = Path()
+                    val archPath = Path()
+                    val keystoneColor = if (examPassed) positiveColor else PeopleCareerVisualPalettes.SchoolArchKeystone
+
                     onDrawBehind {
-                        val centerY = size.height / 2f
+                        val centerY = size.height * 0.58f
                         val usableWidth = (size.width - horizontalInset * 2f).coerceAtLeast(1f)
-                        val segments = (totalSteps).coerceAtLeast(1)
+                        val segments = totalSteps.coerceAtLeast(1)
                         val startX = horizontalInset
                         val endX = startX + usableWidth
 
-                        // Draw base connecting road
-                        drawLine(
+                        fun stoneY(t: Float): Float = centerY + sin(t * Math.PI.toFloat() * 2f) * pathAmplitude
+
+                        // Curved gravel track behind stepping stones
+                        pathSpline.reset()
+                        for (i in 0..24) {
+                            val t = i / 24f
+                            val px = startX + usableWidth * t
+                            val py = stoneY(t)
+                            if (i == 0) pathSpline.moveTo(px, py) else pathSpline.lineTo(px, py)
+                        }
+                        drawPath(
+                            path = pathSpline,
                             color = trackBg,
-                            start = Offset(startX, centerY),
-                            end = Offset(endX, centerY),
-                            strokeWidth = 5.dp.toPx(),
-                            cap = StrokeCap.Round
+                            style = Stroke(width = 6.dp.toPx(), cap = StrokeCap.Round)
                         )
 
-                        // Completed progress along stones up to current step
+                        // Completed trail
                         val progressRatio = ((clampedStep - 1).toFloat() / segments.toFloat()).coerceIn(0f, 1f)
-                        val completedX = startX + usableWidth * progressRatio
-                        if (completedX > startX) {
-                            drawLine(
+                        if (progressRatio > 0f) {
+                            progressSpline.reset()
+                            val stepsDraw = 20
+                            for (i in 0..stepsDraw) {
+                                val t = (i.toFloat() / stepsDraw.toFloat()) * progressRatio
+                                val px = startX + usableWidth * t
+                                val py = stoneY(t)
+                                if (i == 0) progressSpline.moveTo(px, py) else progressSpline.lineTo(px, py)
+                            }
+                            drawPath(
+                                path = progressSpline,
                                 color = positiveColor,
-                                start = Offset(startX, centerY),
-                                end = Offset(completedX, centerY),
-                                strokeWidth = 5.dp.toPx(),
-                                cap = StrokeCap.Round
+                                style = Stroke(width = 5.dp.toPx(), cap = StrokeCap.Round)
                             )
                         }
 
-                        // Draw stepping stones (1..totalSteps) plus exam gate diamond at endX
+                        // Cobble stepping stones along the path
                         for (step in 1..totalSteps) {
                             val t = (step - 1).toFloat() / segments.toFloat()
                             val x = startX + usableWidth * t
+                            val y = stoneY(t)
                             val isPast = step < clampedStep
                             val isCurrent = step == clampedStep
+                            val topLeft = Offset(x - stoneW * 0.5f, y - stoneH * 0.5f)
+                            val stoneSize = Size(stoneW, stoneH)
+                            val cr = CornerRadius(3.dp.toPx(), 3.dp.toPx())
                             when {
                                 isCurrent -> {
                                     drawCircle(
                                         color = brandColor.copy(alpha = 0.24f),
                                         radius = 12.dp.toPx(),
-                                        center = Offset(x, centerY)
+                                        center = Offset(x, y)
                                     )
-                                    drawCircle(
+                                    drawRoundRect(
                                         color = brandColor,
-                                        radius = 7.5.dp.toPx(),
-                                        center = Offset(x, centerY)
+                                        topLeft = topLeft,
+                                        size = stoneSize,
+                                        cornerRadius = cr
                                     )
                                     drawCircle(
                                         color = nodeSurface,
-                                        radius = 3.dp.toPx(),
-                                        center = Offset(x, centerY)
+                                        radius = 2.4.dp.toPx(),
+                                        center = Offset(x, y)
                                     )
                                 }
                                 isPast -> {
-                                    drawCircle(
+                                    drawRoundRect(
                                         color = positiveColor,
-                                        radius = 5.5.dp.toPx(),
-                                        center = Offset(x, centerY)
+                                        topLeft = topLeft,
+                                        size = stoneSize,
+                                        cornerRadius = cr
                                     )
                                 }
                                 else -> {
-                                    drawCircle(
-                                        color = nodeSurface,
-                                        radius = 5.dp.toPx(),
-                                        center = Offset(x, centerY)
+                                    drawRoundRect(
+                                        color = PeopleCareerVisualPalettes.SchoolArchStone.copy(alpha = 0.65f),
+                                        topLeft = topLeft,
+                                        size = stoneSize,
+                                        cornerRadius = cr
                                     )
-                                    drawCircle(
+                                    drawRoundRect(
                                         color = hairlineColor,
-                                        radius = 5.dp.toPx(),
-                                        center = Offset(x, centerY),
-                                        style = Stroke(width = 1.5.dp.toPx())
+                                        topLeft = topLeft,
+                                        size = stoneSize,
+                                        cornerRadius = cr,
+                                        style = Stroke(width = 1.2.dp.toPx())
                                     )
                                 }
                             }
                         }
 
-                        // Final exam/graduation gate diamond at the end of the path
-                        gatePath.reset()
-                        gatePath.moveTo(endX, centerY - gateSize)
-                        gatePath.lineTo(endX + gateSize, centerY)
-                        gatePath.lineTo(endX, centerY + gateSize)
-                        gatePath.lineTo(endX - gateSize, centerY)
-                        gatePath.close()
+                        // Exam milestone stone archway straddling endX
+                        val baseY = stoneY(1f) + 4.dp.toPx()
+                        val leftColX = endX - archHalfW
+                        val rightColX = endX + archHalfW
+                        val springY = baseY - archHeight * 0.52f
+                        val crownY = baseY - archHeight
+
+                        archPath.reset()
+                        archPath.moveTo(leftColX, baseY)
+                        archPath.lineTo(leftColX, springY)
+                        archPath.cubicTo(leftColX, crownY, rightColX, crownY, rightColX, springY)
+                        archPath.lineTo(rightColX, baseY)
+
                         drawPath(
-                            path = gatePath,
-                            color = if (examPassed) positiveColor else warmColor
+                            path = archPath,
+                            color = PeopleCareerVisualPalettes.SchoolArchStone,
+                            style = Stroke(width = 4.dp.toPx(), cap = StrokeCap.Butt)
+                        )
+                        // Keystone crest at top of exam arch
+                        drawRoundRect(
+                            color = keystoneColor,
+                            topLeft = Offset(endX - 3.dp.toPx(), crownY - 2.5.dp.toPx()),
+                            size = Size(6.dp.toPx(), 5.dp.toPx()),
+                            cornerRadius = CornerRadius(1.5.dp.toPx(), 1.5.dp.toPx())
                         )
                     }
                 }
@@ -410,9 +463,12 @@ fun CareerSixRankRoad(
     activeTierIndex: Int,
     currentLevel: Int,
     maxLevel: Int,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    currentSalary: Int? = null,
+    countryCode: String? = null
 ) {
     val tokens = MaishaKitTheme.tokens
+    val skipMotion = LocalReducedMotion.current || LocalPerformanceTier.current == PerformanceTier.LOW
     val tierLabels = listOf(
         stringResource(R.string.career_tier_entry),
         stringResource(R.string.career_tier_mid),
@@ -422,11 +478,22 @@ fun CareerSixRankRoad(
         stringResource(R.string.career_tier_exec)
     )
     val clampedTier = activeTierIndex.coerceIn(0, tierLabels.lastIndex)
+    val animatedTier by animateFloatAsState(
+        targetValue = clampedTier.toFloat(),
+        animationSpec = if (skipMotion) {
+            snap()
+        } else {
+            tween(durationMillis = 520, easing = FastOutSlowInEasing)
+        },
+        label = "careerRoadAvatarWalk"
+    )
     val brandColor = tokens.brand.accent
     val positiveColor = tokens.positive.accent
-    val trackColor = tokens.surfaceSunken
     val nodeSurface = tokens.surfaceElevated
+    val fogColor = tokens.surfaceElevated.copy(alpha = 0.78f)
     val borderColor = tokens.hairline
+    val tierFactors = listOf(0.55f, 0.80f, 1.00f, 1.35f, 1.85f, 2.50f)
+    val currentFactor = tierFactors[clampedTier].coerceAtLeast(0.4f)
 
     Column(
         modifier = modifier
@@ -457,7 +524,9 @@ fun CareerSixRankRoad(
 
         // Top staggered labels: Entry (0), Senior (2), Director (4)
         Row(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(end = 68.dp),
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
             listOf(0, 2, 4).forEach { idx ->
@@ -476,7 +545,6 @@ fun CareerSixRankRoad(
                     },
                     textAlign = when (idx) {
                         0 -> TextAlign.Start
-                        4 -> TextAlign.Center
                         else -> TextAlign.Center
                     },
                     maxLines = 1,
@@ -486,86 +554,200 @@ fun CareerSixRankRoad(
             }
         }
 
-        // 6-node connected road track
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(24.dp)
-                .drawWithCache {
-                    val count = 6
-                    val pad = 12.dp.toPx()
-                    onDrawBehind {
-                        val cy = size.height / 2f
-                        val usable = (size.width - pad * 2f).coerceAtLeast(1f)
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            // Winding S-bend asphalt vector road with signposts, fogged future ranks & walking token
+            Box(
+                modifier = Modifier
+                    .weight(1f)
+                    .height(68.dp)
+                    .drawWithCache {
+                        val count = 6
+                        val padH = 16.dp.toPx()
+                        val upperY = size.height * 0.34f
+                        val lowerY = size.height * 0.72f
+                        val usable = (size.width - padH * 2f).coerceAtLeast(1f)
                         val stepW = usable / (count - 1).toFloat()
-
-                        drawLine(
-                            color = trackColor,
-                            start = Offset(pad, cy),
-                            end = Offset(size.width - pad, cy),
-                            strokeWidth = 4.5.dp.toPx(),
-                            cap = StrokeCap.Round
-                        )
-
-                        if (clampedTier > 0) {
-                            drawLine(
-                                color = positiveColor,
-                                start = Offset(pad, cy),
-                                end = Offset(pad + stepW * clampedTier, cy),
-                                strokeWidth = 4.5.dp.toPx(),
-                                cap = StrokeCap.Round
+                        val waypoints = List(count) { idx ->
+                            Offset(
+                                x = padH + stepW * idx,
+                                y = if (idx % 2 == 0) upperY else lowerY
                             )
                         }
+                        val fullRoad = Path().apply {
+                            moveTo(waypoints[0].x, waypoints[0].y)
+                            for (i in 0 until waypoints.lastIndex) {
+                                val a = waypoints[i]
+                                val b = waypoints[i + 1]
+                                val midX = (a.x + b.x) * 0.5f
+                                cubicTo(midX, a.y, midX, b.y, b.x, b.y)
+                            }
+                        }
+                        val stripeEffect = PathEffect.dashPathEffect(floatArrayOf(8.dp.toPx(), 6.dp.toPx()), 0f)
+                        val roadWidthPx = 11.dp.toPx()
+                        val stripeWidthPx = 1.6.dp.toPx()
 
-                        for (idx in 0 until count) {
-                            val x = pad + stepW * idx
-                            when {
-                                idx == clampedTier -> {
-                                    drawCircle(
-                                        color = brandColor.copy(alpha = 0.25f),
-                                        radius = 10.dp.toPx(),
-                                        center = Offset(x, cy)
-                                    )
-                                    drawCircle(
-                                        color = brandColor,
-                                        radius = 6.5.dp.toPx(),
-                                        center = Offset(x, cy)
-                                    )
-                                    drawCircle(
-                                        color = nodeSurface,
-                                        radius = 2.5.dp.toPx(),
-                                        center = Offset(x, cy)
-                                    )
+                        fun evalCurve(tGlobal: Float): Offset {
+                            val clamped = tGlobal.coerceIn(0f, (count - 1).toFloat())
+                            val seg = floor(clamped).toInt().coerceIn(0, count - 2)
+                            val localT = clamped - seg
+                            val a = waypoints[seg]
+                            val b = waypoints[seg + 1]
+                            val midX = (a.x + b.x) * 0.5f
+                            val u = 1f - localT
+                            val tt = localT * localT
+                            val uu = u * u
+                            val x = uu * u * a.x + 3f * uu * localT * midX + 3f * u * tt * midX + tt * localT * b.x
+                            val y = uu * u * a.y + 3f * uu * localT * a.y + 3f * u * tt * b.y + tt * localT * b.y
+                            return Offset(x, y)
+                        }
+
+                        val completedTrail = Path()
+
+                        onDrawBehind {
+                            // Road base tarmac + dashed center stripe
+                            drawPath(
+                                path = fullRoad,
+                                color = PeopleCareerVisualPalettes.CareerRoadAsphalt,
+                                style = Stroke(width = roadWidthPx, cap = StrokeCap.Round, join = StrokeJoin.Round)
+                            )
+                            drawPath(
+                                path = fullRoad,
+                                color = PeopleCareerVisualPalettes.CareerRoadStripe,
+                                style = Stroke(
+                                    width = stripeWidthPx,
+                                    cap = StrokeCap.Round,
+                                    pathEffect = stripeEffect
+                                )
+                            )
+
+                            // Completed gradient progress overlay up to animatedTier
+                            if (animatedTier > 0.02f) {
+                                completedTrail.reset()
+                                val samples = 24
+                                for (s in 0..samples) {
+                                    val pt = evalCurve((s / samples.toFloat()) * animatedTier)
+                                    if (s == 0) completedTrail.moveTo(pt.x, pt.y) else completedTrail.lineTo(pt.x, pt.y)
                                 }
-                                idx < clampedTier -> {
-                                    drawCircle(
-                                        color = positiveColor,
-                                        radius = 5.dp.toPx(),
-                                        center = Offset(x, cy)
-                                    )
-                                }
-                                else -> {
-                                    drawCircle(
-                                        color = nodeSurface,
-                                        radius = 4.5.dp.toPx(),
-                                        center = Offset(x, cy)
-                                    )
+                                drawPath(
+                                    path = completedTrail,
+                                    color = positiveColor,
+                                    style = Stroke(width = 4.dp.toPx(), cap = StrokeCap.Round)
+                                )
+                            }
+
+                            // Signposts & rank nodes along bends
+                            waypoints.forEachIndexed { idx, pt ->
+                                val postDir = if (idx % 2 == 0) -1f else 1f
+                                val postEndY = pt.y + postDir * 12.dp.toPx()
+                                val isLocked = idx > clampedTier
+                                val isPast = idx < clampedTier
+
+                                // Wooden signpost pole & signboard
+                                drawLine(
+                                    color = if (isLocked) borderColor else PeopleCareerVisualPalettes.SignpostWood,
+                                    start = Offset(pt.x, pt.y),
+                                    end = Offset(pt.x, postEndY),
+                                    strokeWidth = 2.dp.toPx(),
+                                    cap = StrokeCap.Round
+                                )
+                                drawRoundRect(
+                                    color = when {
+                                        idx == clampedTier -> brandColor
+                                        isPast -> positiveColor
+                                        else -> nodeSurface
+                                    },
+                                    topLeft = Offset(pt.x - 5.dp.toPx(), postEndY - 3.dp.toPx()),
+                                    size = Size(10.dp.toPx(), 6.dp.toPx()),
+                                    cornerRadius = CornerRadius(2.dp.toPx(), 2.dp.toPx())
+                                )
+
+                                // Base milestone node
+                                drawCircle(
+                                    color = if (isPast) positiveColor else nodeSurface,
+                                    radius = 4.5.dp.toPx(),
+                                    center = pt
+                                )
+                                if (isLocked) {
                                     drawCircle(
                                         color = borderColor,
                                         radius = 4.5.dp.toPx(),
-                                        center = Offset(x, cy),
-                                        style = Stroke(width = 1.4.dp.toPx())
+                                        center = pt,
+                                        style = Stroke(width = 1.2.dp.toPx())
+                                    )
+                                    // Veil locked ranks in layered soft fog clouds
+                                    drawCircle(
+                                        color = fogColor,
+                                        radius = 10.dp.toPx(),
+                                        center = Offset(pt.x, pt.y)
+                                    )
+                                    drawCircle(
+                                        color = fogColor,
+                                        radius = 7.dp.toPx(),
+                                        center = Offset(pt.x - 5.dp.toPx(), pt.y + 2.dp.toPx())
+                                    )
+                                    drawCircle(
+                                        color = fogColor,
+                                        radius = 6.5.dp.toPx(),
+                                        center = Offset(pt.x + 5.dp.toPx(), pt.y - 2.dp.toPx())
                                     )
                                 }
                             }
+
+                            // Player avatar token walking along curved road
+                            val tokenPos = evalCurve(animatedTier)
+                            drawCircle(
+                                color = brandColor.copy(alpha = 0.28f),
+                                radius = 11.5.dp.toPx(),
+                                center = tokenPos
+                            )
+                            drawCircle(
+                                color = nodeSurface,
+                                radius = 8.dp.toPx(),
+                                center = tokenPos
+                            )
+                            drawCircle(
+                                color = brandColor,
+                                radius = 6.8.dp.toPx(),
+                                center = tokenPos
+                            )
+                            // Crisp silhouette head + shoulders inside walking token
+                            drawCircle(
+                                color = nodeSurface,
+                                radius = 2.dp.toPx(),
+                                center = Offset(tokenPos.x, tokenPos.y - 2.dp.toPx())
+                            )
+                            drawArc(
+                                color = nodeSurface,
+                                startAngle = 180f,
+                                sweepAngle = 180f,
+                                useCenter = true,
+                                topLeft = Offset(tokenPos.x - 3.6.dp.toPx(), tokenPos.y + 0.2.dp.toPx()),
+                                size = Size(7.2.dp.toPx(), 5.dp.toPx())
+                            )
                         }
                     }
-                }
-        )
+            )
+
+            // Vertical Salary Ladder beside the winding road
+            SalaryLadderColumn(
+                clampedTier = clampedTier,
+                tierFactors = tierFactors,
+                currentFactor = currentFactor,
+                currentSalary = currentSalary,
+                countryCode = countryCode,
+                modifier = Modifier.width(60.dp)
+            )
+        }
 
         // Bottom staggered labels: Mid (1), Lead (3), Executive (5)
         Row(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(end = 68.dp),
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
             listOf(1, 3, 5).forEach { idx ->
@@ -595,12 +777,71 @@ fun CareerSixRankRoad(
     }
 }
 
+@Composable
+private fun SalaryLadderColumn(
+    clampedTier: Int,
+    tierFactors: List<Float>,
+    currentFactor: Float,
+    currentSalary: Int?,
+    countryCode: String?,
+    modifier: Modifier = Modifier
+) {
+    val tokens = MaishaKitTheme.tokens
+    val rungTiers = listOf(5, 2, 0)
+    Column(
+        modifier = modifier
+            .clip(RoundedCornerShape(8.dp))
+            .background(tokens.surfaceElevated.copy(alpha = 0.85f))
+            .padding(horizontal = 6.dp, vertical = 5.dp),
+        verticalArrangement = Arrangement.spacedBy(5.dp),
+        horizontalAlignment = Alignment.End
+    ) {
+        rungTiers.forEach { rungIdx ->
+            val factor = tierFactors[rungIdx]
+            val isReached = clampedTier >= rungIdx
+            val label = if (currentSalary != null && !countryCode.isNullOrBlank()) {
+                val est = ((currentSalary.toDouble() / currentFactor) * factor).roundToInt().coerceAtLeast(100)
+                formatCompactMoney(est, countryCode)
+            } else {
+                "x${((factor * 10f).roundToInt() / 10f)}"
+            }
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(if (clampedTier == rungIdx) 7.dp else 5.dp)
+                        .clip(androidx.compose.foundation.shape.CircleShape)
+                        .background(
+                            when {
+                                clampedTier == rungIdx -> tokens.brand.accent
+                                isReached -> tokens.positive.accent
+                                else -> tokens.hairline
+                            }
+                        )
+                )
+                Text(
+                    text = label,
+                    style = TabularFigures.copy(
+                        fontSize = 9.sp,
+                        fontWeight = if (isReached) FontWeight.Bold else FontWeight.Medium
+                    ),
+                    color = if (isReached) tokens.inkPrimary else tokens.inkTertiary,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+        }
+    }
+}
+
 /**
  * Pure-UI helper deriving a deterministic annual salary curve across progression rungs
  * from entry earnings up to the current salary and next projected promotion bracket.
  */
 fun buildSalaryTrajectory(job: Job, career: CareerState): List<Int> {
-    val maxLevel = JobLadder.maxLevel(job.id).coerceAtLeast(1)
+    val maxLevel = CareerGraphService.maxLevelForCareer(career, job).coerceAtLeast(1)
     val level = job.level.coerceIn(1, maxLevel)
     val points = mutableListOf<Int>()
     // Walk backward across completed career levels so the sparkline rises naturally into current salary
@@ -635,7 +876,7 @@ fun SalarySparkline(
 ) {
     val tokens = MaishaKitTheme.tokens
     val points = buildSalaryTrajectory(job, career)
-    val maxLevel = JobLadder.maxLevel(job.id)
+    val maxLevel = CareerGraphService.maxLevelForCareer(career, job)
     val isTopRank = job.level >= maxLevel
     val currentFormatted = formatMoney(job.baseSalary, countryCode)
     val nextSalary = points.lastOrNull() ?: job.baseSalary

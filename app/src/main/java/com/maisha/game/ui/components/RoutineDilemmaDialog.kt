@@ -41,16 +41,8 @@ import com.maisha.game.data.model.DilemmaChoice
 import com.maisha.game.data.model.RoutineCategory
 import com.maisha.game.data.model.RoutineDilemma
 import com.maisha.game.ui.theme.AppIcons
-import com.maisha.game.ui.theme.BorderCardSlate
-import com.maisha.game.ui.theme.CoralNegative
-import com.maisha.game.ui.theme.CreamMuted
-import com.maisha.game.ui.theme.GoldAccent
-import com.maisha.game.ui.theme.InkPrimary
-import com.maisha.game.ui.theme.InkSecondary
-import com.maisha.game.ui.theme.InkTertiary
-import com.maisha.game.ui.theme.LifeGreen
-import com.maisha.game.ui.theme.PaperWhite
 import com.maisha.game.ui.theme.TealPrimary
+import com.maisha.game.ui.theme.MaishaKitTheme
 
 @Composable
 fun RoutineDilemmaDialog(
@@ -67,9 +59,9 @@ fun RoutineDilemmaDialog(
     }
     val categoryColor = when (dilemma.category) {
         RoutineCategory.COMMUTE -> TealPrimary
-        RoutineCategory.WORK_STUDY -> GoldAccent
-        RoutineCategory.WEEKEND_SPLURGE -> LifeGreen
-        RoutineCategory.FAMILY_DINNER -> Color(0xFFE91E63)
+        RoutineCategory.WORK_STUDY -> MaishaKitTheme.tokens.warning.accent
+        RoutineCategory.WEEKEND_SPLURGE -> MaishaKitTheme.tokens.positive.accent
+        RoutineCategory.FAMILY_DINNER -> MaishaKitTheme.tokens.accentPink
     }
 
     Dialog(
@@ -81,7 +73,7 @@ fun RoutineDilemmaDialog(
                 .fillMaxWidth(0.92f)
                 .padding(vertical = 16.dp),
             shape = RoundedCornerShape(20.dp),
-            colors = CardDefaults.cardColors(containerColor = lerp(PaperWhite, categoryColor, 0.05f)),
+            colors = CardDefaults.cardColors(containerColor = lerp(MaishaKitTheme.tokens.surface, categoryColor, 0.05f)),
             border = BorderStroke(1.5.dp, categoryColor.copy(alpha = 0.45f)),
             elevation = CardDefaults.cardElevation(defaultElevation = 6.dp)
         ) {
@@ -133,7 +125,7 @@ fun RoutineDilemmaDialog(
                     text = stringResource(RoutineDilemmaStrings.stringResFor(dilemma.titleResKey)),
                     style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.Bold,
-                    color = InkPrimary,
+                    color = MaishaKitTheme.tokens.inkPrimary,
                     textAlign = TextAlign.Center
                 )
 
@@ -143,7 +135,7 @@ fun RoutineDilemmaDialog(
                 Card(
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(12.dp),
-                    colors = CardDefaults.cardColors(containerColor = lerp(PaperWhite, categoryColor, 0.11f)),
+                    colors = CardDefaults.cardColors(containerColor = lerp(MaishaKitTheme.tokens.surface, categoryColor, 0.11f)),
                     border = BorderStroke(1.dp, categoryColor.copy(alpha = 0.30f))
                 ) {
                     Box(modifier = Modifier.fillMaxWidth()) {
@@ -158,7 +150,7 @@ fun RoutineDilemmaDialog(
                         Text(
                             text = interpolatedPrompt,
                             style = MaterialTheme.typography.bodyMedium,
-                            color = InkPrimary,
+                            color = MaishaKitTheme.tokens.inkPrimary,
                             lineHeight = 20.sp,
                             modifier = Modifier.padding(14.dp)
                         )
@@ -191,7 +183,7 @@ fun RoutineDilemmaDialog(
                     Text(
                         text = stringResource(R.string.routine_dilemma_dismiss),
                         style = MaterialTheme.typography.labelMedium,
-                        color = InkTertiary,
+                        color = MaishaKitTheme.tokens.inkTertiary,
                         fontWeight = FontWeight.Medium
                     )
                 }
@@ -211,7 +203,7 @@ private fun DilemmaChoiceCard(
             .fillMaxWidth()
             .clickable(onClick = onClick),
         shape = RoundedCornerShape(14.dp),
-        colors = CardDefaults.cardColors(containerColor = lerp(PaperWhite, categoryColor, 0.05f)),
+        colors = CardDefaults.cardColors(containerColor = lerp(MaishaKitTheme.tokens.surface, categoryColor, 0.05f)),
         border = BorderStroke(1.dp, categoryColor.copy(alpha = 0.28f)),
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
     ) {
@@ -229,7 +221,7 @@ private fun DilemmaChoiceCard(
                     text = stringResource(RoutineDilemmaStrings.stringResFor(choice.titleResKey)),
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.Bold,
-                    color = InkPrimary,
+                    color = MaishaKitTheme.tokens.inkPrimary,
                     modifier = Modifier.weight(1f)
                 )
                 Surface(
@@ -252,7 +244,7 @@ private fun DilemmaChoiceCard(
             Text(
                 text = stringResource(RoutineDilemmaStrings.stringResFor(choice.descResKey)),
                 style = MaterialTheme.typography.bodySmall,
-                color = InkSecondary,
+                color = MaishaKitTheme.tokens.inkSecondary,
                 lineHeight = 16.sp
             )
 
@@ -266,46 +258,46 @@ private fun DilemmaChoiceCard(
                 if (choice.karmaDelta != 0) {
                     ImpactBadge(
                         text = if (choice.karmaDelta > 0) "+Karma" else "-Karma",
-                        color = if (choice.karmaDelta > 0) LifeGreen else CoralNegative
+                        color = if (choice.karmaDelta > 0) MaishaKitTheme.tokens.positive.accent else MaishaKitTheme.tokens.danger.accent
                     )
                 }
                 if (choice.healthDelta != 0 || choice.failureHealthDelta != 0) {
                     val delta = if (choice.healthDelta != 0) choice.healthDelta else choice.failureHealthDelta
                     ImpactBadge(
                         text = if (delta > 0) "+Health" else "-Health",
-                        color = if (delta > 0) LifeGreen else CoralNegative
+                        color = if (delta > 0) MaishaKitTheme.tokens.positive.accent else MaishaKitTheme.tokens.danger.accent
                     )
                 }
                 if (choice.happinessDelta != 0 || choice.failureHappinessDelta != 0) {
                     val delta = if (choice.happinessDelta != 0) choice.happinessDelta else choice.failureHappinessDelta
                     ImpactBadge(
                         text = if (delta > 0) "+Happiness" else "-Happiness",
-                        color = if (delta > 0) LifeGreen else CoralNegative
+                        color = if (delta > 0) MaishaKitTheme.tokens.positive.accent else MaishaKitTheme.tokens.danger.accent
                     )
                 }
                 if (choice.smartsDelta != 0) {
                     ImpactBadge(
                         text = if (choice.smartsDelta > 0) "+Smarts" else "-Smarts",
-                        color = if (choice.smartsDelta > 0) TealPrimary else CoralNegative
+                        color = if (choice.smartsDelta > 0) TealPrimary else MaishaKitTheme.tokens.danger.accent
                     )
                 }
                 if (choice.relationshipDelta != 0) {
                     ImpactBadge(
                         text = if (choice.relationshipDelta > 0) "+Bond" else "-Bond",
-                        color = if (choice.relationshipDelta > 0) LifeGreen else CoralNegative
+                        color = if (choice.relationshipDelta > 0) MaishaKitTheme.tokens.positive.accent else MaishaKitTheme.tokens.danger.accent
                     )
                 }
                 if (choice.heatDelta != 0 || choice.failureHeatDelta != 0) {
                     ImpactBadge(
                         text = "+Heat",
-                        color = CoralNegative
+                        color = MaishaKitTheme.tokens.danger.accent
                     )
                 }
                 if (choice.cashDelta != 0 || choice.failureCashDelta != 0) {
                     val delta = if (choice.cashDelta != 0) choice.cashDelta else choice.failureCashDelta
                     ImpactBadge(
                         text = if (delta > 0) "+Cash" else "-Cash",
-                        color = if (delta > 0) GoldAccent else CoralNegative
+                        color = if (delta > 0) MaishaKitTheme.tokens.warning.accent else MaishaKitTheme.tokens.danger.accent
                     )
                 }
             }

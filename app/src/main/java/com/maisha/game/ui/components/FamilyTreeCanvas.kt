@@ -1,12 +1,18 @@
 package com.maisha.game.ui.components
 
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.gestures.detectTransformGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -16,17 +22,23 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.wrapContentSize
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
@@ -39,8 +51,11 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipPath
+import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
@@ -67,6 +82,7 @@ import com.maisha.game.data.model.Character
 import com.maisha.game.data.model.Expression
 import com.maisha.game.data.model.Person
 import com.maisha.game.data.model.RelationType
+import com.maisha.game.performance.PerformanceTier
 import com.maisha.game.ui.avatar.ExpressionResolver
 import com.maisha.game.ui.avatar.rememberCachedAvatarBitmap
 import com.maisha.game.ui.kit.EmptyState
@@ -74,9 +90,14 @@ import com.maisha.game.ui.kit.LedgeCard
 import com.maisha.game.ui.kit.LedgeCardVariant
 import com.maisha.game.ui.kit.TagChip
 import com.maisha.game.ui.theme.AppIcons
+import com.maisha.game.ui.theme.LocalPerformanceTier
+import com.maisha.game.ui.theme.LocalReducedMotion
 import com.maisha.game.ui.theme.MaishaKitTheme
+import com.maisha.game.ui.theme.PeopleCareerVisualPalettes
 import com.maisha.game.ui.theme.Tone
+import kotlin.math.abs
 import kotlin.math.max
+import kotlin.math.min
 import kotlin.math.roundToInt
 
 private const val TREE_COLS_PER_SUBROW = 5
@@ -88,7 +109,12 @@ private val TREE_PADDING_BOTTOM_DP = 48.dp
 private val AVATAR_DIAMETER_DP = 52.dp
 private val RING_RADIUS_DP = 29.dp
 
+private const val TREE_MIN_ZOOM = 0.55f
+private const val TREE_MAX_ZOOM = 1.45f
+private const val TREE_LOD_SUBTITLE_ZOOM = 0.80f
+
 private enum class TreeBand {
+    ANCESTRY,
     PARENTS,
     YOUR_GEN,
     CHILDREN,
@@ -108,7 +134,8 @@ private data class TreeNodeLayout(
     val bondLevel: Int,
     val alive: Boolean,
     val isPlayer: Boolean,
-    val isMarriedLink: Boolean
+    val isMarriedLink: Boolean,
+    val isHeir: Boolean = false
 )
 
 @Immutable
@@ -117,14 +144,20 @@ private data class TreeEdge(
     val end: Offset,
     val dashed: Boolean = false,
     val warmSpouse: Boolean = false,
-    val hasSpouseGlyph: Boolean = false
+    val hasSpouseGlyph: Boolean = false,
+    val bondLevel: Int = 65,
+    val aliveLink: Boolean = true,
+    val isChildBranch: Boolean = false
 )
 
 @Immutable
 private data class TreeBandHeader(
+    val band: TreeBand,
     val label: String,
     val centerX: Float,
-    val y: Float
+    val y: Float,
+    val minY: Float,
+    val maxY: Float
 )
 
 @Immutable
@@ -135,6 +168,7 @@ private data class FamilyTreeGraph(
     val heightDp: Dp,
     val playerCenterX: Float,
     val playerCenterY: Float,
+    val childrenStartY: Float,
     val nodes: List<TreeNodeLayout>,
     val edges: List<TreeEdge>,
     val headers: List<TreeBandHeader>
@@ -165,13 +199,14 @@ private fun treeRelationLabel(member: Person): String = when (member.relation) {
 }
 
 /**
- * Pannable Canvas-rendered generational family tree.
+ * Pannable & zoomable botanical Canvas family tree.
  *
- * Pre-renders every avatar once via [rememberCachedAvatarBitmap] (`AvatarBitmapCache`) and
- * builds all geometry, circle clip paths, grayscale filters, and measured text layouts inside
- * `drawWithCache`. Panning updates only a single `graphicsLayer` offset with zero recomposition
- * or `DrawScope` allocations per frame, keeping 30+ node trees smooth on `PerformanceTier.LOW`.
+ * - Curved Bezier vine branches with bond-scaled foliage (`HIGH`/`MEDIUM`; clean Bezier curves on `LOW`).
+ * - Bond-tinted progress rings, subtle Heir crown, neutral botanical memorial wreath, generation wash bands.
+ * - LOD name pills (hides subtitles smoothly when zoomed out), corner minimap radar, and `600 ms` child branch growth.
+ * - Zero DrawScope allocations during pan/zoom (`graphicsLayer` hardware translation + scale).
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun FamilyTreeCanvas(
     character: Character,
@@ -179,12 +214,13 @@ fun FamilyTreeCanvas(
     onMemberClick: (Person) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    if (people.isEmpty()) {
+    if (people.isEmpty() && character.ancestryHistory.isEmpty()) {
         EmptyState(
             title = stringResource(R.string.family_tree_empty_title),
             body = stringResource(R.string.family_tree_empty_body),
             icon = AppIcons.TreeView,
             tone = Tone.INFO,
+            vectorIllustration = { JuaMascot(pose = JuaPose.WAVE, size = 58.dp) },
             modifier = modifier.fillMaxWidth()
         )
         return
@@ -192,15 +228,40 @@ fun FamilyTreeCanvas(
 
     val tokens = MaishaKitTheme.tokens
     val density = LocalDensity.current
+    val lowTier = LocalPerformanceTier.current == PerformanceTier.LOW
+    val reducedMotion = LocalReducedMotion.current
+    val skipMotion = lowTier || reducedMotion
     val avatarSizePx = remember(density) { with(density) { AVATAR_DIAMETER_DP.roundToPx() } }
 
     val parentsLabel = stringResource(R.string.family_tree_parents_gen)
+    val ancestryHeaderLabel = stringResource(R.string.family_tree_lineage_header)
+    val ancestrySubtitles = remember(character.ancestryHistory) {
+        character.ancestryHistory.associate { entry ->
+            "anc_${entry.generationNumber}" to "Gen ${entry.generationNumber}"
+        }
+    }
     val yourGenLabel = stringResource(R.string.family_tree_your_gen)
     val childrenLabel = stringResource(R.string.family_tree_children_gen)
     val grandchildrenLabel = stringResource(R.string.family_tree_grandchildren_gen)
     val circleLabel = stringResource(R.string.family_tree_circle_gen)
     val youLabel = stringResource(R.string.family_tree_you)
     val deceasedSuffix = stringResource(R.string.family_tree_deceased_suffix)
+    val heirTag = stringResource(R.string.family_tree_heir_badge)
+
+    val livingChildrenCount = remember(people) {
+        people.count { it.relation == RelationType.CHILD && it.alive }
+    }
+    val childGrowthAnim = remember(livingChildrenCount, skipMotion) {
+        Animatable(if (skipMotion || livingChildrenCount == 0) 1f else 0f)
+    }
+    LaunchedEffect(livingChildrenCount, skipMotion) {
+        if (!skipMotion && livingChildrenCount > 0) {
+            childGrowthAnim.snapTo(0f)
+            childGrowthAnim.animateTo(1f, tween(durationMillis = 600, easing = FastOutSlowInEasing))
+        } else {
+            childGrowthAnim.snapTo(1f)
+        }
+    }
 
     val resolvedLabels = HashMap<String, String>(people.size)
     people.forEach { p ->
@@ -217,6 +278,8 @@ fun FamilyTreeCanvas(
     val graph = remember(
         character.name,
         character.age,
+        character.will,
+        character.ancestryHistory,
         people,
         resolvedLabels.entries.toList(),
         colStepPx,
@@ -228,6 +291,8 @@ fun FamilyTreeCanvas(
         buildFamilyTreeGraph(
             character = character,
             people = people,
+            ancestryLabel = ancestryHeaderLabel,
+            ancestrySubtitles = ancestrySubtitles,
             youLabel = youLabel,
             parentsLabel = parentsLabel,
             yourGenLabel = yourGenLabel,
@@ -244,15 +309,14 @@ fun FamilyTreeCanvas(
         )
     }
 
-    // Resolve cached ImageBitmaps cleanly once per avatar/expression/stage (0 DrawScope allocs on pan)
     val nodeEntries: List<NodeRenderEntry> = graph.nodes.map { node ->
         val p = node.person
         val config = p?.avatarConfig ?: character.avatarConfig
-        val age = p?.age ?: character.age
-        val expression = if (p != null) {
-            if (!p.alive) Expression.NEUTRAL else ExpressionResolver.resolvePersonExpression(p)
-        } else {
-            ExpressionResolver.resolveExpression(character, null)
+        val age = if (p != null) p.age else if (node.isPlayer) character.age else 72
+        val expression = when {
+            p != null -> if (!p.alive) Expression.NEUTRAL else ExpressionResolver.resolvePersonExpression(p)
+            node.isPlayer -> ExpressionResolver.resolveExpression(character, null)
+            else -> Expression.NEUTRAL
         }
         val bmp = rememberCachedAvatarBitmap(
             config = config,
@@ -260,10 +324,12 @@ fun FamilyTreeCanvas(
             expression = expression,
             sizePx = avatarSizePx
         )
+        val baseSub = if (node.isHeir) "${node.subtitle} · $heirTag" else node.subtitle
         val cd = when {
-            p == null -> "${character.name}, $youLabel"
+            node.isPlayer -> "${character.name}, $youLabel"
+            p == null -> stringResource(R.string.family_tree_deceased_cd, node.name, node.subtitle)
             !p.alive -> stringResource(R.string.family_tree_deceased_cd, p.name, node.subtitle)
-            else -> stringResource(R.string.family_tree_node_cd, p.name, node.subtitle, p.relationshipLevel)
+            else -> stringResource(R.string.family_tree_node_cd, p.name, baseSub, p.relationshipLevel)
         }
         NodeRenderEntry(
             node = node,
@@ -273,24 +339,30 @@ fun FamilyTreeCanvas(
     }
 
     var viewportSize by remember { mutableStateOf(IntSize.Zero) }
-    var panOffset by remember(graph.playerCenterX, viewportSize.width, graph.heightPx) {
-        val initialX = if (viewportSize.width > 0) {
-            (viewportSize.width / 2f - graph.playerCenterX)
-        } else 0f
-        val minX = if (viewportSize.width > 0) -(graph.widthPx - viewportSize.width).coerceAtLeast(0f) else 0f
-        mutableStateOf(Offset(initialX.coerceIn(minX, 0f), 0f))
+    var zoomScale by remember { mutableFloatStateOf(1f) }
+    val showSubtitlesLod by remember {
+        derivedStateOf { zoomScale >= TREE_LOD_SUBTITLE_ZOOM }
     }
 
-    fun clampPan(raw: Offset, vp: IntSize): Offset {
+    fun clampPan(raw: Offset, vp: IntSize, scale: Float): Offset {
         if (vp.width <= 0 || vp.height <= 0) return raw
-        val minX = -(graph.widthPx - vp.width).coerceAtLeast(0f) - 24f
-        val maxX = 24f
-        val minY = -(graph.heightPx - vp.height).coerceAtLeast(0f) - 24f
+        val scaledW = graph.widthPx * scale
+        val scaledH = graph.heightPx * scale
+        val minX = -(scaledW - vp.width).coerceAtLeast(0f) - 24f
+        val maxX = if (scaledW < vp.width) (vp.width - scaledW) * 0.5f + 24f else 24f
+        val minY = -(scaledH - vp.height).coerceAtLeast(0f) - 24f
         val maxY = 16f
         return Offset(
-            x = raw.x.coerceIn(minX, maxX),
-            y = raw.y.coerceIn(minY, maxY)
+            x = raw.x.coerceIn(minX, max(minX, maxX)),
+            y = raw.y.coerceIn(minY, max(minY, maxY))
         )
+    }
+
+    var panOffset by remember(graph.playerCenterX, viewportSize.width, graph.heightPx) {
+        val initialX = if (viewportSize.width > 0) {
+            (viewportSize.width / 2f - graph.playerCenterX * zoomScale)
+        } else 0f
+        mutableStateOf(clampPan(Offset(initialX, 0f), viewportSize, zoomScale))
     }
 
     val grayscaleFilter = remember {
@@ -302,9 +374,9 @@ fun FamilyTreeCanvas(
         modifier = modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        Row(
+        FlowRow(
             modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
+            verticalArrangement = Arrangement.spacedBy(6.dp),
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
             Text(
@@ -313,19 +385,47 @@ fun FamilyTreeCanvas(
                 color = tokens.inkSecondary,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.weight(1f)
+                modifier = Modifier
+                    .weight(1f, fill = false)
+                    .align(Alignment.CenterVertically)
             )
-            TagChip(
-                label = stringResource(R.string.family_tree_center_btn),
-                tone = Tone.INFO,
-                leadingIcon = AppIcons.TreeView,
-                onClick = {
-                    val targetX = if (viewportSize.width > 0) {
-                        viewportSize.width / 2f - graph.playerCenterX
-                    } else 0f
-                    panOffset = clampPan(Offset(targetX, 0f), viewportSize)
-                }
-            )
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
+                val isZoomedOut = zoomScale < 0.88f
+                TagChip(
+                    label = stringResource(
+                        if (isZoomedOut) R.string.family_tree_reset_zoom_btn else R.string.family_tree_fit_btn
+                    ),
+                    tone = if (isZoomedOut) Tone.WARM else Tone.NEUTRAL,
+                    onClick = {
+                        val nextScale = if (isZoomedOut || viewportSize.width <= 0) {
+                            1f
+                        } else {
+                            min(
+                                viewportSize.width / graph.widthPx.coerceAtLeast(1f),
+                                viewportSize.height / graph.heightPx.coerceAtLeast(1f)
+                            ).coerceIn(TREE_MIN_ZOOM, 1f)
+                        }
+                        zoomScale = nextScale
+                        val cx = if (viewportSize.width > 0) viewportSize.width / 2f - graph.playerCenterX * nextScale else 0f
+                        panOffset = clampPan(Offset(cx, 0f), viewportSize, nextScale)
+                    },
+                    modifier = Modifier.testTag("family_tree_zoom_toggle")
+                )
+                TagChip(
+                    label = stringResource(R.string.family_tree_center_btn),
+                    tone = Tone.INFO,
+                    leadingIcon = AppIcons.TreeView,
+                    onClick = {
+                        val targetX = if (viewportSize.width > 0) {
+                            viewportSize.width / 2f - graph.playerCenterX * zoomScale
+                        } else 0f
+                        panOffset = clampPan(Offset(targetX, 0f), viewportSize, zoomScale)
+                    }
+                )
+            }
         }
 
         LedgeCard(
@@ -345,12 +445,13 @@ fun FamilyTreeCanvas(
                     .testTag("family_tree_viewport")
                     .onSizeChanged { newSize ->
                         viewportSize = newSize
-                        panOffset = clampPan(panOffset, newSize)
+                        panOffset = clampPan(panOffset, newSize, zoomScale)
                     }
                     .pointerInput(graph.widthPx, graph.heightPx, viewportSize) {
-                        detectDragGestures { change, dragAmount ->
-                            change.consume()
-                            panOffset = clampPan(panOffset + dragAmount, viewportSize)
+                        detectTransformGestures { _, pan, zoom, _ ->
+                            val nextScale = (zoomScale * zoom).coerceIn(TREE_MIN_ZOOM, TREE_MAX_ZOOM)
+                            zoomScale = nextScale
+                            panOffset = clampPan(panOffset + pan, viewportSize, nextScale)
                         }
                     },
                 contentAlignment = Alignment.TopStart
@@ -365,6 +466,9 @@ fun FamilyTreeCanvas(
                         .graphicsLayer {
                             translationX = panOffset.x
                             translationY = panOffset.y
+                            scaleX = zoomScale
+                            scaleY = zoomScale
+                            transformOrigin = TransformOrigin(0f, 0f)
                         }
                 ) {
                     TreeCanvasSurface(
@@ -372,10 +476,13 @@ fun FamilyTreeCanvas(
                         nodeEntries = nodeEntries,
                         grayscaleFilter = grayscaleFilter,
                         textMeasurer = textMeasurer,
+                        showSubtitles = showSubtitlesLod,
+                        lowTier = lowTier,
+                        childGrowthProvider = { childGrowthAnim.value },
                         modifier = Modifier.fillMaxSize()
                     )
 
-                    // Clickable accessible node overlays anchored in the same hardware-translated layer
+                    // Clickable accessible node overlays anchored cleanly in scaled layer
                     nodeEntries.forEach { entry ->
                         val node = entry.node
                         val person = node.person ?: return@forEach
@@ -395,9 +502,84 @@ fun FamilyTreeCanvas(
                         )
                     }
                 }
+
+                // Minimap overview radar anchored in bottom-right corner for larger trees
+                if (graph.nodes.size >= 8) {
+                    TreeMinimapOverlay(
+                        graph = graph,
+                        panOffsetProvider = { panOffset },
+                        zoomScaleProvider = { zoomScale },
+                        viewportSizeProvider = { viewportSize },
+                        modifier = Modifier
+                            .align(Alignment.BottomEnd)
+                            .padding(10.dp)
+                    )
+                }
             }
         }
     }
+}
+
+@Composable
+private fun TreeMinimapOverlay(
+    graph: FamilyTreeGraph,
+    panOffsetProvider: () -> Offset,
+    zoomScaleProvider: () -> Float,
+    viewportSizeProvider: () -> IntSize,
+    modifier: Modifier = Modifier
+) {
+    val tokens = MaishaKitTheme.tokens
+    val minimapCd = stringResource(R.string.family_tree_minimap_cd)
+    val nodeDotColor = tokens.inkSecondary
+    val playerDotColor = tokens.brand.accent
+    val viewportBoxColor = tokens.warm.accent
+
+    Box(
+        modifier = modifier
+            .size(width = 76.dp, height = 54.dp)
+            .testTag("family_tree_minimap")
+            .clip(RoundedCornerShape(10.dp))
+            .background(tokens.surface.copy(alpha = 0.86f))
+            .border(1.dp, tokens.hairline, RoundedCornerShape(10.dp))
+            .semantics { contentDescription = minimapCd }
+            .drawBehind {
+                val pad = 6.dp.toPx()
+                val usableW = (size.width - pad * 2f).coerceAtLeast(1f)
+                val usableH = (size.height - pad * 2f).coerceAtLeast(1f)
+                val sx = usableW / graph.widthPx.coerceAtLeast(1f)
+                val sy = usableH / graph.heightPx.coerceAtLeast(1f)
+                val scale = min(sx, sy)
+                val offsetX = pad + (usableW - graph.widthPx * scale) * 0.5f
+                val offsetY = pad + (usableH - graph.heightPx * scale) * 0.5f
+
+                for (node in graph.nodes) {
+                    val nx = offsetX + node.centerX * scale
+                    val ny = offsetY + node.centerY * scale
+                    drawCircle(
+                        color = if (node.isPlayer) playerDotColor else if (node.isHeir) PeopleCareerVisualPalettes.HeirCrownGold else nodeDotColor,
+                        radius = if (node.isPlayer) 2.8.dp.toPx() else 1.8.dp.toPx(),
+                        center = Offset(nx, ny),
+                        alpha = if (node.alive) 0.95f else 0.45f
+                    )
+                }
+
+                val vp = viewportSizeProvider()
+                val zoom = zoomScaleProvider().coerceAtLeast(0.1f)
+                val pan = panOffsetProvider()
+                if (vp.width > 0 && vp.height > 0) {
+                    val visibleLeft = (-pan.x / zoom).coerceIn(0f, graph.widthPx)
+                    val visibleTop = (-pan.y / zoom).coerceIn(0f, graph.heightPx)
+                    val visibleW = (vp.width / zoom).coerceAtMost(graph.widthPx)
+                    val visibleH = (vp.height / zoom).coerceAtMost(graph.heightPx)
+                    drawRect(
+                        color = viewportBoxColor,
+                        topLeft = Offset(offsetX + visibleLeft * scale, offsetY + visibleTop * scale),
+                        size = Size((visibleW * scale).coerceAtLeast(4f), (visibleH * scale).coerceAtLeast(4f)),
+                        style = Stroke(width = 1.2.dp.toPx())
+                    )
+                }
+            }
+    )
 }
 
 @Composable
@@ -406,6 +588,9 @@ private fun TreeCanvasSurface(
     nodeEntries: List<NodeRenderEntry>,
     grayscaleFilter: ColorFilter,
     textMeasurer: androidx.compose.ui.text.TextMeasurer,
+    showSubtitles: Boolean,
+    lowTier: Boolean,
+    childGrowthProvider: () -> Float,
     modifier: Modifier = Modifier
 ) {
     val tokens = MaishaKitTheme.tokens
@@ -437,20 +622,89 @@ private fun TreeCanvasSurface(
             val ringStroke = Stroke(width = 3.dp.toPx(), cap = StrokeCap.Round)
             val trackStroke = Stroke(width = 3.dp.toPx())
             val edgeStrokeWidth = 2.dp.toPx()
+            val leafStroke = Stroke(width = 1.2.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round)
             val dashEffect = PathEffect.dashPathEffect(floatArrayOf(8f, 6f), 0f)
             val pillHeight = 20.dp.toPx()
             val pillHalfWidth = 58.dp.toPx()
-            val badgeOffsetDist = ringRadius * 0.72f
-            val badgeRadius = 8.dp.toPx()
             val ringDiameter = ringRadius * 2f
             val labelPillCorner = CornerRadius(8.dp.toPx(), 8.dp.toPx())
+            val bandCorner = CornerRadius(14.dp.toPx(), 14.dp.toPx())
 
-            // Pre-build clip paths, neutral deceased diamond paths, and TextLayoutResults once
             val headerLayouts: List<Pair<TreeBandHeader, TextLayoutResult>> = graph.headers.map { header ->
                 header to textMeasurer.measure(
                     text = header.label.uppercase(),
                     style = bandLabelStyle,
                     maxLines = 1
+                )
+            }
+
+            // Precompute curved Bezier vine paths + bond-scaled botanical leaves
+            class PreparedEdge(
+                val path: Path,
+                val leafPath: Path?,
+                val leafColor: Color,
+                val dashed: Boolean,
+                val warmSpouse: Boolean,
+                val bondColor: Color,
+                val isChildBranch: Boolean
+            )
+
+            val preparedEdges = graph.edges.map { edge ->
+                val p = Path()
+                val dx = edge.end.x - edge.start.x
+                val dy = edge.end.y - edge.start.y
+                p.moveTo(edge.start.x, edge.start.y)
+                if (abs(dx) < 3f || abs(dy) < 3f) {
+                    p.lineTo(edge.end.x, edge.end.y)
+                } else {
+                    val midY = (edge.start.y + edge.end.y) * 0.5f
+                    p.cubicTo(
+                        edge.start.x,
+                        midY,
+                        edge.end.x,
+                        midY,
+                        edge.end.x,
+                        edge.end.y
+                    )
+                }
+
+                val leafSize = when {
+                    lowTier || edge.dashed || !edge.aliveLink -> 0f
+                    edge.bondLevel >= 70 -> 5.8.dp.toPx()
+                    edge.bondLevel >= 40 -> 4.3.dp.toPx()
+                    else -> 3.dp.toPx()
+                }
+                val leafPath = if (leafSize > 0f && abs(dx) + abs(dy) > 22f) {
+                    val mx = (edge.start.x + edge.end.x) * 0.5f
+                    val my = (edge.start.y + edge.end.y) * 0.5f
+                    Path().apply {
+                        moveTo(mx, my)
+                        quadraticTo(mx + leafSize * 1.1f, my - leafSize * 0.9f, mx + leafSize * 1.7f, my - leafSize * 0.25f)
+                        quadraticTo(mx + leafSize * 0.8f, my + leafSize * 0.35f, mx, my)
+                        close()
+                    }
+                } else {
+                    null
+                }
+                val leafCol = when {
+                    edge.bondLevel >= 70 -> PeopleCareerVisualPalettes.VineLeafLush
+                    edge.bondLevel >= 40 -> PeopleCareerVisualPalettes.VineLeafMid
+                    else -> PeopleCareerVisualPalettes.VineLeafMuted
+                }
+                val edgeCol = when {
+                    edge.warmSpouse -> tokens.warm.accent
+                    edge.dashed -> tokens.hairline
+                    edge.bondLevel >= 70 -> tokens.positive.accent.copy(alpha = 0.62f)
+                    else -> tokens.hairline
+                }
+                PreparedEdge(
+                    path = p,
+                    leafPath = leafPath,
+                    leafColor = leafCol,
+                    dashed = edge.dashed,
+                    warmSpouse = edge.warmSpouse,
+                    bondColor = edgeCol,
+                    isChildBranch = edge.isChildBranch
                 )
             }
 
@@ -460,13 +714,13 @@ private fun TreeCanvasSurface(
                 val ringRectSize: Size,
                 val avatarDstOffset: IntOffset,
                 val circleClipPath: Path,
-                val diamondPath: Path?,
-                val markerDashStart: Offset?,
-                val markerDashEnd: Offset?,
+                val crownPath: Path?,
+                val wreathPaths: List<Path>,
                 val ringColor: Color,
                 val sweepDeg: Float,
                 val pillTopLeft: Offset,
-                val pillSize: Size,
+                val pillSizeFull: Size,
+                val pillSizeCompact: Size,
                 val nameLayout: TextLayoutResult,
                 val namePos: Offset,
                 val subLayout: TextLayoutResult,
@@ -486,27 +740,48 @@ private fun TreeCanvasSurface(
                         )
                     )
                 }
-                val diamondPath = if (!node.alive) {
-                    val mx = center.x + badgeOffsetDist
-                    val my = center.y + badgeOffsetDist
-                    val dr = badgeRadius
+
+                // Subtle 3-point Heir crown perched above top of ring
+                val crownPath = if (node.isHeir && node.alive) {
+                    val cyCrown = center.y - ringRadius - 2.dp.toPx()
+                    val cw = 10.dp.toPx()
+                    val ch = 8.dp.toPx()
                     Path().apply {
-                        moveTo(mx, my - dr)
-                        lineTo(mx + dr, my)
-                        lineTo(mx, my + dr)
-                        lineTo(mx - dr, my)
+                        moveTo(center.x - cw * 0.7f, cyCrown)
+                        lineTo(center.x - cw * 0.85f, cyCrown - ch * 0.75f)
+                        lineTo(center.x - cw * 0.3f, cyCrown - ch * 0.35f)
+                        lineTo(center.x, cyCrown - ch)
+                        lineTo(center.x + cw * 0.3f, cyCrown - ch * 0.35f)
+                        lineTo(center.x + cw * 0.85f, cyCrown - ch * 0.75f)
+                        lineTo(center.x + cw * 0.7f, cyCrown)
                         close()
                     }
-                } else null
-                val dashStart = if (!node.alive) {
-                    Offset(center.x + badgeOffsetDist - badgeRadius * 0.42f, center.y + badgeOffsetDist)
-                } else null
-                val dashEnd = if (!node.alive) {
-                    Offset(center.x + badgeOffsetDist + badgeRadius * 0.42f, center.y + badgeOffsetDist)
-                } else null
+                } else {
+                    null
+                }
+
+                // Neutral botanical memorial wreath for deceased members
+                val wreathPaths = if (!node.alive) {
+                    val wx = center.x + ringRadius * 0.72f
+                    val wy = center.y + ringRadius * 0.68f
+                    val r = 6.dp.toPx()
+                    listOf(
+                        Path().apply {
+                            moveTo(wx, wy + r * 0.8f)
+                            quadraticTo(wx - r * 1.1f, wy, wx - r * 0.3f, wy - r * 0.9f)
+                        },
+                        Path().apply {
+                            moveTo(wx, wy + r * 0.8f)
+                            quadraticTo(wx + r * 1.1f, wy, wx + r * 0.3f, wy - r * 0.9f)
+                        }
+                    )
+                } else {
+                    emptyList()
+                }
 
                 val ringColor = when {
                     node.isPlayer -> tokens.brand.accent
+                    node.isHeir && node.alive -> PeopleCareerVisualPalettes.HeirCrownGold
                     !node.alive -> tokens.inkTertiary.copy(alpha = 0.55f)
                     node.bondLevel >= 70 -> tokens.positive.accent
                     node.bondLevel >= 40 -> tokens.warm.accent
@@ -545,13 +820,13 @@ private fun TreeCanvasSurface(
                         (center.y - avatarRadius).roundToInt()
                     ),
                     circleClipPath = clipPath,
-                    diamondPath = diamondPath,
-                    markerDashStart = dashStart,
-                    markerDashEnd = dashEnd,
+                    crownPath = crownPath,
+                    wreathPaths = wreathPaths,
                     ringColor = ringColor,
                     sweepDeg = sweepDeg,
                     pillTopLeft = Offset(center.x - pillHalfWidth, nameY - 2.dp.toPx()),
-                    pillSize = Size(pillHalfWidth * 2f, nameLayout.size.height + subLayout.size.height + pillHeight * 0.25f),
+                    pillSizeFull = Size(pillHalfWidth * 2f, nameLayout.size.height + subLayout.size.height + pillHeight * 0.25f),
+                    pillSizeCompact = Size(pillHalfWidth * 2f, nameLayout.size.height + pillHeight * 0.2f),
                     nameLayout = nameLayout,
                     namePos = Offset(center.x - nameLayout.size.width / 2f, nameY),
                     subLayout = subLayout,
@@ -559,7 +834,6 @@ private fun TreeCanvasSurface(
                 )
             }
 
-            // Spouse union diamond paths pre-allocated outside onDrawBehind
             val unionDiamonds = graph.edges.filter { it.hasSpouseGlyph }.map { edge ->
                 val mid = Offset((edge.start.x + edge.end.x) / 2f, (edge.start.y + edge.end.y) / 2f)
                 val r = 5.dp.toPx()
@@ -572,41 +846,65 @@ private fun TreeCanvasSurface(
                 }
             }
 
+            val bandPadX = 14.dp.toPx()
+            val childStartY = graph.childrenStartY
+
             onDrawBehind {
-                // 1. Subtle generation label headers centered above each row
+                // 0. Subtle horizontal generation bands
                 headerLayouts.forEach { (header, layout) ->
+                    val bandTint = when (header.band) {
+                        TreeBand.ANCESTRY -> tokens.warm.accent
+                        TreeBand.PARENTS -> tokens.info.accent
+                        TreeBand.YOUR_GEN -> tokens.brand.accent
+                        TreeBand.CHILDREN -> tokens.positive.accent
+                        TreeBand.GRANDCHILDREN -> tokens.warm.accent
+                        TreeBand.CIRCLE -> tokens.muted.accent
+                    }
+                    drawRoundRect(
+                        color = bandTint.copy(alpha = 0.045f),
+                        topLeft = Offset(bandPadX, header.minY),
+                        size = Size((size.width - bandPadX * 2f).coerceAtLeast(1f), (header.maxY - header.minY).coerceAtLeast(40f)),
+                        cornerRadius = bandCorner
+                    )
                     drawText(
                         textLayoutResult = layout,
                         topLeft = Offset(
-                            x = (header.centerX - layout.size.width / 2f).coerceAtLeast(10f),
+                            x = (header.centerX - layout.size.width / 2f).coerceAtLeast(18f),
                             y = header.y
                         )
                     )
                 }
 
-                // 2. Orthogonal/spouse tree links
-                graph.edges.forEach { edge ->
-                    val edgeColor = if (edge.warmSpouse) tokens.warm.accent else tokens.hairline
-                    drawLine(
-                        color = edgeColor,
-                        start = edge.start,
-                        end = edge.end,
-                        strokeWidth = if (edge.warmSpouse) edgeStrokeWidth * 1.4f else edgeStrokeWidth,
+                // 1. Curved botanical vine connectors (child branches animate downward over 600ms)
+                val childGrowth = childGrowthProvider().coerceIn(0f, 1f)
+                preparedEdges.forEach { edge ->
+                    val stroke = Stroke(
+                        width = if (edge.warmSpouse) edgeStrokeWidth * 1.35f else edgeStrokeWidth,
                         cap = StrokeCap.Round,
+                        join = StrokeJoin.Round,
                         pathEffect = if (edge.dashed) dashEffect else null
                     )
+                    if (edge.isChildBranch && childGrowth < 0.99f) {
+                        val maxClipY = childStartY + (size.height - childStartY) * childGrowth
+                        clipRect(left = 0f, top = 0f, right = size.width, bottom = maxClipY) {
+                            drawPath(path = edge.path, color = edge.bondColor, style = stroke)
+                            edge.leafPath?.let { drawPath(path = it, color = edge.leafColor) }
+                        }
+                    } else {
+                        drawPath(path = edge.path, color = edge.bondColor, style = stroke)
+                        edge.leafPath?.let { drawPath(path = it, color = edge.leafColor) }
+                    }
                 }
                 unionDiamonds.forEach { (_, path) ->
                     drawPath(path = path, color = tokens.surface)
                     drawPath(path = path, color = tokens.warm.accent, style = trackStroke)
                 }
 
-                // 3. Cached avatar nodes + bond rings + neutral deceased markers
+                // 2. Cached avatar nodes + bond rings + heir crown + memorial wreath + LOD name pills
                 preparedNodes.forEach { pNode ->
                     val node = pNode.entry.node
                     val center = Offset(node.centerX, node.centerY)
 
-                    // Backing surface circle behind avatar
                     drawCircle(
                         color = if (node.alive) tokens.surface else tokens.surfaceSunken,
                         radius = avatarRadius,
@@ -626,7 +924,7 @@ private fun TreeCanvasSurface(
                         }
                     }
 
-                    // Bond track ring + colored progress arc
+                    // Bond track ring + progress sweep
                     drawArc(
                         color = tokens.hairline,
                         startAngle = 0f,
@@ -648,28 +946,40 @@ private fun TreeCanvasSurface(
                         )
                     }
 
-                    // Neutral memorial marker for deceased relatives (zero emoji, zero religious symbol)
-                    if (pNode.diamondPath != null && pNode.markerDashStart != null && pNode.markerDashEnd != null) {
-                        drawPath(path = pNode.diamondPath, color = tokens.muted.container)
-                        drawPath(path = pNode.diamondPath, color = tokens.inkSecondary, style = trackStroke)
-                        drawLine(
-                            color = tokens.inkSecondary,
-                            start = pNode.markerDashStart,
-                            end = pNode.markerDashEnd,
-                            strokeWidth = edgeStrokeWidth,
-                            cap = StrokeCap.Round
+                    // Subtle golden Heir crown above eligible Heir node
+                    pNode.crownPath?.let { crown ->
+                        drawPath(path = crown, color = PeopleCareerVisualPalettes.HeirCrownGold)
+                        drawPath(
+                            path = crown,
+                            color = PeopleCareerVisualPalettes.HeirCrownHighlight,
+                            style = leafStroke
                         )
                     }
 
-                    // Crisp name & role label backdrop + pre-measured text
+                    // Neutral botanical memorial wreath on deceased relatives
+                    if (pNode.wreathPaths.isNotEmpty()) {
+                        val badgeCenter = Offset(center.x + ringRadius * 0.72f, center.y + ringRadius * 0.68f)
+                        drawCircle(color = tokens.surface, radius = 8.5.dp.toPx(), center = badgeCenter)
+                        pNode.wreathPaths.forEach { wPath ->
+                            drawPath(
+                                path = wPath,
+                                color = PeopleCareerVisualPalettes.DeceasedWreathSage,
+                                style = Stroke(width = 2.dp.toPx(), cap = StrokeCap.Round)
+                            )
+                        }
+                    }
+
+                    // LOD Name / Subtitle pills
                     drawRoundRect(
                         color = tokens.surface.copy(alpha = if (node.alive) 0.92f else 0.72f),
                         topLeft = pNode.pillTopLeft,
-                        size = pNode.pillSize,
+                        size = if (showSubtitles) pNode.pillSizeFull else pNode.pillSizeCompact,
                         cornerRadius = labelPillCorner
                     )
                     drawText(textLayoutResult = pNode.nameLayout, topLeft = pNode.namePos)
-                    drawText(textLayoutResult = pNode.subLayout, topLeft = pNode.subPos)
+                    if (showSubtitles) {
+                        drawText(textLayoutResult = pNode.subLayout, topLeft = pNode.subPos)
+                    }
                 }
             }
         }
@@ -679,6 +989,8 @@ private fun TreeCanvasSurface(
 private fun buildFamilyTreeGraph(
     character: Character,
     people: List<Person>,
+    ancestryLabel: String,
+    ancestrySubtitles: Map<String, String>,
     youLabel: String,
     parentsLabel: String,
     yourGenLabel: String,
@@ -706,7 +1018,18 @@ private fun buildFamilyTreeGraph(
             it.relation == RelationType.ENEMY
     }
 
-    // Build generation sub-rows (at most TREE_COLS_PER_SUBROW per sub-row so large rosters pan X & Y cleanly)
+    // Resolve designated Heir id (primary will beneficiary if valid, else eldest living child >= 18)
+    val willPrimaryId = character.will
+        ?.filterKeys { it != "charity" }
+        ?.maxByOrNull { it.value }
+        ?.takeIf { it.value > 0 }
+        ?.key
+    val primaryHeirId = children
+        .firstOrNull { it.id == willPrimaryId && it.alive }
+        ?.id
+        ?: children.filter { it.alive && it.age >= 18 }.maxByOrNull { it.age }?.id
+        ?: children.filter { it.alive }.maxByOrNull { it.age }?.id
+
     data class RowSpec(
         val band: TreeBand,
         val headerLabel: String?,
@@ -822,7 +1145,8 @@ private fun buildFamilyTreeGraph(
                         bondLevel = p.relationshipLevel,
                         alive = p.alive,
                         isPlayer = false,
-                        isMarriedLink = false
+                        isMarriedLink = false,
+                        isHeir = (p.id == primaryHeirId)
                     )
                 }
             )
@@ -830,14 +1154,43 @@ private fun buildFamilyTreeGraph(
     }
 
     val rows = buildList {
+        val sortedAncestors = character.ancestryHistory
+            .distinctBy { it.generationNumber }
+            .sortedBy { it.generationNumber }
+        sortedAncestors.forEachIndexed { ancIdx, anc ->
+            val key = "anc_${anc.generationNumber}"
+            val sub = buildString {
+                append(ancestrySubtitles[key] ?: "Gen ${anc.generationNumber}")
+                anc.ageAtDeath?.let { append(" · Age $it") }
+            }
+            add(
+                RowSpec(
+                    band = TreeBand.ANCESTRY,
+                    headerLabel = if (ancIdx == 0) ancestryLabel else null,
+                    entries = listOf(
+                        TreeNodeLayout(
+                            key = key,
+                            person = null,
+                            name = anc.characterName,
+                            subtitle = sub,
+                            band = TreeBand.ANCESTRY,
+                            centerX = 0f,
+                            centerY = 0f,
+                            bondLevel = 72,
+                            alive = false,
+                            isPlayer = false,
+                            isMarriedLink = false
+                        )
+                    )
+                )
+            )
+        }
         parentNodesRaw.chunked(TREE_COLS_PER_SUBROW).forEachIndexed { idx, chunk ->
             add(RowSpec(TreeBand.PARENTS, if (idx == 0) parentsLabel else null, chunk))
         }
-        // Keep Player + Spouse contiguous when wrapping siblings across rows if huge
         if (yourGenOrder.size <= 7) {
             add(RowSpec(TreeBand.YOUR_GEN, yourGenLabel, yourGenOrder))
         } else {
-            // Core You + Spouse row first, siblings in extra peer row above/below
             val core = buildList {
                 add(youNodeTemplate)
                 spouses.forEach { p ->
@@ -875,6 +1228,8 @@ private fun buildFamilyTreeGraph(
     val placedNodes = mutableListOf<TreeNodeLayout>()
     val headers = mutableListOf<TreeBandHeader>()
     val headerGapAboveCenterPx = with(density) { 48.dp.toPx() }
+    val bandPadTopPx = with(density) { 54.dp.toPx() }
+    val bandPadBottomPx = with(density) { 74.dp.toPx() }
     var yCursor = padTopPx + with(density) { 22.dp.toPx() }
 
     rows.forEach { row ->
@@ -882,11 +1237,15 @@ private fun buildFamilyTreeGraph(
         val startX = (widthPx - rowContentWidth) / 2f
         val rowCenterX = startX + rowContentWidth / 2f
         row.headerLabel?.let { label ->
+            val bandRowsCount = rows.count { it.band == row.band }.coerceAtLeast(1)
             headers.add(
                 TreeBandHeader(
+                    band = row.band,
                     label = label,
                     centerX = rowCenterX,
-                    y = yCursor - headerGapAboveCenterPx
+                    y = yCursor - headerGapAboveCenterPx,
+                    minY = yCursor - bandPadTopPx,
+                    maxY = yCursor + (bandRowsCount - 1) * bandGapPx + bandPadBottomPx
                 )
             )
         }
@@ -902,6 +1261,7 @@ private fun buildFamilyTreeGraph(
     }
 
     val playerPlaced = placedNodes.first { it.isPlayer }
+    val ancestryPlaced = placedNodes.filter { it.band == TreeBand.ANCESTRY }
     val parentPlaced = placedNodes.filter { it.band == TreeBand.PARENTS }
     val spousePlaced = placedNodes.filter { it.person?.relation == RelationType.SPOUSE }
     val siblingPlaced = placedNodes.filter { it.person?.relation == RelationType.SIBLING }
@@ -912,7 +1272,46 @@ private fun buildFamilyTreeGraph(
     val ringHalfPx = with(density) { RING_RADIUS_DP.toPx() }
     val edges = mutableListOf<TreeEdge>()
 
-    // Parents co-parent bar & drop to Player / Siblings
+    if (ancestryPlaced.isNotEmpty()) {
+        for (i in 0 until ancestryPlaced.lastIndex) {
+            val topAnc = ancestryPlaced[i]
+            val nextAnc = ancestryPlaced[i + 1]
+            edges.add(
+                TreeEdge(
+                    start = Offset(topAnc.centerX, topAnc.centerY + ringHalfPx),
+                    end = Offset(nextAnc.centerX, nextAnc.centerY - ringHalfPx),
+                    dashed = true,
+                    bondLevel = 70,
+                    aliveLink = false
+                )
+            )
+        }
+        val lastAnc = ancestryPlaced.last()
+        if (parentPlaced.isNotEmpty()) {
+            parentPlaced.forEach { par ->
+                edges.add(
+                    TreeEdge(
+                        start = Offset(lastAnc.centerX, lastAnc.centerY + ringHalfPx),
+                        end = Offset(par.centerX, par.centerY - ringHalfPx),
+                        dashed = true,
+                        bondLevel = 65,
+                        aliveLink = par.alive
+                    )
+                )
+            }
+        } else {
+            edges.add(
+                TreeEdge(
+                    start = Offset(lastAnc.centerX, lastAnc.centerY + ringHalfPx),
+                    end = Offset(playerPlaced.centerX, playerPlaced.centerY - ringHalfPx),
+                    dashed = true,
+                    bondLevel = 70,
+                    aliveLink = playerPlaced.alive
+                )
+            )
+        }
+    }
+
     if (parentPlaced.isNotEmpty()) {
         val parentY = parentPlaced.first().centerY
         val parentCenterX = if (parentPlaced.size >= 2) {
@@ -921,7 +1320,9 @@ private fun buildFamilyTreeGraph(
             edges.add(
                 TreeEdge(
                     start = Offset(leftP.centerX + ringHalfPx, parentY),
-                    end = Offset(rightP.centerX - ringHalfPx, parentY)
+                    end = Offset(rightP.centerX - ringHalfPx, parentY),
+                    bondLevel = ((leftP.bondLevel + rightP.bondLevel) / 2),
+                    aliveLink = leftP.alive && rightP.alive
                 )
             )
             (leftP.centerX + rightP.centerX) / 2f
@@ -933,18 +1334,29 @@ private fun buildFamilyTreeGraph(
             add(playerPlaced)
             addAll(siblingPlaced)
         }
+        val avgParentBond = parentPlaced.map { it.bondLevel }.average().toInt()
+        val anyParentAlive = parentPlaced.any { it.alive }
         val busY = parentY + bandGapPx * 0.45f
-        edges.add(TreeEdge(Offset(parentCenterX, parentY + ringHalfPx), Offset(parentCenterX, busY)))
-
-        val minTargetX = childTargets.minOf { it.centerX }
-        val maxTargetX = childTargets.maxOf { it.centerX }
-        edges.add(TreeEdge(Offset(minOf(parentCenterX, minTargetX), busY), Offset(maxOf(parentCenterX, maxTargetX), busY)))
+        edges.add(
+            TreeEdge(
+                start = Offset(parentCenterX, parentY + ringHalfPx),
+                end = Offset(parentCenterX, busY),
+                bondLevel = avgParentBond,
+                aliveLink = anyParentAlive
+            )
+        )
         childTargets.forEach { target ->
-            edges.add(TreeEdge(Offset(target.centerX, busY), Offset(target.centerX, target.centerY - ringHalfPx)))
+            edges.add(
+                TreeEdge(
+                    start = Offset(parentCenterX, busY),
+                    end = Offset(target.centerX, target.centerY - ringHalfPx),
+                    bondLevel = if (target.isPlayer) avgParentBond else target.bondLevel,
+                    aliveLink = target.alive && anyParentAlive
+                )
+            )
         }
     }
 
-    // Spouse links directly to Player
     val primarySpouse = spousePlaced.firstOrNull()
     spousePlaced.forEach { sp ->
         val leftX = minOf(playerPlaced.centerX, sp.centerX) + ringHalfPx
@@ -956,13 +1368,14 @@ private fun buildFamilyTreeGraph(
                     end = Offset(rightX, playerPlaced.centerY),
                     dashed = !sp.isMarriedLink,
                     warmSpouse = true,
-                    hasSpouseGlyph = true
+                    hasSpouseGlyph = true,
+                    bondLevel = sp.bondLevel,
+                    aliveLink = sp.alive
                 )
             )
         }
     }
 
-    // Children branching below You + Spouse union midpoint
     if (childPlaced.isNotEmpty()) {
         val unionX = if (primarySpouse != null) {
             (playerPlaced.centerX + primarySpouse.centerX) / 2f
@@ -970,39 +1383,53 @@ private fun buildFamilyTreeGraph(
             playerPlaced.centerX
         }
         val unionY = if (primarySpouse != null) playerPlaced.centerY else playerPlaced.centerY + ringHalfPx
-        val busY = playerPlaced.centerY + bandGapPx * 0.52f
-        edges.add(TreeEdge(Offset(unionX, unionY), Offset(unionX, busY), warmSpouse = primarySpouse != null))
-
-        val firstRowChildren = childPlaced.filter { kotlin.math.abs(it.centerY - childPlaced.first().centerY) < 4f }
-        val minChildX = firstRowChildren.minOf { it.centerX }
-        val maxChildX = firstRowChildren.maxOf { it.centerX }
-        edges.add(TreeEdge(Offset(minOf(unionX, minChildX), busY), Offset(maxOf(unionX, maxChildX), busY)))
-        firstRowChildren.forEach { ch ->
-            edges.add(TreeEdge(Offset(ch.centerX, busY), Offset(ch.centerX, ch.centerY - ringHalfPx)))
+        val busY = playerPlaced.centerY + bandGapPx * 0.48f
+        edges.add(
+            TreeEdge(
+                start = Offset(unionX, unionY),
+                end = Offset(unionX, busY),
+                warmSpouse = primarySpouse != null,
+                bondLevel = primarySpouse?.bondLevel ?: 85,
+                isChildBranch = true
+            )
+        )
+        childPlaced.forEach { ch ->
+            edges.add(
+                TreeEdge(
+                    start = Offset(unionX, busY),
+                    end = Offset(ch.centerX, ch.centerY - ringHalfPx),
+                    bondLevel = ch.bondLevel,
+                    aliveLink = ch.alive,
+                    isChildBranch = true
+                )
+            )
         }
     }
 
-    // Grandchildren branching from Children band midpoint
     if (grandchildPlaced.isNotEmpty() && childPlaced.isNotEmpty()) {
         val lastChildY = childPlaced.maxOf { it.centerY }
-        val childrenBottomRow = childPlaced.filter { kotlin.math.abs(it.centerY - lastChildY) < 4f }
+        val childrenBottomRow = childPlaced.filter { abs(it.centerY - lastChildY) < 4f }
         val sourceX = childrenBottomRow.map { it.centerX }.average().toFloat()
-        val firstGcRow = grandchildPlaced.filter { kotlin.math.abs(it.centerY - grandchildPlaced.first().centerY) < 4f }
-        val busY = lastChildY + bandGapPx * 0.50f
-        edges.add(TreeEdge(Offset(sourceX, lastChildY + ringHalfPx), Offset(sourceX, busY)))
-        val minGcX = firstGcRow.minOf { it.centerX }
-        val maxGcX = firstGcRow.maxOf { it.centerX }
-        edges.add(TreeEdge(Offset(minOf(sourceX, minGcX), busY), Offset(maxOf(sourceX, maxGcX), busY)))
+        val firstGcRow = grandchildPlaced.filter { abs(it.centerY - grandchildPlaced.first().centerY) < 4f }
+        val busY = lastChildY + bandGapPx * 0.46f
+        edges.add(TreeEdge(Offset(sourceX, lastChildY + ringHalfPx), Offset(sourceX, busY), isChildBranch = true))
         firstGcRow.forEach { gc ->
-            edges.add(TreeEdge(Offset(gc.centerX, busY), Offset(gc.centerX, gc.centerY - ringHalfPx)))
+            edges.add(
+                TreeEdge(
+                    start = Offset(sourceX, busY),
+                    end = Offset(gc.centerX, gc.centerY - ringHalfPx),
+                    bondLevel = gc.bondLevel,
+                    aliveLink = gc.alive,
+                    isChildBranch = true
+                )
+            )
         }
     }
 
-    // Subtle dotted connector to Social Circle header band when no direct descendants above
     if (circlePlaced.isNotEmpty()) {
         val firstCircleY = circlePlaced.minOf { it.centerY }
         val anchorX = playerPlaced.centerX
-        val busY = firstCircleY - bandGapPx * 0.44f
+        val busY = firstCircleY - bandGapPx * 0.42f
         val startY = if (grandchildPlaced.isNotEmpty()) {
             grandchildPlaced.maxOf { it.centerY } + ringHalfPx
         } else if (childPlaced.isNotEmpty()) {
@@ -1011,12 +1438,17 @@ private fun buildFamilyTreeGraph(
             playerPlaced.centerY + ringHalfPx
         }
         edges.add(TreeEdge(Offset(anchorX, startY), Offset(anchorX, busY), dashed = true))
-        val firstCircleRow = circlePlaced.filter { kotlin.math.abs(it.centerY - firstCircleY) < 4f }
-        val minCX = firstCircleRow.minOf { it.centerX }
-        val maxCX = firstCircleRow.maxOf { it.centerX }
-        edges.add(TreeEdge(Offset(minOf(anchorX, minCX), busY), Offset(maxOf(anchorX, maxCX), busY), dashed = true))
+        val firstCircleRow = circlePlaced.filter { abs(it.centerY - firstCircleY) < 4f }
         firstCircleRow.forEach { node ->
-            edges.add(TreeEdge(Offset(node.centerX, busY), Offset(node.centerX, node.centerY - ringHalfPx), dashed = true))
+            edges.add(
+                TreeEdge(
+                    start = Offset(anchorX, busY),
+                    end = Offset(node.centerX, node.centerY - ringHalfPx),
+                    dashed = true,
+                    bondLevel = node.bondLevel,
+                    aliveLink = node.alive
+                )
+            )
         }
     }
 
@@ -1027,6 +1459,7 @@ private fun buildFamilyTreeGraph(
         heightDp = with(density) { heightPx.toDp() },
         playerCenterX = playerPlaced.centerX,
         playerCenterY = playerPlaced.centerY,
+        childrenStartY = playerPlaced.centerY,
         nodes = placedNodes,
         edges = edges,
         headers = headers

@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="child_count">
+        <item quantity="zero">Aucun enfant</item>
+        <item quantity="one">%d enfant</item>
+        <item quantity="other">%d enfants</item>
+    </plurals>
+    <plurals name="years_remaining">
+        <item quantity="one">%d an restant</item>
+        <item quantity="other">%d ans restants</item>
+    </plurals>
+    <plurals name="untreated_conditions_count">
+        <item quantity="one">%d trouble non traité</item>
+        <item quantity="other">%d troubles non traités</item>
+    </plurals>
+    <plurals name="eligible_jobs_count">
+        <item quantity="one">%d éligible</item>
+        <item quantity="other">%d éligibles</item>
+    </plurals>
+    <plurals name="actions_left_count">
+        <item quantity="one">%d action restante</item>
+        <item quantity="other">%d actions restantes</item>
+    </plurals>
+    <plurals name="life_year_events_count">
+        <item quantity="one">%1$d événement</item>
+        <item quantity="other">%1$d événements</item>
+    </plurals>
+    <plurals name="actions_zone_count">
+        <item quantity="one">%1$d option</item>
+        <item quantity="other">%1$d options</item>
+    </plurals>
+    <plurals name="immigration_status_summary">
+        <item quantity="one">Visa actuel : %1$s · %2$d an restant</item>
+        <item quantity="other">Visa actuel : %1$s · %2$d ans restants</item>
+    </plurals>
+    <plurals name="visa_years_chip">
+        <item quantity="one">%d an</item>
+        <item quantity="other">%d ans</item>
+    </plurals>
+    <plurals name="format_visa_status">
+        <item quantity="one">Visa : %1$s (%2$d an restant)</item>
+        <item quantity="other">Visa : %1$s (%2$d ans restants)</item>
+    </plurals>
+    <plurals name="msg_in_prison">
+        <item quantity="one">En prison — %d an restant</item>
+        <item quantity="other">En prison — %d ans restants</item>
+    </plurals>
+    <plurals name="msg_incarcerated">
+        <item quantity="one">Actuellement incarcéré — %d an restant</item>
+        <item quantity="other">Actuellement incarcéré — %d ans restants</item>
+    </plurals>
+    <plurals name="msg_crime_caught">
+        <item quantity="one">Pris ! Condamné à %d an.</item>
+        <item quantity="other">Pris ! Condamné à %d ans.</item>
+    </plurals>
+    <plurals name="year_recap_visa_tick">
+        <item quantity="one">Visa : %1$d an restant</item>
+        <item quantity="other">Visa : %1$d ans restants</item>
+    </plurals>
+    <plurals name="year_recap_quest_streak">
+        <item quantity="one">Série de quêtes : %1$d an</item>
+        <item quantity="other">Série de quêtes : %1$d ans</item>
+    </plurals>
+    <plurals name="year_recap_quests_done">
+        <item quantity="one">%1$d quête annuelle terminée</item>
+        <item quantity="other">%1$d quêtes annuelles terminées</item>
+    </plurals>
+    <plurals name="btn_show_earlier_years">
+        <item quantity="one">Année précédente (%1$d)</item>
+        <item quantity="other">Années précédentes (%1$d)</item>
+    </plurals>
+    <plurals name="share_family_married_kids">
+        <item quantity="one">Marié à %1$s · %2$d enfant</item>
+        <item quantity="other">Marié à %1$s · %2$d enfants</item>
+    </plurals>
+    <plurals name="share_family_kids_only">
+        <item quantity="one">%d enfant, en solo</item>
+        <item quantity="other">%d enfants, en solo</item>
+    </plurals>
+    <plurals name="format_heirloom_generations">
+        <item quantity="one">Dans la famille depuis %1$d génération</item>
+        <item quantity="other">Dans la famille depuis %1$d générations</item>
+    </plurals>
+    <plurals name="court_plea_reduced_exposure">
+        <item quantity="one">Plafond de peine négociée : jusqu\'à %1$d an</item>
+        <item quantity="other">Plafond de peine négociée : jusqu\'à %1$d ans</item>
+    </plurals>
+    <plurals name="highlight_title_crime_arrested">
+        <item quantity="one">Arrêté (%1$d fois)</item>
+        <item quantity="other">Arrêté (%1$d fois)</item>
+    </plurals>
+    <plurals name="highlight_title_crime_escape">
+        <item quantity="one">Évadé (%1$d fois)</item>
+        <item quantity="other">Évadé (%1$d fois)</item>
+    </plurals>
+    <plurals name="will_estate_preserved_fmt">
+        <item quantity="one">%1$d bien préservé est transmis directement intact.</item>
+        <item quantity="other">%1$d biens préservés sont transmis directement intacts.</item>
+    </plurals>
+    <plurals name="ancestry_vault_heirlooms_count">
+        <item quantity="zero">0 relique</item>
+        <item quantity="one">%1$d relique</item>
+        <item quantity="other">%1$d reliques</item>
+    </plurals>
+    <plurals name="ancestry_vault_estates_count">
+        <item quantity="zero">0 domaine</item>
+        <item quantity="one">%1$d domaine</item>
+        <item quantity="other">%1$d domaines</item>
+    </plurals>
+</resources>

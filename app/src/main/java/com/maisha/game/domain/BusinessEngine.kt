@@ -64,7 +64,7 @@ class BusinessEngine @Inject constructor(
         val activeRng = rng ?: GameRandom.forCharacter(character)
         val smartsFactor = 0.5f + (character.stats.smarts.coerceIn(0, 100) / 100f) * 0.5f
         val industryFactor = industryRevenueFactor(industry)
-        val startingRevenue = (initialInvestment * 0.22f * smartsFactor * industryFactor)
+        val startingRevenue = (initialInvestment * 0.90f * smartsFactor * industryFactor)
             .roundToInt()
             .coerceAtLeast(1_000)
         val startingValuation = (initialInvestment * (0.95f + smartsFactor * 0.4f))
@@ -179,9 +179,14 @@ class BusinessEngine @Inject constructor(
 
         val activeRng = rng ?: GameRandom.forCharacter(character)
         val withCash = financeEngine.applyBusinessInvestment(character, cost)
-        val newEmployees = business.employeeCount + activeRng.nextInt(4, 12)
-        val newRevenue = (business.revenue * (1.25f + activeRng.nextFloat() * 0.15f)).roundToInt()
-        val newValuation = (business.valuation * (1.20f + activeRng.nextFloat() * 0.15f)).roundToInt()
+        val hires = when (business.stage) {
+            CompanyStage.BOOTSTRAP -> activeRng.nextInt(1, 3)
+            CompanyStage.SEED -> activeRng.nextInt(2, 5)
+            CompanyStage.GROWTH, CompanyStage.EXPANSION, CompanyStage.ENTERPRISE -> activeRng.nextInt(4, 10)
+        }
+        val newEmployees = business.employeeCount + hires
+        val newRevenue = (business.revenue * (1.35f + activeRng.nextFloat() * 0.18f)).roundToInt()
+        val newValuation = (business.valuation * (1.22f + activeRng.nextFloat() * 0.15f)).roundToInt()
         val newBurn = calculateAnnualBurn(business.copy(employeeCount = newEmployees, revenue = newRevenue), character.countryCode)
         val newStage = computeNextStage(newValuation, newRevenue, business.stage, character.countryCode)
 
@@ -543,12 +548,22 @@ class BusinessEngine @Inject constructor(
                 EconomicClimate.INFLATION_SURGE -> -0.02f
                 EconomicClimate.RECESSION -> -0.07f
             }
-            val revenueDrift = 0.92f + activeRng.nextFloat() * 0.2f + climateDemand +
-                if (profit >= 0) 0.05f else -0.08f
+            val qualityDemand = ((business.productQuality - 55) * 0.001f).coerceIn(0f, 0.03f)
+            val matureHeadwind = if (business.employeeCount >= 12) -0.025f else 0f
+            val revenueDrift = 0.91f + activeRng.nextFloat() * 0.16f + climateDemand + qualityDemand + matureHeadwind +
+                if (profit >= 0) 0.03f else -0.06f
             val newRevenue = (business.revenue * revenueDrift * policyMultiplier * familySynergy)
                 .roundToInt()
                 .coerceAtLeast(500)
-            val employeeDelta = activeRng.nextInt(-2, 4)
+            val headCostForGrowth = EconomyScaler.scaleAmount(22_000, character.countryCode)
+            val employeeDelta = when {
+                profit < 0 && business.employeeCount > 1 -> {
+                    activeRng.nextFloat()
+                    -1
+                }
+                profit > headCostForGrowth && newRevenue > annualBurn * 1.15f && activeRng.nextFloat() < 0.45f -> 1
+                else -> 0
+            }
             val newEmployees = (business.employeeCount + employeeDelta).coerceIn(1, 200)
 
             val newMorale = if (profit >= 0) {
@@ -655,9 +670,14 @@ class BusinessEngine @Inject constructor(
         countryCode: String,
         climate: EconomicClimate = EconomicClimate.STEADY
     ): Int {
-        val employeeHeadCost = EconomyScaler.scaleAmount(25_000, countryCode)
+        // Bootstrap owner-operated micro firms rely on sweat equity rather than corporate payroll overhead
+        val employeeHeadCost = if (business.stage == CompanyStage.BOOTSTRAP && business.employeeCount <= 2) {
+            EconomyScaler.scaleAmount(10_000, countryCode)
+        } else {
+            EconomyScaler.scaleAmount(22_000, countryCode)
+        }
         val payroll = business.employeeCount * employeeHeadCost
-        val overhead = (business.revenue * 0.35f).roundToInt()
+        val overhead = (business.revenue * 0.32f).roundToInt()
         val climateBurnFactor = when (climate) {
             EconomicClimate.BOOM -> 1.05f
             EconomicClimate.STEADY -> 1.0f

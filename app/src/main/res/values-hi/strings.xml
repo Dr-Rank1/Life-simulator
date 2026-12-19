@@ -119,10 +119,8 @@
     <string name="share_career_job_level">%1$s, लेवल %2$d</string>
     <string name="share_career_former">पूर्व %1$s</string>
     <string name="share_career_freespirit">अपनी शर्तों पर जिंदगी जी</string>
-    <string name="share_family_married_kids">%1$s · %2$d बच्चे से शादी</string>
-    <string name="share_family_married">%1$s से शादी की</string>
-    <string name="share_family_kids_only">%d बच्चे, अकेले उड़ रहे हैं</string>
-    <string name="share_family_never_settled">कभी नहीं बसे</string>
+<string name="share_family_married">%1$s से शादी की</string>
+<string name="share_family_never_settled">कभी नहीं बसे</string>
     <string name="notification_channel_name">जीवन अनुस्मारक</string>
     <string name="notification_channel_description">आपके Maisha जीवन की जांच करने के लिए मैत्रीपूर्ण अनुस्मारक</string>
     <string name="notification_daily_title">¤मैशा¤</string>
@@ -212,8 +210,7 @@
     <string name="section_integration">एकीकरण स्तर</string>
     <string name="section_passports_held">पासपोर्ट रखे गए</string>
     <string name="section_immigration_office">आप्रवासन कार्यालय</string>
-    <string name="immigration_status_summary">वर्तमान वीज़ा: %1$s · %2$d वर्ष शेष</string>
-    <string name="immigration_no_visa">कोई नहीं</string>
+<string name="immigration_no_visa">कोई नहीं</string>
     <string name="immigration_renew_visa_desc">अपने प्रवास को बढ़ाने के लिए कानूनी शुल्क का भुगतान करें। लागत: %1$s</string>
     <string name="immigration_citizenship_desc">नागरिकता परीक्षा में बैठें और कानूनी शुल्क का भुगतान करें (%1$s)। सफलता दोहरी नागरिकता प्रदान करती है।</string>
     <string name="immigration_citizenship_locked">विदेश में %1$d वर्षों के बाद नागरिकता आवेदन खुले हैं (आपके पास %2$d है)।</string>
@@ -223,8 +220,7 @@
     <string name="dialog_renew_visa_body">कागजी कार्रवाई को संसाधित करने के लिए %1$s की कानूनी फीस आवश्यक है। इसे वापस नहीं किया जा सकता.</string>
     <string name="dialog_apply_citizenship_title">नागरिकता के लिए आवेदन करें?</string>
     <string name="dialog_apply_citizenship_body">%1$s की कानूनी फीस आवश्यक है, और आपको अपने स्मार्ट के आधार पर नागरिकता परीक्षा उत्तीर्ण करनी होगी। फेल होने पर फीस वापस नहीं की जाएगी।</string>
-    <string name="format_visa_status">वीज़ा: %1$s (%2$d वर्ष शेष)</string>
-    <string name="msg_visa_renewed">आपका वीज़ा नवीनीकृत हो गया।</string>
+<string name="msg_visa_renewed">आपका वीज़ा नवीनीकृत हो गया।</string>
     <string name="msg_visa_cannot_afford">आप वीज़ा नवीनीकरण शुल्क वहन नहीं कर सकते।</string>
     <string name="msg_visa_ineligible">आप अभी वीज़ा का नवीनीकरण नहीं करा सकते.</string>
     <string name="msg_citizenship_granted">अब आप एक नागरिक हैं - आपके नए पासपोर्ट में आपका स्वागत है।</string>
@@ -411,13 +407,10 @@
     <string name="format_upkeep_monthly">रखरखाव: %s/महीना</string>
     <string name="label_heirloom">विरासत</string>
     <string name="label_heirloom_new">परिवार में नया</string>
-    <string name="format_heirloom_generations">परिवार में %1$d पीढ़ियों के लिए</string>
-    <string name="heirloom_no_upkeep">पीढ़ियों से चला आ रहा है - समय के साथ इसकी सराहना होती है और इसे बेचा नहीं जा सकता।</string>
+<string name="heirloom_no_upkeep">पीढ़ियों से चला आ रहा है - समय के साथ इसकी सराहना होती है और इसे बेचा नहीं जा सकता।</string>
     <string name="format_asset_price_upkeep">%1$s · %2$s/महीना</string>
     <string name="label_insufficient_funds">अपर्याप्त कोष</string>
-    <string name="msg_in_prison">जेल में - %d वर्ष शेष</string>
-    <string name="msg_incarcerated">वर्तमान में कैद - %d वर्ष शेष</string>
-    <string name="section_health">स्वास्थ्य</string>
+<string name="section_health">स्वास्थ्य</string>
     <string name="section_opportunities">अवसर</string>
     <string name="section_lifestyle">जीवनशैली और कल्याण</string>
     <string name="section_side_hustles">साइड हसल</string>
@@ -723,8 +716,7 @@
     <string name="msg_child_need_marriage">बच्चा पैदा करने के लिए आपका विवाहित होना ज़रूरी है।</string>
     <string name="msg_crime_got_away_log">%1$s से दूर हो गया और %2$s प्राप्त हुआ।</string>
     <string name="msg_crime_success">सफलता! आपको %1$s प्राप्त हुआ।</string>
-    <string name="msg_crime_caught">पकड़ा गया! %d वर्ष की सज़ा सुनाई गई।</string>
-    <string name="msg_crime_arrested">तुम्हें गिरफ्तार कर लिया गया! अपना कानूनी प्रतिनिधित्व चुनें.</string>
+<string name="msg_crime_arrested">तुम्हें गिरफ्तार कर लिया गया! अपना कानूनी प्रतिनिधित्व चुनें.</string>
     <string name="msg_trial_acquitted">जूरी ने आपको दोषी नहीं पाया। केस ख़ारिज!</string>
     <string name="msg_trial_no_prison_time">दोषी पाया गया, लेकिन आपको जेल की सजा नहीं मिली।</string>
     <string name="dialog_arrest_title">आप गिरफ़्तार हैं!</string>
@@ -1054,17 +1046,13 @@
     <string name="year_recap_savings_interest">Savings grew by %1$s</string>
     <string name="year_recap_portfolio_up">Portfolio up %1$s</string>
     <string name="year_recap_portfolio_down">Portfolio down %1$s</string>
-    <string name="year_recap_visa_tick">Visa clock: %1$d years left</string>
-    <string name="year_recap_culture_shock">Homesickness hit hard abroad</string>
+<string name="year_recap_culture_shock">Homesickness hit hard abroad</string>
     <string name="year_recap_illness">Health took a hit</string>
     <string name="year_recap_promotion">You earned a promotion</string>
-    <string name="year_recap_quest_streak">Quest streak: %1$d years</string>
-    <string name="year_recap_quests_done">Finished %1$d year quests</string>
-    <string name="msg_year_quest_midyear_complete">Quest progress! %1$d complete</string>
+<string name="msg_year_quest_midyear_complete">Quest progress! %1$d complete</string>
     <string name="section_bucket_spotlight">Bucket list</string>
     <string name="bucket_spotlight_pending">In progress</string>
-    <string name="btn_show_earlier_years">Earlier years (%1$d)</string>
-    <string name="btn_collapse_earlier_years">Show less</string>
+<string name="btn_collapse_earlier_years">Show less</string>
     <string name="actions_subtitle">What will you do?</string>
     <string name="chip_actions_all">All</string>
     <string name="chip_actions_care">Care</string>
@@ -1140,18 +1128,7 @@
     <string name="chip_shop_car">Cars</string>
     <string name="chip_shop_motorbike">Bikes</string>
     <string name="chip_shop_heirloom">Heirlooms</string>
-    <plurals name="child_count">
-        <item quantity="zero">No children</item>
-        <item quantity="one">%d child</item>
-        <item quantity="other">%d children</item>
-    </plurals>
-    <plurals name="years_remaining">
-        <item quantity="one">%d year remaining</item>
-        <item quantity="other">%d years remaining</item>
-    </plurals>
-
-
-    <!-- Synced from EN (interim) -->
+<!-- Synced from EN (interim) -->
     <string name="tip_year_quests">Complete yearly quests on the Life tab for karma and streaks.</string>
     <string name="tip_leisure">Leisure on Actions boosts mood — pick something that fits your age.</string>
     <string name="tip_assets_markets">Savings and investments grow over Age Ups on the Assets Markets tab.</string>

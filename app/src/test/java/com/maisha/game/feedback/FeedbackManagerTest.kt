@@ -170,4 +170,49 @@ class FeedbackManagerTest {
             assertEquals(HapticType.ERROR, underTest.lastHapticTypeTriggered)
         }
     }
+
+    @Test
+    fun newSfxEvents_mapAll21NewSoundEffectsAndRespectSfxVolumeSlider() = runTest {
+        val volFlow = MutableStateFlow(0f)
+        val manager = FeedbackManager.forTest(
+            context = context,
+            soundEnabledFlow = MutableStateFlow(true),
+            hapticsEnabledFlow = MutableStateFlow(true),
+            hapticIntensityFlow = MutableStateFlow(1f),
+            sfxVolumeFlow = volFlow
+        )
+        advanceUntilIdle()
+
+        manager.resetPlayTrackingForTest()
+        manager.playCue(context, FeedbackCue(sound = SoundEffect.COIN))
+        assertFalse("Effects volume at 0 must suppress playback", manager.lastSoundPlayExecuted)
+
+        val expectedNew = listOf(
+            GameFeedbackEvent.TAP_SOFT to SoundEffect.TAP_SOFT,
+            GameFeedbackEvent.TAP_WARM to SoundEffect.TAP_WARM,
+            GameFeedbackEvent.TAP_CRISP to SoundEffect.TAP_CRISP,
+            GameFeedbackEvent.MODAL_SHEET_OPEN to SoundEffect.SHEET_OPEN,
+            GameFeedbackEvent.COIN_CLINK to SoundEffect.COIN,
+            GameFeedbackEvent.CASH_TILL to SoundEffect.TILL,
+            GameFeedbackEvent.SCHOOL_BELL to SoundEffect.SCHOOL_BELL,
+            GameFeedbackEvent.PHONE_BUZZ to SoundEffect.PHONE_BUZZ,
+            GameFeedbackEvent.DOOR_KNOCK to SoundEffect.DOOR_KNOCK,
+            GameFeedbackEvent.HOSPITAL_BEEP to SoundEffect.HOSPITAL_BEEP,
+            GameFeedbackEvent.COURT_GAVEL to SoundEffect.GAVEL,
+            GameFeedbackEvent.CELL_DOOR to SoundEffect.CELL_DOOR,
+            GameFeedbackEvent.BABY_MILESTONE to SoundEffect.BABY_LAUGH,
+            GameFeedbackEvent.WEDDING_BELL to SoundEffect.WEDDING_BELL,
+            GameFeedbackEvent.GRADUATION_CHEER to SoundEffect.GRADUATION_CHEER,
+            GameFeedbackEvent.SKILL_LEVEL_UP to SoundEffect.LEVEL_UP,
+            GameFeedbackEvent.ERROR_ALERT to SoundEffect.ERROR_BUZZ,
+            GameFeedbackEvent.CARD_FLIP to SoundEffect.CARD_FLIP,
+            GameFeedbackEvent.DICE_ROLL to SoundEffect.DICE_ROLL,
+            GameFeedbackEvent.NOTIFICATION_PING to SoundEffect.NOTIFICATION_PING,
+            GameFeedbackEvent.HEARTBEAT_SLOW to SoundEffect.HEARTBEAT_SLOW
+        )
+        expectedNew.forEach { (ev, sfx) ->
+            assertEquals(sfx, FeedbackManager.feedbackCueFor(ev).sound)
+        }
+        manager.release()
+    }
 }

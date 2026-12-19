@@ -43,6 +43,22 @@ enum class AgingDetails {
     WRINKLES_AND_GRAYING
 }
 
+/** Life-stage, career, country-school, and Wardrobe cosmetic outfit categories (Prompt 32). */
+@Serializable
+enum class AvatarOutfitStyle {
+    CASUAL,
+    INFANT_ONESIE,
+    SCHOOL_UNIFORM,
+    WORK_SUIT,
+    WORK_SCRUBS,
+    WORK_HI_VIS,
+    WORK_APRON,
+    GRADUATION_GOWN,
+    WEDDING_ATTIRE,
+    PRISON_UNIFORM,
+    RETIREMENT_CARDIGAN
+}
+
 fun ageStageFor(age: Int): AgeStage = when {
     age <= 2 -> AgeStage.BABY
     age <= 12 -> AgeStage.CHILD
@@ -68,7 +84,9 @@ data class AvatarConfig(
     val facialFeature: Int? = null,
     val facialHair: FacialHairStyle? = null,
     val eyewear: EyewearStyle? = null,
-    val agingDetails: AgingDetails? = null
+    val agingDetails: AgingDetails? = null,
+    val outfitPresetId: String? = null,
+    val backgroundPlateId: String? = null
 ) {
     companion object {
         const val SKIN_TONE_COUNT = 8

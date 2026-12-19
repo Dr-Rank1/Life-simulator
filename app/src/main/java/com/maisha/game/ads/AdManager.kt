@@ -1,6 +1,7 @@
 package com.maisha.game.ads
 
 import android.app.Activity
+import android.content.Context
 import android.os.Handler
 import android.os.Looper
 import android.util.Log
@@ -21,6 +22,8 @@ import com.unity3d.ads.ShowConfiguration
 import com.unity3d.ads.ShowFinishState
 import com.unity3d.ads.UnityAds
 import com.unity3d.ads.UnityAdsError
+import com.unity3d.ads.metadata.MetaData
+import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.CoroutineScope
@@ -36,6 +39,7 @@ typealias AdRewardAction = () -> Unit
 
 @Singleton
 class AdManager @Inject constructor(
+    @ApplicationContext private val context: Context,
     private val settingsRepository: SettingsRepository
 ) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
@@ -56,9 +60,54 @@ class AdManager @Inject constructor(
     @Volatile
     private var isAdFree: Boolean = false
 
+    @Volatile
+    private var personalizedAdsConsent: Boolean = false
+
+    @Volatile
+    private var underAgeAdRestricted: Boolean = false
+
     init {
         scope.launch {
             settingsRepository.isAdFree.collect { isAdFree = it }
+        }
+        scope.launch {
+            settingsRepository.adPersonalizationConsent.collect { consent ->
+                personalizedAdsConsent = consent
+                applyPrivacyMetadata(consent, underAgeAdRestricted)
+            }
+        }
+        scope.launch {
+            settingsRepository.underAgeAdRestricted.collect { restricted ->
+                underAgeAdRestricted = restricted
+                applyPrivacyMetadata(personalizedAdsConsent, restricted)
+            }
+        }
+    }
+
+    /** Loads persisted EEA/UK consent & age flags and commits Unity Ads metadata pre-init. */
+    suspend fun applyPrivacyPreferencesFromRepo() {
+        val (consent, restricted) = settingsRepository.privacyPreferencesSnapshot()
+        personalizedAdsConsent = consent
+        underAgeAdRestricted = restricted
+        applyPrivacyMetadata(consent, restricted)
+    }
+
+    /**
+     * Propagates GDPR / EEA-UK consent and child/under-age non-behavioral signals
+     * into Unity Ads before initialization and on runtime preference changes.
+     */
+    fun applyPrivacyMetadata(personalizedConsent: Boolean, underAgeRestricted: Boolean) {
+        val allowBehavioral = personalizedConsent && !underAgeRestricted
+        runCatching {
+            UnityAds.userConsent = allowBehavioral
+            UnityAds.nonBehavioral = !allowBehavioral
+            MetaData(context).apply {
+                set("gdpr.consent", allowBehavioral)
+                set("privacy.consent", allowBehavioral)
+                set("user.nonbehavioral", !allowBehavioral)
+                set("privacy.useroveragelimit", !underAgeRestricted)
+                commit()
+            }
         }
     }
 
@@ -69,6 +118,7 @@ class AdManager @Inject constructor(
     fun initialize() {
         if (!AdUnitConfig.areAdsGloballyEnabled || _isInitializedFlow.value || isInitializing) return
         isInitializing = true
+        applyPrivacyMetadata(personalizedAdsConsent, underAgeAdRestricted)
 
         val config = runCatching {
             InitializationConfiguration.Builder(AdUnitConfig.GAME_ID)

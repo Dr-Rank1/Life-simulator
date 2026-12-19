@@ -1,0 +1,226 @@
+{
+  "events": [
+    {
+      "id": "birth",
+      "text": "Umezaliwa katika hospitali yenye shughuli nyingi jijini Nairobi. Familia yako inakusanyika ikishangilia kwa vigelegele unapoanza kuvuta pumzi yako ya kwanza.",
+      "choices": [
+        {
+          "label": "Lia kwa sauti kubwa",
+          "resultText": "Ulitangaza kuwasili kwako kwa kilio chenye nguvu. Wauguzi walitabasamu — mtoto mwenye afya njema."
+        },
+        {
+          "label": "Tulia kimya",
+          "resultText": "Ulitazama chumba kwa utulivu. Mama alisema ulikuwa mtoto mwenye busara tangu siku ya kwanza."
+        }
+      ]
+    },
+    {
+      "id": "birth_world",
+      "text": "Umezaliwa katika hospitali ya karibu. Familia yako inakusanyika ikisherehekea unapoanza kuvuta pumzi yako ya kwanza.",
+      "choices": [
+        {
+          "label": "Lia kwa sauti kubwa",
+          "resultText": "Ulitangaza kuwasili kwako kwa kilio chenye nguvu. Wauguzi walitabasamu — mtoto mwenye afya njema."
+        },
+        {
+          "label": "Tulia kimya",
+          "resultText": "Ulitazama chumba kwa utulivu. Familia yako ilisema ulikuwa mtulivu na mwenye fikra tangu siku ya kwanza."
+        }
+      ]
+    },
+    {
+      "id": "first_steps",
+      "text": "Nyumbani, unayumbayumba kwa miguu michanga huku mbwa wa familia akibweka. Mzazi wako anakushangilia.",
+      "choices": [
+        {
+          "label": "Kimbilia mikononi mwa mzazi",
+          "resultText": "Ulijikwaa lakini ukaingia mikononi mwake. Familia nzima ilipiga makofi."
+        },
+        {
+          "label": "Mfukuze mbwa",
+          "resultText": "Mbwa alikimbia pembeni. Ulicheka hadi ukaanguka chini kwa furaha."
+        }
+      ]
+    },
+    {
+      "id": "first_words",
+      "text": "Ulisema neno lako la kwanza mezani wakati wa chakula cha jioni. Kila mtu aliinamisha sikio kukusikiliza.",
+      "choices": [
+        {
+          "label": "Sema \"Mama\"",
+          "resultText": "Machozi ya furaha yalimlenga Mama. Alikukumbatia kwa upendo mwingi."
+        },
+        {
+          "label": "Sema \"Biskuti\"",
+          "resultText": "Meza nzima ilipasuka kwa kicheko. Chakula kilikuwa akilini mwako daima."
+        }
+      ]
+    },
+    {
+      "id": "starting_school",
+      "text": "Siku yako ya kwanza katika shule ya chekechea. Umekamata mkoba wako mpya wa shule huku {transportMode} ikipita barabarani nje.",
+      "choices": [
+        {
+          "label": "Punga mkono kwa ujasiri",
+          "resultText": "Uliingia darasani kama mtoto mkubwa. Mwalimu alivutiwa sana nawe."
+        },
+        {
+          "label": "Lia na kumshika mzazi mguu",
+          "resultText": "Mzazi wako alikaa dakika chache za ziada. Hatimaye ulitulia na kuanza kucheza."
+        },
+        {
+          "label": "Pata marafiki mara moja",
+          "resultText": "Ulimpa mwanafunzi mwenzako biskuti zako. Urafiki mpya ukazaliwa."
+        }
+      ]
+    },
+    {
+      "id": "matatu_ride",
+      "text": "Unapanda matatu kwenda shule ya msingi kwa mara ya kwanza. Muziki mkubwa unapiga na utingo anaita abiria.",
+      "choices": [
+        {
+          "label": "Imba pamoja na muziki",
+          "resultText": "Ulitikisa kichwa kwa mdundo. Abiria walikutabasamu kwa furaha."
+        },
+        {
+          "label": "Hesabu nauli kwa umakini",
+          "resultText": "Ulimpa utingo pesa kamili bila kukosea. Alikupa dole gumba la pongezi."
+        }
+      ]
+    },
+    {
+      "id": "school_bus_ride",
+      "text": "Unapanda {transportMode} kwenda shule ya msingi kwa mara ya kwanza. Muziki unavuma na dereva anakupungia mkono uingie.",
+      "choices": [
+        {
+          "label": "Imba na wanafunzi wenzako",
+          "resultText": "Ulijiunga na wimbo wa vichekesho. Kila mtu alicheka kwa furaha."
+        },
+        {
+          "label": "Fuatilia njia kwa makini",
+          "resultText": "Ulikariri kila kituo njiani. Maarifa yenye manufaa makubwa."
+        }
+      ]
+    },
+    {
+      "id": "first_friendship",
+      "text": "Mwanafunzi mwenzako anakugawia chakula chake cha mchana uliposahau chako nyumbani.",
+      "choices": [
+        {
+          "label": "Mgawie chako kesho",
+          "resultText": "Mkawa marafiki wa chakula cha mchana. Urafiki ulikua kupitia milo ya pamoja."
+        },
+        {
+          "label": "Mshukuru kwa haya",
+          "resultText": "Alitabasamu na kusema si kitu. Ulihisi shukrani kubwa moyoni."
+        }
+      ]
+    },
+    {
+      "id": "sibling_rivalry",
+      "text": "Ndugu yako amechukua rimoti na anakataa kukuruhusu utazame katuni uipendayo.",
+      "choices": [
+        {
+          "label": "Gombania rimoti",
+          "resultText": "Mzazi aliwatenganisha ninyi wawili. Hakuna aliyeshinda mabishano hayo."
+        },
+        {
+          "label": "Kubalianeni zamu",
+          "resultText": "Mliunda ratiba ya pamoja. Ukomavu wa kushangaza."
+        },
+        {
+          "label": "Mshitaki kwa mzazi",
+          "resultText": "Mzazi aliamua kwa upande wako. Ndugu yako akakutolea ulimi."
+        }
+      ]
+    },
+    {
+      "id": "minor_illness",
+      "text": "Unaamka na homa kali na maumivu ya koo. Mzazi anakupeleka kwenye zahanati ya karibu.",
+      "choices": [
+        {
+          "label": "Meza dawa",
+          "resultText": "Dawa chungu ilifanya kazi haraka. Baada ya siku mbili ulikuwa buheri wa afya."
+        },
+        {
+          "label": "Kataa dawa",
+          "resultText": "Homa iliendelea kukusumbua muda mrefu. Ulijutia ukaidi wako."
+        }
+      ]
+    },
+    {
+      "id": "losing_tooth",
+      "text": "Jino lako la kwanza la utoto linang'oka ukiwa unakula githeri wakati wa chakula cha mchana.",
+      "choices": [
+        {
+          "label": "Liweke chini ya mto",
+          "resultText": "Mzazi wako aliacha sarafu ndogo. Hadithi ya jino ilitimia Kenya."
+        },
+        {
+          "label": "Onyesha kila mtu shuleni",
+          "resultText": "Wanafunzi wenzako walishangaa. Ulijiona kama nyota kwa siku nzima."
+        }
+      ]
+    },
+    {
+      "id": "losing_tooth_world",
+      "text": "Jino lako la kwanza la utoto linang'oka wakati wa chakula cha mchana shuleni.",
+      "choices": [
+        {
+          "label": "Liweke chini ya mto",
+          "resultText": "Mzazi wako aliacha zawadi ndogo chini ya mto usiku."
+        },
+        {
+          "label": "Onyesha kila mtu shuleni",
+          "resultText": "Wanafunzi wenzako walishangaa. Ulijiona kama nyota kwa siku nzima."
+        }
+      ]
+    },
+    {
+      "id": "first_phone",
+      "text": "Wazazi wako wanakupa simu janja ya kawaida ili muwasiliane baada ya masomo.",
+      "choices": [
+        {
+          "label": "Itumie kwa uwajibikaji",
+          "resultText": "Ulipiga simu nyumbani baada ya mazoezi na kufanya kazi za shule. Busara kubwa."
+        },
+        {
+          "label": "Kaa macho usiku kwenye mitandao",
+          "resultText": "Ulichunguza vichekesho hadi saa nane usiku. Walimu walikuona ukipiga miayo."
+        },
+        {
+          "label": "Uza muda wa {moneyApp} kwa wanafunzi",
+          "resultText": "Uliendesha biashara ndogo ya salio shuleni. Moyo wa ujasiriamali."
+        }
+      ]
+    },
+    {
+      "id": "high_school_entry",
+      "text": "Matokeo yako ya {secondaryExam} yanawasili pamoja na barua ya kujiunga na shule ya upili. Jina la shule limechapishwa wazi kwenye bahasha.",
+      "choices": [
+        {
+          "label": "Sherehekea na familia",
+          "resultText": "Keki na soda vilitawala nyumbani. Ndugu walipiga simu kukupongeza."
+        },
+        {
+          "label": "Wazia gharama za ada",
+          "resultText": "Mzazi wako alikuhakikishia watatafuta njia. Ulianza kufikiria mustakabali kwa makini."
+        }
+      ]
+    },
+    {
+      "id": "playing_football",
+      "text": "Baada ya shule, unajiunga na mechi ya mpira wa miguu kwenye uwanja wa mtaani.",
+      "choices": [
+        {
+          "label": "Cheza mshambuliaji",
+          "resultText": "Ulifunga bao! Kwa muda mfupi ulikuwa shujaa wa uwanja."
+        },
+        {
+          "label": "Kaa na kutazama",
+          "resultText": "Ulishangilia kutoka pembeni ya uwanja. Labda siku nyingine."
+        }
+      ]
+    }
+  ]
+}
