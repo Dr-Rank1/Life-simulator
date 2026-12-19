@@ -202,17 +202,15 @@ fun SlotPickerScreen(
     }
 
     Column(
-        modifier = rootModifier.padding(horizontal = 14.dp, vertical = 12.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
+        modifier = rootModifier.padding(horizontal = 12.dp, vertical = 8.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        // Warm Sunrise Top Chrome
-        LedgeCard(
-            variant = LedgeCardVariant.RAISED,
-            tone = Tone.WARM,
-            modifier = Modifier.fillMaxWidth()
-        ) {
+        // Warm Sunrise Top Chrome (open header bar instead of heavy boxed card)
+        Column(modifier = Modifier.fillMaxWidth()) {
             Row(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 2.dp, vertical = 4.dp),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
@@ -223,7 +221,7 @@ fun SlotPickerScreen(
                 ) {
                     MaishaSunriseMark(
                         progressProvider = { 1f },
-                        modifier = Modifier.size(36.dp)
+                        modifier = Modifier.size(32.dp)
                     )
                     Column {
                         Text(
@@ -277,17 +275,14 @@ fun SlotPickerScreen(
                     )
                 }
             }
+            HorizontalDivider(color = tokens.hairline)
         }
 
-        LedgeCard(
-            variant = LedgeCardVariant.TINTED,
-            tone = Tone.INFO,
-            hasLedge = false,
-            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
-            modifier = Modifier.fillMaxWidth()
-        ) {
+        Column(modifier = Modifier.fillMaxWidth()) {
             Row(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 4.dp, vertical = 2.dp),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
@@ -325,6 +320,7 @@ fun SlotPickerScreen(
                     )
                 }
             }
+            HorizontalDivider(color = tokens.hairline.copy(alpha = 0.65f))
         }
 
         uiState.statusMessage?.let { status ->
@@ -592,14 +588,15 @@ private fun DailyLifeCard(
     }
 
     LedgeCard(
-        variant = LedgeCardVariant.RAISED,
+        variant = LedgeCardVariant.FLAT,
         tone = Tone.WARM,
-        contentPadding = PaddingValues(14.dp),
+        hasLedge = false,
+        contentPadding = PaddingValues(12.dp),
         modifier = Modifier
             .fillMaxWidth()
             .testTag("daily_life_slot_card")
     ) {
-        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
@@ -607,7 +604,7 @@ private fun DailyLifeCard(
             ) {
                 AvatarImage(
                     config = daily.avatarConfig,
-                    size = 56.dp,
+                    size = 46.dp,
                     age = daily.activeAge ?: 18,
                     forPlayerCharacter = true,
                     expression = if (daily.completedToday) Expression.HAPPY else Expression.NEUTRAL,
@@ -665,7 +662,7 @@ private fun DailyLifeCard(
                     } else {
                         JuaPose.WAVE
                     },
-                    size = 38.dp
+                    size = 32.dp
                 )
             }
 
@@ -788,8 +785,9 @@ private fun OccupiedSlotCard(
     var menuExpanded by remember { mutableStateOf(false) }
 
     LedgeCard(
-        variant = LedgeCardVariant.RAISED,
+        variant = LedgeCardVariant.FLAT,
         tone = if (isAlive) Tone.POSITIVE else Tone.NEUTRAL,
+        hasLedge = false,
         contentPadding = PaddingValues(0.dp),
         modifier = Modifier.fillMaxWidth()
     ) {
@@ -797,7 +795,7 @@ private fun OccupiedSlotCard(
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(96.dp)
+                .height(78.dp)
                 .clip(RoundedCornerShape(topStart = 15.dp, topEnd = 15.dp))
         ) {
             StageBackdropCanvas(
@@ -811,9 +809,9 @@ private fun OccupiedSlotCard(
             Row(
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(horizontal = 12.dp, vertical = 6.dp),
+                    .padding(horizontal = 12.dp, vertical = 5.dp),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 PolaroidSlotFrame(
                     isAlive = isAlive,
@@ -826,7 +824,7 @@ private fun OccupiedSlotCard(
                     )
                     AvatarImage(
                         config = slot.avatarConfig ?: AvatarConfig.DEFAULT,
-                        size = 54.dp,
+                        size = 46.dp,
                         age = slot.age ?: 18,
                         forPlayerCharacter = true,
                         expression = if (isAlive) Expression.HAPPY else Expression.NEUTRAL,
@@ -1084,8 +1082,9 @@ private fun EmptySlotCard(
 ) {
     val tokens = MaishaKitTheme.tokens
     LedgeCard(
-        variant = LedgeCardVariant.TINTED,
+        variant = LedgeCardVariant.FLAT,
         tone = Tone.WARM,
+        hasLedge = false,
         onClick = onStartNewLife,
         modifier = Modifier.fillMaxWidth()
     ) {
@@ -1151,8 +1150,9 @@ private fun CorruptedSlotCard(
 ) {
     val tokens = MaishaKitTheme.tokens
     LedgeCard(
-        variant = LedgeCardVariant.TINTED,
+        variant = LedgeCardVariant.FLAT,
         tone = Tone.DANGER,
+        hasLedge = false,
         modifier = Modifier.fillMaxWidth()
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {

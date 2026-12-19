@@ -128,7 +128,7 @@ class ContextBannerCollapseState(
 
 @Composable
 fun rememberContextBannerCollapseState(
-    collapseRange: Dp = 64.dp
+    collapseRange: Dp = 44.dp
 ): ContextBannerCollapseState {
     val density = LocalDensity.current
     val collapseRangePx = with(density) { collapseRange.toPx() }.coerceAtLeast(1f)
@@ -153,9 +153,9 @@ fun ContextHeaderBanner(
     subtitle: String? = null,
     leadingIcon: ImageVector? = null,
     scrollOffsetPx: Float = 0f,
-    collapseRangePx: Float = 140f,
-    expandedHeight: Dp = 96.dp,
-    collapsedHeight: Dp = 56.dp,
+    collapseRangePx: Float = 110f,
+    expandedHeight: Dp = 70.dp,
+    collapsedHeight: Dp = 48.dp,
     darkTheme: Boolean = MaishaKitTheme.tokens.isDark,
     onBack: (() -> Unit)? = null,
     onDismiss: (() -> Unit)? = null,
@@ -171,7 +171,7 @@ fun ContextHeaderBanner(
     val parallaxPx = if (staticMode) 0f else scrollOffsetPx.coerceIn(0f, safeRange * 1.5f)
 
     val targetMinHeight = lerp(expandedHeight, collapsedHeight, collapse)
-    val verticalPadding = lerp(12.dp, 6.dp, collapse)
+    val verticalPadding = lerp(8.dp, 4.dp, collapse)
     val subtitleAlpha = (1f - (collapse / 0.65f)).coerceIn(0f, 1f)
     val medallionScale = lerp(1f, 0.80f, collapse)
     val titleStyle = if (collapse > 0.65f) {
@@ -295,7 +295,7 @@ fun ContextHeaderBanner(
             if (leadingIcon != null) {
                 Medallion(
                     icon = leadingIcon,
-                    size = MedallionSize.MD,
+                    size = MedallionSize.SM,
                     shape = context.medallionShape,
                     tone = context.medallionTone,
                     modifier = Modifier.graphicsLayer {

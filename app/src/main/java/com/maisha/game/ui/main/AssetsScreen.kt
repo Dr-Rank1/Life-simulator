@@ -442,8 +442,8 @@ fun AssetsScreen(
                 leadingIcon = AppIcons.NavAssets,
                 scrollOffsetPx = bannerState.scrollOffsetPx,
                 collapseRangePx = bannerState.collapseRangePx,
-                expandedHeight = 96.dp,
-                collapsedHeight = 56.dp
+                expandedHeight = 70.dp,
+                collapsedHeight = 48.dp
             )
             LazyColumn(
                 state = assetsListState,
@@ -535,45 +535,39 @@ fun AssetsScreen(
                 }
 
                 item(key = "minor_locked_assets") {
-                    LedgeCard(
-                        modifier = Modifier.fillMaxWidth(),
-                        variant = LedgeCardVariant.RAISED,
-                        tone = Tone.NEUTRAL
-                    ) {
-                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            SectionHeader(
-                                title = stringResource(R.string.screen_assets),
-                                icon = AppIcons.forAssetCategory(AssetCategoryIcon.OVERVIEW),
-                                tone = Tone.MUTED
-                            )
-                            ListRow(
-                                title = stringResource(R.string.asset_cat_real_estate),
-                                subtitle = stringResource(R.string.asset_cat_real_estate_desc),
-                                icon = AppIcons.forAssetCategory(AssetCategoryIcon.REAL_ESTATE),
-                                tone = Tone.MUTED,
-                                variant = LedgeCardVariant.FLAT,
-                                enabled = false,
-                                trailingContent = { AgeLockChip(requiredAge = 18, unlocked = false) }
-                            )
-                            ListRow(
-                                title = stringResource(R.string.asset_cat_vehicles),
-                                subtitle = stringResource(R.string.asset_cat_vehicles_desc),
-                                icon = AppIcons.forAssetCategory(AssetCategoryIcon.VEHICLES),
-                                tone = Tone.MUTED,
-                                variant = LedgeCardVariant.FLAT,
-                                enabled = false,
-                                trailingContent = { AgeLockChip(requiredAge = 18, unlocked = false) }
-                            )
-                            ListRow(
-                                title = stringResource(R.string.asset_cat_credit_debt),
-                                subtitle = stringResource(R.string.debt_sheet_subtitle),
-                                icon = AppIcons.forAssetCategory(AssetCategoryIcon.CREDIT_DEBT),
-                                tone = Tone.MUTED,
-                                variant = LedgeCardVariant.FLAT,
-                                enabled = false,
-                                trailingContent = { AgeLockChip(requiredAge = 18, unlocked = false) }
-                            )
-                        }
+                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        SectionHeader(
+                            title = stringResource(R.string.screen_assets),
+                            icon = AppIcons.forAssetCategory(AssetCategoryIcon.OVERVIEW),
+                            tone = Tone.MUTED
+                        )
+                        ListRow(
+                            title = stringResource(R.string.asset_cat_real_estate),
+                            subtitle = stringResource(R.string.asset_cat_real_estate_desc),
+                            icon = AppIcons.forAssetCategory(AssetCategoryIcon.REAL_ESTATE),
+                            tone = Tone.MUTED,
+                            variant = LedgeCardVariant.FLAT,
+                            enabled = false,
+                            trailingContent = { AgeLockChip(requiredAge = 18, unlocked = false) }
+                        )
+                        ListRow(
+                            title = stringResource(R.string.asset_cat_vehicles),
+                            subtitle = stringResource(R.string.asset_cat_vehicles_desc),
+                            icon = AppIcons.forAssetCategory(AssetCategoryIcon.VEHICLES),
+                            tone = Tone.MUTED,
+                            variant = LedgeCardVariant.FLAT,
+                            enabled = false,
+                            trailingContent = { AgeLockChip(requiredAge = 18, unlocked = false) }
+                        )
+                        ListRow(
+                            title = stringResource(R.string.asset_cat_credit_debt),
+                            subtitle = stringResource(R.string.debt_sheet_subtitle),
+                            icon = AppIcons.forAssetCategory(AssetCategoryIcon.CREDIT_DEBT),
+                            tone = Tone.MUTED,
+                            variant = LedgeCardVariant.FLAT,
+                            enabled = false,
+                            trailingContent = { AgeLockChip(requiredAge = 18, unlocked = false) }
+                        )
                     }
                 }
             } else {

@@ -123,8 +123,8 @@ fun CollectionsScreen(
                     uiState.overallPercent
                 ),
                 leadingIcon = com.maisha.game.ui.theme.AppIcons.HeirloomGem,
-                expandedHeight = 96.dp,
-                collapsedHeight = 56.dp,
+                expandedHeight = 70.dp,
+                collapsedHeight = 48.dp,
                 onBack = onBack
             )
         }

@@ -160,7 +160,7 @@ class SettingsRepository @Inject constructor(
     }
 
     val textScaleMultiplier: Flow<Float> = preferencesFlow().map { prefs ->
-        (prefs[TEXT_SCALE_MULTIPLIER_KEY] ?: 1.0f).coerceIn(1.0f, 2.0f)
+        (prefs[TEXT_SCALE_MULTIPLIER_KEY] ?: 1.0f).coerceIn(0.85f, 2.0f)
     }
 
     val hapticIntensity: Flow<Float> = preferencesFlow().map { prefs ->
@@ -189,7 +189,7 @@ class SettingsRepository @Inject constructor(
     }
 
     suspend fun setTextScaleMultiplier(multiplier: Float) {
-        dataStore.edit { it[TEXT_SCALE_MULTIPLIER_KEY] = multiplier.coerceIn(1.0f, 2.0f) }
+        dataStore.edit { it[TEXT_SCALE_MULTIPLIER_KEY] = multiplier.coerceIn(0.85f, 2.0f) }
     }
 
     suspend fun setHapticIntensity(intensity: Float) {

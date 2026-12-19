@@ -29,6 +29,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -150,100 +151,97 @@ fun ZoneHeaderTile(
         else -> AppIcons.forActionCategory(ActionCategoryIcon.CRIME)
     }
 
-    val shape = RoundedCornerShape(18.dp)
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .clip(shape)
-            .border(BorderStroke(1.dp, toneColors.border), shape)
+            .padding(top = 6.dp)
             .drawWithCache {
-                val grad = Brush.linearGradient(
+                val grad = Brush.horizontalGradient(
                     colors = listOf(
-                        toneColors.container,
-                        tokens.surface
-                    ),
-                    start = Offset.Zero,
-                    end = Offset(size.width, size.height)
+                        toneColors.container.copy(alpha = 0.35f),
+                        Color.Transparent
+                    )
                 )
-                val accentColor = toneColors.accent.copy(alpha = if (tokens.isDark) 0.22f else 0.14f)
-                val accentSoft = toneColors.accent.copy(alpha = if (tokens.isDark) 0.12f else 0.07f)
+                val accentColor = toneColors.accent.copy(alpha = if (tokens.isDark) 0.16f else 0.10f)
+                val accentSoft = toneColors.accent.copy(alpha = if (tokens.isDark) 0.08f else 0.05f)
                 val w = size.width
                 val h = size.height
                 val motifPath = Path().apply {
                     when (zone) {
                         ActionZoneType.CARE -> {
-                            // Rolling hills + sunrise arc
-                            moveTo(w * 0.56f, h)
-                            cubicTo(w * 0.68f, h * 0.35f, w * 0.84f, h * 0.50f, w, h * 0.24f)
+                            moveTo(w * 0.64f, h)
+                            cubicTo(w * 0.74f, h * 0.35f, w * 0.86f, h * 0.50f, w, h * 0.24f)
                             lineTo(w, h)
                             close()
                         }
                         ActionZoneType.EARN -> {
-                            // Rising chart steps
-                            moveTo(w * 0.60f, h * 0.86f)
-                            lineTo(w * 0.72f, h * 0.62f)
-                            lineTo(w * 0.82f, h * 0.68f)
+                            moveTo(w * 0.66f, h * 0.86f)
+                            lineTo(w * 0.76f, h * 0.62f)
+                            lineTo(w * 0.85f, h * 0.68f)
                             lineTo(w * 0.96f, h * 0.26f)
                         }
                         ActionZoneType.GROW -> {
-                            // Ascending leaf / flame curve
-                            moveTo(w * 0.64f, h)
-                            quadraticTo(w * 0.74f, h * 0.34f, w * 0.95f, h * 0.18f)
-                            quadraticTo(w * 0.92f, h * 0.72f, w * 0.64f, h)
+                            moveTo(w * 0.68f, h)
+                            quadraticTo(w * 0.76f, h * 0.34f, w * 0.95f, h * 0.18f)
+                            quadraticTo(w * 0.92f, h * 0.72f, w * 0.68f, h)
                             close()
                         }
                         ActionZoneType.LIVE -> {
-                            // Horizon flight/compass arc
-                            moveTo(w * 0.54f, h * 0.82f)
-                            quadraticTo(w * 0.76f, h * 0.14f, w * 0.96f, h * 0.44f)
+                            moveTo(w * 0.60f, h * 0.82f)
+                            quadraticTo(w * 0.78f, h * 0.14f, w * 0.96f, h * 0.44f)
                         }
                         ActionZoneType.RISK -> {
-                            // Jagged risk chevron band
-                            moveTo(w * 0.62f, h)
-                            lineTo(w * 0.74f, h * 0.36f)
-                            lineTo(w * 0.83f, h * 0.62f)
+                            moveTo(w * 0.66f, h)
+                            lineTo(w * 0.76f, h * 0.36f)
+                            lineTo(w * 0.85f, h * 0.62f)
                             lineTo(w * 0.96f, h * 0.18f)
                             lineTo(w, h)
                             close()
                         }
                     }
                 }
-                val ringCenter = Offset(w * 0.88f, h * 0.32f)
-                val ringRadius = h * 0.48f
-                val stroke = Stroke(width = 3.dp.toPx(), cap = StrokeCap.Round)
+                val ringCenter = Offset(w * 0.90f, h * 0.35f)
+                val ringRadius = h * 0.44f
+                val stroke = Stroke(width = 2.5.dp.toPx(), cap = StrokeCap.Round)
 
                 onDrawBehind {
                     drawRect(brush = grad)
-                    drawCircle(color = accentSoft, radius = ringRadius * 1.15f, center = ringCenter)
-                    drawCircle(color = accentColor, radius = ringRadius * 0.62f, center = ringCenter)
+                    drawCircle(color = accentSoft, radius = ringRadius * 1.1f, center = ringCenter)
+                    drawCircle(color = accentColor, radius = ringRadius * 0.58f, center = ringCenter)
                     if (zone == ActionZoneType.EARN || zone == ActionZoneType.LIVE) {
                         drawPath(path = motifPath, color = accentColor, style = stroke)
                     } else {
                         drawPath(path = motifPath, color = accentColor)
                     }
+                    val strokePx = 1.dp.toPx()
+                    drawLine(
+                        color = toneColors.border.copy(alpha = 0.65f),
+                        start = Offset(0f, size.height - strokePx),
+                        end = Offset(size.width, size.height - strokePx),
+                        strokeWidth = strokePx
+                    )
                 }
             }
-            .padding(horizontal = 14.dp, vertical = 12.dp)
+            .padding(horizontal = 8.dp, vertical = 8.dp)
             .semantics(mergeDescendants = true) { heading() }
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.Top,
-            horizontalArrangement = Arrangement.spacedBy(12.dp)
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             Box(
                 modifier = Modifier
-                    .size(44.dp)
-                    .clip(RoundedCornerShape(14.dp))
-                    .background(toneColors.accent.copy(alpha = 0.16f))
-                    .border(BorderStroke(1.dp, toneColors.border), RoundedCornerShape(14.dp)),
+                    .size(34.dp)
+                    .clip(RoundedCornerShape(10.dp))
+                    .background(toneColors.accent.copy(alpha = 0.16f)),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
                     imageVector = icon,
                     contentDescription = null,
                     tint = toneColors.accent,
-                    modifier = Modifier.size(22.dp)
+                    modifier = Modifier.size(18.dp)
                 )
             }
 

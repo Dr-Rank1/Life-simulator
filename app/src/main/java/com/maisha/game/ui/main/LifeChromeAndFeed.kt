@@ -497,8 +497,8 @@ internal fun LifeTopBar(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .heightIn(min = 56.dp)
-                .padding(horizontal = 6.dp, vertical = 6.dp)
+                .heightIn(min = 50.dp)
+                .padding(horizontal = 6.dp, vertical = 3.dp)
                 .semantics { isTraversalGroup = true },
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(4.dp)
@@ -1222,10 +1222,10 @@ private fun NetWorthDeltaPill(
     }
 }
 
-internal val COMPACT_HERO_MAX_HEIGHT = 232.dp
+internal val COMPACT_HERO_MAX_HEIGHT = 178.dp
 
 internal fun compactHeroMaxHeightForFontScale(fontScale: Float): Dp =
-    if (fontScale >= 1.45f) 340.dp else COMPACT_HERO_MAX_HEIGHT
+    if (fontScale >= 1.45f) 268.dp else COMPACT_HERO_MAX_HEIGHT
 
 /**
  * Collapsing Hero Scene (`224.dp -> 0.dp`, expanding cleanly to `334.dp` at large font scales)
@@ -1348,17 +1348,17 @@ internal fun CompactLifeHeroScene(
             Column(
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(horizontal = 12.dp, vertical = 8.dp),
+                    .padding(horizontal = 12.dp, vertical = 6.dp),
                 verticalArrangement = Arrangement.SpaceBetween
             ) {
-                val heroAvatarOuter = if (isLargeScale) 68.dp else 84.dp
-                val heroAvatarInner = if (isLargeScale) 64 else 80
+                val heroAvatarOuter = if (isLargeScale) 58.dp else 68.dp
+                val heroAvatarInner = if (isLargeScale) 54 else 64
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 4.dp, vertical = 2.dp),
+                        .padding(horizontal = 4.dp, vertical = 1.dp),
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     Box(
                         modifier = Modifier
@@ -1464,16 +1464,12 @@ internal fun CompactLifeHeroScene(
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .background(
-                            color = tokens.surface.copy(alpha = if (useGlass) 0.88f else 0.96f),
-                            shape = RoundedCornerShape(18.dp)
-                        )
-                        .border(1.dp, tokens.hairline, RoundedCornerShape(18.dp))
+                        .background(tokens.canvas.copy(alpha = if (useGlass) 0.72f else 0.90f))
                 ) {
                     StatOrbRow(
                         items = orbItems,
-                        orbSize = 46.dp,
-                        modifier = Modifier.padding(horizontal = 6.dp, vertical = 4.dp)
+                        orbSize = 40.dp,
+                        modifier = Modifier.padding(horizontal = 4.dp, vertical = 2.dp)
                     )
                 }
             }
@@ -1725,10 +1721,10 @@ internal fun YearRecapFeedCard(
 
     LedgeCard(
         modifier = modifier,
-        variant = LedgeCardVariant.TINTED,
+        variant = LedgeCardVariant.FLAT,
         tone = Tone.WARM,
-        hasLedge = true,
-        contentPadding = PaddingValues(14.dp)
+        hasLedge = false,
+        contentPadding = PaddingValues(12.dp)
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(
@@ -2375,7 +2371,7 @@ internal fun ThisYearPrioritySection(
 
     Column(
         modifier = modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(8.dp)
+        verticalArrangement = Arrangement.spacedBy(2.dp)
     ) {
         SectionHeader(
             title = stringResource(R.string.life_this_year_title),
@@ -2389,7 +2385,7 @@ internal fun ThisYearPrioritySection(
                 subtitle = stringResource(item.descRes),
                 icon = item.icon,
                 tone = item.tone,
-                variant = LedgeCardVariant.RAISED,
+                variant = LedgeCardVariant.FLAT,
                 onClick = item.onClick
             )
         }
@@ -2550,13 +2546,13 @@ internal fun YearStoryBubbleRow(
     val bubbleTone = if (isMilestoneEntry) Tone.WARM else category.tone
     val toneColors = tokens.resolve(bubbleTone)
     val bubbleBg = if (isMilestoneEntry) {
-        tokens.warm.container
+        tokens.warm.container.copy(alpha = 0.65f)
     } else {
-        tokens.surfaceElevated.copy(alpha = 0.72f)
+        Color.Transparent
     }
-    val bubbleBorder = if (isMilestoneEntry) tokens.warm.border else tokens.hairline.copy(alpha = 0.75f)
+    val bubbleBorder = if (isMilestoneEntry) tokens.warm.border else Color.Transparent
     val bottomShape = if (isLastInYear) {
-        RoundedCornerShape(bottomStart = 16.dp, bottomEnd = 16.dp)
+        RoundedCornerShape(bottomStart = 12.dp, bottomEnd = 12.dp)
     } else {
         RoundedCornerShape(0.dp)
     }
@@ -2564,16 +2560,16 @@ internal fun YearStoryBubbleRow(
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .padding(bottom = if (isLastInYear) 8.dp else 0.dp)
+            .padding(bottom = if (isLastInYear) 6.dp else 0.dp)
             .clip(bottomShape)
             .background(chapterBg)
             .drawBehind {
                 val strokePx = 1.dp.toPx()
-                drawLine(chapterBorder, Offset(strokePx / 2f, 0f), Offset(strokePx / 2f, size.height), strokePx)
-                drawLine(chapterBorder, Offset(size.width - strokePx / 2f, 0f), Offset(size.width - strokePx / 2f, size.height), strokePx)
+                drawLine(chapterBorder.copy(alpha = 0.45f), Offset(strokePx / 2f, 0f), Offset(strokePx / 2f, size.height), strokePx)
+                drawLine(chapterBorder.copy(alpha = 0.45f), Offset(size.width - strokePx / 2f, 0f), Offset(size.width - strokePx / 2f, size.height), strokePx)
                 if (isLastInYear) {
                     drawLine(
-                        chapterBorder,
+                        chapterBorder.copy(alpha = 0.65f),
                         Offset(0f, size.height - strokePx / 2f),
                         Offset(size.width, size.height - strokePx / 2f),
                         strokePx
@@ -2581,10 +2577,10 @@ internal fun YearStoryBubbleRow(
                 }
             }
             .padding(
-                start = 10.dp,
-                end = 10.dp,
-                top = 6.dp,
-                bottom = if (isLastInYear) 10.dp else 4.dp
+                start = 8.dp,
+                end = 8.dp,
+                top = 4.dp,
+                bottom = if (isLastInYear) 8.dp else 2.dp
             )
     ) {
         val skipMotion = LocalReducedMotion.current || LocalPerformanceTier.current == PerformanceTier.LOW
@@ -2606,9 +2602,9 @@ internal fun YearStoryBubbleRow(
             }
         }
         Surface(
-            shape = RoundedCornerShape(14.dp),
+            shape = RoundedCornerShape(10.dp),
             color = bubbleBg,
-            border = BorderStroke(if (isMilestoneEntry) 1.3.dp else 1.dp, bubbleBorder),
+            border = if (isMilestoneEntry) BorderStroke(1.2.dp, bubbleBorder) else null,
             modifier = Modifier
                 .fillMaxWidth()
                 .then(
@@ -2658,7 +2654,7 @@ internal fun YearStoryBubbleRow(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 10.dp, vertical = 10.dp),
+                    .padding(horizontal = 6.dp, vertical = 6.dp),
                 verticalAlignment = Alignment.Top,
                 horizontalArrangement = Arrangement.spacedBy(10.dp)
             ) {
@@ -2729,6 +2725,13 @@ internal fun YearStoryBubbleRow(
                     }
                 }
             }
+        }
+        if (!isLastInYear && !isMilestoneEntry) {
+            HorizontalDivider(
+                thickness = 0.75.dp,
+                color = tokens.hairline.copy(alpha = 0.45f),
+                modifier = Modifier.padding(start = 46.dp, top = 2.dp)
+            )
         }
     }
 }

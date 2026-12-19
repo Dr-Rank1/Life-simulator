@@ -1,14 +1,20 @@
 package com.maisha.game.ui.components
 
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.snap
+import androidx.compose.animation.core.spring
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.waitForUpOrCancellation
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -21,28 +27,45 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.scale
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.disabled
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.maisha.game.R
+import com.maisha.game.feedback.HapticType
+import com.maisha.game.ui.feedback.LocalFeedbackManager
 import com.maisha.game.ui.kit.AgeLockChip
-import com.maisha.game.ui.kit.LedgeCard
-import com.maisha.game.ui.kit.LedgeCardVariant
 import com.maisha.game.ui.kit.PriceChip
 import com.maisha.game.ui.kit.RiskChip
 import com.maisha.game.ui.kit.StatusPill
 import com.maisha.game.ui.kit.TagChip
+import com.maisha.game.ui.kit.kitSwitchFocusTarget
 import com.maisha.game.ui.theme.AppIcons
+import com.maisha.game.ui.theme.LocalReducedMotion
 import com.maisha.game.ui.theme.MaishaKitTheme
 import com.maisha.game.ui.theme.Tone
 import com.maisha.game.ui.theme.icons.rounded.ChevronRight
@@ -115,28 +138,81 @@ fun ActionCard(
         if (usedThisYear) add(stringResource(R.string.action_used_this_year))
         if (lockReason != null) add(lockReason)
     }
+    val cdJoined = cdParts.joinToString(". ")
+    val reducedMotion = LocalReducedMotion.current
+    val feedbackManager = runCatching { LocalFeedbackManager.current }.getOrNull()
+    val view = LocalView.current
+    var pressed by remember { mutableStateOf(false) }
+    var isFocused by remember { mutableStateOf(false) }
+    val pressScale by animateFloatAsState(
+        targetValue = if (pressed && effectiveEnabled) 0.988f else 1f,
+        animationSpec = if (reducedMotion) snap() else spring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = Spring.StiffnessMediumLow),
+        label = "actionRowScale"
+    )
+    val rowBg = when {
+        !effectiveEnabled -> Color.Transparent
+        pressed || isFocused -> tokens.surfaceElevated
+        accent == ActionCardAccent.RISK -> tokens.danger.container.copy(alpha = 0.24f)
+        else -> Color.Transparent
+    }
 
-    LedgeCard(
+    Column(
         modifier = modifier
             .fillMaxWidth()
-            .heightIn(min = 64.dp),
-        variant = when {
-            !effectiveEnabled -> LedgeCardVariant.FLAT
-            accent == ActionCardAccent.RISK -> LedgeCardVariant.TINTED
-            else -> LedgeCardVariant.RAISED
-        },
-        tone = cardTone,
-        hasLedge = effectiveEnabled,
-        cornerRadius = 16.dp,
-        contentPadding = PaddingValues(horizontal = 14.dp, vertical = 12.dp),
-        onClick = onClick,
-        enabled = effectiveEnabled,
-        contentDescription = cdParts.joinToString(". ")
+            .scale(pressScale)
+            .clip(RoundedCornerShape(10.dp))
+            .background(rowBg)
+            .then(
+                if (isFocused) {
+                    Modifier.border(BorderStroke(1.5.dp, tokens.brand.accent), RoundedCornerShape(10.dp))
+                } else {
+                    Modifier
+                }
+            )
+            .semantics(mergeDescendants = true) {
+                role = Role.Button
+                contentDescription = cdJoined
+                if (!effectiveEnabled) {
+                    disabled()
+                } else {
+                    this.onClick(label = cdJoined) {
+                        onClick()
+                        true
+                    }
+                }
+            }
+            .kitSwitchFocusTarget(
+                enabled = effectiveEnabled,
+                onFocusedChanged = { isFocused = it },
+                onActivate = onClick
+            )
+            .then(
+                if (effectiveEnabled) {
+                    Modifier.pointerInput(effectiveEnabled, onClick) {
+                        awaitEachGesture {
+                            awaitFirstDown(requireUnconsumed = false)
+                            pressed = true
+                            feedbackManager?.triggerHaptic(view, HapticType.LIGHT_TAP)
+                            try {
+                                val up = waitForUpOrCancellation()
+                                if (up != null) onClick()
+                            } finally {
+                                pressed = false
+                            }
+                        }
+                    }
+                } else {
+                    Modifier
+                }
+            )
     ) {
         Row(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = 52.dp)
+                .padding(horizontal = 6.dp, vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp)
+            horizontalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             val ctxPalette = if (effectiveEnabled && accent == ActionCardAccent.DEFAULT) {
                 com.maisha.game.ui.theme.LocalMaishaContext.current?.palette(tokens.isDark)
@@ -160,17 +236,17 @@ fun ActionCard(
             }
             Box(
                 modifier = Modifier
-                    .size(44.dp)
-                    .clip(RoundedCornerShape(12.dp))
+                    .size(38.dp)
+                    .clip(RoundedCornerShape(10.dp))
                     .background(plateBg)
-                    .border(BorderStroke(1.dp, plateBorder), RoundedCornerShape(12.dp)),
+                    .border(BorderStroke(1.dp, plateBorder), RoundedCornerShape(10.dp)),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
                     imageVector = if (!effectiveEnabled && lockReason != null) AppIcons.Lock else icon,
                     contentDescription = null,
                     tint = plateTint,
-                    modifier = Modifier.size(22.dp)
+                    modifier = Modifier.size(19.dp)
                 )
             }
 
@@ -291,6 +367,11 @@ fun ActionCard(
                 modifier = Modifier.size(20.dp)
             )
         }
+        HorizontalDivider(
+            thickness = 0.75.dp,
+            color = tokens.hairline.copy(alpha = 0.55f),
+            modifier = Modifier.padding(start = 54.dp)
+        )
     }
 }
 

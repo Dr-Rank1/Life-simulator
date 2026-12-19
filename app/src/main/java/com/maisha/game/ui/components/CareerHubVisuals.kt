@@ -22,6 +22,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -370,103 +371,100 @@ fun JobSeekerOrApprenticeHeroCard(
         )
     }
 
-    LedgeCard(
-        modifier = modifier.fillMaxWidth(),
-        variant = LedgeCardVariant.RAISED,
-        tone = heroTone,
-        hasLedge = true,
-        cornerRadius = 18.dp,
-        contentPadding = PaddingValues(14.dp)
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(vertical = 4.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(66.dp)
+                .clip(RoundedCornerShape(10.dp))
+        ) {
+            StorySceneComposedCanvas(
+                spec = sceneSpec,
+                modifier = Modifier.fillMaxSize(),
+                resultZoom = false
+            )
             Box(
                 modifier = Modifier
-                    .fillMaxWidth()
-                    .height(88.dp)
-                    .clip(RoundedCornerShape(12.dp))
-            ) {
-                StorySceneComposedCanvas(
-                    spec = sceneSpec,
-                    modifier = Modifier.fillMaxSize(),
-                    resultZoom = false
-                )
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .background(
-                            Brush.verticalGradient(
-                                listOf(Color.Transparent, tokens.surface.copy(alpha = 0.72f))
-                            )
+                    .fillMaxSize()
+                    .background(
+                        Brush.verticalGradient(
+                            listOf(Color.Transparent, tokens.canvas.copy(alpha = 0.85f))
                         )
-                )
-                StatusPill(
-                    label = when {
-                        inApprenticeship -> profile.apprenticeshipName ?: stringResource(R.string.career_hub_apprentice_pill)
-                        unemp.isActive -> stringResource(R.string.career_hub_unemployed_pill)
-                        else -> stringResource(R.string.career_hub_seeker_pill)
-                    },
-                    tone = heroTone,
-                    modifier = Modifier
-                        .align(Alignment.BottomStart)
-                        .padding(8.dp)
-                )
-            }
-
-            if (unemp.isActive) {
-                Text(
-                    text = unemp.lastRoleTitle?.let {
-                        stringResource(R.string.jobloss_subtitle_fmt, it, character.career.unemploymentGapYears)
-                    } ?: stringResource(R.string.jobloss_subtitle_default),
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.Bold,
-                    color = tokens.inkPrimary
-                )
-                StatBar(
-                    label = "${stringResource(R.string.jobloss_runway_title)} · ${unemp.savingsRunwayMonths} mo",
-                    value = ((unemp.savingsRunwayMonths * 100) / 18).coerceIn(0, 100),
-                    icon = AppIcons.Wealth,
-                    tone = heroTone
-                )
-                LedgeButton(
-                    text = stringResource(R.string.section_jobloss_recovery),
-                    onClick = onOpenRecovery,
-                    variant = LedgeButtonVariant.PRIMARY,
-                    tone = heroTone,
-                    size = LedgeButtonSize.MEDIUM,
-                    fillMaxWidth = true
-                )
-            } else {
-                Text(
-                    text = if (inApprenticeship) {
-                        stringResource(
-                            R.string.career_hub_apprentice_desc_fmt,
-                            character.career.activeApprenticeshipYearsRemaining
-                        )
-                    } else {
-                        stringResource(R.string.career_hub_seeker_title)
-                    },
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.Bold,
-                    color = tokens.inkPrimary
-                )
-                if (hireChancePct != null) {
-                    StatBar(
-                        label = stringResource(R.string.career_hub_hire_readiness),
-                        value = hireChancePct.coerceIn(0, 100),
-                        icon = AppIcons.Career,
-                        tone = Tone.POSITIVE
                     )
-                }
-                LedgeButton(
-                    text = stringResource(R.string.section_job_market),
-                    onClick = onOpenJobMarket,
-                    variant = LedgeButtonVariant.PRIMARY,
-                    tone = Tone.BRAND,
-                    size = LedgeButtonSize.MEDIUM,
-                    fillMaxWidth = true
+            )
+            StatusPill(
+                label = when {
+                    inApprenticeship -> profile.apprenticeshipName ?: stringResource(R.string.career_hub_apprentice_pill)
+                    unemp.isActive -> stringResource(R.string.career_hub_unemployed_pill)
+                    else -> stringResource(R.string.career_hub_seeker_pill)
+                },
+                tone = heroTone,
+                modifier = Modifier
+                    .align(Alignment.BottomStart)
+                    .padding(8.dp)
+            )
+        }
+
+        if (unemp.isActive) {
+            Text(
+                text = unemp.lastRoleTitle?.let {
+                    stringResource(R.string.jobloss_subtitle_fmt, it, character.career.unemploymentGapYears)
+                } ?: stringResource(R.string.jobloss_subtitle_default),
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.Bold,
+                color = tokens.inkPrimary
+            )
+            StatBar(
+                label = "${stringResource(R.string.jobloss_runway_title)} · ${unemp.savingsRunwayMonths} mo",
+                value = ((unemp.savingsRunwayMonths * 100) / 18).coerceIn(0, 100),
+                icon = AppIcons.Wealth,
+                tone = heroTone
+            )
+            LedgeButton(
+                text = stringResource(R.string.section_jobloss_recovery),
+                onClick = onOpenRecovery,
+                variant = LedgeButtonVariant.PRIMARY,
+                tone = heroTone,
+                size = LedgeButtonSize.MEDIUM,
+                fillMaxWidth = true
+            )
+        } else {
+            Text(
+                text = if (inApprenticeship) {
+                    stringResource(
+                        R.string.career_hub_apprentice_desc_fmt,
+                        character.career.activeApprenticeshipYearsRemaining
+                    )
+                } else {
+                    stringResource(R.string.career_hub_seeker_title)
+                },
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.Bold,
+                color = tokens.inkPrimary
+            )
+            if (hireChancePct != null) {
+                StatBar(
+                    label = stringResource(R.string.career_hub_hire_readiness),
+                    value = hireChancePct.coerceIn(0, 100),
+                    icon = AppIcons.Career,
+                    tone = Tone.POSITIVE
                 )
             }
+            LedgeButton(
+                text = stringResource(R.string.section_job_market),
+                onClick = onOpenJobMarket,
+                variant = LedgeButtonVariant.PRIMARY,
+                tone = Tone.BRAND,
+                size = LedgeButtonSize.MEDIUM,
+                fillMaxWidth = true
+            )
         }
+        HorizontalDivider(color = tokens.hairline.copy(alpha = 0.65f))
     }
 }
 

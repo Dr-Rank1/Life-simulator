@@ -4327,6 +4327,7 @@
     <string name="settings_haptic_intensity_cd">Haptic intensity, %1$d percent</string>
     <string name="settings_text_size_title">Text size</string>
     <string name="settings_text_size_desc">Scale game typography across sheets, feeds, and story events up to 200%.</string>
+    <string name="settings_text_size_compact">0.85x Compact</string>
     <string name="settings_text_size_default">1.0x Standard</string>
     <string name="settings_text_size_large">1.25x Large</string>
     <string name="settings_text_size_xl">1.5x Extra large</string>

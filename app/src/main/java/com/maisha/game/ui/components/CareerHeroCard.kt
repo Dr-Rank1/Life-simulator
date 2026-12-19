@@ -174,22 +174,22 @@ fun CareerHeroCard(
 
     LedgeCard(
         modifier = modifier.fillMaxWidth(),
-        variant = LedgeCardVariant.RAISED,
+        variant = LedgeCardVariant.FLAT,
         tone = heroTone,
-        hasLedge = true,
-        cornerRadius = 20.dp,
-        contentPadding = PaddingValues(16.dp)
+        hasLedge = false,
+        cornerRadius = 14.dp,
+        contentPadding = PaddingValues(12.dp)
     ) {
         Column(
             modifier = Modifier.fillMaxWidth(),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
+            verticalArrangement = Arrangement.spacedBy(9.dp)
         ) {
             // Illustrated Employer Industry StoryScene Banner + Latest Review Pill (Prompt 60)
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(100.dp)
-                    .clip(RoundedCornerShape(14.dp))
+                    .height(76.dp)
+                    .clip(RoundedCornerShape(12.dp))
             ) {
                 StorySceneComposedCanvas(
                     spec = bannerSceneSpec,

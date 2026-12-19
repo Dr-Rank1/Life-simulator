@@ -275,8 +275,8 @@ fun SheetScaffoldContent(
                 leadingIcon = leadingIcon,
                 scrollOffsetPx = effectiveScrollPx,
                 collapseRangePx = collapseRangePx,
-                expandedHeight = 96.dp,
-                collapsedHeight = 56.dp,
+                expandedHeight = 70.dp,
+                collapsedHeight = 48.dp,
                 darkTheme = tokens.isDark,
                 onDismiss = onDismiss
             )

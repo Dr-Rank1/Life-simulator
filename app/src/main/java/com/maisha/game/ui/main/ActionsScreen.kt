@@ -8,6 +8,7 @@ import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -43,6 +44,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.graphicsLayer
@@ -446,8 +448,8 @@ fun ActionsScreen(
                         leadingIcon = AppIcons.PrisonBars,
                         scrollOffsetPx = prisonBannerState.scrollOffsetPx,
                         collapseRangePx = prisonBannerState.collapseRangePx,
-                        expandedHeight = 96.dp,
-                        collapsedHeight = 56.dp
+                        expandedHeight = 70.dp,
+                        collapsedHeight = 48.dp
                     )
                     LazyColumn(
                         state = prisonListState,
@@ -545,8 +547,8 @@ fun ActionsScreen(
                         leadingIcon = AppIcons.NavActions,
                         scrollOffsetPx = feedBannerState.scrollOffsetPx,
                         collapseRangePx = feedBannerState.collapseRangePx,
-                        expandedHeight = 96.dp,
-                        collapsedHeight = 56.dp
+                        expandedHeight = 70.dp,
+                        collapsedHeight = 48.dp
                     )
                     LazyColumn(
                         state = feedListState,
@@ -554,8 +556,8 @@ fun ActionsScreen(
                             .fillMaxWidth()
                             .weight(1f)
                             .testTag("actions_feed_list"),
-                        contentPadding = PaddingValues(start = 16.dp, top = 10.dp, end = 16.dp, bottom = 28.dp),
-                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                        contentPadding = PaddingValues(start = 12.dp, top = 6.dp, end = 12.dp, bottom = 24.dp),
+                        verticalArrangement = Arrangement.spacedBy(4.dp)
                     ) {
                 if (crimeStatus.kind != CrimeStatusKind.CLEAR) {
                     item(key = "civilian_crime_status") {
@@ -582,7 +584,7 @@ fun ActionsScreen(
                             contentPadding = PaddingValues(horizontal = 2.dp)
                         ) {
                             items(suggestions, key = { it.key }) { item ->
-                                val cardWidth = if (LocalDensity.current.fontScale >= 1.45f) 320.dp else 284.dp
+                                val cardWidth = if (LocalDensity.current.fontScale >= 1.45f) 264.dp else 208.dp
                                 SuggestedActionCard(
                                     item = item,
                                     modifier = Modifier.width(cardWidth)
@@ -1155,32 +1157,32 @@ private fun SuggestedActionCard(
     val toneColors = tokens.resolve(item.tone)
 
     LedgeCard(
-        modifier = modifier.heightIn(min = 96.dp),
-        variant = LedgeCardVariant.TINTED,
+        modifier = modifier.heightIn(min = 76.dp),
+        variant = LedgeCardVariant.FLAT,
         tone = item.tone,
-        hasLedge = true,
-        contentPadding = PaddingValues(14.dp),
+        hasLedge = false,
+        contentPadding = PaddingValues(11.dp),
         onClick = item.onClick
     ) {
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
             FlowRow(
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalArrangement = Arrangement.spacedBy(6.dp)
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp)
             ) {
                 Box(
                     modifier = Modifier
                         .align(Alignment.CenterVertically)
-                        .size(36.dp)
-                        .clip(RoundedCornerShape(10.dp))
+                        .size(32.dp)
+                        .clip(RoundedCornerShape(9.dp))
                         .background(toneColors.container)
-                        .border(BorderStroke(1.dp, toneColors.border), RoundedCornerShape(10.dp)),
+                        .border(BorderStroke(1.dp, toneColors.border), RoundedCornerShape(9.dp)),
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
                         imageVector = item.icon,
                         contentDescription = null,
                         tint = toneColors.accent,
-                        modifier = Modifier.size(18.dp)
+                        modifier = Modifier.size(16.dp)
                     )
                 }
                 TagChip(
@@ -1219,19 +1221,19 @@ private fun RiskZoneGateTile(
     onToggle: () -> Unit
 ) {
     val tokens = MaishaKitTheme.tokens
-    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        LedgeCard(
-            variant = LedgeCardVariant.TINTED,
-            tone = Tone.DANGER,
-            hasLedge = true,
-            cornerRadius = 18.dp,
-            contentPadding = PaddingValues(12.dp),
-            onClick = onToggle
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = 48.dp)
+                .clickable(role = Role.Button, onClick = onToggle)
         ) {
             Row(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(end = 6.dp),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(10.dp)
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 ZoneHeaderTile(
                     zone = ActionZoneType.RISK,
@@ -1244,7 +1246,7 @@ private fun RiskZoneGateTile(
                     contentDescription = null,
                     tint = tokens.danger.accent,
                     modifier = Modifier
-                        .size(22.dp)
+                        .size(20.dp)
                         .graphicsLayer { rotationZ = if (expanded) 90f else 0f }
                 )
             }

@@ -744,8 +744,8 @@ fun CareerScreen(
                 leadingIcon = careerHeroIcon,
                 scrollOffsetPx = bannerState.scrollOffsetPx,
                 collapseRangePx = bannerState.collapseRangePx,
-                expandedHeight = 96.dp,
-                collapsedHeight = 56.dp
+                expandedHeight = 70.dp,
+                collapsedHeight = 48.dp
             )
             Column(
                 modifier = Modifier

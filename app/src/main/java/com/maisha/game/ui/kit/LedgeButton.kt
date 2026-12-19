@@ -95,24 +95,24 @@ enum class LedgeButtonSize(
 ) {
     SMALL(
         minHeight = 48.dp,
-        horizontalPadding = 14.dp,
-        fontSizeSp = 13f,
-        iconSize = 16.dp,
-        cornerRadius = 12.dp
+        horizontalPadding = 12.dp,
+        fontSizeSp = 12.5f,
+        iconSize = 15.dp,
+        cornerRadius = 11.dp
     ),
     MEDIUM(
+        minHeight = 48.dp,
+        horizontalPadding = 14.dp,
+        fontSizeSp = 13.5f,
+        iconSize = 17.dp,
+        cornerRadius = 12.dp
+    ),
+    LARGE(
         minHeight = 52.dp,
         horizontalPadding = 18.dp,
         fontSizeSp = 14.5f,
         iconSize = 18.dp,
         cornerRadius = 14.dp
-    ),
-    LARGE(
-        minHeight = 58.dp,
-        horizontalPadding = 22.dp,
-        fontSizeSp = 16f,
-        iconSize = 20.dp,
-        cornerRadius = 16.dp
     )
 }
 

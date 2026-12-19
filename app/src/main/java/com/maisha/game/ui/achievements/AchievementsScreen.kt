@@ -134,8 +134,8 @@ fun AchievementsScreen(
                 title = stringResource(R.string.screen_achievements),
                 subtitle = if (totalCount > 0) "$unlockedCount / $totalCount" else null,
                 leadingIcon = AppIcons.Achievements,
-                expandedHeight = 96.dp,
-                collapsedHeight = 56.dp,
+                expandedHeight = 70.dp,
+                collapsedHeight = 48.dp,
                 onBack = onBack,
                 trailingContent = if (onOpenCollections != null) {
                     {

@@ -214,8 +214,8 @@ fun SettingsScreen(
                 subtitle = stringResource(R.string.settings_banner_subtitle),
                 leadingIcon = AppIcons.SettingsAppearance,
                 scrollOffsetPx = scrollState.value.toFloat(),
-                expandedHeight = 96.dp,
-                collapsedHeight = 56.dp,
+                expandedHeight = 70.dp,
+                collapsedHeight = 48.dp,
                 onBack = onBack
             )
         }
@@ -404,6 +404,7 @@ fun SettingsScreen(
                     color = tokens.inkSecondary
                 )
                 val textScaleOptions = listOf(
+                    0.85f to R.string.settings_text_size_compact,
                     1.0f to R.string.settings_text_size_default,
                     1.25f to R.string.settings_text_size_large,
                     1.5f to R.string.settings_text_size_xl,

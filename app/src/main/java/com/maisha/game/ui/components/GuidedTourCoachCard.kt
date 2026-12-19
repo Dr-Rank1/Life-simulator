@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -31,8 +32,6 @@ import com.maisha.game.data.local.OnboardingTips
 import com.maisha.game.ui.kit.LedgeButton
 import com.maisha.game.ui.kit.LedgeButtonSize
 import com.maisha.game.ui.kit.LedgeButtonVariant
-import com.maisha.game.ui.kit.LedgeCard
-import com.maisha.game.ui.kit.LedgeCardVariant
 import com.maisha.game.ui.kit.StatusPill
 import com.maisha.game.ui.theme.AppIcons
 import com.maisha.game.ui.theme.MaishaKitTheme
@@ -106,21 +105,21 @@ fun GuidedTourCoachCard(
     }
     val isLastOnLifeOrEvent = step == GuidedTourStep.ACTIONS_TAB || step == GuidedTourStep.FIRST_EVENT
 
-    LedgeCard(
-        variant = LedgeCardVariant.TINTED,
-        tone = Tone.BRAND,
+    Column(
         modifier = modifier
             .fillMaxWidth()
+            .background(tokens.brand.container.copy(alpha = 0.28f))
             .semantics { liveRegion = LiveRegionMode.Polite }
     ) {
+        Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 8.dp)) {
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(10.dp)
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             JuaMascot(
                 pose = juaPose,
-                size = 44.dp
+                size = 34.dp
             )
             Column(modifier = Modifier.weight(1f)) {
                 StatusPill(
@@ -151,7 +150,7 @@ fun GuidedTourCoachCard(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(top = 10.dp),
+                .padding(top = 6.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
@@ -177,5 +176,7 @@ fun GuidedTourCoachCard(
                 size = LedgeButtonSize.SMALL
             )
         }
+        }
+        HorizontalDivider(color = tokens.brand.border.copy(alpha = 0.6f))
     }
 }
