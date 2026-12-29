@@ -24,8 +24,8 @@ android {
         applicationId = "com.maisha.game"
         minSdk = 26
         targetSdk = 36
-        versionCode = 5
-        versionName = "1.2.0"
+        versionCode = 6
+        versionName = "1.2.1"
         // Hosted policy for Play Store and in-app Settings (see docs/PRIVACY_POLICY.md).
         buildConfigField(
             "String",
