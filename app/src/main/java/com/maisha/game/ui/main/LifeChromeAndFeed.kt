@@ -147,6 +147,7 @@ import com.maisha.game.ui.theme.MaishaKitTheme
 import com.maisha.game.ui.theme.MaishaSurface
 import com.maisha.game.ui.theme.NavChromePalettes
 import com.maisha.game.ui.theme.maishaSurface
+import com.maisha.game.ui.theme.staggeredEntrance
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.hazeEffect
 import dev.chrisbanes.haze.materials.ExperimentalHazeMaterialsApi
@@ -2538,6 +2539,7 @@ internal fun YearStoryBubbleRow(
     Column(
         modifier = modifier
             .fillMaxWidth()
+            .staggeredEntrance(index = if (isMilestoneEntry) 0 else 1, triggerKey = "$age:${entry.text}")
             .padding(
                 start = 4.dp,
                 end = 4.dp,

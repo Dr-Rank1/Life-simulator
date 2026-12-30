@@ -722,7 +722,7 @@ fun FamilyScreen(
                 text = "${stringResource(R.string.party_tier_modest)} · ${formatMoney(partyModest, character.countryCode)}",
                 onClick = {
                     showPartyTiers = false
-                    partyConfirm.request(partyModest)
+                    onThrowParty(partyModest)
                 },
                 variant = LedgeButtonVariant.PRIMARY,
                 size = LedgeButtonSize.MEDIUM,
@@ -734,7 +734,7 @@ fun FamilyScreen(
                 text = "${stringResource(R.string.party_tier_nice)} · ${formatMoney(partyNice, character.countryCode)}",
                 onClick = {
                     showPartyTiers = false
-                    partyConfirm.request(partyNice)
+                    onThrowParty(partyNice)
                 },
                 variant = LedgeButtonVariant.PRIMARY,
                 size = LedgeButtonSize.MEDIUM,
@@ -746,7 +746,7 @@ fun FamilyScreen(
                 text = "${stringResource(R.string.party_tier_lavish)} · ${formatMoney(partyLavish, character.countryCode)}",
                 onClick = {
                     showPartyTiers = false
-                    partyConfirm.request(partyLavish)
+                    onThrowParty(partyLavish)
                 },
                 variant = LedgeButtonVariant.PRIMARY,
                 size = LedgeButtonSize.MEDIUM,
@@ -799,7 +799,7 @@ fun FamilyScreen(
                 prospects = uiState.datingProspects,
                 playerCountryCode = character.countryCode,
                 dateFeeLabel = formatMoney(dateFee, character.countryCode),
-                onStartDating = { pendingDate.request(it) },
+                onStartDating = onStartDating,
                 onDismiss = onDismissDatingProspects,
                 playerSmarts = character.stats.smarts,
                 playerLooks = character.stats.looks

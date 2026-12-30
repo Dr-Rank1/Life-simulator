@@ -136,7 +136,9 @@ data class LifeSummaryUiState(
     val rewardAdPurpose: SummaryRewardAdPurpose = SummaryRewardAdPurpose.SECOND_WIND,
     val equippedFrameId: String = DailyStreakState.DEFAULT_FRAME_ID,
     val deathCause: DeathCause = DeathCause.OLD_AGE,
-    val yearsSinceDeath: Int = 0
+    val yearsSinceDeath: Int = 0,
+    /** True while the install is in its welcome window; banners stay hidden until it ends. */
+    val adsGraceActive: Boolean = true
 )
 
 enum class SummaryRewardAdPurpose {
@@ -208,6 +210,10 @@ class LifeSummaryViewModel @Inject constructor(
     private var submittedLeaderboardForLife = false
 
     init {
+        viewModelScope.launch {
+            val grace = runCatching { adFrequencyController.isNewPlayerGraceActive() }.getOrDefault(true)
+            _uiState.update { it.copy(adsGraceActive = grace) }
+        }
         viewModelScope.launch {
             settingsRepository.isAdFree.collect { adFree ->
                 _uiState.update { it.copy(isAdFree = adFree) }

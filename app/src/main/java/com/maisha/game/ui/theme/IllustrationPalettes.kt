@@ -929,3 +929,10 @@ object NavChromePalettes {
     val TopBarGlossLight = Color(0x73FFFFFF)
     val TopBarGlossDark = Color(0x28FFFFFF)
 }
+
+/** Money-delta accents for the always-dark outcome toast (readable on both ink and elevated surfaces). */
+object OutcomeBannerPalette {
+    val Gain = Color(0xFF6EE7B7)
+    val Loss = Color(0xFFFCA5A5)
+}
+

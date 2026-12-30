@@ -3,6 +3,7 @@ package com.maisha.game.ui.components
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -23,7 +24,9 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.Warning
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -34,10 +37,15 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.maisha.game.ui.theme.staggeredEntrance
 import com.maisha.game.R
 import com.maisha.game.data.model.AvatarConfig
 import com.maisha.game.data.model.AvatarOutfitStyle
@@ -147,26 +155,26 @@ fun PersonCard(
     val bondTone = statThresholdTone(bondLevel)
     val bondColors = tokens.resolve(bondTone)
 
-    val variant = when {
-        !person.alive -> LedgeCardVariant.SUNKEN
-        insideContainer -> LedgeCardVariant.FLAT
-        else -> LedgeCardVariant.RAISED
-    }
+    val canQuickBond = person.alive && onQuickAction != null &&
+        InteractionType.SPEND_TIME.name !in person.interactedTypesThisYear
 
-    LedgeCard(
-        modifier = modifier.fillMaxWidth(),
-        variant = variant,
-        tone = roleTone,
-        hasLedge = person.alive && !insideContainer,
-        cornerRadius = 14.dp,
-        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 10.dp),
-        onClick = onClick,
-        contentDescription = cardDescription
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .staggeredEntrance(index = (person.id.hashCode() and 3), triggerKey = person.id)
+            .clip(RoundedCornerShape(12.dp))
+            .background(if (!person.alive) tokens.surfaceSunken.copy(alpha = 0.35f) else Color.Transparent)
+            .clickable(onClick = onClick)
+            .semantics(mergeDescendants = true) {
+                role = Role.Button
+                contentDescription = cardDescription
+            }
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .heightIn(min = 48.dp),
+                .heightIn(min = 60.dp)
+                .padding(horizontal = 8.dp, vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
@@ -304,14 +312,36 @@ fun PersonCard(
                     }
                 }
 
-                Icon(
-                    imageVector = Icons.Rounded.ChevronRight,
-                    contentDescription = null,
-                    tint = tokens.inkTertiary,
-                    modifier = Modifier.size(20.dp)
-                )
+                if (canQuickBond) {
+                    IconButton(
+                        onClick = { onQuickAction?.invoke(InteractionType.SPEND_TIME) },
+                        modifier = Modifier
+                            .size(36.dp)
+                            .clip(CircleShape)
+                            .background(tokens.positive.container)
+                    ) {
+                        Icon(
+                            imageVector = AppIcons.Happiness,
+                            contentDescription = stringResource(R.string.btn_spend_time),
+                            tint = tokens.positive.accent,
+                            modifier = Modifier.size(18.dp)
+                        )
+                    }
+                } else {
+                    Icon(
+                        imageVector = Icons.Rounded.ChevronRight,
+                        contentDescription = null,
+                        tint = tokens.inkTertiary,
+                        modifier = Modifier.size(20.dp)
+                    )
+                }
             }
         }
+        HorizontalDivider(
+            thickness = 0.75.dp,
+            color = tokens.hairline.copy(alpha = 0.55f),
+            modifier = Modifier.padding(start = 70.dp, end = 8.dp)
+        )
     }
 }
 

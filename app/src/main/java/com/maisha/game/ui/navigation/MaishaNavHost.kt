@@ -644,7 +644,8 @@ fun MaishaNavHost(
                 onCreatorCollab = viewModel::onCollaborateWithCreator,
                 onDigitalDetox = viewModel::onTakeDigitalDetox,
                 onHandleSocialDrama = viewModel::onHandleSocialDrama,
-                onRequestOutcomeReroll = viewModel::onRequestOutcomeReroll
+                onRequestOutcomeReroll = viewModel::onRequestOutcomeReroll,
+                onOutcomeNoticeDismissed = viewModel::onOutcomeNoticeDismissed
             )
             }
 

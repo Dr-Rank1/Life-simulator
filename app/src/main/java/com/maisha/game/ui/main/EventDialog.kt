@@ -26,9 +26,15 @@ fun EventDialog(
     onRequestOutcomeReroll: (() -> Unit)? = null,
     outcomeRerollMessage: String? = null,
     playerFrameId: String = DailyStreakState.DEFAULT_FRAME_ID,
+    instantResolve: Boolean = false,
+    previousOutcome: com.maisha.game.ui.components.OutcomeNotice? = null,
+    onPreviousOutcomeDismissed: (Long) -> Unit = {},
     onChoiceSelected: (EventChoice) -> Unit
 ) {
     EventDialogStyled(
+        instantResolve = instantResolve,
+        previousOutcome = previousOutcome,
+        onPreviousOutcomeDismissed = onPreviousOutcomeDismissed,
         event = event,
         character = character,
         playerAvatarConfig = character.avatarConfig,

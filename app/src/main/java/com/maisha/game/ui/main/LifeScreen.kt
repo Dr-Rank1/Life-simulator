@@ -474,7 +474,8 @@ fun LifeScreen(
     onHandleSocialDrama: (Boolean) -> Unit = {},
     onDismissTourStep: (String) -> Unit = {},
     onSkipGuidedTour: () -> Unit = {},
-    onRequestOutcomeReroll: () -> Unit = {}
+    onRequestOutcomeReroll: () -> Unit = {},
+    onOutcomeNoticeDismissed: (Long) -> Unit = {}
 ) {
     if (uiState.isLoading) {
         Column(
@@ -575,6 +576,9 @@ fun LifeScreen(
             onRequestOutcomeReroll = onRequestOutcomeReroll,
             outcomeRerollMessage = uiState.outcomeRerollMessage,
             playerFrameId = uiState.equippedFrameId,
+            instantResolve = true,
+            previousOutcome = uiState.lastOutcomeNotice,
+            onPreviousOutcomeDismissed = onOutcomeNoticeDismissed,
             onChoiceSelected = onChoiceSelected
         )
     }
@@ -1463,9 +1467,25 @@ fun LifeScreen(
                 snackbarHostState = snackbarHostState,
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
-                    .padding(bottom = 14.dp, start = 14.dp, end = 14.dp)
+                    .padding(
+                        bottom = if (uiState.lastOutcomeNotice != null && uiState.currentEvent == null) 120.dp else 14.dp,
+                        start = 14.dp,
+                        end = 14.dp
+                    )
                     .widthIn(max = 520.dp)
             )
+
+            val outcomeNotice = uiState.lastOutcomeNotice
+            if (outcomeNotice != null && uiState.currentEvent == null) {
+                com.maisha.game.ui.components.OutcomeBanner(
+                    notice = outcomeNotice,
+                    onDismiss = { onOutcomeNoticeDismissed(outcomeNotice.id) },
+                    modifier = Modifier
+                        .align(Alignment.BottomCenter)
+                        .padding(bottom = 14.dp, start = 14.dp, end = 14.dp)
+                        .widthIn(max = 520.dp)
+                )
+            }
 
             if (activeTourStep == GuidedTourStep.AGE_UP || activeTourStep == GuidedTourStep.ACTIONS_TAB) {
                 GuidedTourCoachCard(
@@ -1483,6 +1503,11 @@ fun LifeScreen(
         EdgeGlowOverlay(
             isPositiveWindfall = isPositiveWindfall,
             isCriticalWarning = isCriticalHealth
+        )
+
+        com.maisha.game.ui.theme.AgeUpKonfettiOverlay(
+            currentAge = character.age,
+            modifier = Modifier.fillMaxSize()
         )
     }
 

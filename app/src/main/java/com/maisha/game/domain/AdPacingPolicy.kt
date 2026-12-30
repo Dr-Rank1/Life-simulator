@@ -51,22 +51,29 @@ data class AdPacingDecision(
 /**
  * Player-friendly interstitial pacing policy replacing the old fixed every-5-age-ups rule.
  *
+ * Retention first: new players are never interrupted during their first days.
+ *
  * All rules are enforced together:
  * 1. Honor the Dynasty Ad-Free unlock.
- * 2. No interstitials for the first 20 age-ups after install (`totalAgeUps <= 20`).
- * 3. No interstitials on day one (`now - installTimestamp < 24 hours`).
+ * 2. No interstitials for the first 40 age-ups after install (`totalAgeUps <= 40`).
+ * 3. No interstitials during the first 3 days after install (`now - installTimestamp < 72 hours`).
  * 4. Never show during an unresolved life event / modal dilemma.
  * 5. Never show at death or within 3 age-ups after a character death (`ageUpsSinceDeath < 3`).
  * 6. Never show within 10 minutes after a completed rewarded ad.
- * 7. At least 4 minutes between interstitials, and at most 6 interstitials per app session.
+ * 7. At least 8 minutes between interstitials, and at most 3 interstitials per app session.
  */
 object AdPacingPolicy {
-    const val INSTALL_AGE_UP_GRACE = 20
-    const val DAY_ONE_MILLIS = 24L * 60L * 60L * 1000L
-    const val INTERSTITIAL_COOLDOWN_MILLIS = 4L * 60L * 1000L
+    const val INSTALL_AGE_UP_GRACE = 40
+    const val INSTALL_GRACE_MILLIS = 3L * 24L * 60L * 60L * 1000L
+    const val INTERSTITIAL_COOLDOWN_MILLIS = 8L * 60L * 1000L
     const val REWARDED_GRACE_MILLIS = 10L * 60L * 1000L
-    const val MAX_INTERSTITIALS_PER_SESSION = 6
+    const val MAX_INTERSTITIALS_PER_SESSION = 3
     const val DEATH_PROXIMITY_AGE_UPS = 3
+
+    /** True while a brand-new install is still inside its ad-free welcome window (time based). */
+    fun isInstallGraceActive(nowMillis: Long, installTimestampMillis: Long, totalAgeUps: Int): Boolean =
+        totalAgeUps <= INSTALL_AGE_UP_GRACE ||
+            max(0L, nowMillis - installTimestampMillis) < INSTALL_GRACE_MILLIS
 
     fun evaluateInterstitial(snapshot: AdPacingSnapshot): AdPacingDecision {
         if (snapshot.isAdFree) {
@@ -76,7 +83,7 @@ object AdPacingPolicy {
             return AdPacingDecision(shouldShow = false, reason = AdBlockReason.INSTALL_AGE_UP_GRACE)
         }
         val millisSinceInstall = max(0L, snapshot.nowMillis - snapshot.installTimestampMillis)
-        if (millisSinceInstall < DAY_ONE_MILLIS) {
+        if (millisSinceInstall < INSTALL_GRACE_MILLIS) {
             return AdPacingDecision(shouldShow = false, reason = AdBlockReason.INSTALL_DAY_ONE)
         }
         if (snapshot.isDuringEvent) {

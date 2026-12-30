@@ -120,7 +120,7 @@ fun LedgeCard(
     var pressed by remember { mutableStateOf(false) }
     var isFocused by remember { mutableStateOf(false) }
     val isClickable = onClick != null && enabled
-    val ledgeDp = if (hasLedge && onClick != null && variant != LedgeCardVariant.SUNKEN) 2.dp else 0.dp
+    val ledgeDp = 0.dp
     val shape = RoundedCornerShape(cornerRadius)
 
     val scale by animateFloatAsState(
@@ -136,44 +136,30 @@ fun LedgeCard(
         label = "ledgeCardScale"
     )
 
-    val faceBackground: Color = when (variant) {
-        LedgeCardVariant.FLAT -> {
-            if (tone == Tone.NEUTRAL) {
-                if (contextPalette != null) lerp(tokens.surface, contextPalette.cardTint, 0.55f)
-                else tokens.surface
-            } else {
-                lerp(tokens.surface, toneColors.container, 0.45f)
-            }
+    val isEditorialFlat = onClick == null && (variant == LedgeCardVariant.FLAT || variant == LedgeCardVariant.RAISED) && tone == Tone.NEUTRAL
+
+    val faceBackground: Color = when {
+        isEditorialFlat -> Color.Transparent
+        variant == LedgeCardVariant.FLAT -> {
+            if (tone == Tone.NEUTRAL) tokens.surface
+            else lerp(tokens.surface, toneColors.container, 0.32f)
         }
-        LedgeCardVariant.RAISED -> {
-            if (tone == Tone.NEUTRAL) {
-                if (contextPalette != null) lerp(tokens.surface, contextPalette.cardTint, 0.42f)
-                else tokens.surface
-            } else {
-                lerp(tokens.surface, toneColors.container, 0.35f)
-            }
+        variant == LedgeCardVariant.RAISED -> {
+            if (tone == Tone.NEUTRAL) tokens.surface
+            else lerp(tokens.surface, toneColors.container, 0.28f)
         }
-        LedgeCardVariant.TINTED -> toneColors.container
-        LedgeCardVariant.SUNKEN -> {
-            if (tone == Tone.NEUTRAL) {
-                if (contextPalette != null) lerp(tokens.surfaceSunken, contextPalette.cardTint, 0.48f)
-                else tokens.surfaceSunken
-            } else {
-                lerp(tokens.surfaceSunken, toneColors.container, 0.35f)
-            }
+        variant == LedgeCardVariant.TINTED -> toneColors.container.copy(alpha = if (tokens.isDark) 0.72f else 0.86f)
+        else -> {
+            if (tone == Tone.NEUTRAL) tokens.surfaceSunken.copy(alpha = 0.6f)
+            else lerp(tokens.surfaceSunken, toneColors.container, 0.28f)
         }
     }
 
-    val borderColor: Color = when (variant) {
-        LedgeCardVariant.FLAT, LedgeCardVariant.SUNKEN,
-        LedgeCardVariant.RAISED, LedgeCardVariant.TINTED -> {
-            if (tone == Tone.NEUTRAL) {
-                if (contextPalette != null) lerp(tokens.hairline, contextPalette.cardBorder, 0.72f)
-                else tokens.hairline
-            } else {
-                toneColors.border
-            }
-        }
+    val borderColor: Color = when {
+        isEditorialFlat -> Color.Transparent
+        variant == LedgeCardVariant.TINTED && tone != Tone.NEUTRAL -> toneColors.border.copy(alpha = 0.65f)
+        onClick != null -> tokens.hairline.copy(alpha = 0.75f)
+        else -> Color.Transparent
     }
 
     val ledgeColor: Color = when {
@@ -245,49 +231,47 @@ fun LedgeCard(
         )
     }
 
-    val shadowElevation = when {
-        variant == LedgeCardVariant.RAISED && (!isClickable || !pressed) && (enabled || onClick == null) -> 2.dp
-        else -> 0.dp
-    }
+    val shadowElevation = 0.dp
 
     Box(
         modifier = modifier
             .fillMaxWidth()
             .then(if (onClick != null) Modifier.heightIn(min = 48.dp) else Modifier)
             .scale(scale)
-            .then(
-                if (shadowElevation > 0.dp) {
-                    Modifier.shadow(
-                        elevation = shadowElevation,
-                        shape = shape,
-                        spotColor = ledgeColor.copy(alpha = 0.35f)
-                    )
-                } else {
-                    Modifier
-                }
-            )
             .clip(shape)
-            .then(if (ledgeDp > 0.dp) Modifier.background(ledgeColor) else Modifier)
             .then(semanticsModifier)
             .then(gestureModifier)
-            .padding(
-                top = pressOffset,
-                bottom = (ledgeDp - pressOffset).coerceAtLeast(0.dp)
-            )
     ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .maishaSurface(
-                    recipe = resolvedRecipe,
-                    tone = tone,
-                    tokens = tokens,
-                    lowTier = lowTier,
-                    cornerRadius = cornerRadius,
-                    customBaseColor = if (surfaceRecipe == null) faceBackground else null,
-                    borderColorOverride = if (isFocused) tokens.brand.accent else borderColor,
-                    includeOuterShadow = false,
-                    pattern = pattern
+                .then(
+                    if (isEditorialFlat) {
+                        Modifier.background(Color.Transparent)
+                    } else if (surfaceRecipe != null) {
+                        Modifier.maishaSurface(
+                            recipe = resolvedRecipe,
+                            tone = tone,
+                            tokens = tokens,
+                            lowTier = lowTier,
+                            cornerRadius = cornerRadius,
+                            customBaseColor = null,
+                            borderColorOverride = if (isFocused) tokens.brand.accent else borderColor,
+                            includeOuterShadow = false,
+                            pattern = pattern
+                        )
+                    } else {
+                        Modifier
+                            .clip(shape)
+                            .background(faceBackground)
+                            .then(
+                                if (borderColor != Color.Transparent) {
+                                    Modifier.border(BorderStroke(1.dp, borderColor), shape)
+                                } else {
+                                    Modifier
+                                }
+                            )
+                    }
                 )
                 .then(
                     if (isFocused) {
@@ -296,10 +280,20 @@ fun LedgeCard(
                         Modifier
                     }
                 )
-                .padding(contentPadding)
+                .padding(
+                    if (isEditorialFlat) PaddingValues(horizontal = 4.dp, vertical = 8.dp)
+                    else contentPadding
+                )
         ) {
             CompositionLocalProvider(LocalContentColor provides foregroundColor) {
                 content()
+            }
+            if (isEditorialFlat && variant == LedgeCardVariant.RAISED) {
+                androidx.compose.material3.HorizontalDivider(
+                    thickness = 0.75.dp,
+                    color = tokens.hairline.copy(alpha = 0.55f),
+                    modifier = Modifier.padding(top = 10.dp)
+                )
             }
         }
     }

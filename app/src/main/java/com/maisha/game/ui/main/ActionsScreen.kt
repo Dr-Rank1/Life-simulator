@@ -29,6 +29,7 @@ import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material3.Icon
@@ -313,6 +314,7 @@ fun ActionsScreen(
     val suggestions = buildList {
         if (!incarcerated && character.alive && !awaitingTrial) {
             if (untreated.isNotEmpty()) {
+                val firstCondition = untreated.first()
                 add(
                     SuggestedActionItem(
                         key = "suggest_doctor",
@@ -321,10 +323,11 @@ fun ActionsScreen(
                         promise = untreated.joinToString(", ") { it.name },
                         icon = AppIcons.forActionCategory(ActionCategoryIcon.DOCTOR_HEALTH),
                         tone = Tone.DANGER,
-                        onClick = { activeActionSheet = ActionSheet.DOCTOR_HEALTH }
+                        onClick = { onVisitDoctor(firstCondition.id, CareType.PUBLIC_CLINIC) }
                     )
                 )
             } else if (character.stats.health < 60 && showLeisureActions) {
+                val quickLeisure = leisureActivities.firstOrNull()
                 add(
                     SuggestedActionItem(
                         key = "suggest_health_care",
@@ -333,12 +336,16 @@ fun ActionsScreen(
                         promise = stringResource(R.string.action_promise_mind_body),
                         icon = AppIcons.forActionCategory(ActionCategoryIcon.MIND_BODY),
                         tone = Tone.POSITIVE,
-                        onClick = { activeActionSheet = ActionSheet.MIND_BODY }
+                        onClick = {
+                            if (quickLeisure != null) onPerformLeisure(quickLeisure)
+                            else activeActionSheet = ActionSheet.MIND_BODY
+                        }
                     )
                 )
             }
 
             if (showSideHustleActions && !character.career.sideHustleDoneThisYear) {
+                val quickHustle = if (character.age < 18) HustleType.HANDMADE_CRAFTS else HustleType.TUTORING
                 add(
                     SuggestedActionItem(
                         key = "suggest_side_hustle",
@@ -347,7 +354,7 @@ fun ActionsScreen(
                         promise = stringResource(R.string.action_promise_earn_hustle),
                         icon = AppIcons.forActionCategory(ActionCategoryIcon.SIDE_HUSTLES),
                         tone = Tone.BRAND,
-                        onClick = { activeActionSheet = ActionSheet.SIDE_HUSTLES }
+                        onClick = { onExecuteSideHustle(quickHustle) }
                     )
                 )
             }
@@ -367,7 +374,7 @@ fun ActionsScreen(
                                 promise = stringResource(R.string.action_promise_skills),
                                 icon = AppIcons.forActionCategory(ActionCategoryIcon.SKILLS_MASTERY),
                                 tone = Tone.WARM,
-                                onClick = { activeActionSheet = ActionSheet.SKILLS_MASTERY }
+                                onClick = { onPracticeSkill(weakestSkill) }
                             )
                         )
                     }
@@ -375,6 +382,7 @@ fun ActionsScreen(
             }
 
             if (showLeisureActions && !character.lifestyle.socializedThisYear) {
+                val quickLeisure = leisureActivities.firstOrNull()
                 add(
                     SuggestedActionItem(
                         key = "suggest_leisure",
@@ -384,7 +392,8 @@ fun ActionsScreen(
                         icon = AppIcons.Happiness,
                         tone = Tone.POSITIVE,
                         onClick = {
-                            activeActionSheet = if (character.age < 16) ActionSheet.CHILDHOOD else ActionSheet.MIND_BODY
+                            if (quickLeisure != null) onPerformLeisure(quickLeisure)
+                            else activeActionSheet = if (character.age < 16) ActionSheet.CHILDHOOD else ActionSheet.MIND_BODY
                         }
                     )
                 )
@@ -1156,59 +1165,48 @@ private fun SuggestedActionCard(
     val tokens = MaishaKitTheme.tokens
     val toneColors = tokens.resolve(item.tone)
 
-    LedgeCard(
-        modifier = modifier.heightIn(min = 76.dp),
-        variant = LedgeCardVariant.FLAT,
-        tone = item.tone,
-        hasLedge = false,
-        contentPadding = PaddingValues(11.dp),
-        onClick = item.onClick
+    Row(
+        modifier = modifier
+            .clip(RoundedCornerShape(14.dp))
+            .background(toneColors.container.copy(alpha = if (tokens.isDark) 0.55f else 0.72f))
+            .clickable(onClick = item.onClick)
+            .padding(horizontal = 12.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(10.dp)
     ) {
-        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            FlowRow(
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
-                verticalArrangement = Arrangement.spacedBy(4.dp)
-            ) {
-                Box(
-                    modifier = Modifier
-                        .align(Alignment.CenterVertically)
-                        .size(32.dp)
-                        .clip(RoundedCornerShape(9.dp))
-                        .background(toneColors.container)
-                        .border(BorderStroke(1.dp, toneColors.border), RoundedCornerShape(9.dp)),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(
-                        imageVector = item.icon,
-                        contentDescription = null,
-                        tint = toneColors.accent,
-                        modifier = Modifier.size(16.dp)
-                    )
-                }
-                TagChip(
-                    label = item.reasonTag,
-                    tone = item.tone,
-                    modifier = Modifier.align(Alignment.CenterVertically)
-                )
-            }
-
-            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(
-                    text = item.title,
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.Bold,
-                    color = tokens.inkPrimary,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis
-                )
-                Text(
-                    text = item.promise,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = tokens.inkSecondary,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis
-                )
-            }
+        Box(
+            modifier = Modifier
+                .size(34.dp)
+                .clip(CircleShape)
+                .background(toneColors.accent.copy(alpha = 0.16f)),
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(
+                imageVector = item.icon,
+                contentDescription = null,
+                tint = toneColors.accent,
+                modifier = Modifier.size(17.dp)
+            )
+        }
+        Column(
+            modifier = Modifier.weight(1f),
+            verticalArrangement = Arrangement.spacedBy(1.dp)
+        ) {
+            Text(
+                text = item.title,
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.Bold,
+                color = tokens.inkPrimary,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+            Text(
+                text = item.reasonTag,
+                style = MaterialTheme.typography.labelSmall,
+                color = toneColors.accent,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
         }
     }
 }

@@ -189,6 +189,8 @@ dependencies {
     implementation(libs.haze)
     implementation(libs.haze.materials)
     implementation(libs.compose.shimmer)
+    implementation(libs.konfetti.compose)
+    implementation(libs.lottie.compose)
     implementation(libs.material.kolor)
 
     testImplementation("junit:junit:4.13.2")

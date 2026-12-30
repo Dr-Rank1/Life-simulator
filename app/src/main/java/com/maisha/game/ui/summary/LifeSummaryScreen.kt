@@ -748,7 +748,7 @@ fun LifeSummaryScreen(
             }
 
             // -- Sponsored Banner Ad Strictly Outside & Below Documentary ----
-            if (!uiState.isAdFree && AdUnitConfig.isBannerEnabled) {
+            if (!uiState.isAdFree && !uiState.adsGraceActive && AdUnitConfig.isBannerEnabled) {
                 Text(
                     text = stringResource(R.string.label_sponsored),
                     style = MaterialTheme.typography.labelSmall,

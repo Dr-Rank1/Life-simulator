@@ -248,7 +248,8 @@ data class LifeUiState(
     val hasRerolledCurrentEvent: Boolean = false,
     val outcomeRerollMessage: String? = null,
     val requestInAppReview: Boolean = false,
-    val recentNegativeEventForReview: Boolean = false
+    val recentNegativeEventForReview: Boolean = false,
+    val lastOutcomeNotice: com.maisha.game.ui.components.OutcomeNotice? = null
 )
 
 @HiltViewModel
@@ -791,10 +792,51 @@ class LifeViewModel @Inject constructor(
         _uiState.update { it.copy(navigateToLifeSummary = false) }
     }
 
+    fun onOutcomeNoticeDismissed(id: Long) {
+        _uiState.update { state ->
+            if (state.lastOutcomeNotice?.id == id) state.copy(lastOutcomeNotice = null) else state
+        }
+    }
+
+    private fun buildOutcomeNotice(
+        choice: EventChoice,
+        character: Character,
+        event: com.maisha.game.data.model.LifeEvent
+    ): com.maisha.game.ui.components.OutcomeNotice? {
+        if (choice.resultText.isBlank()) return null
+        val flavor = com.maisha.game.data.CountryCatalog.flavorFor(character.countryCode)
+        val holiday = if (com.maisha.game.data.FlavorInterpolator.HOLIDAY_TAG in event.tags.map { it.lowercase() }) {
+            flavor.notableHolidays.firstOrNull()
+        } else {
+            null
+        }
+        val text = com.maisha.game.data.FlavorInterpolator.interpolate(choice.resultText, character, event, flavor, holiday)
+        val label = com.maisha.game.data.FlavorInterpolator.interpolate(choice.label, character, event, flavor, holiday)
+        val money = choice.statEffects["money"] ?: 0
+        val happiness = choice.statEffects["happiness"] ?: 0
+        val health = choice.statEffects["health"] ?: 0
+        val tone = when {
+            money > 0 || happiness >= 4 || health >= 4 || choice.performanceEffect >= 4 ->
+                com.maisha.game.ui.theme.Tone.POSITIVE
+            money < 0 || happiness <= -4 || health <= -4 || choice.triggersCrime != null || choice.triggersExpulsion ->
+                com.maisha.game.ui.theme.Tone.DANGER
+            else -> com.maisha.game.ui.theme.Tone.WARM
+        }
+        return com.maisha.game.ui.components.OutcomeNotice(
+            id = System.nanoTime(),
+            choiceLabel = label,
+            text = text,
+            moneyDelta = money,
+            tone = tone,
+            countryCode = character.countryCode
+        )
+    }
+
     fun onChoiceSelected(choice: EventChoice) {
         val character = _uiState.value.character ?: return
         if (!character.alive) return
         val currentEvent = _uiState.value.currentEvent ?: return
+        val outcomeNotice = runCatching { buildOutcomeNotice(choice, character, currentEvent) }.getOrNull()
 
         viewModelScope.launch {
             val statsBefore = character.stats
@@ -843,6 +885,7 @@ class LifeViewModel @Inject constructor(
                     pendingEvents = if (updatedCharacter.alive) remaining else emptyList(),
                     hasRerolledCurrentEvent = false,
                     outcomeRerollMessage = null,
+                    lastOutcomeNotice = if (updatedCharacter.alive) outcomeNotice else null,
                     recentNegativeEventForReview = isNegativeOutcome,
                     navigateToLifeSummary = !updatedCharacter.alive || it.navigateToLifeSummary,
                     eligibleJobs = careerEngine.getEligibleJobs(updatedCharacter),

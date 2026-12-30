@@ -68,8 +68,8 @@ class DailyLifeAndAdControllerTest {
         val firstDecision = controller.evaluateAgeUpInterstitial()
         assertEquals(AdBlockReason.INSTALL_AGE_UP_GRACE, firstDecision.reason)
 
-        fakeClock.currentMillis += AdPacingPolicy.DAY_ONE_MILLIS + 10_000L
-        repeat(19) {
+        fakeClock.currentMillis += AdPacingPolicy.INSTALL_GRACE_MILLIS + 10_000L
+        repeat(39) {
             val d = controller.evaluateAgeUpInterstitial()
             assertFalse(d.shouldShow)
             assertEquals(AdBlockReason.INSTALL_AGE_UP_GRACE, d.reason)
@@ -95,7 +95,7 @@ class DailyLifeAndAdControllerTest {
         assertEquals(AdBlockReason.REWARDED_COOLDOWN, rewardedBlocked.reason)
 
         fakeClock.currentMillis += 2L * 60L * 1000L
-        assertTrue(controller.evaluateAgeUpInterstitial().shouldShow)
+        assertTrue(controller.evaluateAgeUpInterstitial().shouldShow) // #2
 
         val onDeath = controller.evaluateAgeUpInterstitial(isCharacterDead = true)
         assertFalse(onDeath.shouldShow)
@@ -105,18 +105,12 @@ class DailyLifeAndAdControllerTest {
         assertEquals(AdBlockReason.NEAR_DEATH, controller.evaluateAgeUpInterstitial().reason)
         assertEquals(AdBlockReason.NEAR_DEATH, controller.evaluateAgeUpInterstitial().reason)
 
-        assertTrue(controller.evaluateAgeUpInterstitial().shouldShow)
+        assertTrue(controller.evaluateAgeUpInterstitial().shouldShow) // #3
 
         fakeClock.currentMillis += AdPacingPolicy.INTERSTITIAL_COOLDOWN_MILLIS + 1_000L
-        assertTrue(controller.evaluateAgeUpInterstitial().shouldShow) // #4
-        fakeClock.currentMillis += AdPacingPolicy.INTERSTITIAL_COOLDOWN_MILLIS + 1_000L
-        assertTrue(controller.evaluateAgeUpInterstitial().shouldShow) // #5
-        fakeClock.currentMillis += AdPacingPolicy.INTERSTITIAL_COOLDOWN_MILLIS + 1_000L
-        assertTrue(controller.evaluateAgeUpInterstitial().shouldShow) // #6
-        fakeClock.currentMillis += AdPacingPolicy.INTERSTITIAL_COOLDOWN_MILLIS + 1_000L
-        val seventh = controller.evaluateAgeUpInterstitial()
-        assertFalse(seventh.shouldShow)
-        assertEquals(AdBlockReason.SESSION_CAP, seventh.reason)
+        val fourth = controller.evaluateAgeUpInterstitial()
+        assertFalse(fourth.shouldShow)
+        assertEquals(AdBlockReason.SESSION_CAP, fourth.reason)
     }
 
     @Test

@@ -53,10 +53,13 @@ import com.maisha.game.performance.PerformanceTier
 import com.maisha.game.ui.theme.AppIcons
 import com.maisha.game.ui.theme.LocalPerformanceTier
 import com.maisha.game.ui.theme.LocalReducedMotion
+import com.maisha.game.ui.theme.LottieSparkleBurst
 import com.maisha.game.ui.theme.MaishaKitTheme
 import com.maisha.game.ui.theme.MaishaKitTokens
 import com.maisha.game.ui.theme.MaishaMotion
 import com.maisha.game.ui.theme.MonumentPalettes
+import com.maisha.game.ui.theme.buildKonfettiParties
+import nl.dionsegijn.konfetti.compose.KonfettiView
 import kotlinx.coroutines.delay
 import kotlin.math.PI
 import kotlin.math.abs
@@ -215,6 +218,10 @@ private fun SparkleMilestoneOverlay(
                         },
                     contentAlignment = Alignment.Center
                 ) {
+                    LottieSparkleBurst(
+                        triggerKey = type,
+                        modifier = Modifier.size(44.dp)
+                    )
                     Icon(
                         imageVector = AppIcons.Achievements,
                         contentDescription = null,
@@ -286,17 +293,34 @@ private fun FullConfettiOverlay(
             },
         contentAlignment = Alignment.Center
     ) {
-        ConfettiEmitter(
-            type = type,
-            palette = palette,
-            particleCount = particleCount,
-            progressProvider = { progressAnim.value },
-            modifier = Modifier.fillMaxSize()
+        if (!reducedMotion && tier != PerformanceTier.LOW) {
+            val parties = remember(type, palette) {
+                buildKonfettiParties(colors = palette, grand = true)
+            }
+            KonfettiView(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .testTag("confetti_emitter_canvas"),
+                parties = parties
+            )
+        } else {
+            ConfettiEmitter(
+                type = type,
+                palette = palette,
+                particleCount = particleCount,
+                progressProvider = { progressAnim.value },
+                modifier = Modifier.fillMaxSize()
+            )
+        }
+        val bannerScale by animateFloatAsState(
+            targetValue = if (progressAnim.value > 0.02f || reducedMotion) 1f else 0.72f,
+            animationSpec = MaishaMotion.springSpec(reducedMotion = reducedMotion),
+            label = "celebrationBannerScale"
         )
         Text(
             text = banner,
             style = MaterialTheme.typography.headlineSmall.copy(
-                fontWeight = FontWeight.Bold,
+                fontWeight = FontWeight.ExtraBold,
                 shadow = Shadow(
                     color = tokens.canvas.copy(alpha = 0.85f),
                     offset = Offset(0f, 2f),
@@ -307,6 +331,7 @@ private fun FullConfettiOverlay(
             textAlign = TextAlign.Center,
             modifier = Modifier
                 .fillMaxWidth()
+                .scale(bannerScale)
                 .padding(horizontal = 24.dp)
         )
     }

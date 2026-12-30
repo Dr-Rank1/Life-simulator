@@ -68,14 +68,14 @@ fun RoutineDilemmaDialog(
         onDismissRequest = onDismiss,
         properties = DialogProperties(usePlatformDefaultWidth = false)
     ) {
-        Card(
+        Surface(
             modifier = Modifier
                 .fillMaxWidth(0.92f)
                 .padding(vertical = 16.dp),
-            shape = RoundedCornerShape(20.dp),
-            colors = CardDefaults.cardColors(containerColor = lerp(MaishaKitTheme.tokens.surface, categoryColor, 0.05f)),
-            border = BorderStroke(1.5.dp, categoryColor.copy(alpha = 0.45f)),
-            elevation = CardDefaults.cardElevation(defaultElevation = 6.dp)
+            shape = RoundedCornerShape(22.dp),
+            color = MaishaKitTheme.tokens.surface,
+            tonalElevation = 0.dp,
+            shadowElevation = 12.dp
         ) {
             Column(
                 modifier = Modifier
@@ -131,31 +131,17 @@ fun RoutineDilemmaDialog(
 
                 Spacer(modifier = Modifier.height(10.dp))
 
-                // Narrative Prompt
-                Card(
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(12.dp),
-                    colors = CardDefaults.cardColors(containerColor = lerp(MaishaKitTheme.tokens.surface, categoryColor, 0.11f)),
-                    border = BorderStroke(1.dp, categoryColor.copy(alpha = 0.30f))
-                ) {
-                    Box(modifier = Modifier.fillMaxWidth()) {
-                        FadingCardArtwork(
-                            drawableName = CardArtworkCatalog.forActionTopic(dilemma.category.name),
-                            modifier = Modifier
-                                .align(Alignment.CenterEnd)
-                                .size(width = 92.dp, height = 74.dp),
-                            maxAlpha = 0.18f,
-                            scale = 1.1f
-                        )
-                        Text(
-                            text = interpolatedPrompt,
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaishaKitTheme.tokens.inkPrimary,
-                            lineHeight = 20.sp,
-                            modifier = Modifier.padding(14.dp)
-                        )
-                    }
-                }
+                // Narrative Prompt (clean, borderless editorial text — no card inside card)
+                Text(
+                    text = interpolatedPrompt,
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = MaishaKitTheme.tokens.inkSecondary,
+                    textAlign = TextAlign.Center,
+                    lineHeight = 21.sp,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 4.dp)
+                )
 
                 Spacer(modifier = Modifier.height(16.dp))
 
@@ -198,14 +184,14 @@ private fun DilemmaChoiceCard(
     categoryColor: Color,
     onClick: () -> Unit
 ) {
-    Card(
+    Surface(
         modifier = Modifier
             .fillMaxWidth()
+            .clip(RoundedCornerShape(14.dp))
             .clickable(onClick = onClick),
         shape = RoundedCornerShape(14.dp),
-        colors = CardDefaults.cardColors(containerColor = lerp(MaishaKitTheme.tokens.surface, categoryColor, 0.05f)),
-        border = BorderStroke(1.dp, categoryColor.copy(alpha = 0.28f)),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+        color = MaishaKitTheme.tokens.surfaceElevated,
+        tonalElevation = 0.dp
     ) {
         Column(
             modifier = Modifier

@@ -136,6 +136,7 @@ import com.maisha.game.ui.theme.MaishaKitTheme
 import com.maisha.game.ui.theme.MaishaTheme
 import com.maisha.game.ui.theme.TabularFigures
 import com.maisha.game.ui.theme.Tone
+import com.maisha.game.ui.theme.staggeredEntrance
 import com.maisha.game.util.formatMoney
 import kotlin.math.abs
 import kotlin.math.roundToInt
@@ -184,9 +185,15 @@ fun EventDialogStyled(
     onRequestOutcomeReroll: (() -> Unit)? = null,
     outcomeRerollMessage: String? = null,
     playerFrameId: String = DailyStreakState.DEFAULT_FRAME_ID,
+    instantResolve: Boolean = false,
+    previousOutcome: OutcomeNotice? = null,
+    onPreviousOutcomeDismissed: (Long) -> Unit = {},
     onChoiceSelected: (EventChoice) -> Unit
 ) {
     StoryScene(
+        instantResolve = instantResolve,
+        previousOutcome = previousOutcome,
+        onPreviousOutcomeDismissed = onPreviousOutcomeDismissed,
         event = event,
         character = character,
         playerAvatarConfig = playerAvatarConfig,
@@ -233,6 +240,9 @@ fun StoryScene(
     onRequestOutcomeReroll: (() -> Unit)? = null,
     outcomeRerollMessage: String? = null,
     playerFrameId: String = DailyStreakState.DEFAULT_FRAME_ID,
+    instantResolve: Boolean = false,
+    previousOutcome: OutcomeNotice? = null,
+    onPreviousOutcomeDismissed: (Long) -> Unit = {},
     onChoiceSelected: (EventChoice) -> Unit
 ) {
     val context = LocalContext.current
@@ -450,7 +460,17 @@ fun StoryScene(
                                     onPickChoice = { picked ->
                                         revealedCharCount = resolvedNarrativeText.length
                                         originalPickedChoice = picked
-                                        selectedChoice = EventOutcomeResolver.materializeChoice(picked, character)
+                                        val materialized = EventOutcomeResolver.materializeChoice(picked, character)
+                                        if (instantResolve) {
+                                            // One-tap flow: commit immediately; the outcome is surfaced as a
+                                            // transient banner instead of a separate Result screen + Continue.
+                                            if (!continueLocked) {
+                                                continueLocked = true
+                                                onChoiceSelected(materialized)
+                                            }
+                                        } else {
+                                            selectedChoice = materialized
+                                        }
                                     }
                                 )
                             } else {
@@ -481,6 +501,16 @@ fun StoryScene(
                             }
                         }
                     }
+                }
+                if (previousOutcome != null) {
+                    OutcomeBanner(
+                        notice = previousOutcome,
+                        onDismiss = { onPreviousOutcomeDismissed(previousOutcome.id) },
+                        modifier = Modifier
+                            .align(Alignment.TopCenter)
+                            .padding(top = 10.dp, start = 12.dp, end = 12.dp)
+                            .widthIn(max = 520.dp)
+                    )
                 }
             }
         }
@@ -1056,7 +1086,9 @@ private fun StoryChoiceCard(
     }
 
     LedgeCard(
-        modifier = Modifier.semantics { traversalIndex = 2f + index },
+        modifier = Modifier
+            .staggeredEntrance(index = index, triggerKey = "${event.id}:$index")
+            .semantics { traversalIndex = 2f + index },
         variant = if (isLocked) LedgeCardVariant.SUNKEN else LedgeCardVariant.RAISED,
         tone = if (isLocked) Tone.MUTED else Tone.NEUTRAL,
         hasLedge = !isLocked,

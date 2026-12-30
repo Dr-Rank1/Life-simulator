@@ -102,6 +102,17 @@ class AdFrequencyController @Inject constructor(
         return decision
     }
 
+    /** True while the install is in its ad-free welcome window (no banners or interstitials). */
+    suspend fun isNewPlayerGraceActive(): Boolean {
+        val nowMillis = clock.nowMillis()
+        val installMillis = metaBonusRepository.getOrInitInstallTimestampMillis(nowMillis)
+        return AdPacingPolicy.isInstallGraceActive(
+            nowMillis = nowMillis,
+            installTimestampMillis = installMillis,
+            totalAgeUps = metaBonusRepository.getAgeUpCount()
+        )
+    }
+
     fun recordRewardedAdCompleted() {
         sessionAdTracker.recordRewardedCompleted(clock.nowMillis())
     }
