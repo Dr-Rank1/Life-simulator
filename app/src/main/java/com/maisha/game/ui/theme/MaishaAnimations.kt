@@ -1,11 +1,18 @@
 package com.maisha.game.ui.theme
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.ContentTransform
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -93,6 +100,163 @@ fun Modifier.pressBounce(
     this.graphicsLayer {
         scaleX = scale
         scaleY = scale
+    }
+}
+
+/**
+ * Bouncy spring pop (`1f -> peakScale -> 1f`) whenever [triggerKey] changes (age up, cash gain,
+ * bond increase, stat milestone). Finite and zero-cost at idle.
+ */
+fun Modifier.celebrationPop(
+    triggerKey: Any?,
+    peakScale: Float = 1.12f,
+    hopDp: Float = 5f
+): Modifier = composed {
+    val reducedMotion = LocalReducedMotion.current
+    val lowTier = LocalPerformanceTier.current == PerformanceTier.LOW
+    if (reducedMotion || lowTier) return@composed this
+
+    var initialized by remember { mutableStateOf(false) }
+    val scale = remember { Animatable(1f) }
+    val lift = remember { Animatable(0f) }
+
+    LaunchedEffect(triggerKey) {
+        if (!initialized) {
+            initialized = true
+            return@LaunchedEffect
+        }
+        scale.snapTo(peakScale)
+        lift.snapTo(-hopDp)
+        scale.animateTo(
+            targetValue = 1f,
+            animationSpec = spring(
+                dampingRatio = Spring.DampingRatioMediumBouncy,
+                stiffness = Spring.StiffnessMedium
+            )
+        )
+    }
+    LaunchedEffect(triggerKey) {
+        if (!initialized) return@LaunchedEffect
+        lift.animateTo(
+            targetValue = 0f,
+            animationSpec = spring(
+                dampingRatio = Spring.DampingRatioMediumBouncy,
+                stiffness = Spring.StiffnessMediumLow
+            )
+        )
+    }
+
+    this.graphicsLayer {
+        scaleX = scale.value
+        scaleY = scale.value
+        translationY = lift.value.dp.toPx()
+    }
+}
+
+/**
+ * Spring scale + upward glide entrance for dialogs and sheets.
+ */
+fun Modifier.springModalEntrance(
+    triggerKey: Any? = Unit
+): Modifier = composed {
+    val reducedMotion = LocalReducedMotion.current
+    val lowTier = LocalPerformanceTier.current == PerformanceTier.LOW
+    if (reducedMotion || lowTier) return@composed this
+
+    val progress = remember(triggerKey) { Animatable(0f) }
+    LaunchedEffect(triggerKey) {
+        progress.animateTo(
+            targetValue = 1f,
+            animationSpec = spring(
+                dampingRatio = 0.78f,
+                stiffness = Spring.StiffnessMediumLow
+            )
+        )
+    }
+    this.graphicsLayer {
+        val p = progress.value
+        alpha = p.coerceIn(0f, 1f)
+        val s = 0.90f + 0.10f * p
+        scaleX = s
+        scaleY = s
+        translationY = (1f - p) * 24.dp.toPx()
+    }
+}
+
+/**
+ * Odometer-style vertical flip transition for incrementing counters (ages, scores, balances).
+ */
+fun odometerRollTransition(reducedMotion: Boolean): ContentTransform = if (reducedMotion) {
+    fadeIn(snap()) togetherWith fadeOut(snap())
+} else {
+    (slideInVertically(
+        animationSpec = spring(
+            dampingRatio = 0.76f,
+            stiffness = Spring.StiffnessMedium
+        )
+    ) { fullHeight -> fullHeight } + fadeIn(tween(180))) togetherWith
+        (slideOutVertically(animationSpec = tween(160)) { fullHeight -> -fullHeight } + fadeOut(tween(140)))
+}
+
+/**
+ * Reusable Lottie heart bloom burst backed by `res/raw/lottie_heart_pulse.json`.
+ */
+@Composable
+fun LottieHeartBurst(
+    triggerKey: Any?,
+    modifier: Modifier = Modifier
+) {
+    val reducedMotion = LocalReducedMotion.current
+    val lowTier = LocalPerformanceTier.current == PerformanceTier.LOW
+    if (reducedMotion || lowTier || triggerKey == null || triggerKey == 0) return
+
+    key(triggerKey) {
+        val composition by rememberLottieComposition(
+            LottieCompositionSpec.RawRes(R.raw.lottie_heart_pulse)
+        )
+        val progress by animateLottieCompositionAsState(
+            composition = composition,
+            iterations = 1,
+            speed = 1.15f
+        )
+        if (composition != null && progress < 0.99f) {
+            LottieAnimation(
+                composition = composition,
+                progress = { progress },
+                modifier = modifier
+            )
+        }
+    }
+}
+
+/**
+ * Reusable Lottie golden coin fountain burst backed by `res/raw/lottie_coin_burst.json`.
+ */
+@Composable
+fun LottieCoinBurst(
+    triggerKey: Any?,
+    modifier: Modifier = Modifier
+) {
+    val reducedMotion = LocalReducedMotion.current
+    val lowTier = LocalPerformanceTier.current == PerformanceTier.LOW
+    if (reducedMotion || lowTier || triggerKey == null || triggerKey == 0) return
+
+    key(triggerKey) {
+        val composition by rememberLottieComposition(
+            LottieCompositionSpec.RawRes(R.raw.lottie_coin_burst)
+        )
+        val progress by animateLottieCompositionAsState(
+            composition = composition,
+            iterations = 1,
+            speed = 1.2f
+        )
+        if (composition != null && progress < 0.99f) {
+            LottieAnimation(
+                composition = composition,
+                progress = { progress },
+                modifier = modifier
+            )
+        }
     }
 }
 

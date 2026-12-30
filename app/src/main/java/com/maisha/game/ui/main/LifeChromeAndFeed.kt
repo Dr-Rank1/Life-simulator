@@ -145,7 +145,10 @@ import com.maisha.game.ui.theme.LocalPerformanceTier
 import com.maisha.game.ui.theme.LocalReducedMotion
 import com.maisha.game.ui.theme.MaishaKitTheme
 import com.maisha.game.ui.theme.MaishaSurface
+import com.maisha.game.ui.theme.LottieCoinBurst
+import com.maisha.game.ui.theme.LottieSparkleBurst
 import com.maisha.game.ui.theme.NavChromePalettes
+import com.maisha.game.ui.theme.celebrationPop
 import com.maisha.game.ui.theme.maishaSurface
 import com.maisha.game.ui.theme.staggeredEntrance
 import dev.chrisbanes.haze.HazeState
@@ -643,10 +646,14 @@ internal fun LifeTopBar(
             }
 
             // Cash chip -> FinancialBreakdownSheet (>= 48dp touch height)
+            val cashGainKey = remember(character.stats.money, cashDelta?.id) {
+                if (cashDelta != null && cashDelta.delta > 0) cashDelta.id else 0L
+            }
             Box(
                 modifier = Modifier
                     .heightIn(min = 48.dp)
                     .widthIn(min = 48.dp, max = 132.dp)
+                    .celebrationPop(triggerKey = character.stats.money, peakScale = 1.09f, hopDp = 3f)
                     .clip(RoundedCornerShape(12.dp))
                     .clickable(onClick = onExpandFinances)
                     .semantics(mergeDescendants = true) {
@@ -656,6 +663,12 @@ internal fun LifeTopBar(
                 contentAlignment = Alignment.Center
             ) {
                 val sparkleActive = coinSparkleProgress.value in 0.01f..0.99f
+                if (cashGainKey != 0L) {
+                    LottieCoinBurst(
+                        triggerKey = cashGainKey,
+                        modifier = Modifier.size(46.dp)
+                    )
+                }
                 Surface(
                     shape = RoundedCornerShape(10.dp),
                     color = tokens.positive.container,
@@ -1364,6 +1377,7 @@ internal fun CompactLifeHeroScene(
                     Box(
                         modifier = Modifier
                             .size(heroAvatarOuter)
+                            .celebrationPop(triggerKey = character.age, peakScale = 1.09f, hopDp = 6f)
                             .drawBehind {
                                 val ovalTop = size.height * 0.86f
                                 drawOval(
@@ -2453,6 +2467,7 @@ internal fun YearChapterHeader(
     Column(
         modifier = modifier
             .fillMaxWidth()
+            .staggeredEntrance(index = 0, triggerKey = "chapter_$age")
             .background(tokens.canvas)
             .padding(top = 12.dp, bottom = 4.dp)
             .semantics(mergeDescendants = true) {
@@ -2473,10 +2488,16 @@ internal fun YearChapterHeader(
                 leadingIcon = if (hasMilestone) AppIcons.Achievements else AppIcons.Sunrise
             )
             if (hasMilestone) {
-                StatusPill(
-                    label = stringResource(R.string.life_milestone_chip),
-                    tone = Tone.WARM
-                )
+                Box(contentAlignment = Alignment.Center) {
+                    LottieSparkleBurst(
+                        triggerKey = "milestone_$age",
+                        modifier = Modifier.size(36.dp)
+                    )
+                    StatusPill(
+                        label = stringResource(R.string.life_milestone_chip),
+                        tone = Tone.WARM
+                    )
+                }
             }
             HorizontalDivider(
                 thickness = 1.dp,

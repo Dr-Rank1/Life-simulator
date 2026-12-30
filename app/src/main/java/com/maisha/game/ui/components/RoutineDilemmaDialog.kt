@@ -43,6 +43,8 @@ import com.maisha.game.data.model.RoutineDilemma
 import com.maisha.game.ui.theme.AppIcons
 import com.maisha.game.ui.theme.TealPrimary
 import com.maisha.game.ui.theme.MaishaKitTheme
+import com.maisha.game.ui.theme.springModalEntrance
+import com.maisha.game.ui.theme.staggeredEntrance
 
 @Composable
 fun RoutineDilemmaDialog(
@@ -71,6 +73,7 @@ fun RoutineDilemmaDialog(
         Surface(
             modifier = Modifier
                 .fillMaxWidth(0.92f)
+                .springModalEntrance(triggerKey = dilemma.titleResKey)
                 .padding(vertical = 16.dp),
             shape = RoundedCornerShape(22.dp),
             color = MaishaKitTheme.tokens.surface,
@@ -150,10 +153,11 @@ fun RoutineDilemmaDialog(
                     modifier = Modifier.fillMaxWidth(),
                     verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
-                    dilemma.choices.forEach { choice ->
+                    dilemma.choices.forEachIndexed { idx, choice ->
                         DilemmaChoiceCard(
                             choice = choice,
                             categoryColor = categoryColor,
+                            index = idx,
                             onClick = { onChoiceSelected(choice) }
                         )
                     }
@@ -182,11 +186,13 @@ fun RoutineDilemmaDialog(
 private fun DilemmaChoiceCard(
     choice: DilemmaChoice,
     categoryColor: Color,
+    index: Int = 0,
     onClick: () -> Unit
 ) {
     Surface(
         modifier = Modifier
             .fillMaxWidth()
+            .staggeredEntrance(index = index, triggerKey = choice.titleResKey)
             .clip(RoundedCornerShape(14.dp))
             .clickable(onClick = onClick),
         shape = RoundedCornerShape(14.dp),

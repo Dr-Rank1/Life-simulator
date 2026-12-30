@@ -4,6 +4,8 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -23,6 +25,8 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -42,6 +46,8 @@ import com.maisha.game.ui.feedback.LocalFeedbackManager
 import com.maisha.game.ui.theme.AmberWarning
 import com.maisha.game.ui.theme.AppIcons
 import com.maisha.game.ui.theme.CrimsonDanger
+import com.maisha.game.ui.theme.pressBounce
+import com.maisha.game.ui.theme.staggeredEntrance
 import com.maisha.game.ui.theme.EmeraldCash
 import com.maisha.game.ui.theme.RoyalIndigo
 import com.maisha.game.ui.theme.TabularFigures
@@ -273,14 +279,20 @@ fun DrillDownRow(
 
     val tokens = MaishaKitTheme.tokens
     val rowBg = if (isRowEnabled) Color.Transparent else tokens.surfaceSunken.copy(alpha = 0.45f)
+    val interactionSource = remember { MutableInteractionSource() }
+    val isPressed by interactionSource.collectIsPressedAsState()
 
     Column(
         modifier = modifier
             .fillMaxWidth()
+            .staggeredEntrance(index = (title.hashCode() and 3), triggerKey = title)
+            .pressBounce(pressed = isPressed && isRowEnabled, pressedScale = 0.975f)
             .clip(RoundedCornerShape(12.dp))
-            .background(rowBg)
+            .background(if (isPressed && isRowEnabled) tokens.surfaceElevated else rowBg)
             .semantics { role = Role.Button }
             .clickable(
+                interactionSource = interactionSource,
+                indication = null,
                 enabled = isRowEnabled,
                 onClick = {
                     feedbackManager?.triggerHaptic(view, HapticType.LIGHT_TAP)

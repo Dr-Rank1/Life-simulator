@@ -1,6 +1,7 @@
 // app/src/main/java/com/maisha/game/ui/components/BottomNav.kt
 package com.maisha.game.ui.components
 
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
@@ -117,6 +118,8 @@ import com.maisha.game.ui.theme.MaishaKitTheme
 import com.maisha.game.ui.theme.MaishaMotion
 import com.maisha.game.ui.theme.NavChromePalettes
 import com.maisha.game.ui.theme.Tone
+import com.maisha.game.ui.theme.celebrationPop
+import com.maisha.game.ui.theme.odometerRollTransition
 import com.maisha.game.ui.theme.icons.rounded.AccountBalanceWallet
 import com.maisha.game.ui.theme.icons.rounded.Explore
 import com.maisha.game.ui.theme.icons.rounded.Groups
@@ -1040,6 +1043,7 @@ fun CenterAgeUpTrigger(
                 }
             }
             .scale(scale)
+            .celebrationPop(triggerKey = currentAge, peakScale = 1.11f, hopDp = 6f)
             .shadow(
                 elevation = if (canPress && !pressed) 8.dp else 0.dp,
                 shape = RoundedCornerShape(18.dp),
@@ -1121,17 +1125,23 @@ fun CenterAgeUpTrigger(
                         modifier = Modifier.size(15.dp)
                     )
                     Spacer(modifier = Modifier.height(1.dp))
-                    Text(
-                        text = nextAgeLabel,
-                        style = MaterialTheme.typography.titleSmall.copy(
-                            fontFeatureSettings = "tnum"
-                        ),
-                        fontWeight = FontWeight.Black,
-                        color = contentColor,
-                        fontSize = 12.5.sp,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
+                    AnimatedContent(
+                        targetState = nextAgeLabel,
+                        transitionSpec = { odometerRollTransition(reducedMotion) },
+                        label = "centerAgeOdometer"
+                    ) { label ->
+                        Text(
+                            text = label,
+                            style = MaterialTheme.typography.titleSmall.copy(
+                                fontFeatureSettings = "tnum"
+                            ),
+                            fontWeight = FontWeight.Black,
+                            color = contentColor,
+                            fontSize = 12.5.sp,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
                 }
             }
         }

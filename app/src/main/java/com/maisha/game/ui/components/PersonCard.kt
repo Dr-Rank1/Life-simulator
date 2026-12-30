@@ -1,5 +1,9 @@
 package com.maisha.game.ui.components
 
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.snap
+import androidx.compose.animation.core.spring
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -30,7 +34,10 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -45,6 +52,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.maisha.game.ui.theme.LocalReducedMotion
+import com.maisha.game.ui.theme.LottieHeartBurst
+import com.maisha.game.ui.theme.celebrationPop
 import com.maisha.game.ui.theme.staggeredEntrance
 import com.maisha.game.R
 import com.maisha.game.data.model.AvatarConfig
@@ -154,6 +164,16 @@ fun PersonCard(
     val bondLevel = person.relationshipLevel.coerceIn(0, 100)
     val bondTone = statThresholdTone(bondLevel)
     val bondColors = tokens.resolve(bondTone)
+    val reducedMotion = LocalReducedMotion.current
+    val animatedBondFraction by animateFloatAsState(
+        targetValue = bondLevel / 100f,
+        animationSpec = if (reducedMotion) snap() else spring(
+            dampingRatio = 0.72f,
+            stiffness = Spring.StiffnessMediumLow
+        ),
+        label = "personBondFill"
+    )
+    var quickBondBurstNonce by remember(person.id) { mutableIntStateOf(0) }
 
     val canQuickBond = person.alive && onQuickAction != null &&
         InteractionType.SPEND_TIME.name !in person.interactedTypesThisYear
@@ -293,7 +313,8 @@ fun PersonCard(
                             fontWeight = FontWeight.Bold,
                             color = bondColors.accent
                         ),
-                        maxLines = 1
+                        maxLines = 1,
+                        modifier = Modifier.celebrationPop(triggerKey = bondLevel, peakScale = 1.18f, hopDp = 3f)
                     )
                     Box(
                         modifier = Modifier
@@ -305,35 +326,44 @@ fun PersonCard(
                         Box(
                             modifier = Modifier
                                 .fillMaxHeight()
-                                .fillMaxWidth(bondLevel / 100f)
+                                .fillMaxWidth(animatedBondFraction.coerceIn(0f, 1f))
                                 .clip(RoundedCornerShape(99.dp))
                                 .background(bondColors.accent)
                         )
                     }
                 }
 
-                if (canQuickBond) {
-                    IconButton(
-                        onClick = { onQuickAction?.invoke(InteractionType.SPEND_TIME) },
-                        modifier = Modifier
-                            .size(36.dp)
-                            .clip(CircleShape)
-                            .background(tokens.positive.container)
-                    ) {
+                Box(contentAlignment = Alignment.Center) {
+                    LottieHeartBurst(
+                        triggerKey = quickBondBurstNonce,
+                        modifier = Modifier.size(48.dp)
+                    )
+                    if (canQuickBond) {
+                        IconButton(
+                            onClick = {
+                                quickBondBurstNonce++
+                                onQuickAction?.invoke(InteractionType.SPEND_TIME)
+                            },
+                            modifier = Modifier
+                                .size(36.dp)
+                                .clip(CircleShape)
+                                .background(tokens.positive.container)
+                        ) {
+                            Icon(
+                                imageVector = AppIcons.Happiness,
+                                contentDescription = stringResource(R.string.btn_spend_time),
+                                tint = tokens.positive.accent,
+                                modifier = Modifier.size(18.dp)
+                            )
+                        }
+                    } else {
                         Icon(
-                            imageVector = AppIcons.Happiness,
-                            contentDescription = stringResource(R.string.btn_spend_time),
-                            tint = tokens.positive.accent,
-                            modifier = Modifier.size(18.dp)
+                            imageVector = Icons.Rounded.ChevronRight,
+                            contentDescription = null,
+                            tint = tokens.inkTertiary,
+                            modifier = Modifier.size(20.dp)
                         )
                     }
-                } else {
-                    Icon(
-                        imageVector = Icons.Rounded.ChevronRight,
-                        contentDescription = null,
-                        tint = tokens.inkTertiary,
-                        modifier = Modifier.size(20.dp)
-                    )
                 }
             }
         }

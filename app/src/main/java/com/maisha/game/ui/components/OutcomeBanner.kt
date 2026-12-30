@@ -135,7 +135,12 @@ fun OutcomeBanner(
                     modifier = Modifier.padding(top = 2.dp),
                     contentAlignment = Alignment.Center
                 ) {
-                    if (notice.tone == Tone.POSITIVE) {
+                    if (notice.moneyDelta > 0) {
+                        com.maisha.game.ui.theme.LottieCoinBurst(
+                            triggerKey = notice.id,
+                            modifier = Modifier.width(34.dp).height(34.dp)
+                        )
+                    } else if (notice.tone == Tone.POSITIVE) {
                         com.maisha.game.ui.theme.LottieSparkleBurst(
                             triggerKey = notice.id,
                             modifier = Modifier.width(30.dp).height(30.dp)

@@ -9,6 +9,8 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -117,6 +119,8 @@ import com.maisha.game.ui.kit.TagChip
 import com.maisha.game.ui.theme.ActionCategoryIcon
 import com.maisha.game.ui.theme.AppIcons
 import com.maisha.game.ui.theme.MaishaKitTheme
+import com.maisha.game.ui.theme.pressBounce
+import com.maisha.game.ui.theme.staggeredEntrance
 import com.maisha.game.ui.theme.Tone
 import com.maisha.game.ui.theme.icons.rounded.ChevronRight
 import com.maisha.game.util.formatMoney
@@ -1164,12 +1168,20 @@ private fun SuggestedActionCard(
 ) {
     val tokens = MaishaKitTheme.tokens
     val toneColors = tokens.resolve(item.tone)
+    val interactionSource = remember { MutableInteractionSource() }
+    val isPressed by interactionSource.collectIsPressedAsState()
 
     Row(
         modifier = modifier
+            .staggeredEntrance(index = (item.key.hashCode() and 3), triggerKey = item.key)
+            .pressBounce(pressed = isPressed, pressedScale = 0.94f)
             .clip(RoundedCornerShape(14.dp))
             .background(toneColors.container.copy(alpha = if (tokens.isDark) 0.55f else 0.72f))
-            .clickable(onClick = item.onClick)
+            .clickable(
+                interactionSource = interactionSource,
+                indication = null,
+                onClick = item.onClick
+            )
             .padding(horizontal = 12.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(10.dp)
