@@ -88,6 +88,7 @@ fun ActivityGridCard(
         label = "activityCardScale"
     )
 
+    val tokens = MaishaKitTheme.tokens
     Card(
         modifier = modifier
             .fillMaxWidth()
@@ -98,37 +99,27 @@ fun ActivityGridCard(
                 enabled = enabled,
                 onClick = onClick
             ),
-        shape = RoundedCornerShape(18.dp),
+        shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(
-            containerColor = if (enabled) lerp(MaishaKitTheme.tokens.surface, iconTint, 0.085f) else MaishaKitTheme.tokens.surfaceSunken
+            containerColor = if (enabled) tokens.surface else tokens.surfaceSunken
         ),
-        elevation = CardDefaults.cardElevation(defaultElevation = if (isPressed) 1.dp else 2.dp),
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
         border = BorderStroke(
             width = if (questHint != null) 1.5.dp else 1.dp,
             color = when {
-                questHint != null -> MaishaKitTheme.tokens.warning.accent.copy(alpha = 0.65f)
-                enabled -> iconTint.copy(alpha = 0.25f)
-                else -> MaishaKitTheme.tokens.hairline
+                questHint != null -> tokens.warning.accent.copy(alpha = 0.7f)
+                else -> tokens.hairline
             }
         )
     ) {
         Box(modifier = Modifier.fillMaxWidth()) {
-            FadingCardArtwork(
-                drawableName = artworkName,
-                maxAlpha = if (enabled) 0.22f else 0.08f,
-                scale = 1.12f,
-                leftFadeEndFraction = 0.42f,
-                modifier = Modifier
-                    .align(Alignment.BottomEnd)
-                    .size(width = 88.dp, height = 74.dp)
-            )
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(12.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
+                    .padding(14.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
-            // Top Row: Medallion & Energy Pips / Badge
+            // Top Row: Clean Icon Medallion & Optional Alert Badge
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -136,59 +127,32 @@ fun ActivityGridCard(
             ) {
                 Box(
                     modifier = Modifier
-                        .size(42.dp)
-                        .clip(CircleShape)
-                        .background(
-                            Brush.radialGradient(
-                                colors = listOf(iconTint.copy(alpha = 0.22f), iconTint.copy(alpha = 0.08f))
-                            )
-                        )
-                        .border(1.dp, iconTint.copy(alpha = 0.35f), CircleShape),
+                        .size(40.dp)
+                        .clip(RoundedCornerShape(12.dp))
+                        .background(iconTint.copy(alpha = if (tokens.isDark) 0.18f else 0.11f)),
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
                         imageVector = icon,
                         contentDescription = null,
-                        tint = if (enabled) iconTint else MaishaKitTheme.tokens.inkTertiary,
-                        modifier = Modifier.size(22.dp)
+                        tint = if (enabled) iconTint else tokens.inkTertiary,
+                        modifier = Modifier.size(21.dp)
                     )
                 }
 
-                Column(
-                    horizontalAlignment = Alignment.End,
-                    verticalArrangement = Arrangement.spacedBy(4.dp)
-                ) {
-                    if (trailingBadge != null) {
-                        Surface(
-                            shape = RoundedCornerShape(6.dp),
-                            color = MaishaKitTheme.tokens.danger.accent.copy(alpha = 0.12f)
-                        ) {
-                            Text(
-                                text = trailingBadge,
-                                style = MaterialTheme.typography.labelSmall,
-                                fontWeight = FontWeight.Bold,
-                                color = MaishaKitTheme.tokens.danger.accent,
-                                fontSize = 10.sp,
-                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
-                            )
-                        }
-                    }
-
-                    // Energy Pips (1 to 3 dots)
-                    Row(
-                        horizontalArrangement = Arrangement.spacedBy(3.dp),
-                        verticalAlignment = Alignment.CenterVertically
+                if (trailingBadge != null) {
+                    Surface(
+                        shape = RoundedCornerShape(6.dp),
+                        color = tokens.danger.accent.copy(alpha = 0.14f)
                     ) {
-                        for (i in 1..3) {
-                            Box(
-                                modifier = Modifier
-                                    .size(6.dp)
-                                    .clip(CircleShape)
-                                    .background(
-                                        if (i <= energyCost) MaishaKitTheme.tokens.warning.accent else MaishaKitTheme.tokens.hairline
-                                    )
-                            )
-                        }
+                        Text(
+                            text = trailingBadge,
+                            style = MaterialTheme.typography.labelSmall,
+                            fontWeight = FontWeight.Bold,
+                            color = tokens.danger.accent,
+                            fontSize = 10.sp,
+                            modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                        )
                     }
                 }
             }

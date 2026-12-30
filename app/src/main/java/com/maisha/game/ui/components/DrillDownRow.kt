@@ -18,8 +18,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import com.maisha.game.ui.theme.icons.rounded.ChevronRight
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -272,13 +271,14 @@ fun DrillDownRow(
         }
     }
 
-    val cardBg = if (isRowEnabled) lerp(MaishaKitTheme.tokens.surface, effectiveTint, 0.06f) else MaishaKitTheme.tokens.surfaceSunken
-    val cardBorderColor = if (isRowEnabled) effectiveTint.copy(alpha = 0.24f) else MaishaKitTheme.tokens.hairline
+    val tokens = MaishaKitTheme.tokens
+    val rowBg = if (isRowEnabled) Color.Transparent else tokens.surfaceSunken.copy(alpha = 0.45f)
 
-    Card(
+    Column(
         modifier = modifier
             .fillMaxWidth()
-            .heightIn(min = 64.dp, max = 72.dp)
+            .clip(RoundedCornerShape(12.dp))
+            .background(rowBg)
             .semantics { role = Role.Button }
             .clickable(
                 enabled = isRowEnabled,
@@ -286,27 +286,19 @@ fun DrillDownRow(
                     feedbackManager?.triggerHaptic(view, HapticType.LIGHT_TAP)
                     onClick()
                 }
-            ),
-        shape = RoundedCornerShape(14.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = cardBg,
-            disabledContainerColor = MaishaKitTheme.tokens.surfaceSunken
-        ),
-        elevation = CardDefaults.cardElevation(defaultElevation = if (isRowEnabled) 2.dp else 0.dp),
-        border = BorderStroke(1.dp, cardBorderColor)
-    ) {
-        Box(modifier = Modifier.fillMaxWidth()) {
-            FadingCardArtwork(
-                drawableName = artworkName,
-                maxAlpha = if (isRowEnabled) 0.20f else 0.07f,
-                scale = 1.10f,
-                leftFadeEndFraction = 0.44f,
-                modifier = Modifier
-                    .align(Alignment.CenterEnd)
-                    .width(86.dp)
-                    .height(64.dp)
             )
+    ) {
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = 58.dp)
+        ) {
             rowContent()
         }
+        HorizontalDivider(
+            thickness = 0.75.dp,
+            color = tokens.hairline.copy(alpha = 0.6f),
+            modifier = Modifier.padding(start = 58.dp, end = 12.dp)
+        )
     }
 }

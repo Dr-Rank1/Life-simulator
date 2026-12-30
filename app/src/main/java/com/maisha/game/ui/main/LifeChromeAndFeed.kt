@@ -1351,8 +1351,8 @@ internal fun CompactLifeHeroScene(
                     .padding(horizontal = 12.dp, vertical = 6.dp),
                 verticalArrangement = Arrangement.SpaceBetween
             ) {
-                val heroAvatarOuter = if (isLargeScale) 58.dp else 68.dp
-                val heroAvatarInner = if (isLargeScale) 54 else 64
+                val heroAvatarOuter = if (isLargeScale) 62.dp else 74.dp
+                val heroAvatarInner = if (isLargeScale) 58 else 70
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -2447,28 +2447,13 @@ internal fun YearChapterHeader(
     modifier: Modifier = Modifier
 ) {
     val tokens = MaishaKitTheme.tokens
-    val topShape = RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp)
-    val headerBg = if (hasMilestone) {
-        lerp(tokens.surface, tokens.warm.container, 0.75f)
-    } else {
-        tokens.surfaceElevated
-    }
-    val borderColor = if (hasMilestone) tokens.warm.border else tokens.hairline
     val milestoneCd = if (hasMilestone) stringResource(R.string.life_milestone_year_cd, age) else stringResource(R.string.format_age, age)
 
     Column(
         modifier = modifier
             .fillMaxWidth()
             .background(tokens.canvas)
-            .padding(top = 4.dp)
-            .clip(topShape)
-            .background(headerBg)
-            .drawBehind {
-                val strokePx = 1.dp.toPx()
-                drawLine(borderColor, Offset(0f, strokePx / 2f), Offset(size.width, strokePx / 2f), strokePx)
-                drawLine(borderColor, Offset(strokePx / 2f, 0f), Offset(strokePx / 2f, size.height), strokePx)
-                drawLine(borderColor, Offset(size.width - strokePx / 2f, 0f), Offset(size.width - strokePx / 2f, size.height), strokePx)
-            }
+            .padding(top = 12.dp, bottom = 4.dp)
             .semantics(mergeDescendants = true) {
                 heading()
                 contentDescription = milestoneCd
@@ -2477,9 +2462,9 @@ internal fun YearChapterHeader(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 10.dp, vertical = 8.dp),
+                .padding(horizontal = 4.dp, vertical = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(6.dp)
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             StatusPill(
                 label = stringResource(R.string.format_age, age),
@@ -2492,27 +2477,26 @@ internal fun YearChapterHeader(
                     tone = Tone.WARM
                 )
             }
-            Spacer(modifier = Modifier.weight(1f))
+            HorizontalDivider(
+                thickness = 1.dp,
+                color = if (hasMilestone) tokens.warm.border.copy(alpha = 0.55f) else tokens.hairline.copy(alpha = 0.7f),
+                modifier = Modifier.weight(1f)
+            )
             Text(
                 text = pluralStringResource(R.plurals.life_year_events_count, entryCount, entryCount),
                 style = TabularFigures,
-                fontSize = 10.5.sp,
-                color = if (hasMilestone) tokens.warm.onContainer else tokens.inkSecondary,
+                fontSize = 11.sp,
+                color = if (hasMilestone) tokens.warm.accent else tokens.inkTertiary,
                 maxLines = 1
             )
         }
-        HorizontalDivider(
-            thickness = 1.dp,
-            color = if (hasMilestone) tokens.warm.border.copy(alpha = 0.7f) else tokens.hairline
-        )
     }
 }
 
 /**
- * Individual story bubble inside a Year Chapter card.
- * Features a 34dp category icon medallion, story copy, semantic [DeltaChip]s, and gold
- * treatment when the entry is a life milestone. Draws seamless side chapter borders and
- * closes the chapter card on the final entry (`isLastInYear == true`).
+ * Editorial story entry inside a Year Chapter timeline.
+ * Normal entries sit cleanly along a subtle vertical timeline guide without noisy boxes or
+ * repetitive category banners; milestone entries receive the gold foil highlight and medal.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -2537,49 +2521,27 @@ internal fun YearStoryBubbleRow(
         stringResource(R.string.life_feed_bubble_cd_fmt, age, categoryLabel, entry.text)
     }
     val isMilestoneEntry = category == LifeStoryCategory.MILESTONE
-    val chapterBorder = if (yearHasMilestone) tokens.warm.border else tokens.hairline
-    val chapterBg = if (yearHasMilestone) {
-        lerp(tokens.surface, tokens.warm.container, 0.25f)
-    } else {
-        tokens.surface
-    }
     val bubbleTone = if (isMilestoneEntry) Tone.WARM else category.tone
     val toneColors = tokens.resolve(bubbleTone)
     val bubbleBg = if (isMilestoneEntry) {
-        tokens.warm.container.copy(alpha = 0.65f)
+        tokens.warm.container.copy(alpha = if (tokens.isDark) 0.55f else 0.75f)
     } else {
         Color.Transparent
     }
     val bubbleBorder = if (isMilestoneEntry) tokens.warm.border else Color.Transparent
-    val bottomShape = if (isLastInYear) {
-        RoundedCornerShape(bottomStart = 12.dp, bottomEnd = 12.dp)
+    val timelineGuideColor = if (yearHasMilestone) {
+        tokens.warm.accent.copy(alpha = 0.28f)
     } else {
-        RoundedCornerShape(0.dp)
+        tokens.hairline.copy(alpha = 0.75f)
     }
 
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .padding(bottom = if (isLastInYear) 6.dp else 0.dp)
-            .clip(bottomShape)
-            .background(chapterBg)
-            .drawBehind {
-                val strokePx = 1.dp.toPx()
-                drawLine(chapterBorder.copy(alpha = 0.45f), Offset(strokePx / 2f, 0f), Offset(strokePx / 2f, size.height), strokePx)
-                drawLine(chapterBorder.copy(alpha = 0.45f), Offset(size.width - strokePx / 2f, 0f), Offset(size.width - strokePx / 2f, size.height), strokePx)
-                if (isLastInYear) {
-                    drawLine(
-                        chapterBorder.copy(alpha = 0.65f),
-                        Offset(0f, size.height - strokePx / 2f),
-                        Offset(size.width, size.height - strokePx / 2f),
-                        strokePx
-                    )
-                }
-            }
             .padding(
-                start = 8.dp,
-                end = 8.dp,
-                top = 4.dp,
+                start = 4.dp,
+                end = 4.dp,
+                top = 2.dp,
                 bottom = if (isLastInYear) 8.dp else 2.dp
             )
     ) {
@@ -2602,9 +2564,9 @@ internal fun YearStoryBubbleRow(
             }
         }
         Surface(
-            shape = RoundedCornerShape(10.dp),
+            shape = RoundedCornerShape(12.dp),
             color = bubbleBg,
-            border = if (isMilestoneEntry) BorderStroke(1.2.dp, bubbleBorder) else null,
+            border = if (isMilestoneEntry) BorderStroke(1.dp, bubbleBorder) else null,
             modifier = Modifier
                 .fillMaxWidth()
                 .then(
@@ -2644,7 +2606,16 @@ internal fun YearStoryBubbleRow(
                                 }
                             }
                     } else {
-                        Modifier
+                        Modifier.drawBehind {
+                            val railX = 11.dp.toPx()
+                            val endY = if (isLastInYear) 14.dp.toPx() else size.height + 6.dp.toPx()
+                            drawLine(
+                                color = timelineGuideColor,
+                                start = Offset(railX, 0f),
+                                end = Offset(railX, endY),
+                                strokeWidth = 1.5.dp.toPx()
+                            )
+                        }
                     }
                 )
                 .semantics(mergeDescendants = true) {
@@ -2654,7 +2625,10 @@ internal fun YearStoryBubbleRow(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 6.dp, vertical = 6.dp),
+                    .padding(
+                        horizontal = if (isMilestoneEntry) 10.dp else 4.dp,
+                        vertical = if (isMilestoneEntry) 10.dp else 6.dp
+                    ),
                 verticalAlignment = Alignment.Top,
                 horizontalArrangement = Arrangement.spacedBy(10.dp)
             ) {
@@ -2669,17 +2643,16 @@ internal fun YearStoryBubbleRow(
                 } else {
                     Box(
                         modifier = Modifier
-                            .size(34.dp)
-                            .clip(CircleShape)
-                            .background(toneColors.container)
-                            .border(1.dp, toneColors.border, CircleShape),
+                            .padding(top = 5.dp)
+                            .size(14.dp),
                         contentAlignment = Alignment.Center
                     ) {
-                        Icon(
-                            imageVector = category.icon,
-                            contentDescription = stringResource(category.labelRes),
-                            tint = toneColors.accent,
-                            modifier = Modifier.size(16.dp)
+                        Box(
+                            modifier = Modifier
+                                .size(9.dp)
+                                .clip(CircleShape)
+                                .background(toneColors.accent)
+                                .border(1.5.dp, tokens.canvas, CircleShape)
                         )
                     }
                 }
@@ -2688,26 +2661,23 @@ internal fun YearStoryBubbleRow(
                     modifier = Modifier.weight(1f),
                     verticalArrangement = Arrangement.spacedBy(5.dp)
                 ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
+                    if (isMilestoneEntry) {
                         Text(
-                            text = categoryLabel,
+                            text = categoryLabel.uppercase(),
                             style = MaterialTheme.typography.labelSmall,
                             fontWeight = FontWeight.ExtraBold,
-                            color = toneColors.onContainer,
-                            maxLines = 2,
+                            color = toneColors.accent,
+                            maxLines = 1,
                             overflow = TextOverflow.Ellipsis
                         )
                     }
 
                     Text(
                         text = entry.text,
-                        style = MaterialTheme.typography.bodyMedium,
+                        style = MaterialTheme.typography.bodyLarge,
+                        fontWeight = if (isMilestoneEntry) FontWeight.SemiBold else FontWeight.Normal,
                         color = tokens.inkPrimary,
-                        lineHeight = 19.sp
+                        lineHeight = 20.sp
                     )
 
                     if (entry.deltaTokens.isNotEmpty()) {
@@ -2725,13 +2695,6 @@ internal fun YearStoryBubbleRow(
                     }
                 }
             }
-        }
-        if (!isLastInYear && !isMilestoneEntry) {
-            HorizontalDivider(
-                thickness = 0.75.dp,
-                color = tokens.hairline.copy(alpha = 0.45f),
-                modifier = Modifier.padding(start = 46.dp, top = 2.dp)
-            )
         }
     }
 }

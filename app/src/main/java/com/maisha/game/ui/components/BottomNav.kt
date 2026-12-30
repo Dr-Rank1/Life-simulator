@@ -590,17 +590,10 @@ fun ActionDockWithCenterAge(
                         val radiusPx = 14.dp.toPx()
 
                         drawRoundRect(
-                            color = selectedToneColors.container.copy(alpha = 0.94f * indicatorAlpha),
+                            color = tokens.surfaceElevated.copy(alpha = 0.96f * indicatorAlpha),
                             topLeft = Offset(left, top),
                             size = Size(pillW, pillH),
                             cornerRadius = CornerRadius(radiusPx, radiusPx)
-                        )
-                        drawRoundRect(
-                            color = selectedToneColors.accent.copy(alpha = 0.88f * indicatorAlpha),
-                            topLeft = Offset(left, top),
-                            size = Size(pillW, pillH),
-                            cornerRadius = CornerRadius(radiusPx, radiusPx),
-                            style = Stroke(width = 1.5.dp.toPx())
                         )
                     }
                     .semantics { isTraversalGroup = true },
@@ -657,9 +650,9 @@ fun ActionDockWithCenterAge(
                 yearCompletedSegments = yearCompletedSegments,
                 yearTotalSegments = yearTotalSegments,
                 modifier = Modifier
-                    .weight(1.32f)
-                    .padding(horizontal = 2.dp)
-                    .offset(y = (-2).dp)
+                    .weight(1.36f)
+                    .padding(horizontal = 4.dp)
+                    .offset(y = (-6).dp)
             )
 
             val onSelectFamily = remember(selectedTab, onTabSelected) {
@@ -727,24 +720,19 @@ private fun DockActionTab(
     val view = LocalView.current
 
     val pillBg = when {
-        disabled -> tokens.surfaceSunken.copy(alpha = 0.65f)
-        selected -> Color.Transparent // Supplied smoothly by sliding spring blob behind Row
-        else -> lerp(tokens.surfaceElevated, toneColors.container, 0.22f)
-    }
-    val pillBorder = when {
-        disabled -> tokens.hairline.copy(alpha = 0.45f)
-        selected -> Color.Transparent
-        else -> tokens.hairline
+        disabled -> Color.Transparent
+        selected -> Color.Transparent // Supplied smoothly by sliding spring pill behind Row
+        else -> Color.Transparent
     }
     val iconTintColor = when {
-        disabled -> tokens.inkTertiary.copy(alpha = 0.55f)
-        selected -> toneColors.accent
-        else -> toneColors.accent.copy(alpha = 0.85f)
+        disabled -> tokens.inkTertiary.copy(alpha = 0.38f)
+        selected -> tokens.brand.accent
+        else -> tokens.inkSecondary
     }
     val labelTintColor = when {
-        disabled -> tokens.inkTertiary.copy(alpha = 0.55f)
-        selected -> toneColors.onContainer
-        else -> tokens.inkSecondary
+        disabled -> tokens.inkTertiary.copy(alpha = 0.38f)
+        selected -> tokens.inkPrimary
+        else -> tokens.inkTertiary
     }
     val actionableDesc = if (showBadge) {
         stringResource(R.string.life_dock_tab_actionable_cd_fmt, label, badgeCount)
@@ -757,11 +745,6 @@ private fun DockActionTab(
             .heightIn(min = 48.dp)
             .clip(RoundedCornerShape(14.dp))
             .background(pillBg)
-            .border(
-                width = if (selected) 0.dp else 1.dp,
-                color = pillBorder,
-                shape = RoundedCornerShape(14.dp)
-            )
             .semantics(mergeDescendants = true) {
                 role = Role.Tab
                 this.selected = selected
@@ -831,10 +814,10 @@ private fun DockActionTab(
             Spacer(modifier = Modifier.height(2.dp))
             Box(
                 modifier = Modifier
-                    .width(18.dp)
+                    .width(16.dp)
                     .height(2.5.dp)
                     .clip(RoundedCornerShape(2.dp))
-                    .background(toneColors.accent)
+                    .background(tokens.brand.accent)
             )
         }
     }

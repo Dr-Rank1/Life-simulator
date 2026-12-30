@@ -120,7 +120,7 @@ fun LedgeCard(
     var pressed by remember { mutableStateOf(false) }
     var isFocused by remember { mutableStateOf(false) }
     val isClickable = onClick != null && enabled
-    val ledgeDp = if (hasLedge && variant != LedgeCardVariant.SUNKEN) 3.dp else 0.dp
+    val ledgeDp = if (hasLedge && onClick != null && variant != LedgeCardVariant.SUNKEN) 2.dp else 0.dp
     val shape = RoundedCornerShape(cornerRadius)
 
     val scale by animateFloatAsState(

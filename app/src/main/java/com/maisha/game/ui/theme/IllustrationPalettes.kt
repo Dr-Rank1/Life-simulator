@@ -22,9 +22,9 @@ object AvatarPalettes {
     )
     val seniorGrey = Color(0xFFB0B0B0)
 
-    val BackdropTop = Color(0xFFF8FAFC)
-    val BackdropBottom = Color(0xFFE2E8F0)
-    val InnerRing = Color(0xFF94A3B8).copy(alpha = 0.35f)
+    val BackdropTop = Color(0xFF243247)
+    val BackdropBottom = Color(0xFF111827)
+    val InnerRing = Color(0xFFF8FAFC).copy(alpha = 0.16f)
     val SeniorSlate = Color(0xFF94A3B8)
     val DarkSlate = Color(0xFF1E293B)
     val DeepPupil = Color(0xFF0F172A)
@@ -221,7 +221,7 @@ object MonumentPalettes {
     val SplashRidgeDark = Color(0xFF432111)
     val SplashRidgeLight = Color(0xFFD97706).copy(alpha = 0.24f)
     val MilitaryOlive = Color(0xFF556B2F)
-    val QuestBannerBg = Color(0xFF0E3B2F)
+    val QuestBannerBg = Color(0xFF131922)
     val QuestBannerIcon = Color(0xFF6EE7B7)
     val MarriageConfettiLight = Color(0xFFFFF0F5)
 }

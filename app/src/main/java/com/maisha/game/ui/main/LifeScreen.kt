@@ -1462,8 +1462,8 @@ fun LifeScreen(
             GameNotificationHost(
                 snackbarHostState = snackbarHostState,
                 modifier = Modifier
-                    .align(Alignment.TopCenter)
-                    .padding(top = 8.dp, start = 12.dp, end = 12.dp)
+                    .align(Alignment.BottomCenter)
+                    .padding(bottom = 14.dp, start = 14.dp, end = 14.dp)
                     .widthIn(max = 520.dp)
             )
 
@@ -1510,16 +1510,17 @@ private fun GameNotificationHost(
                 data.visuals.message.contains("challenge", ignoreCase = true)
         }
 
+        val tokens = MaishaKitTheme.tokens
         Card(
-            shape = RoundedCornerShape(16.dp),
+            shape = RoundedCornerShape(14.dp),
             colors = CardDefaults.cardColors(
-                containerColor = com.maisha.game.ui.theme.MonumentPalettes.QuestBannerBg
+                containerColor = if (tokens.isDark) tokens.surfaceElevated else com.maisha.game.ui.theme.MonumentPalettes.QuestBannerBg
             ),
             border = BorderStroke(
                 width = 1.dp,
-                color = if (isQuestOrChallenge) MaishaKitTheme.tokens.heroGoldBadge.copy(alpha = 0.65f) else EmeraldCash.copy(alpha = 0.55f)
+                color = if (isQuestOrChallenge) tokens.heroGoldBadge.copy(alpha = 0.55f) else tokens.positive.accent.copy(alpha = 0.45f)
             ),
-            elevation = CardDefaults.cardElevation(defaultElevation = 8.dp),
+            elevation = CardDefaults.cardElevation(defaultElevation = 6.dp),
             modifier = Modifier
                 .fillMaxWidth()
                 .clickable { data.dismiss() }

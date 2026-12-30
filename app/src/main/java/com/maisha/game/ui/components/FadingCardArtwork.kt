@@ -35,6 +35,22 @@ import com.maisha.game.ui.theme.LocalPerformanceTier
  */
 @Composable
 fun FadingCardArtwork(
+    @Suppress("UNUSED_PARAMETER") drawableName: String,
+    @Suppress("UNUSED_PARAMETER") modifier: Modifier = Modifier,
+    @Suppress("UNUSED_PARAMETER") maxAlpha: Float = 0.34f,
+    @Suppress("UNUSED_PARAMETER") scale: Float = 1.18f,
+    @Suppress("UNUSED_PARAMETER") leftFadeEndFraction: Float = 0.56f,
+    @Suppress("UNUSED_PARAMETER") alignment: Alignment = Alignment.CenterEnd,
+    @Suppress("UNUSED_PARAMETER") contentScale: ContentScale = ContentScale.Crop
+) {
+    // Intentionally suppressed: low-opacity background clipart behind text reduces legibility
+    // and creates visual clutter. Surfaces stay crisp and icon-forward instead.
+    return
+}
+
+@Suppress("unused")
+@Composable
+private fun LegacyFadingCardArtworkImpl(
     drawableName: String,
     modifier: Modifier = Modifier,
     maxAlpha: Float = 0.34f,
